@@ -46,31 +46,57 @@ class PhotoExifReader {
 			return [];
 		}
 
-		try {
-			$stream = $file->fopen('r');
-		} catch (Throwable) {
+		$stream = $this->openStream(file: $file);
+		if ($stream === null) {
 			return [];
 		}
 
-		if (is_resource($stream) === false) {
-			return [];
-		}
-
-		// A damaged EXIF block makes exif_read_data warn; a photo without readable EXIF simply has none.
-		set_error_handler(static fn (): bool => true);
-		try {
-			$exif = exif_read_data($stream);
-		} finally {
-			restore_error_handler();
-			fclose($stream);
-		}
-
+		$exif = $this->readStream(stream: $stream);
 		if (is_array($exif) === false) {
 			return [];
 		}
 
 		return self::utf8(value: $exif);
 	}//end read()
+
+	/**
+	 * A read-only stream of the file, or null when it cannot be opened.
+	 *
+	 * @param File $file The photo.
+	 *
+	 * @return resource|null
+	 */
+	private function openStream(File $file): mixed {
+		try {
+			$stream = $file->fopen('r');
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (is_resource($stream) === false) {
+			return null;
+		}
+
+		return $stream;
+	}//end openStream()
+
+	/**
+	 * What `exif_read_data` returns for the stream, which is closed afterwards.
+	 *
+	 * @param resource $stream A read-only stream of the photo.
+	 *
+	 * @return mixed The EXIF array, or false when there is none.
+	 */
+	private function readStream(mixed $stream): mixed {
+		// A damaged EXIF block makes exif_read_data warn; a photo without readable EXIF simply has none.
+		set_error_handler(static fn (): bool => true);
+		try {
+			return exif_read_data($stream);
+		} finally {
+			restore_error_handler();
+			fclose($stream);
+		}
+	}//end readStream()
 
 	/**
 	 * The value with every string made valid UTF-8, so it can be stored as JSON.

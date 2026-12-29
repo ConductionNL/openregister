@@ -54,6 +54,27 @@ class PhotoExifStore {
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
 	public function find(int $fileId): ?array {
+		$row = $this->fetchRow(fileId: $fileId);
+		if ($row === null) {
+			return null;
+		}
+
+		$exif = json_decode((string) ($row['exif_metadata'] ?? ''), true);
+		if (is_array($exif) === false) {
+			$exif = [];
+		}
+
+		return ['etag' => (string) $row['etag'], 'exif' => $exif];
+	}//end find()
+
+	/**
+	 * The raw row of a file, or null when there is none.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function fetchRow(int $fileId): ?array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('etag', 'exif_metadata')
 			->from(Version1Date20261228220000::TABLE)
@@ -67,13 +88,8 @@ class PhotoExifStore {
 			return null;
 		}
 
-		$exif = json_decode((string) ($row['exif_metadata'] ?? ''), true);
-		if (is_array($exif) === false) {
-			$exif = [];
-		}
-
-		return ['etag' => (string) $row['etag'], 'exif' => $exif];
-	}//end find()
+		return $row;
+	}//end fetchRow()
 
 	/**
 	 * Store a file's EXIF at an etag, replacing an earlier row of the same file.
@@ -92,21 +108,43 @@ class PhotoExifStore {
 			$json = '{}';
 		}
 
+		$this->deleteRow(fileId: $fileId);
+		$this->insertRow(fileId: $fileId, columns: ['etag' => $etag, 'exif_metadata' => $json]);
+	}//end save()
+
+	/**
+	 * Remove the row of a file, if there is one.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return void
+	 */
+	private function deleteRow(int $fileId): void {
 		$delete = $this->db->getQueryBuilder();
 		$delete->delete(Version1Date20261228220000::TABLE)
 			->where($delete->expr()->eq('file_id', $delete->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
 			->executeStatement();
+	}//end deleteRow()
 
+	/**
+	 * Insert the row of a file with its etag and EXIF JSON, created now.
+	 *
+	 * @param int                   $fileId  The file id.
+	 * @param array<string, string> $columns The `etag` and `exif_metadata` values.
+	 *
+	 * @return void
+	 */
+	private function insertRow(int $fileId, array $columns): void {
 		$insert = $this->db->getQueryBuilder();
 		$insert->insert(Version1Date20261228220000::TABLE)
 			->values(
 				[
 					'file_id'       => $insert->createNamedParameter($fileId, IQueryBuilder::PARAM_INT),
-					'etag'          => $insert->createNamedParameter($etag),
-					'exif_metadata' => $insert->createNamedParameter($json),
+					'etag'          => $insert->createNamedParameter($columns['etag']),
+					'exif_metadata' => $insert->createNamedParameter($columns['exif_metadata']),
 					'created'       => $insert->createNamedParameter(new DateTimeImmutable(), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
 				]
 			)
 			->executeStatement();
-	}//end save()
+	}//end insertRow()
 }//end class

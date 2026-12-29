@@ -43,22 +43,56 @@ final class ExifGpsStripper {
 	public static function strip(array $exif): array {
 		$kept = [];
 		foreach ($exif as $key => $value) {
-			if (str_starts_with(haystack: (string) $key, needle: 'GPS') === true) {
+			if (self::isGpsKey(key: $key) === true) {
 				continue;
 			}
 
-			if (is_array($value) === true) {
-				$value = self::strip(exif: $value);
-			}
-
-			$kept[$key] = $value;
+			$kept[$key] = self::stripValue(value: $value);
 		}
 
-		if (isset($kept['SectionsFound']) === true && is_string($kept['SectionsFound']) === true) {
-			$sections = array_map('trim', explode(',', $kept['SectionsFound']));
-			$kept['SectionsFound'] = implode(', ', array_values(array_filter($sections, static fn (string $section): bool => $section !== 'GPS')));
-		}
-
-		return $kept;
+		return self::withoutGpsSection(exif: $kept);
 	}//end strip()
+
+	/**
+	 * Whether an EXIF key is a GPS key.
+	 *
+	 * @param int|string $key The EXIF key.
+	 *
+	 * @return bool
+	 */
+	private static function isGpsKey(int|string $key): bool {
+		return str_starts_with(haystack: (string) $key, needle: 'GPS');
+	}//end isGpsKey()
+
+	/**
+	 * The value, with GPS stripped from it when it is a section.
+	 *
+	 * @param mixed $value An EXIF value or section.
+	 *
+	 * @return mixed
+	 */
+	private static function stripValue(mixed $value): mixed {
+		if (is_array($value) === true) {
+			return self::strip(exif: $value);
+		}
+
+		return $value;
+	}//end stripValue()
+
+	/**
+	 * The EXIF with GPS taken out of its `SectionsFound` list, when it has one.
+	 *
+	 * @param array<string, mixed> $exif The EXIF without GPS keys.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withoutGpsSection(array $exif): array {
+		if (isset($exif['SectionsFound']) === false || is_string($exif['SectionsFound']) === false) {
+			return $exif;
+		}
+
+		$sections = array_map('trim', explode(',', $exif['SectionsFound']));
+		$exif['SectionsFound'] = implode(', ', array_values(array_filter($sections, static fn (string $section): bool => $section !== 'GPS')));
+		return $exif;
+	}//end withoutGpsSection()
 }//end class
