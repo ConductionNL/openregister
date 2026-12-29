@@ -46,6 +46,13 @@ class IdentityBreachCounter {
 	public const SCAN_CAP = 10000;
 
 	/**
+	 * Reads the declared identity and an object's key under it; stateless.
+	 *
+	 * @var UniqueConstraintEvaluator
+	 */
+	private readonly UniqueConstraintEvaluator $evaluator;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectOperationsInterface $objectService Reads the schema's existing objects.
@@ -55,6 +62,7 @@ class IdentityBreachCounter {
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 	) {
+		$this->evaluator = new UniqueConstraintEvaluator();
 	}//end __construct()
 
 	/**
@@ -72,33 +80,33 @@ class IdentityBreachCounter {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
 	 */
-	public function warningFor(Schema $schema, ?array $priorConfig): ?array {
-		$evaluator = new UniqueConstraintEvaluator();
-		$identity  = $evaluator->identity(configuration: $schema->getConfiguration());
-		if ($identity === null || self::isUnchanged(evaluator: $evaluator, identity: $identity, priorConfig: $priorConfig) === true) {
+	public function warningFor(Schema $schema, array|null $priorConfig): array|null {
+		$identity = $this->evaluator->identity(configuration: $schema->getConfiguration());
+		if ($identity === null || $this->isUnchanged(identity: $identity, priorConfig: $priorConfig) === true) {
 			return null;
 		}
 
 		$objects  = $this->objectsOf(schema: $schema);
-		$breaches = self::breaches(evaluator: $evaluator, identity: $identity, objects: $objects);
+		$breaches = $this->breaches(identity: $identity, objects: $objects);
 		if ($breaches === 0) {
 			return null;
 		}
 
-		return self::warning(name: $identity['name'], breaches: $breaches, capped: count($objects) >= self::SCAN_CAP);
+		return self::withMessage(
+			warning: ['identity' => $identity['name'], 'breaches' => $breaches, 'capped' => count($objects) >= self::SCAN_CAP]
+		);
 	}//end warningFor()
 
 	/**
 	 * Whether the prior configuration declared an identity over the same properties.
 	 *
-	 * @param UniqueConstraintEvaluator                                      $evaluator   The evaluator.
 	 * @param array{name:string,properties:array<int,string>,action:string} $identity    The declared identity.
 	 * @param array|null                                                     $priorConfig The configuration before the update.
 	 *
 	 * @return bool True when the identity was already enforced.
 	 */
-	private static function isUnchanged(UniqueConstraintEvaluator $evaluator, array $identity, ?array $priorConfig): bool {
-		$before = $evaluator->identity(configuration: $priorConfig);
+	private function isUnchanged(array $identity, ?array $priorConfig): bool {
+		$before = $this->evaluator->identity(configuration: $priorConfig);
 		return $before !== null && $before['properties'] === $identity['properties'];
 	}//end isUnchanged()
 
@@ -118,43 +126,36 @@ class IdentityBreachCounter {
 	}//end objectsOf()
 
 	/**
-	 * The warning for a number of breaches under one identity.
+	 * The warning with its message.
 	 *
-	 * @param string $name     The identity name.
-	 * @param int    $breaches The number of breaches.
-	 * @param bool   $capped   Whether the scan stopped at SCAN_CAP.
+	 * @param array{identity: string, breaches: int, capped: bool} $warning The identity name, the number of breaches,
+	 *                                                                and whether the scan stopped at SCAN_CAP.
 	 *
 	 * @return array{identity: string, breaches: int, capped: bool, message: string} The warning.
 	 */
-	private static function warning(string $name, int $breaches, bool $capped): array {
-		return [
-			'identity' => $name,
-			'breaches' => $breaches,
-			'capped' => $capped,
-			'message' => self::message(name: $name, breaches: $breaches, capped: $capped),
-		];
-	}//end warning()
+	private static function withMessage(array $warning): array {
+		return $warning + ['message' => self::message(warning: $warning)];
+	}//end withMessage()
 
 	/**
 	 * The maintainer-facing message of a warning; a capped scan says "At least".
 	 *
-	 * @param string $name     The identity name.
-	 * @param int    $breaches The number of breaches.
-	 * @param bool   $capped   Whether the scan stopped at SCAN_CAP.
+	 * @param array{identity: string, breaches: int, capped: bool} $warning The identity name, the number of breaches,
+	 *                                                                and whether the scan stopped at SCAN_CAP.
 	 *
 	 * @return string The message.
 	 */
-	private static function message(string $name, int $breaches, bool $capped): string {
+	private static function message(array $warning): string {
 		$prefix = '';
-		if ($capped === true) {
+		if ($warning['capped'] === true) {
 			$prefix = 'At least ';
 		}
 
 		return sprintf(
 			'%s%d existing object(s) share a key under the identity "%s". A lookup by such a key answers 409 until the duplicates are made unique.',
 			$prefix,
-			$breaches,
-			$name
+			$warning['breaches'],
+			$warning['identity']
 		);
 	}//end message()
 
@@ -163,17 +164,16 @@ class IdentityBreachCounter {
 	 *
 	 * An object without every identity value has no key and breaks nothing.
 	 *
-	 * @param UniqueConstraintEvaluator                                      $evaluator The evaluator.
-	 * @param array{name:string,properties:array<int,string>,action:string} $identity  The identity.
-	 * @param array<int|string, mixed>                                        $objects   The schema's objects, rendered or as entities.
+	 * @param array{name:string,properties:array<int,string>,action:string} $identity The identity.
+	 * @param array<int|string, mixed>                                        $objects  The schema's objects, rendered or as entities.
 	 *
 	 * @return int The number of breaches.
 	 */
-	private static function breaches(UniqueConstraintEvaluator $evaluator, array $identity, array $objects): int {
+	private function breaches(array $identity, array $objects): int {
 		$seen     = [];
 		$breaches = 0;
 		foreach ($objects as $object) {
-			$key = $evaluator->keyOf(identity: $identity, object: self::dataOf(object: $object));
+			$key = $this->evaluator->keyOf(identity: $identity, object: self::dataOf(object: $object));
 			if ($key === null) {
 				continue;
 			}

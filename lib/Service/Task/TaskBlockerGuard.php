@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -47,10 +47,10 @@ class TaskBlockerGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper $tasks Reads the blockers.
+	 * @param TaskMapperInterface $tasks Reads the blockers.
 	 */
 	public function __construct(
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 	) {
 
 	}//end __construct()

@@ -95,9 +95,9 @@ class FlowRunStepMapperMigratedTest extends TestCase {
 	 */
 	public function testFindByNodeType(): void {
 		$this->assertSame(['n-6', 'n-5', 'n-2', 'n-3', 'n-4'], self::nodes($this->mapper->findByNodeType(nodeType: 'http')));
-		$this->assertSame(['n-5', 'n-3'], self::nodes($this->mapper->findByNodeType(nodeType: 'http', status: FlowRunStep::STATUS_FAILED)));
-		$this->assertSame(['n-6', 'n-5'], self::nodes($this->mapper->findByNodeType(nodeType: 'http', limit: 2)));
-		$this->assertSame(['n-6'], self::nodes($this->mapper->findByNodeType(nodeType: 'http', limit: 0)));
+		$this->assertSame(['n-5', 'n-3'], self::nodes($this->mapper->findByNodeType(nodeType: 'http', filter: ['status' => FlowRunStep::STATUS_FAILED])));
+		$this->assertSame(['n-6', 'n-5'], self::nodes($this->mapper->findByNodeType(nodeType: 'http', filter: ['limit' => 2])));
+		$this->assertSame(['n-6'], self::nodes($this->mapper->findByNodeType(nodeType: 'http', filter: ['limit' => 0])));
 	}//end testFindByNodeType()
 
 	/**

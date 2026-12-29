@@ -1,0 +1,27 @@
+{
+    "register": {
+        "mode": [
+            "required"
+        ],
+        "description": "The register slug holding the leaf organisation objects (for example `publication`)."
+    },
+    "schema": {
+        "mode": [
+            "required"
+        ],
+        "description": "The leaf schema slug to adopt from. Defaults to `organization`.",
+        "default": "organization"
+    },
+    "apply": {
+        "mode": [
+            "none"
+        ],
+        "description": "Actually write. Without this flag the command reports what it WOULD do."
+    },
+    "rollback": {
+        "mode": [
+            "none"
+        ],
+        "description": "Undo an earlier adoption of this register and schema: remove the Organisations it created that nobody joined or merged into since."
+    }
+}

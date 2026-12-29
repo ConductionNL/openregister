@@ -20,12 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedRegisterFoldersInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
-use OCP\IAppConfig;
-use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
@@ -71,19 +68,15 @@ final class RegisterFilesShare {
 	/**
 	 * Constructor.
 	 *
-	 * @param FolderManagementHandler $folders      Finds the register folder in the openregister home.
-	 * @param SchemaMapperInterface   $schemas      Loads the register's schemas.
-	 * @param IAppConfig              $appConfig    Holds the multitenancy setting.
-	 * @param IShareManager           $shareManager Nextcloud's share manager.
-	 * @param IGroupManager           $groupManager Checks the group exists.
-	 * @param LoggerInterface         $logger       Logs refusals and share changes.
+	 * @param ManagedRegisterFoldersInterface $folders      Finds the register folder in the openregister home.
+	 * @param RegisterFilesShareRefusals      $refusals     The reasons the share is refused: group, schema authorisation, multitenancy.
+	 * @param IShareManager                   $shareManager Nextcloud's share manager.
+	 * @param LoggerInterface                 $logger       Logs refusals and share changes.
 	 */
 	public function __construct(
-		private readonly FolderManagementHandler $folders,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly IAppConfig $appConfig,
+		private readonly ManagedRegisterFoldersInterface $folders,
+		private readonly RegisterFilesShareRefusals $refusals,
 		private readonly IShareManager $shareManager,
-		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->policy = new RegisterFilesSharePolicy();
@@ -123,7 +116,7 @@ final class RegisterFilesShare {
 			return $this->result(state: self::OFF, reasons: []);
 		}
 
-		$reasons = $this->refusals(register: $register, setting: $setting);
+		$reasons = $this->refusals->refusals(register: $register, setting: $setting);
 		if ($reasons !== []) {
 			return $this->refuse(shares: $ours, context: ['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons]);
 		}
@@ -146,54 +139,6 @@ final class RegisterFilesShare {
 
 		return $this->result(state: self::REFUSED, reasons: $context['reasons']);
 	}//end refuse()
-
-	/**
-	 * Why the setting may not be honoured: a missing group, or the policy's refusals.
-	 *
-	 * @param Register                                 $register The register.
-	 * @param array{group: string, permission: string} $setting  The parsed setting.
-	 *
-	 * @return list<string>
-	 */
-	private function refusals(Register $register, array $setting): array {
-		if ($this->groupManager->groupExists($setting['group']) === false) {
-			return ['group ' . $setting['group'] . ' does not exist'];
-		}
-
-		return $this->policy->refusals(
-			setting: $setting,
-			schemas: $this->authorizationBlocks(register: $register),
-			multitenancy: $this->isMultiTenancyEnabled()
-		);
-	}//end refusals()
-
-	/**
-	 * The authorization block of each of the register's schemas, by slug (or title, or id).
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function authorizationBlocks(Register $register): array {
-		$blocks = [];
-		$ids    = array_values(array_filter(array_map('strval', $register->getSchemas()), static fn (string $id): bool => $id !== ''));
-		foreach ($this->schemas->findMultiple(ids: $ids, _rbac: false, _multitenancy: false) as $schema) {
-			$label          = (string)($schema->getSlug() ?? $schema->getTitle() ?? $schema->getId());
-			$blocks[$label] = $schema->getAuthorization();
-		}
-
-		return $blocks;
-	}//end authorizationBlocks()
-
-	/**
-	 * Whether multitenancy is on (the same app setting the settings page writes).
-	 *
-	 * @return bool
-	 */
-	private function isMultiTenancyEnabled(): bool {
-		$config = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'multitenancy', ''), true);
-		return is_array($config) === true && ($config['enabled'] ?? false) === true;
-	}//end isMultiTenancyEnabled()
 
 	/**
 	 * Keep exactly one share of ours that matches the setting; remove the rest, create it if missing.

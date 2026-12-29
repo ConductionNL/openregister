@@ -266,4 +266,15 @@ class TimelineEntrySearchServiceTest extends TestCase {
 
 		$this->assertSame([], $this->service->findHits(new EntrySearch('Jansen')));
 	}
+
+	public function testARefusalByAThrowingReadIsRememberedToo(): void {
+		$this->entries->method('searchEntries')->willReturn(
+			[$this->entry('e1', 'forbidden'), $this->entry('e2', 'forbidden'), $this->entry('e3', 'case-1')]
+		);
+		$this->objects->expects($this->exactly(2))->method('find')->willReturnCallback(
+			fn (string $id): object => $id === 'case-1' ? $this->object('case-1') : throw new \RuntimeException('forbidden')
+		);
+
+		$this->assertCount(1, $this->service->findHits(new EntrySearch('Jansen')));
+	}
 }

@@ -28,23 +28,50 @@ namespace OCA\OpenRegister\Service\Form;
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
  */
 final readonly class JourneyStepCommit {
+
+	/**
+	 * The journey object's uuid.
+	 *
+	 * @var string
+	 */
+	public string $journeyId;
+
+	/**
+	 * The step answered.
+	 *
+	 * @var string
+	 */
+	public string $stepId;
+
+	/**
+	 * The answers, keyed by field name.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $answers;
+
+	/**
+	 * The run's draft id, else its Idempotency-Key; null stamps nothing.
+	 *
+	 * @var string|null
+	 */
+	public ?string $reference;
+
 	/**
 	 * Constructor.
 	 *
-	 * @param string                     $journeyId The journey object's uuid.
-	 * @param string                     $stepId    The step answered.
+	 * @param JourneyStepInput           $input     The journey, the step, the answers and the run's reference.
 	 * @param list<array<string, mixed>> $writes    The step's writes, in declared order.
-	 * @param array<string, mixed>       $answers   The answers, keyed by field name.
 	 * @param FormSubmitter              $submitter Who runs it, scoped to the journey, without a draft to leave.
-	 * @param string|null                $reference The run's draft id, else its Idempotency-Key; null stamps nothing.
 	 */
 	public function __construct(
-		public string $journeyId,
-		public string $stepId,
+		JourneyStepInput $input,
 		public array $writes,
-		public array $answers,
 		public FormSubmitter $submitter,
-		public ?string $reference=null,
 	) {
+		$this->journeyId = $input->journeyId;
+		$this->stepId    = $input->stepId;
+		$this->answers   = $input->answers;
+		$this->reference = $input->reference;
 	}//end __construct()
 }//end class
