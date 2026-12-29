@@ -1166,3 +1166,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T06:10:03Z cc-1 run-end ~25m reason:other: sandbox clock ran slow; both slices done, review queue empty, tool refusals on first Bash call retried stories:ConductionNL/openregister#16981
 2026-12-29T06:19:17Z cc-2 end ConductionNL/learniq#3614 slice CourseDayFacts test, PR #4058; 9 reviews approved (versioniq#1472, stackiq#3550 #3551 #3554 #3555 #3556, hermiq#2984, openregister#21357, launchpad#5107 #5108 #5109)
 - 2026-12-29T06:19:17Z cc-2 run-end 41m reason:other: queue emptied and a coverage slice opened; the remaining 4 minutes are too short for another review stories:ConductionNL/learniq#3614
+2026-12-29T06:21:52Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
