@@ -2200,3 +2200,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T21:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:26:20Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:27:18Z bb-1 end ConductionNL/openregister#21758,#21759,#21807 dossiq#10715 stackiq#3643,#3647,#3650,#3651 keepiq#3015 portaliq#5918 reviewed and approved (10); learniq#3997 held (nextcloud-vue peer range, nextcloud-vue#3710)
+- 2026-12-29T21:27:18Z bb-1 run-end 50m reason:other: 10m lost to core API quota reset (20:42-20:52); two steps refused by auto mode (accept of keepiq#2884 under bb-6, conflict merge on opencatalogi#4065); other queue items claimed by siblings stories:none
