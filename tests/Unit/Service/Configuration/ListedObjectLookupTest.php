@@ -38,8 +38,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(ListedObjectLookup::class)]
 #[UsesClass(ListedSeed::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ListedObjectLookupTest extends TestCase
 {
 

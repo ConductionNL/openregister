@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
@@ -31,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 #[CoversClass(WebhookMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class WebhookMapperTenantedTableTest extends TestCase {
 
 	/**

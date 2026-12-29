@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
 use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
@@ -21,7 +20,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(HeldGrantChangeLog::class)]
-#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
 final class HeldGrantChangeLogTest extends TestCase {
 
 	/**

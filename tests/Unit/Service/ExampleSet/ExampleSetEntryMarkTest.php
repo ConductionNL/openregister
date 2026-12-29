@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryMark;
@@ -33,8 +32,8 @@ use PHPUnit\Framework\TestCase;
  * A secret keeps only a fingerprint, a floor says so, an exact value is left as it is.
  */
 #[CoversClass(ExampleSetEntryMark::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
 final class ExampleSetEntryMarkTest extends TestCase
 {
     /**

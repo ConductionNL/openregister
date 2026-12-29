@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\ObjectCopyPair;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins which object is the source and which the copy.
  */
 #[CoversClass(ObjectCopyPair::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectCopyPairTest extends TestCase {
 
 	/**

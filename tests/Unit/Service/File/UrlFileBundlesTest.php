@@ -18,7 +18,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
@@ -37,9 +36,9 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(UrlFileIntake::class)]
 #[CoversClass(UrlFileProvenance::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
 final class UrlFileBundlesTest extends TestCase {
 	public function testIntakeKeepsTheFetchTheChecksAndTheCeiling(): void {
 		$fetcher   = new UrlFileFetcher($this->createMock(UrlStreamOpener::class));

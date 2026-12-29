@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\JourneyNextRuleCheck;
 use OCA\OpenRegister\Service\Form\JourneyStepContext;
@@ -37,9 +36,9 @@ use PHPUnit\Framework\TestCase;
  * A rule to a declared step with known operators passes; an unknown target or operator is named.
  */
 #[CoversClass(JourneyNextRuleCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class JourneyNextRuleCheckTest extends TestCase {
 
 	/**

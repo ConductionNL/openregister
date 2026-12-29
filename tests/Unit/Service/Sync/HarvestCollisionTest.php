@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\HarvestCollision;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins what a HarvestCollision carries.
  */
 #[CoversClass(HarvestCollision::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class HarvestCollisionTest extends TestCase {
 
 	/**

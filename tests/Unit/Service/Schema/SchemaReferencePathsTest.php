@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\Schema\SchemaReferencePaths;
 use OCA\OpenRegister\Service\Schema\SchemaSlugMove;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins SchemaReferencePaths::rewrite() and restore().
  */
 #[CoversClass(SchemaReferencePaths::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
 class SchemaReferencePathsTest extends TestCase {
 
 	/**

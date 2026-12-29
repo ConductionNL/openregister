@@ -30,24 +30,25 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The notifications app shows getParsedActions() only, and setIcon() takes an absolute URL only.
- *
- * @covers \OCA\OpenRegister\Notification\Notifier
- * @covers \OCA\OpenRegister\Notification\SubjectRenderer
- * @covers \OCA\OpenRegister\Notification\SubjectRenderers
- * @uses \OCA\OpenRegister\Notification\SubjectRendererList
- * @covers \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\ReportSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\WorkSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\AccessSubjectRenderer
- * @covers \OCA\OpenRegister\Notification\DelegationConsentRenderer
- * @covers \OCA\OpenRegister\Notification\ConsentPromptDraft
- * @covers \OCA\OpenRegister\Notification\DisplayNames
  */
+#[CoversClass(\OCA\OpenRegister\Notification\Notifier::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\SubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\SubjectRenderers::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRendererList::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\ArchivalSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\ReportSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\WorkSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\AccessSubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\DelegationConsentRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\ConsentPromptDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
 class NotifierPlatformContractTest extends TestCase {
 	private const BASE = 'https://cloud.example/index.php/apps/openregister/api/delegations/g-1/answer';
 

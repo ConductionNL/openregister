@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -119,4 +120,28 @@ interface MagicObjectFinderInterface {
 	 * @psalm-return list<ObjectEntity>
 	 */
 	public function findBySchema(int $schemaId, ?int $limit = null, ?int $offset = null, ?array $filter = null): array;
+
+	/**
+	 * Find one live object by id, uuid or slug, in its table when given, else across the tables.
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findOne(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity;
+
+	/**
+	 * The same lookup as findOne() without the RBAC and multitenancy filters, for system work.
+	 *
+	 * @param string|int          $identifier The id, uuid or slug.
+	 * @param RegisterSchema|null $table      The register and schema whose table to search, or null to scan.
+	 *
+	 * @return ObjectEntity
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	public function findUnscoped(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity;
 }//end interface

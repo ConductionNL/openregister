@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Files\Controller\Support\FileAccessScopes;
 use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
 use OCA\OpenRegister\Files\Service\File\FileChangeScope;
@@ -32,9 +31,9 @@ use PHPUnit\Framework\TestCase;
  * The scopes come back under their own names, and a domain built without them has none.
  */
 #[CoversClass(FileAccessScopes::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileChangeScope::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\FileChangeScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
 class FileAccessScopesTest extends TestCase {
 
 	/**

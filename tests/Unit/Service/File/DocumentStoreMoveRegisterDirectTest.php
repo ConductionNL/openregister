@@ -58,7 +58,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\DocumentRegisterMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DocumentRegisterMove::class)]
 final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
