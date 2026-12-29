@@ -2467,3 +2467,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T06:48:24Z dd-8 end ConductionNL/openregister#17037 two coverage slices into feature/test-coverage: #21376 SourceText, #21381 TaskInboxCaller; review queue empty; #17561 held by dd-3's lock
 - 2026-12-29T06:48:24Z dd-8 run-end 46m reason:other: time used, review queue empty all run stories:ConductionNL/openregister#17037
+2026-12-29T06:49:11Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
