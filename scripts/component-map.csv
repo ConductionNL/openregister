@@ -715,8 +715,8 @@ Controller/Support/TransferDueRecords.php,12,Controller,Access,Access/Controller
 Controller/Support/TransferLists.php,11,Controller,Access,Access/Controller/Support/TransferLists.php,0,,Compliance
 Controller/Support/TransferDispatch.php,12,Controller,Access,Access/Controller/Support/TransferDispatch.php,0,,Compliance
 Controller/Support/TransferExecution.php,11,Controller,Access,Access/Controller/Support/TransferExecution.php,0,,Compliance
-Controller/Support/TranslationControllerServices.php,16,Controller,Flows,Flows/Controller/Support/TranslationControllerServices.php,0,,Configuration
-Controller/Support/TranslationMappers.php,,Controller,,,,,Configuration
+Controller/Support/TranslationControllerServices.php,16,Controller,Flows,Flows/Controller/Support/TranslationControllerServices.php,0,,Core
+Controller/Support/TranslationMappers.php,,Controller,,,,,Core
 Controller/Support/ValidationWindow.php,26,Controller,Service,Service/Controller/Support/ValidationWindow.php,0,,Core
 Controller/Support/WebhookLogQuery.php,9,Controller,Integrations,Integrations/Controller/Support/WebhookLogQuery.php,0,,Integrations
 Controller/Support/WebhooksControllerServices.php,10,Controller,Integrations,Integrations/Controller/Support/WebhooksControllerServices.php,0,,Integrations
@@ -3613,6 +3613,7 @@ Service/ObjectAction/ObjectActionSelfAssign.php,37,Service,Flows,Flows/Service/O
 Service/ObjectAction/ObjectActionSelfAssignShape.php,30,Service,Flows,Flows/Service/ObjectAction/ObjectActionSelfAssignShape.php,0,,Processes
 Service/ObjectAction/ObjectActionShape.php,113,Service,Flows,Flows/Service/ObjectAction/ObjectActionShape.php,0,,Processes
 Service/ObjectAction/ObjectActionStepsFlow.php,114,Service,Flows,Flows/Service/ObjectAction/ObjectActionStepsFlow.php,0,,Processes
+Service/ObjectAction/ObjectActionStepsShape.php,40,Service,Flows,Flows/Service/ObjectAction/ObjectActionStepsShape.php,0,,Processes
 Service/ObjectAction/ObjectActionValidator.php,75,Service,Flows,Flows/Service/ObjectAction/ObjectActionValidator.php,0,316,Processes
 Service/ObjectAction/ObjectActionWriters.php,11,Service,Flows,Flows/Service/ObjectAction/ObjectActionWriters.php,0,,Processes
 Service/ObjectLinkSeeds.php,102,Service,Integrations,Integrations/Service/ObjectLinkSeeds.php,0,,Integrations
@@ -3717,6 +3718,7 @@ Service/Outbound/ProxySettings.php,116,Service,Integrations,Integrations/Service
 Service/PageSearch.php,22,Service,Integrations,Integrations/Service/PageSearch.php,0,,Integrations
 Service/Party/PartyAnnotationValidator.php,91,Service,Service,Service/Party/PartyAnnotationValidator.php,0,,Processes
 Service/Party/PartyDefinition.php,88,Service,Work,Work/Service/Party/PartyDefinition.php,0,309,Processes
+Service/Party/PartyDefinitionReader.php,63,Service,Work,Work/Service/Party/PartyDefinitionReader.php,0,,Processes
 Service/Party/PartyIndicatorGuard.php,80,Service,Work,Work/Service/Party/PartyIndicatorGuard.php,1,312,Processes
 Service/Party/PartyLinkWriter.php,83,Service,Work,Work/Service/Party/PartyLinkWriter.php,0,,Processes
 Service/Party/PartyAddressUnion.php,,Service,Work,Work/Service/Party/PartyAddressUnion.php,0,,Processes
@@ -3860,6 +3862,7 @@ Service/Rbac/SettingsChangeAuditor.php,143,Service,Access,Access/Service/Rbac/Se
 Service/Rbac/ShareGrantAttributes.php,66,Service,Access,Access/Service/Rbac/ShareGrantAttributes.php,0,,Core
 Service/Rbac/ShareTimeWriter.php,24,Service,Access,Access/Service/Rbac/ShareTimeWriter.php,0,,Core
 Service/Rbac/StoredRuleBlocks.php,66,Service,Service,Service/Rbac/StoredRuleBlocks.php,0,,Core
+Service/Rbac/StoredTokenGrant.php,65,Service,Access,Access/Service/Rbac/StoredTokenGrant.php,0,,Core
 Service/Rbac/TokenGrant.php,109,Service,Access,Access/Service/Rbac/TokenGrant.php,0,,Core
 Service/Rbac/TokenGrantNarrower.php,102,Service,Access,Access/Service/Rbac/TokenGrantNarrower.php,0,,Core
 Service/Rbac/TokenGrantRateLimiter.php,59,Service,Access,Access/Service/Rbac/TokenGrantRateLimiter.php,0,,Core
@@ -6141,6 +6144,7 @@ Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
 Service/ObjectAction/ObjectActionElevationAttribution.php,,Service,,,,,Processes
 Listener/CoreListenerRegistrar.php,,Listener,,,,,Core
+Listener/CoreListenerSlots.php,,Listener,,,,,Core
 Listener/Registrar/ComplianceListenerRegistrar.php,,Listener,,,,,Compliance
 Listener/Registrar/IntegrationsListenerRegistrar.php,,Listener,,,,,Integrations
 Listener/Registrar/IntegrationWebhookEvents.php,,Listener,,,,,Integrations
@@ -6977,6 +6981,7 @@ Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Controller/Support/FederatedWriteTargets.php,,Controller,,,,,Integrations
 Controller/Support/FederatedSharePage.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareScope.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkPropertyColumns.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkBatch.php,,Db,,,,,Core
@@ -7277,7 +7282,6 @@ Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
 Service/LogServiceInterface.php,,Service,,,,,Compliance
-Repair/Support/WorkingCalendarStore.php,,Repair,,,,,Processes
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
 Controller/Support/CeilingGrants.php,,Controller,,,,,Core
