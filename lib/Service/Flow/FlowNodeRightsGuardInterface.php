@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsListInterface;
 use OCP\IUser;
 
 /**
@@ -30,7 +31,7 @@ use OCP\IUser;
  *
  * The administrator's node map itself is the Core port it extends.
  */
-interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface {
+interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface, FlowNodeRightsListInterface {
 
 	/**
 	 * The right a step of this type and configuration needs, or null.

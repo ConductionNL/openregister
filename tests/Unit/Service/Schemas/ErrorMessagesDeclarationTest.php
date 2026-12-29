@@ -69,6 +69,26 @@ class ErrorMessagesDeclarationTest extends TestCase {
 	}//end testAMessageOfAnotherShapeIsRefused()
 
 	/**
+	 * The refusals name the key and the property in one form: 'x-error-messages.<keyword>' at '<path>'.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalsNameTheKeyAndThePathInOneForm(): void {
+		$this->assertRefused(
+			messages: ['pattern' => 42],
+			fragments: ["'x-error-messages.pattern' at '/postcode' must be a non-empty string or a map from language tags to strings"]
+		);
+		$this->assertRefused(
+			messages: ['pattern' => ['nl' => '']],
+			fragments: ["'x-error-messages.pattern' at '/postcode' must have a non-empty string for 'nl'"]
+		);
+		$this->assertRefused(
+			messages: ['pattern' => ['Dutch' => 'Vul een postcode in.']],
+			fragments: ["'x-error-messages.pattern' at '/postcode' uses 'Dutch', which is not a valid BCP-47 language tag"]
+		);
+	}//end testTheRefusalsNameTheKeyAndThePathInOneForm()
+
+	/**
 	 * A language tag that is not BCP 47 is refused.
 	 *
 	 * @return void

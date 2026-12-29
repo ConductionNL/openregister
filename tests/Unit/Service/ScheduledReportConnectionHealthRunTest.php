@@ -98,6 +98,7 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 		$this->mapper = $this->createMock(ScheduledReportMapper::class);
 		$this->mapper->method('update')->willReturnArgument(0);
 		$this->mapper->method('insert')->willReturnArgument(0);
+		$this->mapper->method('newReport')->willReturnCallback(static fn (): ScheduledReport => new ScheduledReport());
 		$this->mailer = $this->createMock(IMailer::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->builder = $this->createMock(ConnectionHealthReportBuilder::class);

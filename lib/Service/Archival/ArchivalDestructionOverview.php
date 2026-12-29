@@ -151,7 +151,7 @@ class ArchivalDestructionOverview {
 	 */
 	private function listTitle(ObjectEntity $list, array $data): string {
 		foreach ([($data['title'] ?? null), ($data['name'] ?? null), $list->getName()] as $candidate) {
-			if (is_string($candidate) === true && trim($candidate) !== '' && $candidate !== $list->getUuid()) {
+			if (self::isTitle(candidate: $candidate, uuid: $list->getUuid()) === true) {
 				return trim($candidate);
 			}
 		}
@@ -163,6 +163,18 @@ class ArchivalDestructionOverview {
 
 		return $this->l10n->t('Destruction list of %s', [$createdAt]);
 	}//end listTitle()
+
+	/**
+	 * Whether a candidate title is a non-blank string other than the list's uuid.
+	 *
+	 * @param mixed       $candidate The candidate.
+	 * @param string|null $uuid      The list's uuid.
+	 *
+	 * @return bool True when it can serve as the title.
+	 */
+	private static function isTitle(mixed $candidate, string|null $uuid): bool {
+		return is_string($candidate) === true && trim($candidate) !== '' && $candidate !== $uuid;
+	}//end isTitle()
 
 	/**
 	 * The label a destruction list status is shown with.

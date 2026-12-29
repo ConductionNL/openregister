@@ -64,7 +64,7 @@ final class LinkSubjects {
 	 */
 	public function subjectOf(array $json): array {
 		$self = (array)($json['@self'] ?? []);
-		$uuid = trim((string)($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? ''))));
+		$uuid = $this->uuidOf(json: $json, self: $self);
 		if ($uuid === '') {
 			throw new RuntimeException($this->l10n->t('The link step could not tell which object the item is.'));
 		}
@@ -75,6 +75,18 @@ final class LinkSubjects {
 			'schema' => (string)($self['schema'] ?? ''),
 		];
 	}//end subjectOf()
+
+	/**
+	 * The item's uuid: its `uuid`, else its `@self` id, else its `id`; blank when none.
+	 *
+	 * @param array<string, mixed> $json The item's record.
+	 * @param array<string, mixed> $self The record's `@self` block.
+	 *
+	 * @return string
+	 */
+	private function uuidOf(array $json, array $self): string {
+		return trim((string)($json['uuid'] ?? ($self['id'] ?? ($json['id'] ?? ''))));
+	}//end uuidOf()
 
 	/**
 	 * The item's object, looked up to write back to.

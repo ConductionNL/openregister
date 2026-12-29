@@ -149,18 +149,40 @@ final class SanitizationReport implements JsonSerializable {
 		?SanitizationHiddenCounts $hidden = null,
 		?array $unmaskableFields = null,
 	) {
-		$this->commentsRemoved = $revisions->commentsRemoved;
-		$this->trackedChangesAccepted = $revisions->trackedChangesAccepted;
-		$this->trackedChangesDropped = $revisions->trackedChangesDropped;
-		$this->revisionAttributesStripped = $revisions->revisionAttributesStripped;
-		$this->hyperlinksFlattened = $structure->hyperlinksFlattened;
-		$this->metadataFieldsScrubbed = $structure->metadataFieldsScrubbed;
-		$this->customXmlPartsDropped = $structure->customXmlPartsDropped;
-		$this->fieldCodesStripped = $structure->fieldCodesStripped;
+		$this->copyRevisionCounts(revisions: $revisions);
+		$this->copyStructureCounts(structure: $structure);
 		$this->sentinelApplied = $sentinelApplied;
 		$this->hidden = $hidden;
 		$this->unmaskableFields = $unmaskableFields;
 	}//end __construct()
+
+	/**
+	 * Copy the revision counts onto their own properties.
+	 *
+	 * @param SanitizationRevisionCounts $revisions Comments and tracked changes removed.
+	 *
+	 * @return void
+	 */
+	private function copyRevisionCounts(SanitizationRevisionCounts $revisions): void {
+		$this->commentsRemoved = $revisions->commentsRemoved;
+		$this->trackedChangesAccepted = $revisions->trackedChangesAccepted;
+		$this->trackedChangesDropped = $revisions->trackedChangesDropped;
+		$this->revisionAttributesStripped = $revisions->revisionAttributesStripped;
+	}//end copyRevisionCounts()
+
+	/**
+	 * Copy the structure counts onto their own properties.
+	 *
+	 * @param SanitizationStructureCounts $structure Hyperlinks, metadata, custom XML and field codes removed.
+	 *
+	 * @return void
+	 */
+	private function copyStructureCounts(SanitizationStructureCounts $structure): void {
+		$this->hyperlinksFlattened = $structure->hyperlinksFlattened;
+		$this->metadataFieldsScrubbed = $structure->metadataFieldsScrubbed;
+		$this->customXmlPartsDropped = $structure->customXmlPartsDropped;
+		$this->fieldCodesStripped = $structure->fieldCodesStripped;
+	}//end copyStructureCounts()
 
 	/**
 	 * Serialise to a stable, ordered associative array.

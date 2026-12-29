@@ -141,9 +141,7 @@ final class BaseImportHistoryTest extends TestCase {
 			policy: 'upsert',
 			user: null
 		);
-		foreach ($uuids as $rowId => $uuid) {
-			$pass->remember(table: 'Meldingen', rowId: (string) $rowId, uuid: $uuid);
-		}
+		$pass->remember(table: 'Meldingen', rows: $uuids);
 
 		return $pass;
 	}

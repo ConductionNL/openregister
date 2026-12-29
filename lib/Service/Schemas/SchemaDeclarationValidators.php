@@ -22,12 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
-use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator;
-use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
-use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator;
-use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
 use OCA\OpenRegister\Service\Relation\LinkExposureInterface;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
@@ -72,33 +66,6 @@ final class SchemaDeclarationValidators {
 	public static function relationTypes(): RelationTypeResolverInterface {
 		return new RelationTypeResolver();
 	}//end relationTypes()
-
-	/**
-	 * A fresh external-link annotation validator.
-	 *
-	 * @return ExternalLinkAnnotationValidatorInterface
-	 */
-	public static function externalLinks(): ExternalLinkAnnotationValidatorInterface {
-		return new ExternalLinkAnnotationValidator();
-	}//end externalLinks()
-
-	/**
-	 * A fresh registry annotation validator.
-	 *
-	 * @return RegistryAnnotationValidatorInterface
-	 */
-	public static function registry(): RegistryAnnotationValidatorInterface {
-		return new RegistryAnnotationValidator();
-	}//end registry()
-
-	/**
-	 * A fresh consent annotation validator.
-	 *
-	 * @return ConsentAnnotationValidatorInterface
-	 */
-	public static function consent(): ConsentAnnotationValidatorInterface {
-		return new ConsentAnnotationValidator();
-	}//end consent()
 
 	/**
 	 * A fresh extending-form declaration validator.

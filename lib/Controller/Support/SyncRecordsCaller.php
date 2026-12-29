@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Bundles the user session, the group manager and the logger of the sync record queue endpoint.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class SyncRecordsCaller {
 
@@ -41,7 +41,7 @@ final class SyncRecordsCaller {
 	 * @param IGroupManager   $groupManager The admin check.
 	 * @param LoggerInterface $logger       Logs a failed resolution.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,
@@ -55,7 +55,7 @@ final class SyncRecordsCaller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function isAdmin(): bool {
 		$user = $this->userSession->getUser();
@@ -71,7 +71,7 @@ final class SyncRecordsCaller {
 	 *
 	 * @return QueueAudience
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function queueAudience(): QueueAudience {
 		if ($this->isAdmin() === true) {
