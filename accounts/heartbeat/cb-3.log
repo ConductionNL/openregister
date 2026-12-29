@@ -320,3 +320,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T20:20:49Z cb-3 end ConductionNL/learniq#4154 planning comment for the Dashboard slice; reviews: thematiq#4115, buildiq#2896, openregister#19423 approved; dossiq#10949 returned unposted (not read in full)
 - 2026-12-29T20:20:49Z cb-3 run-end 33m reason:other: review queue emptied by siblings, next story slice (Dashboard) needs more than the time left stories:ConductionNL/learniq#4154
 2026-12-29T22:52:20Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:06:10Z cb-3 review buildiq#2900 APPROVE
+2026-12-29T23:12:15Z cb-3 review openregister#21871, filinq#3447, filinq#3448 APPROVE
+2026-12-29T23:18:23Z cb-3 review dossiq#10868, openregister#20794 APPROVE
+2026-12-29T23:21:59Z cb-3 review openregister#20797,20795,20801 APPROVE
+2026-12-29T23:24:29Z cb-3 review openregister#20807 CHANGES (superseded by base)
+2026-12-29T23:31:03Z cb-3 review portaliq#5614 FIXED (merged base)
+- 2026-12-29T23:33:15Z cb-3 run-end 40m reason:other: review queue held by sibling workers after 9 reviews (8 approved, 1 changes, 1 fixed-and-handed-back); no stories built stories:ConductionNL/buildiq#2900,ConductionNL/openregister#21871,ConductionNL/filinq#3447,ConductionNL/filinq#3448,ConductionNL/dossiq#10868,ConductionNL/openregister#20794,ConductionNL/openregister#20797,ConductionNL/openregister#20795,ConductionNL/openregister#20801,ConductionNL/openregister#20807,ConductionNL/portaliq#5614
