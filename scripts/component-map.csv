@@ -223,6 +223,7 @@ Command/PurgeObjectCommand.php,155,Command,Service,Service/Command/PurgeObjectCo
 Command/RechainAuditTrailCommand.php,87,Command,Compliance,Compliance/Command/RechainAuditTrailCommand.php,0,,Compliance
 Command/ReconcileMagicTablesCommand.php,229,Command,Configuration,Configuration/Command/ReconcileMagicTablesCommand.php,0,,Configuration
 Command/RelinkRegisterSchemasCommand.php,93,Command,Service,Service/Command/RelinkRegisterSchemasCommand.php,0,,Core
+Command/FlowsToObjectsCommand.php,,Command,,,,,Processes
 Command/RematerialiseCalculationsCommand.php,262,Command,Flows,Flows/Command/RematerialiseCalculationsCommand.php,0,,Processes
 Command/RematerialiseRun.php,53,Command,Flows,Flows/Command/RematerialiseRun.php,0,,Processes
 Command/ResetSchemaToShippedCommand.php,85,Command,Configuration,Configuration/Command/ResetSchemaToShippedCommand.php,0,,Configuration
@@ -1143,6 +1144,7 @@ Event/AgentDeletedEvent.php,14,Event,Event,Event/AgentDeletedEvent.php,0,,Integr
 Event/AgentRunRequestedEvent.php,71,Event,Event,Event/AgentRunRequestedEvent.php,19,,Processes
 Event/AgentUpdatedEvent.php,22,Event,Event,Event/AgentUpdatedEvent.php,0,,Kernel
 Event/AppWebhookEvents.php,87,Event,Event,Event/AppWebhookEvents.php,0,,Integrations
+Event/WebhookDeliveryRequestedEvent.php,,Event,,,,,Integrations
 Event/ApplicationCreatedEvent.php,14,Event,Event,Event/ApplicationCreatedEvent.php,0,,Kernel
 Event/ApplicationDeletedEvent.php,14,Event,Event,Event/ApplicationDeletedEvent.php,0,,Kernel
 Event/ApplicationUpdatedEvent.php,19,Event,Event,Event/ApplicationUpdatedEvent.php,0,,Kernel
@@ -5206,6 +5208,7 @@ Listener/PlatformShareRoutingListener.php,,Listener,,,,,Core
 Listener/ObjectFolderReshareGuard.php,,Listener,,,,,Core
 Repair/KeyAuditHashChain.php,,Repair,,,,,Compliance
 Service/AuditChainKey.php,,Service,,,,,Compliance
+Service/AuditSessionDigest.php,,Service,,,,,Compliance
 Db/HydrationKey.php,,Db,,,,,Kernel
 Exception/DatabaseErrorChain.php,,Exception,,,,,Kernel
 Repair/ReportReferenceLoopSchemas.php,,Repair,,,,,Processes
@@ -5680,6 +5683,7 @@ Service/Webhook/OwnedWebhookFieldRules.php,170,Service,,,,,Integrations
 Service/Webhook/OwnedObjectReader.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
+Service/Webhook/WebhookDeliveryWithhold.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
 Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluation.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance
@@ -5960,6 +5964,7 @@ Service/Lifecycle/TransitionMove.php,,Service,,,,,Kernel
 Service/Flow/Timer/EscalationNotice.php,,Service,,,,,Processes
 Service/Flow/Timer/TimerFiring.php,,Service,,,,,Processes
 Service/Security/SafeFetchUrl.php,,Service,,,,,Kernel
+Service/Security/UnresolvedHostException.php,,Service,,,,,Kernel
 Service/Capability/ToolReachLevels.php,,Service,,,,,Integrations
 Db/AuditTrail/ObjectAuditEvent.php,,Db,,,,,Kernel
 Db/AuditTrail/ObjectAuditEventOptions.php,,Db,,,,,Kernel
@@ -6115,6 +6120,7 @@ Db/AuditRecording/AuditTrailRecorder.php,,Db,,,,,Core
 Db/StoredMomentTrait.php,,Db,,,,,Processes
 Service/ObjectAction/ObjectActionElevationAttribution.php,,Service,,,,,Processes
 Listener/CoreListenerRegistrar.php,,Listener,,,,,Core
+Listener/CoreListenerSlots.php,,Listener,,,,,Core
 Listener/Registrar/ComplianceListenerRegistrar.php,,Listener,,,,,Compliance
 Listener/Registrar/IntegrationsListenerRegistrar.php,,Listener,,,,,Integrations
 Listener/Registrar/IntegrationWebhookEvents.php,,Listener,,,,,Integrations
@@ -7096,6 +7102,7 @@ Files/Controller/Support/ObjectFilesArchiveDownload.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfResidualCheck.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfStructureMeasure.php,,Files,,,,,Files
 Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
+Search/Service/Reporting/ReportGroupedColumns.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupedSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupedTable.php,,Search,,,,,Search
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
@@ -7265,6 +7272,10 @@ Service/Sparql/Parser/SparqlSyntaxException.php,48,Service,Service,Service/Sparq
 Service/Sparql/Parser/Token.php,50,Service,Service,Service/Sparql/Parser/Token.php,0,,Core
 Service/Sparql/Parser/TokenType.php,41,Service,Service,Service/Sparql/Parser/TokenType.php,0,,Core
 Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/Tokeniser.php,0,,Core
+Service/Sparql/Parser/Normaliser.php,332,Service,Service,Service/Sparql/Parser/Normaliser.php,0,,Core
+Service/Sparql/Parser/UnsupportedFeatureException.php,40,Service,Service,Service/Sparql/Parser/UnsupportedFeatureException.php,0,,Core
+Service/Sparql/Parser/PathExpansion.php,117,Service,Service,Service/Sparql/Parser/PathExpansion.php,0,,Core
+Service/Sparql/Parser/FilterPlacement.php,150,Service,Service,Service/Sparql/Parser/FilterPlacement.php,0,,Core
 Service/Shacl/CompiledShapes.php,,Service,,,,,Core
 Service/Shacl/Constraint/ClassConstraint.php,,Service,,,,,Core
 Service/Shacl/Constraint/ConstraintComponent.php,,Service,,,,,Core

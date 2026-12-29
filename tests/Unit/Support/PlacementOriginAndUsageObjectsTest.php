@@ -31,24 +31,24 @@ use OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\EntityPlacement
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntry
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @covers \OCA\OpenRegister\Db\UsageMeasurement
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\TenantUsage
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
- * @uses \OCA\OpenRegister\Db\GdprEntity
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\EntityPlacement::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[CoversClass(\OCA\OpenRegister\Db\UsageMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
 final class PlacementOriginAndUsageObjectsTest extends TestCase {
 
 	public function testEntityPlacementReadsTheEntityId(): void {
