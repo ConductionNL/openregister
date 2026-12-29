@@ -13,7 +13,6 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
-use OCA\OpenRegister\AppHost\Scheduling\CronScheduleEvaluator;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -145,7 +144,7 @@ class BundledManifestReadGoldenTest extends TestCase
 
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->never())->method($this->anything());
-        $loader = new ScheduleManifestLoader(appManager: $apps, cron: new CronScheduleEvaluator(), logger: $logger);
+        $loader = new ScheduleManifestLoader(appManager: $apps, logger: $logger);
         $this->assertNull($loader->loadForApp('demo'));
     }//end testAppWithoutPathIsAbsent()
 
@@ -171,6 +170,6 @@ class BundledManifestReadGoldenTest extends TestCase
      */
     private function scheduleLoader(LoggerInterface $logger): ScheduleManifestLoader
     {
-        return new ScheduleManifestLoader(appManager: $this->apps(), cron: new CronScheduleEvaluator(), logger: $logger);
+        return new ScheduleManifestLoader(appManager: $this->apps(), logger: $logger);
     }//end scheduleLoader()
 }//end class

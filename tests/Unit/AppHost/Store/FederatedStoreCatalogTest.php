@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\AppHost\Store\FederatedStoreCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearch::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearchCache::class)]

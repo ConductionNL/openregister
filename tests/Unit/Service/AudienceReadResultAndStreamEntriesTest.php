@@ -122,12 +122,12 @@ final class AudienceReadResultAndStreamEntriesTest extends TestCase {
 
 		$this->audience([])->writeRequested($entry, ['audienceGroups' => []]);
 		$this->assertSame(['staff'], $entry->audienceGroupList());
-		$this->audience([])->writeOnto($entry, [], 'public');
+		$this->audience([])->writeOnto($entry, []);
 		$this->assertSame([], $entry->audienceGroupList());
 
 		$public = new TimelineEntry();
 		$public->setVisibility('public');
-		$this->audience([])->writeOnto($public, null, 'public');
+		$this->audience([])->writeOnto($public, null);
 		$this->assertSame([], $public->audienceGroupList());
 		$this->assertSame(
 			'An entry for named groups is internal and cannot be public',

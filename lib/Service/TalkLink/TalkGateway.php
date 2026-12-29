@@ -61,7 +61,7 @@ final class TalkGateway {
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		public readonly LinkServiceRuntime $runtime,
 	) {
 	}//end __construct()
 

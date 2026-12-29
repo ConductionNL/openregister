@@ -294,8 +294,8 @@ final class MaskForm {
 		$keep = (int) ($form['n'] ?? 0);
 
 		return match ($form['form'] ?? null) {
-			self::FIRST => self::keep(value: $value, keep: $keep, fromStart: true),
-			self::LAST => self::keep(value: $value, keep: $keep, fromStart: false),
+			self::FIRST => self::keepFirst(value: $value, keep: $keep),
+			self::LAST => self::keepLast(value: $value, keep: $keep),
 			self::EMAIL_LOCAL => self::maskEmailLocal(value: $value),
 			self::GENERALISE => self::generalise(value: $value),
 			default => null,
@@ -303,27 +303,55 @@ final class MaskForm {
 	}//end masked()
 
 	/**
-	 * Keep n characters at the start or the end, mask the rest.
+	 * Keep the first n characters, mask the rest.
 	 *
-	 * @param string $value     The value.
-	 * @param int    $keep      How many characters stay visible.
-	 * @param bool   $fromStart Keep the first characters, else the last.
+	 * @param string $value The value.
+	 * @param int    $keep  How many characters stay visible.
 	 *
 	 * @return string|null The mask, or null when it would show more than half.
 	 */
-	private static function keep(string $value, int $keep, bool $fromStart): ?string {
+	private static function keepFirst(string $value, int $keep): ?string {
+		$masked = self::maskOfTheRest(value: $value, keep: $keep);
+		if ($masked === null) {
+			return null;
+		}
+
+		return mb_substr($value, 0, $keep).$masked;
+	}//end keepFirst()
+
+	/**
+	 * Keep the last n characters, mask the rest.
+	 *
+	 * @param string $value The value.
+	 * @param int    $keep  How many characters stay visible.
+	 *
+	 * @return string|null The mask, or null when it would show more than half.
+	 */
+	private static function keepLast(string $value, int $keep): ?string {
+		$masked = self::maskOfTheRest(value: $value, keep: $keep);
+		if ($masked === null) {
+			return null;
+		}
+
+		return $masked.mb_substr($value, (mb_strlen($value) - $keep));
+	}//end keepLast()
+
+	/**
+	 * The mask characters for all but n characters of a value.
+	 *
+	 * @param string $value The value.
+	 * @param int    $keep  How many characters stay visible.
+	 *
+	 * @return string|null The mask, or null when n is below one or would show more than half.
+	 */
+	private static function maskOfTheRest(string $value, int $keep): ?string {
 		$length = mb_strlen($value);
 		if ($keep < 1 || ($keep * 2) > $length) {
 			return null;
 		}
 
-		$masked = str_repeat(self::MASK, ($length - $keep));
-		if ($fromStart === true) {
-			return mb_substr($value, 0, $keep).$masked;
-		}
-
-		return $masked.mb_substr($value, ($length - $keep));
-	}//end keep()
+		return str_repeat(self::MASK, ($length - $keep));
+	}//end maskOfTheRest()
 
 	/**
 	 * Mask the local part of an e-mail address.

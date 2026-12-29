@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Interaction\ReadHistoryService
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Interaction\ProcessingListRead
- * @uses \OCA\OpenRegister\Service\ProcessingRead
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead
  */
 class ReadHistoryServiceAttributionTest extends TestCase {
 
