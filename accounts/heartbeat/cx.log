@@ -2000,3 +2000,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-29T02:33:13Z cx-2 run-end 1m reason:other: budget-stop week 99% (USAGE.md 02:08Z) stories:
 2026-12-29T02:34:53Z cx-5 end ConductionNL/openregister#19396 six interfacing slice PRs (#21242 #21248 #21251 #21253 #21254 #21255) into feature/refactoring; reran the cancelled checks on approved priority PR #17318
 - 2026-12-29T02:34:53Z cx-5 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#19396,ConductionNL/openregister#17318
+2026-12-29T02:40:02Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T02:40:02Z cx-3 budget-stop n/a/99
+- 2026-12-29T02:40:02Z cx-3 run-end 1m reason:other: budget-stop, week at 99% (USAGE 02:08Z, resets Jan 2 04:00) stories:
+2026-12-29T02:46:58Z cx-4 start
+2026-12-29T02:46:58Z cx-4 budget-stop n/a/99
+- 2026-12-29T02:46:58Z cx-4 run-end 1m reason:other: budget-stop week 99% (USAGE 02:08Z) stories:
