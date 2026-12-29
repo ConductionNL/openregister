@@ -54,7 +54,8 @@ Unlocks: property paths `*` and `+`, GROUP BY, HAVING, aggregates, subqueries, E
 
 Depends on: A, B, C (D and E for their features; the planner answers `unsupported_feature` for a node whose extension has not landed).
 
-- [x] F.1 Pattern resolution through the predicate map: type-bound schemas, predicate-bound schema unions, unbound-predicate unpivot, shared variables to joins, dataset restriction by `FROM` and route (REQ-SPQ-002, REQ-SPQ-006). 3 pt
+- [x] F.1 Pattern resolution through the predicate map: type-bound schemas, predicate-bound schema unions, shared variables to joins, dataset restriction by `FROM` and route (REQ-SPQ-002, REQ-SPQ-006). 3 pt
+- [ ] F.1b Unbound-predicate unpivot: a variable predicate becomes the unpivot scan of D.2 instead of `unsupported_feature`; depends on D.2 (REQ-SPQ-002, #21368). 2 pt
 - [ ] F.2 Built-in function library per dialect (`SqlDialect` next to `RbacSqlDialect`), XSD-typed comparisons on native columns, `or:search` to `_search` (REQ-SPQ-002, REQ-SPQ-007). 2 pt
 - [ ] F.3 Fixed-length paths, GRAPH binding to the register IRI, CONSTRUCT and DESCRIBE through `JsonLdSerializer` and `QuadsFromJsonLd` per matched object (rdf-serialisation design 4.3), result mapping to bindings (REQ-SPQ-002). 2 pt
 - [ ] F.4 W3C SPARQL 1.1 Query evaluation tests through a generated test schema, committed pass list per dialect. 1 pt
