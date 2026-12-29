@@ -55,6 +55,8 @@ final class SchemaMigrationInput {
 	 * The proposed definition a revalidation runs against, or null for the current one.
 	 *
 	 * @return array<string, mixed>|null The proposed definition.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function proposedDefinition(): ?array {
 		$proposed = $this->request->getParam('proposedDefinition');
@@ -69,6 +71,8 @@ final class SchemaMigrationInput {
 	 * How many objects a migration preview samples.
 	 *
 	 * @return int The sample size.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function sampleSize(): int {
 		return (int)($this->request->getParam('sample') ?? SchemaMigrationServiceInterface::DEFAULT_PREVIEW_SAMPLE);
@@ -78,6 +82,8 @@ final class SchemaMigrationInput {
 	 * The options sent with a migration.
 	 *
 	 * @return array<string, mixed> The options, empty when none were sent.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function options(): array {
 		$options = $this->request->getParam('options');
@@ -94,6 +100,8 @@ final class SchemaMigrationInput {
 	 * @param int $id The schema id.
 	 *
 	 * @return Schema|JSONResponse The schema or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function findSchema(int $id): Schema|JSONResponse {
 		try {
@@ -109,6 +117,8 @@ final class SchemaMigrationInput {
 	 * @param int $id The schema id.
 	 *
 	 * @return int|JSONResponse The register id, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function registerIdFor(int $id): int|JSONResponse {
 		$schema = $this->findSchema(id: $id);
@@ -125,6 +135,8 @@ final class SchemaMigrationInput {
 	 * @param int $id The schema id.
 	 *
 	 * @return int|JSONResponse The register id, or 422 when no register contains the schema.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function registerIdOf(int $id): int|JSONResponse {
 		$registerId = $this->domain->objectReader->resolveRegisterId(schemaId: $id);
@@ -141,6 +153,8 @@ final class SchemaMigrationInput {
 	 * @param int $id The schema id.
 	 *
 	 * @return array<mixed>|JSONResponse The plan, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function requestedPlan(int $id): array|JSONResponse {
 		$schema = $this->findSchema(id: $id);
@@ -162,6 +176,8 @@ final class SchemaMigrationInput {
 	 * @param int $id The schema id.
 	 *
 	 * @return array<mixed>|JSONResponse The plan, or the refusal (404, 422 with the problems).
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function validPlan(int $id): array|JSONResponse {
 		$plan = $this->requestedPlan(id: $id);

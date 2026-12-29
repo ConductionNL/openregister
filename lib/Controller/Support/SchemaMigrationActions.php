@@ -60,6 +60,8 @@ final class SchemaMigrationActions {
 	 * @param int $id The schema id.
 	 *
 	 * @return JSONResponse The created run, or an error.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function revalidate(int $id): JSONResponse {
 		$registerId = $this->input->registerIdFor(id: $id);
@@ -85,6 +87,8 @@ final class SchemaMigrationActions {
 	 * @param int $id The schema id.
 	 *
 	 * @return JSONResponse The sample results and rename warnings, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function previewMigration(int $id): JSONResponse {
 		$plan = $this->input->validPlan(id: $id);
@@ -114,6 +118,8 @@ final class SchemaMigrationActions {
 	 * @param int $id The schema id.
 	 *
 	 * @return JSONResponse The created run, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function migrate(int $id): JSONResponse {
 		$plan = $this->input->requestedPlan(id: $id);
@@ -147,6 +153,8 @@ final class SchemaMigrationActions {
 	 * @param int $run The run id.
 	 *
 	 * @return JSONResponse The rollback result, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function rollback(int $id, int $run): JSONResponse {
 		$entity = $this->reads->ofSchema(id: $id, run: $run);
@@ -171,6 +179,8 @@ final class SchemaMigrationActions {
 	 * @param array<mixed> $plan The migration plan.
 	 *
 	 * @return array<mixed> The warnings.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	private function renameWarnings(array $plan): array {
 		if ($this->domain->renameWarnings === null) {
@@ -186,6 +196,8 @@ final class SchemaMigrationActions {
 	 * @param SchemaRun $run The started run.
 	 *
 	 * @return JSONResponse The run, 201.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	private function enqueued(SchemaRun $run): JSONResponse {
 		$this->platform->jobList->add(JobHandles::SCHEMA_RUN, ['run_id' => $run->getId()]);
@@ -197,6 +209,8 @@ final class SchemaMigrationActions {
 	 * The signed-in user's id, or null without one.
 	 *
 	 * @return string|null The uid.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	private function currentUid(): ?string {
 		$user = $this->platform->userSession->getUser();
