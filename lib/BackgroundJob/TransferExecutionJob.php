@@ -121,21 +121,21 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @var SftpTransportInterface
 	 */
-	private readonly SftpTransportInterface $sftpTransport;
+	private SftpTransportInterface $sftpTransport;
 
 	/**
 	 * REST API transport.
 	 *
 	 * @var RestApiTransportInterface
 	 */
-	private readonly RestApiTransportInterface $restTransport;
+	private RestApiTransportInterface $restTransport;
 
 	/**
 	 * OpenConnector transport.
 	 *
 	 * @var OpenConnectorTransportInterface
 	 */
-	private readonly OpenConnectorTransportInterface $ocTransport;
+	private OpenConnectorTransportInterface $ocTransport;
 
 	/**
 	 * Background-job scheduler (re-enqueue).

@@ -123,6 +123,7 @@ class DecisionTableEvaluator implements DecisionTableEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function evaluate(array $decisionTable, array $inputs): array {
 		$declaredInputs = self::normaliseFields(fields: ($decisionTable['inputs'] ?? []));
 		$declaredOutputs = self::normaliseFields(fields: ($decisionTable['outputs'] ?? []));

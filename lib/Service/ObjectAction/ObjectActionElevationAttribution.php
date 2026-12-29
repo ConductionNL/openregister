@@ -46,9 +46,7 @@ final class ObjectActionElevationAttribution implements ElevationAttributionInte
 	#[\Override]
 	public function attributionFor(AuditTrail $row): ?array {
 		return ObjectActionElevationScope::attributionFor(
-			registerId: $row->getRegister(),
-			schemaId: $row->getSchema(),
-			verb: (string)$row->getAction()
+			write: new ElevatedWrite(schemaId: $row->getSchema(), registerId: $row->getRegister(), verb: (string)$row->getAction())
 		);
 	}//end attributionFor()
 }//end class

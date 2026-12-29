@@ -370,7 +370,7 @@ class MemberOfResolver {
 	 *
 	 * @return string[] The set.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DepartmentMatrixPersonValues::collect() is the one pure reader of a
+	 * @SuppressWarnings(PHPMD.StaticAccess) DepartmentMatrixPersonValues::collectFor() is the one pure reader of a
 	 *      user's values off rows that re-checks the user match; calling it keeps the two readers identical.
 	 */
 	private function setFrom(array $rows, MemberOfLookup $lookup): array {
@@ -382,11 +382,6 @@ class MemberOfResolver {
 			);
 		}
 
-		return DepartmentMatrixPersonValues::collect(
-			persons: $this->filter->countedRows(rows: $rows, spec: $spec),
-			property: $spec['property'],
-			match: $spec['match'],
-			userId: $lookup->userId
-		);
+		return DepartmentMatrixPersonValues::collectFor(persons: $this->filter->countedRows(rows: $rows, spec: $spec), lookup: $lookup);
 	}//end setFrom()
 }//end class

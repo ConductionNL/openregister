@@ -125,6 +125,46 @@ class Version1Date20260803000200Test extends TestCase {
 		$this->assertInstanceOf(\DateTime::class, $row['created']);
 	}
 
+	public function testEveryFlowColumnIsWrittenWithTheTriggerScopeAndNotes(): void {
+		$this->runBackfill(
+			tables: [$this->table('oc_openregister_table_7_12', self::FLOW_COLUMNS)],
+			rows: [
+				'oc_openregister_table_7_12' => [
+					[
+						'_uuid'            => 'u-9',
+						'name'             => 'On save',
+						'enabled'          => 'f',
+						'trigger'          => 'object.saved',
+						'trigger_register' => 'cases',
+						'trigger_schema'   => 'case',
+						'notes'            => 'Sends the receipt.',
+						'limits'           => ['maxSteps' => 10],
+					],
+				],
+			],
+			slugs: [7 => 'dossiq']
+		);
+
+		$row = $this->inserted[0];
+		$columns = array_keys($row);
+		sort($columns);
+		$this->assertSame(
+			[
+				'app', 'created', 'cron', 'description', 'edges', 'enabled', 'limits', 'name', 'nodes',
+				'notes', 'organisation', 'owner', 'trigger', 'trigger_register', 'trigger_schema', 'updated', 'uuid',
+			],
+			$columns
+		);
+		$this->assertSame('cases', $row['trigger_register']);
+		$this->assertSame('case', $row['trigger_schema']);
+		$this->assertSame('Sends the receipt.', $row['notes']);
+		$this->assertSame('{"maxSteps":10}', $row['limits']);
+		$this->assertNull($row['cron']);
+		$this->assertNull($row['nodes']);
+		$this->assertFalse($row['enabled']);
+		$this->assertSame($row['created'], $row['updated']);
+	}
+
 	public function testAnExplicitOwnerWinsOverTheObjectOwner(): void {
 		$this->runBackfill(
 			tables: [$this->table('oc_openregister_table_7_12', self::FLOW_COLUMNS)],

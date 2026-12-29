@@ -59,7 +59,7 @@ final class FlowNodeDeclarations {
 			self::assertTyped(node: $node, id: $id);
 			$this->assertExitsCanAlwaysBeTaken(node: $node, id: $id);
 			self::assertRetryWithinCaps(node: $node, id: $id);
-			self::assertErrorBranchLeadsSomewhere(flow: $flow, node: $node, id: $id);
+			self::assertErrorBranchLeadsSomewhere(flow: $flow, node: $node);
 
 			$nodes[$id] = $node;
 		}
@@ -187,9 +187,8 @@ final class FlowNodeDeclarations {
 	 * So it is refused when the flow is saved or published, not discovered at
 	 * run time.
 	 *
-	 * @param array  $flow The flow document.
-	 * @param array  $node The node.
-	 * @param string $id   Its id, for the message.
+	 * @param array $flow The flow document.
+	 * @param array $node The node, whose trimmed `id` extract() has already checked.
 	 *
 	 * @return void
 	 *
@@ -197,17 +196,17 @@ final class FlowNodeDeclarations {
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
 	 */
-	private static function assertErrorBranchLeadsSomewhere(array $flow, array $node, string $id): void {
+	private static function assertErrorBranchLeadsSomewhere(array $flow, array $node): void {
+		$id = trim((string)($node['id'] ?? ''));
 		if (FlowErrorPolicy::branches(step: $node) === false || self::hasErrorEdgeFrom(flow: $flow, id: $id) === true) {
 			return;
 		}
 
 		throw new InvalidArgumentException(
 			message: sprintf(
-				'Flow node "%s" sets onError to "branch" but no edge leaves its "error" output (an edge from "%s" '
+				'Flow node "%1$s" sets onError to "branch" but no edge leaves its "error" output (an edge from "%1$s" '
 				. 'with fromExit "error"). Its failed items would have nowhere to go; add that edge or choose '
 				. 'another onError policy.',
-				$id,
 				$id
 			)
 		);
