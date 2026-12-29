@@ -1064,6 +1064,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T11:49:00Z jc-1 run-end 47m reason:other: state-branch pushes (slice lock, claims) timed out repeatedly; stories:ConductionNL/pipelinq#5946
 2026-12-29T11:32:58Z jc-2 start
 - pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:43:56Z jc-2 end ConductionNL/openregister#17246 dd-2 findings fixed, pushed a83a2a2dd
+2026-12-29T11:54:32Z jc-8 end ConductionNL/hydra#978 realm drafted, no push access to ConductionNL/KeyCloak: QUESTION posted, status:needs-ruben; accepted shillinq#4638; approved keepiq#2927 #2932 #2935 #2939, portaliq#5832, dossiq#10953, openregister#21522 #21523; opened keepiq#2940 (CXF cards and IDs, found in a #2458 slice)
+- 2026-12-29T11:54:32Z jc-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/hydra#978,ConductionNL/keepiq#2458,ConductionNL/keepiq#2940
 2026-12-29T11:49:42Z jc-7 end reviews: approved buildiq#2854, integriq#5836, openregister#21521; integriq#5843 progress comment then unclaimed (red checks to check); closed 6 duplicate jc PRs (pipelinq#5965 #6009 #6010 #6011 #6029, keepiq#2632); accepting handed-back filinq#3267/#3268, pipelinq#5981/#5982 for idle jc workers refused by auto mode
 - 2026-12-29T11:49:42Z jc-7 run-end 47m reason:story-done-next-taken stories:none
 2026-12-29T11:50:04Z jc-1 end ConductionNL/pipelinq#5946 slice MailTransportController PR #6475; reviewed keepiq#2935, accepted 7 handed-back PRs
