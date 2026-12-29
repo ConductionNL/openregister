@@ -94,13 +94,14 @@ class ReportDateWindowTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($named);
-		ReportDateWindow::assertSection(template: $template, section: $section, index: 0);
+		ReportDateWindow::assertSection(template: $template, section: $section);
 	}//end testADatedOptionIsRefusedBeforeAnythingIsRead()
 
 	public function testDatedOptionsStayAllowedWithADateWindowOrWhenSwitchedOff(): void {
 		$template = self::template();
-		ReportDateWindow::assertSection(template: $template, section: ['compareWithPreviousYear' => false, 'years' => null], index: 0);
-		ReportDateWindow::assertSection(template: ['dateField' => 'bookedAt'], section: ['type' => 'series', 'interval' => 'month', 'years' => 3], index: 1);
+		ReportDateWindow::assertSection(template: $template, section: ['compareWithPreviousYear' => false, 'years' => null]);
+		ReportDateWindow::assertSection(template: $template, section: ['years' => 1]);
+		ReportDateWindow::assertSection(template: ['dateField' => 'bookedAt'], section: ['type' => 'series', 'interval' => 'month', 'years' => 3]);
 
 		$this->addToAssertionCount(1);
 	}//end testDatedOptionsStayAllowedWithADateWindowOrWhenSwitchedOff()

@@ -54,7 +54,6 @@ final class ReportDateWindow {
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
-	 * @param int|string           $index    The section's position, for the message.
 	 *
 	 * @return void
 	 *
@@ -62,25 +61,32 @@ final class ReportDateWindow {
 	 *
 	 * @spec openspec/changes/report-template-without-date-window/specs/rapportage-bi-export/spec.md
 	 */
-	public static function assertSection(array $template, array $section, int|string $index): void {
-		if (self::hasNoWindow(template: $template, section: $section) === false) {
+	public static function assertSection(array $template, array $section): void {
+		$asked = self::datedOptions(section: $section);
+		if ($asked === [] || self::hasNoWindow(template: $template, section: $section) === false) {
 			return;
 		}
 
+		throw new InvalidArgumentException(
+			sprintf('Section %s: `%s` needs a date property; the template has `dateField` none', (string)($section['key'] ?? ''), $asked[0])
+		);
+	}//end assertSection()
+
+	/**
+	 * The dated options a section asks for, a series section first.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return list<string>
+	 */
+	private static function datedOptions(array $section): array {
+		$asked = array_values(array_filter(self::DATED_OPTIONS, static fn (string $option): bool => self::isAsked(section: $section, option: $option)));
 		if ((string)($section['type'] ?? '') === 'series') {
-			throw new InvalidArgumentException(
-				sprintf('Section %s: a series section needs a date property; the template has `dateField` none', (string)$index)
-			);
+			array_unshift($asked, 'series section');
 		}
 
-		foreach (self::DATED_OPTIONS as $option) {
-			if (self::isAsked(section: $section, option: $option) === true) {
-				throw new InvalidArgumentException(
-					sprintf('Section %s: `%s` needs a date property; the template has `dateField` none', (string)$index, $option)
-				);
-			}
-		}
-	}//end assertSection()
+		return $asked;
+	}//end datedOptions()
 
 	/**
 	 * Whether the section counts without a date window.
@@ -102,7 +108,8 @@ final class ReportDateWindow {
 	}//end hasNoWindow()
 
 	/**
-	 * Whether a section asks for an option: present and not false or empty.
+	 * Whether a section asks for an option: present and not false or empty;
+	 * `years: 1` is the default and asks for nothing.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 * @param string               $option  The option.
@@ -111,6 +118,10 @@ final class ReportDateWindow {
 	 */
 	private static function isAsked(array $section, string $option): bool {
 		$value = ($section[$option] ?? null);
+		if ($option === 'years' && $value === 1) {
+			// One year is the default and compares nothing.
+			return false;
+		}
 
 		return $value !== null && $value !== false && $value !== '';
 	}//end isAsked()
