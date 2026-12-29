@@ -160,19 +160,11 @@ final class PartyProfile {
 	private function compareContents(array $expected, array $declared, string $path): array {
 		$type = ($expected['type'] ?? null);
 		if ($type === 'object' && is_array(($expected['properties'] ?? null)) === true) {
-			return $this->compare(
-				expected: $expected['properties'],
-				declared: (array) ($declared['properties'] ?? []),
-				prefix: $path.'.'
-			);
+			return $this->compare(expected: $expected['properties'], declared: (array) ($declared['properties'] ?? []), prefix: $path.'.');
 		}
 
 		if ($type === 'array' && is_array(($expected['items'] ?? null)) === true) {
-			return $this->compareProperty(
-				expected: $expected['items'],
-				declared: (array) ($declared['items'] ?? []),
-				path: $path.'[]'
-			);
+			return $this->compareProperty(expected: $expected['items'], declared: (array) ($declared['items'] ?? []), path: $path.'[]');
 		}
 
 		return [];

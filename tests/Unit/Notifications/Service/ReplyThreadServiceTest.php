@@ -23,23 +23,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 
 use OCA\OpenRegister\Db\RfcMessageIdColumn;
-use OCA\OpenRegister\Db\EmailLinkMapper;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver;
 use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\ReplyThreadService
- * @covers \OCA\OpenRegister\Db\RfcMessageIdColumn
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\ReplyThreadService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ReplyThreadServiceTest extends TestCase {
 
 	/** @var array<int, array<int, mixed>> The arguments of each read. */
@@ -54,7 +54,7 @@ class ReplyThreadServiceTest extends TestCase {
 	 * @return ReplyThreadService The service.
 	 */
 	private function service(array $links, array $readable): ReplyThreadService {
-		$mapper = $this->createMock(EmailLinkMapper::class);
+		$mapper = $this->createMock(EmailLinkMessageIdMapper::class);
 		$mapper->method('objectUuidsByRfcMessageId')->willReturnCallback(
 			static fn (string $rfcMessageId): array => ($links[$rfcMessageId] ?? [])
 		);

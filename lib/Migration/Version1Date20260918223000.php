@@ -45,20 +45,6 @@ use OCP\Migration\IOutput;
 class Version1Date20260918223000 extends TargetedMigrationStep {
 
 	/**
-	 * The timer table.
-	 *
-	 * @var string
-	 */
-	private const TABLE_TIMERS = 'openregister_flow_timers';
-
-	/**
-	 * The timer event ledger.
-	 *
-	 * @var string
-	 */
-	private const TABLE_EVENTS = 'openregister_flow_timer_events';
-
-	/**
 	 * The JSON file beside this migration that holds the timer and event columns it adds, per table (name => [type, options, line]).
 	 */
 	private const DATA_FILE = __DIR__ . '/flow-timer-event-columns.json';

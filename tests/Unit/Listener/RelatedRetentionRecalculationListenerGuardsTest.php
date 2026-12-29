@@ -33,15 +33,16 @@ use OCA\OpenRegister\Service\Archival\DependantRetentionIndexInterface;
 use OCP\BackgroundJob\IJobList;
 use OCP\DB\Exception as DbException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
 class RelatedRetentionRecalculationListenerGuardsTest extends TestCase {
 
 	/**
