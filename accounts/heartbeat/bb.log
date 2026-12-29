@@ -2015,6 +2015,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T17:33:37Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:34:43Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:41:09Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:10:17Z bb-13 run-end 33m reason:other: account API quota was exhausted until 17:52 (10 min lost); then 3 test-slice PRs approved (openregister#21738, #21751, opencatalogi#4132); queue then empty, own PRs all approved/awaiting merge or other accounts' red; versioniq has no unnamed-class test gap stories:ConductionNL/openregister#21738,ConductionNL/openregister#21751,ConductionNL/opencatalogi#4132
 2026-12-29T17:52:31Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:55:46Z bb-9 end ConductionNL/launchpad#5144 seed aligned with the proxy demo's groups, all board blocks added, PR #5161 open
