@@ -260,16 +260,17 @@ final class TaskInboxQueryReader {
 	 * than was asked for is exactly the failure this endpoint's scope rules
 	 * exist to prevent.
 	 *
-	 * @param string|null              $dueAfter  The raw lower bound.
-	 * @param string|null              $dueBefore The raw upper bound.
-	 * @param DateInputParserInterface $dates     Parses the two bounds.
+	 * @param array<string, string|null> $filters The list filters; dueAfter and dueBefore are the raw bounds.
+	 * @param DateInputParserInterface   $dates   Parses the two bounds.
 	 *
 	 * @return array{after: DateTime|null, before: DateTime|null, error: string|null}
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public static function dueWindow(?string $dueAfter, ?string $dueBefore, DateInputParserInterface $dates): array {
-		$after = self::parseInstant(value: $dueAfter, dates: $dates);
+	public static function dueWindow(array $filters, DateInputParserInterface $dates): array {
+		$dueAfter  = ($filters['dueAfter'] ?? null);
+		$dueBefore = ($filters['dueBefore'] ?? null);
+		$after     = self::parseInstant(value: $dueAfter, dates: $dates);
 		if (self::isUnparsed(raw: $dueAfter, parsed: $after) === true) {
 			return ['after' => null, 'before' => null, 'error' => 'dueAfter is not a valid instant'];
 		}

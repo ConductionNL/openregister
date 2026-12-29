@@ -375,7 +375,7 @@ class TaskController extends Controller {
 		// The derived-overdue filter takes its clock instant from the one
 		// derivation class, so filter and projection cannot disagree.
 		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
-		$window = TaskInboxQueryReader::dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore'], dates: $this->dates);
+		$window = TaskInboxQueryReader::dueWindow(filters: $query->filters, dates: $this->dates);
 		if ($window['error'] !== null) {
 			return (string)$window['error'];
 		}
