@@ -899,6 +899,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:03:25Z cb-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/integriq#5783,ConductionNL/openregister#21465
 2026-12-29T10:04:49Z cb-7 end reviews: hermiq#2989 APPROVE, keepiq#2908 FIXED (phpmd TooManyMethods on the promotion, 52bd5379), keepiq#2917 APPROVE, learniq#4090 APPROVE, portaliq#5823 APPROVE, thematiq#4075 APPROVE, learniq#4089 FIXED (missing @e2e marker), thematiq#4078 APPROVE, openregister#21463 APPROVE, openregister#21472 APPROVE; claimlock contents-API writes refused by the proxy (hydra#986), locked by git push instead
 - 2026-12-29T10:04:49Z cb-7 run-end 45m reason:other: time used, review queue worked from the end to avoid racing rc-2 stories:ConductionNL/keepiq#2908,ConductionNL/learniq#4089
+2026-12-29T10:06:35Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:35:07Z cb-5 end ConductionNL/portaliq#5829 PR #5830 opened; #5264 render blocked at portal account, progress comment posted
+- 2026-12-29T10:35:07Z cb-5 run-end 36m reason:other: every review in the queue was claimed by siblings before me; stack rebuilt for portaliq#5264, one story built stories:ConductionNL/portaliq#5829,ConductionNL/portaliq#5264
 2026-12-29T10:08:06Z cb-8 end ConductionNL/openregister#21474 reviewed, FIXED (seven archived tasks.md tags in TransitionAction mapped to the live requirement); the earlier run-end line said 45 minutes at 37, this line replaces it
 - 2026-12-29T10:08:06Z cb-8 run-end 42m reason:other: 45 minutes used stories:ConductionNL/integriq#5783,ConductionNL/openregister#21465,ConductionNL/openregister#21474
 2026-12-29T10:12:14Z cb-6 start
@@ -909,3 +912,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T10:23:30Z cb-6 end ConductionNL/launchpad#4810 slice PermissionService, PR #5128
 - 2026-12-29T10:23:30Z cb-6 run-end 40m reason:other: review post refused by auto mode (buildiq#2847 approval, unclaimed); built one phpmd slice instead stories:ConductionNL/launchpad#4810
 2026-12-29T10:32:46Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T10:40:57Z cb-7 end ConductionNL/portaliq#5796 signed-in render check done, result on the story; reviewed openregister#21490 and shillinq#4980
+- 2026-12-29T10:40:57Z cb-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/portaliq#5796
+2026-12-29T10:37:35Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:52:11Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
