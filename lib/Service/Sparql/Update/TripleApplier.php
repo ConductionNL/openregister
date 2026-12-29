@@ -164,7 +164,7 @@ final class TripleApplier {
 			$valueShape = $shape->items();
 		}
 
-		$value = $this->terms->convert(property: $valueShape, term: $triple[2], subject: self::label(term: $triple[0]));
+		$value = $this->terms->convert(property: $valueShape, term: new ObjectTerm(term: $triple[2], subject: self::label(term: $triple[0])));
 		if (isset($triple[2]['lang']) === true && is_array($value) === true) {
 			$patch->add(
 				op: self::operation(insert: $insert, single: 'set', removal: 'unset'),

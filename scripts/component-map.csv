@@ -6780,6 +6780,7 @@ Event/QuietEventTrait.php,,Event,,,,,Kernel
 Service/Sparql/Update/GraphToObjectMapper.php,,Service,,,,,Core
 Service/Sparql/Update/NodeShape.php,,Service,,,,,Core
 Service/Sparql/Update/ObjectPatch.php,,Service,,,,,Core
+Service/Sparql/Update/ObjectTerm.php,,Service,,,,,Core
 Service/Sparql/Update/SchemaTarget.php,,Service,,,,,Core
 Service/Sparql/Update/TermConverter.php,,Service,,,,,Core
 Service/Sparql/Update/UpdateCatalogue.php,,Service,,,,,Core
