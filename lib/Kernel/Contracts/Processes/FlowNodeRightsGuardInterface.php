@@ -6,8 +6,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Flow
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Processes
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Flow;
+namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
 use OCP\IUser;
 
 /**

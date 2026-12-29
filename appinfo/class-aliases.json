@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

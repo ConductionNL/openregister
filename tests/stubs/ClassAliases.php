@@ -41,6 +41,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Flow {
+	interface FlowNodeRightsGuardInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
