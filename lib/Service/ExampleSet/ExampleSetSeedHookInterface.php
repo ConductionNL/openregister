@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * An app's seed: applied with the set's accounts, reverted with what it recorded.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
  */
 interface ExampleSetSeedHookInterface {
 	/**
@@ -44,7 +44,7 @@ interface ExampleSetSeedHookInterface {
 	 *
 	 * @return array<string, mixed> What this call created, for revert(); [] when it created nothing.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function apply(string $seed, array $options): array;
 
@@ -56,7 +56,7 @@ interface ExampleSetSeedHookInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-name-an-app-seed-hook
 	 */
 	public function revert(string $seed, array $record): void;
 }//end interface

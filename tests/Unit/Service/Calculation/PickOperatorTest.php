@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * The fixture is a tender case whose procedure facts are answered properties,
  * a list of {name, value}, and the values its contract notice published.
  *
- * @spec openspec/changes/calculation-pick-operator/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class PickOperatorTest extends TestCase {
 

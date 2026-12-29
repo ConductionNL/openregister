@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -224,10 +224,10 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 	/**
 	 * A right service that lets the export through.
 	 *
-	 * @return ExportRightService
+	 * @return ExportRightServiceInterface
 	 */
-	private function granting(): ExportRightService {
-		$right = $this->createMock(ExportRightService::class);
+	private function granting(): ExportRightServiceInterface {
+		$right = $this->createMock(ExportRightServiceInterface::class);
 		$right->method('refusalForFilteredList')->willReturn(null);
 
 		return $right;
@@ -307,7 +307,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 				$this->callback(static fn (ExportCompletion $completion): bool => $completion->rowCount === 2 && $completion->format === 'tsv'),
 				$this->anything()
 			);
-		$this->containerWith([ExportRightService::class => $this->granting(), ExportAuditRecorderInterface::class => $recorder]);
+		$this->containerWith([ExportRightServiceInterface::class => $this->granting(), ExportAuditRecorderInterface::class => $recorder]);
 		$this->exportService->expects($this->once())->method('exportToTsv')->willReturn("naam\tstatus\nA\topen\nB\tdicht\n");
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
@@ -327,7 +327,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->signedIn();
 		$this->resolvable();
 		$this->asking('csv');
-		$this->containerWith([ExportRightService::class => $this->granting()]);
+		$this->containerWith([ExportRightServiceInterface::class => $this->granting()]);
 		$this->exportService->method('exportToCsv')->willReturn("naam\nA\n");
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains('Export audit recorder unresolvable'));
@@ -348,7 +348,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$runs->method('record')->willThrowException(new RuntimeException('disk full'));
 		$this->containerWith(
 			[
-				ExportRightService::class           => $this->granting(),
+				ExportRightServiceInterface::class           => $this->granting(),
 				ExportAuditRecorderInterface::class => $this->createMock(ExportAuditRecorderInterface::class),
 				ExportRunRecorder::class            => $runs,
 			]
@@ -369,9 +369,9 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->signedIn();
 		$this->resolvable();
 		$this->asking('csv');
-		$right = $this->createMock(ExportRightService::class);
+		$right = $this->createMock(ExportRightServiceInterface::class);
 		$right->method('refusalForFilteredList')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
-		$this->containerWith([ExportRightService::class => $right]);
+		$this->containerWith([ExportRightServiceInterface::class => $right]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
 		$response = $this->controller->export('1', '2', $this->objectService);
@@ -396,7 +396,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->container->method('has')->willReturnCallback(
 			static fn (string $id): bool => $id === \OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class
 		);
-		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $this->granting()]);
+		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => $guard, ExportRightServiceInterface::class => $this->granting()]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
 		$response = $this->controller->export('1', '2', $this->objectService);

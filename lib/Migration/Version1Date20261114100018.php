@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -42,10 +43,28 @@ use OCP\Migration\IOutput;
 class Version1Date20261114100018 extends TargetedMigrationStep {
 
 	/**
-	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
-	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 * The table's columns, in order: name => [type, options].
 	 */
-	private const TABLE_FILE = __DIR__ . '/document-moves-table.json';
+	private const COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'register_id'  => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'old_id'       => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'new_id'       => [Types::BIGINT, ['notnull' => false, 'unsigned' => true]],
+		'kind'         => [Types::STRING, ['notnull' => true, 'length' => 16]],
+		'version_time' => [Types::BIGINT, ['notnull' => false]],
+		'sha256'       => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'state'        => [Types::STRING, ['notnull' => true, 'length' => 16]],
+		'reason'       => [Types::STRING, ['notnull' => false, 'length' => 1024]],
+		'moved_at'     => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The table's indexes, in order: name => [columns, unique].
+	 */
+	private const INDEXES = [
+		'idx_or_docmove_reg_state' => [['register_id', 'state'], false],
+		'idx_or_docmove_old'       => [['old_id'], false],
+	];
 
 	/**
 	 * Change the database schema.
@@ -60,17 +79,21 @@ class Version1Date20261114100018 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+		/*
+		 * @var ISchemaWrapper $schema
+		 */
+
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_document_moves') === true) {
 			return $schema;
 		}
 
-		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
-		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
-		$blueprint->createIn(schema: $schema, tableName: 'openregister_document_moves');
+		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_document_moves');
+
 		$output->info('Created openregister_document_moves table');
 
 		return $schema;
+
 	}//end changeTargetedSchema()
 }//end class

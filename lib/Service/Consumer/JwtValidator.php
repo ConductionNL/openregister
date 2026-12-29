@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\ICacheFactory;
  * The algorithm always comes from the consumer's stored configuration, never
  * from the token: only that algorithm is loaded into the verifier.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class JwtValidator {
 
@@ -91,7 +91,7 @@ class JwtValidator {
 	 *
 	 * @param ICacheFactory|null $cacheFactory Distributed cache that remembers used token ids.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		private readonly ?ICacheFactory $cacheFactory = null,
@@ -114,7 +114,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When the token is empty or malformed, or names no issuer.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function decode(string $token): array {
 		if ($token === '') {
@@ -182,7 +182,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When no algorithm is pinned, the header differs, the algorithm is unsupported or the signature fails.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function verifyPinned(DecodedJwt $jwt, array $configuration): void {
 		$key = new JwsKey(
@@ -202,7 +202,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When no algorithm is pinned, the header differs or the algorithm is unsupported.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function pinnedAlgorithm(array $header, array $configuration): string {
 		$algorithm = ($configuration['algorithm'] ?? null);
@@ -247,7 +247,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When the HMAC secret is too short or the signature fails.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function verifyWithKey(string $token, JwsKey $key): void {
 		if ($this->hmacKeyTooShort(algorithm: $key->algorithm, key: $key->material) === true) {
@@ -268,7 +268,7 @@ class JwtValidator {
 	 *
 	 * @return bool True for an HMAC algorithm with a secret below HMAC_MIN_KEY_BYTES.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function hmacKeyTooShort(string $algorithm, string $key): bool {
 		if (isset(self::HMAC_MIN_KEY_BYTES[$algorithm]) === false) {
@@ -301,7 +301,7 @@ class JwtValidator {
 	 *
 	 * @return bool True when the signature is valid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function verifySignature(string $token, JwsKey $key): bool {
 		$parts = explode('.', $token);
@@ -335,7 +335,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When a claim refuses the token.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function validateClaims(array $payload): void {
 		$this->validateClaimsWithIssueSkew(payload: $payload, issueSkew: self::CLOCK_SKEW_SECONDS);
@@ -394,7 +394,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When the token has no time of creation.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function refuseMissingIssueTime(array $payload): void {
 		if (isset($payload['iat']) === false) {
@@ -416,7 +416,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When the issue time lies beyond the skew.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function refuseFutureIssueTime(ClaimValidationRun $run, int $skew): void {
 		if ($run->iat->getTimestamp() > ($run->now->getTimestamp() + $skew)) {
@@ -434,7 +434,7 @@ class JwtValidator {
 	 *
 	 * @return DateTime The expiry.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function expiryOf(ClaimValidationRun $run): DateTime {
 		$exp = clone $run->iat;
@@ -455,7 +455,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When the token has expired.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function refuseExpired(ClaimValidationRun $run): void {
 		if ($run->exp->diff($run->now)->format('%R') === '+') {
@@ -479,7 +479,7 @@ class JwtValidator {
 	 *
 	 * @throws AuthenticationException When the token is not yet valid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function refuseNotYetValid(ClaimValidationRun $run): void {
 		if (isset($run->payload['nbf']) === true
