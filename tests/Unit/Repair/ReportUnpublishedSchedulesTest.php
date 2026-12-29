@@ -23,6 +23,7 @@ use OCA\OpenRegister\Repair\ReportUnpublishedSchedules;
 use OCA\OpenRegister\Repair\Support\ScheduleSources;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -30,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * An on-disk schedule with no publisher is logged, not run.
  */
 #[CoversClass(\OCA\OpenRegister\Repair\ReportUnpublishedSchedules::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ScheduleSources::class)]
 class ReportUnpublishedSchedulesTest extends TestCase {
 	/**
 	 * Run the step against one app with one schedule.

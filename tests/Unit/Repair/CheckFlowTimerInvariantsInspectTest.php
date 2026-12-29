@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\FlowTimerTables::class)]
 class CheckFlowTimerInvariantsInspectTest extends TestCase {
 
 	/**

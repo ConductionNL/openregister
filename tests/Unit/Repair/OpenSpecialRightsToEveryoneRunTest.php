@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,6 +38,7 @@ use RuntimeException;
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\SpecialRightsStore::class)]
 class OpenSpecialRightsToEveryoneRunTest extends TestCase {
 
 	/**
