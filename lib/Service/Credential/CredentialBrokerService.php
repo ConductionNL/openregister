@@ -212,6 +212,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialAccessDeniedException When any guard fails closed (mapped to a static 403).
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level (mapped to a static 502).
 	 *
+	 * @deprecated Use send() with a BrokerCaller and a BrokerOutboundCall; request() leaves in the next major release.
+	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
@@ -226,21 +228,46 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		?string $body = null,
 		?string $actingUserId = null,
 	): array {
+		return $this->send(
+			caller: new BrokerCaller(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId),
+			call: new BrokerOutboundCall(method: $method, path: $path, headers: $headers, body: $body)
+		);
+	}//end request()
+
+	/**
+	 * Broker a single constrained outbound call: the typed form of {@see request()}.
+	 *
+	 * Every guard runs here, in the same order as before: access, allowed app, provider,
+	 * path and allow-rules, host lock. A null acting user is a system call; an empty one
+	 * is kept as given, as {@see request()} has always kept it.
+	 *
+	 * @param BrokerCaller       $caller The credential, the calling app and the acting user.
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream answer.
+	 *
+	 * @throws CredentialAccessDeniedException When a guard fails closed.
+	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	#[\Override]
+	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
 		$run = new BrokerCallRun();
-		$run->credentialId = $this->uuidFor(credentialId: $credentialId, actingUserId: $actingUserId);
-		$run->appId        = $appId;
-		$run->method       = strtoupper($method);
-		$run->matchPath    = $this->callGuard()->normalisePath(path: $path);
-		$run->path         = $path;
-		$run->headers      = $headers;
-		$run->body         = $body;
-		$run->actingUserId = $actingUserId;
+		$run->credentialId = $this->uuidFor(credentialId: $caller->credentialId, actingUserId: $caller->actingUserId);
+		$run->appId        = $caller->appId;
+		$run->method       = strtoupper($call->method);
+		$run->matchPath    = $this->callGuard()->normalisePath(path: $call->path);
+		$run->path         = $call->path;
+		$run->headers      = $call->headers;
+		$run->body         = $call->body;
+		$run->actingUserId = $caller->actingUserId;
 
 		$this->admitCall(run: $run);
 		$run->url = $this->lockedCallUrl(run: $run);
 
 		return $this->dispatchCall(run: $run);
-	}//end request()
+	}//end send()
 
 	/**
 	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the
@@ -535,22 +562,14 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-background-acting-user-resolution
 	 */
 	public function requestForBackgroundUser(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		if (trim($caller->actingUserId) === '') {
+		if (trim((string) $caller->actingUserId) === '') {
 			$this->deny(reason: 'a background call must name the user it acts for', credentialId: $caller->credentialId);
 		}
 
 		$previous = $this->ignoreSession;
 		$this->ignoreSession = true;
 		try {
-			return $this->request(
-				credentialId: $caller->credentialId,
-				appId: $caller->appId,
-				method: $call->method,
-				path: $call->path,
-				headers: $call->headers,
-				body: $call->body,
-				actingUserId: $caller->actingUserId
-			);
+			return $this->send(caller: $caller, call: $call);
 		} finally {
 			$this->ignoreSession = $previous;
 		}

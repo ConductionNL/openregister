@@ -30,14 +30,14 @@ final class BrokerCaller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $credentialId The `credential` object UUID.
-	 * @param string $appId        The calling app's own id.
-	 * @param string $actingUserId The task's user, from trusted server state.
+	 * @param string      $credentialId The `credential` object UUID.
+	 * @param string      $appId        The calling app's own id.
+	 * @param string|null $actingUserId The acting user: null for a system call (audited as `system`), otherwise the asserted user, kept as given.
 	 */
 	public function __construct(
 		public readonly string $credentialId,
 		public readonly string $appId,
-		public readonly string $actingUserId = '',
+		public readonly ?string $actingUserId = null,
 	) {
 	}//end __construct()
 }//end class
