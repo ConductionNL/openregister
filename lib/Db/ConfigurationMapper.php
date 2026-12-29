@@ -551,6 +551,9 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Multitenancy toggle is intentional
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findListing() with a ListQuery instead;
+	 *             the raw SQL search conditions have no replacement.
 	 */
 	#[\Override]
 	public function findAll(
