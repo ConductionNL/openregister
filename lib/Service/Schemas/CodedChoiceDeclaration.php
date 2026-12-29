@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory;
  * which turns a reportable authoring mistake into an outage. The refusal is on
  * the SAVE, where somebody is there to read it.
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 final class CodedChoiceDeclaration {
 
@@ -89,7 +89,7 @@ final class CodedChoiceDeclaration {
 	 *
 	 * @throws CodedChoiceException When the choices resolve to nothing or to two things.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public static function assert(array $property, string $path = ''): void {
 		$factory = new CodedPropertyDeclarationFactory();

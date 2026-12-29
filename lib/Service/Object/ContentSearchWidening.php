@@ -24,33 +24,38 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
- * The search query, the metadata page it produced and the caller's organisation.
+ * The search query, the metadata page it produced and which chunk owners may be answered.
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class ContentSearchWidening {
 
 	/**
+	 * Which chunk owners may be answered: the caller's organisation and the id restriction.
+	 *
+	 * @var ContentSearchReach
+	 */
+	public readonly ContentSearchReach $reach;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed>    $query         The original search query (`_search` and register/schema scope).
-	 * @param MetadataArmPage         $page          The page the metadata arm served.
-	 * @param string|null             $activeOrgUuid The caller's active organisation, forwarded to the overlap probe.
-	 * @param array<int, string>|null $ids           The ids or uuids the search is restricted to (a selection or a
-	 *                                               history predicate), or null for no restriction.
+	 * @param array<string, mixed>           $query      The original search query (`_search` and register/schema scope).
+	 * @param MetadataArmPage                $page       The page the metadata arm served.
+	 * @param ContentSearchReach|null        $reach      The caller's organisation and the id restriction; none when null.
 	 * @param array<int, array<int, string>> $termGroups The search term as the dictionary expanded it, one
-	 *                                               group of alternatives per word (#4038); empty when it
-	 *                                               was not expanded.
+	 *                                                   group of alternatives per word (#4038); empty when it
+	 *                                                   was not expanded.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public readonly array $query,
 		public readonly MetadataArmPage $page,
-		public readonly ?string $activeOrgUuid=null,
-		public readonly ?array $ids=null,
+		?ContentSearchReach $reach=null,
 		public readonly array $termGroups=[],
 	) {
+		$this->reach = ($reach ?? new ContentSearchReach());
 	}//end __construct()
 
 	/**
@@ -79,13 +84,6 @@ final class ContentSearchWidening {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function allowsId(ObjectEntity $object): bool {
-		if ($this->ids === null) {
-			return true;
-		}
-
-		$names = array_map('strval', $this->ids);
-
-		return in_array((string)$object->getUuid(), $names, true) === true
-			|| in_array((string)$object->getId(), $names, true) === true;
+		return $this->reach->allowsId(object: $object);
 	}//end allowsId()
 }//end class

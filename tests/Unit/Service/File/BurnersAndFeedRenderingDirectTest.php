@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
-use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
@@ -112,8 +111,7 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 
 		$rendering = new ObjectCalendarFeedRendering(
 			dateTimeZone: $this->createMock(IDateTimeZone::class),
-			container: $container,
-			writer: $this->createMock(IcalendarWriter::class)
+			container: $container
 		);
 
 		$this->assertSame($builder, $rendering->eventBuilder());

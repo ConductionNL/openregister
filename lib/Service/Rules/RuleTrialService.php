@@ -141,7 +141,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 		return $this->run(
 			run: new RuleTrialRun(
 				rule: $rule,
-				payload: $this->payloadOf(rule: $rule, object: $object, schema: $request->schema),
+				payload: $this->payloadOf(rule: $rule, stored: new RuleTrialObject(object: $object, schema: $request->schema)),
 				objectUuid: ($object->getUuid() ?? null)
 			)
 		);
@@ -157,21 +157,20 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 * condition reads the object as stored, as the save path's condition
 	 * document does.
 	 *
-	 * @param RuleDescriptor $rule   The rule to try.
-	 * @param ObjectEntity   $object The stored object, read for the caller.
-	 * @param Schema         $schema The object's schema, declaring its references.
+	 * @param RuleDescriptor  $rule   The rule to try.
+	 * @param RuleTrialObject $stored The stored object, read for the caller, and its schema.
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	private function payloadOf(RuleDescriptor $rule, ObjectEntity $object, Schema $schema): array {
+	private function payloadOf(RuleDescriptor $rule, RuleTrialObject $stored): array {
 		if ($rule->getKind() !== RuleVocabulary::KIND_CALCULATION) {
-			return ($object->getObject());
+			return ($stored->object->getObject());
 		}
 
-		return $this->engine->payloads->build(object: $object, schema: $schema);
+		return $this->engine->payloads->build(object: $stored->object, schema: $stored->schema);
 	}//end payloadOf()
 
 	/**

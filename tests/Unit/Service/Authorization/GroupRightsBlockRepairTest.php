@@ -41,8 +41,7 @@ final class GroupRightsBlockRepairTest extends TestCase {
 	public function testABlockIsRepairedPerActionAndTheChangesDescribed(): void {
 		$out = self::repair()->repairBlock(
 			live: ['read' => ['public', 'woo-extra'], 'update' => ['woo-redactie'], 'roles' => ['woo-extra']],
-			declared: ['read' => ['woo-redactie'], 'update' => ['woo-redactie']],
-			managed: ['woo-redactie', 'woo-extra']
+			want: ['declared' => ['read' => ['woo-redactie'], 'update' => ['woo-redactie']], 'groups' => ['woo-redactie', 'woo-extra']]
 		);
 
 		$this->assertSame(['read' => ['public', 'woo-redactie'], 'update' => ['woo-redactie'], 'roles' => ['woo-extra']], $out['block']);
@@ -61,10 +60,10 @@ final class GroupRightsBlockRepairTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptiedUndeclaredActionGoesBackToAbsent(): void {
-		$out = self::repair()->repairBlock(live: ['delete' => ['woo-extra'], 'read' => ['public']], declared: [], managed: ['woo-extra']);
+		$out = self::repair()->repairBlock(live: ['delete' => ['woo-extra'], 'read' => ['public']], want: ['declared' => [], 'groups' => ['woo-extra']]);
 		$this->assertSame(['read' => ['public']], $out['block']);
 
-		$out = self::repair()->repairBlock(live: ['delete' => ['woo-extra']], declared: [], managed: ['woo-extra']);
+		$out = self::repair()->repairBlock(live: ['delete' => ['woo-extra']], want: ['declared' => [], 'groups' => ['woo-extra']]);
 		$this->assertSame(['delete' => []], $out['block']);
 		$this->assertSame([['group' => 'woo-extra', 'action' => 'delete', 'direction' => GroupRightsReconciler::REMOVED]], $out['changes']);
 	}//end testAnEmptiedUndeclaredActionGoesBackToAbsent()
@@ -76,7 +75,7 @@ final class GroupRightsBlockRepairTest extends TestCase {
 	 */
 	public function testNonListActionsAndUnchangedBlocks(): void {
 		$live = ['read' => ['woo-redactie'], 'note' => 'not a list'];
-		$out  = self::repair()->repairBlock(live: $live, declared: ['read' => ['woo-redactie'], 'note' => ['woo-redactie']], managed: ['woo-redactie']);
+		$out  = self::repair()->repairBlock(live: $live, want: ['declared' => ['read' => ['woo-redactie'], 'note' => ['woo-redactie']], 'groups' => ['woo-redactie']]);
 
 		$this->assertSame($live, $out['block']);
 		$this->assertSame([], $out['changes']);
@@ -88,7 +87,7 @@ final class GroupRightsBlockRepairTest extends TestCase {
 	 * @return void
 	 */
 	public function testRepairRules(): void {
-		$repair = self::repair()->repairRules(live: ['public', 'woo-extra', 'team'], declared: ['woo-redactie'], managed: ['woo-redactie', 'woo-extra']);
+		$repair = self::repair()->repairRules(live: ['public', 'woo-extra', 'team'], want: ['declared' => ['woo-redactie'], 'groups' => ['woo-redactie', 'woo-extra']]);
 
 		$this->assertSame(['rules' => ['public', 'team', 'woo-redactie'], 'restored' => ['woo-redactie'], 'removed' => ['woo-extra']], $repair);
 	}//end testRepairRules()
