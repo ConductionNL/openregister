@@ -1275,6 +1275,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T21:05:21Z jc-2 run-end 40m reason:other: review queue ran dry for unclaimed PRs, siblings held the rest stories:ConductionNL/thematiq#3742
 2026-12-29T21:07:45Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:15:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:25:30Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:46:27Z jc-1 end ConductionNL/keepiq#2459 five refactoring slices as PRs #3018 #3019 #3020 #3021 and the lease settings PR; launchpad#4884 conflict resolved (FIXED); launchpad#5210 opened
+- 2026-12-29T21:46:27Z jc-1 run-end 25m reason:other: shell and review-queue calls kept timing out or being refused, no further slice started stories:ConductionNL/keepiq#2459,ConductionNL/launchpad#4810
 2026-12-29T21:33:49Z jc-5 end ConductionNL/opencatalogi#4067 conflict resolved, FIXED; also approved planninq#1998, integriq#5894
 - 2026-12-29T21:33:49Z jc-5 run-end 45m reason:other: queue drained to PRs held by siblings; keepiq#2977 next page waits on nextcloud-vue#3808 stories:ConductionNL/keepiq#2977
 - 2026-12-29T21:32:10Z jc-2 start
