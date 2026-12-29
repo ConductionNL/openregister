@@ -148,23 +148,31 @@ class ArchivalTransferOverview {
 			statuses: [TransferListService::STATUS_FAILED, TransferListService::STATUS_PARTIALLY_FAILED]
 		);
 
-		$lastTransfer = null;
-		if ($completed !== null) {
-			$lastTransfer = $this->l10n->n(
-				'%n record',
-				'%n records',
-				(int) $completed['recordCount']
-			);
-		}
-
 		return [
 			'lastTransferAt' => ($completed['completedAt'] ?? ($completed['createdAt'] ?? null)),
-			'lastTransferRecords' => $lastTransfer,
+			'lastTransferRecords' => $this->recordCountOf(completed: $completed),
 			'packageFormat' => ($completed['packageFormat'] ?? null),
 			'lastFailure' => ($failed['statusLabel'] ?? null),
 			'lastFailureAt' => ($failed['lastAttempt']['timestamp'] ?? ($failed['createdAt'] ?? null)),
 		];
 	}//end facts()
+
+	/**
+	 * How many records the last completed transfer carried, as a phrase, or null without one.
+	 *
+	 * @param array<string, mixed>|null $completed The last completed transfer, if any.
+	 *
+	 * @return string|null The phrase, such as "12 records", or null.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
+	 */
+	private function recordCountOf(?array $completed): ?string {
+		if ($completed === null) {
+			return null;
+		}
+
+		return $this->l10n->n('%n record', '%n records', (int) $completed['recordCount']);
+	}//end recordCountOf()
 
 	/**
 	 * The first (newest) transfer row in one of the given statuses.

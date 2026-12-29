@@ -73,15 +73,15 @@ class IndexReconciliationProbes {
 	private const CHUNKS = 'openregister_chunks';
 
 	/**
+	 * The embedding table.
+	 */
+	private const VECTORS = 'openregister_vectors';
+
+	/**
 	 * The app config key that says the object index is complete; the same key ObjectIndexMapper::COMPLETE_KEY writes.
 	 * Spelled here so this class does not depend on the database layer.
 	 */
 	private const OBJECT_INDEX_COMPLETE_KEY = 'object_index_complete';
-
-	/**
-	 * The embedding table.
-	 */
-	private const VECTORS = 'openregister_vectors';
 
 	/**
 	 * The scope of a file the index should hold, as the extraction backlog reads it.
@@ -97,68 +97,6 @@ class IndexReconciliationProbes {
 		'cachePat'    => '%cache%',
 		'thumbPat'    => '%thumbnails%',
 		'filesPat'    => 'files/%',
-	];
-
-	/**
-	 * The probes, keyed by slug, each naming the static method that builds its query.
-	 *
-	 * The embedding probe's `skip` is filled in by probes() from the file settings.
-	 *
-	 * @var array<string, array<string, string|null>>
-	 */
-	private const PROBES = [
-		'index-file-missing' => [
-			'title' => 'Files the index never read',
-			'description' => 'A file in extraction scope with no chunks and no recorded skip.',
-			'repair' => 'Queue a text extraction for each file.',
-			'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
-			'repairColumn' => 'fileid',
-			'table' => 'filecache',
-			'query' => 'missingFilesQuery',
-		],
-		'index-chunk-orphaned' => [
-			'title' => 'Chunks of a file that is gone',
-			'description' => 'A chunk whose source file no longer exists.',
-			'repair' => 'Delete the chunks.',
-			'repairKind' => self::REPAIR_DELETE,
-			'table' => self::CHUNKS,
-			'query' => 'orphanedChunksQuery',
-		],
-		'index-object-chunk-orphaned' => [
-			'title' => 'Chunks of an object that is gone',
-			'description' => 'A chunk whose source object no longer exists.',
-			'repair' => 'Delete the chunks.',
-			'repairKind' => self::REPAIR_DELETE,
-			'table' => self::CHUNKS,
-			'skip' => null,
-			'query' => 'orphanedObjectChunksQuery',
-		],
-		'index-chunk-stale' => [
-			'title' => 'Chunks older than their file',
-			'description' => 'A chunk written before its source file last changed.',
-			'repair' => 'Queue a text extraction for each file.',
-			'repairKind' => self::REPAIR_QUEUE_FILE_EXTRACTION,
-			'repairColumn' => 'source_id',
-			'table' => self::CHUNKS,
-			'query' => 'staleChunksQuery',
-		],
-		'index-embedding-missing' => [
-			'title' => 'Chunks marked embedded without an embedding',
-			'description' => 'A content chunk recorded as vectorised while no embedding exists for it, with vectorisation on.',
-			'repair' => 'Mark the chunks for vectorisation again.',
-			'repairKind' => self::REPAIR_MARK_FOR_VECTORISATION,
-			'table' => self::CHUNKS,
-			'skip' => null,
-			'query' => 'missingEmbeddingsQuery',
-		],
-		'index-embedding-orphaned' => [
-			'title' => 'Embeddings of a chunk that is gone',
-			'description' => 'An embedding of a file chunk that no longer exists.',
-			'repair' => 'Delete the embeddings.',
-			'repairKind' => self::REPAIR_DELETE,
-			'table' => self::VECTORS,
-			'query' => 'orphanedEmbeddingsQuery',
-		],
 	];
 
 	/**
@@ -180,7 +118,7 @@ class IndexReconciliationProbes {
 	 */
 	public function probes(): array {
 		$probes = [];
-		foreach (self::PROBES as $slug => $probe) {
+		foreach (self::definitions() as $slug => $probe) {
 			$probe['query'] = [self::class, (string) $probe['query']](...);
 			$probes[$slug]  = $probe;
 		}
@@ -190,6 +128,23 @@ class IndexReconciliationProbes {
 
 		return $probes;
 	}//end probes()
+
+	/**
+	 * The probes, keyed by slug, each naming the static method that builds its query.
+	 *
+	 * Read once per process from index-reconciliation-probes.json beside this class. The
+	 * embedding probe's `skip` is filled in by probes() from the file settings.
+	 *
+	 * @return array<string, array<string, string|null>> The probe definitions.
+	 */
+	private static function definitions(): array {
+		static $definitions = null;
+		if ($definitions === null) {
+			$definitions = json_decode((string) file_get_contents(__DIR__ . '/index-reconciliation-probes.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $definitions;
+	}//end definitions()
 
 	/**
 	 * Why the missing-embedding probe does not run, or null when it does.
@@ -203,23 +158,6 @@ class IndexReconciliationProbes {
 
 		return null;
 	}//end embeddingSkipReason()
-
-	/**
-	 * Why the orphaned-object-chunk probe does not run, or null when it does.
-	 *
-	 * The probe calls a chunk orphaned when its uuid is not in the object index, and its repair deletes it.
-	 * Until the index backfill has finished, or after a failed index write marked it incomplete, live objects
-	 * are missing from the index, so the probe would report their chunks and the repair would delete them.
-	 *
-	 * @return string|null The reason, or null once the object index is complete.
-	 */
-	private function objectIndexSkipReason(): ?string {
-		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_INDEX_COMPLETE_KEY, '0') !== '1') {
-			return 'The object index is not complete yet, so a missing object cannot be told from one the index has not read.';
-		}
-
-		return null;
-	}//end objectIndexSkipReason()
 
 	/**
 	 * Whether the file settings switch vectorisation on.
@@ -272,22 +210,21 @@ class IndexReconciliationProbes {
 	}//end excludeNonUserPaths()
 
 	/**
-	 * File chunks whose file is no longer in the file cache.
+	 * Why the orphaned-object-chunk probe does not run, or null when it does.
 	 *
-	 * @param IQueryBuilder $qb The builder.
+	 * The probe calls a chunk orphaned when its uuid is not in the object index, and its repair deletes it.
+	 * Until the index backfill has finished, or after a failed index write marked it incomplete, live objects
+	 * are missing from the index, so the probe would report their chunks and the repair would delete them.
 	 *
-	 * @return IQueryBuilder The query.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @return string|null The reason, or null once the object index is complete.
 	 */
-	public static function orphanedChunksQuery(IQueryBuilder $qb): IQueryBuilder {
-		return $qb->select('ch.id', 'ch.source_id', 'ch.chunk_index')
-			->from(self::CHUNKS, 'ch')
-			->leftJoin('ch', 'filecache', 'fc', $qb->expr()->eq('fc.fileid', 'ch.source_id'))
-			->where(self::isFileChunk(qb: $qb))
-			->andWhere($qb->expr()->isNull('fc.fileid'))
-			->orderBy('ch.id', 'ASC');
-	}//end orphanedChunksQuery()
+	private function objectIndexSkipReason(): ?string {
+		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::OBJECT_INDEX_COMPLETE_KEY, '0') !== '1') {
+			return 'The object index is not complete yet, so a missing object cannot be told from one the index has not read.';
+		}
+
+		return null;
+	}//end objectIndexSkipReason()
 
 	/**
 	 * Object chunks whose object is no longer in the object index.
@@ -312,6 +249,24 @@ class IndexReconciliationProbes {
 			->andWhere($qb->expr()->isNotNull('ch.source_uuid'))
 			->andWhere($qb->expr()->notIn('ch.source_uuid', $qb->createFunction($sub->getSQL())));
 	}//end orphanedObjectChunksQuery()
+
+	/**
+	 * File chunks whose file is no longer in the file cache.
+	 *
+	 * @param IQueryBuilder $qb The builder.
+	 *
+	 * @return IQueryBuilder The query.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public static function orphanedChunksQuery(IQueryBuilder $qb): IQueryBuilder {
+		return $qb->select('ch.id', 'ch.source_id', 'ch.chunk_index')
+			->from(self::CHUNKS, 'ch')
+			->leftJoin('ch', 'filecache', 'fc', $qb->expr()->eq('fc.fileid', 'ch.source_id'))
+			->where(self::isFileChunk(qb: $qb))
+			->andWhere($qb->expr()->isNull('fc.fileid'))
+			->orderBy('ch.id', 'ASC');
+	}//end orphanedChunksQuery()
 
 	/**
 	 * File chunks written before their file last changed.

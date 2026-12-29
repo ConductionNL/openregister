@@ -136,14 +136,7 @@ class CronFileTextExtractionJob extends TimedJob {
 			return;
 		}
 
-		// Get batch size from settings.
-		$batchSize       = $fileSettings['batchSize'] ?? self::DEFAULT_BATCH_SIZE;
-		$extractionScope = $fileSettings['extractionScope'] ?? 'objects';
-
-		$logger->info(
-			message: '[CronFileTextExtractionJob] Starting cron file text extraction',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'batch_size' => $batchSize, 'extraction_scope' => $extractionScope]
-		);
+		$batchSize = $this->startBatch(logger: $logger, fileSettings: $fileSettings);
 
 		// One selection loop for every extraction path. The job used to take a
 		// single window of findUntrackedFiles() and walk it itself, so a handful
@@ -153,6 +146,26 @@ class CronFileTextExtractionJob extends TimedJob {
 		// steps its window past the failures, so the cron mode inherits that.
 		$this->logOutcome(tick: $tick, stats: $textExtractor->extractPendingFiles(limit: $batchSize));
 	}//end extractInCronMode()
+
+	/**
+	 * Read the batch size and scope from the file settings and log that the batch starts.
+	 *
+	 * @param LoggerInterface      $logger       The job's logger.
+	 * @param array<string, mixed> $fileSettings The file settings, cron mode confirmed.
+	 *
+	 * @return int The batch size.
+	 */
+	private function startBatch(LoggerInterface $logger, array $fileSettings): int {
+		$batchSize       = $fileSettings['batchSize'] ?? self::DEFAULT_BATCH_SIZE;
+		$extractionScope = $fileSettings['extractionScope'] ?? 'objects';
+
+		$logger->info(
+			message: '[CronFileTextExtractionJob] Starting cron file text extraction',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'batch_size' => $batchSize, 'extraction_scope' => $extractionScope]
+		);
+
+		return $batchSize;
+	}//end startBatch()
 
 	/**
 	 * The file settings when the extraction mode is cron, or null (logged) when it is not.

@@ -274,6 +274,25 @@ class NotifyPushListenerTest extends TestCase {
 	}//end testEmitsCollectionEventOnCreate()
 
 	/**
+	 * With no resolved readers no reader push is made: the collection hint is asked whether
+	 * reads are open, once, and without an audience it sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoReadersAsksOnlyWhetherReadsAreOpen(): void {
+		$this->expectQueueResolvable();
+		$this->expectSlugLookups();
+		$this->permissionHandler->method('getReadableByUsers')->willReturn([]);
+		$this->permissionHandler->expects($this->once())->method('readsAreOpen')->willReturn(true);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->appConfig->method('setValueString');
+
+		$this->queue->expects($this->never())->method('push');
+
+		$this->listener->handle(new ObjectCreatedEvent($this->buildObject()));
+	}//end testNoReadersAsksOnlyWhetherReadsAreOpen()
+
+	/**
 	 * Test that on ObjectDeletedEvent, both or-object-* and or-collection-* are pushed per user.
 	 *
 	 * @return void

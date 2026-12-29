@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\FlowMoment
+ * @uses   \OCA\OpenRegister\Db\FlowMomentKey
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\StoredEntity
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection

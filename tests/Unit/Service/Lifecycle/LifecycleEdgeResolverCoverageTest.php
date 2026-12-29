@@ -47,7 +47,7 @@ class LifecycleEdgeResolverCoverageTest extends TestCase {
 		$this->store = $this->createMock(ObjectOperationsInterface::class);
 		$container   = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->store);
-		$this->resolver = new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class));
+		$this->resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class));
 	}//end setUp()
 
 	private function entity(array $data, string $uuid='u'): ObjectEntity {

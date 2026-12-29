@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\ReconcileDeclaredBackgroundJobs;
+use OCA\OpenRegister\Repair\Support\DeclaredJobSources;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
@@ -114,7 +115,7 @@ class ReconcileDeclaredBackgroundJobsGoldenTest extends TestCase {
 			);
 		}
 
-		(new ReconcileDeclaredBackgroundJobs($jobList, $container, $logger))->run($output);
+		(new ReconcileDeclaredBackgroundJobs(new DeclaredJobSources($jobList, $container), $logger))->run($output);
 
 		return $this->calls;
 	}//end runStep()

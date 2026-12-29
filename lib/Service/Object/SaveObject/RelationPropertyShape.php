@@ -69,12 +69,8 @@ final readonly class RelationPropertyShape {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function targetSchemaId(): ?int {
-		$ref = ($this->property['$ref'] ?? null);
-		if ($ref === null && is_array($this->property['items'] ?? null) === true) {
-			$ref = ($this->property['items']['$ref'] ?? null);
-		}
-
+	public function targetSchemaId(): int|null {
+		$ref = $this->rawRef();
 		if (is_string($ref) === true && ctype_digit($ref) === true) {
 			$ref = (int)$ref;
 		}
@@ -85,6 +81,20 @@ final readonly class RelationPropertyShape {
 
 		return null;
 	}//end targetSchemaId()
+
+	/**
+	 * The property's `$ref`, or its items' `$ref` on a list, as stored.
+	 *
+	 * @return mixed The reference, or null.
+	 */
+	private function rawRef(): mixed {
+		$ref = ($this->property['$ref'] ?? null);
+		if ($ref === null && is_array($this->property['items'] ?? null) === true) {
+			$ref = ($this->property['items']['$ref'] ?? null);
+		}
+
+		return $ref;
+	}//end rawRef()
 
 	/**
 	 * Check if the property is a relation (references another object).
