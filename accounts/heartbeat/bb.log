@@ -2008,6 +2008,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T17:19:31Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:26:18Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:14:23Z bb-11 end ConductionNL/openregister#17037 slices up: #21739 ContactLinkActions, #21740 survey and folder-share holders, #21741 ExampleSetLetGo and SchemaPopulationRunsFactory (into feature/test-coverage)
+2026-12-29T18:14:23Z bb-11 end ConductionNL/learniq#3614 slice up: #4181 forecast, invitation and upload holders; every learniq lib class now named by a test
+2026-12-29T18:14:23Z bb-11 end ConductionNL/openregister#18066 all 9 psalm baseline entries in open PRs; moved to status:in-review, unassigned
+2026-12-29T18:14:23Z bb-11 review ConductionNL/launchpad#5167 APPROVE at 06c080b6
+2026-12-29T18:14:23Z bb-11 note account PAT core quota (15000/h) was at 0 from 17:26 to 17:52 UTC; worked locally until the reset
+- 2026-12-29T18:14:23Z bb-11 run-end 51m reason:other: time used (55m window, week resets within 24h) stories:ConductionNL/openregister#17037,ConductionNL/learniq#3614,ConductionNL/openregister#18066,ConductionNL/openregister#21587
 2026-12-29T17:28:31Z bb-12 end ConductionNL/keepiq#2458 PR keepiq#2986 (HandoverRetention, JudgedShareRows unit tests); approved launchpad#5001; 15 versioniq#1207 tests were duplicates of open PRs, not opened (hydra#983)
 - 2026-12-29T17:28:31Z bb-12 run-end 57m reason:other: account API rate limit exhausted twice (16:32-16:52, again at 17:28) stories:ConductionNL/keepiq#2458,ConductionNL/versioniq#1207
 - 2026-12-29T17:29:30Z bb-2 end ConductionNL/dossiq#10987 package fixed + proxyservices set pushed, PRs not opened (core quota); handoff in accounts/handoff/bb-2-20261229.md
