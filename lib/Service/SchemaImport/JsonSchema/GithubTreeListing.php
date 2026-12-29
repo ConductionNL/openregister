@@ -73,20 +73,40 @@ class GithubTreeListing
         }
 
         $inFolder = array_filter($files, static fn (string $file): bool => str_starts_with($file, $prefix));
-        $labels = array_filter((array) ($provider->config['folderLabels'] ?? []), 'is_string');
-        return $this->folderListing(files: $inFolder, prefix: $prefix, labels: $labels);
+        return $this->described(items: $this->folderListing(files: $inFolder, prefix: $prefix), provider: $provider);
     }//end candidates()
+
+    /**
+     * The items with the provider's readable description on each folder its `folderLabels` names by path.
+     *
+     * @param array<int, array<string, string>> $items    The folder listing.
+     * @param SchemaProvider                    $provider The provider, whose config may carry `folderLabels`.
+     *
+     * @return array<int, array<string, string>>
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+     */
+    private function described(array $items, SchemaProvider $provider): array
+    {
+        $labels = array_filter((array) ($provider->config['folderLabels'] ?? []), 'is_string');
+        foreach ($items as $i => $item) {
+            if ($item['kind'] === 'folder' && isset($labels[$item['path']]) === true) {
+                $items[$i]['description'] = $labels[$item['path']];
+            }
+        }
+
+        return $items;
+    }//end described()
 
     /**
      * The direct children of a folder: its sub-folders first, then its schema files.
      *
      * @param array<int, string> $files  The files under the folder.
      * @param string             $prefix The folder path with a trailing slash, empty for the provider path.
-     * @param array<string, string> $labels The provider's readable description per folder path (`folderLabels`).
      *
      * @return array<int, array<string, string>> The candidates.
      */
-    private function folderListing(array $files, string $prefix, array $labels=[]): array
+    private function folderListing(array $files, string $prefix): array
     {
         [$out, $folders] = [[], []];
         foreach ($files as $file) {
@@ -99,9 +119,6 @@ class GithubTreeListing
 
             $label = substr($rest, 0, $slash);
             $folders[$prefix . $label] = ['id' => $prefix . $label, 'label' => $label, 'kind' => 'folder', 'path' => $prefix . $label];
-            if (isset($labels[$prefix . $label]) === true) {
-                $folders[$prefix . $label]['description'] = $labels[$prefix . $label];
-            }
         }
 
         return array_merge(array_values($folders), $out);
