@@ -1971,3 +1971,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-28T22:49:21Z rc-2 run-end 25m reason:other: the auto-mode check stopped my review post on hydra#982 (only sampled), then built stackiq#3132 and ended early stories:ConductionNL/stackiq#3132,ConductionNL/thematiq#4044
 - 2026-12-28T23:11:47Z rc-2 review ConductionNL/versioniq#1402 APPROVE, ConductionNL/dossiq#10902 APPROVE; PRs stackiq#3505 (feature), #3506 to #3513 (coverage slices)
 - 2026-12-28T23:11:47Z rc-2 run-end 38m reason:other: ran short of the 45m because the review of hydra#982 (4,800 lines of ADR prose) was stopped by the auto-mode check and left for another worker; no further ready item taken stories:ConductionNL/stackiq#3132,ConductionNL/stackiq#3027,ConductionNL/thematiq#4044,ConductionNL/versioniq#1402,ConductionNL/dossiq#10902
+2026-12-29T00:34:39Z rc-2 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:44:56Z rc-2 end ConductionNL/stackiq#3284 PR #3523 (gate 122 units + 28 risky tests), claim kept
+- 2026-12-29T00:44:56Z rc-2 run-end 45m reason:other: review claims held by siblings; one story slice pushed, continues next run stories:ConductionNL/stackiq#3284
