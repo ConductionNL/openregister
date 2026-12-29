@@ -26,15 +26,16 @@ use OCA\OpenRegister\Middleware\SaveWarningsMiddleware;
 use OCA\OpenRegister\Service\Rules\SaveWarnings;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
- * @covers \OCA\OpenRegister\Middleware\SaveWarningsMiddleware
- * @uses \OCA\OpenRegister\Service\Rules\SaveWarnings
- *
  * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\SaveWarningsMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\SaveWarnings::class)]
 class SaveWarningsMiddlewareTest extends TestCase {
 
 	private const WARNING = ['validation' => 'mandaat', 'message' => 'Boven 50.000 euro is een mandaat verplicht', 'properties' => ['mandaat']];
