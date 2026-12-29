@@ -309,12 +309,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 */
 	private function importEntry(array $entry, string $digest): array {
 		if ($entry['refused'] !== null) {
-			return SeedReport::refusedFile(file: $entry['name'], reason: $entry['name'] . ' ' . $entry['refused']);
+			return SeedFileEntry::refused(file: $entry['name'], reason: $entry['name'] . ' ' . $entry['refused']);
 		}
 
 		$data = json_decode((string)$entry['content'], true);
 		if (is_array($data) === false) {
-			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' is not valid JSON: ' . json_last_error_msg());
+			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' is not valid JSON: ' . json_last_error_msg());
 		}
 
 		try {
@@ -328,10 +328,10 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 				))
 			);
 		} catch (Throwable $e) {
-			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
+			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
 		}
 
-		return SeedReport::fileFromResult(file: $entry['name'], result: $result);
+		return SeedFileEntry::fromResult(file: $entry['name'], result: $result);
 	}//end importEntry()
 
 	/**
