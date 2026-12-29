@@ -308,7 +308,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, message, preview, runs }`; 409 while a run of a set is queued or running.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	private function loadExampleSet(): JSONResponse {
 		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
@@ -338,7 +338,7 @@ class SetupController extends Controller {
 	 *
 	 * @return JSONResponse `{ success, message, preview, runs }`; 202 when every set is queued.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	private function runExampleSets(string $action, array|null $entry=null): JSONResponse {
 		$sets = $this->postedSets();
@@ -362,7 +362,7 @@ class SetupController extends Controller {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	private function postedSets(): array {
 		$posted = $this->request->getParam('sets');
@@ -381,7 +381,7 @@ class SetupController extends Controller {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	private function exampleSetRows(): array {
 		$rows = ($this->exampleSets?->sets() ?? []);

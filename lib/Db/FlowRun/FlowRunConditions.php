@@ -123,7 +123,7 @@ class FlowRunConditions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function narrowToSubject(IQueryBuilder $qb, ?string $subject): void {
 		if ($subject === null || $subject === '') {
@@ -145,7 +145,7 @@ class FlowRunConditions {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function whereTerminalForSubject(IQueryBuilder $qb, FlowRunSubjectScope $scope): void {
 		$qb->where(
@@ -165,7 +165,7 @@ class FlowRunConditions {
 	 *
 	 * @return integer The count.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function fetchTotal(IQueryBuilder $qb): int {
 		$result = $qb->executeQuery();

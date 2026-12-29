@@ -42,7 +42,7 @@ use Throwable;
  * and its moment are recorded on the source.
  *
  * @spec openspec/specs/data-sync-harvesting/spec.md
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class SourceSync {
 	/**

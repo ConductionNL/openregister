@@ -233,7 +233,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function create(): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -266,7 +266,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function update(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -318,7 +318,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200, array<never, never>, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function destroy(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -362,7 +362,7 @@ class SourcesController extends Controller {
 	 *   their organisation.
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function syncNow(int $id): JSONResponse {
 		$source = $this->adminSource(id: $id);
@@ -389,7 +389,7 @@ class SourcesController extends Controller {
 	 * @no-admin-idor-exempt Admin-gated (isCurrentUserAdmin → 403) and reads no
 	 *   object: it lists the fetcher types registered in this instance.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function types(): JSONResponse {
 		$refusal = $this->adminRefusal();

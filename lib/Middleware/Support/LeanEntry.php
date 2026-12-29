@@ -170,7 +170,7 @@ final class LeanEntry {
 	 */
 	private function passAuthorization(): void {
 		$headers = [];
-		if (function_exists('apache_request_headers') === true && is_array(apache_request_headers()) === true) {
+		if (function_exists('apache_request_headers') === true) {
 			$headers = apache_request_headers();
 		}
 

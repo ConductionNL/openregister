@@ -93,10 +93,7 @@ final class NestedSaveTransaction {
 			return $save();
 		}
 
-		$this->healOutsideTransaction(db: $this->db, heal: $heal);
-
-		$this->db->beginTransaction();
-		(new AfterCommitQueue())->open();
+		$this->open(db: $this->db, heal: $heal);
 		$this->depth++;
 		try {
 			$result = $save();
@@ -115,16 +112,64 @@ final class NestedSaveTransaction {
 	}//end run()
 
 	/**
-	 * Heal the connection before the outermost save, when no transaction is open on it.
+	 * Open this save's transaction, or its savepoint when one is already open.
+	 *
+	 * Only the outermost transaction heals the tables first and takes SQLite's write lock.
 	 *
 	 * @param IDBConnection $db   The connection.
-	 * @param callable      $heal Repairs the connection's state.
+	 * @param callable      $heal Heals the tables the save writes to.
 	 *
 	 * @return void
+	 *
+	 * @throws Throwable When SQLite's write lock cannot be taken; the transaction is rolled back first.
+	 *
+	 * @spec exclude Private step of run(); behaviour covered through run().
 	 */
-	private function healOutsideTransaction(IDBConnection $db, callable $heal): void {
-		if ($this->isOpen() === false && $db->inTransaction() === false) {
+	private function open(IDBConnection $db, callable $heal): void {
+		$outermost = ($this->isOpen() === false && $db->inTransaction() === false);
+		if ($outermost === true) {
 			$heal();
 		}
-	}//end healOutsideTransaction()
+
+		$db->beginTransaction();
+		if ($outermost === true) {
+			self::reserveWriteLock(db: $db);
+		}
+
+		(new AfterCommitQueue())->open();
+	}//end open()
+
+	/**
+	 * Take SQLite's write lock as the outermost transaction opens.
+	 *
+	 * SQLite opens a transaction without a lock. A save reads first, which takes
+	 * the shared lock, and then writes, which needs the write lock. When another
+	 * request writes in between, SQLite cannot wait (each side holds what the
+	 * other needs) and the write fails at once with "database is locked". A
+	 * write that touches no row takes the write lock up front, before the save
+	 * reads anything, so a second save waits its turn at this point instead.
+	 * Other databases lock per row and need nothing here. When the lock cannot be
+	 * taken (the wait timed out), the transaction just opened is rolled back
+	 * before the error is rethrown, so no later save inherits it.
+	 *
+	 * @param IDBConnection $db The connection whose transaction just opened.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the write lock cannot be taken; the transaction is rolled back first.
+	 *
+	 * @spec exclude Private lock helper of a defect fix (#18966); behaviour covered through run().
+	 */
+	private static function reserveWriteLock(IDBConnection $db): void {
+		if ($db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
+			return;
+		}
+
+		try {
+			$db->executeStatement('DELETE FROM *PREFIX*appconfig WHERE 1 = 0');
+		} catch (Throwable $e) {
+			$db->rollBack();
+			throw $e;
+		}
+	}//end reserveWriteLock()
 }//end class
