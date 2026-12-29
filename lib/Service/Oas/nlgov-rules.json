@@ -1,0 +1,212 @@
+[
+    {
+        "id": "/core/no-trailing-slash",
+        "title": "Leave off trailing slashes from URIs",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/path-segments-kebab-case",
+        "title": "Use kebab-case in path segments",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/query-keys-camel-case",
+        "title": "Use camelCase for query keys",
+        "kind": "document",
+        "deviation": "The underscore prefix marks a reserved query key (_limit, _page, _extend, ...) and every client sends them; renaming them breaks the contract."
+    },
+    {
+        "id": "/core/date-time/format",
+        "title": "Use RFC 3339 date and time formats",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/date-time/date-omit-time-portion",
+        "title": "Omit the time portion of a date",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/http-methods",
+        "title": "Only apply standard HTTP methods",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/error-handling/problem-details",
+        "title": "Use problem details for errors",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/error-handling/invalid-input",
+        "title": "Use 400 for invalid input",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/doc-openapi",
+        "title": "Use OpenAPI Specification for documentation",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/doc-openapi-contact",
+        "title": "Include contact details in the OpenAPI document",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/publish-openapi",
+        "title": "Publish the OpenAPI document at a standard location in JSON",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/uri-version",
+        "title": "Include the major version number in the URI",
+        "kind": "document",
+        "deviation": "The URL pattern /index.php/apps/{app}/api/{resource} is fixed for every app (hydra ADR-002); the version is negotiated by the API-Version header instead."
+    },
+    {
+        "id": "/core/semver",
+        "title": "Adhere to the Semantic Versioning model",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/transport/tls",
+        "title": "Secure connections using TLS",
+        "kind": "document",
+        "deviation": null
+    },
+    {
+        "id": "/core/version-header",
+        "title": "Return the full version number in a response header",
+        "kind": "response",
+        "deviation": null
+    },
+    {
+        "id": "/core/transport/security-headers",
+        "title": "Use mandatory security headers in API responses",
+        "kind": "response",
+        "deviation": null
+    },
+    {
+        "id": "/core/date-time/timezone",
+        "title": "Return date and time values with a time zone offset",
+        "kind": "response",
+        "deviation": null
+    },
+    {
+        "id": "/core/naming-resources",
+        "title": "Use nouns to name resources",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/naming-collections",
+        "title": "Use plural nouns to name collection resources",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/interface-language",
+        "title": "Define interfaces in Dutch unless there is an official English glossary",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/hide-implementation",
+        "title": "Hide irrelevant implementation details",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/http-safety",
+        "title": "Adhere to HTTP safety and idempotency semantics",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/http-response-code",
+        "title": "Use appropriate HTTP status codes",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/stateless",
+        "title": "Do not maintain session state on the server",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/nested-child",
+        "title": "Use nested URIs for child resources",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/resource-operations",
+        "title": "Model resource operations as a sub-resource or dedicated resource",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/error-handling/all-errors",
+        "title": "Return all errors of a request at once",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/doc-language",
+        "title": "Publish documentation in Dutch unless there is existing documentation in English",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/deprecation-schedule",
+        "title": "Include a deprecation schedule when publishing API changes",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/transition-period",
+        "title": "Schedule a fixed transition period for a new major API version",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/transport/cors",
+        "title": "Use CORS to control access",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/transport/no-sensitive-uris",
+        "title": "No sensitive information in URIs",
+        "kind": "functional",
+        "deviation": null
+    },
+    {
+        "id": "/core/modules/geospatial",
+        "title": "Geospatial module",
+        "kind": "module",
+        "deviation": null
+    },
+    {
+        "id": "/core/modules/signing",
+        "title": "Signing module",
+        "kind": "module",
+        "deviation": null
+    },
+    {
+        "id": "/core/modules/encryption",
+        "title": "Encryption module",
+        "kind": "module",
+        "deviation": null
+    }
+]

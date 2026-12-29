@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db;
 /**
  * The page of an {@see AutomationRecordFilter}.
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class AutomationRecordPage {
 
@@ -39,7 +39,7 @@ final class AutomationRecordPage {
 	 * @param int $limit  The page size.
 	 * @param int $offset The page start.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
 		public readonly int $limit = AutomationRecordFilter::DEFAULT_LIMIT,

@@ -311,12 +311,9 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 		$groups = [];
 		foreach (array_values($items) as $index => $item) {
 			$json = (array)($item[FlowItems::JSON] ?? []);
-			$key  = null;
-			if ($groupBy !== '') {
-				$key = FlowFieldPath::read(json: $json, path: $groupBy);
-				if (is_scalar($key) === false || (string)$key === '') {
-					continue;
-				}
+			$key  = self::groupKey(json: $json, groupBy: $groupBy);
+			if ($key === false) {
+				continue;
 			}
 
 			$hash = (string)$key;
@@ -326,6 +323,27 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 
 		return $groups;
 	}//end groups()
+
+	/**
+	 * The value an item is grouped on: null when there is no group-by field, false when the item has no usable value.
+	 *
+	 * @param array<string, mixed> $json    The item.
+	 * @param string               $groupBy The dotted group-by path, or empty.
+	 *
+	 * @return bool|int|float|string|null The key, or false to skip the item.
+	 */
+	private static function groupKey(array $json, string $groupBy): bool|int|float|string|null {
+		if ($groupBy === '') {
+			return null;
+		}
+
+		$key = FlowFieldPath::read(json: $json, path: $groupBy);
+		if (is_scalar($key) === false || (string)$key === '') {
+			return false;
+		}
+
+		return $key;
+	}//end groupKey()
 
 	/**
 	 * One group's list, its count, and whether the cap cut it off.
@@ -338,31 +356,55 @@ class CollectNode extends LogicNodeBase implements IFlowNode, CollectNodeInterfa
 	 * @throws RuntimeException When the list is past the cap and `onCap` is `fail`.
 	 */
 	private function collected(array $records, array $config): array {
-		$into  = trim((string)($config['into'] ?? ''));
-		if ($into === '') {
-			$into = self::DEFAULT_INTO;
-		}
-
+		$into  = self::intoKey(config: $config);
 		$total = count($records);
 		$cap   = $this->cap(config: $config);
-		$json  = [$into => $records, 'count' => $total];
 		if ($cap === null || $total <= $cap) {
-			return $json;
+			return [$into => $records, 'count' => $total];
 		}
 
+		$this->refuseOverCap(config: $config, sizes: [$total, $cap]);
+		return [
+			$into       => array_slice($records, 0, $cap),
+			'count'     => $cap,
+			'total'     => $total,
+			'truncated' => true,
+		];
+	}//end collected()
+
+	/**
+	 * The output field the list goes under.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return string The `into` field, or the default.
+	 */
+	private static function intoKey(array $config): string {
+		$into = trim((string)($config['into'] ?? ''));
+		if ($into === '') {
+			return self::DEFAULT_INTO;
+		}
+
+		return $into;
+	}//end intoKey()
+
+	/**
+	 * Refuse a list over the cap unless the step is told to truncate it.
+	 *
+	 * @param array<string, mixed>  $config The step configuration.
+	 * @param array{0: int, 1: int} $sizes  The record count and the cap.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When `onCap` is `fail`, the default.
+	 */
+	private function refuseOverCap(array $config, array $sizes): void {
 		if ((string)($config['onCap'] ?? 'fail') === 'fail') {
 			throw new RuntimeException(
-				$this->l10n->t('The collect step refused to build a list of %1$d records: the cap is %2$d.', [$total, $cap])
+				$this->l10n->t('The collect step refused to build a list of %1$d records: the cap is %2$d.', $sizes)
 			);
 		}
-
-		$json[$into]       = array_slice($records, 0, $cap);
-		$json['count']     = $cap;
-		$json['total']     = $total;
-		$json['truncated'] = true;
-
-		return $json;
-	}//end collected()
+	}//end refuseOverCap()
 
 	/**
 	 * The configured cap, or null for none.

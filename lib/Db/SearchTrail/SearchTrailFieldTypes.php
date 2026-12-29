@@ -20,6 +20,8 @@
 
 namespace OCA\OpenRegister\Db\SearchTrail;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a search trail, in registration order.
  *
@@ -28,43 +30,13 @@ namespace OCA\OpenRegister\Db\SearchTrail;
 final class SearchTrailFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from search-trail-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'searchTerm' => 'string',
-		'queryParameters' => 'json',
-		'resultCount' => 'integer',
-		'totalResults' => 'integer',
-		'register' => 'integer',
-		'schema' => 'integer',
-		'registerUuid' => 'string',
-		'schemaUuid' => 'string',
-		'user' => 'string',
-		'userName' => 'string',
-		'registerName' => 'string',
-		'schemaName' => 'string',
-		'session' => 'string',
-		'ipAddress' => 'string',
-		'userAgent' => 'string',
-		'requestUri' => 'string',
-		'httpMethod' => 'string',
-		'responseTime' => 'integer',
-		'page' => 'integer',
-		'limit' => 'integer',
-		'offset' => 'integer',
-		'facetsRequested' => 'boolean',
-		'facetableRequested' => 'boolean',
-		'filters' => 'json',
-		'sortParameters' => 'json',
-		'publishedOnly' => 'boolean',
-		'executionType' => 'string',
-		'created' => 'datetime',
-		'organisationId' => 'string',
-		'organisationIdType' => 'string',
-		'expires' => 'datetime',
-		'size' => 'integer',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/search-trail-field-types.json');
+	}//end types()
 }//end class

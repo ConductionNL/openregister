@@ -62,7 +62,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementModeInterface;
@@ -78,7 +78,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
 use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
-use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -182,9 +181,9 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	/**
 	 * Shared PHP-side match evaluator (ADR-011; SQL emitter stays here).
 	 *
-	 * @var ConditionMatcher
+	 * @var ConditionMatcherInterface
 	 */
-	private readonly ConditionMatcher $conditionMatcher;
+	private readonly ConditionMatcherInterface $conditionMatcher;
 
 	/**
 	 * Container for service injection.
@@ -369,23 +368,22 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * says so, with what was missing, so the list path takes the same posture
 	 * as PermissionHandler on the find path.
 	 *
-	 * @param Schema      $schema The schema asked about.
-	 * @param string      $action The action asked.
-	 * @param string|null $userId The caller.
-	 * @param string      $error  What could not be resolved.
+	 * @param RbacAccessCall|RbacPermissionCheck $asked The question asked: its schema, action and caller.
+	 * @param string                             $error What could not be resolved.
 	 *
 	 * @return bool True only when the schema declares `onUndecidable: open`.
 	 *
 	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
-	private function undecidableAdmits(Schema $schema, string $action, ?string $userId, string $error): bool {
-		if ((new UndecidablePosture())->admits(authorization: $schema->getAuthorization()) === false) {
+	private function undecidableAdmits(RbacAccessCall|RbacPermissionCheck $asked, string $error): bool {
+		if ((new UndecidablePosture())->admits(authorization: $asked->schema->getAuthorization()) === false) {
 			return false;
 		}
 
+		$where = ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $asked->schema->getId()];
 		$this->logger->warning(
 			message: '[MagicRbacHandler] Authorization unresolvable; granting access because the schema declares onUndecidable: open',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schema->getId(), 'action' => $action, 'userId' => $userId, 'error' => $error]
+			context: $where + ['action' => $asked->action, 'userId' => $asked->userId, 'error' => $error]
 		);
 		return true;
 	}//end undecidableAdmits()
@@ -896,7 +894,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+		return $this->secondFactorRefuses(call: $call);
 	}//end secondFactorBlocksFilter()
 
 	/**
@@ -965,7 +963,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 
 		// Declared `open`: the query is left unnarrowed by RBAC, and the rest of
 		// the RBAC filter is skipped because there is no resolved block to apply.
-		if ($this->undecidableAdmits(schema: $call->schema, action: $call->action, userId: $call->userId, error: $unresolvable->getMessage()) === true) {
+		if ($this->undecidableAdmits(asked: $call, error: $unresolvable->getMessage()) === true) {
 			return false;
 		}
 
@@ -1189,16 +1187,14 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * same caller the same schema in PermissionHandler. When the gate cannot be
 	 * built nothing is declared to it and the list goes on to the grants.
 	 *
-	 * @param Schema      $schema The schema read.
-	 * @param string      $action The action.
-	 * @param string|null $userId The caller.
+	 * @param RbacAccessCall $call The schema read, the action and the caller.
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
-	private function secondFactorRefuses(Schema $schema, string $action, ?string $userId): bool {
-		if ($action !== 'read') {
+	private function secondFactorRefuses(RbacAccessCall $call): bool {
+		if ($call->action !== 'read') {
 			return false;
 		}
 
@@ -1213,7 +1209,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $gate->readRefusal(schema: $schema, userId: $userId) !== null;
+		return $gate->readRefusal(schema: $call->schema, userId: $call->userId) !== null;
 	}//end secondFactorRefuses()
 
 	/**
@@ -1226,7 +1222,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the list must return nothing.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
@@ -1235,7 +1231,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return false;
 		}
 
-		return $this->secondFactorRefuses(schema: $call->schema, action: $call->action, userId: $call->userId);
+		return $this->secondFactorRefuses(call: $call);
 	}//end secondFactorClampsSql()
 
 	/**
@@ -2016,7 +2012,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		// rule chain, with one fail-closed path.
 		$unresolvable = $this->cascadeUnresolvable(check: $check);
 		if ($unresolvable !== null) {
-			return $this->undecidableAdmits(schema: $check->schema, action: $check->action, userId: $check->userId, error: $unresolvable->getMessage());
+			return $this->undecidableAdmits(asked: $check, error: $unresolvable->getMessage());
 		}
 
 		return $this->objectVerdict(check: $check, objectOwner: $objectOwner);
@@ -2055,7 +2051,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller may perform the action.
 	 */
-	private function objectVerdict(RbacPermissionCheck $check, ?string $objectOwner): bool {
+	private function objectVerdict(RbacPermissionCheck $check, string|null $objectOwner): bool {
 		if ($this->deniesHere(check: $check) === true) {
 			return false;
 		}
@@ -2579,7 +2575,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	private function tokenCeiling(): TokenCeiling {
 		return new TokenCeiling(
-			narrower: new TokenGrantNarrower(),
 			compiler: $this->matchSql(),
 			matcher: $this->conditionMatcher,
 			tableColumns: $this->columnSettings->tableColumns
@@ -2713,7 +2708,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		// (`bypass => false` with no conditions) rather than the open bypass.
 		$unresolvable = $this->unresolvableAuthorization(call: $call);
 		if ($unresolvable !== null) {
-			if ($this->undecidableAdmits(schema: $call->schema, action: $call->action, userId: $call->userId, error: $unresolvable->getMessage()) === true) {
+			if ($this->undecidableAdmits(asked: $call, error: $unresolvable->getMessage()) === true) {
 				return ['bypass' => true, 'conditions' => []];
 			}
 
@@ -2888,11 +2883,8 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 			return array_merge($ownerAdmits, [$notPrivate]);
 		}
 
-		$readGrant   = $this->readGrantAdmitSqlFor(call: $call);
-		$grantAdmits = [];
-		if ($readGrant !== null) {
-			$grantAdmits = [$readGrant];
-		}
+		// The read grant's admit, when the caller holds one; asked before the rule conditions, as always.
+		$grantAdmits = array_filter([$this->readGrantAdmitSqlFor(call: $call)], static fn (?string $sql): bool => $sql !== null);
 
 		return array_merge($ownerAdmits, $grantAdmits, $this->ruleConditionsSql(call: $call, notPrivate: $notPrivate));
 	}//end admitConditionsSql()
@@ -3209,7 +3201,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 
 		$unresolvable = $this->unresolvableAuthorization(call: $call);
 		if ($unresolvable !== null) {
-			return $this->undecidableAdmits(schema: $schema, action: $action, userId: $call->userId, error: $unresolvable->getMessage());
+			return $this->undecidableAdmits(asked: $call, error: $unresolvable->getMessage());
 		}
 
 		return $this->authorizationAdmitsCaller(call: $call);

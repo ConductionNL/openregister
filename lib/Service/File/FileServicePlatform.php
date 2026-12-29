@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;

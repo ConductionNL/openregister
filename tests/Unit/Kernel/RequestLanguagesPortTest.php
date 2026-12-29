@@ -63,7 +63,7 @@ final class RequestLanguagesPortTest extends TestCase {
 
 	public function testTheSearchHandlerTakesThePort(): void {
 		$parameter = null;
-		foreach ((new ReflectionMethod(MagicSearchHandler::class, '__construct'))->getParameters() as $candidate) {
+		foreach ((new ReflectionMethod(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class, '__construct'))->getParameters() as $candidate) {
 			if ($candidate->getName() === 'languageService') {
 				$parameter = $candidate;
 			}
@@ -92,14 +92,20 @@ final class RequestLanguagesPortTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		return new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			languageService: $languages
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				languageService: $languages
+			)
 		);
 	}
 }//end class

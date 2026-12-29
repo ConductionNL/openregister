@@ -152,6 +152,18 @@ class ArchiveTextExtractor {
 			return new ArchiveExtraction(archiveType: $mimeType, supported: false);
 		}
 
+		return $this->extractZip(file: $file, mimeType: $mimeType);
+	}//end extractFile()
+
+	/**
+	 * The member texts of a zip file, read from a local copy that is removed afterwards.
+	 *
+	 * @param File   $file     The zip archive.
+	 * @param string $mimeType Its mime type.
+	 *
+	 * @return ArchiveExtraction The member texts and what could not be read.
+	 */
+	private function extractZip(File $file, string $mimeType): ArchiveExtraction {
 		$path = tempnam(sys_get_temp_dir(), 'or-archive-');
 		if ($path === false) {
 			return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
@@ -167,7 +179,7 @@ class ArchiveTextExtractor {
 			// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
 			unlink($path);
 		}
-	}//end extractFile()
+	}//end extractZip()
 
 	/**
 	 * Copy a Nextcloud file's content to a local path.
@@ -205,34 +217,63 @@ class ArchiveTextExtractor {
 	public function extractPath(string $path, string $archiveType='application/zip', ?ArchiveBounds $bounds=null): ArchiveExtraction {
 		$extraction = new ArchiveExtraction(archiveType: $archiveType);
 		$listing    = $this->enumerator->enumeratePath(path: $path, bounds: $bounds);
-		if ($this->readListing(path: $path, listing: $listing, extraction: $extraction) === false) {
+		$zip        = self::openZip(path: $path);
+		if ($zip === null) {
 			$extraction->addUnread(path: '', reason: 'unreadable');
 			return $extraction;
 		}
 
-		if ($listing->stoppedAt() !== null) {
-			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
-		}
+		$this->readListing(
+			listing: $listing,
+			reading: new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction)
+		);
+
+		self::noteStop(listing: $listing, extraction: $extraction);
 
 		return $extraction;
 	}//end extractPath()
 
 	/**
-	 * Open the archive and read every listed member into the extraction.
+	 * Record the member the listing stopped at, when a bound stopped it, as not read.
 	 *
-	 * @param string            $path       The archive path.
 	 * @param ArchiveListing    $listing    The members under the bounds.
-	 * @param ArchiveExtraction $extraction The extraction.
+	 * @param ArchiveExtraction $extraction The extraction to note it on.
 	 *
-	 * @return bool False when the archive itself could not be opened.
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
-	private function readListing(string $path, ArchiveListing $listing, ArchiveExtraction $extraction): bool {
+	private static function noteStop(ArchiveListing $listing, ArchiveExtraction $extraction): void {
+		if ($listing->stoppedAt() !== null) {
+			$extraction->addUnread(path: $listing->stoppedMember(), reason: 'over-bound:'.$listing->stoppedAt());
+		}
+	}//end noteStop()
+
+	/**
+	 * The zip archive at a path, opened read-only, or null when it cannot be opened.
+	 *
+	 * @param string $path The archive path.
+	 *
+	 * @return ZipArchive|null The open archive.
+	 */
+	private static function openZip(string $path): ?ZipArchive {
 		$zip = new ZipArchive();
 		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-			return false;
+			return null;
 		}
 
-		$reading = new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction);
+		return $zip;
+	}//end openZip()
+
+	/**
+	 * Read every listed member into the reading's extraction, then close its containers.
+	 *
+	 * @param ArchiveListing $listing The members under the bounds.
+	 * @param ArchiveReading $reading The open archive and the extraction.
+	 *
+	 * @return void
+	 */
+	private function readListing(ArchiveListing $listing, ArchiveReading $reading): void {
 		try {
 			foreach ($listing->members() as $member) {
 				$this->readMember(member: $member, reading: $reading);
@@ -240,8 +281,6 @@ class ArchiveTextExtractor {
 		} finally {
 			$reading->containers->close();
 		}
-
-		return true;
 	}//end readListing()
 
 	/**

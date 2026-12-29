@@ -27,6 +27,7 @@ use OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
+use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -57,11 +58,10 @@ final class ExpiredObjectSweepJobTest extends TestCase {
 		return new ExpiredObjectSweepJob(
 			time: $time,
 			sweeper: new ExpiredObjectSweeper(
-				store: $store,
+				outcomes: new ExpiredSweepOutcomes(store: $store, trail: $this->createMock(ObjectTrailRedaction::class)),
 				retention: $this->createMock(RetentionServiceInterface::class),
 				appConfig: $appConfig,
-				logger: $this->createMock(LoggerInterface::class),
-				trail: $this->createMock(ObjectTrailRedaction::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 	}//end job()

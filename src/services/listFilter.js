@@ -22,20 +22,40 @@
  */
 export function applyFilterChange(activeFilters, payload) {
 	const next = { ...(activeFilters || {}) }
-	if (!payload || typeof payload.key !== 'string' || payload.key === '') {
+	if (!hasKey(payload)) {
 		return next
 	}
-	const values = (
-		Array.isArray(payload.values) ? payload.values : [payload.values]
-	)
-		.filter((value) => value !== undefined && value !== null && value !== '')
-		.map((value) => String(value))
+	const values = filterValues(payload.values)
 	if (values.length === 0) {
 		delete next[payload.key]
 	} else {
 		next[payload.key] = values
 	}
 	return next
+}
+
+/**
+ * Whether a filter change names the parameter it changes.
+ *
+ * @param {object|null} payload The change from CnIndexPage.
+ * @return {boolean} True when it has a non-empty string key.
+ */
+function hasKey(payload) {
+	return (
+		Boolean(payload) && typeof payload.key === 'string' && payload.key !== ''
+	)
+}
+
+/**
+ * The values of a filter change as strings, without the empty ones.
+ *
+ * @param {Array|*} values A list of values, or a single one.
+ * @return {string[]} The non-empty values as strings.
+ */
+function filterValues(values) {
+	return (Array.isArray(values) ? values : [values])
+		.filter((value) => value !== undefined && value !== null && value !== '')
+		.map((value) => String(value))
 }
 
 /**

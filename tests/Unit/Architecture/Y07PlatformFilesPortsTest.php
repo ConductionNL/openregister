@@ -51,7 +51,7 @@ final class Y07PlatformFilesPortsTest extends TestCase {
 		$this->assertStringContainsString(needle: 'use OCA\\OpenRegister\\Kernel\\Contracts\\Files\\RiskLevelMetadataInterface;', haystack: $repair);
 		$this->assertStringNotContainsString(needle: 'OCA\\OpenRegister\\Files\\', haystack: $repair);
 
-		$this->assertSame(expected: RiskLevelService::class, actual: FilesRegistrar::BINDINGS[RiskLevelMetadataInterface::class]);
+		$this->assertSame(expected: RiskLevelService::class, actual: FilesRegistrar::bindings()[RiskLevelMetadataInterface::class]);
 		$this->assertTrue(condition: (new ReflectionClass(objectOrClass: RiskLevelService::class))->implementsInterface(interface: RiskLevelMetadataInterface::class));
 	}//end testTheRepairStepAsksTheKernelRiskLevelPort()
 }//end class

@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
+use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -39,12 +39,12 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator
  * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
+ * @covers \OCA\OpenRegister\Service\Query\RelatedRowColumnSql
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
@@ -76,12 +76,12 @@ class MagicColumnNameTest extends TestCase {
 	public static function readers(): array {
 		return [
 			'writer MagicMapper'     => [MagicMapper::class, 'sanitizeColumnName'],
-			'bulk'                   => [MagicBulkRowPreparer::class, 'sanitizeColumnName'],
+			'bulk'                   => [MagicBulkPropertyColumns::class, 'sanitizeColumnName'],
 			'statistics'             => [MagicRowHydrator::class, 'sanitizeColumnName'],
 			'search'                 => [MagicSearchHandler::class, 'sanitizeColumnName'],
 			'facet'                  => [MagicFacetHandler::class, 'sanitizeColumnName'],
 			'aggregation'            => [AggregationRunner::class, 'sanitizeColumnName'],
-			'related-row filter'     => [RelatedRowExistsClause::class, 'sanitizeColumnName'],
+			'related-row filter'     => [RelatedRowColumnSql::class, 'sanitizeColumnName'],
 		];
 	}//end readers()
 

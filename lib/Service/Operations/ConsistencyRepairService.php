@@ -87,15 +87,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 */
 	#[\Override]
 	public function plan(string $slug): array {
-		$plan = $this->check->repairPlan(slug: $slug);
-
-		if ($plan === null) {
-			throw new RepairRefusedException(
-				message: 'There is no consistency check called "'.$slug.'", so there is nothing to repair.',
-				reason: 'unknown-check'
-			);
-		}
-
+		$plan    = $this->repairPlanOf(slug: $slug);
 		$finding = $this->check->checkOne(slug: $slug);
 
 		return [
@@ -109,6 +101,27 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 		];
 
 	}//end plan()
+
+	/**
+	 * The repair plan a probe names.
+	 *
+	 * @param string $slug The probe slug.
+	 *
+	 * @return array<string, mixed> The probe's repair plan.
+	 *
+	 * @throws RepairRefusedException When no such probe exists.
+	 */
+	private function repairPlanOf(string $slug): array {
+		$plan = $this->check->repairPlan(slug: $slug);
+		if ($plan === null) {
+			throw new RepairRefusedException(
+				message: 'There is no consistency check called "'.$slug.'", so there is nothing to repair.',
+				reason: 'unknown-check'
+			);
+		}
+
+		return $plan;
+	}//end repairPlanOf()
 
 	/**
 	 * Apply the repair, as this administrator.
@@ -172,24 +185,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	private function repairRows(array $plan, string $actor): int {
-		$changed = match ($plan['kind']) {
-			IndexReconciliationProbes::REPAIR_DELETE => $this->delete(table: (string)$plan['table'], ids: self::rowIds(rows: $plan['objects'])),
-			IndexReconciliationProbes::REPAIR_QUEUE_FILE_EXTRACTION => $this->queueFileExtractions(
-				fileIds: self::columnIds(rows: $plan['objects'], column: (string)$plan['column'])
-			),
-			IndexReconciliationProbes::REPAIR_MARK_FOR_VECTORISATION => $this->markForVectorisation(ids: self::rowIds(rows: $plan['objects'])),
-			// A changed published file is republished or unpublished, and which
-			// of the two is a decision about that file: there is nothing to apply.
-			PublishedDigestProbes::REPAIR_DECIDE_PER_FILE => throw new RepairRefusedException(
-				message: 'The "'.$plan['slug'].'" check has no repair to apply: republish or unpublish each file it lists.',
-				reason: 'decide-per-file'
-			),
-			default => throw new RepairRefusedException(
-				message: 'The "'.$plan['slug'].'" check names a repair this instance cannot make.',
-				reason: 'unknown-repair'
-			),
-		};
-
+		$changed = $this->repairChanged(plan: $plan);
 		$this->recorder->recordAct(
 			act: new OperatorAct(
 				jobClass: self::ACT,
@@ -202,6 +198,49 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 		return $changed;
 
 	}//end repairRows()
+
+	/**
+	 * Repair the planned rows the way the probe names.
+	 *
+	 * @param array<string, mixed> $plan The plan the administrator was shown.
+	 *
+	 * @return int How many rows were deleted, marked or queued.
+	 *
+	 * @throws RepairRefusedException When the probe names a repair this service cannot make.
+	 */
+	private function repairChanged(array $plan): int {
+		return match ($plan['kind']) {
+			IndexReconciliationProbes::REPAIR_DELETE => $this->delete(table: (string)$plan['table'], ids: self::rowIds(rows: $plan['objects'])),
+			IndexReconciliationProbes::REPAIR_QUEUE_FILE_EXTRACTION => $this->queueFileExtractions(
+				fileIds: self::columnIds(rows: $plan['objects'], column: (string)$plan['column'])
+			),
+			IndexReconciliationProbes::REPAIR_MARK_FOR_VECTORISATION => $this->markForVectorisation(ids: self::rowIds(rows: $plan['objects'])),
+			default => throw self::refusalOf(plan: $plan),
+		};
+	}//end repairChanged()
+
+	/**
+	 * Why a probe's repair cannot be applied.
+	 *
+	 * @param array<string, mixed> $plan The plan the administrator was shown.
+	 *
+	 * @return RepairRefusedException The refusal to throw.
+	 */
+	private static function refusalOf(array $plan): RepairRefusedException {
+		// A changed published file is republished or unpublished, and which
+		// of the two is a decision about that file: there is nothing to apply.
+		if ($plan['kind'] === PublishedDigestProbes::REPAIR_DECIDE_PER_FILE) {
+			return new RepairRefusedException(
+				message: 'The "'.$plan['slug'].'" check has no repair to apply: republish or unpublish each file it lists.',
+				reason: 'decide-per-file'
+			);
+		}
+
+		return new RepairRefusedException(
+			message: 'The "'.$plan['slug'].'" check names a repair this instance cannot make.',
+			reason: 'unknown-repair'
+		);
+	}//end refusalOf()
 
 	/**
 	 * The ids of the offending rows, skipping rows that carry none.

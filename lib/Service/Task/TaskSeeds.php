@@ -22,13 +22,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use DateTimeInterface;
-use OCA\OpenRegister\Db\TaskAuditMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
-use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
-use OCP\Notification\IManager as INotificationManager;
 
 /**
  * Writes, reads, claims and removes seeded tasks for the areas above Processes.
@@ -52,23 +48,17 @@ class TaskSeeds implements TaskSeedInterface {
 	 * Constructor.
 	 *
 	 * @param TaskServiceInterface             $tasks    Imports a task through the engine's trusted path.
-	 * @param TaskMapper                       $mapper   Reads, completes and deletes task rows.
-	 * @param TaskAuditMapperInterface         $audit    Appends the claim to a task's audit.
-	 * @param TaskCalendarCopyRemoverInterface $calendar Removes the copy of a task in a user's calendar.
+	 * @param TaskSeedRows                     $rows     Reads, completes, claims and removes the task rows.
 	 * @param FlowRunSeeds                     $runs     Puts a new task in the slot of the run that waits on it.
-	 * @param INotificationManager|null        $bell     Withdraws the notifications about a removed task.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TaskServiceInterface $tasks,
-		TaskMapper $mapper,
-		TaskAuditMapperInterface $audit,
-		TaskCalendarCopyRemoverInterface $calendar,
+		TaskSeedRows $rows,
 		private readonly FlowRunSeeds $runs,
-		?INotificationManager $bell=null,
 	) {
-		$this->rows = new TaskSeedRows(mapper: $mapper, audit: $audit, calendar: $calendar, bell: $bell);
+		$this->rows = $rows;
 	}//end __construct()
 
 	/**

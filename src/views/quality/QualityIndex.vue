@@ -264,16 +264,12 @@ export default {
 		async loadData() {
 			if (!qualityStore.hasSelection) return
 			this.chartAvailable = true
+			const register = qualityStore.selectedRegister
+			const schema = qualityStore.selectedSchema
 			await Promise.all([
-				qualityStore.fetchQualityStats(
-					qualityStore.selectedRegister,
-					qualityStore.selectedSchema,
-				),
+				qualityStore.fetchQualityStats(register, schema),
 				qualityStore.fetchLowQualityObjects(
-					{
-						register: qualityStore.selectedRegister,
-						schema: qualityStore.selectedSchema,
-					},
+					{ register, schema },
 					{ limit: 20, offset: 0 },
 				),
 			])

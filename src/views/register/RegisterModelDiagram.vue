@@ -194,6 +194,16 @@ function saveSvgFile(svg, filename) {
 	URL.revokeObjectURL(url)
 }
 
+/**
+ * The name a box shows when nothing more specific applies.
+ *
+ * @param {object} node A canvas node.
+ * @return {string} Its title, else its slug, else its id.
+ */
+function nodeName(node) {
+	return node.data.title || node.data.slug || node.id
+}
+
 export default {
 	name: 'RegisterModelDiagram',
 	components: { CnGraphCanvas, Download, NcButton, NcLoadingIcon, NcNoteCard },
@@ -352,7 +362,7 @@ export default {
 			if (node.data.readable === false) {
 				return t('openregister', 'A schema you cannot open')
 			}
-			return node.data.title || node.data.slug || node.id
+			return nodeName(node)
 		},
 
 		/**

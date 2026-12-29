@@ -60,11 +60,19 @@ final class ImportPreviewControllerFactory {
 					registerMapper: $registerMapper,
 				),
 				domain: new \OCA\OpenRegister\Controller\Support\ImportPreviewDomain(
-					service: $service,
-					reader: $reader,
-					basePlanner: $basePlanner,
-					baseRun: $baseRun,
-					baseConnection: $baseConnection,
+					preview: new \OCA\OpenRegister\Controller\Support\ImportPreviewFiles(
+						service: $service,
+						reader: $reader
+					),
+					bases: new \OCA\OpenRegister\Controller\Support\ImportPreviewBases(
+						planning: new \OCA\OpenRegister\Controller\Support\ImportPreviewBasePlanning(
+							basePlanner: $basePlanner,
+							baseConnection: $baseConnection
+						),
+						running: new \OCA\OpenRegister\Controller\Support\ImportPreviewBaseRunning(
+							baseRun: $baseRun
+						)
+					)
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\ImportPreviewPlatform(
 					jobList: $jobList,

@@ -66,10 +66,8 @@ class SyncMappedItem {
 		try {
 			return [
 				'mappedData' => $this->pipeline->writablePayload(
-					source: $source,
-					mapping: $this->mappingOf(source: $source),
-					raw: ($record->getRawData() ?? []),
-					externalId: (string)$record->getExternalId()
+					target: new SourceMapping(source: $source, mapping: $this->mappingOf(source: $source)),
+					record: $record
 				),
 			];
 		} catch (Throwable $e) {
