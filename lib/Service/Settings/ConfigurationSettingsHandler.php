@@ -225,10 +225,7 @@ class ConfigurationSettingsHandler {
 				'readEventsVisibleTo' => $this->support->auditSettings?->readEventGroups(
 					raw: $this->appConfig->getValueString(AppIdentity::APP_ID, AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY, '[]')
 				) ?? [],
-				// REQ-HSA-011: how long administrative audit rows are kept.
-				'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
-				// How old a row is before the archive job moves it; '' when archiving is off.
-				'archiveAfter' => (new AuditArchiveAge(appConfig: $this->appConfig))->period(),
+				...$this->auditAges(),
 			],
 		];
 	}//end operationalSettings()
@@ -437,9 +434,7 @@ class ConfigurationSettingsHandler {
 	 */
 	private function storeSubmittedSections(array $data): void {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
-		$retention = $this->submittedAdministrativeRetention(audit: $data['audit'] ?? null);
-		$archiveAge = new AuditArchiveAge(appConfig: $this->appConfig);
-		$archiveAfter = $archiveAge->submitted(audit: $data['audit'] ?? null);
+		$ages = $this->submittedAuditAges(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
@@ -448,13 +443,7 @@ class ConfigurationSettingsHandler {
 		$this->storePartyCap(party: $data['party'] ?? null);
 		$this->storeFlowSettings(flow: $data['flow'] ?? null);
 		$this->storeAuditSettings(audit: $data['audit'] ?? null);
-		if ($retention !== null) {
-			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $retention);
-		}
-
-		if ($archiveAfter !== null) {
-			$archiveAge->store(period: $archiveAfter);
-		}
+		$this->storeAuditAges(ages: $ages);
 
 		foreach (['multitenancy', 'retention'] as $key) {
 			if (($data[$key] ?? null) !== null) {
@@ -462,6 +451,55 @@ class ConfigurationSettingsHandler {
 			}
 		}
 	}//end storeSubmittedSections()
+
+	/**
+	 * The audit periods as stored: how long administrative rows are kept (REQ-HSA-011) and the age at which rows move to the archive.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	private function auditAges(): array {
+		return [
+			'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
+			'archiveAfter' => (new AuditArchiveAge(appConfig: $this->appConfig))->period(),
+		];
+	}//end auditAges()
+
+	/**
+	 * The audit periods a save carries, validated: a refused one stops the save before anything is stored.
+	 *
+	 * @param mixed $audit The submitted `audit` block.
+	 *
+	 * @return array{retention: string|null, archiveAfter: string|null}
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	private function submittedAuditAges(mixed $audit): array {
+		return [
+			'retention' => $this->submittedAdministrativeRetention(audit: $audit),
+			'archiveAfter' => (new AuditArchiveAge(appConfig: $this->appConfig))->submitted(audit: $audit),
+		];
+	}//end submittedAuditAges()
+
+	/**
+	 * Store the audit periods a save carried, each only when it named one.
+	 *
+	 * @param array{retention: string|null, archiveAfter: string|null} $ages The validated periods.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	private function storeAuditAges(array $ages): void {
+		if ($ages['retention'] !== null) {
+			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $ages['retention']);
+		}
+
+		if ($ages['archiveAfter'] !== null) {
+			(new AuditArchiveAge(appConfig: $this->appConfig))->store(period: $ages['archiveAfter']);
+		}
+	}//end storeAuditAges()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than

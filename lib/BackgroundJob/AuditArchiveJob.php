@@ -61,6 +61,8 @@ class AuditArchiveJob extends TimedJob {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	protected function run($argument): void {

@@ -72,6 +72,7 @@ use InvalidArgumentException;
  *     overall cyclomatic complexity sits one step above the default threshold (51 vs 50) after
  *     the wave-3 C6 admin-only gates on index()/show() were added. Splitting the controller
  *     would force a route-table reshuffle without removing any actual branching.
+ * @SuppressWarnings(PHPMD.TooManyMethods) The archive read adds one endpoint and one helper to the same audit-trail surface.
  */
 class AuditTrailController extends Controller {
 	use HandlesExceptionsTrait;
@@ -311,25 +312,30 @@ class AuditTrailController extends Controller {
 			return new JSONResponse(data: ['error' => 'The audit archive is not available'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$params  = $this->request->getParams();
-		$filters = [];
-		foreach (['register', 'schema', 'object_uuid', 'action', 'user'] as $key) {
-			if (isset($params[$key]) === true && is_scalar($params[$key]) === true) {
-				$filters[$key] = $params[$key];
-			}
-		}
+		return new JSONResponse(data: $this->archivePage(store: $this->archiveStore, params: $this->request->getParams()));
+	}//end archive()
 
-		$page = $this->archiveStore->archivePage(
-			filters: $filters,
-			limit: (int)($params['limit'] ?? $params['_limit'] ?? 50),
-			cursor: (int)($params['cursor'] ?? $params['_cursor'] ?? 0)
+	/**
+	 * One archive page for the request parameters, with explicit-reveal values masked.
+	 *
+	 * @param \OCA\OpenRegister\Service\Audit\AuditArchiveStore $store  The archive reads.
+	 * @param array<string, mixed>                                  $params The request parameters.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 */
+	private function archivePage(\OCA\OpenRegister\Service\Audit\AuditArchiveStore $store, array $params): array {
+		$page = $store->archivePage(
+			filters: array_filter(array_intersect_key($params, array_flip(['register', 'schema', 'object_uuid', 'action', 'user'])), 'is_scalar'),
+			page: ['limit' => (int)($params['limit'] ?? $params['_limit'] ?? 50), 'cursor' => (int)($params['cursor'] ?? $params['_cursor'] ?? 0)]
 		);
 		if ($this->revealMasker !== null) {
 			$page['results'] = $this->revealMasker->mask(entries: $page['results']);
 		}
 
-		return new JSONResponse(data: $page);
-	}//end archive()
+		return $page;
+	}//end archivePage()
 
 	/**
 	 * The 400 for a category that is neither domain nor administrative.

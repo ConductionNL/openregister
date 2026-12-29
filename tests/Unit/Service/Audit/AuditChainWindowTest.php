@@ -31,18 +31,17 @@ use PHPUnit\Framework\TestCase;
 final class AuditChainWindowTest extends TestCase {
 
 	/**
-	 * A window across the boundary holds the archived rows first, then the live ones, cut at the limit.
+	 * A window across the boundary holds the archived rows first, then the live ones, in one id-ordered list.
 	 *
 	 * @return void
 	 */
 	public function testAWindowCrossesTheArchiveBoundaryInIdOrder(): void {
 		$rows = AuditChainWindow::merge(
 			live: [['id' => 4], ['id' => 5], ['id' => 6]],
-			archive: [['id' => 2], ['id' => 3]],
-			limit: 4
+			archive: [['id' => 2], ['id' => 3]]
 		);
 
-		$this->assertSame(expected: [2, 3, 4, 5], actual: array_column($rows, 'id'));
+		$this->assertSame(expected: [2, 3, 4, 5, 6], actual: array_column($rows, 'id'));
 	}//end testAWindowCrossesTheArchiveBoundaryInIdOrder()
 
 	/**
@@ -51,7 +50,7 @@ final class AuditChainWindowTest extends TestCase {
 	 * @return void
 	 */
 	public function testInterleavedIdsArePutInOrder(): void {
-		$rows = AuditChainWindow::merge(live: [['id' => 2], ['id' => 5]], archive: [['id' => 1], ['id' => 3]], limit: 10);
+		$rows = AuditChainWindow::merge(live: [['id' => 2], ['id' => 5]], archive: [['id' => 1], ['id' => 3]]);
 
 		$this->assertSame(expected: [1, 2, 3, 5], actual: array_column($rows, 'id'));
 	}//end testInterleavedIdsArePutInOrder()
@@ -64,7 +63,7 @@ final class AuditChainWindowTest extends TestCase {
 	public function testWithoutAnArchiveTheLiveWindowStands(): void {
 		$live = [['id' => 7], ['id' => 8]];
 
-		$this->assertSame(expected: $live, actual: AuditChainWindow::merge(live: $live, archive: [], limit: 1));
+		$this->assertSame(expected: $live, actual: AuditChainWindow::merge(live: $live, archive: []));
 	}//end testWithoutAnArchiveTheLiveWindowStands()
 
 	/**
@@ -89,11 +88,12 @@ final class AuditChainWindowTest extends TestCase {
 	 */
 	public function testTheBoundaryIsTheLastArchivedIdKept(): void {
 		$archive = [['id' => 1], ['id' => 2], ['id' => 6]];
-		$window = AuditChainWindow::merge(live: [['id' => 3], ['id' => 4]], archive: $archive, limit: 3);
+		$window = AuditChainWindow::merge(live: [['id' => 3], ['id' => 4]], archive: $archive);
+		$window = array_slice($window, 0, 3);
 
-		$this->assertSame(expected: 2, actual: AuditChainWindow::lastArchivedId(archive: $archive, window: $window, current: null));
-		$this->assertSame(expected: 6, actual: AuditChainWindow::lastArchivedId(archive: [['id' => 6]], window: [['id' => 6], ['id' => 7]], current: 2));
-		$this->assertSame(expected: 2, actual: AuditChainWindow::lastArchivedId(archive: [], window: [['id' => 7]], current: 2));
-		$this->assertNull(actual: AuditChainWindow::lastArchivedId(archive: [], window: [['id' => 7]], current: null));
+		$this->assertSame(expected: 2, actual: AuditChainWindow::lastArchivedId(reads: ['archive' => $archive, 'window' => $window], current: null));
+		$this->assertSame(expected: 6, actual: AuditChainWindow::lastArchivedId(reads: ['archive' => [['id' => 6]], 'window' => [['id' => 6], ['id' => 7]]], current: 2));
+		$this->assertSame(expected: 2, actual: AuditChainWindow::lastArchivedId(reads: ['archive' => [], 'window' => [['id' => 7]]], current: 2));
+		$this->assertNull(actual: AuditChainWindow::lastArchivedId(reads: ['archive' => [], 'window' => [['id' => 7]]], current: null));
 	}//end testTheBoundaryIsTheLastArchivedIdKept()
 }//end class

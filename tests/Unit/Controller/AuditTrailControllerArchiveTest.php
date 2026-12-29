@@ -86,7 +86,7 @@ final class AuditTrailControllerArchiveTest extends TestCase {
 		$page    = ['results' => [['id' => 9]], 'limit' => 20, 'cursor' => 30, 'nextCursor' => 9];
 		$archive = $this->createMock(AuditArchiveStore::class);
 		$archive->expects($this->once())->method('archivePage')
-			->with(['register' => '3', 'action' => 'update'], 20, 30)
+			->with(['register' => '3', 'action' => 'update'], ['limit' => 20, 'cursor' => 30])
 			->willReturn($page);
 
 		$response = $this->controller(admin: true, params: ['register' => '3', 'action' => 'update', 'limit' => '20', 'cursor' => '30', 'other' => 'x'], archive: $archive)->archive();

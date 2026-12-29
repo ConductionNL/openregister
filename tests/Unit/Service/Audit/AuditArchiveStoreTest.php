@@ -91,7 +91,7 @@ final class AuditArchiveStoreTest extends TestCase {
 		$conditions = [];
 		$store      = $this->store(rows: [['id' => 30], ['id' => 20], ['id' => 10]], maxResults: $max, conditions: $conditions);
 
-		$page = $store->archivePage(filters: [], limit: 2, cursor: 0);
+		$page = $store->archivePage(filters: [], page: ['limit' => 2, 'cursor' => 0]);
 
 		$this->assertSame(expected: 3, actual: $max);
 		$this->assertSame(expected: [['id' => 30], ['id' => 20]], actual: $page['results']);
@@ -109,7 +109,7 @@ final class AuditArchiveStoreTest extends TestCase {
 		$conditions = [];
 		$store      = $this->store(rows: [['id' => 5]], maxResults: $max, conditions: $conditions);
 
-		$page = $store->archivePage(filters: [], limit: 10, cursor: 0);
+		$page = $store->archivePage(filters: [], page: ['limit' => 10, 'cursor' => 0]);
 
 		$this->assertNull(actual: $page['nextCursor']);
 		$this->assertSame(expected: [['id' => 5]], actual: $page['results']);
@@ -127,8 +127,7 @@ final class AuditArchiveStoreTest extends TestCase {
 
 		$store->archivePage(
 			filters: ['register' => '2', 'schema' => 4, 'object_uuid' => 'abc', 'action' => 'create', 'user' => 'jan', 'bogus' => 'x'],
-			limit: 10,
-			cursor: 50
+			page: ['limit' => 10, 'cursor' => 50]
 		);
 
 		$this->assertSame(expected: ['lt:id', 'eq:register', 'eq:schema', 'eq:object_uuid', 'eq:action', 'eq:user'], actual: $conditions);
@@ -144,15 +143,15 @@ final class AuditArchiveStoreTest extends TestCase {
 		$conditions = [];
 		$store      = $this->store(rows: [], maxResults: $max, conditions: $conditions);
 
-		$store->archivePage(filters: [], limit: 100000, cursor: 0);
+		$store->archivePage(filters: [], page: ['limit' => 100000, 'cursor' => 0]);
 		$this->assertSame(expected: 501, actual: $max);
 
-		$store->archivePage(filters: [], limit: 0, cursor: 0);
+		$store->archivePage(filters: [], page: ['limit' => 0, 'cursor' => 0]);
 		$this->assertSame(expected: 2, actual: $max);
 	}//end testTheLimitIsBounded()
 
 	/**
-	 * Only sealed rows are offered for the move, oldest first and capped at the limit.
+	 * Only sealed rows are offered for the move, oldest first and capped at the batch size.
 	 *
 	 * A row the seal sweep has not reached yet stays live: the sweep reads the
 	 * live table only, so an unsealed row in the archive would never be sealed.
@@ -165,10 +164,10 @@ final class AuditArchiveStoreTest extends TestCase {
 		$rows = [['id' => 3, 'hash' => 'h3']];
 		$store = $this->store(rows: $rows, maxResults: $maxResults, conditions: $conditions);
 
-		$found = $store->rowsCreatedBefore(cutoff: new \DateTimeImmutable('2024-01-01'), belowId: 10, limit: 25);
+		$found = $store->rowsCreatedBefore(cutoff: new \DateTimeImmutable('2024-01-01'), belowId: 10);
 
 		$this->assertSame(expected: $rows, actual: $found);
-		$this->assertSame(expected: 25, actual: $maxResults);
+		$this->assertSame(expected: AuditArchiveStore::BATCH_SIZE, actual: $maxResults);
 		$this->assertSame(expected: ['lt:created', 'lt:id', 'isNotNull:hash', 'neq:hash'], actual: $conditions);
 	}//end testOnlySealedRowsAreOfferedForTheMove()
 

@@ -55,6 +55,8 @@ class AuditArchiveAge {
 	 * The stored age, or '' when archiving is off or the stored value is unreadable.
 	 *
 	 * @return string The ISO 8601 duration, or ''.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	public function period(): string {
 		$stored = trim((string)$this->appConfig?->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''));
@@ -73,23 +75,45 @@ class AuditArchiveAge {
 	 * @return string|null The duration to store, '' to switch archiving off, or null to leave it.
 	 *
 	 * @throws InvalidArgumentException When the value is not text, or not a duration with a length.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	public function submitted(mixed $audit): ?string {
-		if (is_array($audit) === false || array_key_exists('archiveAfter', $audit) === false || $audit['archiveAfter'] === null) {
+		$given = null;
+		if (is_array($audit) === true) {
+			$given = ($audit['archiveAfter'] ?? null);
+		}
+
+		if ($given === null) {
 			return null;
 		}
 
-		if (is_string($audit['archiveAfter']) === false) {
+		return self::validated(given: $given);
+	}//end submitted()
+
+	/**
+	 * A submitted age as text, refused unless empty or a duration with a length.
+	 *
+	 * @param mixed $given The submitted value.
+	 *
+	 * @return string The trimmed duration, '' for off.
+	 *
+	 * @throws InvalidArgumentException When the value is not text, or not a duration with a length.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 */
+	private static function validated(mixed $given): string {
+		if (is_string($given) === false) {
 			throw new InvalidArgumentException(self::REFUSAL);
 		}
 
-		$period = trim($audit['archiveAfter']);
+		$period = trim($given);
 		if ($period !== '' && self::interval(period: $period) === null) {
 			throw new InvalidArgumentException(self::REFUSAL);
 		}
 
 		return $period;
-	}//end submitted()
+	}//end validated()
 
 	/**
 	 * Store a validated age; '' switches archiving off.
@@ -97,6 +121,8 @@ class AuditArchiveAge {
 	 * @param string $period The duration from submitted().
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	public function store(string $period): void {
 		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::CONFIG_KEY, $period);
@@ -108,6 +134,8 @@ class AuditArchiveAge {
 	 * @param string $period The text.
 	 *
 	 * @return DateInterval|null
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	public static function interval(string $period): ?DateInterval {
 		try {

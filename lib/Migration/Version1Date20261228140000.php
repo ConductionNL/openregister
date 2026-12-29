@@ -50,6 +50,8 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 	 * @param array   $options       Options.
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -76,6 +78,8 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 	 * @param ITable|Table $archive The new, empty archive table.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	public static function mirror($source, $archive): void {
 		foreach ($source->getColumns() as $column) {
@@ -110,6 +114,8 @@ class Version1Date20261228140000 extends TargetedMigrationStep {
 	 * @param object $column The live column (OCP IColumn or Doctrine Column).
 	 *
 	 * @return mixed The ColumnType, or the Doctrine type name.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	private static function typeOf(object $column): mixed {
 		$type = $column->getType();

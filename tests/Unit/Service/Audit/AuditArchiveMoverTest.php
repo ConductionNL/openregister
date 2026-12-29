@@ -83,8 +83,7 @@ final class AuditArchiveMoverTest extends TestCase {
 		$store->expects($this->exactly(3))->method('rowsCreatedBefore')
 			->with(
 				$this->equalTo(new DateTimeImmutable('2024-12-28T12:00:00+00:00')),
-				900,
-				AuditArchiveMover::BATCH_SIZE
+				900
 			)
 			->willReturnOnConsecutiveCalls([['id' => 1], ['id' => 2]], [['id' => 3]], []);
 		$moved = [];
@@ -110,7 +109,7 @@ final class AuditArchiveMoverTest extends TestCase {
 		$store->method('newestLiveId')->willReturn(900);
 		$store->method('earliestUnsealedLiveId')->willReturn(40);
 		$store->expects($this->once())->method('rowsCreatedBefore')
-			->with($this->anything(), 40, AuditArchiveMover::BATCH_SIZE)
+			->with($this->anything(), 40)
 			->willReturn([]);
 		$store->expects($this->never())->method('move');
 
@@ -127,7 +126,7 @@ final class AuditArchiveMoverTest extends TestCase {
 		$store->method('newestLiveId')->willReturn(30);
 		$store->method('earliestUnsealedLiveId')->willReturn(900);
 		$store->expects($this->once())->method('rowsCreatedBefore')
-			->with($this->anything(), 30, AuditArchiveMover::BATCH_SIZE)
+			->with($this->anything(), 30)
 			->willReturn([]);
 
 		$this->assertSame(expected: 0, actual: $this->mover(store: $store, setting: 'P2Y')->run(now: new DateTimeImmutable()));

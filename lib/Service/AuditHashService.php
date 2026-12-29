@@ -1980,14 +1980,16 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function readChainWindow(int $afterId, ?int $to): array {
-		$rows = $this->fetchWindow(qb: $this->chainWindowQuery(afterId: $afterId, to: $to, table: AuditChainWindow::LIVE));
+		$range = ['afterId' => $afterId, 'to' => $to];
+		$rows  = $this->fetchWindow(qb: $this->chainWindowQuery(range: $range, table: AuditChainWindow::LIVE));
 		if ($this->hasArchive() === false) {
 			return $rows;
 		}
 
-		$archived = $this->fetchWindow(qb: $this->chainWindowQuery(afterId: $afterId, to: $to, table: AuditChainWindow::ARCHIVE));
-		$window   = AuditChainWindow::merge(live: $rows, archive: $archived, limit: self::SWEEP_BATCH_SIZE);
-		$this->archiveBoundaryId = AuditChainWindow::lastArchivedId(archive: $archived, window: $window, current: $this->archiveBoundaryId);
+		$archived = $this->fetchWindow(qb: $this->chainWindowQuery(range: $range, table: AuditChainWindow::ARCHIVE));
+		$window   = array_slice(AuditChainWindow::merge(live: $rows, archive: $archived), 0, self::SWEEP_BATCH_SIZE);
+		$reads   = ['archive' => $archived, 'window' => $window];
+		$this->archiveBoundaryId = AuditChainWindow::lastArchivedId(reads: $reads, current: $this->archiveBoundaryId);
 
 		return $window;
 	}//end readChainWindow()
@@ -2021,25 +2023,44 @@ class AuditHashService implements
 	}//end hasArchive()
 
 	/**
+	 * The nearer predecessor row of a live candidate and the archive's own, when there is an archive.
+	 *
+	 * @param int                        $id   The entry ID.
+	 * @param array<string, mixed>|false $live The live candidate, or false.
+	 *
+	 * @return array<string, mixed>|false
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditChainWindow::latest() is the pure pick of the nearer predecessor.
+	 *
+	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
+	 */
+	private function withArchivedPredecessor(int $id, array|false $live): array|false {
+		if ($this->hasArchive() === false) {
+			return $live;
+		}
+
+		return AuditChainWindow::latest(live: $live, archive: $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::ARCHIVE)));
+	}//end withArchivedPredecessor()
+
+	/**
 	 * The query for the next window of audit rows, in id order, up to an optional last id.
 	 *
-	 * @param int      $afterId The id the window starts after.
-	 * @param int|null $to      The last id to read, or null for no end.
-	 * @param string   $table   The live audit table or the archive.
+	 * @param array{afterId: int, to: int|null} $range The id the window starts after, and the last id to read (null for no end).
+	 * @param string                            $table The live audit table or the archive.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function chainWindowQuery(int $afterId, ?int $to, string $table=AuditChainWindow::LIVE): IQueryBuilder {
+	private function chainWindowQuery(array $range, string $table=AuditChainWindow::LIVE): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($table)
-			->where($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
+			->where($qb->expr()->gt('id', $qb->createNamedParameter($range['afterId'], IQueryBuilder::PARAM_INT)))
 			->orderBy('id', 'ASC')
 			->setMaxResults(self::SWEEP_BATCH_SIZE);
 
-		if ($to !== null) {
+		if ($range['to'] !== null) {
 			$qb->andWhere(
-				$qb->expr()->lte('id', $qb->createNamedParameter($to, IQueryBuilder::PARAM_INT))
+				$qb->expr()->lte('id', $qb->createNamedParameter($range['to'], IQueryBuilder::PARAM_INT))
 			);
 		}
 
@@ -2180,17 +2201,10 @@ class AuditHashService implements
 	 *
 	 * @return string|null The hash of the nearest prior sealed entry, or null if none
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AuditChainWindow::latest() is the pure pick of the nearer predecessor.
-	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function getHashBefore(int $id): ?string {
-		$row = $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::LIVE));
-		if ($this->hasArchive() === true) {
-			$archived = $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::ARCHIVE));
-			$row = AuditChainWindow::latest(live: $row, archive: $archived);
-		}
-
+		$row = $this->withArchivedPredecessor(id: $id, live: $this->fetchFirst(qb: $this->hashBeforeQuery(id: $id, table: AuditChainWindow::LIVE)));
 		if ($row === false || $row['hash'] === null || $row['hash'] === '') {
 			return null;
 		}
