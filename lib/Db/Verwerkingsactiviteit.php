@@ -279,7 +279,7 @@ class Verwerkingsactiviteit extends Entity implements JsonSerializable, Retainin
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (VerwerkingsactiviteitFieldTypes::TYPES as $fieldName => $type) {
+		foreach (VerwerkingsactiviteitFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

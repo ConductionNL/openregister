@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMoment;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowCalendarEnabling;
 use OCA\OpenRegister\Service\Flow\FlowCalendarIndex;
 use OCA\OpenRegister\Service\Flow\FlowCalendarRecords;
 use OCA\OpenRegister\Service\Flow\FlowCalendarService;
@@ -31,7 +32,7 @@ use RuntimeException;
  * Firing the due calendar moments: once and only once, never for moments
  * that lay before the trigger was enabled, and not for a disabled flow.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarServiceTest extends TestCase {
 
@@ -119,14 +120,10 @@ class FlowCalendarServiceTest extends TestCase {
 			}
 		);
 
-		return new FlowCalendarService(
-			index: $this->index,
-			records: $this->records,
-			moments: $this->moments,
-			runs: $this->runs,
-			appConfig: $appConfig,
-			logger: ($logger ?? new NullLogger())
-		);
+		$logger ??= new NullLogger();
+		$enabling = new FlowCalendarEnabling(index: $this->index, records: $this->records, appConfig: $appConfig, logger: $logger);
+
+		return new FlowCalendarService(enabling: $enabling, moments: $this->moments, runs: $this->runs, logger: $logger);
 	}//end service()
 
 	/**

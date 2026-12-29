@@ -1,0 +1,47 @@
+{
+    "simpleMessages": {
+        "format": [
+            "format",
+            "unknown",
+            "Property '%s' should match format '%s' but '%s' does not. Please provide a value in the correct format."
+        ],
+        "minimum": [
+            "min",
+            0,
+            "Property '%s' should be at least %s, but is %s. Please provide a larger number."
+        ],
+        "maximum": [
+            "max",
+            0,
+            "Property '%s' should be at most %s, but is %s. Please provide a smaller number."
+        ],
+        "pattern": [
+            "pattern",
+            "unknown",
+            "Property '%s' should match pattern '%s' but '%s' does not. Please provide a value that matches the required pattern."
+        ]
+    },
+    "emptyValueMessages": {
+        "string": [
+            "",
+            "expects non-empty string but got empty string. For non-required string properties, set this to null to clear the field. For required string properties, provide a valid string value."
+        ],
+        "object": [
+            [],
+            "expects object but got empty ({}). For non-required object properties, set this to null to clear the field. For required object properties, provide a valid object with the necessary properties."
+        ],
+        "array": [
+            [],
+            "expects non-empty array but got empty array ([]). This likely has a minItems constraint. Please provide at least one item."
+        ]
+    },
+    "jsonTypes": {
+        "NULL": "null",
+        "boolean": "boolean",
+        "integer": "integer",
+        "double": "number",
+        "string": "string",
+        "array": "array",
+        "object": "object"
+    }
+}

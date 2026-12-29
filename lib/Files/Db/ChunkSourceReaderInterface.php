@@ -56,4 +56,19 @@ interface ChunkSourceReaderInterface {
 	 * @return int|null Unix timestamp of the latest update or null when unavailable.
 	 */
 	public function getLatestUpdatedTimestamp(string $sourceType, int $sourceId): ?int;
+
+	/**
+	 * Every chunk of one object, in chunk order, by the object's uuid.
+	 *
+	 * An object's numeric id repeats across register/schema tables, so its chunks are found by its uuid.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return Chunk[]
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 */
+	public function findByObjectUuid(string $objectUuid): array;
 }//end interface

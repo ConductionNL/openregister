@@ -122,7 +122,7 @@ final class SyncConflictResolverStrategyForTest extends TestCase {
 	public function testRejectRefusesTheSourceOnAConflict(): void {
 		$conflict = new SyncConflict(localChanged: true, sourceModified: null, localModified: null);
 
-		$outcome  = (new SyncConflictResolver())->resolve(SyncConflictResolver::REJECT, $conflict);
+		$outcome  = (new SyncConflictResolver(new DecisionTableEvaluator()))->resolve(SyncConflictResolver::REJECT, $conflict);
 
 		$this->assertSame(SyncConflictResolver::REJECT_SOURCE, $outcome);
 	}//end testRejectRefusesTheSourceOnAConflict()

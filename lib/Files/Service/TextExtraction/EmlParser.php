@@ -112,11 +112,7 @@ class EmlParser {
 	 */
 	public function parse(File $file, int $depth = 0): EmlStructure {
 		try {
-			$stream = $file->fopen(mode: 'r');
-			if ($stream === false) {
-				throw new EmlParseException(message: 'Failed to open EML file stream');
-			}
-
+			$stream  = self::openStream(file: $file);
 			$message = $this->getParser()->parse(resource: $stream, attached: true);
 		} catch (EmlParseException $emlError) {
 			throw $emlError;
@@ -130,6 +126,24 @@ class EmlParser {
 
 		return $this->parseMessage(message: $message, depth: $depth);
 	}//end parse()
+
+	/**
+	 * Open an EML file for reading.
+	 *
+	 * @param File $file The EML file.
+	 *
+	 * @return resource The stream.
+	 *
+	 * @throws EmlParseException When the file cannot be opened.
+	 */
+	private static function openStream(File $file) {
+		$stream = $file->fopen(mode: 'r');
+		if ($stream === false) {
+			throw new EmlParseException(message: 'Failed to open EML file stream');
+		}
+
+		return $stream;
+	}//end openStream()
 
 	/**
 	 * Parse the bytes of a message that does not come from a Nextcloud file,

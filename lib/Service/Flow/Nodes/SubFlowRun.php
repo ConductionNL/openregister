@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunConstants;
 use OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary;
+use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
+use OCA\OpenRegister\Service\Flow\FlowStepCounts;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowToken;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
@@ -42,13 +44,6 @@ use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
  * @spec openspec/specs/flow-nodes/spec.md
  */
 final class SubFlowRun {
-
-	/**
-	 * The write outcomes of the waited-on children so far, rolled up into the step's report.
-	 *
-	 * @var array<string, int>
-	 */
-	private array $childOutcomes = [];
 
 	/**
 	 * Name the call.
@@ -89,6 +84,8 @@ final class SubFlowRun {
 	 */
 	public function withChildToken(array $context): array {
 		$context[FlowToken::CONTEXT_KEY] = $this->parentToken()->all();
+		// A waited child runs at once in this process; written as queued, the flow worker could run it too.
+		$context[FlowRunQueueOptions::HELD_BY_CALLER] = (($this->config['wait'] ?? true) === true);
 
 		return $context;
 	}//end withChildToken()
@@ -127,6 +124,9 @@ final class SubFlowRun {
 	/**
 	 * Add a finished child's write outcomes to the step's report, so the parent's summary counts what its children wrote.
 	 *
+	 * The outcomes are added to what the step's report already holds, so the children of every
+	 * pass of a repeat step add up in that step's report.
+	 *
 	 * @param FlowRun $child The finished child run.
 	 *
 	 * @return void
@@ -140,8 +140,9 @@ final class SubFlowRun {
 		}
 
 		$summary = (new FlowRunOutcomeSummary())->summarize(log: (array)($child->getLog() ?? []));
-		$this->childOutcomes = (new FlowWriteOutcomes())->sum(left: $this->childOutcomes, right: $summary['outcomes']);
-		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $this->childOutcomes);
+		$reported = (array)($report->value(key: FlowWriteOutcomes::REPORT_KEY) ?? []);
+		$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: (new FlowWriteOutcomes())->sum(left: $reported, right: $summary['outcomes']));
+		(new FlowStepCounts())->add(context: $this->context, counts: (array)($summary[FlowStepCounts::REPORT_KEY] ?? []));
 	}//end rollUp()
 
 	/**

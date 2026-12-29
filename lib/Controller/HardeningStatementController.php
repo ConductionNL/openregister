@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use OCP\IUserSession;
  *
  * @psalm-suppress UnusedClass Registered through appinfo/routes.php.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 class HardeningStatementController extends Controller {
 
@@ -108,7 +108,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 */
@@ -137,7 +137,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|401, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 */
@@ -148,6 +148,17 @@ class HardeningStatementController extends Controller {
 			return $this->accountRequired(error: 'An acceptance is recorded against an account.');
 		}
 
+		return $this->accepted(uid: $uid);
+	}//end acceptStatement()
+
+	/**
+	 * Record the account's acceptance of the version the request names.
+	 *
+	 * @param string $uid The signed-in account.
+	 *
+	 * @return JSONResponse The acceptance, or 400 when the version is not the one in force.
+	 */
+	private function accepted(string $uid): JSONResponse {
 		try {
 			// The account is the session's and the version is checked against
 			// the one in force, so a client cannot accept on behalf of somebody
@@ -162,7 +173,7 @@ class HardeningStatementController extends Controller {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-	}//end acceptStatement()
+	}//end accepted()
 
 	/**
 	 * Publish a statement, or a new version of one.
@@ -171,7 +182,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|403, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -226,7 +237,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *

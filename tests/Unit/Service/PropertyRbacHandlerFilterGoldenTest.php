@@ -49,11 +49,14 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
+ * @covers \OCA\OpenRegister\Service\PropertyWriteRefusals
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
  * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
  * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
+ * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
+ * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
  * @uses \OCA\OpenRegister\Service\PropertyWriteCheck
  * @uses \OCA\OpenRegister\Service\ProtectedCarryForward
  * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead

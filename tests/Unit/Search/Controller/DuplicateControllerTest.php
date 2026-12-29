@@ -70,7 +70,7 @@ class DuplicateControllerTest extends TestCase {
 		$this->controller = new DuplicateController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices(
-				$this->duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($this->duplicates),
 				$this->dismissals,
 				$this->createMock(ObjectService::class),
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), $this->createMock(\Psr\Log\LoggerInterface::class))
@@ -145,6 +145,9 @@ class DuplicateControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}//end testIndexPassesThresholdThrough()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-pagination-over-candidate-pairs
+	 */
 	public function testIndexPaginatesCandidatePairs(): void {
 		$this->request->method('getParam')->willReturnMap(
 			[
@@ -325,7 +328,7 @@ class DuplicateControllerTest extends TestCase {
 		$controller = new DuplicateController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices(
-				$other,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($other),
 				$this->dismissals,
 				$this->createMock(ObjectService::class),
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class), $this->createMock(\Psr\Log\LoggerInterface::class))
@@ -398,7 +401,7 @@ class DuplicateControllerTest extends TestCase {
 		$controller = new DuplicateController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices(
-				$this->duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($this->duplicates),
 				$this->dismissals,
 				$this->createMock(ObjectService::class),
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($session, $this->createMock(IGroupManager::class), $this->createMock(\Psr\Log\LoggerInterface::class))

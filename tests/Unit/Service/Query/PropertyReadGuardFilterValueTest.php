@@ -50,7 +50,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Support\OrderParameter
+ * @uses \OCA\OpenRegister\Db\MagicMapper\OrderParameter
  */
 class PropertyReadGuardFilterValueTest extends TestCase {
 

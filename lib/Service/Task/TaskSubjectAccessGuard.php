@@ -90,7 +90,7 @@ class TaskSubjectAccessGuard {
 	 * caller; throw when one is not.
 	 *
 	 * Asserting rather than returning a boolean, for the reason
-	 * {@see TaskAuthorizationService::assertMay()} gives: a caller that could
+	 * {@see TaskAuthorizationServiceInterface::assertMay()} gives: a caller that could
 	 * ask without consequence could also forget to act on the answer.
 	 *
 	 * @param array<string, mixed> $data The creation payload: the one generic

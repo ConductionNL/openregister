@@ -29,7 +29,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -38,6 +37,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
  */
 class Version1Date20261208230000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/audit-tombstones-table.json';
 
 	/**
 	 * Create the table when it is not there yet.
@@ -58,18 +63,9 @@ class Version1Date20261208230000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_audit_tombstones');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('audit_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('audit_hash', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('reason', Types::STRING, ['notnull' => true, 'length' => 32]);
-		$table->addColumn('purged_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('keyed', Types::BOOLEAN, ['notnull' => false, 'default' => false]);
-		$table->addColumn('previous_hash', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('hash', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['audit_id'], 'or_audtomb_audit_uniq');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_audit_tombstones');
 		$output->info('Created openregister_audit_tombstones');
 
 		return $schema;

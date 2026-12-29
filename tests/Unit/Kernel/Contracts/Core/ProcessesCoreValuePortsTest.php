@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
-use OCA\OpenRegister\Listener\ConsentEnvelopeOnSaveListener;
+use OCA\OpenRegister\Listener\ConsentPropertyEvaluation;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;
 use OCP\IUser;
@@ -67,7 +67,7 @@ final class ProcessesCoreValuePortsTest extends TestCase {
 	public function testTheConsentListenerIsGivenCoresEvaluatorThroughTheKernelPort(): void {
 		self::assertSame(
 			ConsentEnvelopeEvaluatorInterface::class,
-			self::parameterType(ConsentEnvelopeOnSaveListener::class, 'evaluator')
+			self::parameterType(ConsentPropertyEvaluation::class, 'evaluator')
 		);
 		self::assertSame(
 			ConsentEnvelopeEvaluator::class,

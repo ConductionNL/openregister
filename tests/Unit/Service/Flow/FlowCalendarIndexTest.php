@@ -13,6 +13,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowCalendarDue;
@@ -29,7 +30,7 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
  * The calendar-trigger index: a new date places a moment, a changed date moves it,
  * a cleared date or a deleted record removes it.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
 class FlowCalendarIndexTest extends TestCase {
 
@@ -141,7 +142,7 @@ class FlowCalendarIndexTest extends TestCase {
 
 	public function testAMovedDateMovesTheMomentAndMakesItWaitAgain(): void {
 		$existing = self::moment(dateValue: '2027-03-31', due: '2027-03-01T00:00:00+00:00', fired: new DateTime('2027-03-01T00:05:00+00:00'));
-		$this->moments->method('findMoment')->with('flow-1', 'reminder', 'contract-1')->willReturn($existing);
+		$this->moments->method('findMoment')->with(new FlowMomentKey(flowUuid: 'flow-1', nodeId: 'reminder'), 'contract-1')->willReturn($existing);
 		$this->moments->expects($this->never())->method('insert');
 		$this->moments->expects($this->once())->method('update')->with($existing);
 

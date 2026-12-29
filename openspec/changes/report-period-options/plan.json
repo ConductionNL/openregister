@@ -1,0 +1,16 @@
+{
+  "change": "report-period-options",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17176,
+  "feature_branch": "feature/17176/report-period-options",
+  "created": "2026-12-26",
+  "tasks": [
+    { "id": 1, "title": "1. OpenSpec change.", "status": "done" },
+    { "id": 2, "title": "2. Previous period, multi-year and fiscal year start in the period model.", "status": "done" },
+    { "id": 3, "title": "3. Cover every section type.", "status": "done" },
+    { "id": 4, "title": "4. Unit tests for every scenario.", "status": "done" },
+    { "id": 5, "title": "5. Template documentation with an example.", "status": "done" }
+  ]
+}

@@ -103,21 +103,33 @@ final class RelationDeclarationCheck {
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function exposureRefusals(Schema $schema): array {
-		$exposure = SchemaDeclarationValidators::linkExposure();
 		$reasons = [];
 		foreach (SchemaDeclarationValidators::relationTypes()->descriptors(schema: $schema) as $property => $descriptor) {
 			$far = $this->exposedSchema(descriptor: $descriptor, property: ($schema->getProperties()[$property] ?? null));
 			if ($far !== null) {
-				$reasons[] = $exposure->refusalFor(
-					relationType: $descriptor,
-					farProperties: array_map('strval', array_keys($far->getProperties())),
-					typeName: (string)(($descriptor['type'] ?? null) ?? $property)
-				);
+				$reasons[] = $this->reasonFor(descriptor: $descriptor, far: $far, property: $property);
 			}
 		}
 
 		return $this->refusals(reasons: $reasons);
 	}//end exposureRefusals()
+
+	/**
+	 * The reason a link exposes a property the far schema does not have, or null.
+	 *
+	 * @param array<string, mixed> $descriptor The relation descriptor.
+	 * @param Schema               $far        The schema the link points at.
+	 * @param int|string           $property   The property that holds the link.
+	 *
+	 * @return string|null
+	 */
+	private function reasonFor(array $descriptor, Schema $far, int|string $property): ?string {
+		return SchemaDeclarationValidators::linkExposure()->refusalFor(
+			relationType: $descriptor,
+			farProperties: array_map('strval', array_keys($far->getProperties())),
+			typeName: (string)(($descriptor['type'] ?? null) ?? $property)
+		);
+	}//end reasonFor()
 
 	/**
 	 * The refusals for the links that have a reason.
@@ -171,13 +183,24 @@ final class RelationDeclarationCheck {
 			return null;
 		}
 
+		return $this->lookup(identifier: $identifier);
+	}//end exposedSchema()
+
+	/**
+	 * The schema an identifier names, or null when it cannot be resolved.
+	 *
+	 * @param string $identifier The far schema's id, uuid or slug.
+	 *
+	 * @return Schema|null
+	 */
+	private function lookup(string $identifier): ?Schema {
 		try {
 			return ($this->findSchema)($identifier);
 		} catch (\Throwable $e) {
 			// Unresolvable is not a refusal; see the note on exposureRefusals().
 			return null;
 		}
-	}//end exposedSchema()
+	}//end lookup()
 
 	/**
 	 * The `$ref` of a property, or of its items.

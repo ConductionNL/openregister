@@ -81,22 +81,21 @@ final class MagicNullabilityChange {
 	/**
 	 * The statement that changes a column.
 	 *
-	 * @param string $columnName The physical column.
-	 * @param string $sqlType    The SQL type MySQL needs restated.
-	 * @param string $check      The column check MySQL needs restated, with its leading space.
+	 * @param string                              $columnName The physical column.
+	 * @param array{type: string, check?: string} $restated   What MySQL needs restated: the SQL type, and the column check with its leading space.
 	 *
 	 * @return string The ALTER TABLE statement.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
-	public function statement(string $columnName, string $sqlType, string $check=''): string {
+	public function statement(string $columnName, array $restated): string {
 		$table = 'ALTER TABLE ' . $this->sync->tableNameQuoted;
 		$column = (new MagicColumnSql(isPostgres: $this->sync->isPostgres))->quote(name: $columnName);
 		if ($this->sync->isPostgres === true) {
 			return $table . ' ALTER COLUMN ' . $column . ' ' . $this->postgresAction();
 		}
 
-		return $table . ' MODIFY COLUMN ' . $column . ' ' . $sqlType . ' ' . $this->mySqlNullability() . $check;
+		return $table . ' MODIFY COLUMN ' . $column . ' ' . $restated['type'] . ' ' . $this->mySqlNullability() . ($restated['check'] ?? '');
 	}//end statement()
 
 	/**

@@ -57,7 +57,7 @@ final class SchemaChangeFollowersControllerTest extends TestCase {
 	}//end setUp()
 
 	private function controller(): SchemaChangeFollowersController {
-		return new SchemaChangeFollowersController('openregister', $this->createMock(IRequest::class), $this->schemas, $this->followers, $this->session);
+		return new SchemaChangeFollowersController($this->createMock(IRequest::class), $this->schemas, $this->followers, $this->session);
 	}//end controller()
 
 	public function testAReaderFollowsAndIsAnswered201(): void {

@@ -65,6 +65,9 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI: the tenth is the REQ-ROD-002 decision filter.
+ * @SuppressWarnings(PHPMD.TooManyMethods) Each unit stays within 15 lines, so the endpoints' queries are many small steps.
+ *
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 class GdprEntitiesController extends Controller {
 	/**
@@ -187,12 +190,7 @@ class GdprEntitiesController extends Controller {
 	 */
 	public function show(int $id): JSONResponse {
 		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				return $this->unauthorized();
-			}
-
-			return $this->showVisibleEntity(id: $id, user: $user);
+			return $this->showForCaller(id: $id);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return $this->entityNotFound();
 		} catch (\Exception $e) {
@@ -302,12 +300,7 @@ class GdprEntitiesController extends Controller {
 	 */
 	public function destroy(int $id): JSONResponse {
 		try {
-			$user = $this->userSession->getUser();
-			if ($user === null) {
-				return $this->unauthorized();
-			}
-
-			return $this->destroyVisibleEntity(id: $id, user: $user);
+			return $this->destroyForCaller(id: $id);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return $this->entityNotFound();
 		} catch (\Exception $e) {
@@ -394,6 +387,44 @@ class GdprEntitiesController extends Controller {
 			->setMaxResults($filters['limit'])
 			->setFirstResult($filters['offset']);
 	}//end orderAndPage()
+
+	/**
+	 * Answer one entity for the signed-in caller; 401 without one.
+	 *
+	 * @param int $id The entity id
+	 *
+	 * @return JSONResponse The entity and its relations, or the 401
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the entity is missing or outside the caller's organisations
+	 * @throws \Exception When a lookup of the entity or its relations fails
+	 */
+	private function showForCaller(int $id): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return $this->unauthorized();
+		}
+
+		return $this->showVisibleEntity(id: $id, user: $user);
+	}//end showForCaller()
+
+	/**
+	 * Delete one entity for the signed-in caller; 401 without one.
+	 *
+	 * @param int $id The entity id
+	 *
+	 * @return JSONResponse The deletion confirmation, or the 401
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the entity is missing or outside the caller's organisations
+	 * @throws \Exception When a lookup of the entity or its relations fails
+	 */
+	private function destroyForCaller(int $id): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return $this->unauthorized();
+		}
+
+		return $this->destroyVisibleEntity(id: $id, user: $user);
+	}//end destroyForCaller()
 
 	/**
 	 * Answer one entity with its relations, when the caller may see it.

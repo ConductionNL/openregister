@@ -427,8 +427,8 @@ class OrganisationContextTenancyTest extends TestCase {
 				$schema = $this->schema(read: $read);
 				$handler = $this->searchHandler();
 				return [
-					$handler->organisationBoundaryWaivedByRbac(schema: $schema),
-					$handler->organisationBoundaryHasCrossOrganisationBranch(schema: $schema),
+					$handler->getOrganisationBoundary()->organisationBoundaryWaivedByRbac(schema: $schema),
+					$handler->getOrganisationBoundary()->organisationBoundaryHasCrossOrganisationBranch(schema: $schema),
 					$this->organisations->resolveOrganizationScope(adminBypassEnabled: true),
 				];
 			}
@@ -461,13 +461,13 @@ class OrganisationContextTenancyTest extends TestCase {
 			read: function () use ($read, $query): array {
 				$schema = $this->schema(read: $read);
 				$handler = $this->searchHandler();
-				$resolve = new \ReflectionMethod($handler, 'resolveMultitenancyFlag');
+				$boundary = (new \ReflectionMethod($handler, 'getOrganisationBoundary'))->invoke($handler);
 				$applies = new \ReflectionMethod($handler, 'multitenancyApplies');
 				return [
 					'public lifts' => $this->rbac->publicReadLiftsOrganisationFilter(schema: $schema),
 					'rules bypass' => $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema),
 					'cross branch' => $this->rbac->hasCrossOrganisationBranch(schema: $schema),
-					'flag' => $resolve->invoke($handler, ($query['_multitenancy'] ?? true), false, $schema),
+					'flag' => $boundary->resolveMultitenancyFlag(_multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false, schema: $schema),
 					'applies' => $applies->invoke($handler, $schema, new \OCA\OpenRegister\Db\MagicMapper\ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)),
 				];
 			}
@@ -570,13 +570,17 @@ class OrganisationContextTenancyTest extends TestCase {
 	 */
 	private function searchHandler(?IDBConnection $db = null): MagicSearchHandler {
 		return new MagicSearchHandler(
-			($db ?? $this->db),
-			$this->createMock(LoggerInterface::class),
-			$this->rbac,
-			$this->organisations,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: ($db ?? $this->db),
+				logger: $this->createMock(LoggerInterface::class),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbac,
+				organizationHandler: $this->organisations,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end searchHandler()
 
