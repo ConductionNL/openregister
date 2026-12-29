@@ -31,11 +31,13 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use DateTime;
+use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowStream;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\Schema\ITable;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
@@ -51,6 +53,23 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	private const STREAMS = 'openregister_flow_streams';
 
 	private const RUNS = 'openregister_flow_runs';
+
+	/**
+	 * The back-fill's closing report: in-flight runs given streams, then step rows stamped.
+	 */
+	private const BACK_FILL_SUMMARY = 'flow-parallel-streams back-fill: %d in-flight run(s) given streams, %d step row(s) stamped with the root path. '
+		. 'Pre-upgrade runs carry place-name ordinals, not declaration ordinals, and are not ordinal-comparable with runs started after this upgrade.';
+
+	/**
+	 * Parameter types of the stream columns that are not plain strings.
+	 */
+	private const STREAM_TYPES = [
+		'parent_stream_id' => IQueryBuilder::PARAM_NULL,
+		'resume_at'        => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+		'next_sequence'    => IQueryBuilder::PARAM_INT,
+		'created'          => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+		'updated'          => IQueryBuilder::PARAM_DATETIME_MUTABLE,
+	];
 
 	private const STEPS = 'openregister_flow_steps';
 
@@ -74,100 +93,145 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The updated schema, or null when nothing changed.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) One existence guard per table, column and index added.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) The same guards, multiplied; each is required for idempotency.
-	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
+		// Every step is idempotent; the schema is handed back whether or not one changed it.
 		$schema = $schemaClosure();
-		$changed = false;
-
-		if ($schema->hasTable(self::CLAIMS) === false) {
-			$table = $schema->createTable(self::CLAIMS);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-			$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('place', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('owner', Types::STRING, ['notnull' => true, 'length' => 128]);
-			$table->addColumn('stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-			$table->addColumn('transition', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$table->addColumn('claimed_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
-			$table->setPrimaryKey(['id']);
-			// The unique index IS the lock.
-			$table->addUniqueIndex(['run_uuid', 'place'], 'or_flowclaim_place_uq');
-			// The reaper's read.
-			$table->addIndex(['claimed_at'], 'or_flowclaim_at_idx');
-			// The per-pass ceiling's read.
-			$table->addIndex(['owner'], 'or_flowclaim_owner_idx');
-			$output->info(message: 'Created ' . self::CLAIMS);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::STREAMS) === false) {
-			$table = $schema->createTable(self::STREAMS);
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
-			$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-			$table->addColumn('stream_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('ordinal_path', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('parent_stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-			// The place currently holding this stream's token: "on what" a
-			// branch waits, and how a resumed run knows which token is whose.
-			$table->addColumn('place', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32]);
-			$table->addColumn('resume_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
-			$table->addColumn('next_sequence', Types::INTEGER, ['notnull' => true, 'default' => 1]);
-			$table->addColumn('error', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
-			$table->addColumn('updated', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['run_uuid', 'stream_id'], 'or_flowstream_id_uq');
-			$table->addIndex(['run_uuid', 'status'], 'or_flowstream_status_idx');
-			$output->info(message: 'Created ' . self::STREAMS);
-			$changed = true;
-		}
-
-		if ($schema->hasTable(self::RUNS) === true) {
-			$runs = $schema->getTable(self::RUNS);
-			if ($runs->hasColumn('place_items') === false) {
-				$runs->addColumn('place_items', Types::JSON, ['notnull' => false, 'default' => null]);
-				$changed = true;
-			}
-
-			if ($runs->hasColumn('firings') === false) {
-				$runs->addColumn('firings', Types::INTEGER, ['notnull' => true, 'default' => 0]);
-				$changed = true;
-			}
-		}
-
-		if ($schema->hasTable(self::STEPS) === true) {
-			$steps = $schema->getTable(self::STEPS);
-			if ($steps->hasColumn('stream_id') === false) {
-				$steps->addColumn('stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-				$changed = true;
-			}
-
-			if ($steps->hasColumn('ordinal_path') === false) {
-				$steps->addColumn('ordinal_path', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-				$changed = true;
-			}
-
-			if ($steps->hasIndex('or_flowstep_ordinal_idx') === false) {
-				$steps->addIndex(['run_uuid', 'ordinal_path', 'sequence'], 'or_flowstep_ordinal_idx');
-				$changed = true;
-			}
-		}
-
-		if ($changed === false) {
-			return $schema;
-		}
+		$this->createClaims(schema: $schema, output: $output);
+		$this->createStreams(schema: $schema, output: $output);
+		$this->addRunColumns(schema: $schema);
+		$this->addStepColumns(schema: $schema);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Create the claims table, whose unique index is the place lock, when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output The migration output.
+	 *
+	 * @return void
+	 */
+	private function createClaims(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable(self::CLAIMS) === true) {
+			return;
+		}
+
+		$table = $schema->createTable(self::CLAIMS);
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
+		$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('place', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('owner', Types::STRING, ['notnull' => true, 'length' => 128]);
+		$table->addColumn('stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
+		$table->addColumn('transition', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
+		$table->addColumn('claimed_at', Types::DATETIME_MUTABLE, ['notnull' => true]);
+		$table->setPrimaryKey(['id']);
+		// The unique index IS the lock.
+		$table->addUniqueIndex(['run_uuid', 'place'], 'or_flowclaim_place_uq');
+		// The reaper's read.
+		$table->addIndex(['claimed_at'], 'or_flowclaim_at_idx');
+		// The per-pass ceiling's read.
+		$table->addIndex(['owner'], 'or_flowclaim_owner_idx');
+		$output->info(message: 'Created ' . self::CLAIMS);
+	}//end createClaims()
+
+	/**
+	 * Create the streams table, one row per parallel stream of a run, when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output The migration output.
+	 *
+	 * @return void
+	 */
+	private function createStreams(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable(self::STREAMS) === true) {
+			return;
+		}
+
+		$table = $schema->createTable(self::STREAMS);
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'length' => 20]);
+		$table->addColumn('run_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
+		$table->addColumn('stream_id', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('ordinal_path', Types::STRING, ['notnull' => true, 'length' => 255]);
+		$table->addColumn('parent_stream_id', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
+		// The place currently holding this stream's token: "on what" a
+		// branch waits, and how a resumed run knows which token is whose.
+		$table->addColumn('place', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
+		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32]);
+		$table->addColumn('resume_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+		$table->addColumn('next_sequence', Types::INTEGER, ['notnull' => true, 'default' => 1]);
+		$table->addColumn('error', Types::TEXT, ['notnull' => false, 'default' => null]);
+		$table->addColumn('created', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+		$table->addColumn('updated', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['run_uuid', 'stream_id'], 'or_flowstream_id_uq');
+		$table->addIndex(['run_uuid', 'status'], 'or_flowstream_status_idx');
+		$output->info(message: 'Created ' . self::STREAMS);
+	}//end createStreams()
+
+	/**
+	 * Add `place_items` and `firings` to the runs table where they are missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addRunColumns(ISchemaWrapper $schema): void {
+		if ($schema->hasTable(self::RUNS) === false) {
+			return;
+		}
+
+		$runs = $schema->getTable(self::RUNS);
+		self::addColumnIfMissing(
+			table: $runs,
+			column: ['name' => 'place_items', 'type' => Types::JSON, 'options' => ['notnull' => false, 'default' => null]]
+		);
+		self::addColumnIfMissing(
+			table: $runs,
+			column: ['name' => 'firings', 'type' => Types::INTEGER, 'options' => ['notnull' => true, 'default' => 0]]
+		);
+	}//end addRunColumns()
+
+	/**
+	 * Add `stream_id`, `ordinal_path` and the ordinal index to the steps table where they are missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return void
+	 */
+	private function addStepColumns(ISchemaWrapper $schema): void {
+		if ($schema->hasTable(self::STEPS) === false) {
+			return;
+		}
+
+		$steps = $schema->getTable(self::STEPS);
+		$stream  = ['notnull' => false, 'length' => 64, 'default' => null];
+		$ordinal = ['notnull' => false, 'length' => 255, 'default' => null];
+		self::addColumnIfMissing(table: $steps, column: ['name' => 'stream_id', 'type' => Types::STRING, 'options' => $stream]);
+		self::addColumnIfMissing(table: $steps, column: ['name' => 'ordinal_path', 'type' => Types::STRING, 'options' => $ordinal]);
+		if ($steps->hasIndex('or_flowstep_ordinal_idx') === false) {
+			$steps->addIndex(['run_uuid', 'ordinal_path', 'sequence'], 'or_flowstep_ordinal_idx');
+		}
+	}//end addStepColumns()
+
+	/**
+	 * Add a column when the table does not have it yet.
+	 *
+	 * @param ITable|Table         $table  The table: Doctrine's Table before Nextcloud 35, ITable from 35 on, so it carries no type hint.
+	 * @param array<string, mixed> $column The column (`name`), its type (`type`) and its options (`options`).
+	 *
+	 * @psalm-param array{name: string, type: string, options: array<string, mixed>} $column
+	 *
+	 * @return void
+	 */
+	private static function addColumnIfMissing($table, array $column): void {
+		if ($table->hasColumn($column['name']) === false) {
+			$table->addColumn($column['name'], $column['type'], $column['options']);
+		}
+	}//end addColumnIfMissing()
 
 	/**
 	 * Back-fill streams for in-flight runs and stamp historical step rows.
@@ -193,7 +257,6 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The step signature is Nextcloud's.
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStream::childPath is a pure path helper on a value object.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
@@ -203,75 +266,146 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		$runsSeeded = 0;
 		$stepsStamped = 0;
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uuid', 'status', 'marking', 'resume_at')
-			->from(self::RUNS)
-			->where($qb->expr()->in('status', $qb->createNamedParameter(FlowRun::ACTIVE, IQueryBuilder::PARAM_STR_ARRAY)));
-		$result = $qb->executeQuery();
-		$runs = $result->fetchAll();
-		$result->closeCursor();
-
-		foreach ($runs as $row) {
-			$uuid = (string)($row['uuid'] ?? '');
-			if ($uuid === '' || $this->hasStreams(runUuid: $uuid) === true) {
+		foreach ($this->activeRuns() as $row) {
+			$stamped = $this->seedRun(row: $row, now: $now);
+			if ($stamped === null) {
 				continue;
 			}
-
-			$places = $this->markedPlaces(marking: ($row['marking'] ?? null));
-			if ($places === []) {
-				// Queued, never started: its first firing mints the root.
-				continue;
-			}
-
-			sort($places, SORT_STRING);
-			$nextSequence = ($this->highestSequence(runUuid: $uuid) + 1);
-			$ordinal = 1;
-			$rootId = null;
-			foreach ($places as $place) {
-				$streamId = self::streamIdFor(runUuid: $uuid, ordinal: $ordinal);
-				$rootId ??= $streamId;
-				$path = FlowStream::ROOT_PATH;
-				if ($ordinal > 1) {
-					$path = FlowStream::childPath(parentPath: FlowStream::ROOT_PATH, index: $ordinal);
-				}
-
-				$insert = $this->db->getQueryBuilder();
-				$insert->insert(self::STREAMS)
-					->values(
-						[
-							'run_uuid' => $insert->createNamedParameter($uuid),
-							'stream_id' => $insert->createNamedParameter($streamId),
-							'ordinal_path' => $insert->createNamedParameter($path),
-							'parent_stream_id' => $insert->createNamedParameter(null, IQueryBuilder::PARAM_NULL),
-							'place' => $insert->createNamedParameter($place),
-							'status' => $insert->createNamedParameter((string)($row['status'] ?? FlowRun::STATUS_QUEUED)),
-							'resume_at' => $insert->createNamedParameter($this->dateOrNull(value: ($row['resume_at'] ?? null)), IQueryBuilder::PARAM_DATETIME_MUTABLE),
-							'next_sequence' => $insert->createNamedParameter($nextSequence, IQueryBuilder::PARAM_INT),
-							'created' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE),
-							'updated' => $insert->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE),
-						]
-					);
-				$insert->executeStatement();
-				$ordinal++;
-			}//end foreach
 
 			$runsSeeded++;
-			$stepsStamped += $this->stampSteps(runUuid: $uuid, rootStreamId: (string)$rootId);
-		}//end foreach
+			$stepsStamped += $stamped;
+		}
 
 		// Historical (terminal) runs' steps are stamped too, so canonical
 		// ordering reproduces today's order for every run exactly.
 		$stepsStamped += $this->stampUnstampedSteps();
 
-		$output->info(
-			message: sprintf(
-				'flow-parallel-streams back-fill: %d in-flight run(s) given streams, %d step row(s) stamped with the root path. '
-				. 'Pre-upgrade runs carry place-name ordinals, not declaration ordinals, and are not ordinal-comparable with runs started after this upgrade.',
-				$runsSeeded,
-				$stepsStamped
-			)
-		);
+		$output->info(message: sprintf(self::BACK_FILL_SUMMARY, $runsSeeded, $stepsStamped));
 	}//end postSchemaChange()
+
+	/**
+	 * The uuid, status, marking and resume time of every run in an active status.
+	 *
+	 * @return array<int, array<string, mixed>> The active runs.
+	 */
+	private function activeRuns(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('uuid', 'status', 'marking', 'resume_at')
+			->from(self::RUNS)
+			->where($qb->expr()->in('status', $qb->createNamedParameter(FlowRun::ACTIVE, IQueryBuilder::PARAM_STR_ARRAY)));
+		$result = $qb->executeQuery();
+		$runs   = $result->fetchAll();
+		$result->closeCursor();
+		return $runs;
+	}//end activeRuns()
+
+	/**
+	 * Give one in-flight run a stream per marked place and stamp its steps with the root stream.
+	 *
+	 * @param array<string, mixed> $row The run's uuid, status, marking and resume time.
+	 * @param DateTime             $now The back-fill time.
+	 *
+	 * @return int|null The step rows stamped, or null when the run was skipped: no uuid,
+	 *                  streams already there, or no marked place yet.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	private function seedRun(array $row, DateTime $now): ?int {
+		$uuid = (string)($row['uuid'] ?? '');
+		if ($uuid === '' || $this->hasStreams(runUuid: $uuid) === true) {
+			return null;
+		}
+
+		$places = $this->markedPlaces(marking: ($row['marking'] ?? null));
+		if ($places === []) {
+			// Queued, never started: its first firing mints the root.
+			return null;
+		}
+
+		sort($places, SORT_STRING);
+		$rootId = $this->insertStreams(uuid: $uuid, row: $row, places: $places, now: $now);
+
+		return $this->stampSteps(runUuid: $uuid, rootStreamId: $rootId);
+	}//end seedRun()
+
+	/**
+	 * Insert one stream per place, ordinals in the order given, and answer the first one's id.
+	 *
+	 * @param string               $uuid   The run.
+	 * @param array<string, mixed> $row    The run's status and resume time.
+	 * @param array<int, string>   $places The marked places, sorted.
+	 * @param DateTime             $now    The back-fill time.
+	 *
+	 * @return string The root stream id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStream::childPath is a pure path helper on a value object.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	private function insertStreams(string $uuid, array $row, array $places, DateTime $now): string {
+		$base = ['run_uuid' => $uuid, 'next_sequence' => ($this->highestSequence(runUuid: $uuid) + 1)];
+		$base += $this->streamColumns(row: $row, now: $now);
+		foreach (array_values($places) as $index => $place) {
+			$ordinal = ($index + 1);
+			$stream  = ['stream_id' => self::streamIdFor(runUuid: $uuid, ordinal: $ordinal), 'place' => $place];
+			$this->insertStream(stream: $base + $stream + ['ordinal_path' => self::ordinalPath(ordinal: $ordinal)]);
+		}
+
+		return self::streamIdFor(runUuid: $uuid, ordinal: 1);
+	}//end insertStreams()
+
+	/**
+	 * The columns every back-filled stream of one run shares, apart from its run and next sequence.
+	 *
+	 * @param array<string, mixed> $row The run's status and resume time.
+	 * @param DateTime             $now The back-fill time.
+	 *
+	 * @return array<string, mixed> The status, resume_at, parent_stream_id, created and updated columns.
+	 */
+	private function streamColumns(array $row, DateTime $now): array {
+		return [
+			'status'           => (string) ($row['status'] ?? FlowRun::STATUS_QUEUED),
+			'resume_at'        => $this->dateOrNull(value: ($row['resume_at'] ?? null)),
+			'parent_stream_id' => null,
+			'created'          => $now,
+			'updated'          => $now,
+		];
+	}//end streamColumns()
+
+	/**
+	 * The ordinal path of the stream at a 1-based position: the root path for the first, a child path after it.
+	 *
+	 * @param int $ordinal The stream's position among the run's marked places.
+	 *
+	 * @return string The ordinal path.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStream::childPath is a pure path helper on a value object.
+	 */
+	private static function ordinalPath(int $ordinal): string {
+		if ($ordinal === 1) {
+			return FlowStream::ROOT_PATH;
+		}
+
+		return FlowStream::childPath(parentPath: FlowStream::ROOT_PATH, index: $ordinal);
+	}//end ordinalPath()
+
+	/**
+	 * Insert one back-filled stream row.
+	 *
+	 * @param array<string, mixed> $stream The row, column by column; STREAM_TYPES names the non-string columns.
+	 *
+	 * @return void
+	 */
+	private function insertStream(array $stream): void {
+		$insert = $this->db->getQueryBuilder();
+		$values = [];
+		foreach ($stream as $column => $value) {
+			$values[$column] = $insert->createNamedParameter($value, (self::STREAM_TYPES[$column] ?? IQueryBuilder::PARAM_STR));
+		}
+
+		$insert->insert(self::STREAMS)->values($values);
+		$insert->executeStatement();
+	}//end insertStream()
 
 	/**
 	 * A deterministic stream id for a back-filled stream.
@@ -321,6 +455,17 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 			return [];
 		}
 
+		return self::placesOfMarking(marking: $marking);
+	}//end markedPlaces()
+
+	/**
+	 * The marked place names of a decoded marking: a list of names, or a map of name to token count.
+	 *
+	 * @param array<int|string, mixed> $marking The decoded marking.
+	 *
+	 * @return array<int, string> The places, each once.
+	 */
+	private static function placesOfMarking(array $marking): array {
 		$places = [];
 		foreach ($marking as $key => $value) {
 			if (is_int($key) === true) {
@@ -334,7 +479,7 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		}
 
 		return array_values(array_unique($places));
-	}//end markedPlaces()
+	}//end placesOfMarking()
 
 	/**
 	 * The highest step sequence of a run, 0 when it has none.

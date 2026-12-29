@@ -33,9 +33,24 @@ class WriteFileOnObjectTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('findSilent')->with('obj-1')->willReturn($object);
 		$files = $this->createMock(ObjectFileWriterInterface::class);
-		$files->expects($this->once())->method('writeObjectFile')->with($object, 'a.txt', 'body', true)->willReturn($file);
+		$files->expects($this->once())->method('writeSharedObjectFile')->with($object, 'a.txt', 'body')->willReturn($file);
+		$files->expects($this->never())->method('writeObjectFile');
 
 		$this->assertSame($file, (new WriteFileOnObject($objects, $files))->put(['uuid' => 'obj-1', 'name' => 'a.txt', 'content' => 'body', 'share' => true]));
+	}
+
+	public function testAnUnsharedWriteDoesNotShare(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$file = $this->createMock(File::class);
+
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('findSilent')->willReturn($object);
+		$files = $this->createMock(ObjectFileWriterInterface::class);
+		$files->expects($this->once())->method('writeObjectFile')->with($object, 'a.txt', 'body')->willReturn($file);
+		$files->expects($this->never())->method('writeSharedObjectFile');
+
+		$this->assertSame($file, (new WriteFileOnObject($objects, $files))->put(['uuid' => 'obj-1', 'name' => 'a.txt', 'content' => 'body', 'share' => false]));
 	}
 
 	public function testALookupFailureReachesTheCaller(): void {

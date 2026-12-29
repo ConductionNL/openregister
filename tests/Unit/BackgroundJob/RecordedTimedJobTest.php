@@ -16,7 +16,7 @@ use OCA\OpenRegister\BackgroundJob\RecordedJobRuntime;
 use OCA\OpenRegister\BackgroundJob\RecordedTimedJob;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,8 +30,8 @@ use ReflectionMethod;
  */
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\RecordedTimedJob::class)]
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\RecordedJobRuntime::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunStart::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Operations\JobRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\JobRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\JobRunContext::class)]
 class RecordedTimedJobTest extends TestCase {
 
 	/**

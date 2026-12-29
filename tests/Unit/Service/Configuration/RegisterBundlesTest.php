@@ -116,6 +116,6 @@ final class RegisterBundlesTest extends TestCase {
 	}//end testABundleInsideTheRegisterIsNotRefused()
 
 	public function testThePortIsBoundToTheAdapterInConfigurationsBindings(): void {
-		$this->assertSame(RegisterBundles::class, ContractBindings::BINDINGS[RegisterBundlesInterface::class]);
+		$this->assertSame(RegisterBundles::class, ContractBindings::bindings()[RegisterBundlesInterface::class]);
 	}//end testThePortIsBoundToTheAdapterInConfigurationsBindings()
 }//end class

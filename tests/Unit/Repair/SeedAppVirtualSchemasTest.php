@@ -188,4 +188,22 @@ class SeedAppVirtualSchemasTest extends TestCase {
 
 		$this->step()->run($output);
 	}//end testFailureIsLoggedAndSwallowed()
+
+	/**
+	 * The property sets equal the constant they replaced, and each slug's set is non-empty.
+	 *
+	 * @return void
+	 */
+	public function testThePropertySetsEqualTheConstantTheyReplaced(): void {
+		$properties = SeedAppVirtualSchemas::schemaProperties();
+
+		$this->assertCount(7, $properties);
+		$hash = hash('sha256', json_encode($properties, JSON_THROW_ON_ERROR));
+		$this->assertSame('9292c5b06cde48d6da344ae5890b6e9f1ee0f3fa0d372c285fc3c227ec71267b', $hash);
+		foreach ($properties as $slug => $set) {
+			$this->assertStringStartsWith('nc-', $slug);
+			$this->assertNotSame([], $set, $slug);
+			$this->assertSame('string', $set['id']['type'], $slug);
+		}
+	}//end testThePropertySetsEqualTheConstantTheyReplaced()
 }//end class

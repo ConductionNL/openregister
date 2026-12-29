@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -61,7 +62,7 @@ class BundleCrossingGuardTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $asked): bool => $asked === 'root' && $uid === 'root');
 
-		return new BundleCrossingGuard($session, $groups);
+		return new BundleCrossingGuard($session, $groups, new SchemaAuthorizationRules());
 	}//end guardFor()
 
 	/**

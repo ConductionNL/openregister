@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -34,6 +33,12 @@ use OCP\Migration\IOutput;
  * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
  */
 class Version1Date20261209030000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/import-provenance-table.json';
 
 	/**
 	 * Create the ledger table when it is absent.
@@ -54,18 +59,9 @@ class Version1Date20261209030000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_import_provenance');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('provider', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('source_identifier', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['register_id', 'schema_id', 'provider', 'source_identifier'], 'or_impprov_src_uniq');
-		$table->addIndex(['object_uuid'], 'or_impprov_obj_idx');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_import_provenance');
 		$output->info('Created openregister_import_provenance');
 
 		return $schema;

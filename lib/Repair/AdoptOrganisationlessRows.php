@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\OrganisationlessRowTargets;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Service\Organisation\OrganisationlessRowAdoption;
@@ -44,17 +45,31 @@ use Throwable;
 class AdoptOrganisationlessRows implements IRepairStep {
 
 	/**
+	 * The magic tables.
+	 *
+	 * @var MagicTableSelection
+	 */
+	private readonly MagicTableSelection $selection;
+
+	/**
+	 * Counts and writes the rows.
+	 *
+	 * @var OrganisationlessRowAdoption
+	 */
+	private readonly OrganisationlessRowAdoption $adoption;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param MagicTableSelection         $selection The magic tables.
-	 * @param OrganisationlessRowAdoption $adoption  Counts and writes the rows.
+	 * @param OrganisationlessRowTargets $pair The magic tables and the adoption that counts and writes their organisationless rows.
 	 * @param LoggerInterface             $logger    Logger.
 	 */
 	public function __construct(
-		private readonly MagicTableSelection $selection,
-		private readonly OrganisationlessRowAdoption $adoption,
+		OrganisationlessRowTargets $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->selection = $pair->selection;
+		$this->adoption = $pair->adoption;
 	}//end __construct()
 
 	/**
