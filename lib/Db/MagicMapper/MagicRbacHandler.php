@@ -181,7 +181,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	/**
 	 * Shared PHP-side match evaluator (ADR-011; SQL emitter stays here).
 	 *
-	 * @var ConditionMatcher
+	 * @var ConditionMatcherInterface
 	 */
 	private readonly ConditionMatcherInterface $conditionMatcher;
 
