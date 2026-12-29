@@ -156,13 +156,6 @@ class CredentialOauth2Controller extends Controller {
 	private readonly AccessLinkPlatform $platform;
 
 	/**
-	 * Reads the claims a start request names, and its per-account host.
-	 *
-	 * @var OAuth2StartClaims
-	 */
-	private readonly OAuth2StartClaims $startClaims;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The current request.
@@ -183,7 +176,7 @@ class CredentialOauth2Controller extends Controller {
 	public function __construct(
 		IRequest $request,
 		CredentialOauth2ControllerServices $services,
-		OAuth2InstanceHostInterface $instanceHost,
+		private readonly OAuth2InstanceHostInterface $instanceHost,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->connect = $services->domain->connect;
@@ -192,25 +185,21 @@ class CredentialOauth2Controller extends Controller {
 		$this->connections = $services->mappers->connections;
 		$this->endpoints = $services->domain->endpoints;
 		$this->platform = $services->platform;
-		$this->startClaims = $this->startClaimsOf(request: $request, instanceHost: $instanceHost);
 	}//end __construct()
 
 	/**
-	 * The reader of the claims a start request names, over this controller's connections and endpoints.
-	 *
-	 * @param IRequest                    $request      The current request.
-	 * @param OAuth2InstanceHostInterface $instanceHost The per-account host check.
+	 * Reads the claims a start request names, and its per-account host.
 	 *
 	 * @return OAuth2StartClaims
 	 */
-	private function startClaimsOf(IRequest $request, OAuth2InstanceHostInterface $instanceHost): OAuth2StartClaims {
+	private function claimsReader(): OAuth2StartClaims {
 		return new OAuth2StartClaims(
-			request: $request,
+			request: $this->request,
 			connections: $this->connections,
 			endpoints: $this->endpoints,
-			instanceHost: $instanceHost
+			instanceHost: $this->instanceHost
 		);
-	}//end startClaimsOf()
+	}//end claimsReader()
 
 	/**
 	 * POST /api/credentials/oauth2/start — begin connecting an account.
@@ -294,12 +283,12 @@ class CredentialOauth2Controller extends Controller {
 	private function providerAndClaims(OAuth2StartRequest $start): array {
 		$provider = $this->connect->oauth2Provider(providerId: $start->providerId);
 		$organisation = $this->connections->gatedOrganisation(uid: $start->uid, requestedScope: $start->scope);
-		$host = $this->startClaims->host(provider: $provider);
+		$host = $this->claimsReader()->host(provider: $provider);
 		// Who, which provider, which scope, organisation and host come
 		// first; the claims the request names follow them.
 		$claims = ['u' => $start->uid, 'p' => $start->providerId, 's' => $start->scope, 'o' => $organisation, 'h' => $host];
 
-		return ['provider' => $provider, 'claims' => $claims + $this->startClaims->claims(start: $start, provider: $provider)];
+		return ['provider' => $provider, 'claims' => $claims + $this->claimsReader()->claims(start: $start, provider: $provider)];
 	}//end providerAndClaims()
 
 	/**

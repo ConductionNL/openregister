@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * wiring detail of Nextcloud's event bus; whether a write is refused is not,
  * and the two were only in one class because the listener grew into it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidationEnforcer implements AdministeredValidationEnforcerInterface {
 
@@ -81,7 +81,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 *
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function refusalFor(ObjectEntity $newObject, ?ObjectEntity $oldObject): ?array {
@@ -177,7 +177,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 *
 	 * @return string|null `transition`, `after` or `unchanged`; null when unevaluable.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function decidedBy(ValidatedWrite $write, array $entry, array $document): ?string {
 		if (($entry['unevaluable'] ?? false) === true) {
