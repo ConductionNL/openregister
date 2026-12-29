@@ -2747,3 +2747,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T18:21:34Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:26:19Z dd-6 end ConductionNL/openregister#21758 reviewed: CHANGES (duplicate columns/limit keys in report_templates_register.json fail validate); this supersedes the run-end line above, which was written at 35m by mistake
 - 2026-12-29T18:26:19Z dd-6 run-end 37m reason:other: 45-minute budget nearly used, no item fits the rest stories:ConductionNL/decidiq#3237,ConductionNL/decidiq#3551,ConductionNL/decidiq#3553,ConductionNL/decidiq#3555,ConductionNL/decidiq#3561
+- 2026-12-29T18:28:34Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

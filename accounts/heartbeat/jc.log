@@ -1205,6 +1205,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T18:21:52Z jc-3 run-end 44m reason:other: review queue worked to the end of the time, 14 approvals; no build story taken stories:none
 2026-12-29T17:45:00Z jc-7 end reviews: approved openregister#21702 openregister#21708 keepiq#2988 pipelinq#6522 learniq#4169 thematiq#4115 thematiq#4116 thematiq#4118 versioniq#1531 learniq#4179; humaniq#2082 review in progress (3 of 23 files read, claim kept)
 - 2026-12-29T17:45:00Z jc-7 run-end 39m reason:other: 45-minute window used on reviews stories:ConductionNL/humaniq#2082
+2026-12-29T17:47:43Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:27:00Z jc-4 run-end 39m reason:other: 45-minute window used on reviews, 14 approved, openregister#21087 review in progress stories:ConductionNL/openregister#21087
 - 2026-12-29T18:04:11Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:07:29Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
