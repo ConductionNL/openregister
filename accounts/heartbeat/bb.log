@@ -1736,5 +1736,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T10:04:05Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:08:00Z bb-6 run-end 46m reason:other: 8 reviews approved (launchpad#5124, learniq#4084/4085/4086, integriq#5830/5831/5832, buildiq#2845/2846), portaliq#5216 continued and claim kept stories:ConductionNL/portaliq#5216
+2026-12-29T10:15:36Z bb-7 end ConductionNL/keepiq#2908 FIXED (gate-122 signalFor params, 846cff9f); approved thematiq#4084 thematiq#4075 filinq#3417 openregister#21476 decidiq#3534; CHANGES openregister#21475 (phpmd BooleanArgumentFlag, push to its branch refused by the safety check)
+- 2026-12-29T10:15:36Z bb-7 run-end 47m reason:other: review queue empty for bb-7, buildiq#2834 slice list unavailable (promotion Hydra Gates skipped on head) stories:ConductionNL/keepiq#2908,ConductionNL/thematiq#4084,ConductionNL/thematiq#4075,ConductionNL/filinq#3417,ConductionNL/openregister#21476,ConductionNL/openregister#21475,ConductionNL/decidiq#3534
 - 2026-12-29T10:11:32Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
