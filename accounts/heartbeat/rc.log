@@ -2086,3 +2086,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T21:28:58Z rc-5 run-end 33m reason:other: second run-end after continuing; story shillinq#4304 progress pushed, claim kept stories:ConductionNL/keepiq#3014,ConductionNL/shillinq#4304
 2026-12-29T21:27:57Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:35:05Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:01:46Z rc-8 end ConductionNL/integriq#5783 merged main into #5803 (dropped duplicate cache, reach check after invalidation) and #5832, both FIXED; approved openregister#21814 #21829 #21830 #21828, opencatalogi#4157, launchpad#5213; keepiq#3017 review post refused, unclaimed
+- 2026-12-29T22:01:46Z rc-8 run-end 45m reason:other: time used stories:ConductionNL/integriq#5783
