@@ -116,14 +116,14 @@ Audit trail entries MUST be retained for at least 10 years, with configurable re
 - AND the hash chain MUST remain verifiable across the archive boundary
 
 ### Requirement: The audit trail MUST be exportable for compliance audits
-The audit trail MUST support export in formats suitable for external auditors.
+The audit trail MUST support export in formats suitable for external auditors. Every exported row MUST carry its chain fields, so an auditor can check the exported range against the instance's chain verification.
 
 #### Scenario: Export audit trail for date range
-- GIVEN an auditor requests all audit entries for register `zaken` from 2025-01-01 to 2025-12-31
+- GIVEN an administrator exports the audit trail for a period
 - WHEN the export is generated
-- THEN the export MUST include all entries in the date range
-- AND the export MUST include the hash chain for independent verification
-- AND the export format MUST be JSON or CSV with hash verification instructions
+- THEN the export MUST include every entry inside the period and no entry outside it
+- AND every exported row MUST carry a filled `hash` and `previousHash`
+- AND the chain over the exported id range MUST be verifiable through `GET /api/audit-trails/verify?from={firstId}&to={lastId}`, because the chain is keyed with a tenant key that stays inside the instance
 
 ### Requirement: Sensitive data reads MUST be audited
 Read operations on schemas marked as containing sensitive data MUST also produce audit trail entries.
@@ -135,9 +135,9 @@ Read operations on schemas marked as containing sensitive data MUST also produce
 - AND the entry MUST NOT include the full object data (only the object UUID)
 
 ### Requirement: Audit-Trail Access, Export, and Administrative Deletion Surface
-The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, MUST export entries in CSV, JSON, XML, and TXT formats, and MUST support single and filtered bulk deletion as an administrative retention operation.
+The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, and MUST export entries in CSV, JSON, XML, and TXT formats. Deletion of audit entries, single or in bulk, MUST be refused: `DELETE /api/audit-trails/{id}`, the bulk deletion and clearing the trail answer 405, for administrators too, as the requirement "Audit trail entries MUST NOT be deletable or modifiable" asks.
 
-`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`. `LogService::deleteLog()` MUST delete one entry by id (or surface a not-found error), and `LogService::deleteLogs()` MUST delete a filter/id-selected set and MUST report `{ deleted, failed, total }`. Deletion is an administrative retention action and does not relax the per-entry immutability guarantee enforced elsewhere in this capability.
+`LogService::getLogs()` and `LogService::count()` MUST resolve the object across all sources including soft-deleted objects, MUST validate the object belongs to the requested register/schema by comparing stored IDs while tolerating a soft-deleted (unresolvable) register or schema, and MUST restrict results to the object's UUID. `LogService::exportLogs()` MUST emit `{ content, filename, contentType }` for each of the `csv`, `json`, `xml`, and `txt` formats and MUST reject an unsupported format with `InvalidArgumentException`.
 
 #### Scenario: Audit trail readable after register soft-delete
 - **GIVEN** an object whose register has been soft-deleted
@@ -151,10 +151,12 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 - **THEN** an `InvalidArgumentException` MUST be raised
 - @e2e exclude covered by tests/Unit/Service/LogServiceTest.php::testExportLogsUnsupportedFormat (phpunit)
 
-#### Scenario: Bulk deletion reports per-item outcome
-- **GIVEN** a filter selecting several audit entries
-- **WHEN** the bulk deletion runs
-- **THEN** the result MUST report the deleted, failed, and total counts
+#### Scenario: Bulk deletion is refused
+- **GIVEN** an administrator selects several audit entries, by ids or by a filter
+- **WHEN** the bulk deletion or the clear-all request runs
+- **THEN** the system MUST answer 405 with `{"error": "Audit trail entries cannot be deleted"}`
+- **AND** every selected entry MUST remain unchanged
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testDestroyMultipleAlwaysReturns405Immutable and ::testClearAllIsRefusedWith405 (phpunit)
 
 ### Requirement: File-attachment audit events MUST persist via the same hash-chained AuditTrail entity (REQ-IMMU-001)
 
