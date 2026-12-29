@@ -25,6 +25,10 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\FolderPathCreator;
 use OCA\OpenRegister\Service\File\ManagedFolderPaths;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -86,17 +90,7 @@ final class FolderPathCreatorTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->userFolder = $this->createMock(Folder::class);
 
-		$services = new FolderManagementHandlerServices(
-			rootFolder: $this->createMock(IRootFolder::class),
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->groups,
-			logger: $this->logger,
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
-		);
+		$services = new FolderManagementHandlerServices(tree: new FolderTree(rootFolder: $this->createMock(IRootFolder::class), mountCache: $this->createMock(IUserMountCache::class)), records: new FolderRecordMappers(objectEntityMapper: $this->createMock(MagicMapperInterface::class), registerMapper: $this->createMock(RegisterMapperInterface::class), folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)), caller: new FolderCaller(userSession: $this->createMock(IUserSession::class), groupManager: $this->groups), signals: new FolderSignals(logger: $this->logger, eventDispatcher: $this->createMock(IEventDispatcher::class)));
 
 		$this->creator = new FolderPathCreator(services: $services, paths: new ManagedFolderPaths());
 	}//end setUp()
