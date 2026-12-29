@@ -571,5 +571,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T22:04:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:10:38Z ag-8 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:22:27Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:37:33Z ag-1 run-end 20m reason:other: auto mode refused review-queue.py post twice (versioniq#1445, planninq#2003); posted 3 reviews first (versioniq#1447, integriq#5702, integriq#5704) stories:none
 2026-12-29T22:29:30Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:36:52Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:46:28Z ag-8 end ConductionNL/pipelinq#5957 reviews: FIXED pipelinq#6037 #6038 #6031 portaliq#5514 openregister#20179 #19793; CHANGES pipelinq#5691 openregister#20196 #20187; progress openregister#19768; slices pipelinq#6558 #6559 #6560 (duplicate test copies)
+- 2026-12-29T22:46:28Z ag-8 run-end 37m reason:other: auto mode refused the APPROVE post on openregister#20174 (unclaimed), too little time left for another full review stories:ConductionNL/pipelinq#5957
