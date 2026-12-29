@@ -1036,8 +1036,6 @@
   "lib/Repair/RegisterDescriptorImport.php",
   "lib/Repair/SchemaListing.php",
   "lib/Repair/Support/RepairPlatform.php",
-  "lib/Search/Db/View.php",
-  "lib/Search/Db/ViewMapperInterface.php",
   "lib/Search/Listener/Registrar/SearchListenerRegistrar.php",
   "lib/Search/SearchRegistrar.php",
   "lib/Search/Service/Aggregation/AggregationLayout.php",
@@ -1333,7 +1331,7 @@
   "Notifications": 578,
   "Platform": 0,
   "Processes": 364,
-  "Search": 357
+  "Search": 185
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -2144,6 +2142,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17141,
- "total_loc": 608445,
+ "total_loc": 608899,
  "violation_degree": 0.0018
 }

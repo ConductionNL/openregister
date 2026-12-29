@@ -3969,6 +3969,8 @@ Service/UserMigration/ImportReport.php,20,Service,Service,Service/UserMigration/
 Service/UserMigration/ImportTarget.php,43,Service,Service,Service/UserMigration/ImportTarget.php,0,,Platform
 Service/UserMigration/PersonalStateMigrator.php,177,Service,Service,Service/UserMigration/PersonalStateMigrator.php,0,,Platform
 Service/UserMigration/PersonalStateExport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateImport.php,,Service,,,,,Platform
+Service/UserMigration/PersonalStateViewTransfer.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStatePreferenceImport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateWatchImport.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateReader.php,40,Service,Service,Service/UserMigration/PersonalStateReader.php,0,,Platform
