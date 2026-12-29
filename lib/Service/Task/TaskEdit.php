@@ -47,7 +47,7 @@ class TaskEdit {
 	 *
 	 * @var array<int, string>
 	 */
-	public const FIELDS = ['title', 'description', 'dueAt', 'priority'];
+	public const FIELDS = ['title', 'description', 'dueAt', 'priority', 'metadata'];
 
 	/**
 	 * Apply an edit to a task.
@@ -80,8 +80,8 @@ class TaskEdit {
 	/**
 	 * The new values, every one valid, or a refusal.
 	 *
-	 * Fields are checked in a fixed order, title, description, priority and
-	 * dueAt, whatever order the edit lists them in, so the first refusal is
+	 * Fields are checked in a fixed order, title, description, priority,
+	 * dueAt and metadata, whatever order the edit lists them in, so the first refusal is
 	 * always the same one.
 	 *
 	 * @param Task $task The task, for its expiry.
@@ -99,6 +99,7 @@ class TaskEdit {
 			'description' => fn (mixed $value): ?string => $this->text(value: $value),
 			'priority' => static fn (mixed $value): string => TaskPriority::normalise(value: $value),
 			'dueAt' => fn (mixed $value): ?DateTime => $this->dueAt(task: $task, value: $value),
+			'metadata' => static fn (mixed $value): ?array => self::mergedMetadata(current: $task->getMetadata(), changes: $value),
 		];
 		$next       = [];
 		foreach (array_intersect_key($validators, $changes) as $field => $validate) {
@@ -132,6 +133,44 @@ class TaskEdit {
 			message: sprintf('An edit changes one or more of %s; refused: %s.', implode(', ', self::FIELDS), $refused)
 		);
 	}//end refuseUnknownFields()
+
+	/**
+	 * The task's metadata with the edit's keys merged in.
+	 *
+	 * Each key the edit names is set; a key set to null is removed. Keys the
+	 * edit does not name are kept, so a consuming app can record one fact
+	 * without reading and rewriting the others.
+	 *
+	 * @param array<string, mixed>|null $current The task's current metadata.
+	 * @param mixed                     $changes The keys to set, by name.
+	 *
+	 * @return array<string, mixed>|null The merged metadata, or null when no key is left.
+	 *
+	 * @throws TaskValidationException When the edit is not a map of keys.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
+	 */
+	private static function mergedMetadata(?array $current, mixed $changes): ?array {
+		if (is_array($changes) === false || ($changes !== [] && array_is_list($changes) === true)) {
+			throw new TaskValidationException(message: "Field 'metadata' must be a map of keys to values.");
+		}
+
+		$merged = ($current ?? []);
+		foreach ($changes as $key => $value) {
+			if ($value === null) {
+				unset($merged[$key]);
+				continue;
+			}
+
+			$merged[$key] = $value;
+		}
+
+		if ($merged === []) {
+			return null;
+		}
+
+		return $merged;
+	}//end mergedMetadata()
 
 	/**
 	 * A new title: trimmed text that may not be emptied.
