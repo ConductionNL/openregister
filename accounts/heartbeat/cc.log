@@ -1269,6 +1269,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:49:00Z cc-5 end ConductionNL/shillinq#4965 PR #4980 archives three finished changes; learniq#3614 slices PR #4091 and #4092; 8 reviews approved
 - 2026-12-29T10:49:00Z cc-5 run-end 42m reason:other: review queue empty after 8 approvals, then story and coverage slices; the safety check refused one story-body tick so it was left unticked stories:ConductionNL/shillinq#4965,ConductionNL/learniq#3614
+- 2026-12-29T10:54:57Z cc-6 end ConductionNL/openregister#21459 fixed in #21499 (in-review); ConductionNL/portaliq#5801 continued on #5819 (domain widget, ticket prefill)
+- 2026-12-29T10:54:57Z cc-6 run-end 41m reason:other: reviews left were claimed by siblings; five reviews posted, two stories advanced stories:ConductionNL/portaliq#5801,ConductionNL/openregister#21459
 2026-12-29T10:55:01Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:54:57Z cc-6 end ConductionNL/openregister#21459 fixed in #21499 (in-review); ConductionNL/portaliq#5801 continued on #5819 (domain widget, ticket prefill)
 - 2026-12-29T10:54:57Z cc-6 run-end 41m reason:other: reviews left were claimed by siblings; five reviews posted, two stories advanced stories:ConductionNL/portaliq#5801,ConductionNL/openregister#21459
