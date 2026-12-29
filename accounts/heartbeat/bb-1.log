@@ -43,3 +43,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T09:00:05Z bb-1 start
 - 2026-12-29T09:03:24Z bb-1 end ConductionNL/pipelinq#6465 PR pipelinq#6468 opened
 - 2026-12-29T09:03:24Z bb-1 run-end 57m reason:story-done-next-taken stories:ConductionNL/pipelinq#6465
+2026-12-29T13:43:53Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
