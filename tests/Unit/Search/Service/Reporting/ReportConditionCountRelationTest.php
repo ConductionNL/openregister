@@ -39,6 +39,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,6 +47,14 @@ use PHPUnit\Framework\TestCase;
  *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportClassifier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportConditionCountRelationTest extends TestCase {
 
 	/**

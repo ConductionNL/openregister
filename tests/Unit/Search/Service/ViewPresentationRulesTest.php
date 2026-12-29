@@ -29,6 +29,7 @@ use OCA\OpenRegister\Search\Service\ViewPresentationRules;
 use OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ViewPresentationRulesTest extends TestCase {
 
 	/**

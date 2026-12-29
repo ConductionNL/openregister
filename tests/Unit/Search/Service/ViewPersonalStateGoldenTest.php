@@ -54,14 +54,13 @@ use Symfony\Component\Console\Output\BufferedOutput;
 #[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 #[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateExport::class)]
-#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport::class)]
-#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\UserMigration\RegisterReferences::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\PersonalViews::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateRestore::class)]
 final class ViewPersonalStateGoldenTest extends TestCase {
 
 	/**
