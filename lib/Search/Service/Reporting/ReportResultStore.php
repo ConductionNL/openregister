@@ -88,7 +88,7 @@ final class ReportResultStore {
 		}
 
 		return ['register' => $register, 'schema' => $schema];
-	}//end target()
+	}//end checkedTarget()
 
 	/**
 	 * The register of the result: the `result` block's own, else the data source's.
