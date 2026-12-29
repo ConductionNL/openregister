@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
+ * @uses \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
@@ -120,8 +121,7 @@ class ViewAlertOnSaveTest extends TestCase {
 		return new ViewsController(
 			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices(
-				new ViewService(viewMapper: $this->mapper, logger: $logger, schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()),
-				$this->createMock(ViewPresentationService::class),
+				new \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices(new ViewService(viewMapper: $this->mapper, logger: $logger, edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $this->mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->createMock(SchemaMapper::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess()))), $this->createMock(ViewPresentationService::class)),
 				$logger,
 				new ViewerReachResolver(caller: new \OCA\OpenRegister\Service\Rbac\CallerContext($session, $groupManager), logger: $logger),
 				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()

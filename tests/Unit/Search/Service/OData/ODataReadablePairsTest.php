@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Search\Service\OData\ODataReadablePairs;
+use OCA\OpenRegister\Search\Service\OData\ODataEntityReads;
 use OCA\OpenRegister\Search\Service\OData\ODataReadRules;
 use OCA\OpenRegister\Search\Service\OData\ODataRefusal;
 use PHPUnit\Framework\TestCase;
@@ -91,7 +92,7 @@ class ODataReadablePairsTest extends TestCase {
 			purposeGuard: $purpose
 		);
 
-		return new ODataReadablePairs(registers: $registers, schemas: $schemas, rules: $rules);
+		return new ODataReadablePairs(registers: $registers, schemas: $schemas, reads: new ODataEntityReads(rules: $rules));
 	}
 
 	public function testOnlyTheSchemasTheCallerMayReadAreListed(): void {

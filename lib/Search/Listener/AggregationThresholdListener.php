@@ -148,18 +148,29 @@ class AggregationThresholdListener implements IEventListener {
 		$registerRef = (string)$object->getRegister();
 		$schemaRef = (string)$object->getSchema();
 		$this->deferral->deferEntry(
-			deferred: new DeferredEntry(
-				jobClass: AggregationThresholdJob::class,
-				entry: [
-					'uuid' => (string)$object->getUuid(),
-					'register' => $registerRef,
-					'schema' => $schemaRef,
-					'version' => $object->getVersion(),
-				]
-			),
+			deferred: self::entryOf(object: $object),
 			options: new DeferralOptions(chunkSize: self::CHUNK_SIZE, dedupeKey: $registerRef . '|' . $schemaRef)
 		);
 	}//end deferEvaluation()
+
+	/**
+	 * The deferred threshold evaluation of one saved object.
+	 *
+	 * @param ObjectEntity $object The saved object.
+	 *
+	 * @return DeferredEntry
+	 */
+	private static function entryOf(ObjectEntity $object): DeferredEntry {
+		return new DeferredEntry(
+			jobClass: AggregationThresholdJob::class,
+			entry: [
+				'uuid' => (string)$object->getUuid(),
+				'register' => (string)$object->getRegister(),
+				'schema' => (string)$object->getSchema(),
+				'version' => $object->getVersion(),
+			]
+		);
+	}//end entryOf()
 
 	/**
 	 * Resolve the underlying object for any of the supported event types.

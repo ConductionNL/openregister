@@ -482,6 +482,18 @@ class ConfigurationBundleService {
 			return 'a matrix is named by a key prefix ending in a dot, such as "permission."';
 		}
 
+		return self::endpointRefusal(fromRef: $fromRef, toRef: $toRef);
+	}//end addressRefusal()
+
+	/**
+	 * Why a copy's source and target cannot be used, when they cannot.
+	 *
+	 * @param string $fromRef The source.
+	 * @param string $toRef   The target.
+	 *
+	 * @return string|null The reason, or null when both are given and differ.
+	 */
+	private static function endpointRefusal(string $fromRef, string $toRef): ?string {
 		if ($fromRef === '' || $toRef === '') {
 			return 'a copy needs a source and a target';
 		}
@@ -491,7 +503,7 @@ class ConfigurationBundleService {
 		}
 
 		return null;
-	}//end addressRefusal()
+	}//end endpointRefusal()
 
 	/**
 	 * Which of a bundle's keys one subject answers for itself.

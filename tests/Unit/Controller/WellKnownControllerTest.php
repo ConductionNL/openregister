@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\WellKnownController
  * @uses \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder
  * @uses \OCA\OpenRegister\Controller\Support\WellKnownControllerServices
- * @uses \OCA\OpenRegister\Support\AppConfigValue
+ * @uses \OCA\OpenRegister\Service\Outbound\AppConfigValue
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class WellKnownControllerTest extends TestCase {

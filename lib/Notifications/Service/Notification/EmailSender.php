@@ -171,9 +171,7 @@ class EmailSender implements EmailSenderInterface {
 		} catch (\Throwable $e) {
 			// SMTP not configured is normal in dev containers; the caller
 			// decides whether this outcome escalates.
-			$this->logger->debug(
-				sprintf('[EmailSender] email to "%s" failed (%s)', $uid, $e->getMessage())
-			);
+			$this->logger->debug(sprintf('[EmailSender] email to "%s" failed (%s)', $uid, $e->getMessage()));
 			return self::OUTCOME_FAILED;
 		}
 
@@ -277,6 +275,26 @@ class EmailSender implements EmailSenderInterface {
 		}
 
 		$id = bin2hex(random_bytes(16)).'@'.self::messageIdDomain();
+		if ($this->setMessageId(message: $message, id: $id) === false) {
+			return null;
+		}
+
+		return '<'.$id.'>';
+	}//end mintMessageId()
+
+	/**
+	 * Set the message's `Message-ID` header to the id, replacing any it had.
+	 *
+	 * @param IMessage $message The message.
+	 * @param string   $id      The id, without angle brackets.
+	 *
+	 * @return bool False, logged, when the mail object refused the header.
+	 */
+	private function setMessageId(IMessage $message, string $id): bool {
+		if (method_exists($message, 'getSymfonyEmail') === false) {
+			return false;
+		}
+
 		try {
 			$headers = $message->getSymfonyEmail()->getHeaders();
 			if ($headers->has('Message-ID') === true) {
@@ -286,11 +304,11 @@ class EmailSender implements EmailSenderInterface {
 			$headers->addIdHeader('Message-ID', $id);
 		} catch (Throwable $e) {
 			$this->logger->debug(sprintf('[EmailSender] could not set the Message-ID (%s)', $e->getMessage()));
-			return null;
+			return false;
 		}
 
-		return '<'.$id.'>';
-	}//end mintMessageId()
+		return true;
+	}//end setMessageId()
 
 	/**
 	 * Whether a mail is bound to an object, links can be recorded and the mailer exposes its mail object.

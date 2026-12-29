@@ -53,6 +53,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -463,6 +464,6 @@ class ContainsOperatorParityIntegrationTest extends TestCase {
 		$entity->setObject($objectData);
 		$entity->setOwner(self::FIXTURE_OWNER);
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		return $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}//end insertTestObject()
 }

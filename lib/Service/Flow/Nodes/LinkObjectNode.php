@@ -44,9 +44,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -77,32 +74,17 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	public const NOT_AVAILABLE = 'not-available';
 
 	/**
-	 * Creates and links, or hands over, per item.
-	 *
-	 * @var ObjectLinking
-	 */
-	private readonly ObjectLinking $linking;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects  The object write path.
-	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
-	 * @param IL10N                     $l10n     Translations.
-	 * @param IURLGenerator             $urls     For the palette icon.
-	 * @param LookupReadInterface       $lookups  Labels the source read as a lookup.
+	 * @param ObjectLinking $linking Links each item, through the object write path and the handoff engine.
+	 * @param IL10N         $l10n    Translations.
+	 * @param IURLGenerator $urls    For the palette icon.
 	 */
 	public function __construct(
-		ObjectOperationsInterface $objects,
-		ObjectHandoffInterface $handoffs,
+		private readonly ObjectLinking $linking,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
-		LookupReadInterface $lookups,
 	) {
-		$this->linking = new ObjectLinking(
-			subjects: new LinkSubjects(l10n: $l10n, lookups: $lookups),
-			ports: new LinkPorts(objects: $objects, handoffs: $handoffs)
-		);
 	}//end __construct()
 
 	/**

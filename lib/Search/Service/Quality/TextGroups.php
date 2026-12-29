@@ -138,24 +138,48 @@ final class TextGroups {
 		$this->checkedThreshold(threshold: $threshold);
 		$this->comparisons = 0;
 
+		$clusters = self::clustersOf(parents: $this->linkedParents(files: $files, threshold: $threshold));
+		$groups   = array_map(fn (array $members): array => $this->describe(files: $files, members: $members), $clusters);
+		usort($groups, static fn (array $left, array $right): int => $left['representative'] <=> $right['representative']);
+
+		return $groups;
+	}//end group()
+
+	/**
+	 * Compare every candidate pair and link the ones at least the threshold alike, counting the comparisons.
+	 *
+	 * @param array<int, array{signature: list<int>, textSha256: string, created: DateTimeInterface|null}> $files     The signed files, keyed by file id.
+	 * @param float                                                                                         $threshold The threshold.
+	 *
+	 * @return array<int, int> The union-find parents of every linked file.
+	 */
+	private function linkedParents(array $files, float $threshold): array {
 		$parents = [];
 		foreach ($this->candidatePairs(files: $files) as [$first, $second]) {
 			$this->comparisons++;
 			if ($this->signatures->estimate(first: $files[$first]['signature'], second: $files[$second]['signature']) >= $threshold) {
-				self::union(parents: $parents, first: $first, second: $second);
+				self::union(parents: $parents, pair: [$first, $second]);
 			}
 		}
 
+		return $parents;
+	}//end linkedParents()
+
+	/**
+	 * The linked files, gathered per root.
+	 *
+	 * @param array<int, int> $parents The union-find parents.
+	 *
+	 * @return list<list<int>> The file ids of each cluster.
+	 */
+	private static function clustersOf(array $parents): array {
 		$clusters = [];
 		foreach (array_keys($parents) as $fileId) {
 			$clusters[self::find(parents: $parents, fileId: $fileId)][] = $fileId;
 		}
 
-		$groups = array_map(fn (array $members): array => $this->describe(files: $files, members: $members), array_values($clusters));
-		usort($groups, static fn (array $left, array $right): int => $left['representative'] <=> $right['representative']);
-
-		return $groups;
-	}//end group()
+		return array_values($clusters);
+	}//end clustersOf()
 
 	/**
 	 * How many pairs the last group() call compared.
@@ -250,7 +274,8 @@ final class TextGroups {
 	 * @return array{representative: int, members: list<array{fileId: int, similarity: float, identicalText: bool}>} The group.
 	 */
 	private function describe(array $files, array $members): array {
-		usort($members, static fn (int $left, int $right): int => self::createdOrder(files: $files, left: $left, right: $right));
+		$key = static fn (int $fileId): array => self::createdKey(file: $files[$fileId], fileId: $fileId);
+		usort($members, static fn (int $left, int $right): int => $key($left) <=> $key($right));
 		$representative = $members[0];
 
 		$described = [];
@@ -266,31 +291,27 @@ final class TextGroups {
 	}//end describe()
 
 	/**
-	 * Earliest created first; a file without a date after one with; then the lower file id.
+	 * A file's place in a group: earliest created first; a file without a date after one with; then the lower file id.
 	 *
-	 * @param array<int, array{signature: list<int>, textSha256: string, created: DateTimeInterface|null}> $files The signed files.
-	 * @param int                                                                                           $left  A file id.
-	 * @param int                                                                                           $right Another file id.
+	 * @param array{signature: list<int>, textSha256: string, created: DateTimeInterface|null} $file   The signed file.
+	 * @param int                                                                               $fileId Its file id.
 	 *
-	 * @return int The comparison.
+	 * @return array{0: int, 1: int} The sort key.
 	 */
-	private static function createdOrder(array $files, int $left, int $right): int {
-		$leftAt  = $files[$left]['created']?->getTimestamp() ?? PHP_INT_MAX;
-		$rightAt = $files[$right]['created']?->getTimestamp() ?? PHP_INT_MAX;
-
-		return [$leftAt, $left] <=> [$rightAt, $right];
-	}//end createdOrder()
+	private static function createdKey(array $file, int $fileId): array {
+		return [($file['created']?->getTimestamp() ?? PHP_INT_MAX), $fileId];
+	}//end createdKey()
 
 	/**
 	 * Join the sets of two files.
 	 *
-	 * @param array<int, int> $parents The union-find parents, updated.
-	 * @param int             $first   A file id.
-	 * @param int             $second  Another file id.
+	 * @param array<int, int>       $parents The union-find parents, updated.
+	 * @param array{0: int, 1: int} $pair    The two file ids.
 	 *
 	 * @return void
 	 */
-	private static function union(array &$parents, int $first, int $second): void {
+	private static function union(array &$parents, array $pair): void {
+		[$first, $second] = $pair;
 		$parents[$first]  = $parents[$first] ?? $first;
 		$parents[$second] = $parents[$second] ?? $second;
 		$rootFirst  = self::find(parents: $parents, fileId: $first);

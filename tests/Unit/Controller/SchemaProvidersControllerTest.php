@@ -54,6 +54,14 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\OpenRegister\Service\SchemaImport\ReferencedSchemas;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceBatch;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -178,11 +186,23 @@ class SchemaProvidersControllerTest extends TestCase {
 				),
 				imports: new SchemaProviderImports(
 					providerImport: $providerImport,
-					schemaImport: new ProviderSchemaImport(preview: $preview, writer: $writer)
+					schemaImport: new ProviderSchemaImport(preview: $preview, writer: $writer, referenced: $this->referenced())
 				)
 			)
 		);
 	}//end controller()
+
+	/**
+	 * The reference batch of an import; the snapshot presets report no document URLs, so it fetches nothing.
+	 *
+	 * @return ReferencedSchemas The batch.
+	 */
+	private function referenced(): ReferencedSchemas {
+		$guard = new FetchUrlGuard(static function (string $url): void {
+		});
+		$batch = new ReferenceBatch(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $this->createMock(ReferenceSource::class));
+		return new ReferencedSchemas(batch: $batch, bound: $this->createMock(BoundSchemaLookup::class));
+	}//end referenced()
 
 	/**
 	 * Scenario "A non-administrator sees only enabled providers".

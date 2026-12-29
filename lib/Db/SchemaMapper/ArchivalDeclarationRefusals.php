@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface;
 use OCA\OpenRegister\Service\Archival\AnonymisationPlanner;
 use OCA\OpenRegister\Service\Archival\AnonymisationProfile;
 use OCA\OpenRegister\Service\Archival\ElementMappingValidatorInterface;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators;
-use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -44,10 +44,12 @@ final class ArchivalDeclarationRefusals {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger Receives the notice about unknown keys.
+	 * @param LoggerInterface                    $logger    Receives the notice about unknown keys.
+	 * @param RetentionDeclarationCheckInterface $retention Core's check of the `x-openregister-retention` declaration.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly RetentionDeclarationCheckInterface $retention,
 	) {
 	}//end __construct()
 
@@ -161,7 +163,7 @@ final class ArchivalDeclarationRefusals {
 		$annotation = new SchemaAnnotation(schema: $schema, key: InheritedAppraisal::ANNOTATION);
 		if ($annotation->isWritten() === true) {
 			$annotation->faults()->refuseWith(
-				messages: (new RetentionAnnotationValidator())->validate(annotation: $annotation->value(), properties: $schema->getProperties())
+				messages: $this->retention->validate(annotation: $annotation->value(), properties: $schema->getProperties())
 			);
 		}
 	}//end checkRetention()
@@ -187,23 +189,33 @@ final class ArchivalDeclarationRefusals {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function checkAnonymisationProfile(Schema $schema): void {
-		$archival = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);
-		$archive  = $schema->getArchive();
-
-		$inArchival = (($archival[AnonymisationProfile::ANNOTATION_KEY] ?? null) !== null);
-		$inArchive  = (($archive[AnonymisationProfile::ANNOTATION_KEY] ?? null) !== null);
+		$archival   = (array) (($schema->getConfiguration() ?? [])['x-openregister-archival'] ?? []);
+		$archive    = $schema->getArchive();
+		$inArchival = self::declaresProfile(block: $archival);
+		$inArchive  = self::declaresProfile(block: $archive);
+		if ($inArchival === false && $inArchive === false) {
+			return;
+		}
 
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-archival');
 		if ($inArchival === true && $inArchive === true) {
 			$this->refuseDoubleProfile(annotation: $annotation);
 		}
-
-		if ($inArchival === false && $inArchive === false) {
-			return;
-		}
-
-		$this->refusePlan(annotation: $annotation, schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival));
+		$annotation->faults()->refuseWith(
+			messages: self::planRefusals(schema: $schema, block: self::declaredBlock(blocks: [$archival, $archive], inArchival: $inArchival))
+		);
 	}//end checkAnonymisationProfile()
+
+	/**
+	 * Whether a block declares the anonymisation profile.
+	 *
+	 * @param array<mixed>|null $block The archival annotation or the archive block.
+	 *
+	 * @return bool
+	 */
+	private static function declaresProfile(?array $block): bool {
+		return (($block[AnonymisationProfile::ANNOTATION_KEY] ?? null) !== null);
+	}//end declaresProfile()
 
 	/**
 	 * The block that declares the profile: the archival annotation when it does, else the archive block.
@@ -240,20 +252,17 @@ final class ArchivalDeclarationRefusals {
 	}//end refuseDoubleProfile()
 
 	/**
-	 * Refuse the faults the anonymisation planner finds in a declared profile.
+	 * The faults the anonymisation planner finds in a declared profile.
 	 *
-	 * @param SchemaAnnotation $annotation The annotation the faults are reported on.
-	 * @param Schema           $schema     The schema.
-	 * @param array<string, mixed> $block      The block that declares the profile.
+	 * @param Schema               $schema The schema.
+	 * @param array<string, mixed> $block  The block that declares the profile.
 	 *
-	 * @return void
+	 * @return array<int, string> The refusal messages, none when the profile is sound.
 	 */
-	private function refusePlan(SchemaAnnotation $annotation, Schema $schema, array $block): void {
-		$annotation->faults()->refuseWith(
-			messages: (new AnonymisationPlanner())->refusals(
-				annotation: $block,
-				declaredProperties: array_keys($schema->getProperties())
-			)
+	private static function planRefusals(Schema $schema, array $block): array {
+		return (new AnonymisationPlanner())->refusals(
+			annotation: $block,
+			declaredProperties: array_keys($schema->getProperties())
 		);
-	}//end refusePlan()
+	}//end planRefusals()
 }//end class

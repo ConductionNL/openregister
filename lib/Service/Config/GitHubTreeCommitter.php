@@ -324,14 +324,23 @@ class GitHubTreeCommitter {
 	 * @return bool
 	 */
 	private static function isSafePath(string $path): bool {
-		if ($path === '' || strlen($path) > self::MAX_PATH_LENGTH || str_starts_with($path, '/') === true
-			|| str_contains($path, '\\') === true || str_contains($path, "\0") === true
-		) {
+		if ($path === '' || strlen($path) > self::MAX_PATH_LENGTH || self::hasUnsafeCharacters(path: $path) === true) {
 			return false;
 		}
 
 		return self::hasNamedSegments(path: $path);
 	}//end isSafePath()
+
+	/**
+	 * Whether a path is absolute, or holds a backslash or a NUL byte.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return bool
+	 */
+	private static function hasUnsafeCharacters(string $path): bool {
+		return str_starts_with($path, '/') === true || str_contains($path, '\\') === true || str_contains($path, "\0") === true;
+	}//end hasUnsafeCharacters()
 
 	/**
 	 * Whether every segment of a path is a name: not empty, `.` or `..`.

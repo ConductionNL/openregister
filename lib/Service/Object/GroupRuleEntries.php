@@ -96,7 +96,7 @@ final class GroupRuleEntries {
 	 */
 	public function slotGrants(mixed $entry, GroupRuleRequest $request, array $heldRoles): bool {
 		$role = PartyRoleSlots::slotOf(entry: $entry);
-		if ($role === null || is_array($entry) === false || $request->userId === null || $request->userId === '') {
+		if ($role === null || is_array($entry) === false || self::hasCaller(request: $request) === false) {
 			return false;
 		}
 
@@ -106,6 +106,17 @@ final class GroupRuleEntries {
 
 		return $this->overrideClausePasses(clause: ($entry['match'] ?? null), request: $request);
 	}//end slotGrants()
+
+	/**
+	 * Whether the question names a caller: a user id that is not empty.
+	 *
+	 * @param GroupRuleRequest $request The question.
+	 *
+	 * @return bool
+	 */
+	private static function hasCaller(GroupRuleRequest $request): bool {
+		return $request->userId !== null && $request->userId !== '';
+	}//end hasCaller()
 
 	/**
 	 * Whether the entry is a user-level override that grants the caller the action.

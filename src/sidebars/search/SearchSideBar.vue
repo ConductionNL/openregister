@@ -659,15 +659,13 @@ function reportFavoriteFailure(vm, error) {
 }
 
 /**
- * The headers of a view PATCH.
+ * The URL of one saved view.
  *
- * @return {object} The headers.
+ * @param {object} view The view.
+ * @return {string} The URL.
  */
-function patchHeaders() {
-	return {
-		'Content-Type': 'application/json',
-		requesttoken: OC.requestToken,
-	}
+function viewUrl(view) {
+	return generateUrl(`/apps/openregister/api/v1/views/${view.id || view.uuid}`)
 }
 
 /**
@@ -678,12 +676,12 @@ function patchHeaders() {
  * @return {Promise<void>}
  */
 async function sendFavoredBy(view, favoredBy) {
-	const url = generateUrl(
-		`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
-	)
-	const response = await fetch(url, {
+	const response = await fetch(viewUrl(view), {
 		method: 'PATCH',
-		headers: patchHeaders(),
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: OC.requestToken,
+		},
 		body: JSON.stringify({ favoredBy }),
 	})
 	if (!response.ok) {

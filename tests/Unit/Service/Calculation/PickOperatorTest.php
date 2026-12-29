@@ -149,7 +149,7 @@ class PickOperatorTest extends TestCase {
 	}
 
 	public function testTheOperatorIsInTheCatalogue(): void {
-		$this->assertSame('dict', CalculationEvaluator::OPERATORS['pick']['arity']);
-		$this->assertSame(['from', 'where', 'equals', 'take'], CalculationEvaluator::OPERATORS['pick']['operands']);
+		$this->assertSame('dict', CalculationEvaluator::operators()['pick']['arity']);
+		$this->assertSame(['from', 'where', 'equals', 'take'], CalculationEvaluator::operators()['pick']['operands']);
 	}
 }

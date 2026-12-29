@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -70,9 +70,9 @@ final class NotificationsListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheDeclarationCheckListensOnTheNamedEvent(): void {
 		$this->assertSame(
-			[[SchemaDeclarationChecksEvent::class, NotificationDeclarationCheckListener::class]],
+			[[SchemaDeclarationChecksInterface::class, NotificationDeclarationCheckListener::class]],
 			$this->recorded(
-				static fn ($c) => NotificationsListenerRegistrar::declarationCheck(context: $c, checksEvent: SchemaDeclarationChecksEvent::class)
+				static fn ($c) => NotificationsListenerRegistrar::declarationCheck(context: $c, checksEvent: SchemaDeclarationChecksInterface::class)
 			)
 		);
 	}//end testTheDeclarationCheckListensOnTheNamedEvent()

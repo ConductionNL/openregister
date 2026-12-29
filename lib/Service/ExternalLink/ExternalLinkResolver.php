@@ -128,11 +128,7 @@ class ExternalLinkResolver implements ExternalLinkResolverInterface {
 	private function resolveOne(array $declaration, array $object): array|null {
 		$title = trim((string)($declaration['title'] ?? ''));
 		$template = trim((string)($declaration['url'] ?? ''));
-		if ($title === '' || $template === '') {
-			return null;
-		}
-
-		if ($this->conditionHolds(condition: ($declaration['condition'] ?? null), object: $object) === false) {
+		if ($this->isRenderable(declaration: $declaration, object: $object) === false) {
 			return null;
 		}
 
@@ -144,6 +140,22 @@ class ExternalLinkResolver implements ExternalLinkResolverInterface {
 		return $this->withOptionalFields(link: ['title' => $title, 'url' => $url], declaration: $declaration);
 
 	}//end resolveOne()
+
+	/**
+	 * Whether a declaration has a title and a url template and its condition holds for the object.
+	 *
+	 * @param array<string, mixed> $declaration The declaration.
+	 * @param array<string, mixed> $object      The object.
+	 *
+	 * @return bool
+	 */
+	private function isRenderable(array $declaration, array $object): bool {
+		if (trim((string)($declaration['title'] ?? '')) === '' || trim((string)($declaration['url'] ?? '')) === '') {
+			return false;
+		}
+
+		return $this->conditionHolds(condition: ($declaration['condition'] ?? null), object: $object);
+	}//end isRenderable()
 
 	/**
 	 * Add the non-blank `description` and `target` of a declaration to a link.

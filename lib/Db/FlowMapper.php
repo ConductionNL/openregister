@@ -250,16 +250,10 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
 		mixed ...$released,
 	): array {
-		$values = ReleasedArguments::read(given: $released, defaults: self::FIND_ALL_FLOWS_RELEASED)->all();
-		if (is_string($selection) === true || $selection === null) {
-			$values['app'] ??= $selection;
-			$selection       = null;
-		}
-
-		if (is_string($query) === true || $query === null) {
-			$values['applicationSlug'] ??= $query;
-			$query                       = null;
-		}
+		$values = self::slotValues(
+			values: ReleasedArguments::read(given: $released, defaults: self::FIND_ALL_FLOWS_RELEASED)->all(),
+			slots: ['app' => $selection, 'applicationSlug' => $query]
+		);
 
 		return $this->findPage(
 			selection: self::releasedSelection(selection: $selection, values: $values),
@@ -268,21 +262,43 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	}//end findAllFlows()
 
 	/**
+	 * The release's arguments, with a string (or null) that stood in main's first two slots taken as the release's positional value.
+	 *
+	 * A value given by name wins over the one in the slot.
+	 *
+	 * @param array<string,mixed> $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 * @param array<string,mixed> $slots  What stood in each slot, keyed by the release's name for it.
+	 *
+	 * @return array<string,mixed> The arguments.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	private static function slotValues(array $values, array $slots): array {
+		foreach ($slots as $key => $slot) {
+			if (is_string($slot) === true || $slot === null) {
+				$values[$key] ??= $slot;
+			}
+		}
+
+		return $values;
+	}//end slotValues()
+
+	/**
 	 * Main's FlowSelection, unless it was not given or the release's separate filters were.
 	 *
-	 * @param FlowSelection|null  $selection Main's selection, null when a string or nothing stood in its slot.
-	 * @param array<string,mixed> $values    The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 * @param FlowSelection|string|null $selection Main's selection; a string or null in its slot is not one.
+	 * @param array<string,mixed>       $values    The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
 	 *
 	 * @return FlowSelection The selection to apply.
 	 */
-	private static function releasedSelection(?FlowSelection $selection, array $values): FlowSelection {
+	private static function releasedSelection(FlowSelection|string|null $selection, array $values): FlowSelection {
 		$filters = [
 			'app'             => $values['app'],
 			'applicationSlug' => $values['applicationSlug'],
 			'organisation'    => $values['organisation'],
 			'enabled'         => $values['enabled'],
 		];
-		if ($selection !== null && $filters === array_fill_keys(array_keys($filters), null)) {
+		if ($selection instanceof FlowSelection === true && $filters === array_fill_keys(array_keys($filters), null)) {
 			return $selection;
 		}
 
@@ -292,13 +308,13 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	/**
 	 * Main's ListQuery, unless it was not given or the release's separate page was.
 	 *
-	 * @param ListQuery|null      $query  Main's page, null when a string or nothing stood in its slot.
-	 * @param array<string,mixed> $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
+	 * @param ListQuery|string|null $query  Main's page; a string or null in its slot is not one.
+	 * @param array<string,mixed>   $values The release's arguments (FIND_ALL_FLOWS_RELEASED's keys).
 	 *
 	 * @return ListQuery The page to read.
 	 */
-	private static function releasedQuery(?ListQuery $query, array $values): ListQuery {
-		if ($query !== null && [$values['limit'], $values['offset']] === [100, 0]) {
+	private static function releasedQuery(ListQuery|string|null $query, array $values): ListQuery {
+		if ($query instanceof ListQuery === true && [$values['limit'], $values['offset']] === [100, 0]) {
 			return $query;
 		}
 

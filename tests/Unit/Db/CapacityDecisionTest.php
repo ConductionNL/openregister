@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\IResult;
@@ -105,9 +106,8 @@ class CapacityDecisionTest extends TestCase {
 
 		return new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapper::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapper::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end mapper()

@@ -167,25 +167,34 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 			return;
 		}
 
-		$uuids = self::matchedUuids(matches: $matches);
 		try {
-			$this->audit->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $object,
-					action: self::OVERRIDE_ACTION,
-					context: [
-						'matchedObjects' => $uuids,
-						'matches' => $matches,
-					]
-				)
-			);
+			$this->audit->auditTrailMapper->recordObjectEvent(event: self::overrideEvent(object: $object, matches: $matches));
 		} catch (Throwable $e) {
 			$this->audit->logger->warning(
 				'[DedupCreatePolicy] duplicate override could not be audited: ' . $e->getMessage(),
-				['objectUuid' => (string)$object->getUuid(), 'matchedObjects' => $uuids]
+				['objectUuid' => (string)$object->getUuid(), 'matchedObjects' => self::matchedUuids(matches: $matches)]
 			);
 		}
 	}//end recordOverride()
+
+	/**
+	 * The audit event of a create that went ahead over strong matches.
+	 *
+	 * @param ObjectEntity                     $object  The object that was created anyway.
+	 * @param array<int, array<string, mixed>> $matches The matches it was created over.
+	 *
+	 * @return ObjectAuditEvent The event, naming the matched uuids and the matches.
+	 */
+	private static function overrideEvent(ObjectEntity $object, array $matches): ObjectAuditEvent {
+		return new ObjectAuditEvent(
+			object: $object,
+			action: self::OVERRIDE_ACTION,
+			context: [
+				'matchedObjects' => self::matchedUuids(matches: $matches),
+				'matches' => $matches,
+			]
+		);
+	}//end overrideEvent()
 
 	/**
 	 * The uuids of the matches, in order, without the ones that have none.

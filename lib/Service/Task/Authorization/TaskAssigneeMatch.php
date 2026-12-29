@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task\Authorization;
 
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 
 /**
  * Matches a stored assignee against a caller, fail-closed.
@@ -64,11 +64,11 @@ final class TaskAssigneeMatch {
 	 * Constructor.
 	 *
 	 * @param FailClosedGroups               $groups     The group backend, read fail-closed.
-	 * @param PrincipalResolverRegistry|null $principals Resolves other typed assignees; absent, they match nobody.
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves other typed assignees; absent, they match nobody.
 	 */
 	public function __construct(
 		private readonly FailClosedGroups $groups,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 
 	}//end __construct()

@@ -65,7 +65,7 @@ class FederatedShareMapperTableTest extends TestCase {
 		$tenancy = new RecordingMapperTenancy(
 			inner: new MapperTenancy($this->database->idbConnection(), $this->createStub(OrganisationMapper::class), $this->createStub(IUserSession::class), $this->createStub(IGroupManager::class))
 		);
-		$this->mapper = new FederatedShareMapper($this->database->idbConnection(), $tenancy, $appConfig);
+		$this->mapper = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($this->database->idbConnection(), $tenancy), $appConfig);
 	}//end setUp()
 
 	/**

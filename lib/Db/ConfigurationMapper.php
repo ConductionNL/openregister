@@ -22,21 +22,18 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use DateTime;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * Class ConfigurationMapper
@@ -58,49 +55,20 @@ use Psr\Log\LoggerInterface;
 class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterface {
 
 	use ColumnFiltersTrait;
-	use MultiTenancyTrait;
 
 	/**
-	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 * The organisation filter, organisation checks and RBAC check, bound to this table (Core's port).
 	 *
-	 * @var LoggerInterface|null
+	 * @var MapperTenancyInterface
 	 */
-	protected ?LoggerInterface $logger = null;
+	private readonly MapperTenancyInterface $tenancy;
 
 	/**
-	 * App configuration the tenancy traits read when the host has one; this mapper injects none, so it stays null.
-	 *
-	 * @var IAppConfig|null
-	 */
-	protected ?IAppConfig $appConfig = null;
-
-	/**
-	 * Organisation service for multi-tenancy
-	 *
-	 * @var OrganisationServiceInterface
-	 */
-	// REMOVED: Services should not be in mappers.
-
-	/**
-	 * Organisation mapper for multi-tenancy
-	 *
-	 * @var OrganisationMapperInterface
-	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * User session for current user
+	 * User session, read to make the caller the owner of a new configuration
 	 *
 	 * @var IUserSession
 	 */
-	private IUserSession $userSession;
-
-	/**
-	 * Group manager for RBAC
-	 *
-	 * @var IGroupManager
-	 */
-	private IGroupManager $groupManager;
+	private readonly IUserSession $userSession;
 
 	/**
 	 * Announces configuration events
@@ -112,21 +80,21 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	/**
 	 * Constructor
 	 *
-	 * @param IDBConnection    $db              Database connection
-	 * @param TenancyServices  $tenancy         Organisation mapper, user session and groups for multi-tenancy and RBAC
+	 * @param IDBConnection                $db           Database connection
+	 * @param MapperTenancyInterface       $tenancy      Multi-tenancy and RBAC checks (Core's port)
+	 * @param IUserSession                 $userSession  The session whose user owns a new configuration
 	 * @param ConfigurationEventsInterface $entityEvents Announces configuration events
 	 */
 	public function __construct(
 		IDBConnection $db,
-		// REMOVED: Services should not be in mappers.
-		TenancyServices $tenancy,
+		MapperTenancyInterface $tenancy,
+		IUserSession $userSession,
 		ConfigurationEventsInterface $entityEvents,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_configurations', entityClass: Configuration::class);
-		// REMOVED: Services should not be in mappers.
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
+		// No app config and no logger: this mapper never handed the trait either, so the port gets neither.
+		$this->tenancy     = $tenancy->forTable(tableName: 'openregister_configurations');
+		$this->userSession = $userSession;
 		$this->entityEvents = $entityEvents;
 	}//end __construct()
 
@@ -148,7 +116,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function find(int $id, bool $_multitenancy = true): Configuration {
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// Disabled: $this->verifyRbacPermission(action: 'read', entityType: 'configuration').
+		// Disabled: $this->tenancy->verifyRbacPermission(action: 'read', entityType: 'configuration').
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
@@ -157,7 +125,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 
 		// Apply organisation filter unless explicitly disabled.
 		if ($_multitenancy === true) {
-			$this->applyOrganisationFilter(qb: $qb);
+			$this->tenancy->applyOrganisationScope(qb: $qb);
 		}
 
 		return $this->findEntity(query: $qb);
@@ -204,7 +172,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	#[\Override]
 	public function findByAppInOrganisation(string $app, ListQuery $query): array {
 		$qb = $this->appQuery(app: $app, query: $query);
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findByAppInOrganisation()
@@ -283,19 +251,18 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function findBySourceUrl(string $sourceUrl, bool $systemLookup = false): ?Configuration {
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// Disabled: $this->verifyRbacPermission(action: 'read', entityType: 'configuration').
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->tableName)
-			->where($qb->expr()->eq('source_url', $qb->createNamedParameter($sourceUrl, IQueryBuilder::PARAM_STR)))
-			->orderBy('created', 'DESC')
-			->setMaxResults(1);
+		// Disabled: $this->tenancy->verifyRbacPermission(action: 'read', entityType: 'configuration').
+		$qb = $this->latestBySourceUrlQuery(sourceUrl: $sourceUrl);
 
 		// Apply organisation filter unless this is a system lookup — see the
 		// note on findByApp(): the app configuration is a global record, and
 		// org-scoping the import lookup produced duplicate rows (#2072).
-		$this->applyOrganisationFilter(qb: $qb, multiTenancyEnabled: ($systemLookup === false));
+		$this->tenancy->applyOrganisationScope(
+			qb: $qb,
+			options: new OrganisationFilterOptions(
+				multiTenancyEnabled: ($systemLookup === false)
+			)
+		);
 
 		try {
 			return $this->findEntity(query: $qb);
@@ -304,6 +271,24 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			return null;
 		}
 	}//end findBySourceUrl()
+
+	/**
+	 * The query for the newest configuration imported from a source URL, before any organisation scope.
+	 *
+	 * @param string $sourceUrl The source URL.
+	 *
+	 * @return IQueryBuilder The query, at most one row.
+	 */
+	private function latestBySourceUrlQuery(string $sourceUrl): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->tableName)
+			->where($qb->expr()->eq('source_url', $qb->createNamedParameter($sourceUrl, IQueryBuilder::PARAM_STR)))
+			->orderBy('created', 'DESC')
+			->setMaxResults(1);
+
+		return $qb;
+	}//end latestBySourceUrlQuery()
 
 	/**
 	 * Find configurations that have sync enabled
@@ -325,7 +310,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function findBySyncEnabled(int $limit = 50, int $offset = 0): array {
 		// Verify RBAC permission to read.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// Disabled: $this->verifyRbacPermission(action: 'read', entityType: 'configuration').
+		// Disabled: $this->tenancy->verifyRbacPermission(action: 'read', entityType: 'configuration').
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
@@ -337,7 +322,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			->setFirstResult($offset);
 
 		// Apply organisation filter.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findBySyncEnabled()
@@ -359,7 +344,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function updateSyncStatus(int $id, ConfigurationSyncResult $result): Configuration {
 		// Verify RBAC permission to update.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// Disabled: $this->verifyRbacPermission(action: 'update', entityType: 'configuration').
+		// Disabled: $this->tenancy->verifyRbacPermission(action: 'update', entityType: 'configuration').
 		$configuration = $this->find(id: $id);
 		$configuration->setSyncStatus($result->status);
 		$configuration->setLastSyncDate($result->syncDate);
@@ -380,13 +365,13 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function insert(Entity $entity): Configuration {
 		// Verify RBAC permission to create.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// Disabled: $this->verifyRbacPermission(action: 'create', entityType: 'configuration').
+		// Disabled: $this->tenancy->verifyRbacPermission(action: 'create', entityType: 'configuration').
 		if ($entity instanceof Configuration) {
 			$this->fillCreateDefaults(configuration: $entity);
 		}
 
 		// Auto-set organisation from active session.
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		$result = parent::insert(entity: $entity);
 
@@ -437,9 +422,9 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			return;
 		}
 
-		$currentUserId = $this->getCurrentUserId();
-		if ($currentUserId !== null) {
-			$configuration->setOwner($currentUserId);
+		$user = $this->userSession->getUser();
+		if ($user !== null) {
+			$configuration->setOwner($user->getUID());
 		}
 	}//end assignCallerAsOwner()
 
@@ -455,9 +440,9 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function update(Entity $entity): Configuration {
 		// Verify RBAC permission to update.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// Disabled: $this->verifyRbacPermission(action: 'update', entityType: 'configuration').
+		// Disabled: $this->tenancy->verifyRbacPermission(action: 'update', entityType: 'configuration').
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		// Get old state before update (disable multitenancy filtering).
 		// When updating, we need to find the configuration regardless of organisation.
@@ -490,9 +475,9 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
 		// TEMPORARILY DISABLED FOR TESTING - TODO: Re-enable after fixing CLI/import context.
-		// $this->verifyRbacPermission(action: 'delete', entityType: 'configuration');
+		// $this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'configuration');
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		$result = parent::delete(entity: $entity);
 
@@ -580,15 +565,30 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []),
 			_multitenancy: $_multitenancy
 		);
-		if (empty($searchConditions) === false) {
-			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
-			foreach ($searchParams ?? [] as $param => $value) {
-				$qb->setParameter($param, $value);
-			}
-		}
+		self::applySearchConditions(qb: $qb, search: ['conditions' => ($searchConditions ?? []), 'params' => ($searchParams ?? [])]);
 
 		return $this->findEntities(query: $qb);
 	}//end findAll()
+
+	/**
+	 * OR the search conditions together onto a listing and bind their parameters; no conditions, no change.
+	 *
+	 * @param IQueryBuilder                                                   $qb     The listing query.
+	 * @param array{conditions: array<int, string>, params: array<string, mixed>} $search The SQL conditions, ORed together, and the named
+	 *                                                                             parameters they use.
+	 *
+	 * @return void
+	 */
+	private static function applySearchConditions(IQueryBuilder $qb, array $search): void {
+		if (empty($search['conditions']) === true) {
+			return;
+		}
+
+		$qb->andWhere('(' . implode(' OR ', $search['conditions']) . ')');
+		foreach ($search['params'] as $param => $value) {
+			$qb->setParameter($param, $value);
+		}
+	}//end applySearchConditions()
 
 	/**
 	 * The configurations of one listing, newest first.
@@ -625,7 +625,7 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 		$this->applyPage(qb: $qb, query: $query);
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 		if ($_multitenancy === true) {
-			$this->applyOrganisationFilter(qb: $qb);
+			$this->tenancy->applyOrganisationScope(qb: $qb);
 		}
 
 		return $qb;

@@ -142,7 +142,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->resultFormatter = new ObjectSearchResultFormatter($urlGenerator, $deepLinkRegistry, $previewFormatter);
+		$this->resultFormatter = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $previewFormatter);
 	}//end setUp()
 
 	/**

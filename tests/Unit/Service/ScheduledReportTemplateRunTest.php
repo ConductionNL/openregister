@@ -63,6 +63,7 @@ final class ScheduledReportTemplateRunTest extends TestCase {
 		$mapper = $this->createMock(ScheduledReportMapper::class);
 		$mapper->method('update')->willReturnArgument(0);
 		$mapper->method('insert')->willReturnArgument(0);
+		$mapper->method('newReport')->willReturnCallback(static fn (): ScheduledReport => new ScheduledReport());
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->generator = $this->createMock(ReportTemplateGenerator::class);
 		$this->exportService = $this->createMock(ExportService::class);

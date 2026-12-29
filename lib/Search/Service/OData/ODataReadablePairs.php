@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
@@ -46,12 +45,12 @@ class ODataReadablePairs {
 	 *
 	 * @param RegisterMapperInterface $registers Finds and lists registers, with the caller's rights.
 	 * @param SchemaMapperInterface   $schemas   Finds schemas, with the caller's rights.
-	 * @param ODataReadRules          $rules     The schema read rule and the purpose guard.
+	 * @param ODataEntityReads        $reads     The schema read rule and the purpose guard.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ODataReadRules $rules,
+		private readonly ODataEntityReads $reads,
 	) {
 	}//end __construct()
 
@@ -77,18 +76,12 @@ class ODataReadablePairs {
 		}
 
 		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
-			|| $this->mayRead(schema: $schema) === false
+			|| $this->reads->mayRead(schema: $schema) === false
 		) {
 			throw ODataRefusal::notFound();
 		}
 
-		if ($this->rules->purposeGuard !== null) {
-			try {
-				$this->rules->purposeGuard->enforce(register: $register, schema: $schema);
-			} catch (ReadPurposeRefusalReaderInterface $refusal) {
-				throw ODataRefusal::purpose(refusal: $refusal);
-			}
-		}
+		$this->reads->enforcePurpose(register: $register, schema: $schema);
 
 		return [$register, $schema];
 	}//end readablePair()
@@ -115,8 +108,8 @@ class ODataReadablePairs {
 					continue;
 				}
 
-				if ($this->mayRead(schema: $schema) === false
-					|| ($this->rules->purposeGuard !== null && $this->rules->purposeGuard->allows(register: $register, schema: $schema) === false)
+				if ($this->reads->mayRead(schema: $schema) === false
+					|| $this->reads->allowsPurpose(register: $register, schema: $schema) === false
 				) {
 					continue;
 				}
@@ -149,21 +142,4 @@ class ODataReadablePairs {
 
 		return array_values($ids);
 	}//end schemaIdsOf()
-
-	/**
-	 * Whether the caller may read the schema's objects.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return bool
-	 */
-	private function mayRead(Schema $schema): bool {
-		try {
-			$this->rules->permissions->checkPermission($schema, 'read');
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		return true;
-	}//end mayRead()
 }//end class
