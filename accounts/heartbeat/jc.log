@@ -1093,3 +1093,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T13:06:29Z jc-3 run-end 32m reason:other: review queue and cleanup slices all held by sibling workers, nothing claimable left stories:ConductionNL/portaliq#5790
 2026-12-29T13:07:59Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:14:01Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:57:12Z jc-8 end ConductionNL/pipelinq#5946 reviews keepiq#2958 (FIXED psalm stub), shillinq#5004, planninq#1972, hermiq#3001, pipelinq#6352, pipelinq#6349; slices pipelinq#6496 and #6497
+- 2026-12-29T13:57:12Z jc-8 run-end 49m reason:story-done-next-taken stories:ConductionNL/pipelinq#5946
