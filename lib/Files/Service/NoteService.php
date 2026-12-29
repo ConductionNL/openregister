@@ -144,19 +144,37 @@ class NoteService implements NoteServiceInterface {
 	) {
 		$this->lockService = new NoteLockService(commentsManager: $commentsManager, accounts: $accounts);
 		$this->metadata    = new NoteMetadata(visibility: $timeline->visibility);
-		$this->view        = new NoteCommentView(
-			accounts: $accounts,
+		$this->view        = $this->commentView();
+		$this->poster      = $this->notePoster();
+	}//end __construct()
+
+	/**
+	 * The view that turns a comment into a note array, on the lock rules and metadata built above.
+	 *
+	 * @return NoteCommentView
+	 */
+	private function commentView(): NoteCommentView {
+		return new NoteCommentView(
+			accounts: $this->accounts,
 			lockService: $this->lockService,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
-		$this->poster      = new NotePoster(
-			commentsManager: $commentsManager,
-			timeline: $timeline,
+	}//end commentView()
+
+	/**
+	 * The poster that writes new notes and replies, on the metadata built above.
+	 *
+	 * @return NotePoster
+	 */
+	private function notePoster(): NotePoster {
+		return new NotePoster(
+			commentsManager: $this->commentsManager,
+			timeline: $this->timeline,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
-	}//end __construct()
+	}//end notePoster()
 
 	/**
 	 * Get the first page of notes on an OpenRegister object, whatever their visibility.
@@ -167,7 +185,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array Array of note arrays in JSON-friendly format
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNotesForObject(string $objectUuid): array {
@@ -255,7 +273,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If the note is not found
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNote(int $noteId): array {
@@ -360,7 +378,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function createNote(NoteDraft $draft): array {
@@ -535,22 +553,41 @@ class NoteService implements NoteServiceInterface {
 	 * becomes {@see self::LOCKED_VERB}, which {@see editNote()} and
 	 * {@see deleteNote()} refuse. Locking a locked note changes nothing.
 	 *
-	 * @param int  $noteId    The note to lock.
-	 * @param bool $mayManage Whether the caller manages the object the note hangs on.
+	 * The caller must be the note's author.
+	 *
+	 * @param int $noteId The note to lock.
 	 *
 	 * @throws Exception If no user is logged in or the note does not exist.
-	 * @throws NoteEditForbiddenException If the caller is neither the author nor a manager of the object.
+	 * @throws NoteEditForbiddenException If the caller is not the author of the note.
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	#[\Override]
-	public function lockNote(int $noteId, bool $mayManage): array {
-		$comment = $this->lockService->apply(noteId: $noteId, mayManage: $mayManage);
+	public function lockNote(int $noteId): array {
+		$comment = $this->lockService->apply(noteId: $noteId, mayManage: false);
 
 		return $this->withEditSummaries(notes: [$this->view->commentToArray(comment: $comment)])[0];
 	}//end lockNote()
+
+	/**
+	 * Lock a note as someone who manages the object it hangs on, whoever wrote it.
+	 *
+	 * @param int $noteId The note to lock.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 *
+	 * @return array<string, mixed> The locked note.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 */
+	#[\Override]
+	public function lockNoteAsManager(int $noteId): array {
+		$comment = $this->lockService->apply(noteId: $noteId, mayManage: true);
+
+		return $this->withEditSummaries(notes: [$this->view->commentToArray(comment: $comment)])[0];
+	}//end lockNoteAsManager()
 
 	/**
 	 * Write the note-locked entry on the object's audit trail.
@@ -647,6 +684,32 @@ class NoteService implements NoteServiceInterface {
 
 		return $this->view->commentToArray(comment: $comment);
 	}//end linkNote()
+
+	/**
+	 * Remove a note's source link: its source id, the link and the text it was synced to.
+	 *
+	 * The text, author and visibility stay. A note without a source link is returned as it is and
+	 * nothing is saved. For a migration that moves source ids to contracts; flows only.
+	 *
+	 * @param int $noteId The note.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	#[\Override]
+	public function unlinkNote(int $noteId): array {
+		$comment = $this->loadComment(noteId: $noteId);
+		$cleared = (new NoteExternalId())->clear(comment: $comment);
+		$cleared = ((new NoteSyncFields())->unlink(comment: $comment) || $cleared);
+		if ($cleared === true) {
+			$this->commentsManager->save($comment);
+		}
+
+		return $this->commentToArray(comment: $comment);
+	}//end unlinkNote()
 
 	/**
 	 * A note by id, or a 404 when there is none.

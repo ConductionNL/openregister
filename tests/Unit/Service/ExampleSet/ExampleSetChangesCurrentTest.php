@@ -33,13 +33,12 @@ use ReflectionMethod;
 class ExampleSetChangesCurrentTest extends TestCase {
 
 	/**
-	 * A row the store cannot name an id for is not read again.
+	 * A row without an id is not read again.
 	 *
 	 * @return void
 	 */
 	public function testAnEarlierRowWithoutIdIsNotReadAgain(): void {
 		$store = $this->createMock(ExampleSetStore::class);
-		$store->expects($this->once())->method('idOf')->willReturn('');
 		$store->expects($this->never())->method('readRow');
 		$earlier = ['title' => 'Melding'];
 
@@ -58,7 +57,6 @@ class ExampleSetChangesCurrentTest extends TestCase {
 	 */
 	public function testAChangeNamingAnEarlierObjectFindsOnlyThatObject(): void {
 		$store = $this->createMock(ExampleSetStore::class);
-		$store->method('idOf')->willReturn('');
 		$store->expects($this->never())->method('rowsMatching');
 		$earlier = ['title' => 'Melding'];
 

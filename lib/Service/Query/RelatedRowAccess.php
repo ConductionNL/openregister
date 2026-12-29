@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
+use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
@@ -87,7 +88,7 @@ class RelatedRowAccess {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function mayFilterOnValue(Schema $schema, string $property, array $query): bool {
-		return $this->guard->mayFilterOnValue(schema: $schema, property: $property, value: ($query[$property] ?? null));
+		return $this->guard->mayFilterOnValue(property: new SchemaProperty(schema: $schema, name: $property), value: ($query[$property] ?? null));
 	}//end mayFilterOnValue()
 
 	/**

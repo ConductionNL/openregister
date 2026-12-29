@@ -222,20 +222,34 @@ class SftpTransport implements SftpTransportInterface {
 		$pinned = (string)($config['hostKeyFingerprint'] ?? '');
 		$presented = $this->fingerprint(hostKey: $sftp->getServerPublicHostKey());
 		if ($pinned === '') {
-			$this->logger->warning(
-				message: '[SftpTransport] No hostKeyFingerprint configured, refusing the connection',
-				context: ['presented' => $presented]
-			);
-			throw new RuntimeException(
-				'SFTP hostKeyFingerprint is not configured; the server presented '.$presented
-				.'. Verify it with the depot and set it as hostKeyFingerprint.'
-			);
+			$this->refuseUnpinned(presented: $presented);
 		}
 
 		if (hash_equals($pinned, $presented) === false) {
 			throw new RuntimeException('SFTP host key does not match hostKeyFingerprint');
 		}
 	}//end assertHostKey()
+
+	/**
+	 * Refuse the connection because no `hostKeyFingerprint` is pinned, naming the key
+	 * the server presented so an administrator can verify and pin it.
+	 *
+	 * @param string $presented The fingerprint of the key the server presented.
+	 *
+	 * @return never
+	 *
+	 * @throws RuntimeException Always.
+	 */
+	private function refuseUnpinned(string $presented): never {
+		$this->logger->warning(
+			message: '[SftpTransport] No hostKeyFingerprint configured, refusing the connection',
+			context: ['presented' => $presented]
+		);
+		throw new RuntimeException(
+			'SFTP hostKeyFingerprint is not configured; the server presented '.$presented
+			.'. Verify it with the depot and set it as hostKeyFingerprint.'
+		);
+	}//end refuseUnpinned()
 
 	/**
 	 * The OpenSSH SHA256 fingerprint of a host key, as `ssh-keygen -lf` prints it.

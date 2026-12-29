@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
+use OCA\OpenRegister\Service\Configuration\ImportHandlerBuildRun;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
@@ -87,8 +88,7 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 		(new ReflectionMethod(ConfigurationServiceFactories::class, 'attachOptionalImportServices'))->invoke(
 			null,
 			$handler,
-			$container,
-			$this->createMock(LoggerInterface::class)
+			new ImportHandlerBuildRun(container: $container, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame($versioning, (new ReflectionProperty(ImportHandler::class, 'schemaVersioning'))->getValue($handler));
@@ -136,8 +136,7 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 		(new ReflectionMethod(ConfigurationServiceFactories::class, 'attachOptionalImportServices'))->invoke(
 			null,
 			$handler,
-			$container,
-			$this->createMock(LoggerInterface::class)
+			new ImportHandlerBuildRun(container: $container, logger: $this->createMock(LoggerInterface::class))
 		);
 
 		$this->assertSame($seeder, (new ReflectionProperty(ImportHandler::class, 'selectionListSeeder'))->getValue($handler));

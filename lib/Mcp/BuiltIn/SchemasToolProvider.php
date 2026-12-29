@@ -287,7 +287,7 @@ class SchemasToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @return array<string, mixed> Success message
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function deleteSchema(array $arguments): array {
 		$this->requireParam(arguments: $arguments, param: 'id');
