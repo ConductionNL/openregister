@@ -143,13 +143,8 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 		}
 
 		$failure['document'] = $this->resolver->document(data: $save->newData, state: $failure['state']);
-		$evaluation = new ConditionEvaluation(
-			document: $failure['document'],
-			library: NamedConditionScope::libraryOf(annotation: $save->annotation),
-			depth: 0
-		);
 		try {
-			if ($this->named->holds(node: $failure['condition'], evaluation: $evaluation) === true) {
+			if ($this->holds(save: $save, failure: $failure) === true) {
 				return null;
 			}
 		} catch (ConditionRefusedException $refused) {
@@ -158,6 +153,28 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 
 		return $this->refusalFor(failure: $failure, annotation: $save->annotation);
 	}//end check()
+
+	/**
+	 * Whether a half's declared condition holds for the document it was given.
+	 *
+	 * Named conditions resolve against the library the annotation declares.
+	 *
+	 * @param StateSave            $save    The annotation and the object as it would be saved.
+	 * @param array<string, mixed> $failure The declaration with its evaluation document.
+	 *
+	 * @return bool True when the condition holds.
+	 *
+	 * @throws ConditionRefusedException When a named condition cannot be resolved.
+	 */
+	private function holds(StateSave $save, array $failure): bool {
+		$evaluation = new ConditionEvaluation(
+			document: $failure['document'],
+			library: NamedConditionScope::libraryOf(annotation: $save->annotation),
+			depth: 0
+		);
+
+		return $this->named->holds(node: $failure['condition'], evaluation: $evaluation) === true;
+	}//end holds()
 
 	/**
 	 * The refusal of a half whose condition names a condition that cannot be resolved.
