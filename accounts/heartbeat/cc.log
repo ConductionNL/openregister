@@ -1263,3 +1263,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T10:25:26Z cc-1 end ConductionNL/versioniq#1207 two coverage slices in PRs 1484 and 1485; reviewed planninq#1961 (approved); portaliq#5795 reply row pushed, claim kept
 - 2026-12-29T10:25:26Z cc-1 run-end 44m reason:other: ladder worked to the time limit; one review post (openregister#17546) refused by auto mode and released stories:ConductionNL/versioniq#1207,ConductionNL/portaliq#5795,ConductionNL/pipelinq#6463
 - 2026-12-29T10:30:35Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:35:26Z cc-3 end ConductionNL/.github#1349 PR .github#1350 opened (ObjectTaskRecord contract parity); approved stackiq#3597, openregister#21484, openregister#21485
+- 2026-12-29T10:35:26Z cc-3 run-end 47m reason:other: tool slowness at the end, claims on several reviews lost to siblings stories:ConductionNL/.github#1349

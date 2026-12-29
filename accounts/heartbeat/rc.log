@@ -2019,3 +2019,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T10:27:51Z rc-7 run-end 18m reason:other: time used, story continues stories:ConductionNL/.github#1332
 2026-12-29T10:34:59Z rc-5 end reviews: decidiq#3533,#3532 buildiq#2847,#2850 openregister#21488,#21486 portaliq#5819 approved; five more reviews lost to siblings
 - 2026-12-29T10:34:59Z rc-5 run-end 52m reason:other: review queue empty after siblings claimed the rest; story pick left (state fetch with --deepen hung 12 min at start, recloned depth 50 fixed it) stories:decidiq#3533,decidiq#3532,buildiq#2847,buildiq#2850,openregister#21488,openregister#21486,portaliq#5819
+2026-12-29T10:35:57Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
