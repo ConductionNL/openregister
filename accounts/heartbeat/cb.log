@@ -957,3 +957,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:58:54Z cb-7 end ConductionNL/dossiq#10949 approved (full read, mechanical rename check); ConductionNL/openregister#21556 approved; opencatalogi#3895 four coverage slices PR #4118 #4119 #4120 #4121
 - 2026-12-29T12:58:54Z cb-7 run-end 40m reason:other: review queue drained (rest claimed by siblings) and opencatalogi untested-class slices exhausted near end of window stories:ConductionNL/dossiq#10949,ConductionNL/openregister#21556,ConductionNL/opencatalogi#3895
+2026-12-29T12:59:30Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
