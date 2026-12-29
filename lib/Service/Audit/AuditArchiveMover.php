@@ -67,6 +67,8 @@ class AuditArchiveMover {
 	 * The configured age, or null when archiving is off.
 	 *
 	 * @return DateInterval|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditArchiveAge::interval() is the pure check shared with the settings save.
 	 */
 	public function archiveAfter(): ?DateInterval {
 		$period = trim($this->appConfig->getValueString('openregister', self::CONFIG_KEY, ''));

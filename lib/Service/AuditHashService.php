@@ -92,6 +92,8 @@ use InvalidArgumentException;
  *     unsealedAfterCutover: int
  * }
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The archive window helper adds one more collaborator to the chain walk.
+ *
  * @spec openspec/specs/audit-hash-chain/spec.md
  */
 class AuditHashService implements
@@ -1973,6 +1975,8 @@ class AuditHashService implements
 	 *
 	 * @return array<int, array<string, mixed>> The window's rows, oldest first.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditChainWindow holds the pure merge of the two windows.
+	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function readChainWindow(int $afterId, ?int $to): array {
@@ -2175,6 +2179,8 @@ class AuditHashService implements
 	 * @param int $id The entry ID
 	 *
 	 * @return string|null The hash of the nearest prior sealed entry, or null if none
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AuditChainWindow::latest() is the pure pick of the nearer predecessor.
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */

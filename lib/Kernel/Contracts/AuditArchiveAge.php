@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts;
 
 use DateInterval;
+use DateTimeImmutable;
 use InvalidArgumentException;
 use OCP\IAppConfig;
 use Throwable;
@@ -115,7 +116,7 @@ class AuditArchiveAge {
 			return null;
 		}
 
-		$now = new \DateTimeImmutable('@0');
+		$now = new DateTimeImmutable('@0');
 		if ($now->add($interval) <= $now) {
 			return null;
 		}

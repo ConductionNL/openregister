@@ -51,6 +51,7 @@ use InvalidArgumentException;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Configuration management requires comprehensive settings methods
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex configuration validation and transformation logic
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   The audit archive age check is one more collaborator of the audit settings
  */
 class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
