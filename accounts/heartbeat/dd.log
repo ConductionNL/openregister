@@ -2449,3 +2449,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T06:03:27Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:38:58Z dd-7 end ConductionNL/openregister#17555 SPARQL pattern resolution built (SparqlPlanner, F.1) in PR #21338; coverage slice FlowTimerExtension in PR #21342 for #17037; review queue had only #19329, held by another worker
 - 2026-12-29T05:38:58Z dd-7 run-end 47m reason:other: run time used stories:ConductionNL/openregister#17555,ConductionNL/openregister#17037
+2026-12-29T06:14:14Z dd-6 end ConductionNL/openregister#17037 PR #21375 into feature/test-coverage: two object-interactions scenarios (recent chip with a filter, guard is not an open) get Playwright tests; review queue empty, class coverage saturated
+- 2026-12-29T06:14:14Z dd-6 run-end 26m reason:other: one scenario slice opened as #21375 after an empty review queue stories:ConductionNL/openregister#17037
