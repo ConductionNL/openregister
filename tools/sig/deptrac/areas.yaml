@@ -4108,6 +4108,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/StoredRuleBlocks[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/StoredTokenGrant[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/TokenGrant[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/TokenGrantNarrower[.]php$'
@@ -7785,6 +7787,8 @@ deptrac:
           value: 'lib/Controller/Support/FederatedSharePage[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareReach[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareScope[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
         - type: directory
