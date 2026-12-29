@@ -57,14 +57,6 @@ class Version1Date20260525130000Test extends TestCase {
 	private array $messages = [];
 
 	/**
-	 * Run the step on an existing table that already holds the given columns and indexes.
-	 *
-	 * @param array<int, string> $columns Columns the table has.
-	 * @param array<int, string> $indexes Indexes the table has.
-	 *
-	 * @return ISchemaWrapper|null What the step returned.
-	 */
-	/**
 	 * A table mock that holds the given columns and indexes and records what is added to it.
 	 *
 	 * @param array<int, string> $columns Columns the table has.
@@ -102,6 +94,14 @@ class Version1Date20260525130000Test extends TestCase {
 		return $table;
 	}//end recordingTable()
 
+	/**
+	 * Run the step on an existing table that already holds the given columns and indexes.
+	 *
+	 * @param array<int, string> $columns Columns the table has.
+	 * @param array<int, string> $indexes Indexes the table has.
+	 *
+	 * @return ISchemaWrapper|null What the step returned.
+	 */
 	private function runOnExistingTable(array $columns, array $indexes): ?ISchemaWrapper {
 		$table = $this->recordingTable(columns: $columns, indexes: $indexes);
 
