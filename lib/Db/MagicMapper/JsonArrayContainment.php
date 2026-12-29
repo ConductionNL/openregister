@@ -164,6 +164,9 @@ final class JsonArrayContainment {
 	 *
 	 * SQLite has no JSON_CONTAINS: there an array entry matches when it equals the
 	 * one-entry list's value, or, for an object, holds every key and value of it.
+	 * A nested object or array inside such an object is compared as JSON text, so
+	 * it must match exactly (key order included), unlike `@>` and JSON_CONTAINS.
+	 * A key holding a double quote does not match.
 	 * The JSON may appear more than once, so it is a named parameter or a literal.
 	 *
 	 * @param string $column     The column reference.
