@@ -1499,3 +1499,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T20:37:08Z cc-3 run-end 44m reason:other: review queue listing hung on the network after two priority and test-coverage reviews; five coverage slices done (learniq PRs 4210, 4212, 4214, 4215 and the PackageContext PR) stories:ConductionNL/learniq#3614
 2026-12-29T20:39:14Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:49:02Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:12:33Z cc-2 end ConductionNL/humaniq#2106,integriq#5897,shillinq#4840 three approvals posted; versioniq#1537 review refused by the safety check and released
+- 2026-12-29T21:12:33Z cc-2 run-end 32m reason:other: safety check refused review post on versioniq#1537, review released, stopped stories:none
