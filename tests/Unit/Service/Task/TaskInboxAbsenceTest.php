@@ -29,20 +29,21 @@ use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Design D-6: the absent flag on the inbox row.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses \OCA\OpenRegister\Service\Task\InboxListing
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\InboxListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 class TaskInboxAbsenceTest extends TestCase {
 
 	/**

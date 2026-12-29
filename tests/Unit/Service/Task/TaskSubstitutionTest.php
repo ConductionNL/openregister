@@ -31,6 +31,8 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\User\IAvailabilityCoordinator;
 use OCP\User\IOutOfOfficeData;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,10 @@ use RuntimeException;
 
 /**
  * Design D-4 and D-6.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskSubstitution
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskSubstitutionTest extends TestCase {
 
