@@ -65,6 +65,21 @@ class OpenPullRequests(unittest.TestCase):
 
 
 class Offer(unittest.TestCase):
+    def test_a_class_an_open_pr_only_maps_in_the_component_map_is_taken(self):
+        patch = ("@@ -5920,0 +5921,2 @@\n BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes\n"
+                 "+BackgroundJob/Support/AutoTransitionActorCheck.php,,BackgroundJob,,,,,Processes\n"
+                 "+Service/Sparql/,,Service,,,,,Core\n")
+        files = slice_tool.pr_files([{"filename": "scripts/component-map.csv", "patch": patch}])
+        taken = slice_tool.pr_slices([{"number": 21126, "body": "Refs #16986", "files": files}])
+        self.assertEqual(taken, {"AutoTransitionActorCheck": "PR #21126"})
+
+    def test_a_lib_file_counts_as_before_and_a_pr_without_a_class_takes_nothing(self):
+        files = slice_tool.pr_files([{"filename": "lib/Service/FooService.php", "patch": "+<?php"},
+                                     {"filename": "README.md", "patch": "+Foo.php,,x"}])
+        self.assertEqual(files, ["lib/Service/FooService.php", "README.md"])
+        self.assertEqual(slice_tool.pr_slices([{"number": 1, "body": "", "files": files}]), {"FooService": "PR #1"})
+        self.assertEqual(slice_tool.pr_files([{"filename": "scripts/component-map.csv"}]), ["scripts/component-map.csv"])
+
     def test_a_taken_class_is_never_offered(self):
         taken = {"Foo": "cx-1", "Bar": "PR #2"}
         candidates = ["lib/Service/Foo.php", "lib/Service/Bar.php", "lib/Service/Baz.php"]
