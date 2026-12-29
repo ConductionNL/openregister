@@ -1562,5 +1562,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T01:50:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T01:57:16Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:05:17Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T02:12:11Z bb-3 end ConductionNL/openregister#21235,#21212 approved; #20810 unclaimed (conflict, auto mode blocked a git command in the clone)
+- 2026-12-29T02:12:11Z bb-3 run-end 20m reason:other: auto mode blocked a git command while resolving a conflict stories:ConductionNL/openregister#21235,ConductionNL/openregister#21212
 - 2026-12-29T02:12:20Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
