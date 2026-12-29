@@ -216,15 +216,18 @@
         "columns": [
           {
             "key": "@self.name",
-            "label": "Title"
+            "label": "Title",
+            "formatter": "deletedTitle"
           },
           {
             "key": "@self.register",
-            "label": "Register"
+            "label": "Register",
+            "formatter": "deletedRegisterName"
           },
           {
             "key": "@self.schema",
-            "label": "Schema"
+            "label": "Schema",
+            "formatter": "deletedSchemaName"
           },
           {
             "key": "@self.deleted.deleted",

@@ -13,6 +13,7 @@ import { createApp, h } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import customComponents from './customComponents.js'
+import deletedCellFormatters from './deletedCellFormatters.js'
 import deletedRowActions, { refreshDeletedPageAfterChanges } from './deletedRowActions.js'
 import appIcons from './icons.js'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
@@ -421,6 +422,7 @@ const app = createApp({
 			manifest: mergedManifest,
 			registry: registryProp,
 			pageTypes: pageTypesProp,
+			formatters: { ...deletedCellFormatters },
 		}),
 })
 
