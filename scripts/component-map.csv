@@ -3864,9 +3864,9 @@ Service/Resilience/DependencyUnavailableException.php,87,Service,Platform,Platfo
 Service/Resilience/LoadSheddingSettings.php,181,Service,Platform,Platform/Service/Resilience/LoadSheddingSettings.php,0,,Platform
 Service/Resilience/Sheddable.php,15,Service,Platform,Platform/Service/Resilience/Sheddable.php,0,,Kernel
 Service/Resolver/Exception/MissingConfigException.php,27,Service,Service,Service/Resolver/Exception/MissingConfigException.php,20,,Kernel
-Service/Resolver/Exception/PropertyNotFoundException.php,45,Service,Service,Service/Resolver/Exception/PropertyNotFoundException.php,0,,Kernel
-Service/Resolver/Exception/RegisterNotFoundException.php,33,Service,Service,Service/Resolver/Exception/RegisterNotFoundException.php,0,,Kernel
-Service/Resolver/Exception/SchemaNotFoundException.php,33,Service,Service,Service/Resolver/Exception/SchemaNotFoundException.php,0,,Kernel
+Service/Resolver/Exception/PropertyNotFoundException.php,45,Service,Service,Service/Resolver/Exception/PropertyNotFoundException.php,0,,Core
+Service/Resolver/Exception/RegisterNotFoundException.php,33,Service,Service,Service/Resolver/Exception/RegisterNotFoundException.php,0,,Core
+Service/Resolver/Exception/SchemaNotFoundException.php,33,Service,Service,Service/Resolver/Exception/SchemaNotFoundException.php,0,,Core
 Service/Resolver/RegisterSchemaPair.php,26,Service,Service,Service/Resolver/RegisterSchemaPair.php,0,,Core
 Service/RetentionPass.php,45,Service,Compliance,Compliance/Service/RetentionPass.php,0,,Compliance
 Service/RetentionService.php,465,Service,Compliance,Compliance/Service/RetentionService.php,4,46,Compliance
