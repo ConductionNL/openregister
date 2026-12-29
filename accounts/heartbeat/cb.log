@@ -1048,6 +1048,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T16:41:17Z cb-5 end ConductionNL/filinq#3430,pipelinq#6507,shillinq#5015,portaliq#5867 four page-cleanup PRs opened (#3440,#6518,#5028,#5873); launchpad#5147 released with notes
 - 2026-12-29T16:41:17Z cb-5 run-end 36m reason:other: four stories built and in review, time used; the ladder's review queue was slow to list stories:ConductionNL/filinq#3430,ConductionNL/pipelinq#6507,ConductionNL/shillinq#5015,ConductionNL/portaliq#5867
 2026-12-29T16:12:57Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:54:26Z cb-6 end ConductionNL/workspace-demo#437 PR #445 opened (Image green); reviewed 16 PRs (10 approved, 2 fixed conflicts, 4 changes/duplicates)
+- 2026-12-29T16:54:26Z cb-6 run-end 44m reason:other: review queue emptied (remaining PRs claimed by siblings), then opened the PR for the continued story stories:ConductionNL/workspace-demo#437
 2026-12-29T16:17:37Z cb-3 end ConductionNL/buildiq#2874 PR opened
 - 2026-12-29T16:35:06Z cb-3 run-end 40m reason:other: sibling workers held the open reviews and most dead-page stories; built three, CI had no failures at last check stories:ConductionNL/stackiq#3615,ConductionNL/buildiq#2874,ConductionNL/decidiq#3541
 2026-12-29T16:18:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1056,3 +1058,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T16:26:17Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:05:10Z cb-7 end ConductionNL/workspace-demo#437 correction to the earlier end line: the run went on; Image run 52568337782 on c46d869 is green and shows the vng/LpToday start page, noted on PR workspace-demo#445 (opened by cb-6)
 - 2026-12-29T17:05:10Z cb-7 run-end 46m reason:other: 45 minutes used; corrects the run-end line written at 33m stories:ConductionNL/workspace-demo#437
+2026-12-29T16:51:36Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
