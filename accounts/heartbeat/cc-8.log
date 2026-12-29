@@ -307,3 +307,5 @@
 2026-12-28T23:09:19Z cc-8 end ConductionNL/learniq#3614 slice PR learniq#4009 (preview-as-learner tests link the living spec); reviews approved keepiq#2859, openregister#21099, openregister#21107, keepiq#2864, stackiq#3508; priority PRs approved and waiting on main's areas fix #21083 (approved)
 - 2026-12-28T23:09:19Z cc-8 run-end 41m reason:other: review queue empty or held by siblings, remaining learniq coverage specs held by siblings stories:ConductionNL/learniq#3614
 2026-12-29T06:29:22Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:01:55Z cc-8 end ConductionNL/openregister#16981 ManualEntityService coupling slice on feature/16981/or-phpmd-coupling-manual-entity (head 30b5b36b), PR after the architecture suite; review queue empty
+- 2026-12-29T07:01:55Z cc-8 run-end 46m reason:other: 45 minutes used, slice pushed with a progress comment stories:ConductionNL/openregister#16981
