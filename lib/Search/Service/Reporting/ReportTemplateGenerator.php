@@ -281,8 +281,6 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
 		$type = '';
@@ -300,15 +298,8 @@ class ReportTemplateGenerator {
 			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
-		if ($type === 'metric') {
-			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		}
-
-		if ($type === 'histogram') {
-			(new ReportDistribution())->assertHistogram(section: (array) $section);
-		}
+		// Parsed before anything is read, so a typo is a 400 rather than half a report.
+		(new ReportSectionShape())->assert(section: (array) $section);
 	}//end assertSection()
 
 	/**

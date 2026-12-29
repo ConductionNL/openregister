@@ -46,6 +46,13 @@ class ReportDateDifference {
 	public const TODAY = 'TODAY';
 
 	/**
+	 * The moment `TODAY` stands for in the read under way: one moment for every object of it.
+	 *
+	 * @var DateTimeInterface|null
+	 */
+	private ?DateTimeInterface $moment = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportRowReader $reader Reads the section's objects with the caller's rights.
@@ -95,12 +102,12 @@ class ReportDateDifference {
 	 */
 	public function values(ReportValueSpan $span): array {
 		$divisor = self::divisor(span: $span);
-		$now = new DateTimeImmutable('now');
+		$this->moment = $this->now();
 		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
 
 		$values = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->filter, fields: $span->readFields()) as $row) {
-			$value = self::valueOf(span: $span, row: $row, now: $now);
+			$value = $this->valueOf(span: $span, row: $row);
 			if ($value !== null) {
 				$values[] = ($value / $divisor);
 			}
@@ -190,18 +197,27 @@ class ReportDateDifference {
 	}//end divisor()
 
 	/**
+	 * The moment of a read, taken once at its start.
+	 *
+	 * @return DateTimeInterface
+	 */
+	protected function now(): DateTimeInterface {
+		return new DateTimeImmutable('now');
+	}//end now()
+
+	/**
 	 * One object's value: its numeric field, or its date difference in seconds.
 	 *
 	 * @param ReportValueSpan      $span The span.
 	 * @param array<string, mixed> $row  The rendered object.
-	 * @param DateTimeInterface    $now  The moment `TODAY` stands for in this read.
 	 *
 	 * @return float|null
 	 */
-	private static function valueOf(ReportValueSpan $span, array $row, DateTimeInterface $now): ?float {
+	private function valueOf(ReportValueSpan $span, array $row): ?float {
 		$field = $span->field();
 		if ($field === null) {
-			return self::difference(row: $row, later: $span->later(), earlier: $span->earlier(), now: $now);
+			$later = $this->dateInRead(row: $row, field: $span->later());
+			return self::between(to: $later, from: $this->dateInRead(row: $row, field: $span->earlier()));
 		}
 
 		$value = ReportRowFields::valueOf(row: $row, field: $field);
@@ -218,36 +234,60 @@ class ReportDateDifference {
 	 * @param array<string, mixed> $row     The rendered object.
 	 * @param string               $later   The later date's field.
 	 * @param string               $earlier The earlier date's field.
-	 * @param DateTimeInterface|null $now   The moment `TODAY` stands for; now when none is given.
 	 *
 	 * @return float|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
-	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
 	 */
-	public static function difference(array $row, string $later, string $earlier, ?DateTimeInterface $now=null): ?float {
-		$now = ($now ?? new DateTimeImmutable('now'));
-		$to = self::dateOf(row: $row, field: $later, now: $now);
-		$from = self::dateOf(row: $row, field: $earlier, now: $now);
+	public static function difference(array $row, string $later, string $earlier): ?float {
+		return self::between(to: self::dateOf(row: $row, field: $later), from: self::dateOf(row: $row, field: $earlier));
+	}//end difference()
+
+	/**
+	 * Seconds from one moment to another, or null when either is missing.
+	 *
+	 * @param DateTimeInterface|null $to   The later moment.
+	 * @param DateTimeInterface|null $from The earlier moment.
+	 *
+	 * @return float|null
+	 */
+	private static function between(?DateTimeInterface $to, ?DateTimeInterface $from): ?float {
 		if ($to === null || $from === null) {
 			return null;
 		}
 
 		return (float)($to->getTimestamp() - $from->getTimestamp());
-	}//end difference()
+	}//end between()
+
+	/**
+	 * The moment a date field holds on one object in the read under way; `TODAY` is the read's moment.
+	 *
+	 * @param array<string, mixed> $row   The rendered object.
+	 * @param string               $field The date field, or `TODAY`.
+	 *
+	 * @return DateTimeInterface|null
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	private function dateInRead(array $row, string $field): ?DateTimeInterface {
+		if ($field === self::TODAY) {
+			return ($this->moment ?? $this->now());
+		}
+
+		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));
+	}//end dateInRead()
 
 	/**
 	 * The moment a date field holds on one object; `TODAY` is now.
 	 *
 	 * @param array<string, mixed> $row   The rendered object.
 	 * @param string               $field The date field, or `TODAY`.
-	 * @param DateTimeInterface    $now   The moment `TODAY` stands for.
 	 *
 	 * @return DateTimeInterface|null
 	 */
-	private static function dateOf(array $row, string $field, DateTimeInterface $now): ?DateTimeInterface {
+	private static function dateOf(array $row, string $field): ?DateTimeInterface {
 		if ($field === self::TODAY) {
-			return $now;
+			return new DateTimeImmutable('now');
 		}
 
 		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));

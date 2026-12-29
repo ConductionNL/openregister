@@ -5,9 +5,10 @@
  *
  * A percentile interpolates linearly between the two nearest ranks (the
  * spreadsheet PERCENTILE.INC rule), so the median of 1, 2, 3, 4 is 2.5 and
- * P90 of 1..10 is 9.1. A histogram counts every value in exactly one bucket:
- * bucket bounds `[7, 30, 90]` make `≤ 7`, `8-30`, `31-90` and `> 90`, each
- * bound inclusive at its top.
+ * P90 of 1..10 is 9.1. A histogram counts every value in exactly one bucket,
+ * from its lower bound (included) to its upper bound (not included): bounds
+ * `[7, 30, 90]` make `under 7`, `7 to under 30`, `30 to under 90` and `90+`,
+ * or `under 7`, `7-29`, `30-89` and `90+` for whole units such as days.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -98,21 +99,34 @@ final class ReportDistribution {
 	public function assertHistogram(array $section): void {
 		$this->bounds(bounds: ($section['buckets'] ?? null));
 
-		$field = ($section['field'] ?? null);
-		$dates = ($section['dates'] ?? null);
-		if (is_string($field) === true && $field !== '') {
-			return;
-		}
-
-		if (is_array($dates) === true
-			&& self::isNamed(value: ($dates['later'] ?? null)) === true
-			&& self::isNamed(value: ($dates['earlier'] ?? null)) === true
-		) {
+		if (self::namesValue(section: $section) === true) {
 			return;
 		}
 
 		throw new InvalidArgumentException('Name a `field`, or `dates` with `later` and `earlier`');
 	}//end assertHistogram()
+
+	/**
+	 * Whether a histogram section names a numeric `field`, or `dates` with `later` and `earlier`.
+	 *
+	 * @param array<string, mixed> $section The histogram section.
+	 *
+	 * @return bool
+	 */
+	private static function namesValue(array $section): bool {
+		$field = ($section['field'] ?? null);
+		if (is_string($field) === true && $field !== '') {
+			return true;
+		}
+
+		$dates = ($section['dates'] ?? null);
+
+		if (is_array($dates) === false) {
+			return false;
+		}
+
+		return self::isNamed(value: ($dates['later'] ?? null)) === true && self::isNamed(value: ($dates['earlier'] ?? null)) === true;
+	}//end namesValue()
 
 	/**
 	 * Whether a date key names a field: a text that is not empty.
