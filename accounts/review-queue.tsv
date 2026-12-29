@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T12:53:23Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/opencatalogi#4120	536225b34c91af7658ff4fb994405af1f3105ad5	-	2026-12-29	feature/test-coverage<-feature/3895/cov-listing-query	test(listings): ListingQuery has a unit test (slice)	review
-ConductionNL/thematiq#4098	dd7bee9254f936a1b685bf48b8ab53f87821c372	-	2026-12-29	feature/test-coverage<-feature/3757/theming-sync-rn1	test(theming-sync): link 23 scenarios to their tests and merge a duplicated test	review
-ConductionNL/versioniq#1498	8893cd5280c2d7271c7503c27be2bcf8dd1ed2cd	-	2026-12-29	feature/test-coverage<-feature/1207/multi-instance-link	test(multi-instance): the acceptance manifest scenario names its test (slice of 	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T13:52:26Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/buildiq#2872	84a9a5c9d55643d76c43aa3180a077f396a8dddb	-	2026-12-29	feature/test-coverage<-feature/2605/cov-bb4-slice2	docs(spec): link 8 creation wizard scenarios to their tests (slice of #2605)	review
+ConductionNL/openregister#21586	1c7edb4b3371ea73b9d9551f10a4167c3bb491c4	-	2026-12-29	feature/test-coverage<-feature/17037/destruction-scope-reader-test	test(deletion): DestructionScopeReader (coverage slice)	review
+ConductionNL/shillinq#5013	0e26b46939d11a0361c6adc64f4e25b96c416f46	-	2026-12-29	feature/test-coverage<-feature/4223/purchase-requisition-e2e-links-ag1	test(purchase-requisition): the three Requisitions page scenarios name their Pla	review
