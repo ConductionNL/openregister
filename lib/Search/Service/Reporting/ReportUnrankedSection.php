@@ -43,18 +43,30 @@ final class ReportUnrankedSection {
 	 */
 	public static function problem(array $section): ?string {
 		$kind = self::kindOf(section: $section);
-		if ($kind === null) {
+		$option = self::namedOption(section: $section);
+		if ($kind === null || $option === null) {
 			return null;
 		}
 
+		return sprintf('`%s` cannot order or cut %s; leave it out', $option, $kind);
+	}//end problem()
+
+	/**
+	 * The first ordering option the section names; `other: false` asks for nothing and does not count.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return string|null
+	 */
+	private static function namedOption(array $section): ?string {
 		foreach (ReportGroupRanking::OPTIONS as $option) {
-			if (isset($section[$option]) === true && $section[$option] !== false) {
-				return sprintf('`%s` cannot order or cut %s; leave it out', $option, $kind);
+			if (($section[$option] ?? false) !== false) {
+				return $option;
 			}
 		}
 
 		return null;
-	}//end problem()
+	}//end namedOption()
 
 	/**
 	 * What kind of unrankable section this is, for the message; null when it can be ranked.

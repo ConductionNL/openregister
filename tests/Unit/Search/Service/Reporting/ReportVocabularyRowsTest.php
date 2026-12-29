@@ -178,6 +178,24 @@ final class ReportVocabularyRowsTest extends TestCase {
 		);
 	}//end testAVocabularySectionIsCutAfterItsRowsAreInSoACutValueDoesNotReturnAsZero()
 
+	public function testACurrentValueSectionWithAVocabularyKeepsItsSummedRestRow(): void {
+		$counted = ['data' => ['groups' => [
+			['key' => 'c02', 'value' => 4],
+			['key' => 'c05', 'value' => 1],
+			['key' => 'c09', 'value' => 7],
+		]]];
+		$section = ['type' => 'grouped', 'groupBy' => 'category', 'vocabulary' => true, 'metric' => 'avg', 'currentValue' => ['field' => 'x'], 'limit' => 1];
+		$shaping = new ReportGroupShaping(new ReportGroupedExtras(vocabulary: $this->vocabulary(self::seventeen())));
+
+		$groups = $shaping->apply(['source' => self::source(), 'section' => $section] + $counted)['groups'];
+
+		// The counts are summed although the section names an average: a currentValue section always counts.
+		$this->assertSame(
+			[['key' => 'c09', 'value' => 7, 'label' => 'Category 9'], ['key' => 'other', 'value' => 5, 'other' => true]],
+			$groups
+		);
+	}//end testACurrentValueSectionWithAVocabularyKeepsItsSummedRestRow()
+
 	public function testASectionWithoutAVocabularyIsCountedWithItsOrderingOptions(): void {
 		$section = ['type' => 'grouped', 'groupBy' => 'category', 'limit' => 2];
 		$shaping = new ReportGroupShaping(new ReportGroupedExtras(vocabulary: $this->vocabulary(self::seventeen())));
