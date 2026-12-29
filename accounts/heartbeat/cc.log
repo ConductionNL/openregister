@@ -1416,3 +1416,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T17:12:13Z cc-3 run-end 15m reason:other: the review post for openregister#16632 was refused by auto mode, one ladder pass done; stopped here stories:ConductionNL/openregister#19377
 2026-12-29T17:16:17Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:29:40Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:41:15Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:17:23Z cc-1 end ConductionNL/learniq#3614 three coverage slices (learniq#4182, #4183, #4184), one approved review (openregister#21734)
+- 2026-12-29T18:17:23Z cc-1 run-end 38m reason:other: review queue and slice locks contended by siblings, state-branch writes slow; time spent on 1 review and 3 coverage slices stories:ConductionNL/learniq#3614
