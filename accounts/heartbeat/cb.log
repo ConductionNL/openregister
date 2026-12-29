@@ -895,3 +895,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T09:26:08Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T09:37:25Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T10:03:25Z cb-8 end ConductionNL/integriq#5783 gateway target schema in one query (PR #5832); openregister#21465 SQLite array filter built (PR #21475); launchpad#5120 accepted for cb-4
+- 2026-12-29T10:03:25Z cb-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/integriq#5783,ConductionNL/openregister#21465
