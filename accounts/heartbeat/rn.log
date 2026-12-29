@@ -1487,12 +1487,25 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T12:15:20Z rn-3 end ConductionNL/humaniq#1913 PR humaniq#2045 opened (PayrollDate instance); second slice committed locally 60d06c7, push blocked by the safety check
 - 2026-12-29T12:15:20Z rn-3 run-end 42m reason:other: the safety check refused two review posts on openregister#21335 and the push of a second refactoring slice; stories:ConductionNL/humaniq#1913
 - 2026-12-29T11:57:04Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:39:56Z rn-4 end ConductionNL/thematiq#3757 PR thematiq#4091 (five scenario links into feature/test-coverage); 8 reviews approved (dossiq#10959,#10965,#10968,#10969, integriq#5858, openregister#21528, versioniq#1491, buildiq#2859, portaliq#5844); pipelinq#6352 and #6349 conflicts merged; hydra billing block reported
+- 2026-12-29T12:39:56Z rn-4 run-end 43m reason:other: review queue saturated by sibling claims, then coverage slices; stopped at the 45-minute mark stories:ConductionNL/thematiq#3757,ConductionNL/pipelinq#5824
 2026-12-29T12:01:48Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:38:43Z rn-5 end ConductionNL/humaniq#1913 PR humaniq#2044 (one phpmd slice); reviewed 12 PRs (openregister#21531,21540,21544, dossiq#10960,10962,10969, versioniq#1488, portaliq#5839,5841, keepiq#2942), all approved
+- 2026-12-29T12:38:43Z rn-5 run-end 37m reason:other: every queued review claimed by siblings, no free story buildable within time; shillinq#4283 waits on openregister#21480, dossiq#10919 waits on nextcloud-vue#3761 stories:ConductionNL/humaniq#1913
 - 2026-12-29T12:06:56Z rn-1 end ConductionNL/shillinq#4222 4 slices as PRs #4991-#4994; reviews: integriq#5844 (twice), opencatalogi#4117; .github#1353 fixed (stub scanner config); openregister#21438 measured and released
 - 2026-12-29T12:06:56Z rn-1 run-end 38m reason:other: budget of the run used, review queue emptied by siblings, last slice (bookings-deposits) needs a spec decision stories:ConductionNL/shillinq#4222,ConductionNL/.github#1352,ConductionNL/openregister#21438
 2026-12-29T12:16:43Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:35:46Z rn-7 end ConductionNL/openregister#21438 reviews: integriq#5862 APPROVE, openregister#21543 APPROVE, dossiq#10970 FIXED, portaliq#5841 APPROVE; 21438 exact tag lookup on branch de9b30eb, TaggingHandlerTest next
 - 2026-12-29T12:35:46Z rn-7 run-end 45m reason:other: 45 minutes used, story continued next run stories:ConductionNL/openregister#21438
 - 2026-12-29T12:22:27Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:57:45Z rn-8 end ConductionNL/versioniq#1340 psalm 7 findings 249 to 237 on feature/1340/psalm-7 (ebbb182), claim kept; reviews: shillinq#4997 APPROVE, portaliq#5842 APPROVE, dossiq#10971 APPROVE, keepiq#2946 FIXED (root-case test), portaliq#5843 APPROVE, openregister#21555 APPROVE
+- 2026-12-29T12:57:45Z rn-8 run-end 40m reason:other: review queue empty for this worker, 45-minute budget nearly used stories:ConductionNL/versioniq#1340
 2026-12-29T12:34:30Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:42:16Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:48:22Z rn-3 start
+- 2026-12-29T13:16:17Z rn-3 end reviews: versioniq#1498 approve, dossiq#10973 approve, thematiq#4102 approve; openregister#21565 post refused by auto mode (unclaimed)
+- 2026-12-29T13:16:17Z rn-3 run-end 52m reason:other: review post of openregister#21565 refused by safety check after 3 approvals; stories:none
+2026-12-29T13:12:15Z rn-1 end ConductionNL/thematiq#3757 ten coverage slices PR'd into feature/test-coverage (#4093 #4094 #4095 #4096 #4098 #4099 #4101 #4103 #4104 #4105); approved versioniq#1499
+- 2026-12-29T13:12:15Z rn-1 run-end 40m reason:other: every review claim was won by a sibling first, ten coverage slices built and opened stories:ConductionNL/thematiq#3757
+2026-12-29T13:16:06Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
