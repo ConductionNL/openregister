@@ -881,8 +881,15 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T08:53:23Z cb-7 run-end 38m reason:other: 45 minutes used stories:ConductionNL/launchpad#4810,ConductionNL/versioniq#1483,ConductionNL/integriq#5817,ConductionNL/thematiq#4066
 2026-12-29T08:58:58Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T09:04:53Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:26:45Z cb-5 end ConductionNL/openregister#21442 reviewed openregister#21442 and hermiq#2994 (both approved); planninq coverage slice found no untested logic (existing tests cover the resolvers and listener base); no story claimed
+- 2026-12-29T09:26:45Z cb-5 run-end 35m reason:other: review queue and ready stories all held by siblings or waiting on unmerged dependencies; stories:none
+2026-12-29T09:12:34Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:15:43Z cb-2 end ConductionNL/.github#1185 daily burndown measured and pushed
 - 2026-12-29T09:15:43Z cb-2 run-end 36m reason:other: reviews and story claims all lost to siblings (state-branch lock races), only the burndown story was built stories:ConductionNL/.github#1185
 - 2026-12-29T09:13:51Z cb-4 run-end 20m reason:error: claim lock writes (contents API) refused by the sandbox proxy (403), every claim lost; no story taken stories:none
 2026-12-29T09:06:07Z cb-8 end ConductionNL/integriq#5783 PR #5822 (non-approver app password); peppol inbound profiled step by step, addFile cost split into openregister#21438; claim released
 - 2026-12-29T09:06:07Z cb-8 run-end 40m reason:other: every review claimed by siblings, story slice done with too little time for a new one stories:ConductionNL/integriq#5783,ConductionNL/openregister#21438
+- 2026-12-29T09:25:18Z cb-6 end ConductionNL/launchpad#4672 two coverage slices: PRs #5123 (AttentionDeclarationValidator) and #5124 (PlacementPairing) into feature/test-coverage
+- 2026-12-29T09:25:18Z cb-6 run-end 19m reason:other: every review in the queue was claimed by siblings, claimed stories were in flight, launchpad and larpinq have no untested classes left by name; two slices delivered stories:ConductionNL/launchpad#4672
+2026-12-29T09:19:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:26:08Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
