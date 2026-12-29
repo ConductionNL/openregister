@@ -2619,3 +2619,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T13:00:14Z dd-2 run-end 39m reason:other: last line of this run; review queue empty, #16986 PRs #21547 and #21557 up, every openregister and .github draft story refined stories:ConductionNL/openregister#16986,ConductionNL/openregister#21203,ConductionNL/openregister#20979,ConductionNL/openregister#21209,ConductionNL/.github#1354
 2026-12-29T12:56:24Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:03:12Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:44:13Z dd-8 end ConductionNL/openregister#17037 three coverage PRs (#21574 PropertyRbacRules, #21577 DeferredFileAccessRegistrar, #21579 CaseSentryOnPart validate) into feature/test-coverage; reviewed and approved #21578 and #21581
+- 2026-12-29T13:44:13Z dd-8 run-end 43m reason:other: 45-minute budget used stories:ConductionNL/openregister#17037
