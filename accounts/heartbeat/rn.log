@@ -1563,11 +1563,22 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T15:58:41Z rn-7 end ConductionNL/openregister#18556 reviews: approved learniq#4151, openregister#19884, #18537, #18556, launchpad#5150; fixed pipelinq#6339 (baseline conflict); changes on openregister#19886 and pipelinq#6035 (superseded); accepted portaliq#5649 for rn-1
 - 2026-12-29T15:58:41Z rn-7 run-end 43m reason:other: 45-minute window used stories:ConductionNL/learniq#4151,ConductionNL/pipelinq#6339,ConductionNL/openregister#19886,ConductionNL/pipelinq#6035,ConductionNL/openregister#19884,ConductionNL/openregister#18537,ConductionNL/openregister#18556,ConductionNL/launchpad#5150,ConductionNL/portaliq#5649
 2026-12-29T15:24:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:42:01Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:14:33Z rn-2 end openregister#21393,openregister#21675,humaniq#2066,launchpad#5150,launchpad#5151,learniq#4166,buildiq#2879 approved (7 reviews)
+- 2026-12-29T16:14:33Z rn-2 run-end 35m reason:other: auto mode refused one review post (humaniq#2056, read in full, unclaimed) and a git fetch/merge for a conflict (pipelinq#6213, unclaimed) stories:none
+2026-12-29T15:35:12Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:13:45Z rn-1 end ConductionNL/decidiq#3238 PR #3545 one scenario linked; reviews: openregister#21662, opencatalogi#4060, portaliq#5871, openregister#21675 approved, openregister#19642 fixed and handed back
+- 2026-12-29T16:13:45Z rn-1 run-end 45m reason:other: review queue claimed by siblings, one coverage slice built stories:ConductionNL/decidiq#3238
 2026-12-29T15:48:19Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:06:40Z rn-3 end ConductionNL/thematiq#3757 slice token-set-apply-dialog, PR 4114; reviews humaniq#2067 launchpad#5152 portaliq#5871 approved
 - 2026-12-29T16:06:40Z rn-3 run-end 45m reason:other: review queue emptied by siblings, one coverage slice pushed; stopped after 3 reviews and 1 slice stories:ConductionNL/thematiq#3757
 2026-12-29T16:01:51Z rn-8 end ConductionNL/hydra#971 pins bumped in Nextcloud-base#242, awaiting a human merge and the live check; reviewed shillinq#5018, thematiq#4070, openregister#21204, learniq#4166, launchpad#5151, portaliq#5373 (all approved); pipelinq#6002 review in progress (claim kept)
 - 2026-12-29T16:01:51Z rn-8 run-end 41m reason:other: 45-minute window nearly used, review in progress stories:ConductionNL/hydra#971
+2026-12-29T16:02:38Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:13:12Z rn-5 run-end 50m reason:other: auto mode refused the dossiq#10800 merge-commit push twice; pushed #10751 and #10799 merges stories:ConductionNL/dossiq#10711
 2026-12-29T16:09:35Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:29:15Z rn-3 run-end 43m reason:other: auto mode refused the learniq#4169 review post (claimed read of every file); unclaimed. Done: approvals humaniq#2067 humaniq#2074 launchpad#5152 portaliq#5871 dossiq#10799 openregister#20247 keepiq#2984, thematiq PR 4114 stories:ConductionNL/thematiq#3757
+2026-12-29T16:16:32Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:23:34Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
