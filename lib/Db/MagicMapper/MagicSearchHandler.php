@@ -5208,16 +5208,29 @@ class MagicSearchHandler {
 	/**
 	 * The column reference a field is compared through, cast where the value needs it.
 	 *
+	 * A cast is an expression, not a column name: the expression builder quotes a
+	 * plain string as one identifier (`"t"."status_code::text"`), so a cast column
+	 * is quoted here and handed over as a query function.
+	 *
 	 * @param ObjectFieldFilter $field The field being filtered
 	 * @param mixed             $value The value it is compared with
 	 *
-	 * @return string The column reference.
+	 * @return string|IQueryFunction The column reference.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function filterColumnRef(ObjectFieldFilter $field, mixed $value): string {
-		return $this->buildFilterColumnRef(
-			column: new TypedColumnRef(ref: $field->columnRef(), propertyType: $field->propertyType, isPostgres: $field->isPostgres),
+	private function filterColumnRef(ObjectFieldFilter $field, mixed $value): string|IQueryFunction {
+		$column = $field->columnRef();
+		$quoted = $field->qb->getColumnName($column);
+		$ref    = $this->buildFilterColumnRef(
+			column: new TypedColumnRef(ref: $quoted, propertyType: $field->propertyType, isPostgres: $field->isPostgres),
 			value: $value
 		);
+		if ($ref === $quoted) {
+			return $column;
+		}
+
+		return $field->qb->createFunction($ref);
 	}//end filterColumnRef()
 
 	/**
