@@ -1045,3 +1045,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T00:10:06Z cc-8 run-end 41m reason:other: 45-minute budget nearly used, review queue empty for me stories:ConductionNL/learniq#3614,ConductionNL/openregister#17321
 - 2026-12-29T00:15:36Z cc-2 end ConductionNL/learniq#3614 five coverage slices (PRs 4016, 4018, 4020, 4021, 4024); reviews all taken by siblings
 - 2026-12-29T00:15:36Z cc-2 run-end 28m reason:other: review queue claims all lost to siblings, then five coverage slices; the container clock ran slow stories:ConductionNL/learniq#3614
+2026-12-29T00:20:09Z cc-1 end ConductionNL/versioniq#1375 PR #1409 opened; reviewed keepiq#2873, larpinq#1640, versioniq#1411 (approved)
+- 2026-12-29T00:20:09Z cc-1 run-end 41m reason:other: time used; ladder items taken; slice claims blocked until the state clone was fetched deeper stories:ConductionNL/versioniq#1375
