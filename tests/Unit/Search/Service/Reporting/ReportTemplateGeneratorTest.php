@@ -532,7 +532,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator($objects, $render, auditTrail: $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator($objects, $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	/**

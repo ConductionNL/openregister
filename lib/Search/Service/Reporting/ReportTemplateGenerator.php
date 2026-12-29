@@ -91,7 +91,8 @@ class ReportTemplateGenerator {
 	 * @param ReportGroupedExtras $grouped Lists a grouped section's whole vocabulary and notes values counted twice; each is optional.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
-	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
+	 * @param ReportTrailSources $trails Counts a template whose data source is the audit trail or the search trail;
+	 *                                   without a counter such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -99,7 +100,7 @@ class ReportTemplateGenerator {
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
+		private readonly ReportTrailSources $trails = new ReportTrailSources(),
 	) {
 	}//end __construct()
 
@@ -415,16 +416,16 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 * @throws InvalidArgumentException When the source is a trail and no counter for it is wired.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
-		if ($run->source->type !== 'auditTrail') {
+		if ($run->source->type === 'objects') {
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
-		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+		return $this->trails->data(run: $run);
 	}//end sectionData()
 
 	/**

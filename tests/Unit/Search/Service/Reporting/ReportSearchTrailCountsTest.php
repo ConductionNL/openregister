@@ -80,7 +80,7 @@ final class ReportSearchTrailCountsTest extends TestCase {
 	 * @return ReportSectionRun
 	 */
 	private function sectionRun(array $section, array $filter = []): ReportSectionRun {
-		$source = new ReportSectionSource(['dataSource' => ['type' => 'auditTrail', 'filters' => $filter]], $section);
+		$source = new ReportSectionSource(['dataSource' => ['type' => 'searchTrail', 'filters' => $filter]], $section);
 		return new ReportSectionRun($source, $section, new ReportPeriod('2026-03-01', '2026-03-31'));
 	}
 
