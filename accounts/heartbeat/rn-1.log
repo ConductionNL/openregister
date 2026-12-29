@@ -183,3 +183,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T14:05:51Z rn-1 run-end 38m reason:other: review queue emptied by siblings (all claims lost), remaining humaniq phpmd slices need design decisions stories:ConductionNL/humaniq#1913,ConductionNL/openregister#21591,ConductionNL/openregister#21596
 2026-12-29T14:34:36Z rn-1 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:13:24Z rn-1 end ConductionNL/thematiq#4061 password toggle name pushed (feature/4061/signin-password-toggle-name); thematiq#3757 four coverage slices PR #4106-#4109; approved integriq#5654 shillinq#4889 pipelinq#6360 openregister#21648 learniq#4143
+- 2026-12-29T15:13:24Z rn-1 run-end 42m reason:other: review queue held by siblings, time used on one story and coverage slices stories:ConductionNL/thematiq#4061,ConductionNL/thematiq#3757
