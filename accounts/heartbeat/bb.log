@@ -1613,9 +1613,16 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:26:25Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:32:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:43:31Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:01:03Z bb-1 note: state branch busy, claim pushes lost races
 - 2026-12-29T04:48:08Z bb-6 end ConductionNL/openregister#19377 slice tests/Unit/Kernel PR 21326
 - 2026-12-29T04:48:08Z bb-6 run-end 42m reason:other: review queue claims all lost to siblings, coverage slices found only defensive lines, built one phpunit-13 slice stories:ConductionNL/openregister#19377,ConductionNL/openregister#21237
 - 2026-12-29T04:51:27Z bb-5 end ConductionNL/versioniq#1207 two coverage slices (PRs #1458, #1459); reviewed openregister#21312, pipelinq#5694, keepiq#2898, decidiq#3524-3527 (approved)
 - 2026-12-29T04:51:27Z bb-5 run-end 40m reason:other: no untested classes left in versioniq/keepiq/planninq/hermiq/larpinq (humaniq's are data bags), review queue emptied of what I could claim; one auto-mode refusal on a batched review post, unclaimed and re-posted one by one stories:ConductionNL/versioniq#1207
 - 2026-12-29T04:56:42Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T05:03:27Z bb-3 end ConductionNL/integriq#5798 approved; #5796 review refused by auto mode, unclaimed
+- 2026-12-29T05:03:27Z bb-3 run-end 10m reason:other: auto mode refused the review post on integriq#5796 (claim of a result before the check output was seen); unclaimed, not retried stories:ConductionNL/integriq#5798
+- 2026-12-29T05:04:09Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
