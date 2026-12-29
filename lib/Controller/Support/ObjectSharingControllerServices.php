@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the object sharing API.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingControllerServices {
 	/**
@@ -47,7 +47,7 @@ final class ObjectSharingControllerServices {
 	 * @param IUserSession|null               $userSession   The granter.
 	 * @param ObjectDenyWriter|null           $denies        Writes an object's own deny list (REQ-PPD-002).
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,

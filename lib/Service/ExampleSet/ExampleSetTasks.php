@@ -74,6 +74,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 		'claimedBy',
 		'claimedAt',
 		'createdAt',
+		'templateId',
+		'templateVersion',
+		'templateSnapshot',
+		'responses',
+		'evidence',
+		'outcome',
+		'metadata',
 	];
 
 
@@ -232,7 +239,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 		$fields['key']   = (string) ($row->data['taskKey'] ?? 'example-set:'.$row->app.'/'.$row->key);
 		$fields['appId'] = $row->app;
 
-		return $fields + ExampleSetExternalTask::metadata(data: $row->data);
+		// The set's own metadata and an external task's upload rules both land in `metadata`.
+		$upload = ExampleSetExternalTask::metadata(data: $row->data);
+		if ($upload !== []) {
+			$fields['metadata'] = array_merge((array) ($fields['metadata'] ?? []), $upload['metadata']);
+		}
+
+		return $fields;
 	}//end fields()
 
 	/**

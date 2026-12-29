@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
@@ -63,6 +64,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment

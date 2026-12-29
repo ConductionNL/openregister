@@ -64,6 +64,7 @@ class FederatedShareContractTest extends TestCase {
 		$share->setOwner('alice');
 		$share->setStatus('accepted');
 		$share->setExpiresAt(new DateTime('2026-01-02T00:00:00+00:00'));
+		$share->setFields(['title']);
 
 		foreach ($getters as $getter) {
 			$this->assertNotNull($share->$getter(), $getter.' answers on the stored share');

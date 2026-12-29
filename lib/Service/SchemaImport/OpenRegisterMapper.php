@@ -59,6 +59,23 @@ final class OpenRegisterMapper {
 	private array $warnings = [];
 
 	/**
+	 * The names of the properties an importer marked required on the property itself.
+	 *
+	 * @param array<string, mixed> $properties The mapped properties.
+	 *
+	 * @return array<int, string> The names, in property order.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
+	 */
+	public function requiredNames(array $properties): array {
+		$marked = array_filter(
+			$properties,
+			static fn (mixed $definition): bool => is_array($definition) === true && ($definition['required'] ?? false) === true
+		);
+		return array_map('strval', array_keys($marked));
+	}//end requiredNames()
+
+	/**
 	 * Guard a mapped property map and the source's required list.
 	 *
 	 * @param array<string, array<string, mixed>> $properties The mapped property definitions keyed by name.

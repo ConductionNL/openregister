@@ -54,6 +54,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\DraftPromoter
  * @covers \OCA\OpenRegister\Exception\DraftConflictException
  * @uses   \OCA\OpenRegister\Service\Object\DraftService
+ * @uses   \OCA\OpenRegister\Service\Object\DraftPromotionStore
  * @uses   \OCA\OpenRegister\Db\DraftVersion
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk

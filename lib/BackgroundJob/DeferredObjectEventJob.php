@@ -99,7 +99,11 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
 		try {
-			$this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
+			// A quiet write's event stays quiet when it is dispatched here, outside the write.
+			$this->platform->dispatching(
+				quiet: (((array)$argument)['quiet'] ?? false) === true,
+				dispatch: fn () => $this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid))
+			);
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {

@@ -286,7 +286,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * @throws RuntimeException         When the right side is empty and `refuseEmptyRight` is true.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
@@ -327,7 +327,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 *
 	 * @throws RuntimeException When the right side is empty and `refuseEmptyRight` is true.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	private function refuseEmptyRight(array $config, int $rightCount, int $leftCount): void {
 		if ($rightCount > 0 || ($config['refuseEmptyRight'] ?? false) !== true) {
@@ -386,7 +386,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 *
 	 * @return mixed The side.
 	 *
-	 * @spec openspec/changes/flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
 	 */
 	private static function sideOf(array $item, string $sideField): mixed {
 		if ($sideField === '') {
