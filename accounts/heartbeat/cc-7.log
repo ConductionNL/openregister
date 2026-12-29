@@ -301,3 +301,5 @@
 2026-12-29T17:21:59Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:57:09Z cc-7 end ConductionNL/workspace-demo#405 northwind measured against the current plugin; tour overlay and Dutch sign-in fixed in PR workspace-demo#446 (2883da9), remaining gaps listed on the story; reviews: APPROVE thematiq#4123, openregister#21725, #21723, #21724, #21204
 - 2026-12-29T17:57:09Z cc-7 run-end 35m reason:other: time budget used stories:ConductionNL/workspace-demo#405
+2026-12-29T18:04:30Z cc-7 end reviews after the story progress: APPROVE openregister#21749, humaniq#2085
+- 2026-12-29T18:04:30Z cc-7 run-end 42m reason:other: time budget used stories:ConductionNL/workspace-demo#405
