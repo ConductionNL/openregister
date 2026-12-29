@@ -1319,6 +1319,15 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T12:52:25Z cc-5 run-end 43m reason:other: used the run on reviews, 14 approvals posted, queue then empty or held by siblings stories:none
 - 2026-12-29T12:48:22Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:19:30Z cc-2 end ConductionNL/pipelinq#5603 7 PRs into feature/test-coverage (#6479 test, #6481 #6482 #6483 #6484 #6485 #6487 spec text); review queue items all claimed by others
+- 2026-12-29T13:19:30Z cc-2 run-end 36m reason:other: review queue claimed by siblings, story slices done, no further verifiable slice found stories:ConductionNL/pipelinq#5603
 2026-12-29T12:55:29Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:11:08Z cc-3 note: dispatched Image on workspace-demo 435 once with push default true by mistake, cancelled within 10s (run 52527701178), re-dispatched push=false
+2026-12-29T13:18:57Z cc-3 end ConductionNL/workspace-demo#435 pushed head b85309f with better smoke diagnostics, Image run 52527777199 pending; review approve pipelinq#6478
+- 2026-12-29T13:18:57Z cc-3 run-end 23m reason:other: review queue held by siblings (4 claims lost), coverage scan of buildiq specs found no gap, stories:ConductionNL/workspace-demo#435,ConductionNL/pipelinq#6478
 2026-12-29T12:56:51Z cc-7 end ConductionNL/.github#1175 #3422 done (NcPagination copy), #3429 results fix + widget on store, #3430 NcPagination copy + keyboard check
 - 2026-12-29T12:56:51Z cc-7 run-end 33m reason:other: own story continued, claim kept for #3429/#3430/#3470 stories:ConductionNL/.github#1175
+2026-12-29T13:09:13Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:16:43Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:23:57Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
