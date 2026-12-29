@@ -88,6 +88,7 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	 *
 	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
 	 */
+	#[\Override]
 	public function data(ReportSectionRun $run): array {
 		$this->assertAdministrator();
 		$type = $run->type();
