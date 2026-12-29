@@ -90,7 +90,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterException;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;

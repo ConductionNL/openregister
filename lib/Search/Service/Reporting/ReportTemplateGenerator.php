@@ -65,7 +65,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE, 'classify', 'rows', 'entries'];
 
 	/**
 	 * The most years one section may show side by side.
@@ -84,7 +84,7 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
+	 * @param ReportRowSections $sectionQuery Counts each section with the caller's rights, conditions, classify and rows sections included.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
 	 *                                         a template that names an audience is refused, without a renderer a package format is.
@@ -95,7 +95,7 @@ class ReportTemplateGenerator {
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
-		private readonly ReportSectionQuery $sectionQuery,
+		private readonly ReportRowSections $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
@@ -220,7 +220,7 @@ class ReportTemplateGenerator {
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
-			$this->assertYears(section: $section, index: $index);
+			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -257,11 +257,8 @@ class ReportTemplateGenerator {
 			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
-		if ($type === 'metric') {
-			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		}
+		// Parsed before anything is read, so a typo is a 400 rather than half a report.
+		$this->sectionQuery->assertConfig(section: $section);
 	}//end assertSection()
 
 	/**
@@ -285,27 +282,6 @@ class ReportTemplateGenerator {
 
 		$this->sectionQuery->assertGrouped(section: $section, index: $index);
 	}//end assertGroupedSection()
-
-	/**
-	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param int|string $index Its position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `years` is out of range or not a whole number.
-	 */
-	private function assertYears(array $section, int|string $index): void {
-		if (array_key_exists('years', $section) === false) {
-			return;
-		}
-
-		$years = $section['years'];
-		if (in_array(needle: $years, haystack: range(1, self::MAX_YEARS), strict: true) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
-		}
-	}//end assertYears()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
@@ -373,12 +349,13 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired, or an object section lists entries.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
 		if ($run->source->type !== 'auditTrail') {
+			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
@@ -394,7 +371,8 @@ class ReportTemplateGenerator {
 	 * @return array<string, mixed>
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
-		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		$scope = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
+		$data  = $this->sectionQuery->data(scope: $scope, section: $run->section);
 		$shaping = new ReportGroupShaping(grouped: $this->grouped);
 
 		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);

@@ -71,6 +71,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectReaderTableFindInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectReaderTranslatableInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTablesInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TableCatalogueInterface": "OCA\\OpenRegister\\Db\\SqliteCatalogueReader",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTableReconcileInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTableScanInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MagicTableResaveInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
