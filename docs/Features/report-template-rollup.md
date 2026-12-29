@@ -62,4 +62,4 @@ A template is refused before anything is read when `rollUp` is not an object, na
 
 ## Captions
 
-Every row has a caption. A node without a `label` value is captioned with its key. Amounts booked on objects without a value for the section's `groupBy` form a root captioned "(no value)", translated. A `parent` or `label` that is not a property name (a string) is refused before anything is read, and the error names the option.
+Every row has a caption. A node without a `label` value is captioned with its key. Amounts booked on objects without a value for the section's `groupBy` form a root captioned "(no value)", translated. A `parent`, `label` or `totalLabel` that is not a string is refused before anything is read, and the error names the option.

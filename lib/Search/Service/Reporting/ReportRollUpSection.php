@@ -68,7 +68,7 @@ class ReportRollUpSection {
 
 		foreach (['parent', 'label', 'totalLabel'] as $option) {
 			if (isset($rollUp[$option]) === true && is_string($rollUp[$option]) === false) {
-				throw new InvalidArgumentException(sprintf('A `rollUp` option `%s` MUST be a property name (a string)', $option));
+				throw new InvalidArgumentException(sprintf('A `rollUp` option `%s` MUST be a string', $option));
 			}
 		}
 
@@ -116,7 +116,8 @@ class ReportRollUpSection {
 			$options['signs'] = [];
 		}
 
-		$rows = ReportRollUp::rows(tree: ['nodes' => $this->nodes(source: $request['source'], rollUp: $rollUp), 'amounts' => $amounts], options: $options);
+		$nodes      = $this->nodes(source: $request['source'], rollUp: $rollUp);
+		$rows       = ReportRollUp::rows(tree: ['nodes' => $nodes, 'amounts' => $amounts], options: $options);
 		$totalLabel = $rollUp['totalLabel'] ?? $this->l10n->t('Total');
 		foreach ($rows as $at => $row) {
 			if ($row['level'] === 0) {
