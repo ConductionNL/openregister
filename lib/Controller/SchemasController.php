@@ -231,84 +231,84 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var SchemaMapperInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * The register mapper.
 	 *
 	 * @var RegisterMapperInterface
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private RegisterMapperInterface $registerMapper;
 
 	/**
 	 * The object entity mapper.
 	 *
 	 * @var MagicMapperInterface
 	 */
-	private readonly MagicMapperInterface $objectEntityMapper;
+	private MagicMapperInterface $objectEntityMapper;
 
 	/**
 	 * The audit trail mapper.
 	 *
 	 * @var AuditTrailMapperInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * The schema cache service.
 	 *
 	 * @var SchemaCacheHandlerInterface
 	 */
-	private readonly SchemaCacheHandlerInterface $schemaCacheService;
+	private SchemaCacheHandlerInterface $schemaCacheService;
 
 	/**
 	 * The facet cache svc.
 	 *
 	 * @var FacetResultCacheClearerInterface
 	 */
-	private readonly FacetResultCacheClearerInterface $facetResults;
+	private FacetResultCacheClearerInterface $facetResults;
 
 	/**
 	 * The logger.
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * The container.
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * The schema versioning service.
 	 *
 	 * @var SchemaVersioningService
 	 */
-	private readonly SchemaVersioningService $schemaVersioning;
+	private SchemaVersioningService $schemaVersioning;
 
 	/**
 	 * The schema import service.
 	 *
 	 * @var ?SchemaImportServiceInterface
 	 */
-	private readonly ?SchemaImportServiceInterface $schemaImportService;
+	private ?SchemaImportServiceInterface $schemaImportService;
 
 	/**
 	 * The semantic type resolver.
 	 *
 	 * @var ?SemanticTypeResolverInterface
 	 */
-	private readonly ?SemanticTypeResolverInterface $semanticTypeResolver;
+	private ?SemanticTypeResolverInterface $semanticTypeResolver;
 
 	/**
 	 * The semantic roles.
 	 *
 	 * @var ?SemanticRoleHandlerInterface
 	 */
-	private readonly ?SemanticRoleHandlerInterface $semanticRoles;
+	private ?SemanticRoleHandlerInterface $semanticRoles;
 
 	/**
 	 * The controller's injected services.
