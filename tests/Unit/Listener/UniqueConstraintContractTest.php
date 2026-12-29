@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface
+ * @covers \OCA\OpenRegister\Listener\UniqueConstraintListener
  */
 class UniqueConstraintContractTest extends TestCase {
 
