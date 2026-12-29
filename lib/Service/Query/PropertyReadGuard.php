@@ -97,31 +97,30 @@ class PropertyReadGuard {
 	 * alone: a rule that also looks at another field cannot be decided from the
 	 * filter value, and is refused as before.
 	 *
-	 * @param Schema $schema   The schema the property belongs to.
-	 * @param string $property The property name.
-	 * @param mixed  $value    The filter value; only a single string or integer can qualify.
+	 * @param SchemaProperty $property The property and the schema it belongs to.
+	 * @param mixed          $value    The filter value; only a single string or integer can qualify.
 	 *
 	 * @return bool True when the read rule admits the caller on rows holding exactly this value.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
-	public function mayFilterOnValue(Schema $schema, string $property, mixed $value): bool {
+	public function mayFilterOnValue(SchemaProperty $property, mixed $value): bool {
 		if (self::isFilterableValue(value: $value) === false || $this->container === null) {
 			return false;
 		}
 
-		$rules = self::readRules(schema: $schema, property: $property);
-		if (self::matchesOnlyOn(rules: $rules, property: $property) === false) {
+		$rules = self::readRules(schema: $property->schema, property: $property->name);
+		if (self::matchesOnlyOn(rules: $rules, property: $property->name) === false) {
 			return false;
 		}
 
 		try {
 			return $this->container->get(PropertyRbacHandler::class)->canReadProperty(
-				property: new SchemaProperty(schema: $schema, name: $property),
-				request: new PropertyAccessRequest(object: [$property => $value])
+				property: $property,
+				request: new PropertyAccessRequest(object: [$property->name => $value])
 			);
 		} catch (Throwable $e) {
-			return $this->refuseUncheckable(property: $property, error: $e);
+			return $this->refuseUncheckable(property: $property->name, error: $e);
 		}
 	}//end mayFilterOnValue()
 
