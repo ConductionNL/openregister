@@ -195,7 +195,7 @@ final class QueryParser {
 			}
 
 			$operations[] = $this->updateOperation();
-			$this->checkLabelsUnshared(operation: end($operations));
+			$this->checkLabelsUnshared();
 		} while ($this->tokens->accept(value: ';') === true);
 
 		return $operations;
@@ -265,16 +265,13 @@ final class QueryParser {
 	}//end checkQuadTerm()
 
 	/**
-	 * Refuse a blank node label that an earlier operation of the same request used.
-	 *
-	 * @param array<string,mixed> $operation The operation just parsed.
+	 * Refuse a blank node label of the operation just parsed that an earlier operation of the same request used.
 	 *
 	 * @return void
 	 *
 	 * @throws SparqlSyntaxException When a label is shared.
 	 */
-	private function checkLabelsUnshared(array $operation): void {
-		unset($operation);
+	private function checkLabelsUnshared(): void {
 		foreach (array_keys($this->pendingLabels) as $label) {
 			if (isset($this->labels[$label]) === true) {
 				throw $this->tokens->error(expected: sprintf('a blank node label not used by an earlier operation (_:%s)', $label));
