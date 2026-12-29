@@ -194,7 +194,8 @@ final class DutchColumnCatalogue {
 		}
 
 		return $this->namesFrom(
-			sql: 'SELECT column_name AS name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
+			sql: 'SELECT column_name AS name FROM information_schema.columns WHERE table_name = :table AND table_schema = '
+				. $this->currentSchemaFunction(),
 			bindings: ['table' => $table]
 		);
 	}//end columnsOf()
