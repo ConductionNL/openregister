@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The caller, the record, its schema and the verb one break-glass check is about.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 final class BreakGlassAsk {
 
