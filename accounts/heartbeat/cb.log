@@ -987,3 +987,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T13:44:02Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:51:03Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:06:04Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:13:51Z cb-1 end ConductionNL/launchpad#4672 two coverage slices as PRs launchpad#5138 and #5139; reviews posted: openregister#21581, filinq#3418, hermiq#3004
+- 2026-12-29T14:13:51Z cb-1 run-end 37m reason:other: review queue emptied by siblings, second coverage slice pair done, pcov unusable stories:ConductionNL/launchpad#4672
