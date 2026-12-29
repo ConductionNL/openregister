@@ -183,24 +183,21 @@ class RenameReferenceWarnings {
 			return [];
 		}
 
-		return array_map(
-			static fn (string $suffix): string => '$' . $suffix,
-			self::suffixesNaming(value: $value, name: $name)
-		);
+		return self::pathsAt(value: $value, at: new NameAtPath(name: $name));
 	}//end pathsNaming()
 
 	/**
-	 * Where a value names the word, as path suffixes below the value: `''` for the value itself.
+	 * The dotted paths under one value where it names the word.
 	 *
-	 * @param mixed  $value The value.
-	 * @param string $name  The word, not empty.
+	 * @param mixed      $value The value.
+	 * @param NameAtPath $at    The word and the value's path.
 	 *
-	 * @return list<string> The suffixes, each `.key` step by step.
+	 * @return list<string> The paths.
 	 */
-	private static function suffixesNaming(mixed $value, string $name): array {
+	private static function pathsAt(mixed $value, NameAtPath $at): array {
 		if (is_string($value) === true) {
-			if (self::textNames(text: $value, name: $name) === true) {
-				return [''];
+			if (self::textNames(text: $value, name: $at->name) === true) {
+				return [$at->path];
 			}
 
 			return [];
@@ -210,32 +207,31 @@ class RenameReferenceWarnings {
 			return [];
 		}
 
-		return self::suffixesInArray(items: $value, name: $name);
-	}//end suffixesNaming()
+		return self::pathsInArray(items: $value, at: $at);
+	}//end pathsAt()
 
 	/**
-	 * Where an array names the word, as a key or deeper down, as path suffixes below the array.
+	 * The dotted paths in an array where it names the word, as a key or deeper down.
 	 *
 	 * @param array<mixed> $items The array.
-	 * @param string       $name  The word, not empty.
+	 * @param NameAtPath   $at    The word and the array's path.
 	 *
-	 * @return list<string> The suffixes.
+	 * @return list<string> The paths.
 	 */
-	private static function suffixesInArray(array $items, string $name): array {
-		$suffixes = [];
+	private static function pathsInArray(array $items, NameAtPath $at): array {
+		$paths = [];
 		foreach ($items as $key => $item) {
-			if ((string)$key === $name) {
-				$suffixes[] = '.' . $key;
+			$child = $at->child(key: $key);
+			if ($at->isKey(key: $key) === true) {
+				$paths[] = $child->path;
 				continue;
 			}
 
-			foreach (self::suffixesNaming(value: $item, name: $name) as $suffix) {
-				$suffixes[] = '.' . $key . $suffix;
-			}
+			$paths = array_merge($paths, self::pathsAt(value: $item, at: $child));
 		}
 
-		return $suffixes;
-	}//end suffixesInArray()
+		return $paths;
+	}//end pathsInArray()
 
 	/**
 	 * Whether a text is the word or carries it as a whole token.

@@ -29,20 +29,20 @@ use OCA\OpenRegister\Notification\FlowSubjectRenderer;
 use OCA\OpenRegister\Notification\SubjectRenderer;
 use OCA\OpenRegister\Notification\SubjectRendererList;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notification\SubjectRendererList
- * @uses \OCA\OpenRegister\Notification\DisplayNames
- * @uses \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\ReportSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\WorkSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\AccessSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\DelegationConsentRenderer
- * @uses \OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\ObservabilitySubjectRenderer
- * @uses \OCA\OpenRegister\Notification\FlowSubjectRenderer
- */
+#[CoversClass(\OCA\OpenRegister\Notification\SubjectRendererList::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ArchivalSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ReportSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\WorkSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\AccessSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\DelegationConsentRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ObservabilitySubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\FlowSubjectRenderer::class)]
 final class SubjectRendererListTest extends TestCase {
 
 	public function testEveryFamilyHasOneRendererAndFlowsComeLast(): void {

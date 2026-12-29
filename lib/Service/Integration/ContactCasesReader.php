@@ -99,23 +99,36 @@ class ContactCasesReader {
 		}
 
 		if (array_key_exists($schemaId, $this->schemaLabels) === false) {
-			$this->schemaLabels[$schemaId] = $schemaId;
-			try {
-				$schema = $this->schemas->find($schemaId, _rbac: false, _multitenancy: false);
-				$title = trim((string)($schema->getTitle() ?? ''));
-				if ($title !== '') {
-					$this->schemaLabels[$schemaId] = $title;
-				}
-			} catch (Throwable) {
-				// A schema that cannot be named keeps its id as the heading.
-				$this->schemaLabels[$schemaId] = $schemaId;
-			}
+			$this->schemaLabels[$schemaId] = $this->schemaTitle(schemaId: $schemaId);
 		}
 
 		$link['schemaLabel'] = $this->schemaLabels[$schemaId];
 
 		return $link;
 	}//end withSchemaLabel()
+
+	/**
+	 * The title of a schema, or its id when it has none or cannot be read.
+	 *
+	 * @param string $schemaId The schema id.
+	 *
+	 * @return string The heading to group by.
+	 */
+	private function schemaTitle(string $schemaId): string {
+		try {
+			$schema = $this->schemas->find($schemaId, _rbac: false, _multitenancy: false);
+			$title  = trim((string)($schema->getTitle() ?? ''));
+		} catch (Throwable) {
+			// A schema that cannot be named keeps its id as the heading.
+			return $schemaId;
+		}
+
+		if ($title !== '') {
+			return $title;
+		}
+
+		return $schemaId;
+	}//end schemaTitle()
 
 	/**
 	 * Read one linked object with the caller's rights.

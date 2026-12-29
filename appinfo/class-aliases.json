@@ -1905,6 +1905,11 @@
 			"class": "OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
