@@ -1,0 +1,179 @@
+{
+    "tables": {
+        "openregister_flow_defs": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "hash": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "flow_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "definition": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_flow_defs_hash": [
+                    [
+                        "hash"
+                    ],
+                    true
+                ],
+                "idx_flow_defs_flow": [
+                    [
+                        "flow_uuid"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_flow_versions": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "flow_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "version": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 1
+                    }
+                ],
+                "status": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "draft"
+                    }
+                ],
+                "definition_hash": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "owner": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "published_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "published_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "deprecated_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "or_flowver_uniq": [
+                    [
+                        "flow_uuid",
+                        "version"
+                    ],
+                    true
+                ],
+                "or_flowver_status": [
+                    [
+                        "flow_uuid",
+                        "status"
+                    ],
+                    false
+                ]
+            }
+        }
+    },
+    "columns": {
+        "openregister_flows": {
+            "version": [
+                "integer",
+                {
+                    "notnull": true,
+                    "default": 1
+                }
+            ],
+            "lifecycle_status": [
+                "string",
+                {
+                    "notnull": true,
+                    "length": 16,
+                    "default": "draft"
+                }
+            ]
+        },
+        "openregister_flow_runs": {
+            "flow_version": [
+                "integer",
+                {
+                    "notnull": false
+                }
+            ]
+        }
+    }
+}

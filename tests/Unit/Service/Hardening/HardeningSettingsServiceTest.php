@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -242,7 +242,7 @@ class HardeningSettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testAnAddressAllowlistIsNormalisedStoredAndAudited(): void {
 		$service = $this->service(['hardening_admin_addresses' => '198.51.100.1']);
@@ -268,7 +268,7 @@ class HardeningSettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testAListThatLocksItsAuthorOutIsRefusedAndAudited(): void {
 		$service = $this->service();
@@ -292,7 +292,7 @@ class HardeningSettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testAnEmptyListUnbindsTheSurface(): void {
 		$service = $this->service(['hardening_api_addresses' => '192.0.2.0/24']);
@@ -306,7 +306,7 @@ class HardeningSettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testAnInvalidAddressListIsRefusedWhole(): void {
 		foreach ([['admin', ['192.0.2.1', 'example.nl']], ['admin', [42]], ['files', ['192.0.2.1']]] as [$surface, $entries]) {
@@ -326,7 +326,7 @@ class HardeningSettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testThePolicyAllowsAnAddressPerSurface(): void {
 		$this->service();

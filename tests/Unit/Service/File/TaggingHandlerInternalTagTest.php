@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerInternalTagTest extends TestCase {
 
 	/**

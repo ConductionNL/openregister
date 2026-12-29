@@ -189,6 +189,13 @@ final class TimelineEntriesProviderTest extends TestCase {
 		$this->assertSame('phone-call', $this->asked->kind);
 	}//end testATermSearchesAllKindsUnlessAKindIsGiven()
 
+	public function testTheTermGoesOutUntrimmedAndAKindThatIsNotTextIsIgnored(): void {
+		$this->answers([]);
+
+		$this->provider()->search($this->createMock(IUser::class), $this->query(['term' => '  boiler ', 'kind' => 5]));
+		$this->assertSame(['  boiler ', null], [$this->asked->term, $this->asked->kind]);
+	}//end testTheTermGoesOutUntrimmedAndAKindThatIsNotTextIsIgnored()
+
 	public function testAHitIsListedUnderItsObjectWithKindExcerptAndEntryAnchor(): void {
 		$this->answers([self::hit("Called about\n the   boiler.", 'phone-call', 'Lindelaan 4')]);
 		$this->urls->expects($this->once())

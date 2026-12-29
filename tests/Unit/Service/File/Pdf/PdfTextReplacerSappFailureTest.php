@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 class PdfTextReplacerSappFailureTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

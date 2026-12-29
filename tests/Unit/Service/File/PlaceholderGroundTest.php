@@ -114,6 +114,7 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 class PlaceholderGroundTest extends TestCase {
 
 	/**
@@ -377,7 +378,7 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame(['a b'], PlaceholderText::groundsOf(bases: ['a]b']), 'a bracket cannot end the placeholder');
 		$this->assertSame([], PlaceholderText::groundsOf(bases: null));
 		$this->assertSame([], PlaceholderText::groundsOf(bases: 'not json'));
-		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(label: 'PERSOON', number: '1', grounds: []));
+		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(entity: 'PERSOON: 1', grounds: []));
 		$this->assertSame('**43', PlaceholderText::masked(masked: '**43', grounds: []));
 	}//end testGroundsAreReadAsStored()
 

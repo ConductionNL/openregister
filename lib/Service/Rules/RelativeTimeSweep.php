@@ -87,14 +87,34 @@ final class RelativeTimeSweep {
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
 	public function query(RelativeTimeSweepTarget $target, mixed $node): ?array {
-		$organisation = $target->organisation;
-		$filters      = $target->filters;
-		$comparison   = $this->evaluation->comparisonFor(node: $node, organisation: $organisation);
+		$comparison = $this->evaluation->comparisonFor(node: $node, organisation: $target->organisation);
 		if ($comparison === null) {
 			return null;
 		}
 
 		$property = $comparison['property'];
+		self::assertFiltersLeaveReservedKeys(filters: $target->filters, property: $property);
+
+		$query = $target->filters;
+		$query['@self']   = self::selfFilter(target: $target);
+		$query[$property] = [self::SEARCH_OPERATORS[$comparison['operator']] => self::utc(instant: $comparison['value'])];
+
+		return $query;
+	}//end query()
+
+	/**
+	 * Refuse a further filter on the compared property or on `@self`, which the sweep sets itself.
+	 *
+	 * @param array<string, mixed> $filters  The further filters.
+	 * @param string               $property The compared property.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a further filter constrains the compared property or `@self`.
+	 *
+	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 */
+	private static function assertFiltersLeaveReservedKeys(array $filters, string $property): void {
 		foreach ([$property, '@self'] as $reserved) {
 			if (array_key_exists($reserved, $filters) === true) {
 				throw new InvalidArgumentException(
@@ -102,22 +122,29 @@ final class RelativeTimeSweep {
 				);
 			}
 		}
+	}//end assertFiltersLeaveReservedKeys()
 
-		$organisationFilter = 'IS NULL';
-		if ($organisation !== null && $organisation !== '') {
-			$organisationFilter = $organisation;
+	/**
+	 * The `@self` filter: the target's register and schema, and its organisation or `IS NULL` for objects without one.
+	 *
+	 * @param RelativeTimeSweepTarget $target The schema, register, organisation and further filters.
+	 *
+	 * @return array{register: string, schema: string, organisation: string}
+	 *
+	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 */
+	private static function selfFilter(RelativeTimeSweepTarget $target): array {
+		$organisation = 'IS NULL';
+		if ($target->organisation !== null && $target->organisation !== '') {
+			$organisation = $target->organisation;
 		}
 
-		$query = $filters;
-		$query['@self'] = [
+		return [
 			'register' => (string)$target->register,
 			'schema' => (string)$target->schema,
-			'organisation' => $organisationFilter,
+			'organisation' => $organisation,
 		];
-		$query[$property] = [self::SEARCH_OPERATORS[$comparison['operator']] => self::utc(instant: $comparison['value'])];
-
-		return $query;
-	}//end query()
+	}//end selfFilter()
 
 	/**
 	 * The due objects of one schema and organisation.

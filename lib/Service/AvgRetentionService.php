@@ -42,7 +42,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use Psr\Log\LoggerInterface;
@@ -53,6 +53,8 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over, from the retention
  * clocks: the pass must report a disagreement between the AVG and Archiefwet
  * clocks before it erases a record, and that question has one owner.
+ *
+ * @spec openspec/specs/retention-management/spec.md
  */
 class AvgRetentionService implements AvgRetentionPassInterface {
 
@@ -102,7 +104,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * @param AvgRetentionSources        $sources The activity catalogue and the audit-trail database.
 	 * @param AvgRetentionObjects        $objects Loads an overdue object, refuses a retained one, stores it stamped.
 	 * @param LoggerInterface            $logger  Logger.
-	 * @param RetentionClockService|null $clocks  Reports a disagreement between the AVG and Archiefwet clocks.
+	 * @param RetentionClockRefusalInterface|null $clocks  Reports a disagreement between the AVG and Archiefwet clocks.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
@@ -110,7 +112,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 		private readonly AvgRetentionSources $sources,
 		private readonly AvgRetentionObjects $objects,
 		private readonly LoggerInterface $logger,
-		private readonly ?RetentionClockService $clocks = null,
+		private readonly ?RetentionClockRefusalInterface $clocks = null,
 	) {
 
 	}//end __construct()
@@ -567,7 +569,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * @return array<string, mixed>|null The refusal, or null when the clocks agree.
 	 */
 	private function clockRefusal(ObjectEntity $object): ?array {
-		$clockRefusal = $this->clocks?->refusalFor(object: $object);
+		$clockRefusal = $this->clocks?->refusalBodyFor(object: $object);
 		if ($clockRefusal === null) {
 			return null;
 		}
@@ -578,7 +580,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 				'schema' => $object->getSchema(),
 				'ground' => 'RETENTION_CLOCKS_DISAGREE',
 			],
-			$clockRefusal->toResponseBody()
+			$clockRefusal
 		);
 	}//end clockRefusal()
 

@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
-use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
@@ -31,7 +30,6 @@ use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
-use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCP\IDateTimeZone;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -49,6 +47,7 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class BurnersAndFeedRenderingDirectTest extends TestCase {
 
 	/**
@@ -115,8 +114,7 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 
 		$rendering = new ObjectCalendarFeedRendering(
 			dateTimeZone: $this->createMock(IDateTimeZone::class),
-			container: $container,
-			writer: $this->createMock(IcalendarWriter::class)
+			container: $container
 		);
 
 		$this->assertSame($builder, $rendering->eventBuilder());
@@ -139,7 +137,6 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: $this->createMock(ImageRegionDetectorRegistry::class),
-				locator: $this->createMock(OcrWordLocator::class),
 				burner: new ImageBurner(),
 				media: $media
 			)

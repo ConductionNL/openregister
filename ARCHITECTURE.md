@@ -37,6 +37,8 @@ OpenRegister runs inside a Nextcloud server as an app, in PHP on the server and 
 
 A component is a functional area: the files that serve one capability, in whatever directory Nextcloud places them. A folder is not a component in a Nextcloud app, because Nextcloud places a class by its kind (controller, mapper, job), not by what it does. ADR-014 records the decision (amended 2026-12-11). `sigrid.yaml` declares the components by file pattern in a block that `scripts/component-patterns.py` generates from `scripts/component-map.csv`; `tests/Unit/Architecture/ComponentDefinitionTest.php` fails when a measured file matches no component or two.
 
+The generated files (`sigrid.yaml`'s components block, `sigrid.components.yaml` and `tools/sig/deptrac/areas.yaml`) are not committed in a pull request. A pull request that adds a file under `lib/` adds only its row to `scripts/component-map.csv`. CI generates the files before it checks them, and `.github/workflows/component-files.yml` commits them once after each merge. Committing them in every pull request made parallel pull requests conflict with each other.
+
 | Component | What it is | Code lines |
 |---|---|---|
 | Core | Objects, schemas and registers, access control, sharing, organisations | 172k |

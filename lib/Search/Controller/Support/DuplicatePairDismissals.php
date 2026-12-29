@@ -126,7 +126,7 @@ final class DuplicatePairDismissals {
 	 * @return array<mixed> The declared groups, unfiltered.
 	 */
 	private function dismissGroups(string $register, string $schema): array {
-		$annotation = $this->services->duplicates->dedupAnnotation(register: $register, schema: $schema);
+		$annotation = $this->services->detection->duplicates->dedupAnnotation(register: $register, schema: $schema);
 		$groups     = ($annotation['dismissGroups'] ?? null);
 		if (is_array($groups) === false) {
 			return [];
@@ -181,9 +181,9 @@ final class DuplicatePairDismissals {
 			return null;
 		}
 
-		return $this->services->duplicates->pairFingerprint(
+		return $this->services->detection->duplicates->pairFingerprint(
 			payloads: [($a->getObject() ?? []), ($b->getObject() ?? [])],
-			rules: $this->services->duplicates->effectiveRules(register: $pair->registerSlug, schema: $pair->schemaSlug)
+			rules: $this->services->detection->duplicates->effectiveRules(register: $pair->registerSlug, schema: $pair->schemaSlug)
 		);
 	}//end fingerprintOf()
 }//end class

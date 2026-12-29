@@ -49,45 +49,49 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Service\Credential\OAuth2RefreshStores;
-use OCA\OpenRegister\Service\Credential\OAuth2RefreshSteps;
+use OCA\OpenRegister\Service\Credential\CredentialMetadataMirror;
+use OCA\OpenRegister\Service\Credential\CredentialRelinkMarker;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenRotation;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 use OCA\OpenRegister\Event\CredentialRelinkRequiredEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2RefreshService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Event\CredentialRelinkRequiredEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2RefreshExchange
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2RefreshSteps
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2RefreshStores
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CredentialRelinkRequiredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshExchange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenRotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class OAuth2RefreshServiceTest extends TestCase {
 	/** @var array<string, string> The fake custody leaf, keyed by credential UUID. */
 	private array $vault = [];
@@ -541,17 +545,14 @@ class OAuth2RefreshServiceTest extends TestCase {
 			}
 		);
 
+		$mirror = new CredentialMetadataMirror(objectService: $objectService, logger: $this->createMock(LoggerInterface::class));
 		$service = new OAuth2RefreshService(
-			stores: new OAuth2RefreshStores(
-				credentialStore: $store,
-				objectService: $objectService,
+			rotation: new OAuth2TokenRotation(
+				custody: new OAuth2TokenSetCustody(credentialStore: $store, mirror: $mirror),
+				relink: new CredentialRelinkMarker(mirror: $mirror, notifier: $notifier),
+				exchange: new OAuth2RefreshExchange(clients: $clients, clientService: $clientService),
 			),
 			lock: $lock,
-			steps: new OAuth2RefreshSteps(
-				exchange: new OAuth2RefreshExchange(clients: $clients, clientService: $clientService),
-				relinkNotifier: $notifier,
-			),
-			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		return $service;

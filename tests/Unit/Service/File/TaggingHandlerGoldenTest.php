@@ -52,6 +52,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/tagging-handler-golden.json';

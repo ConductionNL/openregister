@@ -44,6 +44,8 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerAnonymousCreateTest extends TestCase {
 
 	/**

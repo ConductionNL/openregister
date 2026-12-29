@@ -205,9 +205,9 @@ class ActivityFeedMerge {
 			'id' => (string)($row['id'] ?? ''),
 			'kind' => $kind,
 			'timestamp' => self::timestampOf(row: $row),
-			'actor' => (string)($row['actor'] ?? ($row['actor_id'] ?? ($row['user'] ?? ($row['affecteduser'] ?? '')))),
-			'summary' => (string)($row['summary'] ?? ($row['title'] ?? ($row['subject'] ?? ''))),
-			'action' => (string)($row['action'] ?? ($row['type'] ?? '')),
+			'actor' => self::firstOf(row: $row, keys: ['actor', 'actor_id', 'user', 'affecteduser']),
+			'summary' => self::firstOf(row: $row, keys: ['summary', 'title', 'subject']),
+			'action' => self::firstOf(row: $row, keys: ['action', 'type']),
 			// A deep link when the item has one, and an empty string when it
 			// does not. A row that linked to the object it is already on would
 			// be a link back to the page the reader is standing on.
@@ -217,6 +217,24 @@ class ActivityFeedMerge {
 			'visibility' => $this->scope->visibilityOf(row: $row),
 		];
 	}//end normalise()
+
+	/**
+	 * The first of the given fields the row sets, as a string, else ''.
+	 *
+	 * @param array<string, mixed> $row  The source row.
+	 * @param list<string>         $keys The source spellings, preferred first.
+	 *
+	 * @return string
+	 */
+	private static function firstOf(array $row, array $keys): string {
+		foreach ($keys as $key) {
+			if (isset($row[$key]) === true) {
+				return (string)$row[$key];
+			}
+		}
+
+		return '';
+	}//end firstOf()
 
 	/**
 	 * When a source row happened, as an epoch.
