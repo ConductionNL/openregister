@@ -1286,3 +1286,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T03:04:50Z rn-4 end ConductionNL/openregister#21262,#21265 approved both reviews
 - 2026-12-29T03:04:50Z rn-4 run-end 11m reason:other: queue empty after two approvals; remaining stories wait on merges or a full stack, hydra#982 red from runner-less CI jobs (0 steps, reran 3x) stories:ConductionNL/openregister#21262,ConductionNL/openregister#21265
 - 2026-12-29T03:09:34Z rn-5 run-end 28m reason:other: review post refused by the safety check, portaliq#5235 waits on #5778 merge, no untested class found in versioniq or larpinq stories:ConductionNL/shillinq#4939,ConductionNL/portaliq#5235
+2026-12-29T03:15:57Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
