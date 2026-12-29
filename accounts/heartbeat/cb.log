@@ -1185,6 +1185,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T22:00:45Z cb-7 end ConductionNL/shillinq#4869 merged main in (conflict fixed, 4 new files converted), progress comment, review released
 - 2026-12-29T22:00:45Z cb-7 run-end 45m reason:other: time used; 2 reviews approved, 1 conflict resolved stories:ConductionNL/openregister#21816,ConductionNL/openregister#21815,ConductionNL/shillinq#4869
 2026-12-29T21:26:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:37:26Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:12:31Z cb-1 end reviews: launchpad#5210 openregister#21821 opencatalogi#4156 learniq#4223 keepiq#3020 learniq#4226 learniq#4225 openregister#21833 learniq#4229 dossiq#10715 (all approved)
+- 2026-12-29T22:12:31Z cb-1 run-end 36m reason:other: review queue emptied (remaining items were claimed by others or conflicts needing a merge); a coverage story needs more than the 9 minutes left stories:ConductionNL/launchpad#5210,ConductionNL/openregister#21821,ConductionNL/opencatalogi#4156,ConductionNL/learniq#4223,ConductionNL/keepiq#3020,ConductionNL/learniq#4226,ConductionNL/learniq#4225,ConductionNL/openregister#21833,ConductionNL/learniq#4229,ConductionNL/dossiq#10715
 2026-12-29T21:48:17Z cb-8 end ConductionNL/nextcloud-vue#3788 CnPageRenderer lookupField wiring done, PR nextcloud-vue#3813 up for review
 - 2026-12-29T21:44:42Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1193,3 +1196,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T21:51:06Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:58:06Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:14:28Z cb-4 end openregister#21839,#21846 approved; #21841 and opencatalogi#4105 reviews refused by the safety check and unclaimed
+- 2026-12-29T22:14:28Z cb-4 run-end 16m reason:other: safety check refused two review posts, stopped after the second stories:ConductionNL/openregister#21839,ConductionNL/openregister#21846
