@@ -459,6 +459,8 @@ class FilesController extends Controller {
 	 *
 	 * @return mixed What the object service finds.
 	 *
+	 * @throws DoesNotExistException When the object is not there.
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function lookUpRouted(FileObjectRoute $route): mixed {
