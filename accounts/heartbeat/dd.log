@@ -2575,3 +2575,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T11:28:08Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T11:29:59Z dd-6 end ConductionNL/openregister#17037 coverage slices #21511 NotificationChannelPolicy, #21518 TimerCalendarSwitch; review queue empty; phpmd and psalm baseline entries all taken
 - 2026-12-29T11:29:59Z dd-6 run-end 43m reason:other: time used stories:ConductionNL/openregister#17037
+2026-12-29T11:30:37Z dd-5 end ConductionNL/openregister#21466 PR #21501 translates the six schema strings behind red check:schema-l10n (closes the story with #21476); reviewed #21499 (approve); phpmd slice #21508 (WebhookInterceptionMatcher, #18065); coverage slices #21515 (PromotionRemap) and #21517 (LifecycleGuardRegistry) for #17037
+- 2026-12-29T11:30:37Z dd-5 run-end 47m reason:other: 45-minute budget used after the review queue emptied stories:ConductionNL/openregister#21466,ConductionNL/openregister#18065,ConductionNL/openregister#17037
