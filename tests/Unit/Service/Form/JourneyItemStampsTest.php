@@ -19,12 +19,11 @@ use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyItemStamps;
 use OCA\OpenRegister\Service\Form\JourneyStepCommit;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyItemStamps
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyItemStamps::class)]
 final class JourneyItemStampsTest extends TestCase {
 
 	/**

@@ -22,19 +22,19 @@ use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunStore;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRunStore
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
 final class JourneyRunStoreTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
