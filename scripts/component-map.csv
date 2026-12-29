@@ -2074,6 +2074,7 @@ Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Ser
 Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
 Search/Service/Reporting/ReportRecordedFields.php,,Search,,,,,Search
 Search/Service/Reporting/ReportRecordedMetric.php,,Search,,,,,Search
+Search/Service/Reporting/ReportReferenceScope.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
 Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/Reporting/ReportSectionQuery.php,0,,Search
