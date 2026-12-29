@@ -7158,7 +7158,7 @@ class ObjectsController extends Controller implements
 		// is the whole of D-2 and the reason `beat()` reports which it was
 		// rather than leaving the caller to work it out.
 		if ($arrived === true) {
-			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+			$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)
 				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
 		}
 
@@ -7208,7 +7208,7 @@ class ObjectsController extends Controller implements
 		// A departure by somebody who was not there pushes nothing: there is no
 		// change to tell anybody about, and a page unmounting twice is ordinary.
 		if ($left === true) {
-			$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+			$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)
 				->pushPresence(object: $object, present: $service->present(objectUuid: $id));
 		}
 

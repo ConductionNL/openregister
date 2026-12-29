@@ -560,6 +560,7 @@
   "lib/Kernel/Contracts/Core/PartyParentInterface.php",
   "lib/Kernel/Contracts/Core/PersonalStateSectionInterface.php",
   "lib/Kernel/Contracts/Core/PlacedAuditEntry.php",
+  "lib/Kernel/Contracts/Core/PresencePushInterface.php",
   "lib/Kernel/Contracts/Core/PreviewDimensionsInterface.php",
   "lib/Kernel/Contracts/Core/ProblemDetailsInterface.php",
   "lib/Kernel/Contracts/Core/ProcessRevealAuditInterface.php",
@@ -989,7 +990,6 @@
   "lib/Listener/ListenerBootstrap.php",
   "lib/Listener/NotificationsAnnotationInstallListener.php",
   "lib/Listener/NotifyPushBatchInterface.php",
-  "lib/Listener/PresencePushInterface.php",
   "lib/Listener/Registrar/ComplianceListenerRegistrar.php",
   "lib/Listener/Registrar/IntegrationsListenerRegistrar.php",
   "lib/Listener/SchemaFlowImportListenerInterface.php",
@@ -2140,6 +2140,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 17117,
- "total_loc": 607242,
+ "total_loc": 608812,
  "violation_degree": 0.0018
 }

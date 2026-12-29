@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Listener\\PresencePushInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PresencePushInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

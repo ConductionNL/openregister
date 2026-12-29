@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 
 /**
  * Listener contract => Platform listener, behind PlatformServiceRegistrar.
