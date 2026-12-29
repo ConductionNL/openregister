@@ -40,11 +40,11 @@ class RuleRunSummaryTest extends TestCase {
 	public function testAFreshSummaryIsAllNull(): void {
 		$this->assertSame(
 			[
-				'ruleId'      => null,
-				'schema'      => null,
-				'lastRun'     => null,
+				'ruleId' => null,
+				'schema' => null,
+				'lastRun' => null,
 				'lastVerdict' => null,
-				'lastError'   => null,
+				'lastError' => null,
 				'lastErrorAt' => null,
 			],
 			(new RuleRunSummary())->jsonSerialize()
@@ -52,7 +52,7 @@ class RuleRunSummaryTest extends TestCase {
 	}//end testAFreshSummaryIsAllNull()
 
 	public function testAFilledSummaryNamesTheSchemaAndFormatsItsDates(): void {
-		$utc     = new DateTimeZone('UTC');
+		$utc = new DateTimeZone('UTC');
 		$summary = new RuleRunSummary();
 		$summary->setRuleId('rule-7');
 		$summary->setSchemaSlug('invoice');
@@ -63,11 +63,11 @@ class RuleRunSummaryTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'ruleId'      => 'rule-7',
-				'schema'      => 'invoice',
-				'lastRun'     => '2026-12-29T10:15:00+00:00',
+				'ruleId' => 'rule-7',
+				'schema' => 'invoice',
+				'lastRun' => '2026-12-29T10:15:00+00:00',
 				'lastVerdict' => 'fail',
-				'lastError'   => 'amount missing',
+				'lastError' => 'amount missing',
 				'lastErrorAt' => '2026-12-28T08:00:30+00:00',
 			],
 			$summary->jsonSerialize()
