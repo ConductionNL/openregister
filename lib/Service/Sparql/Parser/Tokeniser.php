@@ -131,7 +131,7 @@ final class Tokeniser {
 	 * @throws SparqlSyntaxException When the text escapes a surrogate.
 	 */
 	private static function refuseSurrogate(string $value, array $position): void {
-		if (preg_match('/\\\\u[dD][89a-fA-F][0-9a-fA-F]{2}/', $value) === 1) {
+		if (preg_match('/(?<!\\\\)(?:\\\\\\\\)*\\\\u[dD][89a-fA-F][0-9a-fA-F]{2}/', $value) === 1) {
 			throw new SparqlSyntaxException(
 				problem: 'A string escapes a surrogate code point',
 				sparqlLine: $position['line'],

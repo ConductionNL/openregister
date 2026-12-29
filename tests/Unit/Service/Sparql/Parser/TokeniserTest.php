@@ -129,4 +129,17 @@ final class TokeniserTest extends TestCase {
 			$this->assertNotContains(needle: 'x', haystack: array_map(static fn ($token): string => $token->value, $variables), message: $text);
 		}
 	}//end testAVariableRunIntoAColonIsNotSplit()
+
+	/**
+	 * A surrogate escape is refused, but an escaped backslash followed by the text `uD800` is an ordinary string.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARealSurrogateEscapeIsRefused(): void {
+		$tokens = (new Tokeniser())->tokenise(text: 'SELECT * { ?s ?p "a\\\\uD800b" }');
+		$this->assertNotSame(expected: [], actual: $tokens);
+
+		$this->expectException(exception: SparqlSyntaxException::class);
+		(new Tokeniser())->tokenise(text: 'SELECT * { ?s ?p "a\\uD800b" }');
+	}//end testOnlyARealSurrogateEscapeIsRefused()
 }//end class
