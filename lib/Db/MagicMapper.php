@@ -940,23 +940,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * configuration `_search` also stems with on PostgreSQL
 	 * (search-dutch-language-quality).
 	 *
-	 * @return OrganisationBoundaryRules The organisation boundary rules the handler was given.
+	 * @return OrganisationBoundaryRules The organisation boundary rules the handler created.
 	 */
 	private function initializeSearchHandler(): OrganisationBoundaryRules {
 		$this->initializeTableHandler();
-		$access = $this->searchAccess();
-		$rules  = new OrganisationBoundaryRules(access: $access);
-
-		$this->organisationBoundary = $rules;
 		$this->searchHandler        = new MagicSearchHandler(
 			core: $this->searchCore(),
-			access: $access,
+			access: $this->searchAccess(),
 			columns: $this->searchColumns(),
-			settings: $this->searchSettings(),
-			organisationBoundary: $rules
+			settings: $this->searchSettings()
 		);
+		$this->organisationBoundary = $this->searchHandler->getOrganisationBoundary();
 
-		return $rules;
+		return $this->organisationBoundary;
 	}//end initializeSearchHandler()
 
 	/**
