@@ -29,13 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
-use OCA\OpenRegister\Mcp\Service\Chat\ConversationStores;
 use OCA\OpenRegister\Mcp\Tool\ToolArgumentCoercer;
-use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -86,16 +83,6 @@ final class McpSmallBranchesCoverageTest extends TestCase {
 		);
 
 		$this->assertSame(['5', '7'], $arguments);
-	}
-
-	public function testTheConversationStoresCarryTheirMappers(): void {
-		$conversations = $this->createMock(ConversationMapper::class);
-		$messages = $this->createMock(MessageMapperInterface::class);
-
-		$stores = new ConversationStores($conversations, $messages);
-
-		$this->assertSame($conversations, $stores->conversationMapper);
-		$this->assertSame($messages, $stores->messageMapper);
 	}
 
 	public function testTheSubmissionServicesCarryTheirServicesAndRunInlineByDefault(): void {

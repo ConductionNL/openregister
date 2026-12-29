@@ -790,8 +790,6 @@
   "lib/Mcp/Listener/McpDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationChecksEvent.php",
   "lib/Mcp/Listener/McpDeclarationChecksListener.php -> lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
   "lib/Mcp/McpProviderDiscovery.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Mcp/Service/Chat/ContextRetrievalHandler.php -> lib/Search/Service/Vectorization/HybridSearchRequest.php",
-  "lib/Mcp/Service/Chat/ContextRetrievalHandler.php -> lib/Search/Service/Vectorization/SemanticSearchRequest.php",
   "lib/Mcp/Service/Mcp/McpResourcesService.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Mcp/Service/Mcp/McpResourcesService.php -> lib/Service/WriteCause.php",
   "lib/Mcp/Tool/ObjectsTool.php -> lib/Service/WriteCause.php",

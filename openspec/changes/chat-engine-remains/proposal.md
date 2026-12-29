@@ -16,7 +16,8 @@ Ruben closed hermiq's migration window on 28 December 2026 (openregister#17233, 
 - Removed: `ChatCompatMiddleware`, `ChatProxyHandler` and its interface, `ChatProxyEndpoint`, `ChatProxiedResponseException` and `ChatFamilyControllerInterface`. They served only those controllers, not MCP streaming or the LLM settings test.
 - Removed: the agent, conversation and message counts on the LLM settings page and the store action that called `GET /api/chat/stats`.
 - Removed: tables nothing reads any more, with a migration that drops them.
-- Kept: `Mcp/Service/ChatService` and the conversation and message mappers it uses, because the LLM settings test runs through it, and the agents table, because MCP's "act as agent" (`McpAgentScope`, `AgentTool`) still reads it.
+- Cut down: `Mcp/Service/ChatService` and `ChatServiceInterface` keep only `testChat()`, the LLM settings page's chat test. `processMessage()`, `missingRightIn()` and the title methods lost their last caller with the controllers (hermiq's Talk turns run hermiq's own engine), so they go, and with them the handlers only they used: `ContextRetrievalHandler`, `ConversationManagementHandler`, `MessageHistoryHandler`, `ChatServiceStores`, `ChatServiceHandlers`, `ConversationStores`, `ChatProviderConfigs`, `PromptTarget`, `RetrievedSource` and `ChatReply`.
+- Kept: the agents table, because MCP's "act as agent" (`McpAgentScope`, `AgentTool`) still reads it.
 
 ## Out of scope
 

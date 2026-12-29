@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 69239,
+	'jsonSize' => 68676,
 	'entries'  => [
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],
@@ -354,9 +354,6 @@ return [
 		'OCA\\OpenRegister\\Listener\\ToolRegistrationListener' => ['class' => 'OCA\\OpenRegister\\Mcp\\Listener\\ToolRegistrationListener', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ChatMessageRequest' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\ChatMessageRequest', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ChatService' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\ChatService', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Chat\\ContextRetrievalHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ContextRetrievalHandler', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Chat\\ConversationManagementHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ConversationManagementHandler', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Chat\\MessageHistoryHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\MessageHistoryHandler', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'eager' => true, 'service' => true],

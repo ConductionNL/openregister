@@ -71,7 +71,6 @@ class MiscCarriersDirectTest extends TestCase
             \OCA\OpenRegister\Event\FlowEmailOrigin::class,
             \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall::class,
             \OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class,
-            \OCA\OpenRegister\Mcp\Service\Chat\PromptTarget::class,
             \OCA\OpenRegister\Middleware\DispatchedMethod::class,
             \OCA\OpenRegister\Reference\TeamResourcePage::class,
             \OCA\OpenRegister\Repair\FlowVersionNumbering::class,

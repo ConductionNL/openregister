@@ -1622,9 +1622,6 @@ Mcp/Listener/Registrar/McpListenerRegistrar.php,11,Mcp,Mcp,Mcp/Listener/Registra
 Mcp/Listener/ToolRegistrationListener.php,130,Mcp,Mcp,Mcp/Listener/ToolRegistrationListener.php,0,,Integrations
 Mcp/McpProviderDiscovery.php,317,Mcp,Mcp,Mcp/McpProviderDiscovery.php,0,,Integrations
 Mcp/RegisterMcpToolProvidersEvent.php,13,Mcp,Mcp,Mcp/RegisterMcpToolProvidersEvent.php,0,,Integrations
-Mcp/Service/Chat/ContextRetrievalHandler.php,367,Mcp,Mcp,Mcp/Service/Chat/ContextRetrievalHandler.php,1,,Integrations
-Mcp/Service/Chat/ConversationManagementHandler.php,304,Mcp,Mcp,Mcp/Service/Chat/ConversationManagementHandler.php,1,,Integrations
-Mcp/Service/Chat/MessageHistoryHandler.php,127,Mcp,Mcp,Mcp/Service/Chat/MessageHistoryHandler.php,1,,Integrations
 Mcp/Service/Chat/ResponseGenerationHandler.php,335,Mcp,Mcp,Mcp/Service/Chat/ResponseGenerationHandler.php,1,,Integrations
 Mcp/Service/Chat/StreamYieldChannel.php,32,Mcp,Mcp,Mcp/Service/Chat/StreamYieldChannel.php,1,456,Platform
 Mcp/Service/Chat/StreamYieldChannels.php,,Mcp,,,,,Platform
@@ -6622,7 +6619,6 @@ Files/Service/NoteSyncGuard.php,,Files,,,,,Files
 Files/Service/NoteSyncOrder.php,,Files,,,,,Files
 Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
-Mcp/Service/Chat/ChatProviderConfigs.php,304,Mcp,Mcp,Mcp/Service/Chat/ChatProviderConfigs.php,1,,Integrations
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Audit/AuditedEdit.php,468,Service,Compliance,Compliance/Service/Audit/AuditedEdit.php,0,,Compliance
 Service/Audit/AuditedValue.php,468,Service,Compliance,Compliance/Service/Audit/AuditedValue.php,0,,Compliance

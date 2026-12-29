@@ -228,9 +228,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Aggregation\\TimeseriesRequestValidator', 'OCA\\OpenRegister\\Service\\Aggregation\\TimeseriesRequestValidator');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\ChatMessageRequest', 'OCA\\OpenRegister\\Service\\ChatMessageRequest');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\ChatService', 'OCA\\OpenRegister\\Service\\ChatService');
-	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ContextRetrievalHandler', 'OCA\\OpenRegister\\Service\\Chat\\ContextRetrievalHandler');
-	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ConversationManagementHandler', 'OCA\\OpenRegister\\Service\\Chat\\ConversationManagementHandler');
-	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\MessageHistoryHandler', 'OCA\\OpenRegister\\Service\\Chat\\MessageHistoryHandler');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler');

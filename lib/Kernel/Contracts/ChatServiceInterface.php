@@ -23,59 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe;
-use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
-use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
 
 /**
  * Every public method of ChatService. Callers depend on this interface, not on the class.
  */
 interface ChatServiceInterface {
-
-	/**
-	 * Process a chat message and generate AI response
-	 *
-	 * Main orchestration method that coordinates all handlers.
-	 *
-	 * @param ChatMessageRequest $request The message, its conversation and user, and the options that
-	 *                                    shape the answer (views, tools, RAG settings, CnAiContext and
-	 *                                    the streaming channel, null for blocking callers).
-	 *
-	 * @return ((array|string)[]|string)[]
-	 *
-	 * @throws \Exception If processing fails
-	 *
-	 * @psalm-return array{message: string, messageId: string, sources: list<array>,
-	 *     timings: array{context: string, history: string, llm: string,
-	 *     total: string}}
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	public function processMessage(ChatMessageRequest $request): array;
-
-	/**
-	 * The special right a caller lacks to send a message in one of its conversations, or null.
-	 *
-	 * @param int    $conversationId The conversation.
-	 * @param string $userId         The caller.
-	 *
-	 * @return string|null The right's key (`llm_use` or `agent_use`), or null when the caller holds both.
-	 *
-	 * @spec openspec/specs/organisation-special-rights/spec.md
-	 */
-	public function missingRightIn(int $conversationId, string $userId): ?string;
-
-	/**
-	 * Ensure conversation title is unique
-	 *
-	 * Delegates to ConversationManagementHandler.
-	 *
-	 * @param TitleClaim $claim The wanted title and the user-agent pair it must be unique for.
-	 *
-	 * @return string Unique title
-	 *
-	 * @spec openspec/specs/chat-ai/spec.md
-	 */
-	public function ensureUniqueTitle(TitleClaim $claim): string;
 
 	/**
 	 * Test chat functionality with custom configuration

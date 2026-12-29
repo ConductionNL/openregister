@@ -1696,21 +1696,6 @@
 			"eager": true,
 			"service": true
 		},
-		"OCA\\OpenRegister\\Service\\Chat\\ContextRetrievalHandler": {
-			"class": "OCA\\OpenRegister\\Mcp\\Service\\Chat\\ContextRetrievalHandler",
-			"eager": true,
-			"service": true
-		},
-		"OCA\\OpenRegister\\Service\\Chat\\ConversationManagementHandler": {
-			"class": "OCA\\OpenRegister\\Mcp\\Service\\Chat\\ConversationManagementHandler",
-			"eager": true,
-			"service": true
-		},
-		"OCA\\OpenRegister\\Service\\Chat\\MessageHistoryHandler": {
-			"class": "OCA\\OpenRegister\\Mcp\\Service\\Chat\\MessageHistoryHandler",
-			"eager": true,
-			"service": true
-		},
 		"OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler": {
 			"class": "OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler",
 			"eager": true,
