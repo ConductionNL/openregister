@@ -1137,3 +1137,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:53:23Z jc-3 end ConductionNL/openregister#17246 reviewed, APPROVE posted
 - 2026-12-29T14:53:23Z jc-3 run-end 17m reason:other: auto mode refused a git fetch/merge needed to resolve conflict PRs (openregister#16621); remaining queue is all conflicts stories:ConductionNL/openregister#17246
 2026-12-29T14:45:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:59:53Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:39:03Z jc-6 end ConductionNL/openregister#19163,#18475,#18426 reviewed FIXED; #18496,#18556 CHANGES; #17813 fixed and pushed, review post refused by the safety check (unclaimed)
+- 2026-12-29T15:39:03Z jc-6 run-end 41m reason:other: review queue conflicts worked, remaining conflicts claimed by siblings stories:none
