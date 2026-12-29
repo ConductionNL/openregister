@@ -148,7 +148,7 @@ final class ObjectNotePosting {
 			return $this->retirement->retire(note: $note, ids: $this->byId->ids(note: $note, present: $this->presentOn(uuid: $note['uuid'])));
 		}
 
-		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
+		if ($note['dedupe'] !== 'none' && $this->consume(note: $note) === true) {
 			return $this->presentOrSynced(note: $note);
 		}
 
@@ -336,14 +336,13 @@ final class ObjectNotePosting {
 	/**
 	 * Whether the object already has the note; a message match is used up by the check.
 	 *
-	 * @param array{uuid: string, message: string, externalId: ?string} $note   The note.
-	 * @param string                                                    $dedupe `externalId` or `message`.
+	 * @param array{uuid: string, message: string, externalId: ?string, dedupe: string} $note The note, with the step's dedupe mode.
 	 *
 	 * @return bool True when the object has it.
 	 */
-	private function consume(array $note, string $dedupe): bool {
+	private function consume(array $note): bool {
 		$present = $this->presentOn(uuid: $note['uuid']);
-		$known = $this->byId->known(note: $note, present: $present);
+		$known   = $this->byId->known(note: $note, present: $present);
 		if ($known !== null) {
 			return $known;
 		}
