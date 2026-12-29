@@ -1129,3 +1129,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T04:40:28Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:47:42Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:50:12Z cc-6 end ConductionNL/openregister#21237 built in PR 21317; reviewed keepiq#2900, keepiq#2899, planninq#1930, decidiq#3516, decidiq#3522 (all approved); thematiq#4052 already in PR 4054
+- 2026-12-29T04:50:12Z cc-6 run-end 41m reason:other: review queue emptied for what other workers had not claimed stories:ConductionNL/openregister#21237,ConductionNL/thematiq#4052
