@@ -76,7 +76,7 @@ final class DeletedListFilter {
 			return $schemaId;
 		}
 
-		return new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since);
+		return $this->withUntil(filter: new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since));
 	}//end deletedFilter()
 
 	/**
@@ -90,6 +90,50 @@ final class DeletedListFilter {
 			statusCode: 400
 		);
 	}//end badDeletedSince()
+
+	/**
+	 * The filter with its window ended at `deletedUntil`, or the 400 for a `deletedUntil` that is not ISO 8601.
+	 *
+	 * @param DeletedFilter $filter The filter without an end.
+	 *
+	 * @return DeletedFilter|JSONResponse The filter, bounded when `deletedUntil` was sent, or the refusal.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	private function withUntil(DeletedFilter $filter): DeletedFilter|JSONResponse {
+		$raw = $this->request->getParam('deletedUntil');
+		if (self::isAbsent(raw: $raw) === true) {
+			return $filter;
+		}
+
+		$moment = false;
+		if (self::isIsoDateTime(raw: $raw) === true) {
+			$moment = self::strictMoment(raw: $raw);
+		}
+
+		if ($moment === false) {
+			$error = 'deletedUntil must be an ISO 8601 date-time, such as 2026-10-05T00:00:00+00:00';
+			return new JSONResponse(data: ['error' => $error, 'parameter' => 'deletedUntil'], statusCode: 400);
+		}
+
+		return $filter->until(moment: self::dayEnd(raw: (string) $raw, moment: $moment));
+	}//end withUntil()
+
+	/**
+	 * A bare date as an end bound means the end of that day, so its deletions are admitted.
+	 *
+	 * @param string            $raw    The sent value.
+	 * @param DateTimeImmutable $moment The value read as a moment (midnight for a bare date).
+	 *
+	 * @return DateTimeImmutable The moment, moved to the last microsecond of the day for a bare date.
+	 */
+	private static function dayEnd(string $raw, DateTimeImmutable $moment): DateTimeImmutable {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw) === 1) {
+			return $moment->setTime(23, 59, 59, 999999);
+		}
+
+		return $moment;
+	}//end dayEnd()
 
 	/**
 	 * The `deletedSince` moment: null when absent, false when it is not ISO 8601.

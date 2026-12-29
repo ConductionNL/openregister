@@ -62,4 +62,20 @@ class DeletedFilterTest extends TestCase {
 		$this->assertTrue((new DeletedFilter())->admitsMarker(null));
 		$this->assertFalse((new DeletedFilter())->readsMarkers());
 	}
+	public function testAnEndMomentClosesTheWindowAndLeavesTheOriginalOpen(): void {
+		$open    = new DeletedFilter(deletedSince: new \DateTimeImmutable('2026-10-05T00:00:00+00:00'));
+		$bounded = $open->until(moment: new \DateTimeImmutable('2026-10-06T00:00:00+00:00'));
+
+		$this->assertTrue($bounded->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+02:00"}'));
+		$this->assertTrue($bounded->admitsMarker('{"deletedAt":"2026-10-06T00:00:00+00:00"}'));
+		$this->assertFalse($bounded->admitsMarker('{"deletedAt":"2026-10-06T00:00:01+00:00"}'));
+		$this->assertFalse($bounded->admitsMarker('{"deletedAt":"2026-10-04T23:59:59+00:00"}'));
+		$this->assertTrue($open->admitsMarker('{"deletedAt":"2026-12-01T00:00:00+00:00"}'));
+		$this->assertNull($open->deletedUntil());
+
+		$onlyEnd = (new DeletedFilter())->until(moment: new \DateTimeImmutable('2026-10-06T00:00:00+00:00'));
+		$this->assertTrue($onlyEnd->readsMarkers());
+		$this->assertTrue($onlyEnd->admitsMarker('{"deletedAt":"2020-01-01T00:00:00+00:00"}'));
+		$this->assertFalse($onlyEnd->admitsMarker(null));
+	}
 }

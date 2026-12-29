@@ -36,6 +36,13 @@ use DateTimeImmutable;
 final class DeletedFilter {
 
 	/**
+	 * Only rows deleted at or before this moment, or every row; set with until().
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	private ?DateTimeImmutable $deletedUntil = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int|null               $registerId   Only this register's tables, or every register.
@@ -67,7 +74,8 @@ final class DeletedFilter {
 	}//end admitsTable()
 
 	/**
-	 * Whether a row's `_deleted` marker is at or after the moment.
+	 * Whether a row's `_deleted` marker is inside the deletion window: at or
+	 * after `deletedSince`, and at or before the `until()` moment.
 	 *
 	 * A marker whose deletion moment cannot be read is not admitted when a
 	 * moment is asked for: it cannot be shown to be inside the window.
@@ -79,14 +87,43 @@ final class DeletedFilter {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function admitsMarker(mixed $marker): bool {
-		if ($this->deletedSince === null) {
+		if ($this->readsMarkers() === false) {
 			return true;
 		}
 
 		$deletedAt = self::deletedAt(marker: $marker);
 
-		return $deletedAt !== null && $deletedAt >= $this->deletedSince;
+		return $deletedAt !== null
+			&& ($this->deletedSince === null || $deletedAt >= $this->deletedSince)
+			&& ($this->deletedUntil === null || $deletedAt <= $this->deletedUntil);
 	}//end admitsMarker()
+
+	/**
+	 * This filter, ending its deletion window at a moment.
+	 *
+	 * @param DateTimeImmutable $moment The last deletion moment admitted.
+	 *
+	 * @return self A copy whose window ends at the moment.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	public function until(DateTimeImmutable $moment): self {
+		$bounded = clone $this;
+		$bounded->deletedUntil = $moment;
+
+		return $bounded;
+	}//end until()
+
+	/**
+	 * The last deletion moment admitted, or null for an open window.
+	 *
+	 * @return DateTimeImmutable|null
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	public function deletedUntil(): ?DateTimeImmutable {
+		return $this->deletedUntil;
+	}//end deletedUntil()
 
 	/**
 	 * Whether the rows themselves must be read to apply the filter.
@@ -96,7 +133,7 @@ final class DeletedFilter {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function readsMarkers(): bool {
-		return $this->deletedSince !== null;
+		return $this->deletedSince !== null || $this->deletedUntil !== null;
 	}//end readsMarkers()
 
 	/**
