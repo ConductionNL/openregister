@@ -52,25 +52,42 @@ final readonly class ObjectDateCalendarScope {
 	public string $color;
 
 	/**
+	 * CalendarFeedToken::SCOPE_SCHEMA or CalendarFeedToken::SCOPE_VIEW.
+	 *
+	 * @var string
+	 */
+	public string $scopeType;
+
+	/**
+	 * The schema or view id.
+	 *
+	 * @var string
+	 */
+	public string $scopeId;
+
+	/**
+	 * The principal the calendar is listed for.
+	 *
+	 * @var string
+	 */
+	public string $principalUri;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectDateCalendarLabel $label The name and colour the client shows.
-	 * @param string $scopeType    CalendarFeedToken::SCOPE_SCHEMA or CalendarFeedToken::SCOPE_VIEW.
-	 * @param string $scopeId      The schema or view id.
-	 * @param string $principalUri The principal the calendar is listed for.
+	 * @param ObjectDateCalendarLabel   $label   The name and colour the client shows.
+	 * @param ObjectDateCalendarListing $listing The schema or view listed, and the principal it is listed for.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function __construct(
-		ObjectDateCalendarLabel $label,
-		public string $scopeType,
-		public string $scopeId,
-		public string $principalUri,
-	) {
-		$this->key         = 'openregister-' . $scopeType . '-' . $scopeId;
-		$this->displayName = $label->displayName;
-		$this->color       = $label->color;
+	public function __construct(ObjectDateCalendarLabel $label, ObjectDateCalendarListing $listing) {
+		$this->scopeType    = $listing->target->scopeType;
+		$this->scopeId      = $listing->target->scopeId;
+		$this->principalUri = $listing->principalUri;
+		$this->key          = 'openregister-' . $this->scopeType . '-' . $this->scopeId;
+		$this->displayName  = $label->displayName;
+		$this->color        = $label->color;
 	}//end __construct()
 }//end class

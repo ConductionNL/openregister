@@ -79,11 +79,11 @@ class JobRunMapperMigratedTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindRecentNewestFirstAndNarrowed(): void {
-		$this->assertSame(['r-5', 'r-4', 'r-3', 'r-2', 'r-1'], self::labels($this->mapper->findRecent()));
-		$this->assertSame(['r-4', 'r-3'], self::labels($this->mapper->findRecent(limit: 2, offset: 1)));
+		$this->assertSame(['r-5', 'r-4', 'r-3', 'r-2', 'r-1'], self::labels($this->mapper->findPage(new JobRunFilter(), new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0))));
+		$this->assertSame(['r-4', 'r-3'], self::labels($this->mapper->findPage(new JobRunFilter(), new ListQuery(limit: 2, offset: 1))));
 		$this->assertSame(
 			['r-5', 'r-2'],
-			self::labels($this->mapper->findRecent(filter: new JobRunFilter(jobClass: 'Job\\Sync', outcome: JobRun::OUTCOME_FAILED)))
+			self::labels($this->mapper->findPage(new JobRunFilter(jobClass: 'Job\\Sync', outcome: JobRun::OUTCOME_FAILED), new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0)))
 		);
 		$this->assertSame(
 			['r-4', 'r-3', 'r-2'],
@@ -94,7 +94,7 @@ class JobRunMapperMigratedTest extends TestCase {
 				)
 			)
 		);
-		$this->assertSame(['r-5', 'r-4', 'r-3', 'r-2', 'r-1'], self::labels($this->mapper->findRecent(filter: new JobRunFilter(jobClass: ''))));
+		$this->assertSame(['r-5', 'r-4', 'r-3', 'r-2', 'r-1'], self::labels($this->mapper->findPage(new JobRunFilter(jobClass: ''), new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0))));
 	}//end testFindRecentNewestFirstAndNarrowed()
 
 	/**
@@ -103,11 +103,11 @@ class JobRunMapperMigratedTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountRecent(): void {
-		$this->assertSame(5, $this->mapper->countRecent());
-		$this->assertSame(4, $this->mapper->countRecent(jobClass: 'Job\\Sync'));
-		$this->assertSame(3, $this->mapper->countRecent(outcome: JobRun::OUTCOME_FAILED));
-		$this->assertSame(2, $this->mapper->countRecent(since: new DateTime('2026-12-04 00:00:00')));
-		$this->assertSame(2, $this->mapper->countRecent(until: new DateTime('2026-12-02 09:00:00')));
+		$this->assertSame(5, $this->mapper->countMatching(new JobRunFilter()));
+		$this->assertSame(4, $this->mapper->countMatching(new JobRunFilter(jobClass: 'Job\\Sync')));
+		$this->assertSame(3, $this->mapper->countMatching(new JobRunFilter(outcome: JobRun::OUTCOME_FAILED)));
+		$this->assertSame(2, $this->mapper->countMatching(new JobRunFilter(since: new DateTime('2026-12-04 00:00:00'))));
+		$this->assertSame(2, $this->mapper->countMatching(new JobRunFilter(until: new DateTime('2026-12-02 09:00:00'))));
 	}//end testCountRecent()
 
 	/**
@@ -130,10 +130,10 @@ class JobRunMapperMigratedTest extends TestCase {
 	 */
 	public function testPruneAndRename(): void {
 		$this->assertSame(2, $this->mapper->pruneBefore(before: new DateTime('2026-12-03 09:00:00')));
-		$this->assertSame(['r-5', 'r-4', 'r-3'], self::labels($this->mapper->findRecent()));
+		$this->assertSame(['r-5', 'r-4', 'r-3'], self::labels($this->mapper->findPage(new JobRunFilter(), new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0))));
 
 		$this->assertSame(2, $this->mapper->renameJobClass(from: 'Job\\Sync', to: 'Job\\Renamed'));
-		$this->assertSame(2, $this->mapper->countRecent(jobClass: 'Job\\Renamed'));
-		$this->assertSame(0, $this->mapper->countRecent(jobClass: 'Job\\Sync'));
+		$this->assertSame(2, $this->mapper->countMatching(new JobRunFilter(jobClass: 'Job\\Renamed')));
+		$this->assertSame(0, $this->mapper->countMatching(new JobRunFilter(jobClass: 'Job\\Sync')));
 	}//end testPruneAndRename()
 }//end class

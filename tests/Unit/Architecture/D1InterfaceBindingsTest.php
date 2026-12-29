@@ -152,7 +152,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 		DbRegistrar::register(context: $context);
 
 		$aliases = array_column($context->aliases, 'target', 'alias');
-		$this->assertSame(DbRegistrar::BINDINGS, $aliases);
+		$this->assertSame(DbRegistrar::bindings(), $aliases);
 	}//end testDbRegistrarAliasesEveryBinding()
 
 	/**
@@ -161,7 +161,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryDbBindingIsImplementedByADbClass(): void {
-		foreach (DbRegistrar::BINDINGS as $interface => $class) {
+		foreach (DbRegistrar::bindings() as $interface => $class) {
 			$this->assertStringStartsWith('OCA\\OpenRegister\\Db\\', $class);
 			$this->assertTrue((new \ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}

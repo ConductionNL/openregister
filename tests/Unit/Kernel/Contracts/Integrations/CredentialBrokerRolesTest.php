@@ -68,7 +68,7 @@ final class CredentialBrokerRolesTest extends TestCase {
 
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToTheService(string $role): void {
-		self::assertSame(CredentialBrokerService::class, IntegrationWiring::BINDINGS[$role] ?? null);
+		self::assertSame(CredentialBrokerService::class, IntegrationWiring::bindings()[$role] ?? null);
 	}//end testTheRoleIsBoundToTheService()
 
 	public function testTheRolesPartitionThePort(): void {

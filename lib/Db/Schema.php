@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
 use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
-use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Db\Schema\SchemaJson;
 use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
@@ -323,7 +322,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var array|null List of consumer organisation UUIDs
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	protected ?array $sharedWith = null;
 
@@ -1696,19 +1695,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		$this->authorizationCheck ??= new AuthorizationCheckState();
 		return $this->authorizationCheck;
 	}//end getAuthorizationCheck()
-
-	/**
-	 * Declared `x-openregister-*` annotation keys.
-	 *
-	 * Keys outside this set are dropped at save time so a typo
-	 * (e.g. `x-openregister-lifecycl` instead of `…-lifecycle`) is caught
-	 * early. PUBLIC because the import path compares only the keys that can
-	 * persist. The list and the reason for every entry live in
-	 * {@see AnnotationVocabulary::KEYS}; this is the same list.
-	 *
-	 * @var array<int, string>
-	 */
-	public const ANNOTATION_VOCABULARY = AnnotationVocabulary::KEYS;
 
 	/**
 	 * The `x-openregister-party` annotation, [] when the schema is not a party schema.

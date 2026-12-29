@@ -101,8 +101,10 @@ final class MagicColumnNullability {
 
 		return $change->statement(
 			columnName: $columnName,
-			sqlType: $sql->type(type: $columnDef['type'], column: $columnDef),
-			check: $sql->check(type: $columnDef['type'], name: $columnName)
+			restated: [
+				'type'  => $sql->type(type: $columnDef['type'], column: $columnDef),
+				'check' => $sql->check(type: $columnDef['type'], name: $columnName),
+			]
 		);
 	}//end statementFor()
 }//end class

@@ -93,8 +93,8 @@ final class FileStoragePortsTest extends TestCase {
 	}
 
 	public function testFilesBindsTheFileRecordsPortToItsMapper(): void {
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[ObjectFileRecordsInterface::class]);
-		$this->assertSame(FilesRegistrar::BINDINGS[FileMapperInterface::class], FilesRegistrar::BINDINGS[ObjectFileRecordsInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[ObjectFileRecordsInterface::class]);
+		$this->assertSame(FilesRegistrar::bindings()[FileMapperInterface::class], FilesRegistrar::bindings()[ObjectFileRecordsInterface::class]);
 	}
 
 	public function testTheFileNodeAndFolderPortsBindToTheFileService(): void {

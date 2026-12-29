@@ -75,35 +75,12 @@ use Psr\Log\LoggerInterface;
  */
 class ToolRegistryFacade {
 	/**
-	 * The verbs a tool name may carry, and the CRUD right each one describes.
+	 * The verbs a tool name may carry, and the CRUD right each one describes, read
+	 * once from tool-verbs.json as the `verbs` table.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, array<string, string>>|null
 	 */
-	private const VERBS = [
-		'create' => 'create',
-		'add' => 'create',
-		'new' => 'create',
-		'import' => 'create',
-		'send' => 'create',
-		'start' => 'create',
-		'list' => 'read',
-		'get' => 'read',
-		'read' => 'read',
-		'search' => 'read',
-		'find' => 'read',
-		'fetch' => 'read',
-		'show' => 'read',
-		'describe' => 'read',
-		'export' => 'read',
-		'update' => 'update',
-		'edit' => 'update',
-		'set' => 'update',
-		'patch' => 'update',
-		'move' => 'update',
-		'delete' => 'delete',
-		'remove' => 'delete',
-		'destroy' => 'delete',
-	];
+	private static ?array $verbTables = null;
 
 	/**
 	 * Constructor
@@ -328,10 +305,11 @@ class ToolRegistryFacade {
 	 */
 	private static function rightOf(string $name): string {
 		$spaced = preg_replace('/([a-z0-9])([A-Z])/', '$1 $2', $name);
+		$verbs  = self::verbTable(name: 'verbs');
 		foreach (preg_split('/[_.\s]+/', (string)$spaced) as $part) {
 			$verb = strtolower((string)$part);
-			if (isset(self::VERBS[$verb]) === true) {
-				return self::VERBS[$verb];
+			if (isset($verbs[$verb]) === true) {
+				return $verbs[$verb];
 			}
 		}
 
@@ -494,4 +472,22 @@ class ToolRegistryFacade {
 
 		return null;
 	}//end findOwningTool()
+
+	/**
+	 * One of the tables read from tool-verbs.json.
+	 *
+	 * @param string $name The table: verbs.
+	 *
+	 * @return array<string, string> The table.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function verbTable(string $name): array {
+		if (self::$verbTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/tool-verbs.json');
+			self::$verbTables = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$verbTables[$name];
+	}//end verbTable()
 }//end class

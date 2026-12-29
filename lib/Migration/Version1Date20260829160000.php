@@ -63,29 +63,9 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20260829160000 extends SimpleMigrationStep {
 
 	/**
-	 * The Dutch columns replaced by Version1Date20260818230000's English ones.
-	 *
-	 * Kept as its own list rather than referencing that migration's COLUMN_MAP: a migration is a
-	 * record of what the schema did on a given date, and must not change meaning because a later
-	 * edit changed a constant somewhere else.
-	 *
-	 * @var string[]
+	 * The JSON file beside this migration that holds the old Dutch columns it drops.
 	 */
-	private const OLD_DUTCH_COLUMNS = [
-		'naam',
-		'beschrijving',
-		'doelbinding',
-		'rechtsgrond',
-		'categorieen_betrokkenen',
-		'categorieen_persoonsgegevens',
-		'bewaartermijn',
-		'ontvangers',
-		'doorgifte_buiten_eu',
-		'technische_maatregelen',
-		'organisatorische_maatregelen',
-		'verwerkingsverantwoordelijke',
-		'contactgegevens_fg',
-	];
+	private const DATA_FILE = __DIR__ . '/old-processing-activity-columns.json';
 
 	/**
 	 * Drop any Dutch column still present, so the table matches what the entity writes.
@@ -132,7 +112,7 @@ class Version1Date20260829160000 extends SimpleMigrationStep {
 	 */
 	private function dropOldColumns(mixed $table): int {
 		$dropped = 0;
-		foreach (self::OLD_DUTCH_COLUMNS as $columnName) {
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['old_dutch_columns'] as $columnName) {
 			if ($table->hasColumn($columnName) === true) {
 				$table->dropColumn($columnName);
 				$dropped++;

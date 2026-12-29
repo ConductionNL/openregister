@@ -120,11 +120,40 @@ class RbacAccessCall {
 	/**
 	 * The rule-key columns of the schema, qualified with this call's prefix.
 	 *
+	 * Given a column reader and a table, a key also needs its column in that
+	 * table, so a rule on a column a diverged table lacks compiles to nothing
+	 * instead of failing the query (openregister#11364). A table whose columns
+	 * could not be read (an empty set) is judged by the schema alone.
+	 *
+	 * @param (\Closure(string): array<string, bool>)|null $tableColumns A table's columns (lowercased name => true), by table name.
+	 *
 	 * @return RuleColumns The columns.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function columns(): RuleColumns {
-		return new RuleColumns(schema: $this->schema, prefix: $this->columnPrefix);
+	public function columns(?\Closure $tableColumns = null): RuleColumns {
+		return new RuleColumns(schema: $this->schema, prefix: $this->columnPrefix, tableHas: $this->tableHas(tableColumns: $tableColumns));
 	}//end columns()
+
+	/**
+	 * Whether this call's table has a column, when its columns are known.
+	 *
+	 * @param (\Closure(string): array<string, bool>)|null $tableColumns A table's columns, by table name.
+	 *
+	 * @return (\Closure(string): bool)|null The check, or null when the columns are not known.
+	 */
+	private function tableHas(?\Closure $tableColumns): ?\Closure {
+		if ($tableColumns === null || $this->tableName === null || $this->tableName === '') {
+			return null;
+		}
+
+		$known = $tableColumns($this->tableName);
+		if ($known === []) {
+			return null;
+		}
+
+		return fn (string $column): bool => isset($known[strtolower($column)]);
+	}//end tableHas()
 
 	/**
 	 * Whether the caller is an administrator.

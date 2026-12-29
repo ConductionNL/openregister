@@ -51,63 +51,6 @@ class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
 
 	/**
-	 * The version info fields an app info block may give, with the value each takes when it gives none.
-	 *
-	 * @var array<string, string>
-	 */
-	private const VERSION_INFO_DEFAULTS = [
-		'version'     => 'unknown',
-		'name'        => 'OpenRegister',
-		'description' => '',
-		'author'      => 'Conduction',
-		'licence'     => 'EUPL-1.2',
-	];
-
-	/**
-	 * The JSON settings sections and the default of every key in them.
-	 *
-	 * Multitenancy is enabled by default, for proper data isolation.
-	 *
-	 * @var array<string, array<string, mixed>>
-	 */
-	private const SECTION_DEFAULTS = [
-		'rbac' => [
-			'enabled' => true,
-			'anonymousGroup' => 'public',
-			'defaultNewUserGroup' => 'viewer',
-			'defaultObjectOwner' => '',
-			'adminOverride' => true,
-		],
-		'multitenancy' => [
-			'enabled' => true,
-			'defaultUserTenant' => '',
-			'defaultObjectTenant' => '',
-			'publishedObjectsBypassMultiTenancy' => false,
-			'adminOverride' => true,
-		],
-		'retention' => self::RETENTION_PERIOD_DEFAULTS,
-		'organisation' => [
-			'default_organisation' => null,
-			'auto_create_default_organisation' => true,
-		],
-	];
-
-	/**
-	 * The flow engine switches: settings field => [app config key, default].
-	 *
-	 * These are administrator settings, deliberately: whether every hop is
-	 * audit-trailed is instance policy, not a per-user preference. Auditing is
-	 * write volume (one entry per node per run) and the step rows already
-	 * carry the operational history, so it is opt-in.
-	 *
-	 * @var array<string, array{0: string, 1: bool}>
-	 */
-	private const FLOW_SWITCHES = [
-		'auditEnabled' => ['flow_audit_enabled', false],
-		'killSwitch' => ['flow_kill_switch', false],
-	];
-
-	/**
 	 * Constructor for ConfigurationSettingsHandler
 	 *
 	 * @param IAppConfig                   $appConfig Configuration service.
@@ -247,7 +190,7 @@ class ConfigurationSettingsHandler {
 	}//end blobMigrationStatus()
 
 	/**
-	 * The flow engine settings: run history retention and the switches in FLOW_SWITCHES.
+	 * The flow engine settings: run history retention and the flow switches in configuration-settings-defaults.json.
 	 *
 	 * @return array<string, int|bool>
 	 */
@@ -255,7 +198,7 @@ class ConfigurationSettingsHandler {
 		$flow = [
 			'retentionDays' => (int)$this->appConfig->getValueString(AppIdentity::APP_ID, 'flow_run_retention_days', '31'),
 		];
-		foreach (self::FLOW_SWITCHES as $field => [$key, $default]) {
+		foreach (self::defaults(table: 'flowSwitches') as $field => [$key, $default]) {
 			$flow[$field] = $this->appConfig->getValueBool(AppIdentity::APP_ID, $key, $default);
 		}
 
@@ -265,29 +208,29 @@ class ConfigurationSettingsHandler {
 	/**
 	 * A stored JSON section over its defaults, or the defaults when nothing is stored.
 	 *
-	 * @param string $key The app config key, one of SECTION_DEFAULTS.
+	 * @param string $key The app config key, see sectionDefaults().
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function storedSection(string $key): array {
 		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
 		if (empty($stored) === true) {
-			return self::SECTION_DEFAULTS[$key];
+			return $this->sectionDefaults(key: $key);
 		}
 
-		return $this->overDefaults(defaults: self::SECTION_DEFAULTS[$key], values: json_decode($stored, true));
+		return $this->overDefaults(defaults: $this->sectionDefaults(key: $key), values: json_decode($stored, true));
 	}//end storedSection()
 
 	/**
 	 * Store a section as JSON, every default key taken from the given values when set there.
 	 *
-	 * @param string $key    The app config key, one of SECTION_DEFAULTS.
+	 * @param string $key    The app config key, see sectionDefaults().
 	 * @param mixed  $values The submitted section.
 	 *
 	 * @return array<string, mixed> The stored section.
 	 */
 	private function storeSection(string $key, $values): array {
-		$section = $this->overDefaults(defaults: self::SECTION_DEFAULTS[$key], values: $values);
+		$section = $this->overDefaults(defaults: $this->sectionDefaults(key: $key), values: $values);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, json_encode($section));
 
 		return $section;
@@ -498,7 +441,7 @@ class ConfigurationSettingsHandler {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'flow_run_retention_days', (string)$days);
 		}
 
-		foreach (self::FLOW_SWITCHES as $field => [$key, $default]) {
+		foreach (self::defaults(table: 'flowSwitches') as $field => [$key, $default]) {
 			$this->appConfig->setValueBool(AppIdentity::APP_ID, $key, (bool)($flow[$field] ?? $default));
 		}
 	}//end storeFlowSettings()
@@ -813,14 +756,58 @@ class ConfigurationSettingsHandler {
 	 */
 	private static function versionInfoOf(?array $appInfo): array {
 		$given = array_filter(
-			array: array_intersect_key((array) $appInfo, self::VERSION_INFO_DEFAULTS),
+			array: array_intersect_key((array) $appInfo, self::defaults(table: 'versionInfo')),
 			callback: static fn (mixed $value): bool => $value !== null
 		);
 
 		return array_merge(
-			self::VERSION_INFO_DEFAULTS,
+			self::defaults(table: 'versionInfo'),
 			$given,
 			['timestamp' => time(), 'date' => date('Y-m-d H:i:s')]
 		);
 	}//end versionInfoOf()
+	/**
+	 * The defaults of one JSON settings section.
+	 *
+	 * Multitenancy is enabled by default, for proper data isolation. The
+	 * retention section's defaults are the trait's RETENTION_PERIOD_DEFAULTS;
+	 * the others are read from configuration-settings-defaults.json.
+	 *
+	 * @param string $key The section's key: rbac, multitenancy, retention or organisation
+	 *
+	 * @return array<string, mixed> Every key of the section with its default
+	 */
+	private function sectionDefaults(string $key): array {
+		if ($key === 'retention') {
+			return self::RETENTION_PERIOD_DEFAULTS;
+		}
+
+		return self::defaults(table: 'sections')[$key];
+	}//end sectionDefaults()
+
+	/**
+	 * One of the default tables, read once per process from
+	 * configuration-settings-defaults.json beside this class.
+	 *
+	 * - `versionInfo`: the version info fields an app info block may give, with
+	 *   the value each takes when it gives none.
+	 * - `sections`: the JSON settings sections (other than retention) and the
+	 *   default of every key in them.
+	 * - `flowSwitches`: the flow engine switches, as settings field => [app
+	 *   config key, default]. These are administrator settings, deliberately:
+	 *   whether every hop is audit-trailed is instance policy, not a per-user
+	 *   preference. Auditing is write volume (one entry per node per run) and
+	 *   the step rows already carry the operational history, so it is opt-in.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<string, mixed> The table
+	 */
+	private static function defaults(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/configuration-settings-defaults.json'), true, 4, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end defaults()
+
 }//end class

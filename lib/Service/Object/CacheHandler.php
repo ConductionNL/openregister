@@ -302,25 +302,28 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	}//end logDebug()
 
 	/**
-	 * Count lookups of one cache for the metrics endpoint; counting never fails a lookup.
+	 * Count lookups of one cache for the metrics endpoint, hits before misses; counting never fails a lookup.
 	 *
-	 * @param string $cache The cache (`object`, `name`).
-	 * @param bool   $hit   Whether the lookups were answered from the cache.
-	 * @param int    $count The number of lookups; nothing is counted below 1.
+	 * @param string                         $cache  The cache (`object`, `name`).
+	 * @param array{hit?: int, miss?: int}   $counts The lookups answered from the cache and those that were not;
+	 *                                               a count below 1 is not recorded.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
-	private function countLookups(string $cache, bool $hit, int $count=1): void {
-		if ($count < 1 || $this->runtime->metrics === null) {
-			return;
-		}
+	private function countLookups(string $cache, array $counts): void {
+		foreach (['hit' => true, 'miss' => false] as $outcome => $hit) {
+			$count = ($counts[$outcome] ?? 0);
+			if ($count < 1 || $this->runtime->metrics === null) {
+				continue;
+			}
 
-		try {
-			$this->runtime->metrics->recordCacheLookup(cache: $cache, hit: $hit, count: $count);
-		} catch (\Throwable $e) {
-			return;
+			try {
+				$this->runtime->metrics->recordCacheLookup(cache: $cache, hit: $hit, count: $count);
+			} catch (\Throwable $e) {
+				continue;
+			}
 		}
 	}//end countLookups()
 
@@ -372,13 +375,13 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		// Check cache first.
 		if (($this->objectCache[$key] ?? null) !== null) {
 			$this->stats['hits']++;
-			$this->countLookups(cache: 'object', hit: true);
+			$this->countLookups(cache: 'object', counts: ['hit' => 1]);
 			return $this->objectCache[$key];
 		}
 
 		// Cache miss - load from database (RBAC + multitenancy enforced by find()).
 		$this->stats['misses']++;
-		$this->countLookups(cache: 'object', hit: false);
+		$this->countLookups(cache: 'object', counts: ['miss' => 1]);
 
 		return $this->loadObject(identifier: $identifier);
 	}//end getObject()
@@ -992,7 +995,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return array_filter(array_map(fn ($id) => $this->cachedObject(identifier: $id), $identifiers), fn ($obj) => $obj !== null);
 		}
 
-		return $this->bulkLoadObjects(identifiers: array_values($identifiersToLoad), registerId: $registerId, schemaIds: $schemaIds);
+		$scope = new ObjectPreloadScope(registerId: $registerId, schemaIds: $schemaIds);
+		return $this->bulkLoadObjects(identifiers: array_values($identifiersToLoad), scope: $scope);
 	}//end preloadObjects()
 
 	/**
@@ -1011,17 +1015,16 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Load objects in bulk and cache them; a failure is logged and loads nothing.
 	 *
-	 * @param array<int|string> $identifiers The identifiers to load.
-	 * @param int|null          $registerId  The register to look in first.
-	 * @param list<int>|null    $schemaIds   The schemas to look in before the register.
+	 * @param array<int|string>  $identifiers The identifiers to load.
+	 * @param ObjectPreloadScope $scope       The register and schemas to look in first.
 	 *
 	 * @return ObjectEntity[] The objects found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function bulkLoadObjects(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
+	private function bulkLoadObjects(array $identifiers, ObjectPreloadScope $scope): array {
 		try {
-			$objects = $this->findForPreload(identifiers: $identifiers, registerId: $registerId, schemaIds: $schemaIds);
+			$objects = $this->findForPreload(identifiers: $identifiers, scope: $scope);
 			array_walk($objects, fn (ObjectEntity $object) => $this->cacheObject(object: $object));
 			$this->stats['preloads'] += count($objects);
 			return $objects;
@@ -1037,26 +1040,25 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Load objects by identifier: from the given schemas' tables first, then one register's tables, then every table.
 	 *
-	 * @param array<int|string> $identifiers The identifiers to load.
-	 * @param int|null          $registerId  The register to look in first.
-	 * @param list<int>|null    $schemaIds   The schemas to look in before the register.
+	 * @param array<int|string>  $identifiers The identifiers to load.
+	 * @param ObjectPreloadScope $scope       The register and schemas to look in first.
 	 *
 	 * @return ObjectEntity[] The objects found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function findForPreload(array $identifiers, int|null $registerId, array|null $schemaIds = null): array {
-		if ($schemaIds === null || $schemaIds === []) {
-			return $this->findInRegister(identifiers: $identifiers, registerId: $registerId);
+	private function findForPreload(array $identifiers, ObjectPreloadScope $scope): array {
+		if ($scope->namesSchemas() === false) {
+			return $this->findInRegister(identifiers: $identifiers, registerId: $scope->registerId);
 		}
 
-		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $schemaIds);
+		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $scope->schemaIds);
 		$missing = self::notFound(identifiers: $identifiers, objects: $objects);
 		if ($missing === []) {
 			return $objects;
 		}
 
-		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $registerId));
+		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $scope->registerId));
 	}//end findForPreload()
 
 	/**
@@ -1833,7 +1835,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		}
 
 		$this->stats['name_misses']++;
-		$this->countLookups(cache: 'name', hit: false);
+		$this->countLookups(cache: 'name', counts: ['miss' => 1]);
 
 		return $this->loadSingleName(identifier: $identifier);
 	}//end getSingleObjectName()
@@ -1909,7 +1911,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 */
 	private function memoisedName(string $key): array {
 		$this->stats['name_hits']++;
-		$this->countLookups(cache: 'name', hit: true);
+		$this->countLookups(cache: 'name', counts: ['hit' => 1]);
 		return ['name' => ($this->visibleNames(candidates: [$key => $this->nameCache[$key]])[$key] ?? null)];
 	}//end memoisedName()
 
@@ -1951,7 +1953,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function takeDistributedName(string $key, array $envelope): array {
 		$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 		$this->stats['name_hits']++;
-		$this->countLookups(cache: 'name', hit: true);
+		$this->countLookups(cache: 'name', counts: ['hit' => 1]);
 		return ['name' => ($this->visibleNames(candidates: [$key => $envelope['n']])[$key] ?? null)];
 	}//end takeDistributedName()
 
@@ -2139,8 +2141,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function collectNameCandidates(array $identifiers): NameLookupRun {
 		$run = $this->collectCachedNames(identifiers: $identifiers);
 		$this->collectDistributedNames(run: $run);
-		$this->countLookups(cache: 'name', hit: true, count: (count($identifiers) - count($run->missing)));
-		$this->countLookups(cache: 'name', hit: false, count: count($run->missing));
+		$this->countLookups(cache: 'name', counts: ['hit' => (count($identifiers) - count($run->missing)), 'miss' => count($run->missing)]);
 
 		if (empty($run->missing) === false) {
 			$this->loadNamesFromDatabase(run: $run);

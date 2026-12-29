@@ -53,62 +53,14 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private const CACHE_TTL = 60;
 
 	/**
-	 * Property names that indicate an email field.
+	 * The name patterns, read once from contact-matching-patterns.json: property names
+	 * that indicate an email (`emailProperties`), a name (`nameProperties`) or an
+	 * organisation (`organisationProperties`) field, and schema names indicating an
+	 * organisation-type schema (`organisationSchemas`).
 	 *
-	 * @var array<string>
+	 * @var array<string, list<string>>|null
 	 */
-	private const EMAIL_PROPERTY_PATTERNS = [
-		'email',
-		'e-mail',
-		'mail',
-		'emailadres',
-		'emailaddress',
-	];
-
-	/**
-	 * Property names that indicate a name field.
-	 *
-	 * @var array<string>
-	 */
-	private const NAME_PROPERTY_PATTERNS = [
-		'naam',
-		'name',
-		'voornaam',
-		'achternaam',
-		'firstname',
-		'lastname',
-		'first_name',
-		'last_name',
-		'fullname',
-		'full_name',
-		'volledigenaam',
-	];
-
-	/**
-	 * Property names that indicate an organization field.
-	 *
-	 * @var array<string>
-	 */
-	private const ORG_PROPERTY_PATTERNS = [
-		'organisation',
-		'organization',
-		'organisation',
-		'bedrijf',
-		'company',
-	];
-
-	/**
-	 * Schema name patterns indicating an organization-type schema.
-	 *
-	 * @var array<string>
-	 */
-	private const ORG_SCHEMA_PATTERNS = [
-		'organisat',
-		'company',
-		'bedrijf',
-		'organization',
-		'organisation',
-	];
+	private static ?array $patternLists = null;
 
 	/**
 	 * The distributed cache instance.
@@ -188,7 +140,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			search: fn (): array => $this->searchAndFilter(
 				query: (new ContactMatchQuery(searchTerm: $email, matchType: 'email'))
 					->withScoring(confidence: 1.0, exactMatch: true)
-					->withPatterns(propertyPatterns: self::EMAIL_PROPERTY_PATTERNS)
+					->withPatterns(propertyPatterns: self::patterns(name: 'emailProperties'))
 			)
 		);
 	}//end matchByEmail()
@@ -273,8 +225,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		return (new ContactMatchQuery(searchTerm: $organization, matchType: 'organization'))
 			->withScoring(confidence: 0.5, exactMatch: false)
 			->withPatterns(
-				propertyPatterns: array_merge(self::ORG_PROPERTY_PATTERNS, ['naam', 'name']),
-				schemaFilter: self::ORG_SCHEMA_PATTERNS
+				propertyPatterns: array_merge(self::patterns(name: 'organisationProperties'), ['naam', 'name']),
+				schemaFilter: self::patterns(name: 'organisationSchemas')
 			);
 	}//end organisationQuery()
 
@@ -504,7 +456,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 */
 	private function isEmailProperty(int|string $key): bool {
 		$keyLower = strtolower((string)$key);
-		foreach (self::EMAIL_PROPERTY_PATTERNS as $pattern) {
+		foreach (self::patterns(name: 'emailProperties') as $pattern) {
 			if (str_contains($keyLower, $pattern) === true) {
 				return true;
 			}
@@ -776,7 +728,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 */
 	private function isNameProperty(int|string $key): bool {
 		$keyLower = strtolower((string)$key);
-		foreach (self::NAME_PROPERTY_PATTERNS as $pattern) {
+		foreach (self::patterns(name: 'nameProperties') as $pattern) {
 			if (str_contains($keyLower, strtolower($pattern)) === true) {
 				return true;
 			}
@@ -784,4 +736,22 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 
 		return false;
 	}//end isNameProperty()
+
+	/**
+	 * One of the pattern lists read from contact-matching-patterns.json.
+	 *
+	 * @param string $name The list: emailProperties, nameProperties, organisationProperties or organisationSchemas.
+	 *
+	 * @return list<string> The patterns.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function patterns(string $name): array {
+		if (self::$patternLists === null) {
+			$json = (string) file_get_contents(__DIR__.'/contact-matching-patterns.json');
+			self::$patternLists = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$patternLists[$name];
+	}//end patterns()
 }//end class

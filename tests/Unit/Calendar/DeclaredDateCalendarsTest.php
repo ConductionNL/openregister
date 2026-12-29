@@ -29,11 +29,15 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
+use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
+use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -45,7 +49,6 @@ use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\DeadlineDateResolver;
 use OCA\OpenRegister\Service\Calendar\DeadlineLookup;
-use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedSources;
@@ -180,8 +183,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees)),
-				new IcalendarWriter()
+				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees))
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -326,8 +328,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			new ObjectCalendarFeedSources($container, $this->schemas, $this->views, $this->userManager),
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$container,
-				new IcalendarWriter()
+				$container
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -357,8 +358,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class)),
-				new IcalendarWriter()
+				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class))
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -486,12 +486,13 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$scope = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
-		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
+		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery()));
 	}
 
 	/**
@@ -520,21 +521,24 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 		$scope = new ObjectDateCalendarScope(
 			label: new ObjectDateCalendarLabel(displayName: 'View', color: '#000000'),
-			scopeType: CalendarFeedToken::SCOPE_VIEW,
-			scopeId: '12',
-			principalUri: 'principals/users/bob'
+			listing: new ObjectDateCalendarListing(
+				target: new ObjectDateCalendarTarget(scopeType: CalendarFeedToken::SCOPE_VIEW, scopeId: '12'),
+				principalUri: 'principals/users/bob'
+			)
 		);
 
 		$this->assertSame(
 			['no-start', 'dated'],
-			array_column($calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)), 'id')
+			array_column($calendars->searchResults($scope, new CalendarSearchQuery()), 'id')
 		);
 		$this->assertSame(
 			['dated'],
 			array_column(
 				$calendars->searchResults(
 					$scope,
-					new CalendarSearchQuery('', ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']], null, null)
+					new CalendarSearchQuery(
+						criteria: new CalendarSearchCriteria(options: ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']])
+					)
 				),
 				'id'
 			)

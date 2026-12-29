@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\IntegrationsMapperBindings;
 use OCA\OpenRegister\Db\PlatformMapperBindings;
 use OCA\OpenRegister\Db\ProcessesMapperBindings;
 use OCA\OpenRegister\Files\FilesRegistrar;
-use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
 use OCA\OpenRegister\Mcp\McpWiring;
@@ -85,7 +84,6 @@ final class BindingsInOneMapTest extends TestCase {
 		PlatformMapperBindings::class,
 		ComplianceMapperBindings::class,
 		ConfigurationMapperBindings::class,
-		ListenerBootstrap::class,
 		ListenerRegistrar::class,
 		PlatformListenerBindings::class,
 	];
@@ -119,7 +117,7 @@ final class BindingsInOneMapTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryIntegrationsServiceImplementsItsContract(): void {
-		foreach (IntegrationWiring::BINDINGS as $contract => $service) {
+		foreach (IntegrationWiring::bindings() as $contract => $service) {
 			$this->assertTrue(is_a($service, $contract, true), $service . ' implements ' . $contract);
 		}
 	}//end testEveryIntegrationsServiceImplementsItsContract()
@@ -148,7 +146,7 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\XwikiLinkServiceInterface::class => \OCA\OpenRegister\Service\XwikiLinkService::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
 			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheLinkServicesAreBoundByIntegrations()
@@ -166,7 +164,7 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\Credential\ProviderCatalogueInterface::class         => \OCA\OpenRegister\Service\Credential\ProviderCatalogue::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
 			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheCredentialServicesAreBoundByIntegrations()
@@ -185,7 +183,7 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class               => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
 			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheOtherIntegrationServicesAreBoundByIntegrations()
@@ -205,7 +203,7 @@ final class BindingsInOneMapTest extends TestCase {
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
 		foreach ($moved as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
 			$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 		}
 	}//end testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations()

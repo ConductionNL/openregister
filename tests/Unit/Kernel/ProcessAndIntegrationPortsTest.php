@@ -53,7 +53,7 @@ final class ProcessAndIntegrationPortsTest extends TestCase {
 	public function testTheCalendarEventServiceListsTheUserEvents(): void {
 		$this->assertTrue(is_subclass_of(CalendarEventService::class, UserCalendarEventsInterface::class));
 		$this->assertSame(['getAllUserEvents'], get_class_methods(UserCalendarEventsInterface::class));
-		$this->assertSame(CalendarEventService::class, IntegrationWiring::BINDINGS[UserCalendarEventsInterface::class]);
+		$this->assertSame(CalendarEventService::class, IntegrationWiring::bindings()[UserCalendarEventsInterface::class]);
 	}
 
 	public function testTheTaskMetricsProviderIsTheTaskGauge(): void {

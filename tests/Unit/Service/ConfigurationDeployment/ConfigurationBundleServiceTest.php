@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Db\ConfigurationBindingMapper;
@@ -120,9 +121,9 @@ final class ConfigurationBundleServiceTest extends TestCase {
 		);
 
 		$mapper->method('findAtAddress')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($rows): ?ConfigurationValue {
+			static function (ConfigurationAddress $address) use ($rows): ?ConfigurationValue {
 				foreach ($rows as $row) {
-					if ($row->getLayer() === $layer && $row->getLayerRef() === $ref && $row->getConfigKey() === $key) {
+					if ($row->getLayer() === $address->layer && $row->getLayerRef() === $address->layerRef && $row->getConfigKey() === $address->configKey) {
 						return $row;
 					}
 				}
