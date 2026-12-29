@@ -794,3 +794,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T04:38:07Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:43:08Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:51:54Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:09:51Z cb-3 end none no build possible: review queue taken by siblings, own PRs approved, claimed stories wait on openregister#21292, coverage and baseline slices held or done
+- 2026-12-29T05:09:51Z cb-3 run-end 45m reason:other: every ladder item was taken, held, done or blocked on openregister#21292 re-review stories:ConductionNL/dossiq#10899
