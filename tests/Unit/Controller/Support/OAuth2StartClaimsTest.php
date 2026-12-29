@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Controller\Support\OAuth2StartClaims;
 use OCA\OpenRegister\Controller\Support\OAuth2StartRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * A connection start reads its claims from the request, and refuses a credential the caller cannot manage.
  */
 #[CoversClass(OAuth2StartClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OAuth2StartRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class OAuth2StartClaimsTest extends TestCase {
 
 	/**

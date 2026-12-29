@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCA\OpenRegister\Service\File\DocumentRegisterMove;
@@ -32,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * Pins what a DocumentRegisterMove carries.
  */
 #[CoversClass(DocumentRegisterMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveOutcome::class)]
 class DocumentRegisterMoveTest extends TestCase {
 
 	/**

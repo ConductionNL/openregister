@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Form\FormDestination;
@@ -38,6 +39,7 @@ use RuntimeException;
  * An unknown schema is one finding; a found schema's mapping findings carry the step.
  */
 #[CoversClass(JourneyWriteDestinationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class JourneyWriteDestinationCheckTest extends TestCase {
 
 	/**

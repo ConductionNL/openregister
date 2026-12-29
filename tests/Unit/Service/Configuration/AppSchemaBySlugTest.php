@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Configuration\AppSchemaBySlug;
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/schema-import/spec.md
  */
 #[CoversClass(AppSchemaBySlug::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class AppSchemaBySlugTest extends TestCase
 {
 

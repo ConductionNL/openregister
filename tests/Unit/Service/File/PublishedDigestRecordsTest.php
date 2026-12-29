@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 #[CoversClass(PublishedDigestRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PublishedDigestRecordsTest extends TestCase {
 
 	/**

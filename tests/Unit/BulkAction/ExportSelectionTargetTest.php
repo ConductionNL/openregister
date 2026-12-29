@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\BulkAction;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\BulkAction\ExportSelectionAction;
 use OCA\OpenRegister\BulkAction\ExportSelectionFile;
 use OCA\OpenRegister\BulkAction\ExportSelectionTarget;
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 
 
 #[CoversClass(ExportSelectionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\ExportSelectionFile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ExportSelectionTargetTest extends TestCase {
 
 	/**

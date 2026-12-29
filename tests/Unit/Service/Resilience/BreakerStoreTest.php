@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Resilience;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\BreakerStore;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
@@ -40,6 +41,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(BreakerStore::class)]
 #[CoversClass(BreakerReporting::class)]
 #[CoversClass(CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
 final class BreakerStoreTest extends TestCase {
 
 	/**

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/retention-management/spec.md
  */
 #[CoversClass(ArchivalReviewAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
 final class ArchivalReviewAnswerTest extends TestCase {
 	/**
 	 * The review service validates every part of the answer and its result is returned as is.

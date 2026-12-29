@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Controller\Support\BulkJobOutcomeCsv;
 use OCA\OpenRegister\Controller\Support\BulkJobParams;
 use OCA\OpenRegister\Db\BulkJob;
@@ -37,6 +38,8 @@ use PHPUnit\Framework\TestCase;
  * The outcome file lists every member, quoted, reading the members a page at a time.
  */
 #[CoversClass(BulkJobOutcomeCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
 final class BulkJobOutcomeCsvTest extends TestCase {
 
 	/**

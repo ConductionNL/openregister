@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob\Support;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages;
 use OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob;
 use OCA\OpenRegister\Db\Task;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TaskSubstitutionPages::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class TaskSubstitutionPagesTest extends TestCase {
 
 	/**

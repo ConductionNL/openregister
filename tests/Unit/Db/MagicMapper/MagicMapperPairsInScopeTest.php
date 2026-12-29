@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -28,6 +29,8 @@ use ReflectionMethod;
  * Locks which pairs `pairsInScope` keeps for every combination of register and schema filter.
  */
 #[CoversClass(MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class MagicMapperPairsInScopeTest extends TestCase
 {
 

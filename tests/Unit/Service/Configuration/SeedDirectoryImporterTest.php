@@ -44,6 +44,7 @@ use RuntimeException;
 #[UsesClass(SeedReport::class)]
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
 class SeedDirectoryImporterTest extends TestCase {
 
 	/** The seed directory of one test. */
