@@ -22,7 +22,9 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 
 /**
@@ -88,20 +90,17 @@ final class ObjectRemoval {
 	private function removeFolderAndRecord(DeletionTarget $target): void {
 		$this->deleteObjectFolder(objectEntity: $target->object);
 
-		$this->store->objectEntityMapper->deleteObjectEntity(
-			entity: $target->object,
-			register: $target->register,
-			schema: $target->schema,
-			hardDelete: true,
+		$this->store->objectEntityMapper->deleteObjectIn(
+			table: new RegisterSchema(register: $target->register, schema: $target->schema),
 			// The guards were asked in delete(), before the folder was removed.
-			dispatchEvents: false
+			delete: new MagicObjectDelete(entity: $target->object, hardDelete: true, dispatchEvents: false)
 		);
 	}//end removeFolderAndRecord()
 
 	/**
 	 * Announce a permanent delete and, for a draft, leave its one audit-trail entry (decision 226).
 	 *
-	 * The mapper's deleteObjectEntity() never dispatches ObjectDeletedEvent, so listeners such as an
+	 * The mapper's deleteObjectIn() never dispatches ObjectDeletedEvent, so listeners such as an
 	 * external search-index sync only learn of a permanent delete from here.
 	 *
 	 * @param DeletionTarget $target The removed object.

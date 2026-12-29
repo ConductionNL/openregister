@@ -17,6 +17,7 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **GIVEN** a schema property is hidden via `hideOnCollection: true` or denied by `PropertyRbacHandler::canReadProperty()` for the current user
 - **WHEN** the same register/schema is exported to `pdf`, `csv`, and `excel` for that user
 - **THEN** the hidden/denied property SHALL be absent from all three outputs' header sets identically
+- @e2e exclude a column rule of the export service with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testBuildPdfSectionOmitsHiddenOnCollectionProperties and ::testBuildPdfSectionOmitsPropertyDeniedByRbac (PDF), Service\ExportServiceTest::testExportToCsvSkipsHiddenOnCollectionProperties and ::testExportToCsvWithRbacRestrictions (CSV), and Service\ExportServiceTest::testExportToExcelSkipsHiddenOnCollectionProperties and ::testExportToExcelSkipsRbacRestrictedProperties (Excel)
 
 #### Scenario: Empty result set still yields a valid PDF
 - **GIVEN** a schema with zero matching objects for the given filters
@@ -113,6 +114,7 @@ NOT fail the export.
 - **GIVEN** an instance without thematiq
 - **WHEN** the same export runs
 - **THEN** the file has the current layout and the export succeeds
+- @e2e exclude the absence of an app on the instance, not drivable on the shared CI stack that has thematiq; asserted by phpunit:Service\ExportServicePdfTest::testWithoutAProfileTheExportKeepsThePlainLayout (no house-style profile: the plain layout, and the export succeeds)
 
 ### Requirement: A single record exports as a PDF
 

@@ -116,7 +116,7 @@ class ObjectPresenceTrackerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotificationsBindsThePortToTheTracker(): void {
-		$this->assertSame(ObjectPresenceTracker::class, NotificationsWiring::BINDINGS[ObjectPresenceInterface::class]);
+		$this->assertSame(ObjectPresenceTracker::class, NotificationsWiring::bindings()[ObjectPresenceInterface::class]);
 		$this->assertSame(ObjectPresenceInterface::BEAT_SECONDS, PresenceServiceInterface::BEAT_SECONDS);
 	}//end testNotificationsBindsThePortToTheTracker()
 }//end class

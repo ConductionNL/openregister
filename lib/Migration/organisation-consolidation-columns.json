@@ -1,0 +1,125 @@
+{
+    "columns": {
+        "groups": [
+            "json",
+            {
+                "notnull": false,
+                "comment": "Nextcloud group IDs attached to this organisation (RBAC principals, not tenancy - ADR-002 Rule 3)"
+            }
+        ],
+        "storage_quota": [
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Storage quota in bytes (NULL = unlimited)"
+            }
+        ],
+        "bandwidth_quota": [
+            "bigint",
+            {
+                "notnull": false,
+                "comment": "Bandwidth quota in bytes per month (NULL = unlimited)"
+            }
+        ],
+        "request_quota": [
+            "integer",
+            {
+                "notnull": false,
+                "comment": "API request quota per day (NULL = unlimited)"
+            }
+        ],
+        "type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": "organisation",
+                "comment": "Discriminator: organisation|government|vendor|collaboration|department"
+            }
+        ],
+        "summary": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "Short summary for overview pages (OpenCatalogi `summary`)"
+            }
+        ],
+        "oin": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "comment": "Overheidsidentificatienummer"
+            }
+        ],
+        "tooi": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "comment": "TOOI identifier for the organisation"
+            }
+        ],
+        "rsin": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "comment": "RSIN (9 digits, 11-proef) of the non-natural person"
+            }
+        ],
+        "kvk": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "comment": "Chamber-of-Commerce (KvK) number"
+            }
+        ],
+        "pki": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "PKIoverheid certificate reference"
+            }
+        ],
+        "image": [
+            "text",
+            {
+                "notnull": false,
+                "comment": "Logo/avatar as a URL or base64 data URI"
+            }
+        ],
+        "registration_status": [
+            "string",
+            {
+                "notnull": false,
+                "length": 32,
+                "comment": "Registration lifecycle: concept|submitted|registered|rejected|merged"
+            }
+        ],
+        "merged_into": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "comment": "UUID of the surviving organisation when this one was merged away"
+            }
+        ],
+        "merged_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "comment": "When this organisation was merged away"
+            }
+        ]
+    },
+    "indexes": {
+        "openregister_org_oin_idx": [
+            "oin"
+        ],
+        "openregister_org_merged_idx": [
+            "merged_into"
+        ]
+    }
+}

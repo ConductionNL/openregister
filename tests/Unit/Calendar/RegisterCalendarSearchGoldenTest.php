@@ -35,7 +35,9 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -45,21 +47,22 @@ use Psr\Log\LoggerInterface;
  * limit and offset) and every warning. An unresolvable principal is refused
  * with no query at all. Compared with fixtures/register-calendar-search-golden.json;
  * set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Calendar\RegisterCalendar
- * @uses \OCA\OpenRegister\Calendar\CalendarDefinition
- * @uses \OCA\OpenRegister\Calendar\CalendarSearchQuery
- * @uses \OCA\OpenRegister\Calendar\RegisterCalendarSources
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Calendar\VeventComponents
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
+#[CoversClass(\OCA\OpenRegister\Calendar\RegisterCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\RegisterCalendarSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\VeventComponents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Calendar\CalendarSearchPage::class)]
 class RegisterCalendarSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/register-calendar-search-golden.json';
 

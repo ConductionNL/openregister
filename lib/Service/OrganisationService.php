@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
@@ -149,7 +150,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * active. The double-underscore prefix is rejected by Nextcloud's user-ID
 	 * validator, guaranteeing this identifier cannot collide with a real user.
 	 */
-	public const SYSTEM_USER_ID_DEFAULT = '__system__';
+	public const SYSTEM_USER_ID_DEFAULT = SystemUserId::DEFAULT_ID;
 
 	/**
 	 * Static cache for default organisation (shared across all instances)

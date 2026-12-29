@@ -18,6 +18,7 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapperPlatform;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -72,9 +73,7 @@ class MapperSortDirectionNormalisationTest extends TestCase {
 	public function testAgentMapperNormalisesTheDirection(mixed $direction, string $expected): void {
 		$mapper = new AgentMapper(
 			new AgentMapperPlatform($this->createMock(IDBConnection::class), $this->createMock(IEventDispatcher::class)),
-			$this->createMock(OrganisationMapper::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IGroupManager::class)
+			new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))
 		);
 
 		$this->assertSame($expected, $this->normalise(mapper: $mapper, direction: $direction));

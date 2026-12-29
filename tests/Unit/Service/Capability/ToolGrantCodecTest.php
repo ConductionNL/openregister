@@ -279,9 +279,9 @@ class ToolGrantCodecTest extends TestCase {
 	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
 	 */
 	public function testTheDerivedActionIsReadFromAThreeSegmentIdOnly(): void {
-		$this->assertSame(expected: 'delete', actual: ToolGrantCodec::derivedActionOf(id: 'openregister.case.delete'));
-		$this->assertNull(ToolGrantCodec::derivedActionOf(id: 'hermiq.sendMail'));
-		$this->assertNull(ToolGrantCodec::derivedActionOf(id: 'my.app.case.delete'));
-		$this->assertSame(expected: ['my', 'app', 'case', 'delete'], actual: ToolGrantCodec::segmentsOf(id: 'my.app.case.delete'));
+		$this->assertSame(expected: 'delete', actual: (new ToolGrantCodec())->derivedActionOf(id: 'openregister.case.delete'));
+		$this->assertNull(actual: (new ToolGrantCodec())->derivedActionOf(id: 'hermiq.sendMail'));
+		$this->assertNull(actual: (new ToolGrantCodec())->derivedActionOf(id: 'my.app.case.delete'));
+		$this->assertSame(expected: ['my', 'app', 'case', 'delete'], actual: (new ToolGrantCodec())->segmentsOf(id: 'my.app.case.delete'));
 	}//end testTheDerivedActionIsReadFromAThreeSegmentIdOnly()
 }//end class

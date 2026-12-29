@@ -45,36 +45,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewShareRulesInterface;
 
 /**
  * Resolves a caller's access to a saved view, and validates a share list.
  *
  * @spec openspec/specs/saved-search-views/spec.md
  */
-class ViewShareResolver implements ViewShareResolverInterface {
+class ViewShareResolver implements ViewShareResolverInterface, ViewShareRulesInterface {
 
 	/**
-	 * The access levels, widest first.
+	 * The access levels (owner, write, read) are declared on ViewShareRulesInterface.
 	 *
-	 * @var string
-	 */
-	public const ACCESS_OWNER = 'owner';
-
-	/**
-	 * A member of a group shared in `write` mode.
-	 *
-	 * @var string
-	 */
-	public const ACCESS_WRITE = 'write';
-
-	/**
-	 * A member of a group shared in `read` mode, or anybody on a public view.
-	 *
-	 * @var string
-	 */
-	public const ACCESS_READ = 'read';
-
-	/**
 	 * The modes a share may carry.
 	 *
 	 * @var string[]
@@ -230,6 +212,7 @@ class ViewShareResolver implements ViewShareResolverInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function mayAdministerAs(array $view, ViewerReach $reach): bool {
 		if ($reach->isAdmin === true) {
 			return true;

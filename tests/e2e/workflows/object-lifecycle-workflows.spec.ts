@@ -241,7 +241,7 @@ test.describe('workflow: soft-delete then restore', () => {
 	// Root cause: DeletedController.index() called searchObjectsPaginated()
 	// without a register/schema context, which always fell through to an empty
 	// result because objects live in per-register/schema magic tables. Fixed by
-	// scanning every magic table via MagicMapper::findDeletedAcrossAllMagicTables().
+	// scanning every magic table via MagicMapper::findDeletedAcross().
 	test('BUG-1: the soft-deleted object appears in GET /api/deleted', async ({
 		request,
 	}) => {
