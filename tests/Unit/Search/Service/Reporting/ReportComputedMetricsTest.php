@@ -169,4 +169,17 @@ final class ReportComputedMetricsTest extends TestCase {
 
 		$this->assertSame([], $this->sent, 'nothing reaches the aggregation runner');
 	}//end testAGroupedMetricRefusesSumExprBeforeAnythingIsSent()
+
+	public function testAGroupedMetricRefusesAPercentileBeforeAnythingIsSent(): void {
+		$query = $this->sectionQuery(static fn (): array => []);
+		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'MEDIAN(distance)'];
+		try {
+			$query->data(self::source(), $section, self::period());
+			$this->fail('a grouped MEDIAN is refused');
+		} catch (InvalidArgumentException $refused) {
+			$this->assertSame('PERCENTILE cannot be grouped; leave out groupBy', $refused->getMessage());
+		}
+
+		$this->assertSame([], $this->sent, 'nothing reaches the aggregation runner');
+	}//end testAGroupedMetricRefusesAPercentileBeforeAnythingIsSent()
 }//end class

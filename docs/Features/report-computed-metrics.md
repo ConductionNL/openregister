@@ -38,4 +38,4 @@ A `metric` section of a report template computes one figure from aggregations of
 - **Per group.** With `groupBy`, the expression is evaluated once for every value of that field. Each aggregation in it runs once, grouped. A group an aggregation has no row for counts as 0 there, and a division by zero leaves that group's value empty.
 - **To the cent.** The result is rounded to `decimals` (0 to 6, default 1), so `decimals: 2` gives an amount to the cent.
 - **Annualise.** `ANNUALISE(expr)` multiplies a monthly figure by 12. A second argument scales from another period: `'quarter'` (4) or `'week'` (52).
-- `DATEDIFF`, `SUMPRODUCT`, `SUMEXPR`, `WITHIN` and `GROUPS` have no grouped form; a section that combines one of them with `groupBy` is refused.
+- `DATEDIFF`, `SUMPRODUCT`, `SUMEXPR`, `MEDIAN`, `P<n>`, `WITHIN` and `GROUPS` have no grouped form; a section that combines one of them with `groupBy` is refused.

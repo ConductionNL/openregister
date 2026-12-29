@@ -43,6 +43,7 @@ final class ReportMetricGroups {
 		ReportMetricExpression::DATEDIFF,
 		ReportMetricExpression::SUMPRODUCT,
 		ReportMetricExpression::SUMEXPR,
+		ReportMetricExpression::PERCENTILE,
 		ReportMetricExpression::WITHIN,
 		ReportMetricExpression::GROUPS,
 	];
