@@ -35,7 +35,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use OCA\OpenRegister\Service\Object\UuidPattern;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Relation Cascade Handler
@@ -542,7 +541,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 		$createdUuids = [];
 		foreach ($propData as $object) {
 			// An item that already is a UUID reference is kept.
-			if (is_string($object) === true && Uuid::isValid($object) === true) {
+			if (is_string($object) === true && UuidFormat::isCanonical(value: $object) === true) {
 				$createdUuids[] = $object;
 				continue;
 			}

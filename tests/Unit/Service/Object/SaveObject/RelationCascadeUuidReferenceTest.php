@@ -68,4 +68,10 @@ class RelationCascadeUuidReferenceTest extends TestCase {
 	public function testUnknownUuidStillFallsBackToSlugs(): void {
 		$this->assertNull($this->handler()->resolveSchemaReference('00000000-0000-0000-0000-000000000000'));
 	}//end testUnknownUuidStillFallsBackToSlugs()
+
+	public function testAUuidItemOfAListIsKeptAsAReferenceInEitherLetterCase(): void {
+		$uuids = [self::UUID, strtoupper(self::UUID)];
+
+		$this->assertSame($uuids, $this->handler()->cascadeMultipleObjects($uuids));
+	}//end testAUuidItemOfAListIsKeptAsAReferenceInEitherLetterCase()
 }//end class
