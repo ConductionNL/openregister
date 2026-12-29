@@ -87,7 +87,7 @@ final class ErrorMessagesDeclaration {
 		$messages = self::keyedMessages(messages: $property[self::KEY], path: $path);
 		foreach ($messages as $keyword => $message) {
 			self::assertKeyword(keyword: (string)$keyword, path: $path);
-			self::assertMessage(message: $message, keyword: (string)$keyword, path: $path);
+			self::assertMessage(message: $message, where: self::KEY.'.'.$keyword."' at '$path'");
 		}
 	}//end assert()
 
@@ -132,26 +132,23 @@ final class ErrorMessagesDeclaration {
 	 * Refuse a message that is neither a non-empty string nor a language map of them.
 	 *
 	 * @param mixed  $message The declared message.
-	 * @param string $keyword The keyword it answers.
-	 * @param string $path    The property's path in the schema.
+	 * @param string $where   The key it answers and the property's path, for the refusal.
 	 *
 	 * @throws Exception Naming the property and the key.
 	 *
 	 * @return void
 	 */
-	private static function assertMessage(mixed $message, string $keyword, string $path): void {
+	private static function assertMessage(mixed $message, string $where): void {
 		if (is_string($message) === true && trim($message) !== '') {
 			return;
 		}
 
 		if (self::isLanguageMap(message: $message) === false) {
-			throw new Exception(
-				"'".self::KEY.".$keyword' at '$path' must be a non-empty string or a map from language tags to strings"
-			);
+			throw new Exception("'$where must be a non-empty string or a map from language tags to strings");
 		}
 
 		foreach ($message as $language => $text) {
-			self::assertTranslation(language: (string)$language, text: $text, where: self::KEY.".$keyword' at '$path'");
+			self::assertTranslation(translation: ['language' => (string)$language, 'text' => $text], where: $where);
 		}
 	}//end assertMessage()
 
@@ -169,15 +166,16 @@ final class ErrorMessagesDeclaration {
 	/**
 	 * Refuse a translation whose tag is not BCP 47 or whose text is empty.
 	 *
-	 * @param string $language The language tag.
-	 * @param mixed  $text     The text.
-	 * @param string $where    The key and path, for the refusal.
+	 * @param array{language: string, text: mixed} $translation The language tag and the text.
+	 * @param string                               $where       The key and path, for the refusal.
 	 *
 	 * @throws Exception Naming the property and the key.
 	 *
 	 * @return void
 	 */
-	private static function assertTranslation(string $language, mixed $text, string $where): void {
+	private static function assertTranslation(array $translation, string $where): void {
+		['language' => $language, 'text' => $text] = $translation;
+
 		if (preg_match(PropertyValidatorHandler::LANGUAGE_TAG_PATTERN, $language) !== 1) {
 			throw new Exception("'$where uses '$language', which is not a valid BCP-47 language tag");
 		}

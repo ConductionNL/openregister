@@ -71,7 +71,7 @@ final class RedactionPdfRouteReader {
 		return [
 			RedactionLeakRoute::TEXT_UNDER_MARK => $lower,
 			RedactionLeakRoute::EMBEDDED_PREVIEW => $this->previews(lower: $lower, objects: $objects),
-			RedactionLeakRoute::XMP => $this->between(haystack: $lower, start: '<x:xmpmeta', end: '</x:xmpmeta>'),
+			RedactionLeakRoute::XMP => $this->between(haystack: $lower, markers: ['<x:xmpmeta', '</x:xmpmeta>']),
 			RedactionLeakRoute::EXIF => $this->properties(lower: $lower, objects: $objects),
 			RedactionLeakRoute::INCREMENTAL_UPDATE => $this->earlierRevisions(lower: $lower),
 			RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => $this->containing(objects: $objects, tokens: self::ANNOTATION_TOKENS),
@@ -181,9 +181,9 @@ final class RedactionPdfRouteReader {
 	 */
 	private function properties(string $lower, array $objects): string {
 		return $this->referenced(lower: $lower, objects: $objects, key: '/info')
-			. $this->between(haystack: $lower, start: '/info <<', end: '>>')
-			. $this->between(haystack: $lower, start: '/info<<', end: '>>')
-			. $this->between(haystack: $lower, start: "exif\x00", end: 'endstream');
+			. $this->between(haystack: $lower, markers: ['/info <<', '>>'])
+			. $this->between(haystack: $lower, markers: ['/info<<', '>>'])
+			. $this->between(haystack: $lower, markers: ["exif\x00", 'endstream']);
 	}//end properties()
 
 	/**

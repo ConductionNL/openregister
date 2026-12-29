@@ -83,4 +83,15 @@ final class TenancyUserOrganisationsPortTest extends TestCase {
 		);
 		$this->assertTrue(condition: is_subclass_of(object_or_class: OrganisationService::class, class: TenancyUserOrganisationsInterface::class));
 	}//end testThePortIsBoundToTheOrganisationService()
+
+	/**
+	 * The port takes no cache flag: a caller of the contract cannot bypass the cache.
+	 *
+	 * @return void
+	 */
+	public function testThePortTakesNoFlag(): void {
+		$method = new ReflectionMethod(objectOrMethod: TenancyUserOrganisationsInterface::class, method: 'getUserOrganisations');
+
+		$this->assertSame(expected: 0, actual: $method->getNumberOfParameters());
+	}//end testThePortTakesNoFlag()
 }//end class

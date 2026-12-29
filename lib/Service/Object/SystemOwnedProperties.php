@@ -82,7 +82,7 @@ final class SystemOwnedProperties {
 				continue;
 			}
 
-			if (self::changes(sent: $payload[$name], stored: $stored, name: $name) === true) {
+			if (self::changes(sent: $payload[$name], before: self::before(stored: $stored, name: $name)) === true) {
 				$violations[] = [
 					'property' => $name,
 					'rule'     => WriteRuleRefusedException::RULE_SYSTEM_OWNED,
@@ -97,17 +97,32 @@ final class SystemOwnedProperties {
 	/**
 	 * Whether a sent value sets (on a create) or changes (on an update) the property.
 	 *
-	 * @param mixed                     $sent   The value the client sent.
-	 * @param array<string, mixed>|null $stored The stored object on an update; null on a create.
-	 * @param string                    $name   The property.
+	 * @param mixed       $sent   The value the client sent.
+	 * @param list<mixed> $before Empty on a create; on an update, the one stored value.
 	 *
 	 * @return bool
 	 */
-	private static function changes(mixed $sent, array|null $stored, string $name): bool {
-		if ($stored === null) {
+	private static function changes(mixed $sent, array $before): bool {
+		if ($before === []) {
 			return $sent !== null;
 		}
 
-		return $sent != ($stored[$name] ?? null);
+		return $sent != $before[0];
 	}//end changes()
+
+	/**
+	 * The property's value before the write: empty on a create, else the one stored value.
+	 *
+	 * @param array<string, mixed>|null $stored The stored object on an update; null on a create.
+	 * @param string                    $name   The property.
+	 *
+	 * @return list<mixed>
+	 */
+	private static function before(array|null $stored, string $name): array {
+		if ($stored === null) {
+			return [];
+		}
+
+		return [$stored[$name] ?? null];
+	}//end before()
 }//end class

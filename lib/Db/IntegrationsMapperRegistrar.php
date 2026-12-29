@@ -75,9 +75,11 @@ final class IntegrationsMapperRegistrar {
 	 */
 	private static function webhookMapper(ContainerInterface $container): WebhookMapper {
 		return new WebhookMapper(
-			db: $container->get('OCP\IDBConnection'),
 			// Core's tenancy port, so this area names none of Core's tenancy code (Y51).
-			tenancy: $container->get(MapperTenancyInterface::class),
+			table: new TenantedTable(
+				db: $container->get('OCP\IDBConnection'),
+				tenancy: $container->get(MapperTenancyInterface::class)
+			),
 			appConfig: $container->get('OCP\IAppConfig'),
 			// Without it webhook CRUD never invalidates the interception flag
 			// WebhookService caches, so a new or removed interceptor is seen

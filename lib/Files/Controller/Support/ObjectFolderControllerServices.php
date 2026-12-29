@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\File\FolderCreation;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderBrowser;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderResponder;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderUploads;
@@ -39,7 +39,7 @@ final class ObjectFolderControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectFileAccess      $objectFileAccess The object rule for file actions.
+	 * @param ObjectFileAccessInterface      $objectFileAccess The object rule for file actions.
 	 * @param ObjectFolderBrowser   $browser          The folder tree of one object.
 	 * @param ObjectFolderUploads   $uploads          Stores a batch of uploads.
 	 * @param ObjectFolderResponder $responder        Turns outcomes and failures into responses.
@@ -47,7 +47,7 @@ final class ObjectFolderControllerServices {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		public readonly ObjectFileAccess $objectFileAccess,
+		public readonly ObjectFileAccessInterface $objectFileAccess,
 		public readonly ObjectFolderBrowser $browser,
 		public readonly ObjectFolderUploads $uploads,
 		public readonly ObjectFolderResponder $responder,

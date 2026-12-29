@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\Migration\IOutput;
  *
  * Idempotent: each table and column is added only when absent.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+ * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
  */
 class Version1Date20261113160000 extends TargetedMigrationStep {
 
@@ -46,7 +46,7 @@ class Version1Date20261113160000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The schema, changed or not.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-reader-may-follow-a-schemas-breaking-changes
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

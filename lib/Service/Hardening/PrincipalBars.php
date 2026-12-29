@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IAppConfig;
  * wrote stays readable and attributed (D-6). Lifting the bar restores the
  * account as it was. Both acts are written to the audit trail.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 class PrincipalBars implements PrincipalBarReaderInterface {
 
@@ -64,7 +64,7 @@ class PrincipalBars implements PrincipalBarReaderInterface {
 	 *
 	 * @return array<string, array{reason: string, barredBy: string, barredAt: string}> The bars.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function all(): array {
 		$stored = json_decode($this->appConfig->getValueString('openregister', self::CONFIG_KEY, '{}'), true);
@@ -86,7 +86,7 @@ class PrincipalBars implements PrincipalBarReaderInterface {
 	 *
 	 * @return array{reason: string, barredBy: string, barredAt: string}|null The bar.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	#[\Override]
 	public function barOf(string $userId): ?array {
@@ -104,7 +104,7 @@ class PrincipalBars implements PrincipalBarReaderInterface {
 	 *
 	 * @throws InvalidArgumentException Without an account, without a reason, or on the administrator's own account.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function bar(string $userId, string $reason, string $barredBy): array {
 		$userId = trim($userId);
@@ -128,7 +128,7 @@ class PrincipalBars implements PrincipalBarReaderInterface {
 	 *
 	 * @return array{reason: string, barredBy: string, barredAt: string} The bar now in force.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	private function recorded(string $userId, array $bar): array {
 		$bars   = $this->all();
@@ -148,7 +148,7 @@ class PrincipalBars implements PrincipalBarReaderInterface {
 	 *
 	 * @return bool True when a bar was lifted, false when the account was not barred.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function lift(string $userId, string $liftedBy): bool {
 		$bars = $this->all();

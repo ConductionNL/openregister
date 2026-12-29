@@ -36,17 +36,29 @@ namespace OCA\OpenRegister\Service\Survey;
 class SurveyResults {
 
 	/**
+	 * The disclosure and respondent rules. Stateless, so this class builds it itself.
+	 *
+	 * @var SurveyRules
+	 */
+	private readonly SurveyRules $rules;
+
+	/**
+	 * Answer sets as rows, one column per question. Stateless, so this class builds it itself.
+	 *
+	 * @var SurveyExportShaper
+	 */
+	private readonly SurveyExportShaper $shaper;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SurveyRecords      $records The survey, its questions and its answer sets.
-	 * @param SurveyRules        $rules   The disclosure and respondent rules.
-	 * @param SurveyExportShaper $shaper  Answer sets as rows, one column per question.
 	 */
 	public function __construct(
 		private readonly SurveyRecords $records,
-		private readonly SurveyRules $rules = new SurveyRules(),
-		private readonly SurveyExportShaper $shaper = new SurveyExportShaper(),
 	) {
+		$this->shaper = new SurveyExportShaper();
+		$this->rules = new SurveyRules();
 	}//end __construct()
 
 	/**

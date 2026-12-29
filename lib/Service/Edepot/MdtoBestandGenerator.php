@@ -225,7 +225,10 @@ class MdtoBestandGenerator {
 			$label = substr($type, ($slash + 1));
 		}
 
-		$this->writer->fillBegrip(element: $this->writer->element(parent: $parent, name: 'bestandsformaat'), begrip: new MdtoBegrip(label: $label, list: self::MEDIA_TYPE_LIST, code: $type));
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $parent, name: 'bestandsformaat'),
+			begrip: new MdtoBegrip(label: $label, list: self::MEDIA_TYPE_LIST, code: $type)
+		);
 	}//end addFormat()
 
 	/**
