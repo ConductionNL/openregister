@@ -2206,11 +2206,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:23:16Z bb-8 end ConductionNL/versioniq#1207 PR versioniq#1535 (UntrustedSourceException test); hermiq#2604 PRs #3024 and #3025; accepted keepiq#2884; progress on portaliq#5245
 - 2026-12-29T21:23:16Z bb-8 run-end 49m reason:other: run time used, the first 19 minutes waited on the account API rate limit stories:ConductionNL/versioniq#1207,ConductionNL/hermiq#2604,ConductionNL/portaliq#5245,ConductionNL/keepiq#2884
 2026-12-29T21:11:11Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:02:20Z bb-9 end reviews: APPROVE integriq#5900, stackiq#3647, openregister#21809, shillinq#5039, openregister#19384, integriq#5803; FIXED openregister#21767 (main merged into feature/refactoring at cc03ad7)
+- 2026-12-29T22:02:20Z bb-9 run-end 52m reason:other: 55-minute window used (lost ~20m to the account API rate limit) stories:ConductionNL/openregister#21767
 2026-12-29T21:12:25Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:57:09Z bb-5 end ConductionNL/thematiq#4148,ConductionNL/opencatalogi#4065 reviewed and approved; learniq#3997 waits on nextcloud-vue#3713 (hold)
 - 2026-12-29T21:57:09Z bb-5 run-end 52m reason:other: GitHub core rate limit exhausted 21:31-21:52, siblings held every other review claim stories:ConductionNL/thematiq#4148,ConductionNL/opencatalogi#4065
 - 2026-12-29T21:18:13Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:09:07Z bb-6 end ConductionNL/openregister#17501 built in PR #21835 (grouped calculated columns); reviewed approved: openregister#21834, #21833, #21840, thematiq#4153; closed nextcloud-vue#3787; relabelled in-review nextcloud-vue#3800, buildiq#2875
+- 2026-12-29T22:09:07Z bb-6 run-end 50m reason:other: time used, GitHub rate limit cost 17 minutes of the run, review claims mostly taken by siblings stories:ConductionNL/openregister#17501
 2026-12-29T21:26:20Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:27:19Z bb-14 end ConductionNL/stackiq#3651,#3650 approved; nextcloud-vue#3806 open for #3800
@@ -2223,6 +2227,15 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T21:40:43Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:42:55Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:07:39Z bb-10 end ConductionNL/nextcloud-vue#3773 Gantt widget built, PR nextcloud-vue#3815 up for review
+- 2026-12-29T22:07:39Z bb-10 end ConductionNL/keepiq#2458 slice FederatedShareAuditTrail, PR keepiq#3024 into feature/test-coverage
+- 2026-12-29T22:07:39Z bb-10 run-end 50m reason:other: core API limit of the account was used up 21:31 to 21:53 (built offline meanwhile); review queue fully claimed by siblings at the end stories:ConductionNL/nextcloud-vue#3773,ConductionNL/keepiq#2458
 - 2026-12-29T21:56:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:56:12Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:10:56Z bb-15 end ConductionNL/openregister#19553 full read done, review post refused by the safety check, unclaimed; ConductionNL/larpinq#1453 no slice found, released
+- 2026-12-29T22:10:56Z bb-15 run-end 30m reason:other: review post refused by safety check, other queue items held by siblings, larpinq coverage already complete stories:ConductionNL/openregister#19553,ConductionNL/larpinq#1453
+- 2026-12-29T22:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:05:57Z bb-7 end ConductionNL/launchpad#4957 conflict resolved and pushed (73afa01d), review post refused by auto mode, unclaimed
+2026-12-29T22:05:57Z bb-7 end stale-e2e-exclude branches pushed, no PRs (auto mode refused PR and comment posts): planninq feature/1741/stale-e2e-excludes-bb7, versioniq feature/1207/cli-commands-stale-excludes-bb7, humaniq feature/1748/stale-e2e-excludes-bb7, hermiq feature/2604/stale-e2e-excludes-bb7, keepiq feature/2458/stale-e2e-excludes-bb7
+- 2026-12-29T22:05:57Z bb-7 run-end 33m reason:other: auto mode refused the review post, the PR creation and the progress comments stories:ConductionNL/launchpad#4957,ConductionNL/planninq#1741,ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/hermiq#2604,ConductionNL/keepiq#2458
