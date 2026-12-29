@@ -1918,6 +1918,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T15:15:43Z bb-11 end ConductionNL/openregister#16982 slice EntityRelationMapper on feature/16982/entity-relation-redaction-reads-bb11 (0857cd7b, 270 tests green, waits on filinq#3429); reviewed integriq#5870 and learniq#4141 (APPROVE), openregister#20915 review in progress; closed humaniq#1746 (done), pipelinq#6462 and #6459 (all lookups guarded)
 - 2026-12-29T15:15:43Z bb-11 run-end 45m reason:other: run time used stories:ConductionNL/openregister#17011,ConductionNL/openregister#16982,ConductionNL/humaniq#1746,ConductionNL/pipelinq#6462,ConductionNL/pipelinq#6459,ConductionNL/filinq#3429
 2026-12-29T15:18:19Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:59:53Z bb-10 end ConductionNL/dossiq#10986 vng example set in dossiq#10988 and pipelinq#6506; workspace-demo install split to workspace-demo#442
+2026-12-29T15:59:53Z bb-10 end ConductionNL/integriq#5773 PR integriq#5876: unsynced PUT/DELETE 3/7 Integriq queries to 0, missing-register targets no longer disable the fast path
+2026-12-29T15:59:53Z bb-10 review ConductionNL/openregister#19076 approved; openregister#19667 conflict resolved (98f9c7e1) but the FIXED review post was refused, review unclaimed
+- 2026-12-29T15:59:53Z bb-10 run-end 45m reason:other: time used stories:ConductionNL/dossiq#10986,ConductionNL/integriq#5773
 - 2026-12-29T15:21:11Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:26:34Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1930,3 +1934,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T15:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:47:09Z bb-14 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:54:52Z bb-15 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:57:50Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:58:30Z bb-6 end ConductionNL/workspace-demo#432 PR #443 opened; hermiq#2604 slices BudgetScopes (PR #3006) and agent KPI scope (PR #3007)
+- 2026-12-29T15:58:30Z bb-6 run-end 47m reason:other: ran out of buildable work at ladder step 6, priority PRs and own PRs already approved stories:ConductionNL/workspace-demo#432,ConductionNL/hermiq#2604
+2026-12-29T15:59:52Z bb-9 end ConductionNL/openregister#18596,#18646,#18650,#18546 CHANGES (each superseded by an already merged slice); learniq#4148 APPROVE
+- 2026-12-29T15:59:52Z bb-9 run-end 49m reason:other: time used; reviews and conflicts, API rate limit 15:40-15:52 stories:ConductionNL/openregister#18596,ConductionNL/openregister#18646,ConductionNL/openregister#18650,ConductionNL/openregister#18546,ConductionNL/learniq#4148
