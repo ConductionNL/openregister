@@ -1248,3 +1248,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T09:42:13Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:48:42Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:59:02Z cc-8 end ConductionNL/pipelinq#6463 openspec change pushed (32de56f5), tickets half split to nextcloud-vue#3758; reviews: portaliq#5824, thematiq#4081/#4080(changes)/#4078/#4079/#4077/#4076, humaniq#1792, integriq#5785
+- 2026-12-29T09:59:02Z cc-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/pipelinq#6463,ConductionNL/nextcloud-vue#3758
