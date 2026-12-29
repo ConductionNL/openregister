@@ -28,6 +28,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\DuplicateDetection;
 use OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch;
 use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
@@ -95,11 +96,10 @@ class NearDuplicateSearchTest extends TestCase {
 		return new NearDuplicateSearch(
 			request: $this->request,
 			services: new DuplicateControllerServices(
-				$this->duplicates,
+				new DuplicateDetection($this->duplicates, $scope),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($this->userSession, $this->createMock(IGroupManager::class), new NullLogger()),
-				$scope
+				new ControllerSession($this->userSession, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}
