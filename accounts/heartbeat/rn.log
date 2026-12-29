@@ -1523,5 +1523,17 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T13:51:43Z rn-7 end ConductionNL/.github#1351 setup.sh starts dockerd (branch pushed); demo build blocked on proxy CA inside builds, claim kept
 - 2026-12-29T13:51:43Z rn-7 run-end 38m reason:other: time used, last story in progress with claim kept stories:ConductionNL/humaniq#2027,ConductionNL/integriq#5811,ConductionNL/.github#1351
 2026-12-29T13:41:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:48:35Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:25:49Z rn-3 end ConductionNL/openregister#21438 tag lookup fix finished, PR openregister#21611 open (Refs); reviewed filinq#3420, openregister#21591, openregister#21609, openregister#21612, openregister#21572, stackiq#3606 (approved); dossiq#10982 review post refused by auto mode, claim released
+- 2026-12-29T14:25:49Z rn-3 run-end 42m reason:other: review queue empty and every free coverage slice held by siblings; one refused review post stories:ConductionNL/openregister#21438
+2026-12-29T14:25:01Z rn-2 end ConductionNL/decidiq#3238 15 reviews posted (14 approve, 1 fixed), 2 coverage slices (decidiq#3538, #3540), openregister#21438 handed to Ruben with a QUESTION
+- 2026-12-29T14:25:01Z rn-2 run-end 43m reason:other: review queue emptied, two coverage slices opened, one decision story put to Ruben stories:ConductionNL/decidiq#3238,ConductionNL/openregister#21438
 2026-12-29T13:55:59Z rn-4 start
 - pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:35:41Z rn-4 end ConductionNL/humaniq#1913 slice: four stale phpmd baseline entries dropped (PR humaniq#2055); approved portaliq#5863, learniq#4116, #4115, #4127, openregister#21618, #21621
+- 2026-12-29T14:35:41Z rn-4 run-end 48m reason:other: review queue emptied to contested PRs, one refactoring slice opened stories:ConductionNL/humaniq#1913
+- 2026-12-29T14:09:40Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:20:49Z rn-6 end ConductionNL/humaniq#1913 two StaticAccess slices as PRs #2053 #2054 into feature/refactoring
+- 2026-12-29T14:20:49Z rn-6 run-end 30m reason:other: review queue empty, own PRs approved or blocked by hydra billing (hydra#982 checks refused by GitHub payments), took two refactoring slices stories:ConductionNL/humaniq#1913
+2026-12-29T14:19:42Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:23:23Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
