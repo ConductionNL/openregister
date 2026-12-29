@@ -224,3 +224,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T11:40:15Z rc-6 run-end 38m reason:other: review queue emptied by other workers, then coverage slices until the time was used stories:ConductionNL/portaliq#5084
 - 2026-12-29T20:02:46Z rc-6 start
 pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-29T20:15:21Z rc-6 end ConductionNL/keepiq#2962 board PR design-system#1620 opened
+- 2026-12-29T20:15:21Z rc-6 run-end 46m reason:other: story-progress, claimed review PRs were taken by siblings stories:ConductionNL/keepiq#2962
