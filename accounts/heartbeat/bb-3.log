@@ -50,3 +50,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:14:51Z bb-3 end ConductionNL/launchpad#4673 slice PR #5086 (FeedTokenTableBuilder::create)
 - 2026-12-29T00:14:51Z bb-3 run-end 17m reason:other: one slice PR built; priority PRs, own PRs and review queue had nothing for this account stories:ConductionNL/launchpad#4673
+2026-12-29T00:16:48Z bb-3 end ConductionNL/launchpad#4673 second slice PR #5087 (DashboardTranslationTableBuilder::create)
+- 2026-12-29T00:16:48Z bb-3 run-end 19m reason:other: two slice PRs built (#5086, #5087); own PRs and review queue had nothing for this account stories:ConductionNL/launchpad#4673
