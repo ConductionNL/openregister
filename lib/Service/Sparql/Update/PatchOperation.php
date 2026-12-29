@@ -39,11 +39,6 @@ namespace OCA\OpenRegister\Service\Sparql\Update;
 final class PatchOperation {
 
 	/**
-	 * The method that applies each operation to the last segment of its path.
-	 */
-	private const LEAF = ['set' => 'set', 'append' => 'append', 'unset' => 'clear', 'pull' => 'pull'];
-
-	/**
 	 * Build one operation.
 	 *
 	 * @param string $op    One of set, append, unset, pull.
@@ -97,8 +92,7 @@ final class PatchOperation {
 		}
 
 		if ($parts === []) {
-			$method = (self::LEAF[$this->op] ?? 'set');
-			return $this->$method(data: $data, key: $key);
+			return $this->applyLeaf(data: $data, key: $key);
 		}
 
 		$data[$key] = $this->applyAt(data: self::childOf(data: $data, key: $key), parts: $parts);
@@ -121,6 +115,23 @@ final class PatchOperation {
 
 		return $child;
 	}//end childOf()
+
+	/**
+	 * Apply the operation to the last segment of its path.
+	 *
+	 * @param array<int|string,mixed> $data The node holding the value.
+	 * @param string                  $key  The value's key.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private function applyLeaf(array $data, string $key): array {
+		return match ($this->op) {
+			'append' => $this->append(data: $data, key: $key),
+			'pull' => $this->pull(data: $data, key: $key),
+			'unset' => $this->clear(data: $data, key: $key),
+			default => $this->set(data: $data, key: $key),
+		};
+	}//end applyLeaf()
 
 	/**
 	 * Give the key the value.

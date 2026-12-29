@@ -111,7 +111,8 @@ final class GraphToObjectMapper {
 	public function map(bool $insert, array $quads): array {
 		$this->patches = [];
 		foreach ($this->byGraph(quads: $quads) as $graph => $triples) {
-			$this->mapGraph(insert: $insert, register: (string)$graph, triples: $triples);
+			$scope = new GraphScope(insert: $insert, register: (string) $graph, schemas: $this->catalogue->schemas(register: (string) $graph));
+			$this->mapGraph(scope: $scope, triples: $triples);
 		}
 
 		return array_values($this->patches);
@@ -137,147 +138,200 @@ final class GraphToObjectMapper {
 	 * @param list<array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>}> $quads The quads.
 	 *
 	 * @return array<string,list<array<int,array<string,mixed>>>>
+	 *
+	 * @throws UpdateRefusal graph_required for a quad outside a register graph.
 	 */
 	private function byGraph(array $quads): array {
 		$graphs = [];
 		foreach ($quads as $quad) {
-			$subject = self::label(term: $quad['triple'][0]);
-			if ($quad['graph'] === null) {
-				throw new UpdateRefusal(refusal: 'graph_required', iri: $subject, detail: 'an update names its register with GRAPH');
-			}
-
-			$register = null;
-			if (($quad['graph']['type'] ?? '') === 'iri') {
-				$register = $this->iris->resolveRegister(iri: (string)$quad['graph']['value']);
-			}
-
-			if ($register === null) {
-				throw new UpdateRefusal(refusal: 'graph_required', iri: self::label(term: $quad['graph']), detail: 'the graph is not a register');
-			}
-
-			$graphs[$register][] = $quad['triple'];
+			$graphs[$this->registerOf(quad: $quad)][] = $quad['triple'];
 		}
 
 		return $graphs;
 	}//end byGraph()
 
 	/**
+	 * The register a quad's graph names.
+	 *
+	 * @param array{graph: array<string,mixed>|null, triple: array<int,array<string,mixed>>} $quad The quad.
+	 *
+	 * @return string
+	 *
+	 * @throws UpdateRefusal graph_required when the quad has no graph or the graph is not a register.
+	 */
+	private function registerOf(array $quad): string {
+		if ($quad['graph'] === null) {
+			throw new UpdateRefusal(refusal: 'graph_required', iri: self::label(term: $quad['triple'][0]), detail: 'an update names its register with GRAPH');
+		}
+
+		$register = null;
+		if (($quad['graph']['type'] ?? '') === 'iri') {
+			$register = $this->iris->resolveRegister(iri: (string) $quad['graph']['value']);
+		}
+
+		if ($register === null) {
+			throw new UpdateRefusal(refusal: 'graph_required', iri: self::label(term: $quad['graph']), detail: 'the graph is not a register');
+		}
+
+		return $register;
+	}//end registerOf()
+
+	/**
 	 * Map the triples of one register graph.
 	 *
-	 * @param bool                                   $insert   Insert or delete.
-	 * @param string                                 $register The register slug.
-	 * @param list<array<int,array<string,mixed>>>   $triples  The triples.
+	 * @param GraphScope                           $scope   The register graph.
+	 * @param list<array<int,array<string,mixed>>> $triples The graph's triples.
 	 *
 	 * @return void
+	 *
+	 * @throws UpdateRefusal When a subject or triple cannot be mapped.
 	 */
-	private function mapGraph(bool $insert, string $register, array $triples): void {
+	private function mapGraph(GraphScope $scope, array $triples): void {
+		$subjects = self::bySubject(triples: $triples);
+		$top      = array_diff_key($subjects, self::heldNodes(triples: $triples));
+		$this->checkLimit(scope: $scope, count: count($top));
+		foreach ($top as $own) {
+			$subject = new SubjectScope(graph: $scope, triples: $own);
+			$this->applier->apply(walk: $scope->walk(subjects: $subjects), visit: $subject->visit(classified: $this->classify(subject: $subject)));
+		}
+	}//end mapGraph()
+
+	/**
+	 * The triples per subject key.
+	 *
+	 * @param list<array<int,array<string,mixed>>> $triples The triples.
+	 *
+	 * @return array<string,list<array<int,array<string,mixed>>>>
+	 */
+	private static function bySubject(array $triples): array {
 		$subjects = [];
-		$held     = [];
 		foreach ($triples as $triple) {
 			$subjects[self::key(term: $triple[0])][] = $triple;
+		}
+
+		return $subjects;
+	}//end bySubject()
+
+	/**
+	 * The keys of the blank nodes that are the object of a triple: nested nodes, not top-level subjects.
+	 *
+	 * @param list<array<int,array<string,mixed>>> $triples The triples.
+	 *
+	 * @return array<string,true>
+	 */
+	private static function heldNodes(array $triples): array {
+		$held = [];
+		foreach ($triples as $triple) {
 			if (($triple[2]['type'] ?? '') === 'bnode') {
 				$held[self::key(term: $triple[2])] = true;
 			}
 		}
 
-		$top = array_diff_key($subjects, $held);
-		if (count($this->patches) + count($top) > self::MAX_OBJECTS) {
+		return $held;
+	}//end heldNodes()
+
+	/**
+	 * Refuse an update that touches more than MAX_OBJECTS objects.
+	 *
+	 * @param GraphScope $scope The register graph.
+	 * @param int        $count The objects this graph adds.
+	 *
+	 * @return void
+	 *
+	 * @throws UpdateRefusal too_many_objects.
+	 */
+	private function checkLimit(GraphScope $scope, int $count): void {
+		if (count($this->patches) + $count > self::MAX_OBJECTS) {
 			throw new UpdateRefusal(
 				refusal: 'too_many_objects',
-				iri: $this->iris->registerIri(register: $register),
+				iri: $this->iris->registerIri(register: $scope->register),
 				detail: 'one update touches at most ' . self::MAX_OBJECTS . ' objects'
 			);
 		}
-
-		$schemas = $this->catalogue->schemas(register: $register);
-		foreach ($top as $own) {
-			$subject = $own[0][0];
-			[$patch, $node, $pointer] = $this->classify(insert: $insert, register: $register, schemas: $schemas, subject: $subject, triples: $own);
-			$walk = new Traversal(insert: $insert, subjects: $subjects);
-			$this->applier->apply(walk: $walk, visit: new NodeVisit(patch: $patch, node: $node, pointer: $pointer, triples: $own));
-		}
-	}//end mapGraph()
+	}//end checkLimit()
 
 	/**
 	 * Classify a subject: the patch it adds to, its node shape and its pointer.
 	 *
-	 * @param bool                                 $insert   Insert or delete.
-	 * @param string                               $register The register slug.
-	 * @param array<string,SchemaTarget>           $schemas  The register's schemas.
-	 * @param array<string,mixed>                  $subject  The subject term.
-	 * @param list<array<int,array<string,mixed>>> $triples  The subject's triples.
+	 * @param SubjectScope $subject The subject and its triples.
 	 *
 	 * @return array{0: ObjectPatch, 1: NodeShape, 2: string}
+	 *
+	 * @throws UpdateRefusal When the subject names no object it may change.
 	 */
-	private function classify(bool $insert, string $register, array $schemas, array $subject, array $triples): array {
-		$label = self::label(term: $subject);
-		if (($subject['type'] ?? '') === 'bnode') {
-			return $this->classifyBlank(insert: $insert, schemas: $schemas, triples: $triples, label: $label);
+	private function classify(SubjectScope $subject): array {
+		if ($subject->isBlank() === true) {
+			return $this->classifyBlank(subject: $subject);
 		}
 
-		$target = null;
-		if (($subject['type'] ?? '') === 'iri') {
-			$target = $this->iris->resolveObject(iri: (string)$subject['value']);
-		}
-
-		if ($target === null) {
-			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'the subject is not an object of this instance');
-		}
-
-		if ($target->object->table->register !== $register) {
-			throw new UpdateRefusal(refusal: 'cross_graph_subject', iri: $label, detail: 'the object lives in register ' . $target->object->table->register);
-		}
-
-		$schema = ($schemas[$target->object->table->schema] ?? null);
-		if ($schema === null) {
-			throw new UpdateRefusal(refusal: 'schema_not_in_register', iri: $label, detail: 'the register has no schema ' . $target->object->table->schema);
-		}
-
-		$exists = $this->catalogue->exists(object: $target->object);
-		$node   = $this->storedNode(insert: $insert, schema: $schema, target: $target, exists: $exists, label: $label);
-
-		$this->checkType(schema: $schema, triples: $triples, label: $label, nested: $target->isSkolem());
+		$target = $this->targetOf(subject: $subject);
+		[$node, $exists] = $this->storedNode(subject: $subject, target: $target);
+		self::checkType(subject: $subject, target: $target);
 		return [$this->patchFor(ref: $target->object, create: $exists === false), $node, $target->pointer];
 	}//end classify()
 
 	/**
-	 * The shape of the node an IRI subject names; only an insert at the object itself may create it.
+	 * The stored object (or nested node) an IRI subject names, in this register.
 	 *
-	 * @param bool         $insert Insert or delete.
-	 * @param SchemaTarget $schema The object's schema.
-	 * @param IriTarget    $target The resolved subject.
-	 * @param bool         $exists Whether the object is stored.
-	 * @param string       $label  The subject label.
+	 * @param SubjectScope $subject The subject.
 	 *
-	 * @return NodeShape
+	 * @return IriTarget
 	 *
-	 * @throws UpdateRefusal When the subject names no node of a stored object.
+	 * @throws UpdateRefusal foreign_subject or cross_graph_subject.
 	 */
-	private function storedNode(bool $insert, SchemaTarget $schema, IriTarget $target, bool $exists, string $label): NodeShape {
-		$node = $schema->shape->at(pointer: $target->pointer);
-		if ($node === null || ($exists === false && ($target->isSkolem() === true || $insert === false))) {
-			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'the subject names no node of a stored object');
+	private function targetOf(SubjectScope $subject): IriTarget {
+		$target = null;
+		if (($subject->subject()['type'] ?? '') === 'iri') {
+			$target = $this->iris->resolveObject(iri: (string) $subject->subject()['value']);
 		}
 
-		return $node;
+		if ($target === null) {
+			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $subject->iri(), detail: 'the subject is not an object of this instance');
+		}
+
+		$register = $target->object->table->register;
+		if ($register !== $subject->graph->register) {
+			throw new UpdateRefusal(refusal: 'cross_graph_subject', iri: $subject->iri(), detail: 'the object lives in register ' . $register);
+		}
+
+		return $target;
+	}//end targetOf()
+
+	/**
+	 * The shape of the node an IRI subject names, and whether its object exists;
+	 * only an insert at the object itself may create it.
+	 *
+	 * @param SubjectScope $subject The subject.
+	 * @param IriTarget    $target  The object it names.
+	 *
+	 * @return array{0: NodeShape, 1: bool}
+	 *
+	 * @throws UpdateRefusal foreign_subject when it names no node it may change.
+	 */
+	private function storedNode(SubjectScope $subject, IriTarget $target): array {
+		$schema = $subject->schemaOf(target: $target);
+		$exists = $this->catalogue->exists(object: $target->object);
+		$node   = $schema->shape->at(pointer: $target->pointer);
+		if ($node === null || ($exists === false && ($target->isSkolem() === true || $subject->graph->insert === false))) {
+			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $subject->iri(), detail: 'the subject names no node of a stored object');
+		}
+
+		return [$node, $exists];
 	}//end storedNode()
 
 	/**
 	 * A typed blank-node subject: a create with a minted uuid.
 	 *
-	 * @param bool                                 $insert  Insert or delete.
-	 * @param array<string,SchemaTarget>           $schemas The register's schemas.
-	 * @param list<array<int,array<string,mixed>>> $triples The node's triples.
-	 * @param string                               $label   The node label.
+	 * @param SubjectScope $subject The blank-node subject.
 	 *
 	 * @return array{0: ObjectPatch, 1: NodeShape, 2: string}
 	 *
-	 * @throws UpdateRefusal On a delete, which a blank node cannot name.
+	 * @throws UpdateRefusal On delete, or when the type names no schema.
 	 */
-	private function classifyBlank(bool $insert, array $schemas, array $triples, string $label): array {
-		$schema = $this->typedSchema(schemas: $schemas, triples: $triples, label: $label);
-		if ($insert === false) {
-			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'a blank node names no stored object to delete from');
+	private function classifyBlank(SubjectScope $subject): array {
+		$schema = $subject->typedSchema();
+		if ($subject->graph->insert === false) {
+			throw new UpdateRefusal(refusal: 'foreign_subject', iri: $subject->iri(), detail: 'a blank node names no stored object to delete from');
 		}
 
 		$ref = new ObjectRef(table: $schema->table, uuid: ($this->mint)());
@@ -285,50 +339,24 @@ final class GraphToObjectMapper {
 	}//end classifyBlank()
 
 	/**
-	 * The schema a blank node's `rdf:type` names.
+	 * Refuse an `rdf:type` other than the object's own schema type; a nested node's type is not checked.
 	 *
-	 * @param array<string,SchemaTarget>           $schemas The register's schemas.
-	 * @param list<array<int,array<string,mixed>>> $triples The node's triples.
-	 * @param string                               $label   The node label.
-	 *
-	 * @return SchemaTarget
-	 */
-	private function typedSchema(array $schemas, array $triples, string $label): SchemaTarget {
-		foreach ($triples as $triple) {
-			if (self::isType(triple: $triple) === false) {
-				continue;
-			}
-
-			foreach ($schemas as $schema) {
-				if ($schema->typeIri === ($triple[2]['value'] ?? null)) {
-					return $schema;
-				}
-			}
-
-			throw new UpdateRefusal(
-				refusal: 'schema_not_in_register',
-				iri: $label,
-				detail: 'no schema of the register has type ' . self::label(term: $triple[2])
-			);
-		}
-
-		throw new UpdateRefusal(refusal: 'foreign_subject', iri: $label, detail: 'a blank node without rdf:type names no object');
-	}//end typedSchema()
-
-	/**
-	 * Refuse an `rdf:type` other than the object's own schema type.
-	 *
-	 * @param SchemaTarget                         $schema  The object's schema.
-	 * @param list<array<int,array<string,mixed>>> $triples The subject's triples.
-	 * @param string                               $label   The subject IRI.
-	 * @param bool                                 $nested  Whether the subject is a nested node.
+	 * @param SubjectScope $subject The subject and its triples.
+	 * @param IriTarget    $target  The object it names.
 	 *
 	 * @return void
+	 *
+	 * @throws UpdateRefusal type_change_refused.
 	 */
-	private function checkType(SchemaTarget $schema, array $triples, string $label, bool $nested): void {
-		foreach ($triples as $triple) {
-			if (self::isType(triple: $triple) === true && $nested === false && ($triple[2]['value'] ?? null) !== $schema->typeIri) {
-				throw new UpdateRefusal(refusal: 'type_change_refused', iri: $label, detail: 'the object is of type ' . $schema->typeIri);
+	private static function checkType(SubjectScope $subject, IriTarget $target): void {
+		if ($target->isSkolem() === true) {
+			return;
+		}
+
+		$typeIri = $subject->schemaOf(target: $target)->typeIri;
+		foreach ($subject->triples as $triple) {
+			if (self::isType(triple: $triple) === true && ($triple[2]['value'] ?? null) !== $typeIri) {
+				throw new UpdateRefusal(refusal: 'type_change_refused', iri: $subject->iri(), detail: 'the object is of type ' . $typeIri);
 			}
 		}
 	}//end checkType()

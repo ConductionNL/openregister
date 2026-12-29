@@ -164,9 +164,17 @@ final class TermConverter {
 	private static function literalValue(PropertyShape $property, string $lexical): bool|int|float|string|null {
 		$type   = self::word(value: $property->get(key: 'type'));
 		$format = self::word(value: $property->get(key: 'format'));
-		$method = self::BY_TYPE[$type] ?? self::BY_FORMAT[$format] ?? self::STRUCTURED[$type] ?? 'plain';
+		$kind   = (self::BY_TYPE[$type] ?? self::BY_FORMAT[$format] ?? self::STRUCTURED[$type] ?? 'plain');
 
-		return self::$method(lexical: $lexical);
+		return match ($kind) {
+			'integer' => self::integer(lexical: $lexical),
+			'number' => self::number(lexical: $lexical),
+			'boolean' => self::boolean(lexical: $lexical),
+			'date' => self::matching(lexical: $lexical, pattern: self::DATE),
+			'dateTime' => self::matching(lexical: $lexical, pattern: self::DATE_TIME),
+			'none' => null,
+			default => $lexical,
+		};
 	}//end literalValue()
 
 	/**
@@ -230,28 +238,6 @@ final class TermConverter {
 	}//end boolean()
 
 	/**
-	 * An `xsd:date` lexical form, unchanged when it is one.
-	 *
-	 * @param string $lexical The lexical form.
-	 *
-	 * @return string|null
-	 */
-	private static function date(string $lexical): ?string {
-		return self::matching(lexical: $lexical, pattern: self::DATE);
-	}//end date()
-
-	/**
-	 * An `xsd:dateTime` lexical form, unchanged when it is one.
-	 *
-	 * @param string $lexical The lexical form.
-	 *
-	 * @return string|null
-	 */
-	private static function dateTime(string $lexical): ?string {
-		return self::matching(lexical: $lexical, pattern: self::DATE_TIME);
-	}//end dateTime()
-
-	/**
 	 * The lexical form when it matches the pattern, null otherwise.
 	 *
 	 * @param string $lexical The lexical form.
@@ -267,27 +253,4 @@ final class TermConverter {
 		return $lexical;
 	}//end matching()
 
-	/**
-	 * No literal fits an object or array property.
-	 *
-	 * @param string $lexical The lexical form.
-	 *
-	 * @return null
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Same signature as the other conversions.
-	 */
-	private static function none(string $lexical): null {
-		return null;
-	}//end none()
-
-	/**
-	 * Any other property keeps the lexical form.
-	 *
-	 * @param string $lexical The lexical form.
-	 *
-	 * @return string
-	 */
-	private static function plain(string $lexical): string {
-		return $lexical;
-	}//end plain()
 }//end class
