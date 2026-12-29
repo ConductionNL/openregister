@@ -58,7 +58,7 @@ class GovernmentRetentionFloorTest extends TestCase {
 		$this->floor(archival: true)->check(retention: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 		$this->floor(archival: false)->check(retention: 7776000000);
 		$this->floor(archival: true)->check(retention: null);
-		$this->assertSame(expected: 315360000000, actual: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
+		$this->assertSame(expected: 3653 * 86400 * 1000, actual: GovernmentRetentionFloor::MINIMUM_MILLISECONDS);
 	}//end testTenYearsOrNoGovernmentRecordPasses()
 
 	/**

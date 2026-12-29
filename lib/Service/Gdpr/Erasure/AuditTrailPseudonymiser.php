@@ -26,14 +26,12 @@ namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
-use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use Symfony\Component\Uid\UuidV4;
 
 /**
  * An erasure reaches the audit trail of the subject's objects, deleted ones
  * included. Every value in a stored diff (`changed`) that equals one of the
- * subject's values is replaced by a hashed identifier; the entry's `user`
+ * subject's values is replaced by its keyed pseudonym ({@see PseudonymKey}); the entry's `user`
  * field is never touched, because it names the acting official, not the
  * subject. No entry is deleted, so a legal hold keeps every entry. One
  * `gdpr.pseudonymized` entry records the act, and the hash chain is re-sealed
@@ -50,25 +48,14 @@ class AuditTrailPseudonymiser {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuditDiffStoreInterface $store The object's stored diffs.
-	 * @param AuditResealInterface    $chain The hash chain.
+	 * @param AuditTrailAccess $trail The object's stored diffs and the hash chain.
+	 * @param PseudonymKey     $key   Turns a value into its keyed pseudonym.
 	 */
 	public function __construct(
-		private readonly AuditDiffStoreInterface $store,
-		private readonly AuditResealInterface $chain,
+		private readonly AuditTrailAccess $trail,
+		private readonly PseudonymKey $key,
 	) {
 	}//end __construct()
-
-	/**
-	 * The hashed identifier a subject's value is replaced with.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string `pseudonym:` and the first 16 hex characters of the SHA-256 of the lower-cased value.
-	 */
-	public static function pseudonymOf(string $value): string {
-		return 'pseudonym:' . substr(hash('sha256', strtolower($value)), 0, 16);
-	}//end pseudonymOf()
 
 	/**
 	 * Pseudonymise the subject's values in one object's audit diffs.
@@ -90,8 +77,8 @@ class AuditTrailPseudonymiser {
 			return [];
 		}
 
-		$this->store->recordAct(entry: $this->actEntry(erasure: $erasure, entries: $rewritten));
-		$this->chain->resealFrom(fromId: min($rewritten));
+		$this->trail->store->recordAct(entry: $this->actEntry(erasure: $erasure, entries: $rewritten));
+		$this->trail->chain->resealFrom(fromId: min($rewritten));
 
 		return $rewritten;
 	}//end pseudonymise()
@@ -106,10 +93,10 @@ class AuditTrailPseudonymiser {
 	 */
 	private function rewriteDiffs(string $objectUuid, array $needles): array {
 		$rewritten = [];
-		foreach ($this->store->diffsOfObject(objectUuid: $objectUuid) as $id => $changed) {
+		foreach ($this->trail->store->diffsOfObject(objectUuid: $objectUuid) as $id => $changed) {
 			$scrubbed = $this->scrub(data: $changed, needles: $needles);
 			if ($scrubbed !== $changed) {
-				$this->store->rewriteDiff(id: (int) $id, changed: $scrubbed);
+				$this->trail->store->rewriteDiff(id: (int) $id, changed: $scrubbed);
 				$rewritten[] = (int) $id;
 			}
 		}
@@ -133,7 +120,7 @@ class AuditTrailPseudonymiser {
 			}
 
 			if (is_string($value) === true && in_array(strtolower(trim($value)), $needles, true) === true) {
-				$data[$key] = self::pseudonymOf(value: $value);
+				$data[$key] = $this->key->pseudonymOf(value: $value);
 			}
 		}
 

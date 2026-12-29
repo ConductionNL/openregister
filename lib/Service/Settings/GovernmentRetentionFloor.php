@@ -38,9 +38,10 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
  */
 class GovernmentRetentionFloor {
 	/**
-	 * Ten years of 365 days, in milliseconds, the unit `objectDeleteRetention` is stored in.
+	 * Ten calendar years at their longest (3,653 days, three of them leap days), in milliseconds, the unit
+	 * `objectDeleteRetention` is stored in.
 	 */
-	public const MINIMUM_MILLISECONDS = 315360000000;
+	public const MINIMUM_MILLISECONDS = 315619200000;
 
 	/**
 	 * Constructor.

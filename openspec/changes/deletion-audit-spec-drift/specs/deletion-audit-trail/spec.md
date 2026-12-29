@@ -119,7 +119,7 @@ When a data subject exercises their right to erasure (AVG Article 17), deletion 
 - **GIVEN** a data subject requests erasure of all their personal data
 - **AND** deletion audit trail entries exist that reference this person's data in the `changed` field
 - **WHEN** the erasure is processed
-- **THEN** personal data within the `changed` field of relevant audit entries MUST be pseudonymized (replaced with hashed identifiers)
+- **THEN** personal data within the `changed` field of relevant audit entries MUST be pseudonymized (replaced with identifiers hashed under a key the audit trail never holds, so they cannot be reversed by hashing candidate values)
 - **AND** the `user` field MUST NOT be pseudonymized if it refers to the acting official (not the data subject)
 - **AND** the audit entry MUST remain in the chain to preserve integrity
 - **AND** a new audit entry with action `gdpr.pseudonymized` MUST record the pseudonymization operation, naming the rewritten entries and no value of the subject
