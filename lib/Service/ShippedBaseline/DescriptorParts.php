@@ -92,11 +92,7 @@ class DescriptorParts {
 	private function flattenAt(array $descriptor, DescriptorPath $at): array {
 		$parts = [];
 		foreach ($descriptor as $key => $value) {
-			$path = ($at->prefix . self::SEPARATOR . (string)$key);
-			if ($at->prefix === '') {
-				$path = (string)$key;
-			}
-
+			$path = self::pathOf(at: $at, key: $key);
 			if ($this->descends(value: $value, depth: $at->depth) === true
 				&& in_array($path, GuardedAnnotations::WHOLE_PARTS, true) === false
 			) {
@@ -112,6 +108,22 @@ class DescriptorParts {
 
 		return $parts;
 	}//end flattenAt()
+
+	/**
+	 * The dotted path of a key under a path; a key at the top is its own path.
+	 *
+	 * @param DescriptorPath $at  The path so far.
+	 * @param int|string     $key The key.
+	 *
+	 * @return string The key's path.
+	 */
+	private static function pathOf(DescriptorPath $at, int|string $key): string {
+		if ($at->prefix === '') {
+			return (string) $key;
+		}
+
+		return $at->prefix.self::SEPARATOR.(string) $key;
+	}//end pathOf()
 
 	/**
 	 * Whether the walk goes into a value: a non-empty map above the depth bound.

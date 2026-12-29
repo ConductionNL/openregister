@@ -20,19 +20,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Puts a shapes document on a schema: parses it, cuts the slice for the
- * schema's class, and appends it to `configuration.shacl.shapes` through the
- * schema update path, so the version is bumped and the save rules (caps, body
- * parse) apply. Attaching to a schema whose mode is `off` (or absent) sets it
- * to `enforce`, unless the person attaching chose `warn` (decision 1).
+ * Puts a shapes document on a schema: the slice for the schema's class is
+ * appended to `configuration.shacl.shapes` through the schema update path, so
+ * the version is bumped and the save rules (caps, body parse) apply.
+ * Attaching to a schema whose mode is `off` (or absent) sets it to `enforce`,
+ * unless the person attaching chose `warn` (decision 1).
  *
  * Fetching a URL is the caller's: it hands over the fetched body with the
  * source record, so this class stays free of network access and the refresh
@@ -44,33 +42,22 @@ class ShapeAttachment
 {
 
 	/**
-	 * The keys a slice's `source` may carry (design 3.1).
-	 */
-	private const SOURCE_KEYS = ['kind', 'provider', 'reference', 'url', 'version', 'license'];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ShapesParser          $parser  Reads the document.
-	 * @param ShapeSlicer           $slicer  Cuts the slice for the class.
-	 * @param SchemaMapperInterface $schemas   The schema update path.
-	 * @param SchemaClassIri        $classIris Reads the schema's class IRI.
+	 * @param ShapeSlicing          $slicing Turns a document into a slice entry.
+	 * @param SchemaMapperInterface $schemas The schema update path.
 	 */
 	public function __construct(
-		private readonly ShapesParser $parser,
-		private readonly ShapeSlicer $slicer,
+		private readonly ShapeSlicing $slicing,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly SchemaClassIri $classIris=new SchemaClassIri(),
 	) {
 	}//end __construct()
 
 	/**
 	 * Attach a shapes document to a schema.
 	 *
-	 * @param Schema               $schema   The schema.
-	 * @param ShapesDocument       $document The document and where it came from.
-	 * @param string|null          $userId   Who attaches it, kept as `source.importedBy`.
-	 * @param string|null          $mode     `warn` to attach without enforcing; else `enforce` when the mode was off.
+	 * @param Schema         $schema   The schema.
+	 * @param ShapesDocument $document The document, who attaches it and the mode asked for.
 	 *
 	 * @return Schema The updated schema.
 	 *
@@ -78,15 +65,14 @@ class ShapeAttachment
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function attach(Schema $schema, ShapesDocument $document, ?string $userId, ?string $mode=null): Schema {
-		$slice = $this->sliceFor(schema: $schema, document: $document, userId: $userId);
-		$slice = ['uuid' => Uuid::v4()->toRfc4122()] + $slice;
+	public function attach(Schema $schema, ShapesDocument $document): Schema {
+		$slice = ['uuid' => Uuid::v4()->toRfc4122()] + $this->slicing->entryFor(schema: $schema, document: $document);
 
 		$shacl = $this->blockOf(schema: $schema);
 		$shacl['shapes'][] = $slice;
 		if (($shacl['mode'] ?? 'off') === 'off') {
 			$shacl['mode'] = 'enforce';
-			if ($mode === 'warn') {
+			if ($document->mode === 'warn') {
 				$shacl['mode'] = 'warn';
 			}
 		}
@@ -95,12 +81,10 @@ class ShapeAttachment
 	}//end attach()
 
 	/**
-	 * Re-slice a slice from a freshly fetched copy of its source document.
+	 * Re-slice the slice `$document->shape` from a freshly fetched copy of its source document.
 	 *
 	 * @param Schema         $schema   The schema.
-	 * @param string         $uuid     The slice.
-	 * @param ShapesDocument $document The fetched source document.
-	 * @param string|null    $userId   Who refreshes it.
+	 * @param ShapesDocument $document The fetched source document, naming the slice in `shape`.
 	 *
 	 * @return array{changed: bool, sha256: string, schema: Schema} Whether the document changed, its sha256 and the schema.
 	 *
@@ -108,15 +92,16 @@ class ShapeAttachment
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function refresh(Schema $schema, string $uuid, ShapesDocument $document, ?string $userId): array {
+	public function refresh(Schema $schema, ShapesDocument $document): array {
 		$shacl = $this->blockOf(schema: $schema);
+		$uuid  = (string) $document->shape;
 		$index = $this->indexOf(shacl: $shacl, uuid: $uuid);
 		$sha   = hash('sha256', $document->body);
 		if (($shacl['shapes'][$index]['sha256'] ?? null) === $sha) {
 			return ['changed' => false, 'sha256' => $sha, 'schema' => $schema];
 		}
 
-		$shacl['shapes'][$index] = ['uuid' => $uuid] + $this->sliceFor(schema: $schema, document: $document, userId: $userId);
+		$shacl['shapes'][$index] = ['uuid' => $uuid] + $this->slicing->entryFor(schema: $schema, document: $document);
 
 		return ['changed' => true, 'sha256' => $sha, 'schema' => $this->save(schema: $schema, shacl: $shacl)];
 	}//end refresh()
@@ -140,52 +125,6 @@ class ShapeAttachment
 
 		return $this->save(schema: $schema, shacl: $shacl);
 	}//end remove()
-
-	/**
-	 * The slice entry for a document, without its uuid.
-	 *
-	 * @param Schema         $schema   The schema.
-	 * @param ShapesDocument $document The document.
-	 * @param string|null    $userId   Who attaches it.
-	 *
-	 * @return array<string, mixed> The slice entry.
-	 */
-	private function sliceFor(Schema $schema, ShapesDocument $document, ?string $userId): array {
-		$classIri = $this->classIris->of(schema: $schema);
-		if ($classIri === null) {
-			throw new ShaclConfigurationException(errorCode: 'shapes_no_target', why: ['message' => 'The schema has no class IRI to match shapes against; set configuration.x-rdf-class.', 'detail' => ['classIri' => null, 'targetsFound' => []]]);
-		}
-
-		$graph  = $this->parser->parse(body: $document->body, format: $document->format, url: ($document->source['url'] ?? null));
-		$sliced = $this->slicer->slice(shapes: $graph, classIri: $classIri);
-
-		$source = array_intersect_key($document->source, array_flip(self::SOURCE_KEYS));
-		$source['fetchedAt']  = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$source['importedBy'] = $userId;
-
-		return [
-			'title' => self::titleOf(classIri: $classIri),
-			'format' => 'turtle',
-			'body' => $sliced['body'],
-			'sha256' => hash('sha256', $document->body),
-			'shapeCount' => $sliced['shapeCount'],
-			'targetIris' => $sliced['targetIris'],
-			'source' => $source,
-		];
-	}//end sliceFor()
-
-	/**
-	 * A slice's title: the class IRI's last segment, with its first letter capitalised.
-	 *
-	 * @param string $classIri The class IRI.
-	 *
-	 * @return string The title, `Nummeraanduiding` for `.../bag/nummeraanduiding`.
-	 */
-	private static function titleOf(string $classIri): string {
-		$tail = (string) preg_replace('/^.*[\/#]/', '', rtrim($classIri, '/#'));
-
-		return ucfirst(rawurldecode($tail));
-	}//end titleOf()
 
 	/**
 	 * The schema's shacl block, with a shapes list.
@@ -224,7 +163,10 @@ class ShapeAttachment
 			}
 		}
 
-		throw new ShaclConfigurationException(errorCode: 'shape_not_found', why: ['message' => 'The schema has no shapes slice '.$uuid.'.', 'detail' => ['shape' => $uuid]]);
+		throw new ShaclConfigurationException(
+			errorCode: 'shape_not_found',
+			why: ['message' => 'The schema has no shapes slice '.$uuid.'.', 'detail' => ['shape' => $uuid]]
+		);
 	}//end indexOf()
 
 	/**

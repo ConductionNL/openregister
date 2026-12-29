@@ -53,11 +53,9 @@ class ShapesParser
 	}//end __construct()
 
 	/**
-	 * Parse a shapes document.
+	 * Parse a shapes document; its URL, when it has one, is the base for relative IRIs.
 	 *
-	 * @param string      $body   The document.
-	 * @param string      $format `turtle`, `jsonld` or `auto`.
-	 * @param string|null $url    Where it came from, the base for relative IRIs.
+	 * @param ShapesDocument $document The document.
 	 *
 	 * @return Graph The shapes graph.
 	 *
@@ -65,20 +63,36 @@ class ShapesParser
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function parse(string $body, string $format='auto', ?string $url=null): Graph {
-		if (strlen($body) > self::MAX_DOCUMENT_BYTES) {
-			throw new ShaclConfigurationException(errorCode: 'shapes_too_large', why: ['message' => 'The shapes document is larger than 8 MiB; attach a smaller shapes file.', 'detail' => ['bytes' => strlen($body), 'limit' => self::MAX_DOCUMENT_BYTES]]);
-		}
-
-		$options = ['format' => $format];
-		if ($url !== null) {
-			$options['url'] = $url;
+	public function parse(ShapesDocument $document): Graph {
+		$bytes = strlen($document->body);
+		if ($bytes > self::MAX_DOCUMENT_BYTES) {
+			$message = 'The shapes document is larger than 8 MiB; attach a smaller shapes file.';
+			throw new ShaclConfigurationException(
+				errorCode: 'shapes_too_large',
+				why: ['message' => $message, 'detail' => ['bytes' => $bytes, 'limit' => self::MAX_DOCUMENT_BYTES]]
+			);
 		}
 
 		try {
-			return $this->parser->parse(body: $body, options: $options);
+			return $this->parser->parse(body: $document->body, options: array_filter(['format' => $document->format, 'url' => $document->url()]));
 		} catch (SchemaFetchException $failure) {
-			throw new ShaclConfigurationException(errorCode: 'shapes_parse_failed', why: ['message' => 'The shapes document could not be read: '.$failure->getMessage(), 'detail' => array_intersect_key($failure->detail, ['line' => true, 'column' => true, 'message' => true, 'url' => true])]);
+			throw self::unreadable(failure: $failure);
 		}
 	}//end parse()
+
+	/**
+	 * The refusal for a document the parser could not read.
+	 *
+	 * @param SchemaFetchException $failure The parser's rdf_parse_failed.
+	 *
+	 * @return ShaclConfigurationException shapes_parse_failed with line, column and message.
+	 */
+	private static function unreadable(SchemaFetchException $failure): ShaclConfigurationException {
+		$detail = array_intersect_key($failure->detail, ['line' => true, 'column' => true, 'message' => true, 'url' => true]);
+
+		return new ShaclConfigurationException(
+			errorCode: 'shapes_parse_failed',
+			why: ['message' => 'The shapes document could not be read: '.$failure->getMessage(), 'detail' => $detail]
+		);
+	}//end unreadable()
 }//end class

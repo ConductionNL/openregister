@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl;
 
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
@@ -47,6 +48,30 @@ class ShapesSource
 	private const GGM_SHAPES_FILE = 'Gemeentelijk Gegevensmodel Linked Data-shapes.ttl';
 
 	/**
+	 * The provider a URL without one is fetched through.
+	 */
+	private const BARE_PROVIDER = [
+		'id' => 'url',
+		'preset' => null,
+		'kind' => 'url',
+		'dialect' => 'rdf',
+		'title' => 'URL',
+		'enabled' => true,
+		'config' => [],
+		'license' => [],
+	];
+
+	/**
+	 * Formats by content type.
+	 */
+	private const TYPES = ['text/turtle' => 'turtle', 'application/ld+json' => 'jsonld'];
+
+	/**
+	 * Formats by file extension.
+	 */
+	private const EXTENSIONS = ['ttl' => 'turtle', 'jsonld' => 'jsonld'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaDocumentFetcher $fetcher   The safe fetcher.
@@ -61,9 +86,8 @@ class ShapesSource
 	/**
 	 * Fetch a shapes document by URL, through a provider when one is named.
 	 *
-	 * @param string      $url        The document's URL.
-	 * @param string|null $providerId The provider whose credentials, licence and release apply.
-	 * @param string|null $reference  The provider's reference, kept in the source.
+	 * @param string               $url The document's URL.
+	 * @param array<string, mixed> $via `provider` (whose credentials, licence and release apply) and `reference`, both optional.
 	 *
 	 * @return ShapesDocument The document with its source.
 	 *
@@ -72,27 +96,17 @@ class ShapesSource
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function fromUrl(string $url, ?string $providerId=null, ?string $reference=null): ShapesDocument {
-		$provider = $this->provider(providerId: $providerId);
-		$fetched  = $this->fetcher->get(provider: $provider, url: $url);
+	public function fromUrl(string $url, array $via=[]): ShapesDocument {
+		$providerId = ($via['provider'] ?? null);
+		$provider   = $this->provider(providerId: $providerId);
+		$fetched    = $this->fetcher->get(provider: $provider, url: $url);
 
 		$source = ['kind' => 'url', 'url' => $fetched->url];
 		if ($providerId !== null) {
-			$source = [
-				'kind' => 'provider',
-				'provider' => $provider->id,
-				'reference' => $reference,
-				'url' => $fetched->url,
-				'version' => ($provider->config['release'] ?? $provider->config['ref'] ?? null),
-				'license' => $provider->license,
-			];
+			$source = self::providerSource(provider: $provider, where: ['url' => $fetched->url, 'reference' => ($via['reference'] ?? null)]);
 		}
 
-		return new ShapesDocument(
-			body: $fetched->body,
-			format: self::formatOf(contentType: $fetched->contentType, url: $fetched->url),
-			source: array_filter($source, static fn (mixed $value): bool => $value !== null && $value !== [])
-		);
+		return new ShapesDocument(body: $fetched->body, about: ['format' => self::formatOf(fetched: $fetched), 'source' => $source]);
 	}//end fromUrl()
 
 	/**
@@ -100,30 +114,26 @@ class ShapesSource
 	 *
 	 * @param array<string, mixed> $slice The attached slice.
 	 *
-	 * @return ShapesDocument The document with its source.
+	 * @return ShapesDocument The document with its source, naming the slice in `shape`.
 	 *
 	 * @throws ShaclConfigurationException shapes_no_source_url when the slice came from no URL.
 	 * @throws SchemaFetchException unsafe_url, provider_unreachable or document_too_large.
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function forRefresh(array $slice): ShapesDocument {
 		$source = ($slice['source'] ?? []);
 		if (is_array($source) === false || is_string($source['url'] ?? null) === false || $source['url'] === '') {
-			throw new ShaclConfigurationException(errorCode: 'shapes_no_source_url', why: ['message' => 'This shapes slice was not attached from a URL, so it cannot be refreshed; attach the new file instead.', 'detail' => ['shape' => ($slice['uuid'] ?? null)]]);
+			throw new ShaclConfigurationException(
+				errorCode: 'shapes_no_source_url',
+				why: [
+					'message' => 'This shapes slice was not attached from a URL, so it cannot be refreshed; attach the new file instead.',
+					'detail' => ['shape' => ($slice['uuid'] ?? null)],
+				]
+			);
 		}
 
-		$providerId = null;
-		if (($source['kind'] ?? null) === 'provider' && is_string($source['provider'] ?? null) === true) {
-			$providerId = $source['provider'];
-		}
-
-		$reference = null;
-		if (is_string($source['reference'] ?? null) === true) {
-			$reference = $source['reference'];
-		}
-
-		return $this->fromUrl(url: $source['url'], providerId: $providerId, reference: $reference);
+		return $this->fromUrl(url: $source['url'], via: self::viaOf(source: $source))->with(about: ['shape' => ($slice['uuid'] ?? null)]);
 	}//end forRefresh()
 
 	/**
@@ -150,6 +160,42 @@ class ShapesSource
 	}//end providerShapesUrl()
 
 	/**
+	 * The provider and reference a slice's source was fetched through.
+	 *
+	 * @param array<string, mixed> $source The slice's source.
+	 *
+	 * @return array<string, string> `provider` and `reference`, when the source names them.
+	 */
+	private static function viaOf(array $source): array {
+		if (($source['kind'] ?? null) !== 'provider') {
+			return [];
+		}
+
+		return array_filter(['provider' => ($source['provider'] ?? null), 'reference' => ($source['reference'] ?? null)], 'is_string');
+	}//end viaOf()
+
+	/**
+	 * The source record of a document fetched through a provider.
+	 *
+	 * @param SchemaProvider       $provider The provider.
+	 * @param array<string, mixed> $where    The fetched `url` and the `reference`.
+	 *
+	 * @return array<string, mixed> The source, without empty entries.
+	 */
+	private static function providerSource(SchemaProvider $provider, array $where): array {
+		$source = [
+			'kind' => 'provider',
+			'provider' => $provider->id,
+			'reference' => $where['reference'],
+			'url' => $where['url'],
+			'version' => ($provider->config['release'] ?? $provider->config['ref'] ?? null),
+			'license' => $provider->license,
+		];
+
+		return array_filter($source, static fn (mixed $value): bool => $value !== null && $value !== []);
+	}//end providerSource()
+
+	/**
 	 * The named provider, or a bare one for a plain URL.
 	 *
 	 * @param string|null $providerId The provider.
@@ -160,23 +206,15 @@ class ShapesSource
 	 */
 	private function provider(?string $providerId): SchemaProvider {
 		if ($providerId === null) {
-			return new SchemaProvider(
-				record: [
-					'id' => 'url',
-					'preset' => null,
-					'kind' => 'url',
-					'dialect' => 'rdf',
-					'title' => 'URL',
-					'enabled' => true,
-					'config' => [],
-					'license' => [],
-				]
-			);
+			return new SchemaProvider(record: self::BARE_PROVIDER);
 		}
 
 		$provider = $this->providers->get(id: $providerId);
 		if ($provider === null) {
-			throw new ShaclConfigurationException(errorCode: 'shacl_config_invalid', why: ['message' => 'There is no schema provider '.$providerId.'.', 'detail' => ['key' => 'provider', 'provider' => $providerId]]);
+			throw new ShaclConfigurationException(
+				errorCode: 'shacl_config_invalid',
+				why: ['message' => 'There is no schema provider '.$providerId.'.', 'detail' => ['key' => 'provider', 'provider' => $providerId]]
+			);
 		}
 
 		return $provider;
@@ -185,21 +223,14 @@ class ShapesSource
 	/**
 	 * The document's format from its content type, else its file extension.
 	 *
-	 * @param string|null $contentType The response's content type.
-	 * @param string      $url         The final URL.
+	 * @param FetchedDocument $fetched The fetched document.
 	 *
 	 * @return string `turtle`, `jsonld` or `auto`.
 	 */
-	private static function formatOf(?string $contentType, string $url): string {
-		$type = strtolower(trim(explode(';', (string) $contentType)[0]));
-		if ($type === 'text/turtle' || preg_match('/\.ttl$/i', (string) parse_url($url, PHP_URL_PATH)) === 1) {
-			return 'turtle';
-		}
+	private static function formatOf(FetchedDocument $fetched): string {
+		$type      = strtolower(trim(explode(';', (string) $fetched->contentType)[0]));
+		$extension = strtolower(pathinfo((string) parse_url($fetched->url, PHP_URL_PATH), PATHINFO_EXTENSION));
 
-		if ($type === 'application/ld+json' || preg_match('/\.jsonld$/i', (string) parse_url($url, PHP_URL_PATH)) === 1) {
-			return 'jsonld';
-		}
-
-		return 'auto';
+		return (self::TYPES[$type] ?? self::EXTENSIONS[$extension] ?? 'auto');
 	}//end formatOf()
 }//end class

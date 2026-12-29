@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ShapesAttachRequest: attach shapes by URL now, or in the background when large.
+ * ShapesAttachRequest: attach the shapes at a URL to a schema.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -20,17 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
 
-use OCA\OpenRegister\BackgroundJob\ShaclAttachJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
-use OCP\BackgroundJob\IJobList;
 
 /**
  * The entry point of an attach by URL or provider: it fetches the document
- * once, attaches a document of up to 1 MiB in the request, and queues a
- * larger one as `ShaclAttachJob` with a "preparing" record (design 7). The
- * fetcher caches the document, so the job does not download it twice.
+ * once and hands it to the route, which attaches it in the request or queues
+ * it when it is over 1 MiB.
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
@@ -38,23 +35,14 @@ class ShapesAttachRequest
 {
 
 	/**
-	 * Documents above this size are attached in the background: 1 MiB.
-	 */
-	public const INLINE_LIMIT_BYTES = 1048576;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ShapesSource       $sources    Fetches the document.
-	 * @param ShapeAttachment    $attachment Slices and stores it.
-	 * @param ShaclAttachPending $pending    The "preparing" state.
-	 * @param IJobList           $jobList    The background job list.
+	 * @param ShapesSource      $sources Fetches the document.
+	 * @param ShapesAttachRoute $route   Attaches it now or queues it.
 	 */
 	public function __construct(
 		private readonly ShapesSource $sources,
-		private readonly ShapeAttachment $attachment,
-		private readonly ShaclAttachPending $pending,
-		private readonly IJobList $jobList,
+		private readonly ShapesAttachRoute $route,
 	) {
 	}//end __construct()
 
@@ -62,8 +50,8 @@ class ShapesAttachRequest
 	 * Attach the shapes at a URL to a schema.
 	 *
 	 * @param Schema               $schema  The schema.
-	 * @param string               $url     The document's URL.
-	 * @param array<string, mixed> $options `provider`, `reference`, `userId` and `mode`, each optional.
+	 * @param array<string, mixed> $request `url`, and optionally `provider`, `reference`, `userId`, `mode`, and `inline`
+	 *                                      (true attaches now whatever the size: the background job's own call).
 	 *
 	 * @return array{queued: bool, schema: Schema} Whether the attach was queued, and the schema (updated when it was not).
 	 *
@@ -72,46 +60,14 @@ class ShapesAttachRequest
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function attachUrl(Schema $schema, string $url, array $options=[]): array {
-		$document = $this->sources->fromUrl(
-			url: $url,
-			providerId: self::text(options: $options, key: 'provider'),
-			reference: self::text(options: $options, key: 'reference')
-		);
+	public function attachUrl(Schema $schema, array $request): array {
+		$document = $this->sources->fromUrl(url: (string) $request['url'], via: array_intersect_key($request, ['provider' => true, 'reference' => true]));
+		$document = $document->with(about: array_intersect_key($request, ['userId' => true, 'mode' => true]));
 
-		if (strlen($document->body) > self::INLINE_LIMIT_BYTES) {
-			$schemaId = (int) $schema->getId();
-			$this->pending->preparing(schemaId: $schemaId, url: $url);
-			$passed = array_intersect_key($options, array_flip(['provider', 'reference', 'userId', 'mode']));
-			$this->jobList->add(ShaclAttachJob::class, ['schemaId' => $schemaId, 'url' => $url] + $passed);
-
-			return ['queued' => true, 'schema' => $schema];
+		if (($request['inline'] ?? false) === true) {
+			return ['queued' => false, 'schema' => $this->route->attachNow(schema: $schema, document: $document)];
 		}
 
-		$updated = $this->attachment->attach(
-			schema: $schema,
-			document: $document,
-			userId: self::text(options: $options, key: 'userId'),
-			mode: self::text(options: $options, key: 'mode')
-		);
-
-		return ['queued' => false, 'schema' => $updated];
+		return $this->route->attach(schema: $schema, document: $document);
 	}//end attachUrl()
-
-	/**
-	 * An optional string option.
-	 *
-	 * @param array<string, mixed> $options The options.
-	 * @param string               $key     The key.
-	 *
-	 * @return string|null The value, or null.
-	 */
-	private static function text(array $options, string $key): ?string {
-		$value = ($options[$key] ?? null);
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end text()
 }//end class

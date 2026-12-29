@@ -44,17 +44,20 @@ final class SchemaClassIri
 	public function of(Schema $schema): ?string {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$jsonLd        = ($configuration['jsonld'] ?? []);
-		if (is_array($jsonLd) === false) {
-			$jsonLd = [];
-		}
+		$candidates    = [($configuration['x-rdf-class'] ?? null), (is_array($jsonLd) === true ? ($jsonLd['type'] ?? null) : null)];
+		$iris          = array_filter($candidates, static fn (mixed $candidate): bool => self::isIri(candidate: $candidate));
 
-		$candidates = [($configuration['x-rdf-class'] ?? null), ($jsonLd['type'] ?? null)];
-		foreach ($candidates as $candidate) {
-			if (is_string($candidate) === true && preg_match('#^[a-z][a-z0-9+.-]*:#i', $candidate) === 1) {
-				return $candidate;
-			}
-		}
-
-		return null;
+		return (array_values($iris)[0] ?? null);
 	}//end of()
+
+	/**
+	 * Whether a value is an absolute IRI (it has a scheme).
+	 *
+	 * @param mixed $candidate The value.
+	 *
+	 * @return bool True for an IRI.
+	 */
+	private static function isIri(mixed $candidate): bool {
+		return is_string($candidate) === true && preg_match('#^[a-z][a-z0-9+.-]*:#i', $candidate) === 1;
+	}//end isIri()
 }//end class

@@ -69,17 +69,15 @@ class ShaclAttachPending
 	 * Record why a queued attach failed.
 	 *
 	 * @param int                  $schemaId The schema.
-	 * @param string               $code     The refusal's code.
-	 * @param string               $message  The refusal's message.
-	 * @param array<string, mixed> $detail   The refusal's detail.
+	 * @param array<string, mixed> $refusal  The refusal: `error` (its code), `message` and `detail`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function failed(int $schemaId, string $code, string $message, array $detail=[]): void {
+	public function failed(int $schemaId, array $refusal): void {
 		$record = ($this->of(schemaId: $schemaId) ?? []);
-		$record = ['state' => 'failed', 'error' => $code, 'message' => $message, 'detail' => $detail] + $record;
+		$record = ['state' => 'failed', 'error' => ($refusal['error'] ?? 'shapes_attach_failed'), 'message' => ($refusal['message'] ?? ''), 'detail' => ($refusal['detail'] ?? [])] + $record;
 		$this->write(schemaId: $schemaId, record: $record);
 	}//end failed()
 
