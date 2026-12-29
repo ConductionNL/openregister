@@ -136,6 +136,8 @@ final class PlanGroupClauses {
 	 * @param Aggregate $aggregate The aggregate.
 	 *
 	 * @return string
+	 *
+	 * @throws InvalidPlan When a distinct GROUP_CONCAT is asked of SQLite, which takes no separator with DISTINCT.
 	 */
 	private function concat(Aggregate $aggregate): string {
 		$column = $this->clauses->column(ref: $aggregate->column ?? throw new InvalidPlan(message: 'GROUP_CONCAT needs a column'));
@@ -145,6 +147,10 @@ final class PlanGroupClauses {
 
 		if ($this->dialect->platform === 'mysql') {
 			return 'GROUP_CONCAT('.self::distinct(aggregate: $aggregate).$column.' SEPARATOR \' \')';
+		}
+
+		if ($aggregate->isDistinct() === true) {
+			throw new InvalidPlan(message: 'SQLite cannot join distinct values with a space: GROUP_CONCAT takes no separator with DISTINCT');
 		}
 
 		return 'GROUP_CONCAT('.$column.', \' \')';

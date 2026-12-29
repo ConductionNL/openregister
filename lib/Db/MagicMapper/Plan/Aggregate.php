@@ -69,22 +69,22 @@ final class Aggregate {
 	}//end __construct()
 
 	/**
-	 * Build an aggregate over the distinct values of a column, such as COUNT(DISTINCT ?x).
-	 *
-	 * @param string    $function One of FUNCTIONS.
-	 * @param string    $name     The output column the aggregate is selected as.
-	 * @param ColumnRef $column   The column aggregated.
+	 * This aggregate over the distinct values of its column, such as COUNT(DISTINCT ?x).
 	 *
 	 * @return self
 	 *
-	 * @throws InvalidPlan When the function is unknown.
+	 * @throws InvalidPlan When the aggregate has no column.
 	 */
-	public static function ofDistinct(string $function, string $name, ColumnRef $column): self {
-		$aggregate           = new self(function: $function, name: $name, column: $column);
+	public function distinct(): self {
+		if ($this->column === null) {
+			throw new InvalidPlan('A distinct aggregate needs a column');
+		}
+
+		$aggregate           = clone $this;
 		$aggregate->distinct = true;
 
 		return $aggregate;
-	}//end ofDistinct()
+	}//end distinct()
 
 	/**
 	 * Whether only distinct values are aggregated.
