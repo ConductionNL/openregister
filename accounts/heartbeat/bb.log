@@ -2021,3 +2021,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T17:55:46Z bb-9 run-end 53m reason:story-done-next-taken stories:ConductionNL/launchpad#5144
 2026-12-29T17:56:13Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:07:33Z bb-10 end ConductionNL/openregister#17037 five untested classes got unit tests in PR #21742; reviewed workspace-demo#446 (APPROVE); two #21587 slices were duplicates of open PRs and were dropped; REST limit 17:25-17:52
+- 2026-12-29T18:07:33Z bb-10 run-end 50m reason:other: run time used (GitHub REST limit 17:25-17:52) stories:ConductionNL/openregister#17037,ConductionNL/openregister#21587,ConductionNL/workspace-demo#405
