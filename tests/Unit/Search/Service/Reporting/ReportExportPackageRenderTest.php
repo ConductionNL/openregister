@@ -23,6 +23,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportExportPackageRender;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
@@ -61,7 +62,7 @@ final class ReportExportPackageRenderTest extends TestCase {
 		});
 
 		return new ReportTemplateGenerator(
-			$this->getMockBuilder(ReportSectionQuery::class)->disableOriginalConstructor()->getMock(),
+			new ReportRowSections($this->getMockBuilder(ReportSectionQuery::class)->disableOriginalConstructor()->getMock()),
 			$this->getMockBuilder(ReportRenderService::class)->disableOriginalConstructor()->getMock(),
 			new ReportTemplateServices(package: new ReportExportPackageRender($reader))
 		);
@@ -145,7 +146,7 @@ final class ReportExportPackageRenderTest extends TestCase {
 
 	public function testWithoutAPackageRendererThePackageIsRefused(): void {
 		$generator = new ReportTemplateGenerator(
-			$this->getMockBuilder(ReportSectionQuery::class)->disableOriginalConstructor()->getMock(),
+			new ReportRowSections($this->getMockBuilder(ReportSectionQuery::class)->disableOriginalConstructor()->getMock()),
 			$this->getMockBuilder(ReportRenderService::class)->disableOriginalConstructor()->getMock()
 		);
 		$this->expectException(InvalidArgumentException::class);

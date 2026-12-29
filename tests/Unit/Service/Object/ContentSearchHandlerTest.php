@@ -174,7 +174,7 @@ class ContentSearchHandlerTest extends TestCase {
 	/**
 	 * Two objects in different register/schema tables share the numeric id 42; a word only B's chunk holds finds B.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 *
 	 * @return void
 	 */
