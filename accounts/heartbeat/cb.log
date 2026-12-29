@@ -854,3 +854,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T07:37:25Z cb-6 run-end 30m reason:other: review queue held by siblings; built keepiq#2909 server half (keepiq#2912), closed stackiq#3032, one decidiq psalm slice (decidiq#3531); ended before 45m on tool friction stories:ConductionNL/keepiq#2909,ConductionNL/stackiq#3032,ConductionNL/decidiq#3477
 - 2026-12-29T07:40:56Z cb-7 end ConductionNL/openregister#21406 acted on Ruben's DECIDED on dossiq#10899: opened story #21406 and built the annotate verb for terminal tasks in openregister#21408 (11 tests, Task suite green); dossiq#10899 now depends on #21406 and #21288
 - 2026-12-29T07:40:56Z cb-7 run-end 44m reason:other: 45 minutes used stories:ConductionNL/openregister#21406,ConductionNL/dossiq#10899
+2026-12-29T07:43:58Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T07:51:02Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
