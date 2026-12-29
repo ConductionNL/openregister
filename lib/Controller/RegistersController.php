@@ -165,35 +165,35 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @var RegisterBundlesInterface
 	 */
-	private readonly RegisterBundlesInterface $bundles;
+	private RegisterBundlesInterface $bundles;
 
 	/**
 	 * Audit trail mapper for fetching log statistics
 	 *
 	 * @var AuditTrailMapperInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * Schema mapper for handling schema operations
 	 *
 	 * @var SchemaMapperInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * Register mapper for handling register operations
 	 *
 	 * @var RegisterMapperInterface
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private RegisterMapperInterface $registerMapper;
 
 	/**
 	 * The register service.
 	 *
 	 * @var RegisterServiceInterface
 	 */
-	private readonly RegisterServiceInterface $registerService;
+	private RegisterServiceInterface $registerService;
 
 	/**
 	 * The logger.
@@ -207,28 +207,28 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @var ControllerSession
 	 */
-	private readonly ControllerSession $session;
+	private ControllerSession $session;
 
 	/**
 	 * The user session.
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
+	private IUserSession $userSession;
 
 	/**
 	 * The container.
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * The group manager.
 	 *
 	 * @var IGroupManager
 	 */
-	private readonly IGroupManager $groupManager;
+	private IGroupManager $groupManager;
 
 	/**
 	 * The controller's injected services.

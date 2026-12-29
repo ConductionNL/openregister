@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -32,19 +33,33 @@ use OCA\OpenRegister\Db\Schema;
  */
 final class NestedHealTarget {
 	/**
+	 * The register.
+	 *
+	 * @var Register
+	 */
+	public readonly Register $register;
+
+	/**
+	 * The schema.
+	 *
+	 * @var Schema
+	 */
+	public readonly Schema $schema;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Register $register The register.
-	 * @param Schema   $schema   The schema.
-	 * @param int      $depth    How far from the saved object's schema this one is (0 is the saved schema).
+	 * @param RegisterSchema $table The register and schema whose table this is.
+	 * @param int            $depth How far from the saved object's schema this one is (0 is the saved schema).
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly Register $register,
-		public readonly Schema $schema,
+		RegisterSchema $table,
 		public readonly int $depth = 0,
 	) {
+		$this->register = $table->register;
+		$this->schema   = $table->schema;
 	}//end __construct()
 
 	/**
@@ -65,6 +80,6 @@ final class NestedHealTarget {
 	 * @return self
 	 */
 	public function nested(Register $register, Schema $schema): self {
-		return new self(register: $register, schema: $schema, depth: $this->depth + 1);
+		return new self(table: new RegisterSchema(register: $register, schema: $schema), depth: $this->depth + 1);
 	}//end nested()
 }//end class

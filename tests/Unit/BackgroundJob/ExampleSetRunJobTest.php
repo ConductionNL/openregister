@@ -14,7 +14,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 class ExampleSetRunJobTest extends TestCase {
 	public function testRunPerformsTheQueuedRunInsideABackgroundRun(): void {

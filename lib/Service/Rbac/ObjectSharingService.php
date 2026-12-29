@@ -312,7 +312,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @return array<string, mixed> The created grant.
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array {
