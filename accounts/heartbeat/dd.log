@@ -2630,3 +2630,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T13:19:05Z dd-5 end ConductionNL/openregister#21506 four PRs (#21559 helper exceptions, #21566 pure predicates, #21568 sync job and consent gate, #21561 rollback flag); claim kept
 - 2026-12-29T13:19:05Z dd-5 run-end 37m reason:other: story continued, next run continues it; review queue empty stories:ConductionNL/openregister#21506
 2026-12-29T13:21:30Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:52:32Z dd-1 end ConductionNL/openregister#18108 PR #21580 rewrites the bulk-deletion and export scenarios and links the personal-data read; #20378 conflict resolved (f017e074, 4c941e38); coverage slices #21583 FlowStepConditionReader, #21586 DestructionScopeReader
+- 2026-12-29T13:52:32Z dd-1 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#20378,ConductionNL/openregister#18108,ConductionNL/openregister#17037
