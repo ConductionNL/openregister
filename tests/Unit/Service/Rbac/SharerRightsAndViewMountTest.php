@@ -29,7 +29,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 class SharerRightsAndViewMountTest extends TestCase {
 

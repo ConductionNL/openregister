@@ -226,6 +226,41 @@ class FederationShareServiceTest extends TestCase {
 	}//end testAnUnknownPartIsRefusedAndNotStored()
 
 	/**
+	 * A field list is stored as named and judged with the share; no list stores null (REQ-FSE-006).
+	 *
+	 * @return void
+	 */
+	public function testAFieldListIsStoredAndJudgedWithTheShare(): void {
+		$captured = [];
+		$this->shareMapper->method('createFromArray')->willReturnCallback(
+			function (array $data) use (&$captured): FederatedShare {
+				$captured[] = $data;
+				return new FederatedShare();
+			}
+		);
+
+		$this->service->createOutgoingShare(['scope' => 'object', 'objectUri' => 'u-1', 'permissions' => 'read', 'fields' => ['title', 'status']]);
+		$this->service->createOutgoingShare(['scope' => 'object', 'objectUri' => 'u-1', 'permissions' => 'read']);
+
+		$this->assertSame(['title', 'status'], $captured[0]['fields']);
+		$this->assertSame(['title', 'status'], $this->judged[0]->getFields());
+		$this->assertNull($captured[1]['fields']);
+	}//end testAFieldListIsStoredAndJudgedWithTheShare()
+
+	/**
+	 * A field list on a share that may write is refused before anything is stored (REQ-FSE-006).
+	 *
+	 * @return void
+	 */
+	public function testAFieldListOnAWriteShareIsRefusedAndNotStored(): void {
+		$this->shareMapper->expects($this->never())->method('createFromArray');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('read-only');
+		$this->service->createOutgoingShare(['scope' => 'object', 'objectUri' => 'u-1', 'permissions' => 'read-write', 'fields' => ['title']]);
+	}//end testAFieldListOnAWriteShareIsRefusedAndNotStored()
+
+	/**
 	 * A share the caller may not grant is refused and never stored.
 	 *
 	 * @return void

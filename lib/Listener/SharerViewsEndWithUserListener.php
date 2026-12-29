@@ -15,14 +15,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\User\Events\BeforeUserDeletedEvent;
@@ -37,18 +37,18 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 class SharerViewsEndWithUserListener implements IEventListener {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param SharerFolderAccess $sharerAccess Ends the views and the grants made through them.
+	 * @param SharerViewsEndingInterface $sharerAccess Ends the views and the grants made through them.
 	 * @param LoggerInterface    $logger       Where a failure is reported.
 	 */
 	public function __construct(
-		private readonly SharerFolderAccess $sharerAccess,
+		private readonly SharerViewsEndingInterface $sharerAccess,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -60,7 +60,7 @@ class SharerViewsEndWithUserListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {

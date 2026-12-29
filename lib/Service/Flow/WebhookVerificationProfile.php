@@ -132,7 +132,7 @@ final class WebhookVerificationProfile {
 	 *
 	 * @throws InvalidArgumentException When the profile or an alternative is malformed.
 	 *
-	 * @spec openspec/changes/webhook-verification-alternatives/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
 	 */
 	public static function allFromConfig(array $config): array {
 		$profiles = [self::fromConfig(config: $config)];
