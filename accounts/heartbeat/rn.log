@@ -1661,9 +1661,14 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T20:10:01Z rn-8 run-end 40m reason:other: 45-minute budget nearly used after story PR and 16 reviews stories:ConductionNL/nextcloud-vue#3763
 - 2026-12-29T19:41:47Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:20:17Z rn-2 end ConductionNL/thematiq#3757 two per-group-theming slices (#4144, #4145); reviews: openregister#21789, #17546, #17553, portaliq#5901 approved; shillinq#4842, #4753 fixed and handed back; dossiq#10800 conflict resolved
+- 2026-12-29T20:25:29Z rn-2 run-end 45m reason:other: time used, reviews and conflict fixes done, two thematiq coverage slices stories:ConductionNL/thematiq#3757,ConductionNL/dossiq#10711,ConductionNL/openregister#17546,ConductionNL/openregister#17553,ConductionNL/shillinq#4842,ConductionNL/shillinq#4753
 - 2026-12-29T19:48:00Z rn-3 start
 2026-12-29T19:57:58Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:02:23Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:15:09Z rn-4 run-end 28m reason:review post refused by auto mode, other claims lost to siblings, no coverage gap found in thematiq stories:learniq#3800(accepted),shillinq#4836(unclaimed)
+- 2026-12-29T20:17:35Z rn-7 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:23:40Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
