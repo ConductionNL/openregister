@@ -2027,3 +2027,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T10:50:04Z rc-7 note: the run-end line above was written early; the run went on
 2026-12-29T10:50:04Z rc-7 end ConductionNL/.github#1332 fork #61 technical names merged into proto/base (tables#150, 392f1733): full unit suite 1975 OK, psalm 0, build OK; #62 next, claim kept
 - 2026-12-29T10:50:04Z rc-7 run-end 41m reason:other: time used, story continues stories:ConductionNL/.github#1332
+- 2026-12-29T10:57:46Z rc-8 end ConductionNL/openregister#21409 merged main into #21468 (conflicts resolved, tests pass); dossiq#10947 red frontend specs fixed (9edead2e); reviewed portaliq#5828 and learniq#4095 (approved); keepiq#2723 review in progress (claim kept)
+- 2026-12-29T10:57:46Z rc-8 run-end 41m reason:other: progress comment refused near the end, run closed with the remaining minutes too short for another review stories:ConductionNL/openregister#21409,ConductionNL/dossiq#10945
