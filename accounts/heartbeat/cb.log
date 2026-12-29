@@ -750,3 +750,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T02:53:38Z cb-1 end reviews openregister#21257, stackiq#3533, integriq#5791 approved
 - 2026-12-29T02:53:38Z cb-1 run-end 45m reason:other: used the time on one story slice and three reviews; queue emptied of claimable PRs stories:ConductionNL/dossiq#10899
+2026-12-29T02:57:28Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
