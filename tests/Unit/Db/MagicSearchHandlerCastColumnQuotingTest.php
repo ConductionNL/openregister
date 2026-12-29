@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCore;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -48,13 +50,17 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	protected function setUp(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 	}//end setUp()
 
