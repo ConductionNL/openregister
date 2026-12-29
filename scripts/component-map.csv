@@ -122,6 +122,7 @@ BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
 BackgroundJob/Support/DeferredEntryObjects.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/VaultBacklogMigrationJob.php,20,BackgroundJob,Integrations,Integrations/BackgroundJob/VaultBacklogMigrationJob.php,0,,Integrations
 BackgroundJob/ObjectCleanupJob.php,62,BackgroundJob,Service,Service/BackgroundJob/ObjectCleanupJob.php,0,,Core
 BackgroundJob/ObjectTextExtractionJob.php,16,BackgroundJob,Flows,Flows/BackgroundJob/ObjectTextExtractionJob.php,0,,Processes
@@ -948,6 +949,7 @@ Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
 Db/MagicMapper/MagicObjectReferenceShape.php,109,Db,Service,Service/Db/MagicMapper/MagicObjectReferenceShape.php,0,,Core
 Db/MagicMapper/MagicSchemaColumns.php,218,Db,Service,Service/Db/MagicMapper/MagicSchemaColumns.php,0,,Core
+Db/MagicMapper/SchemaConfigurationEntry.php,77,Db,Service,Service/Db/MagicMapper/SchemaConfigurationEntry.php,0,,Core
 Db/MagicMapper/MagicSearchHandler.php,2298,Db,Service,Service/Db/MagicMapper/MagicSearchHandler.php,5,,Core
 Db/MagicMapper/MagicStatisticsHandler.php,378,Db,Service,Service/Db/MagicMapper/MagicStatisticsHandler.php,0,,Core
 Db/MagicMapper/MagicTableDdl.php,27,Db,Service,Service/Db/MagicMapper/MagicTableDdl.php,0,,Core
@@ -977,6 +979,7 @@ Db/MagicMapper/RegistryLens.php,0,Db,Service,Service/Db/MagicMapper/RegistryLens
 Db/MagicMapper/SearchLeaf.php,36,Db,Service,Service/Db/MagicMapper/SearchLeaf.php,0,,Core
 Db/MagicMapper/SearchLeafScope.php,23,Db,Service,Service/Db/MagicMapper/SearchLeafScope.php,0,,Core
 Db/MagicMapper/SortRequest.php,15,Db,Service,Service/Db/MagicMapper/SortRequest.php,0,,Core
+Db/MagicMapper/StatisticsScope.php,,Db,,,0,,Kernel
 Db/MagicMapper/FieldOrder.php,,Db,,,,,Core
 Db/MagicMapper/TableStructureSync.php,14,Db,Service,Service/Db/MagicMapper/TableStructureSync.php,0,,Core
 Db/MagicMapper/TableSyncColumns.php,62,Db,Service,Service/Db/MagicMapper/TableSyncColumns.php,0,,Core
@@ -1133,13 +1136,13 @@ Event/AbstractPreWriteObjectEvent.php,14,Event,Event,Event/AbstractPreWriteObjec
 Event/AbstractReferenceValidationEvent.php,26,Event,Event,Event/AbstractReferenceValidationEvent.php,0,,Core
 Event/ActionEvaluatedEvent.php,41,Event,Event,Event/ActionEvaluatedEvent.php,0,,Core
 Event/AgentCreatedEvent.php,14,Event,Event,Event/AgentCreatedEvent.php,0,,Kernel
-Event/AgentDeletedEvent.php,14,Event,Event,Event/AgentDeletedEvent.php,0,,Integrations
+Event/AgentDeletedEvent.php,14,Event,Event,Event/AgentDeletedEvent.php,0,,Kernel
 Event/AgentRunRequestedEvent.php,71,Event,Event,Event/AgentRunRequestedEvent.php,19,,Processes
 Event/AgentUpdatedEvent.php,22,Event,Event,Event/AgentUpdatedEvent.php,0,,Kernel
 Event/AppWebhookEvents.php,87,Event,Event,Event/AppWebhookEvents.php,0,,Integrations
-Event/ApplicationCreatedEvent.php,14,Event,Event,Event/ApplicationCreatedEvent.php,0,,Kernel
-Event/ApplicationDeletedEvent.php,14,Event,Event,Event/ApplicationDeletedEvent.php,0,,Kernel
-Event/ApplicationUpdatedEvent.php,19,Event,Event,Event/ApplicationUpdatedEvent.php,0,,Kernel
+Event/ApplicationCreatedEvent.php,14,Event,Event,Event/ApplicationCreatedEvent.php,0,,Core
+Event/ApplicationDeletedEvent.php,14,Event,Event,Event/ApplicationDeletedEvent.php,0,,Core
+Event/ApplicationUpdatedEvent.php,19,Event,Event,Event/ApplicationUpdatedEvent.php,0,,Core
 Event/BulkActionRegistrationEvent.php,16,Event,Event,Event/BulkActionRegistrationEvent.php,5,,Processes
 Event/CaseItemTransitionedEvent.php,33,Event,Event,Event/CaseItemTransitionedEvent.php,0,,Processes
 Event/ConfigurationCreatedEvent.php,14,Event,Event,Event/ConfigurationCreatedEvent.php,0,,Kernel
@@ -2536,6 +2539,7 @@ Service/ContentScanService.php,198,Service,Compliance,Compliance/Service/Content
 Service/ContractBindings.php,96,Service,Configuration,Configuration/Service/ContractBindings.php,0,,Configuration
 Service/CospendLinkService.php,365,Service,Integrations,Integrations/Service/CospendLinkService.php,0,,Integrations
 Service/CountedRegisterImport.php,120,Service,Configuration,Configuration/Service/CountedRegisterImport.php,0,,Configuration
+Service/Credential/BrokerCallDispatch.php,123,Service,Integrations,Integrations/Service/Credential/BrokerCallDispatch.php,0,,Integrations
 Service/Credential/BrokerCallGuard.php,60,Service,Integrations,Integrations/Service/Credential/BrokerCallGuard.php,0,,Integrations
 Service/Credential/BrokerHttpCall.php,45,Service,Integrations,Integrations/Service/Credential/BrokerHttpCall.php,0,,Integrations
 Service/Credential/CredentialAccessDeniedException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialAccessDeniedException.php,22,,Integrations
@@ -2547,6 +2551,7 @@ Service/Credential/CredentialLock.php,58,Service,Integrations,Integrations/Servi
 Service/Credential/CredentialLookup.php,35,Service,Integrations,Integrations/Service/Credential/CredentialLookup.php,0,,Integrations
 Service/Credential/CredentialRelinkNotifier.php,51,Service,Integrations,Integrations/Service/Credential/CredentialRelinkNotifier.php,0,,Integrations
 Service/Credential/CredentialRelinkRequiredException.php,5,Service,Integrations,Integrations/Service/Credential/CredentialRelinkRequiredException.php,5,,Integrations
+Service/Credential/CredentialSecretReader.php,68,Service,Integrations,Integrations/Service/Credential/CredentialSecretReader.php,0,,Integrations
 Service/Credential/CredentialStore.php,8,Service,Integrations,Integrations/Service/Credential/CredentialStore.php,0,,Integrations
 Service/Credential/CredentialTokenSources.php,,Service,,,,,Integrations
 Service/Credential/CredentialStoreResolver.php,105,Service,Integrations,Integrations/Service/Credential/CredentialStoreResolver.php,1,,Integrations
@@ -4288,6 +4293,7 @@ Db/Schema/PresentationAnnotations.php,,Db,,,,,Kernel
 Db/Schema/PropertyFacetBlock.php,,Db,,,,,Kernel
 Db/Schema/PropertySourceConfigShape.php,,Db,,,,,Kernel
 Db/Schema/SchemaFieldTypes.php,,Db,,,,,Kernel
+Db/Schema/SchemaGrantEvaluator.php,,Db,,,,,Kernel
 Db/Schema/SchemaHydrateInput.php,,Db,,,,,Kernel
 Db/Schema/SchemaPropertyDocument.php,,Db,,,,,Kernel
 Db/Schema/TopLevelAnnotationFold.php,,Db,,,,,Kernel
@@ -4801,7 +4807,7 @@ Db/WebhookLogMapperInterface.php,,Db,,,,,Integrations
 Db/WebhookMapperInterface.php,,Db,,,,,Integrations
 Db/XwikiLinkMapperInterface.php,,Db,,,,,Integrations
 Event/AbstractAgentEvent.php,,Event,,,,,Kernel
-Event/AbstractApplicationEvent.php,,Event,,,,,Kernel
+Event/AbstractApplicationEvent.php,,Event,,,,,Core
 Event/AbstractConfigurationEvent.php,,Event,,,,,Kernel
 Event/AbstractConversationEvent.php,,Event,,,,,Integrations
 Event/AbstractDecisionRequestEvent.php,,Event,,,,,Processes
@@ -5595,6 +5601,7 @@ Service/Configuration/SeedSlugs.php,,Service,,,,,Configuration
 Service/Configuration/ListedObjectsPass.php,,Service,,,,,Configuration
 Service/Configuration/SeedReferenceTargets.php,,Service,,,,,Configuration
 Controller/Support/DraftKeysOnList.php,188,Controller,Controller,Controller/Support/DraftKeysOnList.php,0,,Core
+Controller/Support/DraftKeysRequest.php,48,Controller,Controller,Controller/Support/DraftKeysRequest.php,0,,Core
 Service/Object/DraftPromoter.php,274,Service,Service,Service/Object/DraftPromoter.php,0,,Core
 Service/Object/DraftPromotionStore.php,,Service,,,,,Core
 Service/Object/DraftPromotionWrites.php,,Service,,,,,Core
@@ -5657,6 +5664,7 @@ Service/Webhook/OwnedWebhookFieldRules.php,170,Service,,,,,Integrations
 Service/Webhook/OwnedObjectReader.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
+Service/Webhook/WebhookInterceptionMatcher.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
 Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluation.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance

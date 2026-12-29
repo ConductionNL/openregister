@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,7 +40,7 @@ final class CalendarEventsControllerServices {
 	 * @param ObjectCalendarEventsInterface $calendarEventService Calendar event service (legacy)
 	 * @param CalendarLinkServiceInterface $calendarLinkService Calendar link service (Tier-2)
 	 * @param ObjectOperationsInterface $objectService Object service
-	 * @param PermissionHandlerInterface $permissions Answers the object update right
+	 * @param ObjectAccessInterface $permissions Answers the object update right
 	 * @param LoggerInterface|null $logger Logs the detail of a failed request (optional for older wiring)
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
@@ -49,7 +49,7 @@ final class CalendarEventsControllerServices {
 		public readonly ObjectCalendarEventsInterface $calendarEventService,
 		public readonly CalendarLinkServiceInterface $calendarLinkService,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly PermissionHandlerInterface $permissions,
+		public readonly ObjectAccessInterface $permissions,
 		public readonly ?LoggerInterface $logger = null,
 	) {
 	}//end __construct()
