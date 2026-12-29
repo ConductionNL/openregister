@@ -133,7 +133,12 @@ final class DomainRetentionFloor {
 
 		// The period goes first, so a failed second write cannot leave a reason for a floor that was not stored.
 		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::CONFIG_KEY, $period);
-		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, ($lowered === true) ? $reason : '');
+		$kept = '';
+		if ($lowered === true) {
+			$kept = $reason;
+		}
+
+		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::REASON_KEY, $kept);
 
 		return $period;
 	}//end store()
