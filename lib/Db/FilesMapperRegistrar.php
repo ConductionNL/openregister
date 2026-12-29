@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -57,7 +58,7 @@ final class FilesMapperRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$context->registerService(EntityRelationMapper::class, self::entityRelationMapper(...));
-		ServiceAliases::bind(context: $context, bindings: FilesMapperBindings::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: FilesMapperBindings::BINDINGS);
 	}//end register()
 
 	/**
@@ -75,9 +76,11 @@ final class FilesMapperRegistrar {
 	private static function entityRelationMapper(ContainerInterface $container): EntityRelationMapper {
 		return new EntityRelationMapper(
 			db: $container->get('OCP\IDBConnection'),
-			auditTrailMapper: $container->get(RetainedAuditRowInterface::class),
+			notices: new EntityRelationDecisionNotices(
+				auditTrailMapper: $container->get(RetainedAuditRowInterface::class),
+				entityEvents: $container->get(EntityEventsInterface::class)
+			),
 			userSession: $container->get('OCP\IUserSession'),
-			entityEvents: $container->get(EntityEventsInterface::class),
 			logger: $container->get('Psr\Log\LoggerInterface')
 		);
 	}//end entityRelationMapper()

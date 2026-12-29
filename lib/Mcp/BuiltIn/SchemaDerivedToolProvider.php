@@ -90,11 +90,18 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private readonly DerivedToolDescriptors $descriptors;
 
 	/**
-	 * Runs a verb of a call under the invocation audit.
+	 * Runs a call's verb inside its audit record.
 	 *
-	 * @var DerivedToolInvoker
+	 * @var DerivedToolInvocation
 	 */
-	private readonly DerivedToolInvoker $invoker;
+	private readonly DerivedToolInvocation $invocation;
+
+	/**
+	 * Splits tool ids.
+	 *
+	 * @var ToolGrantCodec
+	 */
+	private readonly ToolGrantCodec $toolGrantCodec;
 
 	/**
 	 * Constructor.
@@ -118,7 +125,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	) {
 		$this->logger = $services->logger;
 		$this->descriptors = new DerivedToolDescriptors(appId: $appId);
-		$this->invoker = new DerivedToolInvoker(services: $services);
+		$this->invocation = new DerivedToolInvocation(services: $services);
+		$this->toolGrantCodec = new ToolGrantCodec();
 	}//end __construct()
 
 	/**
@@ -347,9 +355,15 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			throw new InvalidArgumentException('Unknown tool: ' . $toolId);
 		}
 
-		$call = new DerivedToolCall(schema: $resolved['schema'], register: $resolved['register'], arguments: $arguments);
-
-		return $this->invoker->invoke(toolId: $toolId, call: $call);
+		return $this->invocation->run(
+			toolId: $toolId,
+			call: new DerivedToolCall(
+				schema: $resolved['schema'],
+				register: $resolved['register'],
+				arguments: $arguments,
+				verb: $resolved['verb']
+			)
+		);
 	}//end invokeTool()
 
 	/**
@@ -419,7 +433,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array{slug: string, verb: string}|null Null for another app's id or an unknown verb.
 	 */
 	private function parseToolId(string $toolId): ?array {
-		$parts = ToolGrantCodec::segmentsOf(id: $toolId);
+		$parts = $this->toolGrantCodec->segmentsOf(id: $toolId);
 		if (count($parts) < 3) {
 			return null;
 		}

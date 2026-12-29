@@ -60,9 +60,11 @@ class ReportDateDifference {
 	/**
 	 * The average of `later - earlier` over the section's objects, in the unit; null when no object has both.
 	 *
-	 * @param ReportSectionSource                                 $source Where the section counts.
-	 * @param array<string, mixed>                                $filter The section filter, narrowed to the period.
-	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 * The call carries the section filter narrowed to the period (`filter`) and the
+	 * DATEDIFF arguments (`args`): the two date fields and the unit.
+	 *
+	 * @param ReportSectionSource                                                                     $source Where the section counts.
+	 * @param array{filter: array<string, mixed>, args: array{later: string, earlier: string, unit: string}} $call   The filter and the arguments.
 	 *
 	 * @return float|null
 	 *
@@ -71,8 +73,8 @@ class ReportDateDifference {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
-		$values = $this->values(span: new ReportValueSpan(source: $source, read: ['filter' => $filter, 'value' => ['dates' => $dates]]));
+	public function average(ReportSectionSource $source, array $call): float|null {
+		$values = $this->values(span: new ReportValueSpan(source: $source, read: ['filter' => $call['filter'], 'value' => ['dates' => $call['args']]]));
 		if ($values === []) {
 			return null;
 		}
@@ -195,7 +197,7 @@ class ReportDateDifference {
 	private static function valueOf(ReportValueSpan $span, array $row): ?float {
 		$field = $span->field();
 		if ($field === null) {
-			return self::difference(row: $row, later: $span->later(), earlier: $span->earlier());
+			return self::difference(row: $row, dates: ['later' => $span->later(), 'earlier' => $span->earlier()]);
 		}
 
 		$value = ReportRowFields::valueOf(row: $row, field: $field);
@@ -237,17 +239,16 @@ class ReportDateDifference {
 	/**
 	 * Seconds from `earlier` to `later` on one object, or null when either is missing or unreadable.
 	 *
-	 * @param array<string, mixed> $row     The rendered object.
-	 * @param string               $later   The later date's field.
-	 * @param string               $earlier The earlier date's field.
+	 * @param array<string, mixed>                  $row   The rendered object.
+	 * @param array{later: string, earlier: string} $dates The later and the earlier date's field.
 	 *
 	 * @return float|null
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public static function difference(array $row, string $later, string $earlier): ?float {
-		$to = self::dateOf(row: $row, field: $later);
-		$from = self::dateOf(row: $row, field: $earlier);
+	public static function difference(array $row, array $dates): ?float {
+		$to   = self::dateOf(row: $row, field: $dates['later']);
+		$from = self::dateOf(row: $row, field: $dates['earlier']);
 		if ($to === null || $from === null) {
 			return null;
 		}

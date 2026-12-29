@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowExecution;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
@@ -103,7 +104,7 @@ final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 		);
 		$this->mapper = $this->createMock(FlowRunMapperInterface::class);
 
-		return new FlowRunAdvancer($this->mapper, new FlowExecution($this->locator, $this->runner, new NullLogger()));
+		return new FlowRunAdvancer(new FlowRunAdvanceRecording($this->mapper), new FlowExecution($this->locator, $this->runner, new NullLogger()));
 	}//end advancer()
 
 	/**
@@ -137,7 +138,7 @@ final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 	 */
 	private function enter(FlowRunAdvancer $advancer, string $entry, FlowRun $run): FlowRun {
 		if ($entry === 'advanceStream') {
-			return $advancer->advanceStream($run, 'stream-1', 'all');
+			return $advancer->advanceStream($run, new FlowStreamAdvance(streamId: 'stream-1', budget: 'all'));
 		}
 
 		return $advancer->advance($run);
@@ -273,7 +274,7 @@ final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 					return $operation();
 				}
 			);
-			$advancer = new FlowRunAdvancer($this->mapper, new FlowExecution($this->locator, $this->runner, new NullLogger()), $audit);
+			$advancer = new FlowRunAdvancer(new FlowRunAdvanceRecording($this->mapper, $audit), new FlowExecution($this->locator, $this->runner, new NullLogger()));
 			$run = $this->flowRun();
 			$run->setUuid('run-7');
 

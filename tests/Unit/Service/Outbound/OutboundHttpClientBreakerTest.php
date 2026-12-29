@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Outbound\ProxySettingsInterface;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCA\OpenRegister\Service\Resilience\OutboundBreaker;
 use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
@@ -83,11 +85,10 @@ class OutboundHttpClientBreakerTest extends TestCase {
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$this->breaker = new CircuitBreaker(
-			cache: new FakeMemcache(),
+			store: new BreakerStore(cache: new FakeMemcache(), shared: true),
 			thresholds: new BreakerThresholds(),
 			clock: $clock,
-			logger: new NullLogger(),
-			shared: true
+			reporting: new BreakerReporting(logger: new NullLogger())
 		);
 
 		$registry = $this->createMock(BreakerRegistry::class);

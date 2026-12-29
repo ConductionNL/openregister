@@ -23,6 +23,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -63,15 +67,23 @@ class ManagedFileOwnerLookupTest extends TestCase {
 		$this->lookup = new ManagedFileOwnerLookup($this->objects);
 		$this->handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->createMock(IRootFolder::class),
-				objectEntityMapper: $this->objects,
-				registerMapper: $this->createMock(RegisterMapper::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->createMock(LoggerInterface::class),
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree(
+					$this->createMock(IRootFolder::class),
+					$this->createMock(IUserMountCache::class)
+				),
+				records: new FolderRecordMappers(
+					$this->objects,
+					$this->createMock(RegisterMapper::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->createMock(LoggerInterface::class),
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class))
+				)
 			)
 		);
 	}//end setUp()
@@ -115,7 +127,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 	 */
 	public function testTheObjectWhoseFolderItIsIsFound(): void {
 		$object = $this->objectWithFolder(7);
-		$this->objects->method('findAcrossAllSources')->willReturn(['object' => $object]);
+		$this->objects->method('findAcross')->willReturn(['object' => $object]);
 
 		$this->assertSame($object, $this->lookup->find(file: $this->fileIn('some-uuid', 7)));
 		$this->assertSame($object, $this->handler->getObjectForFile(file: $this->fileIn('some-uuid', 7)));
@@ -127,7 +139,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileWithoutAnOwnerIsNullNotAnError(): void {
-		$this->objects->method('findAcrossAllSources')->willReturnOnConsecutiveCalls(
+		$this->objects->method('findAcross')->willReturnOnConsecutiveCalls(
 			['object' => $this->objectWithFolder(9)],
 			['object' => null],
 		);
@@ -135,7 +147,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 		$this->assertNull($this->lookup->find(file: $this->fileIn('some-uuid', 7)), 'no object came back');
 
 		$missing = $this->createMock(MagicMapper::class);
-		$missing->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('no such object'));
+		$missing->method('findAcross')->willThrowException(new DoesNotExistException('no such object'));
 		$this->assertNull((new ManagedFileOwnerLookup($missing))->find(file: $this->fileIn('some-uuid', 7)));
 	}//end testAFileWithoutAnOwnerIsNullNotAnError()
 
@@ -145,7 +157,7 @@ class ManagedFileOwnerLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLookupThrowsFromTheStrictReadAndIsSwallowedByTheLenientOne(): void {
-		$this->objects->method('findAcrossAllSources')->willThrowException(new RuntimeException('database is gone'));
+		$this->objects->method('findAcross')->willThrowException(new RuntimeException('database is gone'));
 
 		$this->assertNull($this->handler->getObjectForFile(file: $this->fileIn('some-uuid', 7)));
 

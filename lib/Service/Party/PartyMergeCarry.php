@@ -22,24 +22,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
 use OCA\OpenRegister\Listener\Support\PartyCarryOver;
 use OCA\OpenRegister\Listener\Support\PartyMergeMemos;
 use OCA\OpenRegister\Listener\Support\PartyMergeReversal;
 use OCA\OpenRegister\Service\PersonLinkRef;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * The party vocabulary of a merge: every role link moves, or is absorbed into
  * the link the survivor already holds, and the addresses are united.
  *
  * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `ContactLink::partyUid()` is the entity's
- *   named constructor for the uid a party link is stored under. Spelling
- *   `'party:' . $uuid` by hand in four places is the duplication the constant
- *   exists to prevent, and a mistyped prefix is a link nothing ever finds.
  */
 final class PartyMergeCarry {
 	/**
@@ -122,16 +118,16 @@ final class PartyMergeCarry {
 	 * Carry one link of the merged-away party: absorb it into the survivor's
 	 * link on the same object and role, or re-point it to the survivor.
 	 *
-	 * @param ContactLink    $link The merged-away party's link.
+	 * @param PartyLinkRecordInterface&Entity    $link The merged-away party's link.
 	 * @param PartyCarryOver $step The party carried over.
 	 *
 	 * @return void
 	 */
-	private function carryLink(ContactLink $link, PartyCarryOver $step): void {
+	private function carryLink(PartyLinkRecordInterface&Entity $link, PartyCarryOver $step): void {
 		$held = $this->links->findByObjectContactAndRole(
 			ref: new PersonLinkRef(
 				objectUuid: (string)($link->getObjectUuid() ?? ''),
-				contactUid: ContactLink::partyUid(partyUuid: $step->survivorUuid),
+				contactUid: PartyLinkRecordInterface::PARTY_UID_PREFIX . $step->survivorUuid,
 				role: $link->getRole()
 			)
 		);
@@ -152,14 +148,14 @@ final class PartyMergeCarry {
 	/**
 	 * Re-point a link to the survivor, recording the move.
 	 *
-	 * @param ContactLink    $link The merged-away party's link.
+	 * @param PartyLinkRecordInterface&Entity    $link The merged-away party's link.
 	 * @param PartyCarryOver $step The party carried over.
 	 *
 	 * @return void
 	 */
-	private function moveLink(ContactLink $link, PartyCarryOver $step): void {
+	private function moveLink(PartyLinkRecordInterface&Entity $link, PartyCarryOver $step): void {
 		$link->setPartyUuid($step->survivorUuid);
-		$link->setContactUid(ContactLink::partyUid(partyUuid: $step->survivorUuid));
+		$link->setContactUid(PartyLinkRecordInterface::PARTY_UID_PREFIX . $step->survivorUuid);
 		$link->setPartyKind($step->definition->kind());
 		$link->setMetadata((new PartyMergeMemos())->withMemo(metadata: $link->getMetadata(), memo: $step->memo(mode: 'moved')));
 		$this->links->update($link);
@@ -168,12 +164,12 @@ final class PartyMergeCarry {
 	/**
 	 * Record a losing duplicate on the link that stays; the caller then removes the duplicate.
 	 *
-	 * @param ContactLink          $into The survivor's link on that object and role.
+	 * @param PartyLinkRecordInterface&Entity          $into The survivor's link on that object and role.
 	 * @param array<string, mixed> $memo The absorbed memo, from {@see self::absorbedMemo()}.
 	 *
 	 * @return void
 	 */
-	private function absorb(ContactLink $into, array $memo): void {
+	private function absorb(PartyLinkRecordInterface&Entity $into, array $memo): void {
 		$into->setMetadata((new PartyMergeMemos())->withMemo(metadata: $into->getMetadata(), memo: $memo));
 		$this->links->update($into);
 	}//end absorb()
@@ -181,12 +177,12 @@ final class PartyMergeCarry {
 	/**
 	 * The memo recording an absorbed duplicate, with the full snapshot a reversal needs.
 	 *
-	 * @param ContactLink    $loser The merged-away party's link.
+	 * @param PartyLinkRecordInterface&Entity    $loser The merged-away party's link.
 	 * @param PartyCarryOver $step  The party carried over.
 	 *
 	 * @return array<string, mixed> The memo.
 	 */
-	private static function absorbedMemo(ContactLink $loser, PartyCarryOver $step): array {
+	private static function absorbedMemo(PartyLinkRecordInterface&Entity $loser, PartyCarryOver $step): array {
 		$memo = $step->memo(mode: 'absorbed');
 		$memo['absorbed'] = array_merge(self::placementOf(link: $loser), self::detailsOf(link: $loser));
 		return $memo;
@@ -195,11 +191,11 @@ final class PartyMergeCarry {
 	/**
 	 * Where an absorbed link sat: its object, register, schema, role and contact.
 	 *
-	 * @param ContactLink $link The absorbed link.
+	 * @param PartyLinkRecordInterface&Entity $link The absorbed link.
 	 *
 	 * @return array<string, mixed> The first half of the absorbed snapshot.
 	 */
-	private static function placementOf(ContactLink $link): array {
+	private static function placementOf(PartyLinkRecordInterface&Entity $link): array {
 		return [
 			'objectUuid' => $link->getObjectUuid(),
 			'registerId' => $link->getRegisterId(),
@@ -213,11 +209,11 @@ final class PartyMergeCarry {
 	/**
 	 * How an absorbed link was held: kind, primacy, validity, note and who linked it.
 	 *
-	 * @param ContactLink $link The absorbed link.
+	 * @param PartyLinkRecordInterface&Entity $link The absorbed link.
 	 *
 	 * @return array<string, mixed> The second half of the absorbed snapshot.
 	 */
-	private static function detailsOf(ContactLink $link): array {
+	private static function detailsOf(PartyLinkRecordInterface&Entity $link): array {
 		return [
 			'partyKind' => $link->getPartyKind(),
 			'primaryParty' => ($link->getPrimaryParty() === true),

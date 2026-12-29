@@ -62,7 +62,26 @@ class OutboundMailLinkWriter implements OutboundMailLinkRecorderInterface {
 	 */
 	#[\Override]
 	public function record(MailObjectBinding $object, string $rfcMessageId, string $subject, string $recipient): void {
-		$now = new DateTime();
+		$link = $this->linkOn(object: $object);
+		$link->setMailAccountId(0);
+		$link->setMailMessageId(0);
+		$link->setMailMessageUid($rfcMessageId);
+		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: $rfcMessageId));
+		$link->setSubject(mb_substr($subject, 0, 512));
+		$link->setMetadata((string) json_encode(['direction' => EmailLink::DIRECTION_OUTBOUND, 'recipientName' => $recipient]));
+
+		$this->links->insert(entity: $link);
+	}//end record()
+
+	/**
+	 * A new outbound link on an object, dated now, without the message's own fields.
+	 *
+	 * @param MailObjectBinding $object The object it was sent from.
+	 *
+	 * @return EmailLink The unsaved link.
+	 */
+	private function linkOn(MailObjectBinding $object): EmailLink {
+		$now  = new DateTime();
 		$link = new EmailLink();
 		$link->setObjectUuid($object->objectUuid);
 		$link->setRegisterId($object->registerId);
@@ -70,17 +89,11 @@ class OutboundMailLinkWriter implements OutboundMailLinkRecorderInterface {
 			$link->setSchemaId($object->schemaId);
 		}
 
-		$link->setMailAccountId(0);
-		$link->setMailMessageId(0);
-		$link->setMailMessageUid($rfcMessageId);
-		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: $rfcMessageId));
 		$link->setDirection(EmailLink::DIRECTION_OUTBOUND);
-		$link->setSubject(mb_substr($subject, 0, 512));
 		$link->setMailDate($now);
-		$link->setMetadata((string) json_encode(['direction' => EmailLink::DIRECTION_OUTBOUND, 'recipientName' => $recipient]));
 		$link->setLinkedBy($object->linkedBy);
 		$link->setLinkedAt($now);
 
-		$this->links->insert(entity: $link);
-	}//end record()
+		return $link;
+	}//end linkOn()
 }//end class

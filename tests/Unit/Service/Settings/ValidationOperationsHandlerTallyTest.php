@@ -16,7 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSchemaValidatorInterface;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\ValidationResult;
@@ -38,8 +38,8 @@ use RuntimeException;
  */
 class ValidationOperationsHandlerTallyTest extends TestCase {
 
-	/** @var ObjectWriterInterface&MockObject */
-	private ObjectWriterInterface $writer;
+	/** @var ObjectSchemaValidatorInterface&MockObject */
+	private ObjectSchemaValidatorInterface $writer;
 
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemaMapper;
@@ -56,7 +56,7 @@ class ValidationOperationsHandlerTallyTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->writer = $this->createMock(ObjectWriterInterface::class);
+		$this->writer = $this->createMock(ObjectSchemaValidatorInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new ValidationOperationsHandler(

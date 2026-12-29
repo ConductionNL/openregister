@@ -1,7 +1,13 @@
 <?php
 
 /**
- * Runs the five coarse-CRUD verbs of a schema-derived tool call.
+ * The five object verbs of a schema-derived MCP tool (ADR-063 chain 2/3).
+ *
+ * Search, get, create, update and delete one schema's objects through
+ * `ObjectService` in the caller's ambient Nextcloud session, so RBAC and
+ * IDOR checks are those of the REST path (REQ-DERIVED-005). The audit record
+ * around each call is written by `DerivedToolInvocation`; this class only
+ * runs the verb.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -35,21 +41,27 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\WriteCause;
 
 /**
- * The search, get, create, update and delete verbs of a derived tool, split out of {@see SchemaDerivedToolProvider}.
+ * DerivedToolVerbs
+ *
+ * Runs one verb of a schema-derived tool against `ObjectService`.
+ *
+ * @category Mcp
+ * @package  OCA\OpenRegister\Mcp\BuiltIn
  *
  * @spec openspec/specs/ai-mcp/spec.md
+ *   (Requirement: REQ-DERIVED-004 — Search verb: filters, pagination, projection, truncation)
  */
-final class DerivedToolVerbs {
+class DerivedToolVerbs {
 
 	/**
-	 * Reads and checks the arguments of a call.
+	 * Reads and checks the arguments of a call; it holds no state, so the verbs build their own.
 	 *
 	 * @var DerivedToolArguments
 	 */
 	private readonly DerivedToolArguments $arguments;
 
 	/**
-	 * Shapes what a call returns.
+	 * Shapes what a call returns; it holds no state, so the verbs build their own.
 	 *
 	 * @var DerivedToolResults
 	 */
@@ -58,58 +70,50 @@ final class DerivedToolVerbs {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objectService The RBAC-enforcing object read/write facade.
+	 * @param ObjectOperationsInterface $objectService RBAC-enforcing object read/write facade.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 	) {
 		$this->arguments = new DerivedToolArguments();
-		$this->results = new DerivedToolResults();
+		$this->results   = new DerivedToolResults();
 	}//end __construct()
 
 	/**
-	 * Runs one verb of a call.
+	 * Run one verb of a schema-derived tool.
 	 *
-	 * @param string           $verb The verb: search, get, create, update or delete.
-	 * @param DerivedToolCall $call  The resolved call.
+	 * @param DerivedToolCall $call The verb, the target schema, its register and the tool arguments.
 	 *
-	 * @return array The verb's result.
+	 * @return array<string, mixed> The verb's result.
 	 *
-	 * @throws InvalidArgumentException When the verb is unknown.
+	 * @throws InvalidArgumentException On an unknown verb.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
+	 *   (Requirement: REQ-DERIVED-005 — Writes go through ObjectService with RBAC intact)
 	 */
-	public function run(string $verb, DerivedToolCall $call): array {
-		return match ($verb) {
+	public function run(DerivedToolCall $call): array {
+		return match ($call->verb) {
 			'search' => $this->search(call: $call),
 			'get' => $this->get(call: $call),
 			'create' => $this->create(call: $call),
 			'update' => $this->update(call: $call),
 			'delete' => $this->delete(call: $call),
-			default => throw new InvalidArgumentException('Unknown verb: ' . $verb),
+			default => throw new InvalidArgumentException('Unknown verb: ' . $call->verb),
 		};
 	}//end run()
 
 	/**
-	 * The audit summary of a verb's result.
+	 * Search verb: declared-filter-only, bounded/clamped pagination,
+	 * optional field projection, string truncation, has-more/total metadata.
 	 *
-	 * @param string $verb   The verb that ran.
-	 * @param array  $result The verb's result.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments.
 	 *
-	 * @return array The summary recorded in the audit trail.
+	 * @return array<string, mixed> `{results, page, pageSize, total, hasMore}`.
+	 *
+	 * @throws InvalidArgumentException If `filters` names an undeclared property.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
-	 */
-	public function summary(string $verb, array $result): array {
-		return $this->results->summary(verb: $verb, result: $result);
-	}//end summary()
-
-	/**
-	 * Searches the schema's objects.
-	 *
-	 * @param DerivedToolCall $call The resolved call.
-	 *
-	 * @return array The page of results.
+	 *   (Requirement: REQ-DERIVED-004 — Search verb: filters, pagination, projection, truncation)
 	 */
 	private function search(DerivedToolCall $call): array {
 		$filters = $this->arguments->filters(declared: $this->declaredFilterNames(schema: $call->schema), arguments: $call->arguments);
@@ -131,15 +135,14 @@ final class DerivedToolVerbs {
 	}//end search()
 
 	/**
-	 * The filter names the schema's `x-openregister-mcp` annotation declares for search.
+	 * The filter names the schema's search verb declares; none when the block is absent or malformed.
 	 *
-	 * @param Schema $schema The schema.
+	 * @param Schema $schema The target schema.
 	 *
-	 * @return array The declared filter names.
+	 * @return array<mixed> The declared filter names.
 	 */
 	private function declaredFilterNames(Schema $schema): array {
-		$configuration = ($schema->getConfiguration() ?? []);
-		$annotation = ($configuration['x-openregister-mcp'] ?? []);
+		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-mcp'] ?? []);
 		if (is_array($annotation) === false) {
 			return [];
 		}
@@ -153,45 +156,71 @@ final class DerivedToolVerbs {
 	}//end declaredFilterNames()
 
 	/**
-	 * Reads one object by id.
+	 * Get verb: fetch a single object by id/uuid via `ObjectService`.
 	 *
-	 * @param DerivedToolCall $call The resolved call.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`.
 	 *
-	 * @return array The serialised object.
+	 * @return array<string, mixed> Serialized object.
+	 *
+	 * @throws InvalidArgumentException If `id` is missing.
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-only-a-person-opening-an-object-counts-as-recently-opened
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function get(DerivedToolCall $call): array {
-		$this->arguments->requireParam(arguments: $call->arguments, param: 'id');
+		$schema = $call->schema;
+		$register = $call->register;
+		$arguments = $call->arguments;
+
+		$this->arguments->requireParam(arguments: $arguments, param: 'id');
 
 		$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-			id: $call->arguments['id'],
-			options: new ObjectFindOptions(register: $call->register, schema: $call->schema, extend: DerivedToolArguments::READ_EXTEND)
+			id: $arguments['id'],
+			options: new ObjectFindOptions(register: $register, schema: $schema, extend: DerivedToolArguments::READ_EXTEND)
 		));
 
 		return $object->jsonSerialize();
 	}//end get()
 
 	/**
-	 * Creates an object.
+	 * Create verb: write a new object through `ObjectService` (RBAC intact).
 	 *
-	 * @param DerivedToolCall $call The resolved call.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: the object payload (schema-shaped).
 	 *
-	 * @return array The serialised object.
+	 * @return array<string, mixed> Serialized created object.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 *   (Requirement: REQ-DERIVED-005 — Write is authorized exactly as the REST path)
 	 */
 	private function create(DerivedToolCall $call): array {
+		$schema = $call->schema;
+		$register = $call->register;
+		$arguments = $call->arguments;
+
 		$object = $this->objectService->saveObject(
-			object: $call->arguments,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $call->register, schema: $call->schema))
+			object: $arguments,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 		);
 
 		return $object->jsonSerialize();
 	}//end create()
 
 	/**
-	 * Updates an object, merging the arguments over its stored data.
+	 * Update verb: merge the given properties into an existing object through `ObjectService` (RBAC intact).
 	 *
-	 * @param DerivedToolCall $call The resolved call.
+	 * The tool's inputSchema requires only `id`, so a call names just the
+	 * properties it changes. They are merged over the stored object, as the
+	 * REST PATCH route does; writing the arguments alone would replace the
+	 * object and fail on every required property the call left out.
 	 *
-	 * @return array The serialised object.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`;
+	 *                              the rest is the properties to change.
+	 *
+	 * @return array<string, mixed> Serialized updated object.
+	 *
+	 * @throws InvalidArgumentException If `id` is missing.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-req-derived-005-writes-go-through-objectservice-with-rbac-intact
 	 */
 	private function update(DerivedToolCall $call): array {
 		$this->arguments->requireParam(arguments: $call->arguments, param: 'id');
@@ -209,12 +238,12 @@ final class DerivedToolVerbs {
 	}//end update()
 
 	/**
-	 * The stored data of an object, read without an access trail.
+	 * The stored properties of the object an update merges over.
 	 *
-	 * @param DerivedToolCall $call The resolved call.
+	 * @param DerivedToolCall $call The target schema and its register.
 	 * @param string          $id   The object id.
 	 *
-	 * @return array The stored data.
+	 * @return array<string, mixed> The stored object.
 	 */
 	private function storedObject(DerivedToolCall $call, string $id): array {
 		return $this->objectService->findSilent(
@@ -224,20 +253,31 @@ final class DerivedToolVerbs {
 	}//end storedObject()
 
 	/**
-	 * Deletes an object.
+	 * Delete verb: remove an object through `ObjectService` (RBAC intact — an
+	 * unauthorized delete raises the same error the REST path returns,
+	 * which `SchemaDerivedToolProvider::invokeTool()` audits and rethrows for the isError envelope).
 	 *
-	 * @param DerivedToolCall $call The resolved call.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`.
 	 *
-	 * @return array The deletion confirmation.
+	 * @return array<string, mixed> Success confirmation.
+	 *
+	 * @throws InvalidArgumentException If `id` is missing.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 *   (Requirement: REQ-DERIVED-005 — Unauthorized write fails, no bypass)
 	 */
 	private function delete(DerivedToolCall $call): array {
-		$this->arguments->requireParam(arguments: $call->arguments, param: 'id');
+		$schema = $call->schema;
+		$register = $call->register;
+		$arguments = $call->arguments;
 
-		$id = $call->arguments['id'];
+		$this->arguments->requireParam(arguments: $arguments, param: 'id');
+
+		$id = $arguments['id'];
 		$this->objectService->deleteObject(
 			deletion: new ObjectDeletion(
 				uuid: $id,
-				target: new ObjectFindTarget(register: $call->register, schema: $call->schema)
+				target: new ObjectFindTarget(register: $register, schema: $schema)
 			)
 		);
 
@@ -245,10 +285,11 @@ final class DerivedToolVerbs {
 	}//end delete()
 
 	/**
-	 * Points the object service at the call's register and schema.
+	 * Anchor `ObjectService`'s ambient register/schema context for a call
+	 * that needs it set before invocation (mirrors {@see ObjectsToolProvider}).
 	 *
-	 * @param Schema        $schema   The schema.
-	 * @param Register|null $register The register, when resolvable.
+	 * @param Schema $schema The target schema.
+	 * @param Register|null $register The schema's owning register, when resolvable.
 	 *
 	 * @return void
 	 */

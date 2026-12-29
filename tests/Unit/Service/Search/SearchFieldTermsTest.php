@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
+use OCA\OpenRegister\Service\Search\SearchFieldSchema;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +45,7 @@ final class SearchFieldTermsTest extends TestCase {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
 	 */
 	public function testADutchFieldNameFindsTheProperty(): void {
-		$result = (new SearchFieldTerms())->split(search: 'behandelaar:me', properties: $this->properties(), language: 'nl');
+		$result = (new SearchFieldTerms())->split(search: 'behandelaar:me', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'));
 
 		$this->assertSame(['assignee' => 'me'], $result->filters);
 		$this->assertSame('', $result->remaining);
@@ -56,7 +57,7 @@ final class SearchFieldTermsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegionalTagFallsBackToItsBaseLanguage(): void {
-		$result = (new SearchFieldTerms())->split(search: 'Behandelaar:jan dakkapel', properties: $this->properties(), language: 'nl-BE');
+		$result = (new SearchFieldTerms())->split(search: 'Behandelaar:jan dakkapel', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl-BE'));
 
 		$this->assertSame(['assignee' => 'jan'], $result->filters);
 		$this->assertSame('dakkapel', $result->remaining);
@@ -70,9 +71,9 @@ final class SearchFieldTermsTest extends TestCase {
 	public function testWithoutALabelInTheLanguageOnlyTheTechnicalNameResolves(): void {
 		$terms = new SearchFieldTerms();
 
-		$this->assertSame(['assignee' => 'me'], $terms->split(search: 'assignee:me', properties: $this->properties(), language: 'de')->filters);
-		$this->assertSame([], $terms->split(search: 'behandelaar:me', properties: $this->properties(), language: 'de')->filters);
-		$this->assertSame('behandelaar:me', $terms->split(search: 'behandelaar:me', properties: $this->properties(), language: null)->remaining);
+		$this->assertSame(['assignee' => 'me'], $terms->split(search: 'assignee:me', schema: new SearchFieldSchema(properties: $this->properties(), language: 'de'))->filters);
+		$this->assertSame([], $terms->split(search: 'behandelaar:me', schema: new SearchFieldSchema(properties: $this->properties(), language: 'de'))->filters);
+		$this->assertSame('behandelaar:me', $terms->split(search: 'behandelaar:me', schema: new SearchFieldSchema(properties: $this->properties(), language: null))->remaining);
 	}//end testWithoutALabelInTheLanguageOnlyTheTechnicalNameResolves()
 
 	/**
@@ -82,7 +83,7 @@ final class SearchFieldTermsTest extends TestCase {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-word-with-a-colon-that-names-no-property-stays-a-word
 	 */
 	public function testAColonWordThatNamesNoPropertyStaysAWord(): void {
-		$result = (new SearchFieldTerms())->split(search: 'https://example.org 12:30', properties: $this->properties(), language: 'nl');
+		$result = (new SearchFieldTerms())->split(search: 'https://example.org 12:30', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'));
 
 		$this->assertSame([], $result->filters);
 		$this->assertSame('https://example.org 12:30', $result->remaining);
@@ -96,8 +97,8 @@ final class SearchFieldTermsTest extends TestCase {
 	public function testQuotedValuesAndPhrases(): void {
 		$terms = new SearchFieldTerms();
 
-		$this->assertSame(['status' => 'in behandeling'], $terms->split(search: 'status:"in behandeling"', properties: $this->properties(), language: 'nl')->filters);
-		$this->assertSame([], $terms->split(search: '"status:open is een woord"', properties: $this->properties(), language: 'nl')->filters);
+		$this->assertSame(['status' => 'in behandeling'], $terms->split(search: 'status:"in behandeling"', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'))->filters);
+		$this->assertSame([], $terms->split(search: '"status:open is een woord"', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'))->filters);
 	}//end testQuotedValuesAndPhrases()
 
 	/**
@@ -108,8 +109,8 @@ final class SearchFieldTermsTest extends TestCase {
 	public function testAnAndJoiningAFieldTermIsDropped(): void {
 		$terms = new SearchFieldTerms();
 
-		$this->assertSame('dakkapel', $terms->split(search: 'behandelaar:me AND dakkapel', properties: $this->properties(), language: 'nl')->remaining);
-		$this->assertSame('dakkapel AND schuur', $terms->split(search: 'dakkapel AND status:open AND schuur', properties: $this->properties(), language: 'nl')->remaining);
+		$this->assertSame('dakkapel', $terms->split(search: 'behandelaar:me AND dakkapel', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'))->remaining);
+		$this->assertSame('dakkapel AND schuur', $terms->split(search: 'dakkapel AND status:open AND schuur', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'))->remaining);
 	}//end testAnAndJoiningAFieldTermIsDropped()
 
 	/**
@@ -122,7 +123,7 @@ final class SearchFieldTermsTest extends TestCase {
 		$properties['handler'] = ['type' => 'string', 'titles' => ['nl' => 'Behandelaar']];
 
 		try {
-			(new SearchFieldTerms())->split(search: 'dakkapel behandelaar:me', properties: $properties, language: 'nl');
+			(new SearchFieldTerms())->split(search: 'dakkapel behandelaar:me', schema: new SearchFieldSchema(properties: $properties, language: 'nl'));
 			$this->fail('An ambiguous field name was not refused.');
 		} catch (SearchTermSyntaxException $exception) {
 			$this->assertStringContainsString('assignee', $exception->getReason());
@@ -142,7 +143,7 @@ final class SearchFieldTermsTest extends TestCase {
 
 		$this->expectException(SearchTermSyntaxException::class);
 		$this->expectExceptionMessageMatches('/assignee, behandelaar/');
-		(new SearchFieldTerms())->split(search: 'behandelaar:me', properties: $properties, language: 'nl');
+		(new SearchFieldTerms())->split(search: 'behandelaar:me', schema: new SearchFieldSchema(properties: $properties, language: 'nl'));
 	}//end testATechnicalNameThatIsAnotherPropertysLabelIsAmbiguous()
 
 	/**
@@ -153,7 +154,7 @@ final class SearchFieldTermsTest extends TestCase {
 	public function testAFieldTermOutsideAConjunctionIsRefused(): void {
 		foreach (['behandelaar:me OR dakkapel', 'NOT behandelaar:me', '(dakkapel schuur) behandelaar:me'] as $search) {
 			try {
-				(new SearchFieldTerms())->split(search: $search, properties: $this->properties(), language: 'nl');
+				(new SearchFieldTerms())->split(search: $search, schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'));
 				$this->fail("'$search' was not refused.");
 			} catch (SearchTermSyntaxException $exception) {
 				$this->assertStringContainsString('by AND only', $exception->getReason());
@@ -169,6 +170,6 @@ final class SearchFieldTermsTest extends TestCase {
 	public function testThePropertyNamedTwiceIsRefused(): void {
 		$this->expectException(SearchTermSyntaxException::class);
 		$this->expectExceptionMessageMatches('/named twice/');
-		(new SearchFieldTerms())->split(search: 'behandelaar:me assignee:jan', properties: $this->properties(), language: 'nl');
+		(new SearchFieldTerms())->split(search: 'behandelaar:me assignee:jan', schema: new SearchFieldSchema(properties: $this->properties(), language: 'nl'));
 	}//end testThePropertyNamedTwiceIsRefused()
 }//end class

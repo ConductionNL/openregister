@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\BackgroundJob;
  *
  * Built by TransferExecutionJob::run() and handed to its helpers; it never leaves the job.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 final class TransferAttemptRun {
 	/**
@@ -43,7 +43,7 @@ final class TransferAttemptRun {
 	 * @param string $transferListId The transfer list id.
 	 * @param int    $attempt        The 1-based attempt number.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		public readonly string $transferListId,

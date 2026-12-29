@@ -274,7 +274,7 @@ class Webhook extends Entity implements JsonSerializable {
 	 * Constructor
 	 */
 	public function __construct() {
-		foreach (WebhookFieldTypes::TYPES as $fieldName => $type) {
+		foreach (WebhookFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
