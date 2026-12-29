@@ -534,11 +534,9 @@ final class ReportMetricExpression {
 			$unit = strtolower($this->take(kinds: ['string'], message: 'DATEDIFF takes its unit quoted, as \'days\''));
 		}
 
-		if (array_key_exists($unit, self::DATEDIFF_UNITS) === false) {
-			throw new InvalidArgumentException(
-				sprintf('DATEDIFF counts in %s, not "%s"', implode(', ', array_keys(self::DATEDIFF_UNITS)), $unit)
-			);
-		}
+		self::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException(
+			sprintf('DATEDIFF counts in %s, not "%s"', implode(', ', array_keys(self::DATEDIFF_UNITS)), $unit)
+		);
 
 		return $unit;
 	}//end parseDateDiffUnit()
