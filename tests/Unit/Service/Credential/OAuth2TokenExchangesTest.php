@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The broker's token sources hold the two OAuth2 exchanges in one bundle, each absent by default.
  *
+ *
  * @spec openspec/specs/credential-broker/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]

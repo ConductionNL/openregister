@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
+ *
  * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
@@ -51,7 +52,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerRewriteTest extends TestCase {
 
 	/**

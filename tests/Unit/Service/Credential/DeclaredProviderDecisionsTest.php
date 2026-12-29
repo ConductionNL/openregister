@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
+ *
  * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderDecisions::class)]

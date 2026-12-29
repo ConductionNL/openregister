@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
 use Stringable;
 
 /**
+ *
  * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
@@ -58,7 +59,6 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerFieldUpdateTest extends TestCase {
 
 	/**

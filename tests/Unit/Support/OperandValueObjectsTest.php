@@ -22,13 +22,12 @@ use OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm;
 use OCA\OpenRegister\Service\Calculation\RateOperands;
 use OCA\OpenRegister\Service\Vocabulary\ConceptBranch;
 use OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\RateOperands
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptBranch
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\RateOperands::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptBranch::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm::class)]
 final class OperandValueObjectsTest extends TestCase {
 
 	public function testRateOperandsHasNullWhenEitherSideIsNull(): void {

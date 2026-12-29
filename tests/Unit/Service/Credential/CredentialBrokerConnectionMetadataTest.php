@@ -23,11 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class, 'connectionMetadata')]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
 final class CredentialBrokerConnectionMetadataTest extends TestCase {

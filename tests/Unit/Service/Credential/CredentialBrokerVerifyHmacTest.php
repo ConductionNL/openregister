@@ -16,14 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature::class)]
+#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class, 'verifyHmac')]
 class CredentialBrokerVerifyHmacTest extends TestCase {
 	private const MESSAGE = '{"action":"opened","id":42}';
 

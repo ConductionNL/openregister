@@ -18,12 +18,10 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialRecords;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialRecords::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CredentialRecordsTest extends TestCase {
 	private const UUID = '11111111-1111-1111-1111-111111111111';
 

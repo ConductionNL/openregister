@@ -31,15 +31,10 @@ use OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSetCustody::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 final class OAuth2TokenSetCustodyTest extends TestCase {
 
 	/**
