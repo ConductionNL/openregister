@@ -2639,7 +2639,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T13:30:32Z dd-6 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#20979,ConductionNL/openregister#18065
 2026-12-29T13:35:19Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:42:17Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:28:16Z dd-5 end ConductionNL/openregister#16986 CoreListenerRegistrar slice in PR #21608 (exposed 19,585 to 19,504); single-user event moves tried and dropped (net worse)
+- 2026-12-29T14:28:16Z dd-5 run-end 46m reason:other: 45 minutes used stories:ConductionNL/openregister#16986
 2026-12-29T13:49:19Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:33:34Z dd-6 end ConductionNL/openregister#16958 five unit-size slices (#21594 #21604 #21613 #21620 #21632) into feature/refactoring; reviewed #21619 and #21624 (APPROVE)
+- 2026-12-29T14:33:34Z dd-6 run-end 45m reason:other: time used on unit-size slices and two reviews stories:ConductionNL/openregister#16958
 2026-12-29T13:56:35Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:01:20Z dd-2 end ConductionNL/openregister#21578 reviewed: FIXED (ratchet: UnresolvedHostException mapped to Kernel, baseline +1 file), handed back to cx-7
 2026-12-29T14:01:20Z dd-2 end ConductionNL/openregister#17037 coverage slice DraftFinderLookup: PR #21585 into feature/test-coverage; BreakGlassTakeSteps checked, already covered (story comment)
@@ -2652,3 +2656,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T14:15:53Z dd-4 run-end 41m reason:other: 45-minute run nearly used; review queue empty or claimed, phpmd and psalm baselines held, two coverage slices done stories:ConductionNL/openregister#17037,ConductionNL/openregister#21610
 2026-12-29T14:21:15Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:28:18Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
