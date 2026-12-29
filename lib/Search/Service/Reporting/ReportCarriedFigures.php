@@ -220,7 +220,7 @@ final class ReportCarriedFigures {
 				$opening = ($closing[(string) $row[0]] ?? 0);
 			}
 
-			$rows[$r][$into] = ($opening ?? 0);
+			$rows[$r][$into] = $opening;
 		}
 
 		$data['table']['rows'] = $rows;
