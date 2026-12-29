@@ -149,7 +149,8 @@ class MdtoSupplementsTest extends TestCase {
 		$logger->expects($this->once())->method('warning')->with(
 			'[MdtoSupplements] Dropped the {element} supplement from {source}: the MDTO document would not validate ({errors})',
 			$this->callback(
-				static fn (array $context): bool => $context['element'] === 'activiteit' && $context['source'] === 'app' && $context['errors'] !== ''
+				static fn (array $context): bool => $context['element'] === 'activiteit' && $context['source'] === 'app'
+					&& $context['uuid'] === 'rec-1' && $context['errors'] !== ''
 			)
 		);
 
