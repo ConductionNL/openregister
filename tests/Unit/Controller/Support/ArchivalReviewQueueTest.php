@@ -110,9 +110,7 @@ final class ArchivalReviewQueueTest extends TestCase {
 		$services = new ArchivalControllerServices(
 			session: $session,
 			mappers: $mappers,
-			decisions: new ArchivalDecisions(destruction: new ArchivalDestruction(destructionService: $this->createMock(DestructionServiceInterface::class), legalHoldService: $this->createMock(LegalHoldServiceInterface::class)), review: new ArchivalReview(outcomes: new ArchivalReviewOutcomes(reviews: $this->reviews, outcomes: $this->createMock(ReviewOutcomeServiceInterface::class))),
-				conflictRefresh: $refresh
-			),
+			decisions: new ArchivalDecisions(destruction: new ArchivalDestruction(destructionService: $this->createMock(DestructionServiceInterface::class), legalHoldService: $this->createMock(LegalHoldServiceInterface::class)), review: new ArchivalReview(outcomes: new ArchivalReviewOutcomes(reviews: $this->reviews, outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)), conflictRefresh: $refresh)),
 			nomination: new ArchivalNomination(
 				nominations: $this->createMock(ArchivalNominationServiceInterface::class),
 				creator: $this->createMock(DestructionListCreatorInterface::class)
