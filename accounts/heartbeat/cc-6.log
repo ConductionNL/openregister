@@ -208,3 +208,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T06:16:24Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T06:49:59Z cc-6 end reviews: thematiq#3939, openregister#21376, launchpad#5111, dossiq#10915, dossiq#10916 approved; dossiq#10908 conflict not resolved (auto mode blocked the merge), claim released
 - 2026-12-29T06:49:59Z cc-6 run-end 34m reason:other: review queue empty after 5 approvals; auto mode blocked the dossiq#10908 conflict merge; keepiq has no untested logic class stories:thematiq#3939,openregister#21376,launchpad#5111,dossiq#10915,dossiq#10916
+2026-12-29T07:17:11Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:35:24Z cc-6 end reviews: hermiq#2911, portaliq#5747, launchpad#5115, stackiq#3573, thematiq#3982 approved; pipelinq#6463 branch pushed (feature/6463/create-deep-links f9a67e99), claim kept
+- 2026-12-29T07:35:24Z cc-6 run-end 37m reason:other: review queue emptied (keepiq#2908, learniq#3886 held by siblings); one story slice pushed, tickets side and PR left to the next run stories:pipelinq#6463
