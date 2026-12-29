@@ -33,13 +33,33 @@ namespace OCA\OpenRegister\Service\Shacl;
 final class ShaclReport {
 
 	/**
+	 * How many results a report lists; the rest are counted (REQ-SHV-015).
+	 */
+	public const RESULT_CAP = 5000;
+
+	/**
+	 * The listed results.
+	 *
+	 * @var array<int, ShaclResult>
+	 */
+	private readonly array $listed;
+
+	/**
+	 * How many results were found beyond the cap.
+	 *
+	 * @var integer
+	 */
+	private readonly int $omitted;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<int, ShaclResult> $results The results.
+	 * @param array<int, ShaclResult> $results The results; past the cap they are counted, not kept.
+	 * @param int                     $cap     How many results to list.
 	 */
-	public function __construct(
-		private readonly array $results=[],
-	) {
+	public function __construct(array $results=[], int $cap=self::RESULT_CAP) {
+		$this->listed  = array_slice(array_values($results), 0, $cap);
+		$this->omitted = max(0, (count($results) - $cap));
 	}//end __construct()
 
 	/**
@@ -48,15 +68,51 @@ final class ShaclReport {
 	 * @return bool
 	 */
 	public function conforms(): bool {
-		return $this->results === [];
+		return $this->listed === [];
 	}//end conforms()
 
 	/**
-	 * The results, in the order they were found.
+	 * The listed results, in the order they were found.
 	 *
 	 * @return array<int, ShaclResult>
 	 */
 	public function results(): array {
-		return $this->results;
+		return $this->listed;
 	}//end results()
+
+	/**
+	 * How many results were found beyond the cap and are not listed.
+	 *
+	 * @return int
+	 */
+	public function omitted(): int {
+		return $this->omitted;
+	}//end omitted()
+
+	/**
+	 * The report in Turtle.
+	 *
+	 * @return string
+	 */
+	public function toTurtle(): string {
+		return (string)(new ReportTerms())->graph(report: $this)->serialise('turtle');
+	}//end toTurtle()
+
+	/**
+	 * The report as expanded JSON-LD, with omittedResults when the cap was reached.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	public function toJsonLd(): array {
+		$document = json_decode((string)(new ReportTerms())->graph(report: $this)->serialise('jsonld'), true);
+		if (is_array($document) === false) {
+			$document = [];
+		}
+
+		if ($this->omitted > 0) {
+			return ['@graph' => $document, 'omittedResults' => $this->omitted];
+		}
+
+		return $document;
+	}//end toJsonLd()
 }//end class
