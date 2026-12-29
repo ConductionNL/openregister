@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Support\PhotoLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
@@ -313,13 +312,13 @@ class PhotoLinksController extends Controller {
 	/**
 	 * Run the answer when the Photos app is installed; 501 otherwise.
 	 *
-	 * @param Closure $answer Returns the response.
+	 * @param callable(): JSONResponse $answer Returns the response.
 	 *
 	 * @return JSONResponse The answer, or 501.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
-	private function whenPhotosInstalled(Closure $answer): JSONResponse {
+	private function whenPhotosInstalled(callable $answer): JSONResponse {
 		if ($this->services->photoLinkService->isPhotosAvailable() === false) {
 			return $this->appNotInstalled(appName: 'NC Photos');
 		}
