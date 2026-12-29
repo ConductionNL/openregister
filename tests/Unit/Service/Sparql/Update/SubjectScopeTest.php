@@ -107,13 +107,13 @@ class SubjectScopeTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testSchemaOf(): void {
+	public function testSchemaOfComesFromTheRegister(): void {
 		$scope = self::scope(triples: [[['type' => 'iri', 'value' => 's'], [], []]]);
 		$this->assertSame('https://t.example/Pand', $scope->schemaOf(target: new IriTarget(object: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1')))->typeIri);
 		$this->expectException(UpdateRefusal::class);
 		$this->expectExceptionMessage('schema_not_in_register');
 		$scope->schemaOf(target: new IriTarget(object: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'weg'), uuid: '1')));
-	}//end testSchemaOf()
+	}//end testSchemaOfComesFromTheRegister()
 
 	/**
 	 * The visit carries the classified patch, shape and pointer with the subject's triples;
