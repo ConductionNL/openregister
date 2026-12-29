@@ -8674,7 +8674,7 @@
   "lib/Service/Object/SearchResultShaper.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 60, "s": [0, 0, 0], "sha": "e8b9d307d387"},
   "lib/Service/Object/SearchSchemaProbe.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 33, "s": [0, 0, 0], "sha": "3e5b25dd1698"},
   "lib/Service/Object/SearchScopeFilters.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 49, "s": [0, 0, 0], "sha": "bb0d955d42b1"},
-  "lib/Service/Object/SearchTrailRecorder.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 43, "s": [16, 0, 0], "sha": "3b54724ef25f"},
+  "lib/Service/Object/SearchTrailRecorder.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 49, "s": [0, 0, 0], "sha": "5f2f9b071e7d"},
   "lib/Service/Object/SearchTrailServices.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "2b35582e1da6"},
   "lib/Service/Object/ServerFilledProperty.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "a4744ca03b83"},
   "lib/Service/Object/SoftDeleteStamp.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 28, "s": [0, 0, 0], "sha": "7b8e40e610e9"},
