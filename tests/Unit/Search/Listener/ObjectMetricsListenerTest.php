@@ -37,12 +37,13 @@ use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Search\Listener\ObjectMetricsListener::class)]
-#[CoversClass(\OCA\OpenRegister\Search\Service\MetricsService::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\Service\MetricsService::class, 'recordMetric')]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]

@@ -20,13 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPivotSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPivotSection::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]

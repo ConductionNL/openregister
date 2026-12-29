@@ -19,13 +19,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
 final class HtmlReportWriterAssetsTest extends TestCase {
 

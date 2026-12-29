@@ -21,8 +21,6 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel::class)]
 final class ReportGroupLabelTest extends TestCase {
 

@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
+ *
  * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewNamingDocuments::class)]

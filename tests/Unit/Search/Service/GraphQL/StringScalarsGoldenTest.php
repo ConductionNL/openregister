@@ -24,8 +24,8 @@ use OCA\OpenRegister\Search\Service\GraphQL\Scalar\EmailType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\UriType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\UuidType;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**

@@ -18,6 +18,7 @@ use OCP\IDateTimeFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -28,7 +29,7 @@ use RuntimeException;
  * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
  */
 #[CoversClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
-#[CoversClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\FlowTaskEntries::class, 'heading')]
 class FlowTaskLinksTest extends TestCase {
 
 	/**

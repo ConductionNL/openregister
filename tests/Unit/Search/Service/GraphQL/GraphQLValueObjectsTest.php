@@ -33,13 +33,11 @@ use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter::class)]
 class GraphQLValueObjectsTest extends TestCase {
 
 	public function testARequestDefaultsToNoVariablesAndNoOperationName(): void {

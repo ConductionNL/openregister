@@ -28,8 +28,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportValueSpanTest extends TestCase {

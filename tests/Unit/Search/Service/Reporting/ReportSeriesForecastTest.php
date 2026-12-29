@@ -22,14 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast::class)]
-#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class, 'followingLabels')]
 final class ReportSeriesForecastTest extends TestCase {
 
 	private static function series(array $values): array {

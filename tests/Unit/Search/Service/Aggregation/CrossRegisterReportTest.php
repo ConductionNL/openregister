@@ -48,7 +48,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
-#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class CrossRegisterReportTest extends TestCase {
 
 	private AggregationRunnerInterface&MockObject $runner;

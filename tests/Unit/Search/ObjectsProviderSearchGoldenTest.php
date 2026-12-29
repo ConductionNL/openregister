@@ -25,8 +25,8 @@ use OCP\IUser;
 use OCP\Search\IFilter;
 use OCP\Search\ISearchQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
@@ -55,8 +55,6 @@ use Psr\Log\AbstractLogger;
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class ObjectsProviderSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-provider-search-golden.json';
 

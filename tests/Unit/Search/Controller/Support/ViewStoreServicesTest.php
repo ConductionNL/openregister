@@ -23,7 +23,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The saved-views controller reaches the view service and its presentation through one bundle.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]

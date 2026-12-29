@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
+ *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Search\SearchScopes::class)]

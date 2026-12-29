@@ -33,21 +33,14 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewEditApplier;
 use OCA\OpenRegister\Search\Service\ViewPresentationRules;
 use OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Checks an edit and writes it onto a view entity.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewEditApplierTest extends TestCase {
 
 	/**

@@ -24,8 +24,8 @@ use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -43,7 +43,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 #[UsesClass(\OCA\OpenRegister\Support\AggregationFilterRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
-#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 
 	/**

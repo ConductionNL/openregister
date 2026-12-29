@@ -34,8 +34,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\DashboardPeriod::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 class ReportStatisticsResolverTest extends TestCase {
 	private DashboardAuditReads&MockObject $reads;
 

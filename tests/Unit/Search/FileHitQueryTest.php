@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The term is trimmed, a query without term or schema is empty, and only the
  * searched schemas are allowed, whether their ids came as ints or strings.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Search\FileHitQuery::class)]
 class FileHitQueryTest extends TestCase {

@@ -46,6 +46,7 @@ use OCA\OpenRegister\Search\Service\Quality\TextGroups;
 use OCA\OpenRegister\Service\Quality\TextSignature;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +54,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)]
-#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class, 'findTextGroups')]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupScoringSources::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]

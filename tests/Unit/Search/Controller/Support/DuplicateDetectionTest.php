@@ -28,12 +28,10 @@ use Psr\Log\NullLogger;
 
 /**
  * The duplicate-detection controller reaches the detection service and the near-duplicate scope through one bundle.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
 class DuplicateDetectionTest extends TestCase {
 
 	/**

@@ -22,8 +22,8 @@ use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**

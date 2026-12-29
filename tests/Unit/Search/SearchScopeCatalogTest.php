@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
+ *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]

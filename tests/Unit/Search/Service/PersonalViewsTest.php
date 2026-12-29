@@ -36,7 +36,6 @@ use RuntimeException;
 
 /**
  * A user's own views are read by owner as plain values, and a restored one is stored private.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\PersonalViews::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]

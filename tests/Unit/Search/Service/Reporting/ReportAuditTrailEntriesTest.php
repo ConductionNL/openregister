@@ -25,13 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries::class)]
 class ReportAuditTrailEntriesTest extends TestCase {
 

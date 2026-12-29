@@ -27,6 +27,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
+ *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
 #[CoversNothing]

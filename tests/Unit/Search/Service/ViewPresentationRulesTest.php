@@ -27,17 +27,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewPresentationRules;
 use OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whether a presentation config can render on the view's schema.
- *
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ViewPresentationRulesTest extends TestCase {
 
 	/**

@@ -23,17 +23,12 @@ use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPivotTable;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPivotTable::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 final class ReportPivotTableTest extends TestCase {
 	/**
 	 * Cases per type (rows) and month (columns); `b` has no case in February.
