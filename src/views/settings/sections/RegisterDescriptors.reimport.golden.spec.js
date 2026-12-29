@@ -6,7 +6,7 @@ import RegisterDescriptors from './RegisterDescriptors.vue'
  * outcome it renders for each answer shape, the failure reasons, and that
  * only a successful import re-reads the inventory.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 jest.mock('@nextcloud/axios', () => ({

@@ -3026,12 +3026,11 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return true;
 			}
 
-			$remainingUuids = array_diff($run->uuidList, array_keys($run->results));
-			if (empty($remainingUuids) === true) {
+			if (empty($run->remainingUuids()) === true) {
 				return false;
 			}
 
-			$tableResults = $this->queryTableForNames(query: $this->nameTableQuery(register: $register, schemaId: $schemaId, uuids: $remainingUuids));
+			$tableResults = $this->queryTableForNames(query: $run->tableQuery(register: $register, schemaId: $schemaId));
 			$run->results = array_merge($run->results, $tableResults);
 		}//end foreach
 
@@ -3059,23 +3058,6 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $schemaIds;
 	}//end magicNameSchemaIds()
-
-	/**
-	 * The name query on one schema's magic table in a register.
-	 *
-	 * @param Register   $register The register.
-	 * @param int|string $schemaId The schema id, as the register lists it.
-	 * @param string[]   $uuids    The UUIDs not resolved yet.
-	 *
-	 * @return NameTableQuery The query.
-	 */
-	private function nameTableQuery(Register $register, int|string $schemaId, array $uuids): NameTableQuery {
-		return new NameTableQuery(
-			tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
-			uuids: array_values($uuids),
-			source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
-		);
-	}//end nameTableQuery()
 
 	/**
 	 * Load every schema the registers list in one query, keyed by schema id.

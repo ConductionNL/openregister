@@ -29,11 +29,10 @@ namespace OCA\OpenRegister\Controller;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Exception;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
+use OCA\OpenRegister\Controller\Support\BulkBatchWriter;
 use OCA\OpenRegister\Controller\Support\BulkRefusals;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
 use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
-use OCA\OpenRegister\Controller\Support\BulkSaveReport;
-use OCA\OpenRegister\Controller\Support\BulkStore;
 use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
 use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\Register;
@@ -47,8 +46,6 @@ use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
-use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Service\Rbac\RbacCollaborators;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
 use OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister;
@@ -56,13 +53,10 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 
 /**
@@ -101,13 +95,6 @@ class BulkController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * The bulk store; its object service also offers the streaming save
-	 *
-	 * @var BulkStore
-	 */
-	private readonly BulkStore $store;
-
-	/**
 	 * Mapper for resolving registers (RBAC gates)
 	 *
 	 * @var RegisterMapperInterface
@@ -136,18 +123,18 @@ class BulkController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
-	 * The connection an atomic batch runs its transaction on
-	 *
-	 * @var IDBConnection
-	 */
-	private readonly IDBConnection $db;
-
-	/**
 	 * Who may manage a schema. Built from the collaborators above when null.
 	 *
 	 * @var ?SchemaManageGateInterface
 	 */
 	private readonly ?SchemaManageGateInterface $schemaManageGate;
+
+	/**
+	 * Writes an accepted batch
+	 *
+	 * @var BulkBatchWriter
+	 */
+	private readonly BulkBatchWriter $writer;
 
 	/**
 	 * Constructor for the BulkController
@@ -162,15 +149,14 @@ class BulkController extends Controller {
 		BulkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->store = $services->store;
 		$this->objectService = $services->store->objectService;
 		$this->registerMapper = $services->store->registerMapper;
 		$this->schemaMapper = $services->store->schemaMapper;
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
-		$this->db = $services->platform->db;
 		$this->schemaManageGate = $services->store->schemaManageGate;
 		$this->logger = $services->logger;
+		$this->writer = new BulkBatchWriter(store: $services->store, db: $services->platform->db);
 	}//end __construct()
 
 	/**
@@ -409,68 +395,6 @@ class BulkController extends Controller {
 	}//end deleteResolved()
 
 	/**
-	 * Write a batch in one transaction: every row, or none (REQ-ATOMIC-001).
-	 *
-	 * The save path refuses invalid rows one by one and keeps writing the rest,
-	 * so the transaction is what makes it all or nothing: when any row is
-	 * refused, or the save throws, every row it wrote is rolled back and the
-	 * answer names the first refused row. The per-chunk transactions inside the
-	 * save nest as savepoints under this one. The bulk path dispatches no object
-	 * events (`events: false`), so nothing leaves the transaction before it
-	 * commits; the audit rows it writes are rolled back with the objects.
-	 * `stream` and `partial` do not apply: the streaming path commits per row,
-	 * and a partial result is exactly what an atomic batch refuses.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register and schema; never partial.
-	 *
-	 * @return JSONResponse 200 when every row wrote; 422 naming the first refused row; 413 over the limit.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 */
-	private function writeAtomicBatch(BulkSaveBatch $batch): JSONResponse {
-		$requestedCount = count($batch->objects);
-		$refusal = BulkSaveResponses::atomicBatchLimitRefusal(requestedCount: $requestedCount);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$this->db->beginTransaction();
-		try {
-			$response = $this->writeCheckedBatch(batch: $batch);
-		} catch (\Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
-
-		return $this->settleAtomicBatch(response: $response, requestedCount: $requestedCount);
-	}//end writeAtomicBatch()
-
-	/**
-	 * Commit the atomic batch when every row wrote, otherwise roll it back.
-	 *
-	 * @param JSONResponse $response       The batch outcome written inside the transaction.
-	 * @param int          $requestedCount The rows the caller sent.
-	 *
-	 * @return JSONResponse 200 when committed; 422 naming the first refused row.
-	 */
-	private function settleAtomicBatch(JSONResponse $response, int $requestedCount): JSONResponse {
-		$data = $response->getData();
-		if (is_array($data) === false) {
-			$data = [];
-		}
-
-		if (($data['success'] ?? false) === true) {
-			$this->db->commit();
-			$data['atomic'] = true;
-			return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-		}
-
-		$this->db->rollBack();
-
-		return BulkSaveResponses::atomicRollbackResponse(data: $data, requestedCount: $requestedCount);
-	}//end settleAtomicBatch()
-
-	/**
 	 * Write a batch row at a time, for administrators only.
 	 *
 	 * Streaming puts each row through saveObject(), which engages the
@@ -493,76 +417,8 @@ class BulkController extends Controller {
 			return BulkRefusals::forbidden(error: 'Streaming bulk saves are for administrators. Send the batch without "stream".');
 		}
 
-		$status  = $this->streamRows(batch: $batch);
-		$summary = BulkSaveResponses::streamedSummary(status: $status, requestedCount: count($batch->objects));
-
-		return BulkSaveResponses::bulkSaveResponse(
-			report: new BulkSaveReport(
-				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $status, summary: $summary),
-				partial: $batch->partial
-			)
-		);
+		return $this->writer->streamed(batch: $batch);
 	}//end writeStreamedBatch()
-
-	/**
-	 * Hand a streamed batch's rows straight to the save handler.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register and schema.
-	 *
-	 * @return BatchOperationStatusInterface The streaming save's status.
-	 */
-	private function streamRows(BulkSaveBatch $batch): BatchOperationStatusInterface {
-		return $this->store->objectService->saveObjectsStreaming(
-			save: new StreamingSave(register: $batch->register, schema: $batch->schema, rows: $batch->objects)
-		);
-	}//end streamRows()
-
-	/**
-	 * Write a batch through the checked default path.
-	 *
-	 * The default uses MagicMapper's ultraFastBulkSave: fastest writes, but it
-	 * never consults the reference-validation cache, so rows that reference each
-	 * other cost N×M database round-trips resolving them.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register, schema and partial flag.
-	 *
-	 * @return JSONResponse The batch outcome.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function writeCheckedBatch(BulkSaveBatch $batch): JSONResponse {
-		$savedObjects = $this->saveChecked(batch: $batch);
-		$summary = BulkSaveResponses::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
-
-		return BulkSaveResponses::bulkSaveResponse(
-			report: new BulkSaveReport(
-				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $savedObjects, summary: $summary),
-				partial: $batch->partial
-			)
-		);
-	}//end writeCheckedBatch()
-
-	/**
-	 * Save a batch's rows through the bulk save, validated, with RBAC and multitenancy, without events.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register and schema.
-	 *
-	 * @return array The bulk save result.
-	 */
-	private function saveChecked(BulkSaveBatch $batch): array {
-		return $this->objectService->saveObjects(
-			objects: $batch->objects,
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: $batch->register, schema: $batch->schema),
-				validation: true,
-				events: false
-			),
-			_rbac: true,
-			_multitenancy: true
-		);
-	}//end saveChecked()
 
 	/**
 	 * Perform bulk save operations on objects
@@ -686,7 +542,7 @@ class BulkController extends Controller {
 		// `atomic` wins over `stream` and `partial`: see writeAtomicBatch().
 		$batch = BulkSaveResponses::requestedBatch(data: $data, resolved: $resolved);
 		if (BulkSaveResponses::flagOn(data: $data, flag: 'atomic') === true) {
-			return $this->writeAtomicBatch(batch: $batch);
+			return $this->writer->atomic(batch: $batch);
 		}
 
 		// `stream` is opt-in and defaults to the existing behaviour, because
@@ -699,7 +555,7 @@ class BulkController extends Controller {
 			return $this->writeStreamedBatch(batch: $batch);
 		}
 
-		return $this->writeCheckedBatch(batch: $batch);
+		return $this->writer->checked(batch: $batch);
 	}//end writeRequestedBatch()
 
 	/**

@@ -3,7 +3,7 @@
  * resolved to nobody, how often and when last, says so when every rule
  * reached somebody, and says so when the record could not be read.
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

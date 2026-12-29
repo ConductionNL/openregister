@@ -3,7 +3,7 @@
 /**
  * Golden test for TokenGrant's stored shape and its allowed and refused answers.
  *
- * Pinned on the code before the constructor was bundled: what fromStored()
+ * Pinned on the code before the constructor was bundled: what StoredTokenGrant::read()
  * reads back through toArray() and the public properties, that an absent grant
  * is null while a malformed one permits nothing, and what permits(), covers(),
  * isExpired() and daysLeft() answer, allowed AND refused.
@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use PHPUnit\Framework\TestCase;
 
@@ -60,7 +61,7 @@ final class TokenGrantShapeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testFullGrantReadsBack(): void {
-		$grant = TokenGrant::fromStored(self::stored(), 'tok-1');
+		$grant = StoredTokenGrant::read(self::stored(), 'tok-1');
 
 		$this->assertSame(
 			[
@@ -89,7 +90,7 @@ final class TokenGrantShapeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnscopedGrantLeavesAxesNull(): void {
-		$grant = TokenGrant::fromStored(['verbs' => ['read'], 'match' => 'x', 'rateLimit' => 'many', 'expiresAt' => 'not a date']);
+		$grant = StoredTokenGrant::read(['verbs' => ['read'], 'match' => 'x', 'rateLimit' => 'many', 'expiresAt' => 'not a date']);
 
 		$this->assertSame(
 			['verbs' => ['read'], 'registers' => null, 'schemas' => null, 'match' => null, 'expiresAt' => null, 'rateLimit' => null, 'tokenId' => ''],
@@ -104,10 +105,10 @@ final class TokenGrantShapeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbsentAndMalformed(): void {
-		$this->assertNull(TokenGrant::fromStored(null, 'tok-1'));
+		$this->assertNull(StoredTokenGrant::read(null, 'tok-1'));
 
 		foreach (['read', 5, ['verbs' => 'read'], ['schemas' => ['zaak']]] as $malformed) {
-			$grant = TokenGrant::fromStored($malformed, 'tok-2');
+			$grant = StoredTokenGrant::read($malformed, 'tok-2');
 			$this->assertTrue($grant->isEmpty());
 			$this->assertFalse($grant->permits('read'));
 			$this->assertSame('tok-2', $grant->tokenId);
@@ -124,7 +125,7 @@ final class TokenGrantShapeGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllowedAndRefused(): void {
-		$grant = TokenGrant::fromStored(self::stored());
+		$grant = StoredTokenGrant::read(self::stored());
 		$now = new DateTimeImmutable('2030-01-01T00:00:00+00:00');
 
 		$this->assertFalse($grant->isEmpty());
@@ -142,7 +143,7 @@ final class TokenGrantShapeGoldenTest extends TestCase {
 		$this->assertTrue($grant->isExpired(new DateTimeImmutable('2030-01-11T00:00:00+00:00')));
 		$this->assertSame(10, $grant->daysLeft($now));
 
-		$noEnd = TokenGrant::fromStored(['verbs' => ['read']]);
+		$noEnd = StoredTokenGrant::read(['verbs' => ['read']]);
 		$this->assertTrue($noEnd->isExpired($now));
 		$this->assertNull($noEnd->daysLeft($now));
 	}//end testAllowedAndRefused()

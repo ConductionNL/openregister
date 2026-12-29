@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Files\Db;
  * metadata names no uuid, or several, cannot be told apart: its chunks are dropped and the id is
  * extracted again, so the next extraction writes them under the new key.
  *
- * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
  */
 final class ObjectChunkUuidPlan {
 	/**
