@@ -2565,3 +2565,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T10:56:26Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:56:54Z dd-2 end ConductionNL/openregister#21468 review CHANGES (reference scope reads unredacted payloads); .github#1181 #3464 negative+positive upgrade proof and screenshots (tables 7d0a388); openregister#18066 PRs #21496 #21504
 - 2026-12-29T10:56:54Z dd-2 run-end 37m reason:other: wrap-up before 45m after two slices stories:ConductionNL/openregister#21468,ConductionNL/.github#1181,ConductionNL/openregister#18066
+2026-12-29T11:03:17Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
