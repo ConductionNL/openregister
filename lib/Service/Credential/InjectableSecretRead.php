@@ -90,7 +90,7 @@ final class InjectableSecretRead {
 
 	/**
 	 * Every field of an admitted inject-only credential, each with its sensitivity; see
-	 * CredentialBrokerService::resolveInjectableFields() for the contract.
+	 * the broker's resolveInjectableFields() for the contract.
 	 *
 	 * @param array<string, mixed> $data         The admitted credential's data.
 	 * @param string               $credentialId The `credential` object UUID.
@@ -263,7 +263,7 @@ final class InjectableSecretRead {
 	 */
 	private function deny(string $reason, string $credentialId): never {
 		$this->outbound->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
+			CredentialAccessDeniedException::LOG_PREFIX . $reason,
 			['credential' => $credentialId]
 		);
 		throw new CredentialAccessDeniedException(message: 'Request not permitted');
