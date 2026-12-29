@@ -37,14 +37,13 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\Sharing\AccessLinkViewReader
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkViewReader::class)]
 class AccessLinkViewReaderTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

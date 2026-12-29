@@ -38,8 +38,6 @@ use OCP\IGroupManager;
 
 /**
  * Doing the work empties the bell, and archiving is never reading.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingService
  */
 class NotificationClearingServiceTest extends TestCase {
 

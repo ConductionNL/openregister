@@ -25,15 +25,15 @@ use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedaction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener
- * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 class DraftTrailRedactionListenerTest extends TestCase {
 
 	public function testAPermanentDraftDeleteRedactsTheDraft(): void {

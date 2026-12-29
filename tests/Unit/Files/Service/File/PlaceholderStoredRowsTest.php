@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
 use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
 class PlaceholderStoredRowsTest extends TestCase {
 
 	/**

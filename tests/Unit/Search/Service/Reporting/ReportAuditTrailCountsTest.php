@@ -36,12 +36,15 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A trail that holds entries per object and hands a user only the entries of the objects that user may read.
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader::class)]
 final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	/**
 	 * The filters and user of the last walk.
@@ -67,10 +70,6 @@ final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader
- */
 class ReportAuditTrailCountsTest extends TestCase {
 
 	private const ENTRIES = [

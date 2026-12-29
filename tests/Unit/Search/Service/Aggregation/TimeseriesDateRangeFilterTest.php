@@ -25,17 +25,18 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A named date field bounds a categorical count to the half-open period
  * `[from, to)`; a request without one is left as it was, and every request
  * that would give two answers to "which period" is refused.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class TimeseriesDateRangeFilterTest extends TestCase {
 
 	/**

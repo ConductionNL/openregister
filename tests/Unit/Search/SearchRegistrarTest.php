@@ -35,16 +35,16 @@ use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrateg
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\SearchRegistrar
- * @uses   \OCA\OpenRegister\Search\Service\VectorizationService
- * @uses \OCA\OpenRegister\Search\SearchWiring
- * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Search\SearchRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\VectorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class SearchRegistrarTest extends TestCase {
 
 	/**

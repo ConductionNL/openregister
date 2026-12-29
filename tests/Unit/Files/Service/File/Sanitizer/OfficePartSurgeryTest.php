@@ -11,6 +11,8 @@ use DOMDocument;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,12 +22,12 @@ use PHPUnit\Framework\TestCase;
  * parts; custom properties that hold anything but text cannot be masked, so they are removed
  * and reported (under an active mask) or left (without one).
  *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
 class OfficePartSurgeryTest extends TestCase {
 
 	private const NS_DC     = 'http://purl.org/dc/elements/1.1/';

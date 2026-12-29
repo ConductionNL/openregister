@@ -18,12 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
 class PolicyContextParamTest extends TestCase {
 
 	public static function sent(): array {

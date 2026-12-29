@@ -26,14 +26,13 @@ use OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationQueryTrait
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceipt
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceipt::class)]
 final class NotificationBroadcastReceiptMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
