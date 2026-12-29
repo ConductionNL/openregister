@@ -1223,4 +1223,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T08:54:24Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T08:59:37Z cc-8 end ConductionNL/buildiq#2746 reviewed 6 PRs (5 approve, keepiq#2908 changes; its fix came from a sibling), opened buildiq#2842 and #2843 (10 stale StaticAccess entries)
 - 2026-12-29T08:59:37Z cc-8 run-end 35m reason:other: review queue empty, two slices of buildiq#2746 opened; time used stories:ConductionNL/integriq#5816,ConductionNL/humaniq#2038,ConductionNL/openregister#21421,ConductionNL/humaniq#2037,ConductionNL/integriq#5815,ConductionNL/humaniq#1944,ConductionNL/keepiq#2908,ConductionNL/buildiq#2746
+2026-12-29T09:04:32Z cc-7 end ConductionNL/learniq#3614 slice PR learniq#4079 (ForwardsToPortalLearner unit test); 14 reviews posted (13 approve, dossiq#10934 changes: PHPUnit 13 would drop docblock data providers)
+- 2026-12-29T09:04:32Z cc-7 run-end 43m reason:other: run time used; review queue worked down, one coverage slice done, .github#1175 claim kept with progress comment stories:ConductionNL/learniq#3614,ConductionNL/.github#1175
 - 2026-12-29T09:04:12Z cc-2 start (reclone)
