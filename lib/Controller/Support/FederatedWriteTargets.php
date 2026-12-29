@@ -53,6 +53,13 @@ final class FederatedWriteTargets {
 	private readonly FederatedShareReach $reach;
 
 	/**
+	 * A share's scope config.
+	 *
+	 * @var FederatedShareScope
+	 */
+	private readonly FederatedShareScope $scope;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederationControllerServices $services The federation controller services.
@@ -66,6 +73,7 @@ final class FederatedWriteTargets {
 	) {
 		$this->lookup = new FederatedShareLookup(services: $services, logger: $logger);
 		$this->reach = new FederatedShareReach(services: $services);
+		$this->scope = new FederatedShareScope(services: $services);
 	}//end __construct()
 
 	/**
@@ -97,7 +105,7 @@ final class FederatedWriteTargets {
 			return false;
 		}
 
-		return (new PlainQueryMatch())->admits(filters: $this->reach->scopeConfig(share: $share)['filters'], data: $data);
+		return (new PlainQueryMatch())->admits(filters: $this->scope->scopeConfig(share: $share)['filters'], data: $data);
 	}//end admitsNewObject()
 
 	/**

@@ -3,8 +3,7 @@
 /**
  * What a federated share reaches and how it serves it
  *
- * The single-object reach guard (scope, query and visibility), the findAll
- * scope config and serve context of a share, and the per-record visibility
+ * The single-object reach guard (scope, query and visibility) and the per-record visibility
  * (organisation, recipient deny, confidentiality) and rendering the share
  * applies. Split out of FederationController.
  *
@@ -54,6 +53,13 @@ final class FederatedShareReach {
 	private readonly FederatedShareVisibility $visibility;
 
 	/**
+	 * The findAll scope config of a share.
+	 *
+	 * @var FederatedShareScope
+	 */
+	private readonly FederatedShareScope $scope;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederationControllerServices $services The federation controller's collaborators.
@@ -61,6 +67,7 @@ final class FederatedShareReach {
 	public function __construct(FederationControllerServices $services) {
 		$this->objectService = $services->objectService;
 		$this->visibility    = new FederatedShareVisibility(services: $services);
+		$this->scope         = new FederatedShareScope(services: $services);
 	}//end __construct()
 
 	/**
@@ -185,7 +192,7 @@ final class FederatedShareReach {
 		}
 
 		$uuid = (string)$entity->getUuid();
-		$config = $this->scopeConfig(share: $share);
+		$config = $this->scope->scopeConfig(share: $share);
 		if ($this->ownIdsCoverObject(filters: $config['filters'], entity: $entity) === false) {
 			return false;
 		}
@@ -193,7 +200,7 @@ final class FederatedShareReach {
 		$config['ids'] = [$uuid];
 		$config['limit'] = 10;
 
-		$this->setServeContext(share: $share);
+		$this->scope->setServeContext(share: $share);
 
 		return $this->findsObject(config: $config, uuid: $uuid);
 	}//end queryCoversObject()
@@ -277,91 +284,8 @@ final class FederatedShareReach {
 			return false;
 		}
 
-		return ($this->uuidFromUri(uri: $granted) === $id);
+		return (FederatedShareScope::uuidFromUri(uri: $granted) === $id);
 	}//end scopeCoversObject()
-
-	/**
-	 * Build the ObjectService findAll config for a share's scope.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 *
-	 * @return array<string, mixed> The findAll config (filters + scope narrowing).
-	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md
-	 */
-	public function scopeConfig(FederatedShare $share): array {
-		/*
-		 * Register/schema are set as ObjectService CONTEXT (setServeContext), not
-		 * as domain filters: a magic table's system columns are underscore-prefixed
-		 * (_register/_schema/_organisation), so they are not valid domain filters.
-		 * The organisation + confidentiality guards run in PHP (applyShareVisibility).
-		 */
-
-		$filters = $this->objectScopeFilters(share: $share);
-
-		if ($share->getScope() === 'query' && is_array($share->getQueryFilter()) === true) {
-			$filters = array_merge($filters, $share->getQueryFilter());
-			// ObjectService takes these two as its context, which would move the search off the share's own target.
-			unset($filters['register'], $filters['schema']);
-		}
-
-		return ['filters' => $filters];
-	}//end scopeConfig()
-
-	/**
-	 * The uuid filter of an object-scope share; none for any other scope or without an object URI.
-	 *
-	 * @param FederatedShare $share The share.
-	 *
-	 * @return array<string, string> The filters.
-	 */
-	private function objectScopeFilters(FederatedShare $share): array {
-		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
-			// The objectUri stores the object uuid for an object-scope share.
-			return ['uuid' => $this->uuidFromUri(uri: $share->getObjectUri())];
-		}
-
-		return [];
-	}//end objectScopeFilters()
-
-	/**
-	 * Set the register/schema context on ObjectService for a share.
-	 *
-	 * `setRegister()` / `setSchema()` resolve a slug or uuid through the
-	 * mappers, so a share naming a register or schema that has since been
-	 * deleted throws rather than returning null. The only caller wraps this in
-	 * its own try/catch; declaring it here so that is a documented contract
-	 * rather than an accident of where the call happens to sit.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the share names a register or schema that no longer exists.
-	 *
-	 * @spec openspec/specs/federation-scope-enforcement/spec.md
-	 */
-	public function setServeContext(FederatedShare $share): void {
-		if ($share->getRegister() !== null && $share->getRegister() !== '') {
-			$this->objectService->setRegister(register: $share->getRegister());
-		}
-
-		if ($share->getSchema() !== null && $share->getSchema() !== '') {
-			$this->objectService->setSchema(schema: $share->getSchema());
-		}
-	}//end setServeContext()
-
-	/**
-	 * Extract the trailing uuid from a canonical object uri (or return it as-is).
-	 *
-	 * @param string $uri The object uri or uuid.
-	 *
-	 * @return string The uuid.
-	 */
-	private function uuidFromUri(string $uri): string {
-		$parts = explode('/', rtrim($uri, '/'));
-		return (string)end($parts);
-	}//end uuidFromUri()
 
 	/**
 	 * The records a share may serve, rendered for it.

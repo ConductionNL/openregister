@@ -6918,6 +6918,7 @@ Controller/Support/FederatedShareLookup.php,,Controller,,,,,Integrations
 Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
 Controller/Support/FederatedWriteTargets.php,,Controller,,,,,Integrations
 Controller/Support/FederatedSharePage.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareScope.php,,Controller,,,,,Integrations
 Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkPropertyColumns.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkBatch.php,,Db,,,,,Core
