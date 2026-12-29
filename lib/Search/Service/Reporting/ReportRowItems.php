@@ -73,7 +73,7 @@ final class ReportRowItems {
 	 */
 	public function __construct(mixed $items, array $columns) {
 		$this->objectColumns = self::objectFieldsOf(columns: $columns);
-		$this->items = self::checkedItems(items: $items, columns: $columns, objectColumns: $this->objectColumns);
+		$this->items = self::checkedItems(items: $items, columns: $columns);
 	}//end __construct()
 
 	/**
@@ -92,33 +92,69 @@ final class ReportRowItems {
 	/**
 	 * The `items` option, checked against the columns.
 	 *
-	 * @param mixed              $items         The configured list field, or null.
-	 * @param array<int, array>  $columns       The columns.
-	 * @param array<int, string> $objectColumns The fields of the object columns.
+	 * @param mixed             $items   The configured list field, or null.
+	 * @param array<int, array> $columns The columns.
 	 *
 	 * @return string|null The list field, or null for one row per object.
 	 *
 	 * @throws InvalidArgumentException When it is not a field name, a column is a rules column, or an object column has no `items`.
 	 */
-	private static function checkedItems(mixed $items, array $columns, array $objectColumns): ?string {
-		if ($items === null && $objectColumns !== []) {
-			throw new InvalidArgumentException('A rows section reads an object column only with `items`');
-		}
-
+	private static function checkedItems(mixed $items, array $columns): ?string {
 		if ($items === null) {
+			self::assertNoObjectColumns(columns: $columns);
 			return null;
 		}
 
-		if (is_string($items) === false || $items === '') {
-			throw new InvalidArgumentException('`items` of a rows section names a list field');
-		}
-
-		if (array_filter($columns, static fn (array $column): bool => $column['classifier'] !== null) !== []) {
-			throw new InvalidArgumentException('A rows section with `items` takes field columns, not rules');
-		}
+		self::assertListField(items: $items);
+		self::assertFieldColumns(columns: $columns);
 
 		return $items;
 	}//end checkedItems()
+
+	/**
+	 * Refuse an object column when the section lists no items.
+	 *
+	 * @param array<int, array> $columns The columns.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a column reads the object.
+	 */
+	private static function assertNoObjectColumns(array $columns): void {
+		if (self::objectFieldsOf(columns: $columns) !== []) {
+			throw new InvalidArgumentException('A rows section reads an object column only with `items`');
+		}
+	}//end assertNoObjectColumns()
+
+	/**
+	 * Refuse an `items` that is not a list field name.
+	 *
+	 * @param mixed $items The configured value.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is not a non-empty string.
+	 */
+	private static function assertListField(mixed $items): void {
+		if (is_string($items) === false || $items === '') {
+			throw new InvalidArgumentException('`items` of a rows section names a list field');
+		}
+	}//end assertListField()
+
+	/**
+	 * Refuse a rules column when the section lists items.
+	 *
+	 * @param array<int, array> $columns The columns.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a column is a classifier.
+	 */
+	private static function assertFieldColumns(array $columns): void {
+		if (array_filter($columns, static fn (array $column): bool => $column['classifier'] !== null) !== []) {
+			throw new InvalidArgumentException('A rows section with `items` takes field columns, not rules');
+		}
+	}//end assertFieldColumns()
 
 	/**
 	 * The fields to read from the objects: the columns' own fields, or with `items` the list and the object columns.
