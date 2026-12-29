@@ -1246,3 +1246,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T02:23:36Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:31:47Z rn-8 end ConductionNL/openregister#17233 chat-engine controllers and routes removed on feature/17233/chat-engine-remains (ebca869f), progress comment posted; reviewed openregister#21253 (approve); hydra#982 red is Actions billing, commented and Ruben notified
 - 2026-12-29T02:31:47Z rn-8 run-end 38m reason:other: 45-minute budget nearly used, story continues next run on its branch stories:ConductionNL/openregister#17233,ConductionNL/openregister#21253,ConductionNL/hydra#982
+2026-12-29T02:34:33Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:56:28Z rn-1 end ConductionNL/openregister#21255 approved (UrlFileFetcher::readAnswer refactor); all later review and slice claims lost to sibling workers
+- 2026-12-29T02:56:28Z rn-1 run-end 33m reason:other: every review claim (6 PRs) and slice claim (8 tries) was lost to sibling workers, so work ended early; one review posted stories:ConductionNL/openregister#21255
