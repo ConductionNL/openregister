@@ -127,13 +127,83 @@
     {
       "id": "organisation",
       "route": "/organisation",
-      "type": "custom",
+      "type": "index",
       "title": "Organisations",
-      "component": "OrganisationsIndex",
-      "config": {
-        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/"
+      "_note": "Index over the organisations entity source (story #21665), no longer the hand-written OrganisationsIndex. Status is the source's own enum column drawn as a badge, quota is OpenRegister's organisationQuota cell widget (src/cellWidgets.js), and the active-organisation banner with its switch fills below-header. Row actions are named handlers in src/organisationRowActions.js: Set as active hides on the active row (isActive, nextcloud-vue#3801), Edit opens the form for an admin or the owner. Delete is left out until #21798 gives it a route. The lifecycle actions and the usage panel move to the organisation detail page (tasks.md 1.5).",
+      "slots": {
+        "below-header": "ActiveOrganisationBanner"
       },
-      "_note": "Tenant-aware organisation management with bespoke widgets; not a generic object list."
+      "config": {
+        "entitySource": "organisations",
+        "description": "Manage your organisations and switch between them",
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/organisations/",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Name",
+            "sortable": true
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "widget": "badge"
+          },
+          {
+            "key": "quota",
+            "label": "Quota",
+            "widget": "organisationQuota"
+          }
+        ],
+        "headerActions": [
+          {
+            "id": "create-organisation",
+            "label": "Create organisation",
+            "icon": "Plus",
+            "handler": "createOrganisation"
+          },
+          {
+            "id": "add-user",
+            "label": "Add user to organisation",
+            "icon": "AccountPlus",
+            "handler": "addUserToOrganisation"
+          }
+        ],
+        "actions": [
+          {
+            "id": "set-active",
+            "label": "Set as active",
+            "icon": "Check",
+            "handler": "setActiveOrganisation",
+            "visibleWhen": {
+              "field": "isActive",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "id": "edit",
+            "label": "Edit",
+            "icon": "Pencil",
+            "handler": "editOrganisation"
+          },
+          {
+            "id": "go-to",
+            "label": "Go to organisation",
+            "icon": "OpenInNew",
+            "handler": "goToOrganisation",
+            "visibleWhen": {
+              "field": "website",
+              "op": "notEmpty"
+            }
+          },
+          {
+            "id": "add-user",
+            "label": "Add user",
+            "icon": "AccountMultiplePlus",
+            "handler": "addUserToOrganisation"
+          }
+        ]
+      }
     },
     {
       "id": "applications",

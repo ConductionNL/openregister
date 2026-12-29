@@ -116,4 +116,11 @@ export default {
 	MergeOperationsIndex: page(
 		() => import('./views/quality/MergeOperationsIndex.vue'),
 	),
+	// Fills the organisations index's below-header slot (manifest `slots`).
+	ActiveOrganisationBanner: {
+		kind: 'widget',
+		component: defineAsyncComponent(
+			() => import('./components/organisation/ActiveOrganisationBanner.vue'),
+		),
+	},
 }
