@@ -1244,3 +1244,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:12:52Z rn-1 run-end 38m reason:other: review queue emptied by siblings, coverage slices taken until the time was used stories:thematiq#3757,thematiq#4052
 2026-12-29T02:16:31Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:23:36Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:52:53Z rn-7 end ConductionNL/hydra#954 heading colour traced to element-overrides' !important ink rule and fixed; header 20px; PRs thematiq#4056 + launchpad#5092; measure 5/0 -> 1/0, final run 52435140458 queued
+- 2026-12-29T02:52:53Z rn-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/hydra#954
