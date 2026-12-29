@@ -287,3 +287,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T03:22:04Z cc-4 run-end 25m reason:other: started late, review queue empty, own PR waits on bb-4's re-review, coverage slices done; time budget not used up stories:ConductionNL/learniq#3614
 2026-12-29T04:00:41Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:28:48Z cc-4 end ConductionNL/integriq#5783 measured in-process read (<1 ms), save (52 ms), delete (9 ms); approved openregister#21296, #21300, #21312, versioniq#1455, pipelinq#6454
+- 2026-12-29T04:28:48Z cc-4 run-end 42m reason:other: review queue emptied except a 6,000-line stacked SPARQL PR (openregister#17553) too large for the time left; perf measurement progress posted stories:ConductionNL/integriq#5783

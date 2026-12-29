@@ -1609,3 +1609,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T04:11:48Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:11:35Z bb-8 end ConductionNL/openregister#16979 slices SeedReport (PR #21284) and BatchOperationStatus (PR #21300); reviewed filinq#3403, keepiq#2892, #2893, openregister#20879, #21285, #21290, #21291, #21299, versioniq#1445, #1450, #1453 (all approved); .github#1177 to needs-ruben; story openregister#21287 drafted
 - 2026-12-29T04:11:35Z bb-8 run-end 40m reason:other: review queue held by siblings, too little time for a third slice stories:ConductionNL/openregister#16979,ConductionNL/.github#1177,ConductionNL/portaliq#5380
+2026-12-29T04:19:05Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:26:25Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:32:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

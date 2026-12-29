@@ -192,3 +192,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T07:23:49Z ag-1 run-end 8m reason:other: budget-stop, week 99% on the 06:08Z usage stories:none
 - 2026-12-29T04:03:55Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T04:11:26Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:22:14Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:37:35Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:39:25Z ag-7 end ConductionNL/openregister#16961 accepted dd-4's fix on #18391 (now only the ObjectCleanupListener split); closed #18242 and #18300 as already done on feature/refactoring; 11 reviews approved: versioniq#1454 #1453 #1452, pipelinq#6007, openregister#21310 #21311 #21313, learniq#4048 #4047, decidiq#3523
+- 2026-12-29T04:39:25Z ag-7 run-end 44m reason:other: 45-minute run used (reviews, own PRs; queue drained, coverage candidates in versioniq and pipelinq already covered) stories:ConductionNL/openregister#16961
