@@ -5871,8 +5871,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
-		$param  = $qb->createNamedParameter($uuid);
-		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
+		$param  = (string) $qb->createNamedParameter($uuid);
+		$suffix = (string) $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
 			$qb->andWhere(self::postgresRelationsContain(param: $param, suffix: $suffix));
 			return;
