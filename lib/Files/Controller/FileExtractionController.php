@@ -35,7 +35,7 @@ use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\FileSourceOrder;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Controller;
@@ -82,9 +82,9 @@ class FileExtractionController extends Controller {
 	/**
 	 * Text extraction service
 	 *
-	 * @var TextExtractionService
+	 * @var TextExtractionRunsInterface
 	 */
-	private TextExtractionService $textExtractor;
+	private TextExtractionRunsInterface $textExtractor;
 
 	/**
 	 * Unified vectorization service

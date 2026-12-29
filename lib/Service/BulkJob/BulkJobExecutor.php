@@ -169,8 +169,6 @@ class BulkJobExecutor {
 			$version = $this->versions->of(object: $object);
 		}
 
-		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
-
 		return [
 			'jobId' => $pass->job->getId(),
 			'objectUuid' => $uuid,
@@ -178,10 +176,23 @@ class BulkJobExecutor {
 			'reason' => $result->getReason(),
 			'schemaVersion' => $version,
 			'addedAtCommit' => false,
+			...$this->reversalValues(plan: $this->reversalPlanOf(pass: $pass, object: $object)),
+		];
+	}//end previewRow()
+
+	/**
+	 * The prior and applied values a reversal plan carries, as member row columns.
+	 *
+	 * @param array<string, mixed>|null $plan The reversal plan, or null when the action is not reversible.
+	 *
+	 * @return array{priorValues: mixed, appliedValues: mixed} The columns, null where there is no plan.
+	 */
+	private function reversalValues(array|null $plan): array {
+		return [
 			'priorValues' => ($plan[ReversibleBulkActionInterface::PLAN_PRIOR] ?? null),
 			'appliedValues' => ($plan[ReversibleBulkActionInterface::PLAN_APPLIED] ?? null),
 		];
-	}//end previewRow()
+	}//end reversalValues()
 
 	/**
 	 * Walk one batch of a committed job.
@@ -401,6 +412,7 @@ class BulkJobExecutor {
 		$member->setAppliedValues($plan[ReversibleBulkActionInterface::PLAN_APPLIED]);
 	}//end keepPlan()
 
+
 	/**
 	 * The refusal for an object the actor may not write, or null.
 	 *
@@ -428,10 +440,22 @@ class BulkJobExecutor {
 			return null;
 		}
 
+		return $this->deniedRefusal(schema: $schema, actorUid: $actorUid);
+	}//end refusalFor()
+
+	/**
+	 * The refusal naming the schema whose update rule leaves the actor out.
+	 *
+	 * @param Schema $schema   The schema of the object.
+	 * @param string $actorUid The actor's uid.
+	 *
+	 * @return BulkJobRefusal The refusal.
+	 */
+	private function deniedRefusal(Schema $schema, string $actorUid): BulkJobRefusal {
 		return new BulkJobRefusal(
 			rule: "the update rule on schema '".$schema->getTitle()."' does not include ".$actorUid
 		);
-	}//end refusalFor()
+	}//end deniedRefusal()
 
 	/**
 	 * The schema of an object, or null when it cannot be resolved.
