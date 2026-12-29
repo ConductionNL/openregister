@@ -33,7 +33,7 @@ import { refusalMessage } from './refusalMessage.js'
  * declares, prefilled with the record's current values, saved back through
  * the link. Fields the journey does not declare are never shown or sent.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 export default {
 	name: 'LinkJourneyForm',

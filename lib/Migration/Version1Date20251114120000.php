@@ -75,6 +75,18 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 			$this->addColumn(schema: $schema, output: $output, column: (string)$column);
 		}
 
+		$this->printFeatures(output: $output);
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Print the closing lines: what the composition columns enable.
+	 *
+	 * @param IOutput $output Output interface.
+	 *
+	 * @return void
+	 */
+	private function printFeatures(IOutput $output): void {
 		$output->info(message: '✅ JSON Schema composition support added successfully');
 		$output->info('🎯 Features enabled:');
 		$output->info('   • allOf: Multiple inheritance/composition (validate against ALL)');
@@ -83,8 +95,7 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 		$output->info(message: '   • Liskov Substitution Principle enforcement');
 		$output->info(message: '   • Metadata override support (title, description, order)');
 		$output->info('📚 See: https://json-schema.org/understanding-json-schema/reference/combining');
-		return $schema;
-	}//end changeSchema()
+	}//end printFeatures()
 
 	/**
 	 * Add one composition column to the schemas table when it is missing, and say what happened.

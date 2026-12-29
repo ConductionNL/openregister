@@ -25,8 +25,8 @@ use GraphQL\Type\Definition\InputObjectType;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 
 /**
  * Maps JSON Schema properties to GraphQL types and generates input types.
@@ -1007,7 +1007,7 @@ class TypeMapperHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayCarryField(RegisterSchema $schema, string $property): bool {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac)->mayReadOnSomeRow(
+		return AggregateVisibilities::over(rbac: $this->propertyRbac)->mayReadOnSomeRow(
 			schema: $schema,
 			property: $property
 		);
@@ -1028,7 +1028,7 @@ class TypeMapperHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function mayDescribe(RegisterSchema $schema, string $property): bool {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac)->maySummarise(
+		return AggregateVisibilities::over(rbac: $this->propertyRbac)->maySummarise(
 			schema: $schema,
 			property: $property
 		);

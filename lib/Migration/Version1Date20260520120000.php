@@ -41,6 +41,15 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260520120000 extends SimpleMigrationStep {
 	/**
+	 * The column options of translations.source_language.
+	 */
+	private const SOURCE_LANGUAGE_OPTIONS = [
+		'notnull' => true,
+		'length'  => 16,
+		'default' => '',
+	];
+
+	/**
 	 * Apply the schema change.
 	 *
 	 * @param IOutput $output Migration output channel.
@@ -66,15 +75,7 @@ class Version1Date20260520120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table->addColumn(
-			'source_language',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 16,
-				'default' => '',
-			]
-		);
+		$table->addColumn('source_language', Types::STRING, self::SOURCE_LANGUAGE_OPTIONS);
 
 		if ($table->hasIndex('idx_translations_source_lang') === false) {
 			$table->addIndex(['source_language'], 'idx_translations_source_lang');

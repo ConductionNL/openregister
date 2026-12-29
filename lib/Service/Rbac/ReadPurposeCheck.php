@@ -107,10 +107,14 @@ final class ReadPurposeCheck implements ReadPurposeCheckInterface {
 	/**
 	 * Whether a value is set but not the stored entity class: another implementation of the interface.
 	 *
-	 * @param object|null  $value The register or schema, or null.
-	 * @param class-string $class The stored entity class.
+	 * @param object|null     $value The register or schema, or null.
+	 * @param class-string<T> $class The stored entity class.
 	 *
 	 * @return boolean
+	 *
+	 * @template T of object
+	 *
+	 * @phpstan-assert-if-false T|null $value
 	 */
 	private static function isForeign(?object $value, string $class): bool {
 		return $value !== null && $value instanceof $class === false;

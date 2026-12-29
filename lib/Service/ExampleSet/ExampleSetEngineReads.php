@@ -45,14 +45,13 @@ final class ExampleSetEngineReads {
 	/**
 	 * Why a date field cannot be used, or ''.
 	 *
-	 * @param string $field     The field name.
-	 * @param mixed  $value     The filled value.
-	 * @param mixed  $notBefore The install day for an end, which may not lie before it; null for a start.
+	 * @param string         $field The field name.
+	 * @param ExampleSetDate $date  The filled value and, for an end, the install day it may not lie before.
 	 *
 	 * @return string
 	 */
-	public function dateRefusal(string $field, mixed $value, mixed $notBefore): string {
-		return (new ExampleSetDateRefusal())->of(field: $field, value: $value, notBefore: $notBefore);
+	public function dateRefusal(string $field, ExampleSetDate $date): string {
+		return (new ExampleSetDateRefusal())->of(field: $field, date: $date);
 	}//end dateRefusal()
 
 }//end class

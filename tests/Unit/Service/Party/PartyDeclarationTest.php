@@ -12,7 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Party\PartyAnnotationValidator;
-use OCA\OpenRegister\Service\Party\PartyDefinition;
+use OCA\OpenRegister\Service\Party\PartyDefinitionReader;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 
@@ -63,7 +63,7 @@ class PartyDeclarationTest extends TestCase {
 			properties: ['naam' => [], 'adressen' => [], 'indicatoren' => [], 'moeder' => []]
 		);
 
-		$definition = PartyDefinition::fromSchema(schema: $schema);
+		$definition = PartyDefinitionReader::fromSchema(schema: $schema);
 
 		$this->assertNotNull($definition);
 		$this->assertSame('organisation', $definition->kind());
@@ -82,7 +82,7 @@ class PartyDeclarationTest extends TestCase {
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
 	public function testASchemaWithoutTheDeclarationIsNotAParty(): void {
-		$this->assertNull(PartyDefinition::fromSchema(schema: $this->schema(configuration: [])));
+		$this->assertNull(PartyDefinitionReader::fromSchema(schema: $this->schema(configuration: [])));
 	}//end testASchemaWithoutTheDeclarationIsNotAParty()
 
 	/**
@@ -94,7 +94,7 @@ class PartyDeclarationTest extends TestCase {
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
 	public function testTheShortestDeclarationDefaults(): void {
-		$definition = PartyDefinition::fromAnnotation(annotation: []);
+		$definition = PartyDefinitionReader::fromAnnotation(annotation: []);
 
 		$this->assertSame('person', $definition->kind());
 		$this->assertSame('addresses', $definition->addressesProperty());
