@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,6 +41,11 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
 class ExampleSetStorePartsTest extends TestCase {
 
 	/**

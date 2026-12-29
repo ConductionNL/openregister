@@ -56,6 +56,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
 class ExampleSetCasePlansBehaviourTest extends TestCase {
 
 	private PartyService&MockObject $parties;
