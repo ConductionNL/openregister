@@ -65,6 +65,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex webhook delivery with retry and interception logic
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Webhook delivery requires mapping, formatting, and logging dependencies
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+ * @SuppressWarnings(PHPMD.TooManyMethods)          52 methods on main already; the split is ConductionNL/openregister#20040
  */
 class WebhookService {
 
@@ -506,7 +507,7 @@ class WebhookService {
 	 * @return bool True to queue no job.
 	 */
 	private function broadcastSkips(Webhook $webhook, WebhookEvent $event): bool {
-		if ($this->ownedWebhookSkipsEvent(webhook: $webhook, eventName: $event->name, payload: $event->payload) === true) {
+		if ($this->ownedWebhookSkipsEvent(webhook: $webhook, event: $event) === true) {
 			return true;
 		}
 
@@ -634,9 +635,8 @@ class WebhookService {
 	 * Whether an owned webhook would refuse this event anyway: an event it never
 	 * delivers, or a payload outside its register and schema scope.
 	 *
-	 * @param Webhook              $webhook   The webhook.
-	 * @param string               $eventName The event class.
-	 * @param array<string, mixed> $payload   The event payload.
+	 * @param Webhook      $webhook The webhook.
+	 * @param WebhookEvent $event   The event class and its payload.
 	 *
 	 * @return bool True to queue no job; always false for an administrator's webhook.
 	 *
@@ -644,13 +644,13 @@ class WebhookService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OwnedWebhookView is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function ownedWebhookSkipsEvent(Webhook $webhook, string $eventName, array $payload): bool {
+	private function ownedWebhookSkipsEvent(Webhook $webhook, WebhookEvent $event): bool {
 		if (trim((string)$webhook->getOwner()) === '') {
 			return false;
 		}
 
-		return OwnedWebhookView::mayQueue(webhook: $webhook, eventName: $eventName) === false
-			|| $this->passesFilters(webhook: $webhook, payload: $payload) === false;
+		return OwnedWebhookView::mayQueue(webhook: $webhook, eventName: $event->name) === false
+			|| $this->passesFilters(webhook: $webhook, payload: $event->payload) === false;
 	}//end ownedWebhookSkipsEvent()
 
 	/**
@@ -747,7 +747,8 @@ class WebhookService {
 
 	/**
 	 * The delivery as it may be sent, or null (the skip logged) when the webhook is
-	 * disabled, its filters do not match, or an owned webhook may send nothing.
+	 * disabled, its filters do not match, a listener withholds it, or an owned
+	 * webhook may send nothing.
 	 *
 	 * @param WebhookDelivery $delivery The delivery as requested.
 	 *
@@ -755,7 +756,8 @@ class WebhookService {
 	 */
 	private function sendableDelivery(WebhookDelivery $delivery): ?WebhookDelivery {
 		$webhook = $delivery->webhook;
-		$skipReason = $this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload);
+		$skipReason = ($this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload)
+			?? $this->dispatch->withhold?->reason(delivery: $delivery));
 		if ($skipReason === null) {
 			return $this->ownerView(delivery: $delivery);
 		}

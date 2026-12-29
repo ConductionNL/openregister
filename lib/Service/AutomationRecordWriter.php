@@ -31,7 +31,6 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunRecorderInterface;
 use Psr\Log\LoggerInterface;
@@ -57,25 +56,6 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * A new record of a kind for an object, not yet written.
-	 *
-	 * Delegates to {@see AutomationRecordDraft::of()}.
-	 *
-	 * @param string            $kind   The record kind.
-	 * @param mixed             $key    The declaration's key (anything but text counts as none).
-	 * @param string            $name   The notification slug or the action name.
-	 * @param ObjectEntity|null $object The object the run was for.
-	 *
-	 * @return AutomationRecord The record.
-	 *
-	 * @spec openspec/changes/automation-run-records/design.md
-	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
-	 */
-	public static function draft(string $kind, mixed $key, string $name, ?ObjectEntity $object): AutomationRecord {
-		return AutomationRecordDraft::of(kind: $kind, key: $key, name: $name, object: $object);
-	}//end draft()
 
 	/**
 	 * Stamp and store a record. A failure is logged, never thrown.
@@ -128,7 +108,12 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	public function recordNotificationRun(NotificationRun $run): void {
 		$subject = $run->subject;
 		$result  = $run->result;
-		$record  = self::draft(kind: AutomationRecord::KIND_NOTIFICATION, key: $subject->key, name: $subject->name, object: $subject->object);
+		$record  = AutomationRecordDraft::of(
+			kind: AutomationRecord::KIND_NOTIFICATION,
+			key: $subject->key,
+			name: $subject->name,
+			object: $subject->object
+		);
 		$record->setEventId($subject->eventId);
 		$record->setOutcome($result->outcome);
 		$record->setReason($result->reason);

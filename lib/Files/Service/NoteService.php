@@ -144,19 +144,37 @@ class NoteService implements NoteServiceInterface {
 	) {
 		$this->lockService = new NoteLockService(commentsManager: $commentsManager, accounts: $accounts);
 		$this->metadata    = new NoteMetadata(visibility: $timeline->visibility);
-		$this->view        = new NoteCommentView(
-			accounts: $accounts,
+		$this->view        = $this->commentView();
+		$this->poster      = $this->notePoster();
+	}//end __construct()
+
+	/**
+	 * The view that turns a comment into a note array, on the lock rules and metadata built above.
+	 *
+	 * @return NoteCommentView
+	 */
+	private function commentView(): NoteCommentView {
+		return new NoteCommentView(
+			accounts: $this->accounts,
 			lockService: $this->lockService,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
-		$this->poster      = new NotePoster(
-			commentsManager: $commentsManager,
-			timeline: $timeline,
+	}//end commentView()
+
+	/**
+	 * The poster that writes new notes and replies, on the metadata built above.
+	 *
+	 * @return NotePoster
+	 */
+	private function notePoster(): NotePoster {
+		return new NotePoster(
+			commentsManager: $this->commentsManager,
+			timeline: $this->timeline,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
-	}//end __construct()
+	}//end notePoster()
 
 	/**
 	 * Get the first page of notes on an OpenRegister object, whatever their visibility.
