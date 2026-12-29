@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Service\File;
  * dropped, so "Jansen," in the OCR matches the entity value "Jansen".
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ *
+ * @phpstan-type MatchCursor array{read: list<array{text: string, page: int|null}>, start: int}
  */
 class OcrWordLocator {
 
@@ -65,7 +67,7 @@ class OcrWordLocator {
 		$found = [];
 		$count = count($words);
 		for ($index = 0; $index < $count; $index++) {
-			$end = self::matchAt(tokens: $tokens, read: $read, start: $index);
+			$end = self::matchAt(tokens: $tokens, cursor: ['read' => $read, 'start' => $index]);
 			if ($end !== null) {
 				$found[] = $this->occurrence(words: array_slice($words, $index, ($end - $index + 1)));
 				// The scan resumes after the match's last word.
@@ -111,23 +113,24 @@ class OcrWordLocator {
 	}//end occurrence()
 
 	/**
-	 * The index of the last word of a match starting at $start, or null.
+	 * The index of the last word of a match starting at the cursor's start, or null.
 	 *
-	 * @param list<string>                              $tokens The value's tokens.
-	 * @param list<array{text: string, page: int|null}> $read   The read words.
-	 * @param int                                       $start  Where to start.
+	 * @param list<string> $tokens The value's tokens.
+	 * @param array        $cursor The read words, and the index where the match starts.
+	 *
+	 * @phpstan-param MatchCursor $cursor
 	 *
 	 * @return int|null The last word's index.
 	 */
-	private static function matchAt(array $tokens, array $read, int $start): ?int {
+	private static function matchAt(array $tokens, array $cursor): ?int {
 		$wanted = $tokens;
-		$index  = $start;
+		$index  = $cursor['start'];
 		while ($wanted !== []) {
-			if (self::stopsAt(index: $index, start: $start, read: $read) === true) {
+			if (self::stopsAt(index: $index, cursor: $cursor) === true) {
 				return null;
 			}
 
-			$wanted = self::afterWord(wanted: $wanted, word: $read[$index]['text']);
+			$wanted = self::afterWord(wanted: $wanted, word: $cursor['read'][$index]['text']);
 			if ($wanted === null) {
 				return null;
 			}
@@ -139,16 +142,19 @@ class OcrWordLocator {
 	}//end matchAt()
 
 	/**
-	 * Whether a match from $start cannot go on at $index: past the last word, on another page, or
-	 * starting on a word that is only punctuation.
+	 * Whether a match from the cursor's start cannot go on at $index: past the last word, on another
+	 * page, or starting on a word that is only punctuation.
 	 *
-	 * @param int                                       $index The word to read next.
-	 * @param int                                       $start Where the match started.
-	 * @param list<array{text: string, page: int|null}> $read  The read words.
+	 * @param int   $index  The word to read next.
+	 * @param array $cursor The read words, and the index where the match started.
+	 *
+	 * @phpstan-param MatchCursor $cursor
 	 *
 	 * @return bool True when the match stops.
 	 */
-	private static function stopsAt(int $index, int $start, array $read): bool {
+	private static function stopsAt(int $index, array $cursor): bool {
+		['read' => $read, 'start' => $start] = $cursor;
+
 		return $index >= count($read)
 			|| $read[$index]['page'] !== $read[$start]['page']
 			|| ($read[$index]['text'] === '' && $index === $start);

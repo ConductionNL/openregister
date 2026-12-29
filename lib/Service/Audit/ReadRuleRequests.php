@@ -107,9 +107,8 @@ final class ReadRuleRequests {
 
 	/**
 	 * Whether the caller reads without a rule: an administrator, or the object's owner.
-	 * An anonymous caller never does.
 	 *
-	 * @return bool True for a bypass.
+	 * @return bool True for a bypass; false for a caller who is not signed in.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
