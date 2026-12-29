@@ -2052,6 +2052,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T12:06:09Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:10:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:42:29Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:26:18Z rc-3 end ConductionNL/stackiq#3028 four refactor slices in PRs #3599-#3603 (CmdbRegisterSchemaFields, ProgressStore accepted, AttestationCorrectionListener, ModerationService, SavedEntityUuid); dossiq#10692 PR approved; reviews approved: thematiq#4100, #4101, openregister#21566, planninq#1969, pipelinq#6491; dossiq#10949 red fixed with QuietWrite UsesClass
+- 2026-12-29T13:26:18Z rc-3 run-end 44m reason:other: time used (45 minutes), ladder worked through reviews, own PRs and refactoring slices stories:ConductionNL/stackiq#3028,ConductionNL/dossiq#10692
+2026-12-29T12:28:14Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:03:46Z rc-1 run-end 35m reason:other: review queue held by sibling workers; 9 reviews posted (keepiq#2945 #2947 #2948, learniq#4100 #4104, thematiq#4092 #4096, versioniq#1495, openregister#21554, pipelinq#6476), one coverage slice examined and released stories:ConductionNL/dossiq#10353
 - 2026-12-29T12:50:32Z rc-5 end ConductionNL/dossiq#10353 slice case-lists PR #10972; reviewed 12 PRs (11 approve, 1 fixed)
 - 2026-12-29T12:50:32Z rc-5 run-end 46m reason:time-used stories:ConductionNL/dossiq#10353
 2026-12-29T12:48:36Z rc-7 end ConductionNL/.github#1332 fork #62 merged onto proto/base-row-routes, PR ConductionNL/tables#151; reviews: humaniq#2044 APPROVE, thematiq#4090 APPROVE, keepiq#2941 FIXED, keepiq#2943 APPROVE, pipelinq#6032 CHANGES, pipelinq#6025 FIXED
@@ -2059,3 +2064,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T12:56:23Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:30:07Z rc-5 end ConductionNL/portaliq#5084 eight slice PRs into feature/test-coverage: #5851 #5852 #5855 #5856 #5857 #5858 #5859 #5860; reviews: posts refused by the safety check twice, claims released
 - 2026-12-29T13:30:07Z rc-5 run-end 37m reason:other: review posts refused by the safety check, then coverage slices on portaliq#5084 stories:ConductionNL/portaliq#5084,ConductionNL/dossiq#10692,ConductionNL/nextcloud-vue#3746
+2026-12-29T13:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:08:50Z rc-1 run-end 40m reason:other: remaining queue PRs were all claimed by sibling workers; 10 approvals posted in total (adds integriq#5859 to the earlier line), openregister#21468 waits on .github#1350 for gate 67 stories:ConductionNL/dossiq#10353
+2026-12-29T13:11:15Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:17:18Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
