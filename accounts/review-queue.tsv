@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T12:22:11Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/dossiq#10967	3ca0c71a0af191af586614fc4661f25c20a79a0e	-	2026-12-29	feature/test-coverage<-feature/10353/cov-case-map-via-maps-leaf	test(map): the case map is the maps leaf's, with no in-app map component (slice 	review
-ConductionNL/keepiq#2942	dc3939fb5630090c0078a5566e15ac3358a35b5f	-	2026-12-29	feature/test-coverage<-test/2458-emergency-access-links	test(emergency-access): link six scenarios to the service tests that prove them 	review
-ConductionNL/portaliq#5839	7a7e86da4f67da7fd3f5162468296d2a935479e1	-	2026-12-29	feature/test-coverage<-feature/5084/inbox-delete-linked	test(cov): the inbox delete scenarios name their tests (slice of 5084)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T12:53:23Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/opencatalogi#4120	536225b34c91af7658ff4fb994405af1f3105ad5	-	2026-12-29	feature/test-coverage<-feature/3895/cov-listing-query	test(listings): ListingQuery has a unit test (slice)	review
+ConductionNL/thematiq#4098	dd7bee9254f936a1b685bf48b8ab53f87821c372	-	2026-12-29	feature/test-coverage<-feature/3757/theming-sync-rn1	test(theming-sync): link 23 scenarios to their tests and merge a duplicated test	review
+ConductionNL/versioniq#1498	8893cd5280c2d7271c7503c27be2bcf8dd1ed2cd	-	2026-12-29	feature/test-coverage<-feature/1207/multi-instance-link	test(multi-instance): the acceptance manifest scenario names its test (slice of 	review

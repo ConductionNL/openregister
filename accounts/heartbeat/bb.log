@@ -1789,8 +1789,22 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T12:12:50Z bb-3 run-end 15m reason:other: review post of integriq#5858 refused by auto mode (unclaimed), then one coverage slice built; stories:ConductionNL/hermiq#2604
 2026-12-29T12:05:18Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:49:57Z bb-4 end ConductionNL/keepiq#2458 coverage slices: 2 open PRs (#2950, #2951), 6 closed as duplicates; reviewed openregister#21534, dossiq#10961, thematiq#4093 (approved)
+- 2026-12-29T12:49:57Z bb-4 run-end 46m reason:other: review claims lost to siblings, coverage slices partly duplicated (all bb workers share one GitHub user) stories:ConductionNL/keepiq#2458
 2026-12-29T12:12:02Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:19:43Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T12:44:09Z bb-6 end ConductionNL/keepiq#2458 PR keepiq#2949 opened (secrets folder-delete scenarios linked); hermiq#2604 run-audit-log slice not pushed (auto mode refused the push and PR)
 - 2026-12-29T12:44:09Z bb-6 run-end 38m reason:other: auto mode refused the hermiq push and PR step stories:ConductionNL/keepiq#2458,ConductionNL/hermiq#2604
 2026-12-29T12:25:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:47:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:55:20Z bb-5 end ConductionNL/versioniq#1207 8 spec-link slices opened as PRs #1492-#1499 into feature/test-coverage; excludes corrected to e2e links after finding the tests were already tagged; approved thematiq#4091; one review post refused by the safety check and unclaimed
+- 2026-12-29T12:55:20Z bb-5 run-end 44m reason:other: review queue emptied by siblings, coverage slices done, stopped at 44m of 55 to leave room for the corrections stories:ConductionNL/versioniq#1207
+2026-12-29T13:03:46Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:06:08Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:11:37Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:12:04Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:13:29Z bb-7 end ConductionNL/learniq#3615 slices learniq#4102 (DeniesUnlessAllowed guard trait) and learniq#4104 (MomentOrNull trait); reviews approved portaliq#5843, buildiq#2859, portaliq#5848, openregister#21559, thematiq#4102; FIXED dossiq#10974
+- 2026-12-29T13:13:29Z bb-7 run-end 48m reason:other: time used; rest of the review queue claimed by siblings stories:ConductionNL/learniq#3615
+2026-12-29T13:18:47Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:18:33Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:25:23Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
