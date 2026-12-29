@@ -324,7 +324,6 @@
            - Controller\Support\HeldGrantAnswer
            - Controller\Support\LinkedSourceResponses
            - Controller\Support\RevalidatedJson
-           - Controller\Support\TrimmedRequestParam
            - Db\ApiCallKeys
            - Db\DbRegistrar
            - Db\Flow\FlowShares
@@ -340,6 +339,7 @@
            - Files\Service\File\Pdf\PdfInfoText
            - Formats\IdentifierFormats
            - Kernel\Contracts\AdministratorCheck
+           - Kernel\Contracts\Core\TrimmedRequestParam
            - Kernel\Contracts\CsvCell
            - Kernel\Contracts\LastAdministratorGuard
            - Listener\CoreListenerRegistrar
