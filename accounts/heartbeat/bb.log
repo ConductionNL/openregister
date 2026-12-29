@@ -2109,3 +2109,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:25:57Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:33:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:48:29Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:30:00Z bb-14 end ConductionNL/keepiq#2458 slice PartnerRootRenewalOffers test, PR keepiq#3013; reviews posted: pipelinq#6533, launchpad#5188 (approved)
+- 2026-12-29T20:30:00Z bb-14 run-end 55m reason:other: review and story claims mostly held by siblings, GitHub rate limit hit at start stories:ConductionNL/keepiq#2458
