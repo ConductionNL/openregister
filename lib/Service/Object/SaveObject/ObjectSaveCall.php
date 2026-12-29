@@ -91,6 +91,13 @@ final class ObjectSaveCall {
 	public ?ObjectSaveFlags $flags = null;
 
 	/**
+	 * The stored row the caller already found for the uuid, if any (openregister#21028).
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $stored = null;
+
+	/**
 	 * The stored row the uuid names, once the save has looked it up.
 	 *
 	 * The translation merge and the update both need it; the second reads
