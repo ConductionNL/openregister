@@ -2172,3 +2172,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:50:51Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:22:48Z bb-11 end ConductionNL/versioniq#1207 four coverage slices opened (#1536-#1539); core API quota was spent until 20:52 so the first 25 minutes were git-only
+- 2026-12-29T21:22:48Z bb-11 run-end 56m reason:other: time used (core API quota exhausted 20:30-20:52) stories:ConductionNL/versioniq#1207
