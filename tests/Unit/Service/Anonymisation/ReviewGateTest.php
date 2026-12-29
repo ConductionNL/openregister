@@ -43,6 +43,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * With review required, anonymised output waits for a decision on every detection and a matching mark.
@@ -87,7 +88,7 @@ class ReviewGateTest extends TestCase {
 		$appConfig->method('getValueString')->willReturn(
 			(string) json_encode(['anonymisation' => ['requireReview' => $required, 'fourEyes' => $fourEyes]])
 		);
-		$relations = $this->createMock(EntityRelationMapper::class);
+		$relations = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$relations->method('findDetectionsForReview')->with(42)->willReturn($detections);
 		$marks = $this->createMock(RedactionReviewMarkMapper::class);
 		$marks->method('findLatestForFile')->with(42)->willReturn($mark);

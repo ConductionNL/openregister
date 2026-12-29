@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
@@ -145,7 +146,7 @@ class DocumentProcessingHandlerOfficeContainerTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->sanitizer
 			),
 			logger: $this->logger

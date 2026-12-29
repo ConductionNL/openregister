@@ -41,6 +41,7 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Only a signed-in person who can read the file sets a review mark.
@@ -90,7 +91,7 @@ class ReviewMarkControllerTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($folder);
 
-		$relations = $this->createMock(EntityRelationMapper::class);
+		$relations = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$relations->method('findDetectionsForReview')->with(42)->willReturn(self::DETECTIONS);
 		$marks = $this->createMock(RedactionReviewMarkMapper::class);
 		$marks->method('insert')->willReturnCallback(function (RedactionReviewMark $mark): RedactionReviewMark {

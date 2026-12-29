@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * The port is bound by Configuration to the handler that already answered, and the Files classes type against it.
@@ -153,7 +154,7 @@ final class RedactionSettingsPortTest extends TestCase {
 		};
 
 		$bag = new DocumentRedactionServices(
-			entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
+			entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 			sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
 			formats: new DocumentRedactionFormats(
 				fileSettings: $settings

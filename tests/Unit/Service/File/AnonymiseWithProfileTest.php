@@ -40,6 +40,8 @@ use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
@@ -110,7 +112,7 @@ class AnonymiseWithProfileTest extends TestCase {
 	}//end tearDown()
 
 	private function handler(array $instanceMaskForms = []): DocumentProcessingHandler {
-		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$mapper->method('findSkippedEntityValuesForFile')->willReturn([]);
 		$mapper->method('findEntityIdsByValueForFile')->willReturn(
 			['Maria Bakker' => ['id' => 501, 'type' => 'PERSON'], 'NL91ABNA0417164300' => ['id' => 502, 'type' => 'IBAN']]
@@ -141,7 +143,7 @@ class AnonymiseWithProfileTest extends TestCase {
 				l10n: $l10n
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $mapper,
+				entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), reads: $mapper,
 				sanitizer: $sanitizer,
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $logs

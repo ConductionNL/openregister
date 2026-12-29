@@ -46,6 +46,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
@@ -179,7 +180,7 @@ class DocumentProcessingHandlerAnonymisationLogTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $sanitizer,
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $logMapper

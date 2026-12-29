@@ -52,6 +52,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * The branches of anonymizeFile and provideFileText the other FileTextController tests leave unrun.
@@ -123,7 +125,7 @@ class FileTextControllerAnonymizeEdgesTest extends TestCase {
 	 * @return FileTextController
 	 */
 	private function controller(array $entities, ?FileChangeScope $changes=null, bool $withFinance=false): FileTextController {
-		$relations = $this->createMock(EntityRelationMapper::class);
+		$relations = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$relations->method('findEntitiesForAnonymization')->willReturn($entities);
 
 		$user = $this->createMock(IUser::class);
@@ -158,7 +160,7 @@ class FileTextControllerAnonymizeEdgesTest extends TestCase {
 			$this->request,
 			new FileTextControllerServices(
 				session: new ControllerSession(userSession: $session, groupManager: $this->createMock(IGroupManager::class), logger: new NullLogger()),
-				mappers: new FileTextMappers(entityRelationMapper: $relations),
+				mappers: new FileTextMappers(entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), entityRelationReads: $relations),
 				domain: new FileTextDomain(
 					textExtractor: $this->extractor,
 					fileService: $this->fileService,

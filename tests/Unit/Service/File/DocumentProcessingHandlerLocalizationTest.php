@@ -39,6 +39,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Tests for {@see DocumentProcessingHandler::localizeEntityType()}.
@@ -60,7 +61,7 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 				l10n: $l10n
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)

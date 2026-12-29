@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionProperty;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Tests for FileTextEndpoints.
@@ -92,7 +93,7 @@ class FileTextEndpointsTest extends TestCase {
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $this->logger
 				),
-				mappers: new FileTextMappers(entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class)),
+				mappers: new FileTextMappers(entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), entityRelationReads: $this->createMock(EntityRelationRedactionReadsInterface::class)),
 				domain: new FileTextDomain(
 					textExtractor: $blank(TextExtractionService::class),
 					fileService: $this->createMock(FileServiceInterface::class),

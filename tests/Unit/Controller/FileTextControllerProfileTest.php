@@ -39,6 +39,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
@@ -77,7 +79,7 @@ class FileTextControllerProfileTest extends TestCase {
 
 		$this->request     = $this->createMock(IRequest::class);
 		$this->fileService = $this->createMock(FileService::class);
-		$relations         = $this->createMock(EntityRelationMapper::class);
+		$relations         = $this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]);
 		$relations->method('findEntitiesForAnonymization')->willReturn(
 			[
 				['entity_value' => 'Jan Jansen', 'entity_type' => 'PERSON', 'policy_match' => null],

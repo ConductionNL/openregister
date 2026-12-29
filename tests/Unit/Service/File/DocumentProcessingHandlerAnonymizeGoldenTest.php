@@ -48,6 +48,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
@@ -169,7 +171,7 @@ class DocumentProcessingHandlerAnonymizeGoldenTest extends TestCase {
 			}
 		};
 
-		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper = $this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]);
 		$mapper->method('findSkippedEntityValuesForFile')->willReturnCallback(
 			function (int $fileId) use (&$trace, $scenario): array {
 				$trace[] = ['findSkippedEntityValuesForFile' => $fileId];
@@ -233,6 +235,7 @@ class DocumentProcessingHandlerAnonymizeGoldenTest extends TestCase {
 			),
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
+				reads: $mapper,
 				sanitizer: $sanitizer
 			),
 			logger: $logger

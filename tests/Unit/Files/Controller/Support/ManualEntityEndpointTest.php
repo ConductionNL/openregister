@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Tests for ManualEntityEndpoint.
@@ -102,7 +103,7 @@ class ManualEntityEndpointTest extends TestCase {
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $this->createMock(LoggerInterface::class)
 				),
-				mappers: new FileTextMappers(entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class)),
+				mappers: new FileTextMappers(entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), entityRelationReads: $this->createMock(EntityRelationRedactionReadsInterface::class)),
 				domain: new FileTextDomain(
 					textExtractor: $blank(TextExtractionService::class),
 					fileService: $this->createMock(FileServiceInterface::class),

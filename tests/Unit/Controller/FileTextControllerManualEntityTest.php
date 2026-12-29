@@ -43,6 +43,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Targets each HTTP-mapping branch in `addManualEntity` +
@@ -113,7 +115,7 @@ class FileTextControllerManualEntityTest extends TestCase {
 			$this->request,
 			$this->createMock(TextExtractionService::class),
 			$this->createMock(FileService::class),
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]),
 			$this->logger,
 			$this->manualEntityService,
 			$this->userSession,

@@ -22,7 +22,7 @@ final class FileTextControllerFactory {
 	 * @param IRequest $request Constructor argument.
 	 * @param TextExtractionService $textExtractor Constructor argument.
 	 * @param FileService $fileService Constructor argument.
-	 * @param EntityRelationMapper $entityRelationMapper Constructor argument.
+	 * @param EntityRelationMapperInterface&EntityRelationRedactionReadsInterface $entityRelationMapper The mapper, also serving the redaction reads.
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param ManualEntityService $manualEntityService Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
@@ -38,7 +38,7 @@ final class FileTextControllerFactory {
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Files\Service\TextExtractionService $textExtractor,
 		\OCA\OpenRegister\Service\FileService $fileService,
-		\OCA\OpenRegister\Db\EntityRelationMapper $entityRelationMapper,
+		\OCA\OpenRegister\Files\Db\EntityRelationMapperInterface&\OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface $entityRelationMapper,
 		\Psr\Log\LoggerInterface $logger,
 		\OCA\OpenRegister\Files\Service\File\ManualEntityService $manualEntityService,
 		\OCP\IUserSession $userSession,
@@ -57,6 +57,7 @@ final class FileTextControllerFactory {
 				),
 				mappers: new \OCA\OpenRegister\Files\Controller\Support\FileTextMappers(
 					entityRelationMapper: $entityRelationMapper,
+					entityRelationReads: $entityRelationMapper,
 				),
 				domain: new \OCA\OpenRegister\Files\Controller\Support\FileTextDomain(
 					textExtractor: $textExtractor,

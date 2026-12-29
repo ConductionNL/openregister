@@ -52,6 +52,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
@@ -137,7 +138,7 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->relations,
+				entityRelationMapper: $this->relations, reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $sanitizer,
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $logMapper

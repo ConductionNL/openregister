@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionProperty;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * The verdict is taken on the bytes `FileService::anonymizeDocument()` wrote,
@@ -144,7 +146,7 @@ class AnonymiseVerificationTest extends TestCase {
 	 * A FileService whose document handler is real and whose collaborators record.
 	 */
 	private function fileService(): FileService {
-		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$mapper->method('findSkippedEntityValuesForFile')->willReturn([]);
 		$mapper->method('findEntityIdsByValueForFile')->willReturn([]);
 
@@ -178,7 +180,7 @@ class AnonymiseVerificationTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $mapper,
+				entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), reads: $mapper,
 				sanitizer: $sanitizer,
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $logMapper,

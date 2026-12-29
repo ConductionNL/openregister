@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * An XLSX anonymised through `FileService::anonymizeDocument()`: the hidden
@@ -234,7 +236,7 @@ class AnonymiseSpreadsheetTest extends TestCase {
 		$tempManager = $this->createMock(ITempManager::class);
 		$tempManager->method('getTemporaryFile')->willReturnCallback(fn (): string => $this->temp(suffix: '.xlsx'));
 
-		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$mapper->method('findSkippedEntityValuesForFile')->willReturn([]);
 		$mapper->method('findEntityIdsByValueForFile')->willReturn([]);
 		$logMapper = $this->createMock(AnonymisationLogMapper::class);
@@ -246,7 +248,7 @@ class AnonymiseSpreadsheetTest extends TestCase {
 		$handler = new DocumentProcessingHandler(
 			platform: new DocumentProcessingPlatform(rootFolder: $rootFolder, userSession: $this->createMock(IUserSession::class), l10n: null),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $mapper,
+				entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), reads: $mapper,
 				sanitizer: new OfficeDocumentSanitizer(rootFolder: $rootFolder, tempManager: $tempManager, logger: $this->createMock(LoggerInterface::class)),
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $logMapper

@@ -36,6 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 class DocumentProcessingHandlerFindingsTest extends TestCase {
 
@@ -56,7 +57,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->relations,
+				entityRelationMapper: $this->relations, reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)

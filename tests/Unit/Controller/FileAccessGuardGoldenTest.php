@@ -44,6 +44,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
@@ -187,7 +189,7 @@ final class FileAccessGuardGoldenTest extends TestCase {
 			$request,
 			$this->mocks['extractor'],
 			$this->mocks['files'],
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]),
 			new NullLogger(),
 			$this->createMock(ManualEntityService::class),
 			$session,

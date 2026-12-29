@@ -55,6 +55,7 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 
@@ -72,7 +73,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class)
 			),
 			logger: $this->createMock(LoggerInterface::class)

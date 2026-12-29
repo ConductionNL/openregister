@@ -31,6 +31,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * `PUT /api/files/{id}/text` stores text a caller already extracted, with its OCR word boxes.
@@ -104,7 +106,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 			$request,
 			$this->extractor,
 			$this->createMock(FileService::class),
-			$this->createMock(EntityRelationMapper::class),
+			$this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]),
 			$this->createMock(LoggerInterface::class),
 			$this->createMock(ManualEntityService::class),
 			$session,

@@ -43,6 +43,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * What opencatalogi and filinq read from the anonymise endpoint and from a direct call.
@@ -88,7 +90,7 @@ class RedactionGuaranteeContractTest extends TestCase {
 		$fileService->method('getLastResidualEntities')->willReturn([]);
 		$fileService->method('getLastVerification')->willReturn($verification);
 
-		$relations = $this->createMock(EntityRelationMapper::class);
+		$relations = $this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]);
 		$relations->method('findEntitiesForAnonymization')->willReturn([['entity_value' => 'Jan Jansen', 'entity_type' => 'PERSON']]);
 
 		$user = $this->createMock(IUser::class);

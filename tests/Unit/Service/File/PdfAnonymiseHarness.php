@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
@@ -34,6 +33,8 @@ use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * A real DocumentProcessingHandler with the real image seam over a PDF held in memory.
@@ -44,7 +45,7 @@ use Psr\Log\LoggerInterface;
  */
 trait PdfAnonymiseHarness {
 
-	private EntityRelationMapper&MockObject $relations;
+	private MockObject $relations;
 
 	private ?AnonymisationLog $logged = null;
 
@@ -65,7 +66,7 @@ trait PdfAnonymiseHarness {
 	 * @return void
 	 */
 	private function startHarness(): void {
-		$this->relations = $this->createMock(EntityRelationMapper::class);
+		$this->relations = $this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]);
 		$this->logged = null;
 		$this->output = null;
 		$this->outputDeleted = false;
@@ -127,6 +128,7 @@ trait PdfAnonymiseHarness {
 			),
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
+				reads: $this->relations,
 				sanitizer: $sanitizer,
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $logMapper

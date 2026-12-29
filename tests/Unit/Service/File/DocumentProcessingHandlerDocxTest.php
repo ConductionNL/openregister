@@ -37,6 +37,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * What {@see DocumentProcessingHandler::replaceWords()} writes for a DOCX:
@@ -98,7 +99,7 @@ class DocumentProcessingHandlerDocxTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)

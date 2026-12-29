@@ -40,6 +40,7 @@ use OCP\Files\IRootFolder;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Entry contract of {@see DocumentProcessingHandler::replaceWords()}.
@@ -59,7 +60,7 @@ class DocumentProcessingHandlerReplaceWordsContractTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class), reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $this->createMock(AnonymisationLogMapper::class)

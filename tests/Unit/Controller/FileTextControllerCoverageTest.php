@@ -21,6 +21,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Coverage tests for FileTextController — targets remaining uncovered branches.
@@ -35,7 +37,7 @@ class FileTextControllerCoverageTest extends TestCase {
 
 	private FileService&MockObject $fileService;
 
-	private EntityRelationMapper&MockObject $entityRelationMapper;
+	private MockObject $entityRelationMapper;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -53,7 +55,7 @@ class FileTextControllerCoverageTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->textExtractor = $this->createMock(TextExtractionService::class);
 		$this->fileService = $this->createMock(FileService::class);
-		$this->entityRelationMapper = $this->createMock(EntityRelationMapper::class);
+		$this->entityRelationMapper = $this->createMockForIntersectionOfInterfaces([EntityRelationMapperInterface::class, EntityRelationRedactionReadsInterface::class]);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->manualEntityService = $this->createMock(ManualEntityService::class);
 		$this->userSession = $this->createMock(IUserSession::class);

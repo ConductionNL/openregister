@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 
 /**
  * Runs given to {@see DocumentProcessingHandler::anonymizeEmlStructured()}.
@@ -142,7 +143,7 @@ class DocumentProcessingHandlerEmlTest extends TestCase {
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->relations,
+				entityRelationMapper: $this->relations, reads: $this->createMock(EntityRelationRedactionReadsInterface::class),
 				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
 				records: new DocumentRedactionRecords(
 					anonymisationLogs: $this->logs

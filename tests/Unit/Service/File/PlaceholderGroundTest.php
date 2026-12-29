@@ -53,6 +53,8 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 use ZipArchive;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 
 /**
  * The exception ground in the placeholder (REQ-PIS-011) and the mask form
@@ -154,7 +156,7 @@ class PlaceholderGroundTest extends TestCase {
 	 * @param OfficeDocumentSanitizer|null     $sanitizer         The sanitiser; a non-sanitising one when null.
 	 */
 	private function handler(array $anonymisationRows, array $maskForms=[], ?OfficeDocumentSanitizer $sanitizer=null): DocumentProcessingHandler {
-		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$mapper->method('findSkippedEntityValuesForFile')->willReturn([]);
 		$mapper->method('findEntityIdsByValueForFile')->willReturn(
 			[
@@ -182,7 +184,7 @@ class PlaceholderGroundTest extends TestCase {
 				l10n: $l10n
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $mapper,
+				entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), reads: $mapper,
 				sanitizer: $sanitizer,
 				formats: new DocumentRedactionFormats(
 					fileSettings: new FileSettingsHandler($appConfig, rules: new FileSettingRules())
@@ -326,7 +328,7 @@ class PlaceholderGroundTest extends TestCase {
 	}//end testAMaskThatShowsTooMuchKeepsThePlaceholder()
 
 	public function testAFailedGroundReadPrintsNoGround(): void {
-		$mapper = $this->createMock(EntityRelationMapper::class);
+		$mapper = $this->createMock(EntityRelationRedactionReadsInterface::class);
 		$mapper->method('findEntityIdsByValueForFile')->willReturn(['Maria Bakker' => ['id' => 501, 'type' => 'PERSON']]);
 		$mapper->method('findEntitiesForAnonymization')->willThrowException(new \RuntimeException('db gone'));
 		$logger = $this->createMock(LoggerInterface::class);
@@ -334,7 +336,7 @@ class PlaceholderGroundTest extends TestCase {
 		$sanitizer = $this->createMock(OfficeDocumentSanitizer::class);
 		$handler = new DocumentProcessingHandler(
 			platform: new DocumentProcessingPlatform(rootFolder: $this->createMock(IRootFolder::class), userSession: $this->createMock(IUserSession::class)),
-			redaction: new DocumentRedactionServices(entityRelationMapper: $mapper, sanitizer: $sanitizer),
+			redaction: new DocumentRedactionServices(entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class), reads: $mapper, sanitizer: $sanitizer),
 			logger: $logger
 		);
 
