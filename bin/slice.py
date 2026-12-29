@@ -37,6 +37,8 @@ import claimlock  # noqa: E402
 HOURS = 6
 COMMENT_HOURS = 2
 SOURCE_DIRS = ("lib/", "src/")
+TEST_DIRS = ("tests/",)
+TEST_FILE = re.compile(r"/([A-Za-z0-9_]+?)(?:Test|\.test|\.spec)\.(?:php|js|ts)$")
 # A component-independence slice often only maps a class to a component in this file (openregister#16986).
 COMPONENT_MAPS = ("scripts/component-map.csv",)
 SLICE_LINE = re.compile(r"^\s*Slice:\s*(.+?)(?:\s+by\s+([A-Za-z0-9_.-]+))?\s*$", re.MULTILINE | re.IGNORECASE)
@@ -96,9 +98,19 @@ def pr_slices(prs, worker=None):
         m = re.search(r"^Worker:\s*(\S+)", pr.get("body") or "", re.MULTILINE)
         own = bool(worker and m and m.group(1) == worker)
         label = f"PR #{pr['number']}" + (" (your own open PR)" if own else "")
-        for path in pr.get("files", []):
+        files = pr.get("files", [])
+        # A coverage PR changes no lib/ or src/ file, only adds tests/Unit/.../FooTest.php: it takes class Foo
+        # (29 Dec 2026: openregister#21587 had 28 open slice PRs, several classes covered twice, because test files
+        # were not counted). A PR that also changes source keeps counting its source only, so a refactor that
+        # adjusts a neighbour's test does not take the neighbour.
+        tests_only = not any(path.startswith(SOURCE_DIRS) for path in files)
+        for path in files:
             if path.startswith(SOURCE_DIRS):
                 taken.setdefault(key(path), label)
+            elif tests_only and path.startswith(TEST_DIRS):
+                m = TEST_FILE.search(path)
+                if m:
+                    taken.setdefault(m.group(1), label)
     return taken
 
 
