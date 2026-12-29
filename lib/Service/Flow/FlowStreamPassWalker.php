@@ -98,7 +98,7 @@ class FlowStreamPassWalker {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function advanceStream(FlowStreamPass $pass, string $streamId): ?array {
-		if ($pass->streams->firings() >= FlowEngine::MAX_TRANSITIONS) {
+		if ($this->parts->guards->walkLimit(pass: $pass)->exceededBy(executions: $pass->streams->firings() + 1) === true) {
 			return $this->streamCeilingReached(pass: $pass);
 		}
 

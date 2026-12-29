@@ -31,8 +31,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Reads the `hidden` field rule of the object's lifecycle state: removes the
- * hidden properties from an object on read, and names the hidden properties a
- * write would change.
+ * hidden properties from an object on read. The write side lives in
+ * PropertyWriteRefusals.
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
@@ -83,36 +83,4 @@ final class StateHiddenProperties {
 
 		return $object;
 	}//end stripped()
-
-	/**
-	 * The incoming properties the object's current lifecycle state hides.
-	 *
-	 * Only `hidden` answers here. `readOnly` and `required` are refusals ABOUT
-	 * the write rather than about a property the caller may not touch, and both
-	 * name the state in their message, so both live in StateFieldRuleListener.
-	 *
-	 * @param PropertyWriteCheck $write The schema, the stored object and the incoming data.
-	 *
-	 * @return array Array of property names the state hides
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	public function hiddenWrites(PropertyWriteCheck $write): array {
-		$object = $write->request->object;
-		$incomingData = $write->incoming;
-		$source = $object;
-		if ($source === []) {
-			$source = $incomingData;
-		}
-
-		$hidden = $this->rules->stateFieldRules->resolve(schema: $write->schema, data: $source)->getHidden();
-
-		// Resubmitting the stored value is not a change, exactly as the
-		// property-authorization loop below allows, so a PATCH may carry
-		// the whole object back without tripping over its frozen fields.
-		$changed = static fn ($property): bool => array_key_exists($property, $incomingData) === true
-			&& ($object[$property] ?? null) !== $incomingData[$property];
-
-		return array_values(array_filter($hidden, $changed));
-	}//end hiddenWrites()
 }//end class

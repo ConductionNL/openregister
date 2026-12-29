@@ -28,9 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
-use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyRbacRules;
-use OCA\OpenRegister\Service\PropertyWriteCheck;
 use OCA\OpenRegister\Service\StateHiddenProperties;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -73,27 +71,5 @@ final class StateHiddenPropertiesTest extends TestCase {
 		$logger->expects($this->once())->method('debug');
 
 		$this->assertSame(['title' => 'a'], $this->hidden($logger)->stripped(new Schema(), ['title' => 'a', 'notes' => 'secret']));
-	}
-
-	public function testAWriteNamesOnlyTheHiddenPropertiesItChanges(): void {
-		$write = new PropertyWriteCheck(
-			schema: new Schema(),
-			request: new PropertyAccessRequest(object: ['notes' => 'kept', 'absent' => 'x']),
-			incoming: ['notes' => 'kept', 'absent' => 'y', 'title' => 'b']
-		);
-
-		$this->assertSame(['absent'], $this->hidden()->hiddenWrites($write));
-		$this->assertSame([['notes' => 'kept', 'absent' => 'x']], $this->resolvedFor, 'the state is read off the stored object');
-	}
-
-	public function testOnCreateTheStateIsReadOffTheIncomingData(): void {
-		$write = new PropertyWriteCheck(
-			schema: new Schema(),
-			request: new PropertyAccessRequest(object: [], isCreate: true),
-			incoming: ['notes' => 'new']
-		);
-
-		$this->assertSame(['notes'], $this->hidden()->hiddenWrites($write));
-		$this->assertSame([['notes' => 'new']], $this->resolvedFor);
 	}
 }//end class

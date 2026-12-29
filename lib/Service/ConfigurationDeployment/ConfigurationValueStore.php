@@ -76,6 +76,20 @@ class ConfigurationValueStore {
 	}//end __construct()
 
 	/**
+	 * Read an instance-wide on/off setting, off when it was never set.
+	 *
+	 * @param string $configKey The app configuration key.
+	 *
+	 * @return boolean True when the setting is on.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function instanceFlag(string $configKey): bool {
+		return $this->appConfig->getValueBool($this->appName, $configKey, false);
+
+	}//end instanceFlag()
+
+	/**
 	 * Read one address.
 	 *
 	 * @param ConfigurationAddress $address The layer, layer reference and key.

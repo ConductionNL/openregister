@@ -1,0 +1,143 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "hook_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "event_type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 50
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": false
+            }
+        ],
+        "engine": [
+            "string",
+            {
+                "notnull": true,
+                "length": 50
+            }
+        ],
+        "workflow_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "mode": [
+            "string",
+            {
+                "notnull": true,
+                "length": 10,
+                "default": "sync"
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "duration_ms": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        "errors": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "metadata": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "payload": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "executed_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "or_wfexec_obj_uuid": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "or_wfexec_schema": [
+            [
+                "schema_id"
+            ],
+            false
+        ],
+        "or_wfexec_hook": [
+            [
+                "hook_id"
+            ],
+            false
+        ],
+        "or_wfexec_status": [
+            [
+                "status"
+            ],
+            false
+        ],
+        "or_wfexec_exec_at": [
+            [
+                "executed_at"
+            ],
+            false
+        ]
+    }
+}

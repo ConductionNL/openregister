@@ -201,33 +201,9 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function readOnlyProperties(Schema $schema, array $object = []): array {
-		if ($this->rules->authorizations->hasAny(properties: $schema->getProperties()) === false || $this->isAdmin() === true) {
-			return [];
-		}
-
-		$request = new PropertyAccessRequest(object: $object);
-		$names   = array_map('strval', array_keys($this->rules->authorizations->all(properties: $schema->getProperties())));
-
-		return array_values(
-			array_filter(
-				$names,
-				fn (string $name): bool => $this->isReadOnly(property: new SchemaProperty(schema: $schema, name: $name), request: $request)
-			)
-		);
+		return $this->writeRefusals()->readOnlyProperties(schema: $schema, object: $object);
 	}//end readOnlyProperties()
 
-	/**
-	 * Whether the caller may read a property but not update it.
-	 *
-	 * @param SchemaProperty        $property The schema and property name.
-	 * @param PropertyAccessRequest $request  The object the access is for.
-	 *
-	 * @return bool True when readable and not updatable.
-	 */
-	private function isReadOnly(SchemaProperty $property, PropertyAccessRequest $request): bool {
-		return $this->canReadProperty(property: $property, request: $request) === true
-			&& $this->canUpdateProperty(property: $property, request: $request) === false;
-	}//end isReadOnly()
 
 	/**
 	 * Filter an object to only include readable properties
@@ -382,44 +358,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function collectOmittedProtectedProperties(ProtectedCarryForward $update): array {
-		if ($this->rules->authorizations->hasAny(properties: $update->schema->getProperties()) === false || $this->isAdmin() === true) {
-			return [];
-		}
-
-		$omitted = [];
-		foreach (array_keys($this->rules->authorizations->all(properties: $update->schema->getProperties())) as $propertyName) {
-			$propertyName = (string) $propertyName;
-			if ($this->carriesForward(update: $update, property: $propertyName) === true) {
-				$omitted[] = $propertyName;
-			}
-		}
-
-		return $omitted;
+		return $this->writeRefusals()->collectOmittedProtectedProperties(update: $update);
 	}//end collectOmittedProtectedProperties()
-
-	/**
-	 * Whether a stored property the payload omits is one the writer may not read, or may not update.
-	 *
-	 * @param ProtectedCarryForward $update   The schema, the incoming payload and the stored object.
-	 * @param string                $property The protected property.
-	 *
-	 * @return bool True when its omission must be carried forward.
-	 */
-	private function carriesForward(ProtectedCarryForward $update, string $property): bool {
-		$stored = $update->stored;
-		if (array_key_exists($property, $update->incoming) === true || array_key_exists($property, $stored) === false) {
-			return false;
-		}
-
-		return $this->canReadProperty(
-			property: new SchemaProperty(schema: $update->schema, name: $property),
-			request: new PropertyAccessRequest(object: $stored)
-		) === false
-			|| $this->canUpdateProperty(
-				property: new SchemaProperty(schema: $update->schema, name: $property),
-				request: new PropertyAccessRequest(object: $stored)
-			) === false;
-	}//end carriesForward()
 
 	/**
 	 * Validate writable properties on incoming data
@@ -437,79 +377,17 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 */
 	#[\Override]
 	public function getUnauthorizedProperties(PropertyWriteCheck $write): array {
-		// A field the object's state HIDES is refused here and survives both
-		// short-circuits below, so GraphQL and every other caller of this
-		// method inherit the refusal without a call-site change. It belongs on
-		// this path because a hidden field genuinely is one the caller may not
-		// touch, and "not authorized to modify" is the true sentence for it.
-		//
-		// `readOnly` deliberately does NOT come through here. It is not an
-		// authorization question, and this method's caller turns its answer
-		// into "you are not authorized to modify", which would be the wrong
-		// sentence for a field the user can see and normally edit.
-		// StateFieldRuleListener refuses that one with 422 naming the field and
-		// the state, which is what the requirement's scenario reads.
-		$unauthorizedProps = $this->stateHidden->hiddenWrites(write: $write);
-
-		// An admin, or a schema without property-level authorization, has no further restrictions.
-		if ($this->isAdmin() === true || $this->rules->authorizations->hasAny(properties: $write->schema->getProperties()) === false) {
-			return $unauthorizedProps;
-		}
-
-		$refused = $this->refusedWrites(write: $write);
-
-		return array_values(array_unique([...$unauthorizedProps, ...$refused]));
+		return $this->writeRefusals()->getUnauthorizedProperties(write: $write);
 	}//end getUnauthorizedProperties()
 
 	/**
-	 * The submitted governed properties the user may not write.
+	 * The write-side checks, asking this handler about each property.
 	 *
-	 * @param PropertyWriteCheck $write The schema, the stored object with the create flag, and the incoming data.
-	 *
-	 * @return array<int, int|string> The refused property names, in schema order
+	 * @return PropertyWriteRefusals
 	 */
-	private function refusedWrites(PropertyWriteCheck $write): array {
-		$refused = [];
-		// Check each incoming property that has authorization rules; only submitted ones.
-		foreach (array_keys($this->rules->authorizations->all(properties: $write->schema->getProperties())) as $name) {
-			if (array_key_exists($name, $write->incoming) === true
-				&& $this->refusesChange(write: $write, property: $name) === true
-			) {
-				$refused[] = $name;
-			}
-		}
-
-		return $refused;
-	}//end refusedWrites()
-
-	/**
-	 * Whether the user may not write a submitted value to one property.
-	 *
-	 * @param PropertyWriteCheck $write    The schema, the stored object with the create flag, and the incoming data.
-	 * @param int|string         $property The submitted property.
-	 *
-	 * @return bool True when the write is refused
-	 */
-	private function refusesChange(PropertyWriteCheck $write, int|string $property): bool {
-		$request = $write->request;
-
-		// Skip authorization check if the value hasn't actually changed.
-		// This allows PATCH operations to include unchanged protected fields
-		// without triggering authorization errors. Kept by decision (#1795, 8 Dec
-		// 2026): resubmitting the stored value is no write, so it is neither
-		// refused nor audited (auth-system, unchanged protected values).
-		if ($request->isCreate === false
-			&& array_key_exists($property, $request->object) === true
-			&& $write->incoming[$property] === $request->object[$property]
-		) {
-			return false;
-		}
-
-		return $this->canUpdateProperty(
-			property: new SchemaProperty(schema: $write->schema, name: $property),
-			request: new PropertyAccessRequest(object: $request->object, isCreate: $request->isCreate)
-		) === false;
-	}//end refusesChange()
+	private function writeRefusals(): PropertyWriteRefusals {
+		return new PropertyWriteRefusals(access: $this, rules: $this->rules);
+	}//end writeRefusals()
 
 	/**
 	 * Every property of the schema that declares an authorization block, by name.

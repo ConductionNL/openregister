@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Operations;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use Throwable;
 
@@ -39,12 +40,14 @@ class ObjectReextraction {
 	/**
 	 * Constructor.
 	 *
-	 * @param TextExtractionServiceInterface $extractor Re-extracts an object's and a file's text.
-	 * @param ObjectFileRecordsInterface     $files     The files attached to an object.
+	 * @param TextExtractionServiceInterface $extractor   Re-extracts a file's text.
+	 * @param ObjectFileRecordsInterface     $files       The files attached to an object.
+	 * @param ObjectTextReextractorInterface $reextractor Re-extracts an object's text.
 	 */
 	public function __construct(
 		private readonly TextExtractionServiceInterface $extractor,
 		private readonly ObjectFileRecordsInterface $files,
+		private readonly ObjectTextReextractorInterface $reextractor,
 	) {
 	}//end __construct()
 
@@ -61,7 +64,7 @@ class ObjectReextraction {
 	 */
 	public function reextract(ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
-		$this->extractor->extractObject(objectId: (int)$object->getId(), forceReExtract: true);
+		$this->reextractor->reextractObject(objectId: (int)$object->getId());
 
 		$fileIds = ($this->files->getFileIdsForObjects(uuids: [$uuid])[$uuid] ?? []);
 		foreach ($fileIds as $fileId) {
