@@ -574,7 +574,8 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * OR the search conditions together onto a listing and bind their parameters; no conditions, no change.
 	 *
 	 * @param IQueryBuilder                                                   $qb     The listing query.
-	 * @param array{conditions: array<int, string>, params: array<string, mixed>} $search The SQL conditions, ORed together, and the named parameters they use.
+	 * @param array{conditions: array<int, string>, params: array<string, mixed>} $search The SQL conditions, ORed together, and the named
+	 *                                                                             parameters they use.
 	 *
 	 * @return void
 	 */

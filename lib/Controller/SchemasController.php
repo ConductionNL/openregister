@@ -98,6 +98,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\DB\Exception as DBException;
@@ -230,84 +231,84 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var SchemaMapperInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * The register mapper.
 	 *
 	 * @var RegisterMapperInterface
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private RegisterMapperInterface $registerMapper;
 
 	/**
 	 * The object entity mapper.
 	 *
 	 * @var MagicMapperInterface
 	 */
-	private readonly MagicMapperInterface $objectEntityMapper;
+	private MagicMapperInterface $objectEntityMapper;
 
 	/**
 	 * The audit trail mapper.
 	 *
 	 * @var AuditTrailMapperInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * The schema cache service.
 	 *
 	 * @var SchemaCacheHandlerInterface
 	 */
-	private readonly SchemaCacheHandlerInterface $schemaCacheService;
+	private SchemaCacheHandlerInterface $schemaCacheService;
 
 	/**
 	 * The facet cache svc.
 	 *
 	 * @var FacetResultCacheClearerInterface
 	 */
-	private readonly FacetResultCacheClearerInterface $facetResults;
+	private FacetResultCacheClearerInterface $facetResults;
 
 	/**
 	 * The logger.
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * The container.
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * The schema versioning service.
 	 *
 	 * @var SchemaVersioningService
 	 */
-	private readonly SchemaVersioningService $schemaVersioning;
+	private SchemaVersioningService $schemaVersioning;
 
 	/**
 	 * The schema import service.
 	 *
 	 * @var ?SchemaImportServiceInterface
 	 */
-	private readonly ?SchemaImportServiceInterface $schemaImportService;
+	private ?SchemaImportServiceInterface $schemaImportService;
 
 	/**
 	 * The semantic type resolver.
 	 *
 	 * @var ?SemanticTypeResolverInterface
 	 */
-	private readonly ?SemanticTypeResolverInterface $semanticTypeResolver;
+	private ?SemanticTypeResolverInterface $semanticTypeResolver;
 
 	/**
 	 * The semantic roles.
 	 *
 	 * @var ?SemanticRoleHandlerInterface
 	 */
-	private readonly ?SemanticRoleHandlerInterface $semanticRoles;
+	private ?SemanticRoleHandlerInterface $semanticRoles;
 
 	/**
 	 * The controller's injected services.
@@ -406,6 +407,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RevalidatedJson is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): Response {
 		// Get request parameters for filtering and searching.
@@ -1067,6 +1069,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
@@ -2885,6 +2888,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param JSONResponse $response The response of applying the draft.
 	 *
 	 * @return JSONResponse The stored schema without its draft, or the response as given.
+	 *
+	 * @throws DoesNotExistException When the schema the update answered with is gone before it is read back.
 	 */
 	private function withDraftCleared(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
@@ -3453,6 +3458,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return Schema|JSONResponse The schema, or the 403 of {@see uploadPermissionError()}.
 	 *
+	 * @throws DoesNotExistException When an update names a schema id that does not exist.
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)  Uuid::v4 is a named constructor.
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
@@ -3965,6 +3972,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<int, Schema> The referenced schemas, once each.
 	 *
+	 * @throws DoesNotExistException When the schema does not exist.
+	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 */
 	private function outgoingSchemas(int|string $id): array {
@@ -4140,6 +4149,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param Schema $schema The schema.
 	 *
 	 * @return array<int, array{register: int, indexes: mixed}> One entry per register.
+	 *
+	 * @throws DoesNotExistException When a register that lists the schema is gone before it is read.
 	 */
 	private function indexesPerRegister(Schema $schema): array {
 		$results = [];
@@ -4355,6 +4366,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function resolveByImplements(): JSONResponse {
 		$uri = (string)($this->request->getParam('uri', ''));

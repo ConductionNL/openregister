@@ -65,19 +65,33 @@ final class HarvestSourceRules {
 			unset($payload[$field]);
 		}
 
-		$provenance = ($source->getProvenance() ?? []);
-		$idProperty = ($provenance['externalIdProperty'] ?? null);
-		if (self::isPropertyName(name: $idProperty) === true) {
-			$payload[$idProperty] = $externalId;
-		}
+		$stamps = self::provenanceStamps(source: $source, values: ['externalIdProperty' => $externalId, 'sourceProperty' => (string)$source->getUuid()]);
 
-		$sourceProperty = ($provenance['sourceProperty'] ?? null);
-		if (self::isPropertyName(name: $sourceProperty) === true) {
-			$payload[$sourceProperty] = (string)$source->getUuid();
-		}
-
-		return $payload;
+		return array_replace($payload, $stamps);
 	}//end guarded()
+
+	/**
+	 * The values the source's provenance settings stamp, keyed by the property each setting names.
+	 *
+	 * A setting that names no property stamps nothing; when both name one property, the source uuid wins.
+	 *
+	 * @param Source                $source The source harvested from.
+	 * @param array<string, string> $values The value per provenance setting: the external id, then the source uuid.
+	 *
+	 * @return array<string, string> The stamps.
+	 */
+	private static function provenanceStamps(Source $source, array $values): array {
+		$provenance = ($source->getProvenance() ?? []);
+		$stamps     = [];
+		foreach ($values as $setting => $value) {
+			$property = ($provenance[$setting] ?? null);
+			if (self::isPropertyName(name: $property) === true) {
+				$stamps[$property] = $value;
+			}
+		}
+
+		return $stamps;
+	}//end provenanceStamps()
 
 	/**
 	 * Whether a provenance setting names a property: a non-empty string.

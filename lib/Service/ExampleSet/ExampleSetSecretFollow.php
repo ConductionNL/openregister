@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * Rewrites a recorded secret app config entry when the run password changed.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
  */
 final class ExampleSetSecretFollow {
 	/**
@@ -56,7 +56,7 @@ final class ExampleSetSecretFollow {
 	 * @return array{entry: array<string, mixed>|null, written: bool} The updated entry (null when nothing was written)
 	 *                                                                and whether the key was written.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
 	 */
 	public function follow(array $entry, ExampleSetConfigValue $target): array {
 		$unchanged = ['entry' => null, 'written' => false];

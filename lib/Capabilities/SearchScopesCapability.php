@@ -196,7 +196,11 @@ class SearchScopesCapability implements ICapability, IInitialStateExcludedCapabi
 	 *
 	 * @param array<int, array<string, mixed>> $rows The readable schema rows.
 	 *
-	 * @return array{app: array<string, array<string, string>>, register: array<string, array<string, string>>, schema: array<string, array<string, string>>}
+	 * @return array{
+	 *     app: array<string, array<string, string>>,
+	 *     register: array<string, array<string, string>>,
+	 *     schema: array<string, array<string, string>>
+	 * }
 	 */
 	private static function foundScopes(array $rows): array {
 		$found = ['app' => [], 'register' => [], 'schema' => []];

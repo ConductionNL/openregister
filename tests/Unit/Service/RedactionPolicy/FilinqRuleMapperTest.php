@@ -84,12 +84,12 @@ final class FilinqRuleMapperTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testUuidOf(): void {
+	public function testUuidComesFromSelfThenId(): void {
 		$this->assertSame('a', (new FilinqRuleMapper())->uuidOf(row: ['@self' => ['id' => 'a'], 'id' => 'b']));
 		$this->assertSame('b', (new FilinqRuleMapper())->uuidOf(row: ['id' => 'b']));
 		$this->assertSame('', (new FilinqRuleMapper())->uuidOf(row: ['id' => 5]));
 		$this->assertSame('', (new FilinqRuleMapper())->uuidOf(row: []));
-	}//end testUuidOf()
+	}//end testUuidComesFromSelfThenId()
 
 	/**
 	 * The importer's public ruleFor gives the same rule as the mapper.

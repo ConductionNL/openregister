@@ -404,6 +404,7 @@ class GdprEntitiesController extends Controller {
 	 * @return JSONResponse The entity and its relations, or the 401
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the entity is missing or outside the caller's organisations
+	 * @throws \Exception When a lookup of the entity or its relations fails
 	 */
 	private function showForCaller(int $id): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -422,6 +423,7 @@ class GdprEntitiesController extends Controller {
 	 * @return JSONResponse The deletion confirmation, or the 401
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the entity is missing or outside the caller's organisations
+	 * @throws \Exception When a lookup of the entity or its relations fails
 	 */
 	private function destroyForCaller(int $id): JSONResponse {
 		$user = $this->userSession->getUser();
