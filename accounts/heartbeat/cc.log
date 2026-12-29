@@ -1058,3 +1058,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T00:56:40Z cc-1 run-end 22m reason:other: push/PR step stopped by safety check; dossiq#10898 found already built by PR #10901 and labelled in-review stories:ConductionNL/dossiq#10898,ConductionNL/learniq#3614
 2026-12-29T01:02:51Z cc-8 end ConductionNL/.github#1175 #3470 first slice (fork PR #149, partial)
 2026-12-29T01:09:16Z cc-8 end ConductionNL/.github#1175 #3470 adapter: schema, listFields, objectName, visibleWhen, useWidgetForm, useManifestEditor, delete guard (fork PR #149, partial)
+- 2026-12-29T01:09:41Z cc-8 run-end 38m reason:other: time nearly used, story continues with its claim stories:ConductionNL/openregister#20965,ConductionNL/.github#1175
