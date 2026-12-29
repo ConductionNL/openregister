@@ -28,12 +28,11 @@ namespace OCA\OpenRegister\Controller;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Exception;
+use OCA\OpenRegister\Controller\Support\BulkBatchWriter;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
+use OCA\OpenRegister\Controller\Support\BulkGates;
 use OCA\OpenRegister\Controller\Support\BulkRefusals;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
-use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
-use OCA\OpenRegister\Controller\Support\BulkSaveReport;
-use OCA\OpenRegister\Controller\Support\BulkStore;
 use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
 use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\Register;
@@ -47,22 +46,11 @@ use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
-use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
-use OCA\OpenRegister\Service\Rbac\RbacCollaborators;
-use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
-use OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 
 /**
@@ -101,18 +89,12 @@ class BulkController extends Controller {
 	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * The bulk store; its object service also offers the streaming save
-	 *
-	 * @var BulkStore
-	 */
-	private readonly BulkStore $store;
-
-	/**
 	 * Mapper for resolving registers (RBAC gates)
 	 *
 	 * @var RegisterMapperInterface
 	 */
 	private readonly RegisterMapperInterface $registerMapper;
+
 
 	/**
 	 * Mapper for resolving schemas (RBAC gates)
@@ -122,32 +104,18 @@ class BulkController extends Controller {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * User session for admin/manage checks
+	 * Who may bulk-write or delete
 	 *
-	 * @var IUserSession
+	 * @var BulkGates
 	 */
-	private readonly IUserSession $userSession;
+	private readonly BulkGates $gates;
 
 	/**
-	 * Group manager for admin/manage checks
+	 * Writes one requested batch of objects
 	 *
-	 * @var IGroupManager
+	 * @var BulkBatchWriter
 	 */
-	private readonly IGroupManager $groupManager;
-
-	/**
-	 * The connection an atomic batch runs its transaction on
-	 *
-	 * @var IDBConnection
-	 */
-	private readonly IDBConnection $db;
-
-	/**
-	 * Who may manage a schema. Built from the collaborators above when null.
-	 *
-	 * @var ?SchemaManageGateInterface
-	 */
-	private readonly ?SchemaManageGateInterface $schemaManageGate;
+	private readonly BulkBatchWriter $writer;
 
 	/**
 	 * Constructor for the BulkController
@@ -162,139 +130,19 @@ class BulkController extends Controller {
 		BulkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->store = $services->store;
 		$this->objectService = $services->store->objectService;
 		$this->registerMapper = $services->store->registerMapper;
 		$this->schemaMapper = $services->store->schemaMapper;
-		$this->userSession = $services->platform->userSession;
-		$this->groupManager = $services->platform->groupManager;
-		$this->db = $services->platform->db;
-		$this->schemaManageGate = $services->store->schemaManageGate;
+		$this->gates = new BulkGates(
+			schemaMapper: $this->schemaMapper,
+			registerMapper: $this->registerMapper,
+			userSession: $services->platform->userSession,
+			groupManager: $services->platform->groupManager,
+			schemaManageGate: $services->store->schemaManageGate
+		);
+		$this->writer = new BulkBatchWriter(objectService: $this->objectService, db: $services->platform->db, gates: $this->gates);
 		$this->logger = $services->logger;
 	}//end __construct()
-
-	/**
-	 * Check if the current user has 'manage' permission on a schema.
-	 *
-	 * Default-SECURE mirror of `SchemasController::checkSchemaManagePermission()`:
-	 * a schema with no `manage` authorization rule can only be managed by
-	 * administrators. When manage rules are present, membership of one of the
-	 * listed groups grants permission (admins always pass). Deliberately NOT
-	 * `PermissionHandlerInterface::hasPermission()`, which is default-OPEN for object
-	 * data RBAC and therefore unsuitable for gating schema-definition writes.
-	 *
-	 * @param Schema $schema The schema to check manage permission for.
-	 *
-	 * @return bool True if the current user may manage this schema.
-	 *
-	 */
-	private function checkSchemaManagePermission(Schema $schema): bool {
-		return $this->manageGate()->mayManage(schema: $schema);
-	}//end checkSchemaManagePermission()
-
-	/**
-	 * The refusal of a single-schema bulk write the caller may not manage, or null.
-	 *
-	 * Mixed-schema (0) batches name their schema per row and are checked against
-	 * {@see SchemaManageGateInterface::firstUnmanageableRowSchema()} once the rows are read.
-	 *
-	 * @param int $schemaId The resolved schema id, 0 for mixed-schema.
-	 *
-	 * @return JSONResponse|null 404 or 403, or null when the write may go ahead.
-	 */
-	private function refusedSchemaGate(int $schemaId): ?JSONResponse {
-		if ($schemaId === 0) {
-			return null;
-		}
-
-		try {
-			$schema = $this->schemaMapper->find($schemaId);
-		} catch (\Throwable $e) {
-			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		if ($this->checkSchemaManagePermission(schema: $schema) === false) {
-			return BulkRefusals::forbidden(error: 'User does not have permission to bulk-write objects on this schema');
-		}
-
-		return null;
-	}//end refusedSchemaGate()
-
-	/**
-	 * The refusal of a mixed-schema batch naming a schema the caller may not manage, or a row naming none, or null.
-	 *
-	 * @param bool         $isMixedSchema Whether the batch names its schema per row.
-	 * @param array<mixed> $objects       The rows.
-	 *
-	 * @return JSONResponse|null 400 for a row without @self.schema, 403, or null when every row
-	 *                           names a schema that passes or the batch is single-schema.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
-	 */
-	private function refusedRowSchemas(bool $isMixedSchema, array $objects): ?JSONResponse {
-		if ($isMixedSchema === false) {
-			return null;
-		}
-
-		$unmanageable = $this->manageGate()->firstUnmanageableRowSchema(objects: $objects);
-		if ($unmanageable === null) {
-			return null;
-		}
-
-		if ($unmanageable === SchemaManageGateInterface::NO_SCHEMA) {
-			return BulkRefusals::rowWithoutSchema();
-		}
-
-		return BulkRefusals::forbidden(error: 'User does not have permission to bulk-write objects on schema ' . $unmanageable);
-	}//end refusedRowSchemas()
-
-	/**
-	 * The pass that pins a mixed-schema row's slug to the register's own schema.
-	 *
-	 * @return RowSchemaRefsInRegister The pass.
-	 *
-	 * @spec openspec/specs/schema-slug-resolution/spec.md
-	 */
-	private function rowSchemaRefs(): RowSchemaRefsInRegister {
-		return new RowSchemaRefsInRegister(
-			lookup: new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper)
-		);
-	}//end rowSchemaRefs()
-
-	/**
-	 * The schema manage gate, built from this controller's collaborators when none was injected.
-	 *
-	 * @return SchemaManageGateInterface The gate.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RbacCollaborators is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function manageGate(): SchemaManageGateInterface {
-		return ($this->schemaManageGate ?? RbacCollaborators::schemaManageGate(
-			userSession: $this->userSession,
-			groupManager: $this->groupManager,
-			schemaMapper: $this->schemaMapper
-		));
-	}//end manageGate()
-
-	/**
-	 * The refusal of a delete that empties whole tables, or null for an administrator.
-	 *
-	 * These deletes filter on register and schema only, so they reach the rows of every
-	 * organisation in the table. A `manage` rule answers for the schema's definition, not
-	 * for those rows.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the caller is an administrator.
-	 */
-	private function wholeTableDeleteRefusal(): ?JSONResponse {
-		if ($this->manageGate()->callerIsAdministrator() === true) {
-			return null;
-		}
-
-		return new JSONResponse(
-			data: ['error' => 'Deleting every object of a schema or register is for administrators.'],
-			statusCode: Http::STATUS_FORBIDDEN
-		);
-	}//end wholeTableDeleteRefusal()
 
 	/**
 	 * Resolve a register/schema path pair to numeric ids.
@@ -409,162 +257,6 @@ class BulkController extends Controller {
 	}//end deleteResolved()
 
 	/**
-	 * Write a batch in one transaction: every row, or none (REQ-ATOMIC-001).
-	 *
-	 * The save path refuses invalid rows one by one and keeps writing the rest,
-	 * so the transaction is what makes it all or nothing: when any row is
-	 * refused, or the save throws, every row it wrote is rolled back and the
-	 * answer names the first refused row. The per-chunk transactions inside the
-	 * save nest as savepoints under this one. The bulk path dispatches no object
-	 * events (`events: false`), so nothing leaves the transaction before it
-	 * commits; the audit rows it writes are rolled back with the objects.
-	 * `stream` and `partial` do not apply: the streaming path commits per row,
-	 * and a partial result is exactly what an atomic batch refuses.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register and schema; never partial.
-	 *
-	 * @return JSONResponse 200 when every row wrote; 422 naming the first refused row; 413 over the limit.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md
-	 */
-	private function writeAtomicBatch(BulkSaveBatch $batch): JSONResponse {
-		$requestedCount = count($batch->objects);
-		$refusal = BulkSaveResponses::atomicBatchLimitRefusal(requestedCount: $requestedCount);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$this->db->beginTransaction();
-		try {
-			$response = $this->writeCheckedBatch(batch: $batch);
-		} catch (\Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
-
-		return $this->settleAtomicBatch(response: $response, requestedCount: $requestedCount);
-	}//end writeAtomicBatch()
-
-	/**
-	 * Commit the atomic batch when every row wrote, otherwise roll it back.
-	 *
-	 * @param JSONResponse $response       The batch outcome written inside the transaction.
-	 * @param int          $requestedCount The rows the caller sent.
-	 *
-	 * @return JSONResponse 200 when committed; 422 naming the first refused row.
-	 */
-	private function settleAtomicBatch(JSONResponse $response, int $requestedCount): JSONResponse {
-		$data = $response->getData();
-		if (is_array($data) === false) {
-			$data = [];
-		}
-
-		if (($data['success'] ?? false) === true) {
-			$this->db->commit();
-			$data['atomic'] = true;
-			return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-		}
-
-		$this->db->rollBack();
-
-		return BulkSaveResponses::atomicRollbackResponse(data: $data, requestedCount: $requestedCount);
-	}//end settleAtomicBatch()
-
-	/**
-	 * Write a batch row at a time, for administrators only.
-	 *
-	 * Streaming puts each row through saveObject(), which engages the
-	 * reference-validation cache — repeated targets resolve from memory — and
-	 * consumes the payload lazily. It also isolates failures per row rather than
-	 * failing the whole call, which is why its `success` reflects the failed
-	 * count instead of being a constant: a caller reading only the HTTP status
-	 * would otherwise take a partial import for a complete one.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register, schema and partial flag.
-	 *
-	 * @return JSONResponse The batch outcome, or 403 for a caller who is no administrator.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function writeStreamedBatch(BulkSaveBatch $batch): JSONResponse {
-		// Each streamed row goes straight to the save handler, past the per-row
-		// create, update, draft and organisation checks of the default path.
-		if ($this->manageGate()->callerIsAdministrator() === false) {
-			return BulkRefusals::forbidden(error: 'Streaming bulk saves are for administrators. Send the batch without "stream".');
-		}
-
-		$status  = $this->streamRows(batch: $batch);
-		$summary = BulkSaveResponses::streamedSummary(status: $status, requestedCount: count($batch->objects));
-
-		return BulkSaveResponses::bulkSaveResponse(
-			report: new BulkSaveReport(
-				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $status, summary: $summary),
-				partial: $batch->partial
-			)
-		);
-	}//end writeStreamedBatch()
-
-	/**
-	 * Hand a streamed batch's rows straight to the save handler.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register and schema.
-	 *
-	 * @return BatchOperationStatusInterface The streaming save's status.
-	 */
-	private function streamRows(BulkSaveBatch $batch): BatchOperationStatusInterface {
-		return $this->store->objectService->saveObjectsStreaming(
-			save: new StreamingSave(register: $batch->register, schema: $batch->schema, rows: $batch->objects)
-		);
-	}//end streamRows()
-
-	/**
-	 * Write a batch through the checked default path.
-	 *
-	 * The default uses MagicMapper's ultraFastBulkSave: fastest writes, but it
-	 * never consults the reference-validation cache, so rows that reference each
-	 * other cost N×M database round-trips resolving them.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register, schema and partial flag.
-	 *
-	 * @return JSONResponse The batch outcome.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function writeCheckedBatch(BulkSaveBatch $batch): JSONResponse {
-		$savedObjects = $this->saveChecked(batch: $batch);
-		$summary = BulkSaveResponses::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
-
-		return BulkSaveResponses::bulkSaveResponse(
-			report: new BulkSaveReport(
-				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $savedObjects, summary: $summary),
-				partial: $batch->partial
-			)
-		);
-	}//end writeCheckedBatch()
-
-	/**
-	 * Save a batch's rows through the bulk save, validated, with RBAC and multitenancy, without events.
-	 *
-	 * @param BulkSaveBatch $batch The rows, register and schema.
-	 *
-	 * @return array The bulk save result.
-	 */
-	private function saveChecked(BulkSaveBatch $batch): array {
-		return $this->objectService->saveObjects(
-			objects: $batch->objects,
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: $batch->register, schema: $batch->schema),
-				validation: true,
-				events: false
-			),
-			_rbac: true,
-			_multitenancy: true
-		);
-	}//end saveChecked()
-
-	/**
 	 * Perform bulk save operations on objects
 	 *
 	 * Request body:
@@ -619,7 +311,7 @@ class BulkController extends Controller {
 		// for the target schema (default-SECURE: admin-only when no manage rule exists).
 		// Mixed-schema (schema=0) bulk operations name their schema per row, so the
 		// same gate runs for every schema the rows name (firstUnmanageableRowSchema).
-		$refused = $this->refusedSchemaGate(schemaId: (int)$resolved['schema']);
+		$refused = $this->gates->refusedSchemaGate(schemaId: (int)$resolved['schema']);
 		if ($refused !== null) {
 			return $refused;
 		}
@@ -629,7 +321,7 @@ class BulkController extends Controller {
 			return $data;
 		}
 
-		return $this->writeRequestedBatch(data: $data, resolved: $resolved);
+		return $this->writer->writeRequestedBatch(data: $data, resolved: $resolved);
 	}//end saveResolved()
 
 	/**
@@ -646,61 +338,14 @@ class BulkController extends Controller {
 			return BulkRefusals::arrayRequired(field: 'objects');
 		}
 
-		$data['objects'] = $this->scopedRows(objects: $objects, resolved: $resolved);
-		$refused = $this->refusedRowSchemas(isMixedSchema: ($resolved['schema'] === 0), objects: $data['objects']);
+		$data['objects'] = $this->gates->scopedRows(objects: $objects, resolved: $resolved);
+		$refused = $this->gates->refusedRowSchemas(isMixedSchema: ($resolved['schema'] === 0), objects: $data['objects']);
 		if ($refused !== null) {
 			return $refused;
 		}
 
 		return $data;
 	}//end scopedBatchData()
-
-	/**
-	 * The rows of a batch, a mixed-schema row's slug pinned to the register's own schema.
-	 *
-	 * Pinned once, so the rights check and the save read the same schema. A
-	 * single-schema batch is returned as it is.
-	 *
-	 * @param array $objects  The rows.
-	 * @param array $resolved The resolved register and schema ids.
-	 *
-	 * @return array The rows.
-	 */
-	private function scopedRows(array $objects, array $resolved): array {
-		if ($resolved['schema'] !== 0) {
-			return $objects;
-		}
-
-		return $this->rowSchemaRefs()->scope(objects: $objects, register: $resolved['register']);
-	}//end scopedRows()
-
-	/**
-	 * Write an accepted batch through the path the request asked for.
-	 *
-	 * @param array $data     The request parameters: the validated `objects`, and atomic, stream, partial.
-	 * @param array $resolved The resolved register and schema ids.
-	 *
-	 * @return JSONResponse The batch outcome.
-	 */
-	private function writeRequestedBatch(array $data, array $resolved): JSONResponse {
-		// `atomic` wins over `stream` and `partial`: see writeAtomicBatch().
-		$batch = BulkSaveResponses::requestedBatch(data: $data, resolved: $resolved);
-		if (BulkSaveResponses::flagOn(data: $data, flag: 'atomic') === true) {
-			return $this->writeAtomicBatch(batch: $batch);
-		}
-
-		// `stream` is opt-in and defaults to the existing behaviour, because
-		// neither path is universally better and the caller is the one who knows
-		// the payload. Defaulting streaming on would silently slow down flat
-		// payloads, and choosing automatically would need a threshold nobody has
-		// measured. Both paths report a shortfall the same way — see
-		// bulkSaveResponse() for what `partial` does and does not change.
-		if (BulkSaveResponses::flagOn(data: $data, flag: 'stream') === true) {
-			return $this->writeStreamedBatch(batch: $batch);
-		}
-
-		return $this->writeCheckedBatch(batch: $batch);
-	}//end writeRequestedBatch()
 
 	/**
 	 * Delete all objects belonging to a specific schema
@@ -726,7 +371,7 @@ class BulkController extends Controller {
 	 */
 	#[Sheddable]
 	public function deleteSchema(string $register, string $schema): JSONResponse {
-		$refusal = $this->wholeTableDeleteRefusal();
+		$refusal = $this->gates->wholeTableDeleteRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -806,7 +451,7 @@ class BulkController extends Controller {
 	 */
 	#[Sheddable]
 	public function deleteSchemaObjects(string $register, string $schema): JSONResponse {
-		$refusal = $this->wholeTableDeleteRefusal();
+		$refusal = $this->gates->wholeTableDeleteRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -837,7 +482,7 @@ class BulkController extends Controller {
 	 */
 	#[Sheddable]
 	public function deleteRegister(string $register): JSONResponse {
-		$refusal = $this->wholeTableDeleteRefusal();
+		$refusal = $this->gates->wholeTableDeleteRefusal();
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -865,7 +510,7 @@ class BulkController extends Controller {
 	 */
 	#[Sheddable]
 	public function runSchemaValidation(string $schema): JSONResponse {
-		if ($this->manageGate()->callerIsAdministrator() === false) {
+		if ($this->gates->callerIsAdministrator() === false) {
 			return BulkRefusals::forbidden(error: 'Validating every object of a schema is for administrators.');
 		}
 
