@@ -6205,6 +6205,7 @@ Service/Authorization/PermissionMatrixExporter.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixDecider.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixProvenance.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixRequest.php,,Service,,,,,Core
+Service/Authorization/PermissionMatrixScope.php,,Service,,,,,Core
 Service/Authorization/PermissionMatrixSubject.php,,Service,,,,,Core
 Controller/Support/StreamedTextResponse.php,,Controller,,,,,Core
 Controller/Support/PermissionsAuditMatrix.php,,Controller,,,,,Core
