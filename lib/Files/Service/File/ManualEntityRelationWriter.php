@@ -66,9 +66,9 @@ final class ManualEntityRelationWriter {
 	/**
 	 * Write the entity and its relations for the matches.
 	 *
-	 * @param ManualEntityRequest              $request      The value, type and file.
-	 * @param list<array<string, mixed>>       $matches      The occurrences found.
-	 * @param string|null                      $organisation The organisation the entity belongs to.
+	 * @param ManualEntityRequest        $request      The value, type and file.
+	 * @param list<array<string, mixed>> $matches      The occurrences found.
+	 * @param string|null                $organisation The organisation the entity belongs to.
 	 *
 	 * @return ManualEntityResult The entity, whether it is new, the relations inserted and the matches skipped.
 	 *

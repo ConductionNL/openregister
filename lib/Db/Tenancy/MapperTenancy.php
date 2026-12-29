@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  */
 final class MapperTenancy implements MapperTenancyInterface {
 	use MultiTenancyTrait {
-		applyOrganisationFilter as private traitApplyOrganisationFilter;
+		applyOrganisationScope as private traitApplyOrganisationScope;
 		setOrganisationOnCreate as private traitSetOrganisationOnCreate;
 		verifyOrganisationAccess as private traitVerifyOrganisationAccess;
 		verifyRbacPermission as private traitVerifyRbacPermission;
@@ -58,18 +58,18 @@ final class MapperTenancy implements MapperTenancyInterface {
 	private string $tableName = '';
 
 	/**
-	 * The bound mapper's app config; unset when it has none (the trait probes it with isset()).
+	 * The bound mapper's app config; null when it has none (the trait probes it with isset()).
 	 *
-	 * @var IAppConfig
+	 * @var IAppConfig|null
 	 */
-	protected IAppConfig $appConfig;
+	protected ?IAppConfig $appConfig = null;
 
 	/**
-	 * The bound mapper's logger; unset when it has none (the trait probes it with isset()).
+	 * The bound mapper's logger; null when it has none (the trait probes it with isset()).
 	 *
-	 * @var LoggerInterface
+	 * @var LoggerInterface|null
 	 */
-	protected LoggerInterface $logger;
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * Constructor.
@@ -98,13 +98,9 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): binds the existing tenancy checks to a mapper, no behaviour of its own.
 	 */
+	#[\Override]
 	public function forTable(string $tableName, ?IAppConfig $appConfig = null, ?LoggerInterface $logger = null): MapperTenancyInterface {
-		$bound            = new self(
-			db: $this->db,
-			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			groupManager: $this->groupManager
-		);
+		$bound            = $this->unboundCopy();
 		$bound->tableName = $tableName;
 		if ($appConfig !== null) {
 			$bound->appConfig = $appConfig;
@@ -118,6 +114,20 @@ final class MapperTenancy implements MapperTenancyInterface {
 	}//end forTable()
 
 	/**
+	 * A copy with the same services and no table, app config or logger bound yet.
+	 *
+	 * @return self The copy.
+	 */
+	private function unboundCopy(): self {
+		return new self(
+			db: $this->db,
+			organisationMapper: $this->organisationMapper,
+			userSession: $this->userSession,
+			groupManager: $this->groupManager
+		);
+	}//end unboundCopy()
+
+	/**
 	 * The bound table, read by the trait's shared master data checks.
 	 *
 	 * @return string The table name.
@@ -129,35 +139,19 @@ final class MapperTenancy implements MapperTenancyInterface {
 	}//end getTableName()
 
 	/**
-	 * Limit a query to the rows the active organisation may see (MultiTenancyTrait).
+	 * Limit a query to the rows the current user's active organisation may see.
 	 *
-	 * @param IQueryBuilder $qb                  The query.
-	 * @param string        $columnName          The organisation column.
-	 * @param bool          $allowNullOrg        Whether rows without an organisation are visible.
-	 * @param string        $tableAlias          The table alias, or ''.
-	 * @param bool          $multiTenancyEnabled Whether multi-tenancy applies.
+	 * @param IQueryBuilder             $qb      The query to limit.
+	 * @param OrganisationFilterOptions $options Column, alias, NULL-organisation and on/off settings.
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same signature as MultiTenancyTrait::applyOrganisationFilter().
-	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
-	public function applyOrganisationFilter(
-		IQueryBuilder $qb,
-		string $columnName = 'organisation',
-		bool $allowNullOrg = false,
-		string $tableAlias = '',
-		bool $multiTenancyEnabled = true,
-	): void {
-		$this->traitApplyOrganisationFilter(
-			qb: $qb,
-			columnName: $columnName,
-			allowNullOrg: $allowNullOrg,
-			tableAlias: $tableAlias,
-			multiTenancyEnabled: $multiTenancyEnabled
-		);
-	}//end applyOrganisationFilter()
+	#[\Override]
+	public function applyOrganisationScope(IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
+		$this->traitApplyOrganisationScope(qb: $qb, options: $options);
+	}//end applyOrganisationScope()
 
 	/**
 	 * Stamp a new entity with the active organisation (MultiTenancyTrait).
@@ -168,6 +162,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function setOrganisationOnCreate(Entity $entity): void {
 		$this->traitSetOrganisationOnCreate(entity: $entity);
 	}//end setOrganisationOnCreate()
@@ -181,6 +176,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function verifyOrganisationAccess(Entity $entity): void {
 		$this->traitVerifyOrganisationAccess(entity: $entity);
 	}//end verifyOrganisationAccess()
@@ -195,6 +191,7 @@ final class MapperTenancy implements MapperTenancyInterface {
 	 *
 	 * @spec exclude Reference change (Y51): delegates to MultiTenancyTrait unchanged.
 	 */
+	#[\Override]
 	public function verifyRbacPermission(string $action, string $entityType): void {
 		$this->traitVerifyRbacPermission(action: $action, entityType: $entityType);
 	}//end verifyRbacPermission()

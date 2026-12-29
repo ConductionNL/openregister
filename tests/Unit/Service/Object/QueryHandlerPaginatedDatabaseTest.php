@@ -267,7 +267,7 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 		$content->method('widen')->willReturnCallback(
 			static function (ContentSearchWidening $widening, ContentSearchGuards $guards) use ($calls): array {
 				$page    = $widening->page;
-				$args    = [$widening->query, $page->results, $page->total, $page->limit, $guards->rbac, $guards->multitenancy, $page->offset, $widening->activeOrgUuid];
+				$args    = [$widening->query, $page->results, $page->total, $page->limit, $guards->rbac, $guards->multitenancy, $page->offset, $widening->reach->activeOrgUuid];
 				$calls[] = ['augmentWithChunkMatches', $args];
 				return ['results' => [['id' => 'chunk-hit']], 'total' => 99];
 			}

@@ -647,12 +647,23 @@ class ImportService implements ObjectImporterInterface {
 			$job = $this->withRegisterBundleSchemas(decoded: $decoded, job: $job);
 		}
 
-		if ($job['schema'] === null && count($job['bundleSchemas']) < 2) {
+		if (self::lacksSchema(job: $job) === true) {
 			throw new InvalidArgumentException('JSON import requires a specific schema');
 		}
 
 		return $job;
 	}//end withJsonImportTarget()
+
+	/**
+	 * Whether a JSON import job has no schema and no bundle of several schemas to save into.
+	 *
+	 * @param array<string, mixed> $job The job.
+	 *
+	 * @return bool
+	 */
+	private static function lacksSchema(array $job): bool {
+		return $job['schema'] === null && count($job['bundleSchemas']) < 2;
+	}//end lacksSchema()
 
 	/**
 	 * A register bundle imported into a given register: the bundle's schemas found in

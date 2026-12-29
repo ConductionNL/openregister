@@ -21,9 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Listener;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule;
-use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
@@ -70,14 +68,7 @@ final class AggregationDeclarationCheckListener implements IEventListener {
 			return;
 		}
 
-		$logger = $this->logger;
-		$event->addAt(
-			position: SchemaDeclarationOrder::AGGREGATIONS,
-			check: static fn (Schema $schema, DiscardedAnnotations $discarded) => (new AdvisoryAnnotationChecks(
-				logger: $logger,
-				discarded: $discarded
-			))->checkContributed(schema: $schema, rule: self::rule())
-		);
+		$event->addContributedAt(position: SchemaDeclarationOrder::AGGREGATIONS, rule: self::rule(), logger: $this->logger);
 	}//end handle()
 
 	/**

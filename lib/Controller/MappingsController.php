@@ -228,10 +228,8 @@ class MappingsController extends Controller {
 	public function create(): JSONResponse {
 		$data = $this->withoutInternalParams(data: $this->request->getParams());
 
-		// Remove ID if present to ensure a new record is created.
-		if (isset($data['id']) === true) {
-			unset($data['id']);
-		}
+		// Remove ID if present to ensure a new record is created (unset is a no-op when absent).
+		unset($data['id']);
 
 		$missing = $this->missingField(data: $data, fields: ['name']);
 		if ($missing !== null) {
@@ -275,7 +273,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function creationFailed(Exception $exception): JSONResponse {
 		return $this->handleApiException(e: $exception, context: 'Mapping creation failed');
@@ -325,7 +323,7 @@ class MappingsController extends Controller {
 	 *
 	 * @return JSONResponse The translated error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function updateFailed(int $id, Exception $exception): JSONResponse {
 		return $this->handleApiException(e: $exception, context: 'Mapping update failed (mapping ' . $id . ')');
@@ -425,32 +423,14 @@ class MappingsController extends Controller {
 	 */
 	private function mappingTrial(Mapping $mapping, mixed $input): JSONResponse {
 		try {
-			$resultObject = $this->mappingService->executeMapping(
-				mapping: $mapping,
-				input: $input
-			);
+			$resultObject = $this->mappingService->executeMapping(mapping: $mapping, input: $input);
 		} catch (Exception $e) {
 			// The author sees why the trial failed; the log keeps the class for support.
-			$this->logger->debug(
-				message: '[MappingsController] Mapping trial failed',
-				context: ['exception' => $e::class]
-			);
+			$this->logger->debug(message: '[MappingsController] Mapping trial failed', context: ['exception' => $e::class]);
 
-			// If mapping fails, return an error response.
-			return new JSONResponse(
-				data: [
-					'error' => 'Mapping error',
-					'message' => $e->getMessage(),
-				],
-				statusCode: 400
-			);
+			return new JSONResponse(data: ['error' => 'Mapping error', 'message' => $e->getMessage()], statusCode: 400);
 		}
 
-		return new JSONResponse(
-			data: [
-				'resultObject' => $resultObject,
-				'success' => true,
-			]
-		);
+		return new JSONResponse(data: ['resultObject' => $resultObject, 'success' => true]);
 	}//end mappingTrial()
 }//end class

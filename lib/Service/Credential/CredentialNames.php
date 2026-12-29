@@ -90,12 +90,30 @@ final class CredentialNames {
 	 * @return list<string>
 	 */
 	private function uuidsNamed(string $name, bool $multitenancy): array {
+		$uuids = [];
+		foreach ($this->foundByName(name: $name, multitenancy: $multitenancy) as $object) {
+			$uuid = self::uuidIfNamed(object: $object, name: $name);
+			if ($uuid !== null) {
+				$uuids[] = $uuid;
+			}
+		}
+
+		return array_values(array_unique($uuids));
+	}//end uuidsNamed()
+
+	/**
+	 * The credentials the search finds under a name; none when the search fails or answers something else.
+	 *
+	 * @param string $name         The name.
+	 * @param bool   $multitenancy Whether the search stays in the session's organisation.
+	 *
+	 * @return array<mixed>
+	 */
+	private function foundByName(string $name, bool $multitenancy): array {
 		try {
 			$found = $this->objectService->searchObjectsBySlug(
 				target: new RegisterSchemaSlugs(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA),
-				filters: ['name' => $name],
-				_rbac: false,
-				_multitenancy: $multitenancy
+				filters: ['name' => $name], _rbac: false, _multitenancy: $multitenancy
 			);
 		} catch (Throwable) {
 			return [];
@@ -105,16 +123,8 @@ final class CredentialNames {
 			return [];
 		}
 
-		$uuids = [];
-		foreach ($found as $object) {
-			$uuid = self::uuidIfNamed(object: $object, name: $name);
-			if ($uuid !== null) {
-				$uuids[] = $uuid;
-			}
-		}
-
-		return array_values(array_unique($uuids));
-	}//end uuidsNamed()
+		return $found;
+	}//end foundByName()
 
 	/**
 	 * The uuid of a found credential whose name is exactly the given one.

@@ -101,7 +101,10 @@ final class ManualEntityChunkSearchTest extends TestCase {
 			self::callback(static fn (ChunkSearch $search): bool => $search->chunkOverlap === 50 && $search->chunks === $chunks)
 		)->willReturn($matches);
 
-		self::assertSame([$matches, 'org-1'], $this->search()->search(request: $this->request()));
+		$found = $this->search()->search(request: $this->request());
+
+		self::assertSame($matches, $found->matches);
+		self::assertSame('org-1', $found->organisation);
 	}//end testTheMatchesAndTheChunksOrganisationComeBack()
 
 	public function testChunksWithoutAnOverlapAreSearchedWithTheFallbackOverlap(): void {
@@ -119,7 +122,7 @@ final class ManualEntityChunkSearchTest extends TestCase {
 		$organisations = $this->createMock(EntityOrganisationResolverInterface::class);
 		$organisations->method('forSource')->with('source-org')->willReturn('entity-org');
 
-		self::assertSame('entity-org', $this->search(organisations: $organisations)->search(request: $this->request())[1]);
+		self::assertSame('entity-org', $this->search(organisations: $organisations)->search(request: $this->request())->organisation);
 	}//end testAWiredResolverMapsTheSourceOrganisation()
 
 	public function testAMatcherRefusalIsARegexCompileFailure(): void {

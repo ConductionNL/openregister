@@ -94,7 +94,7 @@ final class ReadPurposeCheck implements ReadPurposeCheckInterface {
 	 *
 	 * @return array{0: Register|null, 1: Schema|null}|null
 	 */
-	private static function stored(?RegisterInterface $register, ?SchemaInterface $schema): ?array {
+	private static function stored(RegisterInterface|null $register, SchemaInterface|null $schema): array|null {
 		if (self::isForeign(value: $register, class: Register::class) === true
 			|| self::isForeign(value: $schema, class: Schema::class) === true
 		) {
@@ -107,10 +107,14 @@ final class ReadPurposeCheck implements ReadPurposeCheckInterface {
 	/**
 	 * Whether a value is set but not the stored entity class: another implementation of the interface.
 	 *
-	 * @param object|null  $value The register or schema, or null.
-	 * @param class-string $class The stored entity class.
+	 * @param object|null     $value The register or schema, or null.
+	 * @param class-string<T> $class The stored entity class.
 	 *
 	 * @return boolean
+	 *
+	 * @template T of object
+	 *
+	 * @phpstan-assert-if-false T|null $value
 	 */
 	private static function isForeign(?object $value, string $class): bool {
 		return $value !== null && $value instanceof $class === false;

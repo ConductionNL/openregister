@@ -42,7 +42,7 @@ use Throwable;
  * paths against this surface.
  *
  * The gate, the chunk search, the catalogue and relation writes and the
- * audit rows live in ManualEntityFileGuard, ManualEntityChunkSearch,
+ * audit rows live in ManualEntityFileAccess, ManualEntityChunkSearch,
  * ManualEntityRelationWriter and ManualEntityAuditWriter; this class runs
  * them in order and owns the transaction.
  *
@@ -50,11 +50,11 @@ use Throwable;
  */
 class ManualEntityService {
 	/**
-	 * The write-access gate.
+	 * The write-access check.
 	 *
-	 * @var ManualEntityFileGuard
+	 * @var ManualEntityFileAccess
 	 */
-	private readonly ManualEntityFileGuard $guard;
+	private readonly ManualEntityFileAccess $fileAccess;
 
 	/**
 	 * The chunk search.
@@ -89,7 +89,7 @@ class ManualEntityService {
 		private readonly ManualEntityRecording $recording,
 		private readonly ManualEntityContext $context,
 	) {
-		$this->guard     = new ManualEntityFileGuard(recording: $recording, context: $context);
+		$this->fileAccess = new ManualEntityFileAccess(recording: $recording, logger: $context->logger);
 		$this->search    = new ManualEntityChunkSearch(catalogue: $catalogue, context: $context);
 		$this->relations = new ManualEntityRelationWriter(catalogue: $catalogue, context: $context);
 		$this->audit     = new ManualEntityAuditWriter(recording: $recording);
@@ -122,30 +122,31 @@ class ManualEntityService {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function addManualEntity(ManualEntityRequest $request): ManualEntityResult {
-		$this->guard->assertWritable(request: $request);
+		$this->fileAccess->assertWritable(request: $request);
 
 		// Run the matcher BEFORE opening the transaction: a regex compile
 		// failure aborts the operation without any DB writes to roll back.
-		[$matches, $organisation] = $this->search->search(request: $request);
-
-		return $this->persistMatches(request: $request, matches: $matches, organisation: $organisation);
+		return $this->persistMatches(request: $request, found: $this->search->search(request: $request));
 	}//end addManualEntity()
 
 	/**
 	 * Write the entity, its relations and the audit rows in one transaction.
 	 *
-	 * @param ManualEntityRequest        $request      The request.
-	 * @param list<array<string, mixed>> $matches      The occurrences found.
-	 * @param string|null                $organisation The organisation the entity belongs to.
+	 * @param ManualEntityRequest $request The request.
+	 * @param FileChunkMatches    $found   The occurrences found and the organisation the entity belongs to.
 	 *
 	 * @return ManualEntityResult What was written.
 	 *
 	 * @throws ManualEntityException `internal_error` when a write fails; everything is rolled back.
 	 */
-	private function persistMatches(ManualEntityRequest $request, array $matches, ?string $organisation): ManualEntityResult {
+	private function persistMatches(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
 		$this->recording->db->beginTransaction();
 		try {
-			$result = $this->relations->write(request: $request, matches: $matches, organisation: $organisation);
+			$result = $this->relations->write(
+				request: $request,
+				matches: $found->matches,
+				organisation: $found->organisation
+			);
 			$this->audit->write(request: $request, result: $result);
 			$this->recording->db->commit();
 		} catch (Throwable $error) {
@@ -171,7 +172,9 @@ class ManualEntityService {
 	private function transactionFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
 		$this->context->logger->error(
 			'[ManualEntityService] Transactional manual-entity write failed; rolled back',
-			['file' => __FILE__, 'line' => __LINE__] + $this->guard->actorFields(request: $request) + [
+			['file' => __FILE__, 'line' => __LINE__] + [
+				'fileId' => $request->fileId,
+				'actor' => $request->actor->getUID(),
 				'errorClass' => $error::class,
 				'errorCode' => $error->getCode(),
 				'errorLocation' => $error->getFile().':'.$error->getLine(),

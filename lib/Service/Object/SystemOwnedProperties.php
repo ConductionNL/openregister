@@ -75,16 +75,14 @@ final class SystemOwnedProperties {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
 	 */
-	public function violations(Schema $schema, array $payload, ?array $stored): array {
+	public function violations(Schema $schema, array $payload, array|null $stored): array {
 		$violations = [];
 		foreach ($this->of(schema: $schema) as $name) {
 			if (array_key_exists($name, $payload) === false) {
 				continue;
 			}
 
-			$changes = ($stored === null && $payload[$name] !== null)
-				|| ($stored !== null && $payload[$name] != ($stored[$name] ?? null));
-			if ($changes === true) {
+			if (self::changes(sent: $payload[$name], stored: $stored, name: $name) === true) {
 				$violations[] = [
 					'property' => $name,
 					'rule'     => WriteRuleRefusedException::RULE_SYSTEM_OWNED,
@@ -95,4 +93,21 @@ final class SystemOwnedProperties {
 
 		return $violations;
 	}//end violations()
+
+	/**
+	 * Whether a sent value sets (on a create) or changes (on an update) the property.
+	 *
+	 * @param mixed                     $sent   The value the client sent.
+	 * @param array<string, mixed>|null $stored The stored object on an update; null on a create.
+	 * @param string                    $name   The property.
+	 *
+	 * @return bool
+	 */
+	private static function changes(mixed $sent, array|null $stored, string $name): bool {
+		if ($stored === null) {
+			return $sent !== null;
+		}
+
+		return $sent != ($stored[$name] ?? null);
+	}//end changes()
 }//end class

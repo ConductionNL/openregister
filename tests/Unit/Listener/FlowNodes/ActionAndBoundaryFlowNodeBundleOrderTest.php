@@ -29,9 +29,12 @@ use OCA\OpenRegister\Listener\FlowNodes\CoreFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\OutputFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemLoopFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\HandOffFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\FieldFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\EvaluationFlowNodes;
@@ -46,6 +49,7 @@ use OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ReshapingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\RoutingFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNodeInterface;
@@ -125,7 +129,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 	private function dataShaping(): DataShapingFlowNodes {
 		return new DataShapingFlowNodes(
 			new FieldFlowNodes($this->node('setFields', SetFieldsNodeInterface::class), $this->node('actionInputs', ActionInputsNodeInterface::class)),
-			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), $this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), $this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node('join', \OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class), $this->node('collect', \OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
+			new ItemListFlowNodes($this->node('explode', ExplodeNodeInterface::class), $this->node('filter', FilterNodeInterface::class), new ItemCombineFlowNodes($this->node('aggregate', \OCA\OpenRegister\Service\Flow\Nodes\AggregateNodeInterface::class), new JoinFlowNodes($this->node('antiJoin', \OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNodeInterface::class), $this->node('join', \OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface::class))), $this->node('collect', \OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface::class)),
 		);
 	}
 
@@ -147,7 +151,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 		return new ObjectFlowNodes(
 			new ObjectChangeFlowNodes($this->node('objectWrite', ObjectWriteNodeInterface::class), $this->node('transition', TransitionNodeInterface::class), $this->node('tagObject', TagObjectNodeInterface::class)),
 			new \OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes($this->node('objectNote', \OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNodeInterface::class), $this->node('objectFollow', \OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNodeInterface::class)),
-			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), $this->node('extendInput', ExtendInputNodeInterface::class), $this->node('entityRead', \OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class)),
+			new ObjectLookupFlowNodes($this->node('linkObject', LinkObjectNodeInterface::class), $this->node('objectRead', ObjectReadNodeInterface::class), $this->node('auditTrail', AuditTrailNodeInterface::class), new EnrichFlowNodes($this->node('extendInput', ExtendInputNodeInterface::class), $this->node('entityRead', \OCA\OpenRegister\Service\Flow\Nodes\EntityReadNodeInterface::class))),
 		);
 	}
 
@@ -193,8 +197,7 @@ class ActionAndBoundaryFlowNodeBundleOrderTest extends TestCase {
 			$this->node('triggerObject', TriggerObjectNodeInterface::class),
 			$this->node('triggerSchedule', TriggerScheduleNodeInterface::class),
 			$this->node('triggerManual', TriggerManualNodeInterface::class),
-			$this->node('triggerCalendar', TriggerCalendarNodeInterface::class),
-			$this->node('triggerWebhook', TriggerWebhookNodeInterface::class),
+			new DateAndWebhookTriggerFlowNodes($this->node('triggerCalendar', TriggerCalendarNodeInterface::class), $this->node('triggerWebhook', TriggerWebhookNodeInterface::class)),
 		);
 	}
 

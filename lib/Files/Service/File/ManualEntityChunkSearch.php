@@ -61,16 +61,19 @@ final class ManualEntityChunkSearch {
 	 *
 	 * @param ManualEntityRequest $request The file, value and type.
 	 *
-	 * @return array{0: list<array<string, mixed>>, 1: string|null} The matches and the organisation.
+	 * @return FileChunkMatches The matches and the organisation.
 	 *
 	 * @throws ManualEntityException `file_not_extracted` without chunks, `regex_compile_failure` when the search fails.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function search(ManualEntityRequest $request): array {
+	public function search(ManualEntityRequest $request): FileChunkMatches {
 		$chunks = $this->extractedChunks(request: $request);
 
-		return [$this->searchChunks(request: $request, chunks: $chunks), $this->chunkOrganisation(chunks: $chunks)];
+		return new FileChunkMatches(
+			matches: $this->searchChunks(request: $request, chunks: $chunks),
+			organisation: $this->chunkOrganisation(chunks: $chunks)
+		);
 	}//end search()
 
 	/**

@@ -14,7 +14,7 @@
  * @version GIT: <git_id>
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
 /**
  * The two Core ports a record category write goes through: one loads the record, one stores it.
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 final class RecordCategoryStores {
 	/**
@@ -35,7 +35,7 @@ final class RecordCategoryStores {
 	 * @param RecordWithSchemaReader    $records Loads the record and its schema.
 	 * @param MagicTableResaveInterface $store   Stores the record.
 	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
 		public readonly RecordWithSchemaReader $records,

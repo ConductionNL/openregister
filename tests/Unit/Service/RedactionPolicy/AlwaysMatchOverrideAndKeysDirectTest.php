@@ -29,10 +29,11 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReviewPolicyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\AlwaysMatchRelease;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord;
 use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
@@ -83,25 +84,25 @@ class AlwaysMatchOverrideAndKeysDirectTest extends TestCase
     {
         $release = ['decision' => 'release'];
 
-        $this->assertNull($this->override()->refusal(null, $release, null, 'anna', $this->policy()));
-        $this->assertNull($this->override()->refusal('u-3', ['decision' => 'redact'], null, 'anna', $this->policy()));
-        $this->assertNull($this->override()->refusal('u-3', ['skipAnonymization' => false], null, 'anna', $this->policy()));
-        $this->assertNull($this->override()->refusal('u-2', $release, null, 'anna', $this->policy()), 'never-list rule');
-        $this->assertNull($this->override()->refusal('u-404', $release, null, 'anna', $this->policy()), 'unknown rule');
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease(null, $release, null), 'anna', $this->policy()));
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease('u-3', ['decision' => 'redact'], null), 'anna', $this->policy()));
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease('u-3', ['skipAnonymization' => false], null), 'anna', $this->policy()));
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease('u-2', $release, null), 'anna', $this->policy()), 'never-list rule');
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease('u-404', $release, null), 'anna', $this->policy()), 'unknown rule');
     }
 
     public function testWhoMayReleaseAndWhatTheyNeed(): void
     {
-        $refusal = $this->override()->refusal('u-3', ['skipAnonymization' => true], 'toch', 'anna', $this->policy());
+        $refusal = $this->override()->refusal(new AlwaysMatchRelease('u-3', ['skipAnonymization' => true], 'toch'), 'anna', $this->policy());
         $this->assertSame(
             [AlwaysMatchOverride::ERROR, 'u-3', 'bsn-altijd', 'supervisor'],
             [$refusal['error'], $refusal['rule'], $refusal['ruleSlug'], $refusal['needs']]
         );
 
-        $this->assertSame('reason', $this->override()->refusal('u-3', ['decision' => 'release'], '', 'chef', $this->policy())['needs']);
-        $this->assertSame('reason', $this->override()->refusal('u-3', ['decision' => 'release'], null, 'beheerder', $this->policy())['needs']);
-        $this->assertNull($this->override()->refusal('u-3', ['decision' => 'release'], 'Openbaar ambt', 'chef', $this->policy()));
-        $this->assertNull($this->override()->refusal('u-3', ['decision' => 'release'], 'Openbaar ambt', 'beheerder', $this->policy()));
+        $this->assertSame('reason', $this->override()->refusal(new AlwaysMatchRelease('u-3', ['decision' => 'release'], ''), 'chef', $this->policy())['needs']);
+        $this->assertSame('reason', $this->override()->refusal(new AlwaysMatchRelease('u-3', ['decision' => 'release'], null), 'beheerder', $this->policy())['needs']);
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease('u-3', ['decision' => 'release'], 'Openbaar ambt'), 'chef', $this->policy()));
+        $this->assertNull($this->override()->refusal(new AlwaysMatchRelease('u-3', ['decision' => 'release'], 'Openbaar ambt'), 'beheerder', $this->policy()));
     }
 
     public function testPolicyIndexRulesPerListAndRequest(): void

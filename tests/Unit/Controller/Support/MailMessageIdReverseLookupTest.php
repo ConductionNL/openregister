@@ -13,7 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\MailMessageIdReverseLookup;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -44,7 +44,7 @@ final class MailMessageIdReverseLookupTest extends TestCase {
 	 * @param array<string, ObjectEntity>   $readable The objects the caller may read, by uuid.
 	 */
 	private function lookup(array $uuids, array $readable = []): MailMessageIdReverseLookup {
-		$links = $this->createMock(EmailLinkMapperInterface::class);
+		$links = $this->createMock(EmailLinkMessageIdsInterface::class);
 		$links->method('objectUuidsByRfcMessageId')->willReturnCallback(
 			function (string $rfcMessageId) use ($uuids): array {
 				$this->calls[] = ['links', $rfcMessageId];
@@ -171,7 +171,7 @@ final class MailMessageIdReverseLookupTest extends TestCase {
 	}
 
 	public function testALinkTableThatCannotBeReadIsA500WithoutItsMessage(): void {
-		$links = $this->createMock(EmailLinkMapperInterface::class);
+		$links = $this->createMock(EmailLinkMessageIdsInterface::class);
 		$links->method('objectUuidsByRfcMessageId')->willThrowException(new RuntimeException('SQLSTATE secret'));
 		$lookup = new MailMessageIdReverseLookup(
 			links: $links,

@@ -1,0 +1,29 @@
+{
+    "organisation_columns": {
+        "users": [
+            "json",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "slug": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ]
+    },
+    "unique_indexes": {
+        "uuid": "organisations_uuid_unique",
+        "slug": "organisations_slug_unique"
+    }
+}

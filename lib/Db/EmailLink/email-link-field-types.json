@@ -1,0 +1,17 @@
+{
+    "objectUuid": "string",
+    "registerId": "integer",
+    "schemaId": "integer",
+    "mailAccountId": "integer",
+    "mailMessageId": "integer",
+    "mailMessageUid": "string",
+    "subject": "string",
+    "sender": "string",
+    "senderName": "string",
+    "mailDate": "datetime",
+    "metadata": "string",
+    "linkedBy": "string",
+    "linkedAt": "datetime",
+    "rfcMessageId": "string",
+    "direction": "string"
+}

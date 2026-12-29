@@ -333,6 +333,42 @@ class NotificationAnnotationValidatorTest extends TestCase {
 		$this->assertContains('notification-webhook-no-url', array_column($errors, 'code'));
 	}
 
+	public function testWebhookChannelRefusesABlockWithoutAStringUrl(): void {
+		foreach (['https://hooks.example.com/x', ['url' => ['https://hooks.example.com/x']], ['url' => 42], []] as $hook) {
+			$errors = $this->v->validate([
+				'x-openregister-notifications' => [
+					'opened' => [
+						'trigger' => ['type' => 'created'],
+						'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+						'channels' => ['webhook'],
+						'webhook' => $hook,
+						'subject' => 'x',
+					],
+				],
+				'properties' => [],
+			]);
+			$this->assertContains('notification-webhook-no-url', array_column($errors, 'code'), json_encode($hook));
+		}
+	}
+
+	public function testWebhookChannelChecksAFixedUrlEvenWhenAUrlFieldIsNamed(): void {
+		foreach (['https://hooks.example.com/x' => false, 'ftp://hooks.example.com/x' => true] as $url => $refused) {
+			$errors = $this->v->validate([
+				'x-openregister-notifications' => [
+					'opened' => [
+						'trigger' => ['type' => 'created'],
+						'recipients' => [['kind' => 'users', 'users' => ['admin']]],
+						'channels' => ['webhook'],
+						'webhook' => ['url' => $url, 'urlField' => 'not a name'],
+						'subject' => 'x',
+					],
+				],
+				'properties' => [],
+			]);
+			$this->assertSame($refused, in_array('notification-webhook-no-url', array_column($errors, 'code'), true), $url);
+		}
+	}
+
 	public function testObjectAclRecipientRequiresPermission(): void {
 		$errors = $this->v->validate([
 			'x-openregister-notifications' => [

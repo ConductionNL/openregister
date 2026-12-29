@@ -102,8 +102,7 @@ final class ExtendingFormValues {
 		}
 
 		[$arrayKey, $nameKey, $valueKey] = $keys;
-		$target    = $properties[$arrayKey];
-		$valueType = ($target['items']['properties'][$valueKey]['type'] ?? null);
+		$valueType = ($properties[$arrayKey]['items']['properties'][$valueKey]['type'] ?? null);
 
 		return new self(
 			arrayKey: $arrayKey,
@@ -126,13 +125,24 @@ final class ExtendingFormValues {
 			return null;
 		}
 
-		$keys = [(string)($values['arrayKey'] ?? ''), (string)($values['nameKey'] ?? ''), (string)($values['valueKey'] ?? '')];
+		$keys = self::namedKeys(values: $values);
 		if (in_array('', [$keys[1], $keys[2]], true) === true) {
 			return null;
 		}
 
 		return $keys;
 	}//end declaredKeys()
+
+	/**
+	 * The array, name and value keys an array-mode declaration names; blank for one it leaves out.
+	 *
+	 * @param array<string, mixed> $values The declaration.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function namedKeys(array $values): array {
+		return [(string)($values['arrayKey'] ?? ''), (string)($values['nameKey'] ?? ''), (string)($values['valueKey'] ?? '')];
+	}//end namedKeys()
 
 	/**
 	 * Whether a schema property is declared an array.

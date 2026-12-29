@@ -221,23 +221,64 @@ class SpreadsheetReportWriter {
 	private function dataTable(array $data): array {
 		// A table with named columns (the Woo annual report): its header, then its rows.
 		if (is_array(($data['table']['columns'] ?? null)) === true) {
-			$rows = array_map(
-				fn (mixed $row): array => array_map(fn (mixed $cell): mixed => $this->numericOrString(value: $cell), array_values((array)$row)),
-				array_values(($data['table']['rows'] ?? []))
-			);
-
-			return array_merge([array_values($data['table']['columns'])], $rows);
+			return $this->namedColumnTable(table: $data['table']);
 		}
 
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
-			return array_merge([['Key', 'Value']], array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values($groups)));
+			return $this->groupTable(data: $data);
 		}
 
+		return $this->scalarTable(data: $data);
+	}//end dataTable()
+
+	/**
+	 * A table with named columns as rows: its header, then its rows with every cell coerced.
+	 *
+	 * @param array<string, mixed> $table The data's `table`, with `columns` and `rows`.
+	 *
+	 * @return array<int, array<int, mixed>>
+	 */
+	private function namedColumnTable(array $table): array {
+		$rows = array_map(
+			fn (mixed $row): array => array_map(fn (mixed $cell): mixed => $this->numericOrString(value: $cell), array_values((array)$row)),
+			array_values(($table['rows'] ?? []))
+		);
+
+		return array_merge([array_values($table['columns'])], $rows);
+	}//end namedColumnTable()
+
+	/**
+	 * Metric/Value rows for every scalar the data sets.
+	 *
+	 * @param array<string, mixed> $data Resolved widget data.
+	 *
+	 * @return array<int, array<int, mixed>>
+	 */
+	private function scalarTable(array $data): array {
 		$keys = array_filter(self::SCALAR_KEYS, static fn (string $key): bool => array_key_exists($key, $data) === true && $data[$key] !== null);
 		$rows = array_map(fn (string $key): array => [$key, $this->numericOrString(value: $data[$key])], array_values($keys));
 		return array_merge([['Metric', 'Value']], $rows);
-	}//end dataTable()
+	}//end scalarTable()
+
+	/**
+	 * The groups as a Key/Value table, ending with a forecast's note when it carries one.
+	 *
+	 * @param array<string, mixed> $data Resolved data with its groups.
+	 *
+	 * @return array<int, array{0: mixed, 1: mixed}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function groupTable(array $data): array {
+		$rows = array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values((array)$data['groups']));
+		$note = (string)($data['forecast']['note'] ?? '');
+		if ($note !== '') {
+			$rows[] = ['Forecast', $note];
+		}
+
+		return array_merge([['Key', 'Value']], $rows);
+	}//end groupTable()
 
 	/**
 	 * One group as a table row: its label (or key) and its value (or count).
@@ -245,10 +286,12 @@ class SpreadsheetReportWriter {
 	 * @param mixed $group One aggregation group.
 	 *
 	 * @return array{0: string, 1: mixed}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRollUp::caption() is a stateless formatter.
 	 */
 	private function groupRow(mixed $group): array {
 		return [
-			(string)($group['label'] ?? $group['key'] ?? ''),
+			ReportRollUp::caption(group: (array)$group),
 			$this->numericOrString(value: ($group['value'] ?? $group['count'] ?? null)),
 		];
 	}//end groupRow()
@@ -333,12 +376,9 @@ class SpreadsheetReportWriter {
 			return '—';
 		}
 
-		if (is_array($data['groups'] ?? null) === true) {
-			return sprintf('%d group(s)', count($data['groups']));
-		}
-
-		if (is_array($data['table']['rows'] ?? null) === true) {
-			return sprintf('%d row(s)', count($data['table']['rows']));
+		$counted = self::countHeadline(data: $data);
+		if ($counted !== null) {
+			return $counted;
 		}
 
 		$value = ($data[$widget['options']['valueField'] ?? 'value'] ?? $data['count'] ?? null);
@@ -348,6 +388,25 @@ class SpreadsheetReportWriter {
 
 		return (string)$value;
 	}//end headlineFor()
+
+	/**
+	 * The headline of grouped or tabular data: how many groups or rows, or null for neither.
+	 *
+	 * @param array<string, mixed> $data Resolved data.
+	 *
+	 * @return string|null
+	 */
+	private static function countHeadline(array $data): ?string {
+		if (is_array($data['groups'] ?? null) === true) {
+			return sprintf('%d group(s)', count($data['groups']));
+		}
+
+		if (is_array($data['table']['rows'] ?? null) === true) {
+			return sprintf('%d row(s)', count($data['table']['rows']));
+		}
+
+		return null;
+	}//end countHeadline()
 
 	/**
 	 * Render the data-source as a single readable string: the aggregation

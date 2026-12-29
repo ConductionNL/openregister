@@ -76,14 +76,23 @@ final class ArchivalRowExpiry {
 			return null;
 		}
 
-		try {
-			$row    = $this->stripMetadataColumns(row: $row);
-			$result = $this->retentionEvaluator->evaluate(subject: new AnnotatedRow(annotation: $sweep->annotation, row: $row, createdAt: $createdAt));
-		} catch (Exception $error) {
-			$this->warn(message: sprintf('Skipping row on "%s": %s', $sweep->schemaSlug, $error->getMessage()));
+		$row    = $this->stripMetadataColumns(row: $row);
+		$result = $this->evaluated(sweep: $sweep, subject: new AnnotatedRow(annotation: $sweep->annotation, row: $row, createdAt: $createdAt));
+		if ($result === null) {
 			return null;
 		}
 
+		return self::expiresAtOf(result: $result);
+	}//end expiryOf()
+
+	/**
+	 * The destruction date of a retention evaluation.
+	 *
+	 * @param array<string, mixed> $result The evaluation.
+	 *
+	 * @return DateTimeImmutable|null Null when it has none.
+	 */
+	private static function expiresAtOf(array $result): ?DateTimeImmutable {
 		// A schema that reads its destruction date from a property, on a row
 		// that leaves it empty, is NOT DUE: never swept now (#3552).
 		if (($result['expiresAt'] ?? null) === null) {
@@ -91,7 +100,24 @@ final class ArchivalRowExpiry {
 		}
 
 		return new DateTimeImmutable($result['expiresAt']);
-	}//end expiryOf()
+	}//end expiresAtOf()
+
+	/**
+	 * The retention evaluation of a row; null, logged, when it fails.
+	 *
+	 * @param ArchivalSweep $sweep   The schema being swept.
+	 * @param AnnotatedRow  $subject The row, without its metadata columns, with its annotation and creation time.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function evaluated(ArchivalSweep $sweep, AnnotatedRow $subject): ?array {
+		try {
+			return $this->retentionEvaluator->evaluate(subject: $subject);
+		} catch (Exception $error) {
+			$this->warn(message: sprintf('Skipping row on "%s": %s', $sweep->schemaSlug, $error->getMessage()));
+			return null;
+		}
+	}//end evaluated()
 
 	/**
 	 * The row's `_created` time, or null when it is absent or unparseable.

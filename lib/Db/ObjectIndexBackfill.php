@@ -163,14 +163,25 @@ class ObjectIndexBackfill {
 
 		$report['tables']++;
 		$report['rows'] += $rows;
-		if ($report['failed'] === []) {
-			$this->index->setCursor(tableName: $tableName);
-		}
-
+		$this->advanceCursor(tableName: $tableName, report: $report);
 		if ($progress !== null) {
 			$progress($tableName, $rows);
 		}
 	}//end copyTable()
+
+	/**
+	 * Move the resume cursor past a copied table, but only while no table has failed, so a rerun retries the failed one.
+	 *
+	 * @param string               $tableName The table just copied.
+	 * @param array<string, mixed> $report    The run's report so far.
+	 *
+	 * @return void
+	 */
+	private function advanceCursor(string $tableName, array $report): void {
+		if ($report['failed'] === []) {
+			$this->index->setCursor(tableName: $tableName);
+		}
+	}//end advanceCursor()
 
 	/**
 	 * The magic tables, unprefixed and sorted by name.

@@ -35,7 +35,7 @@ interface MagicTrashPageInterface {
 	/**
 	 * One page of the soft-deleted objects the caller may read, with how many there are in all, from one walk.
 	 *
-	 * The page is what {@see findDeletedAcrossAllMagicTables()} answers for the
+	 * The page is what {@see MagicTrashListingInterface::findDeletedAcross()} answers for the
 	 * same arguments; the total is the number of objects that walk found before
 	 * it took the page, so it never counts a row the listing would not return.
 	 *

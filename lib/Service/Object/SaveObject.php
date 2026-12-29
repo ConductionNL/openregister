@@ -66,7 +66,6 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
@@ -158,7 +157,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Support\RouteUrlTemplate;
+use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
 use LogicException;
 
 /**
@@ -4077,8 +4076,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
-	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
-	 * over its arguments; there is nothing to inject.
+	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForCreation(ObjectEntity $objectEntity, ObjectCreation $creation): ObjectEntity {
 		$this->stampNewObjectSelf(objectEntity: $objectEntity, creation: $creation);
@@ -4105,13 +4103,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExpiryDeclaration is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function stampNewObjectSelf(ObjectEntity $objectEntity, ObjectCreation $creation): void {
 		$selfData = $creation->payload->selfData;
 		$this->setSelfMetadata(objectEntity: $objectEntity, submission: new SelfSubmission(selfData: $selfData, actingUser: $creation->flags->currentUser));
-		ExpiryDeclaration::stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
+		$this->values->expiry?->stampRequestedExpiry(schema: $creation->schema, object: $objectEntity, selfData: $selfData);
 		$this->versionHandler->stampInitialVersion(entity: $objectEntity);
 		$this->stampNewIdentity(objectEntity: $objectEntity);
 	}//end stampNewObjectSelf()
@@ -4395,6 +4391,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
+		$cleared = $this->propertyDefaults()->clearedRequired(schema: $preparation->schema, data: $preparation->payload->data);
+		if ($cleared !== []) {
+			throw new ValidationException(message: 'A required property cannot be cleared: '.implode(separator: ', ', array: $cleared));
+		}
+
 		$existingObject = $preparation->existingObject;
 		$preparedData   = $this->preparedUpdateData(preparation: $preparation);
 		$existingObject->setObject($preparedData);
@@ -4504,8 +4505,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @param UpdatePreparation $preparation The stored object, its schema, the `@self` data and the acting user.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExpiryDeclaration is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function stampUpdateSelf(UpdatePreparation $preparation): void {
 		// Set @self metadata properties.
@@ -4513,7 +4512,7 @@ class SaveObject implements SaveObjectInterface {
 		$selfData       = $preparation->payload->selfData;
 
 		$this->setSelfMetadata(objectEntity: $existingObject, submission: new SelfSubmission(selfData: $selfData, actingUser: $preparation->currentUser));
-		ExpiryDeclaration::stampRequestedExpiry(schema: $preparation->schema, object: $existingObject, selfData: $selfData);
+		$this->values->expiry?->stampRequestedExpiry(schema: $preparation->schema, object: $existingObject, selfData: $selfData);
 
 		// A save is a patch. Bumped here rather than after the write so the
 		// value the audit trail copies onto its own `version` column is the

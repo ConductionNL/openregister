@@ -68,16 +68,25 @@ final class PaginatedResults {
 
 		$extras = [];
 		foreach ($declared as $key) {
-			if (is_string($key) === false
-				|| in_array($key, self::ENVELOPE_KEYS, true) === true
-				|| array_key_exists($key, $value) === false
-			) {
-				continue;
+			if (self::isExtraKey(key: $key, value: $value) === true) {
+				$extras[$key] = $value[$key];
 			}
-
-			$extras[$key] = $value[$key];
 		}
 
 		return $extras;
 	}//end extras()
+
+	/**
+	 * Whether a declared key is an extra key the answer carries: a string, not an envelope key, and present.
+	 *
+	 * @param mixed                $key   The declared key.
+	 * @param array<string, mixed> $value The provider's answer.
+	 *
+	 * @return bool
+	 */
+	private static function isExtraKey(mixed $key, array $value): bool {
+		return is_string($key) === true
+			&& in_array($key, self::ENVELOPE_KEYS, true) === false
+			&& array_key_exists($key, $value) === true;
+	}//end isExtraKey()
 }//end class

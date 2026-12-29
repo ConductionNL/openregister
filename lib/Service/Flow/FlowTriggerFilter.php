@@ -56,6 +56,31 @@ final class FlowTriggerFilter {
 	}//end __construct()
 
 	/**
+	 * The events whose trigger nodes can narrow with a filter.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FILTERED_EVENTS = ['object.transitioned', 'object.updated', 'object.noteAdded'];
+
+	/**
+	 * Whether a firing needs the flow's published graph to be judged.
+	 *
+	 * Only a filtered event, or a change a flow run wrote (`ignoreWritesFrom`),
+	 * can be refused; every other firing is accepted without reading the graph.
+	 *
+	 * @param string               $event   The event id that fired.
+	 * @param array<string, mixed> $context The firing's context.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function needsGraph(string $event, array $context): bool {
+		return in_array($event, self::FILTERED_EVENTS, true) === true
+			|| trim((string)($context[FlowFiringOrigin::FLOW] ?? '')) !== '';
+	}//end needsGraph()
+
+	/**
 	 * Whether the flow should start for this firing.
 	 *
 	 * @param array<string, mixed>|null $graph   The flow's published graph, or null when unknown.

@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\AdvisoryLockStore;
@@ -114,8 +115,8 @@ final class LockHandlerLockStatusTest extends TestCase {
 		$object->setLocked($locked);
 
 		$this->magicMapper->expects($this->once())
-			->method('findAcrossAllSources')
-			->with('obj-1', false, true, true)
+			->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'obj-1' && $find->includeDeleted === false), true, true)
 			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
 	}//end storedWithLock()
 
@@ -164,7 +165,7 @@ final class LockHandlerLockStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableObjectIsReportedUnlockedAndLogged(): void {
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));
+		$this->magicMapper->method('findAcross')->willThrowException(new DoesNotExistException('gone'));
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with('[LockHandler] Failed to check lock status', $this->callback(static fn (array $context): bool => in_array('obj-1', $context, true) === true));
@@ -224,7 +225,7 @@ final class LockHandlerLockStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableObjectHasNoLockInfo(): void {
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));
+		$this->magicMapper->method('findAcross')->willThrowException(new DoesNotExistException('gone'));
 		$this->logger->expects($this->once())->method('warning')->with('[LockHandler] Failed to get lock info', $this->anything());
 
 		$this->assertNull($this->handler->getLockInfo('obj-1'));

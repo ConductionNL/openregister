@@ -127,18 +127,28 @@ class DedupRuleResolver {
 			return [(string) $register, (string) $schema];
 		}
 
-		$registerSlug = (string) ($pair['register']->getSlug() ?? '');
-		if ($registerSlug === '') {
-			$registerSlug = (string) $register;
-		}
-
-		$schemaSlug = (string) ($pair['schema']->getSlug() ?? '');
-		if ($schemaSlug === '') {
-			$schemaSlug = (string) $schema;
-		}
-
-		return [$registerSlug, $schemaSlug];
+		return [
+			self::slugOr(slug: $pair['register']->getSlug(), reference: $register),
+			self::slugOr(slug: $pair['schema']->getSlug(), reference: $schema),
+		];
 	}//end scopeSlugs()
+
+	/**
+	 * A slug, or the reference it was found by when it has none.
+	 *
+	 * @param mixed $slug      The stored slug, null when none.
+	 * @param mixed $reference The reference it was resolved from.
+	 *
+	 * @return string
+	 */
+	private static function slugOr(mixed $slug, mixed $reference): string {
+		$slug = (string) ($slug ?? '');
+		if ($slug === '') {
+			return (string) $reference;
+		}
+
+		return $slug;
+	}//end slugOr()
 
 	/**
 	 * Filter a raw rule list down to well-formed match rules.
