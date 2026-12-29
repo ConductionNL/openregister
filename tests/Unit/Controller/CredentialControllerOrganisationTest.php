@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\CredentialController::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\CredentialOrganisationController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialVault::class)]
