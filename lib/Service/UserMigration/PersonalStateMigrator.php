@@ -33,8 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\UserMigration;
 
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IUser;
@@ -183,23 +181,16 @@ class PersonalStateMigrator implements IMigrator {
 	];
 
 	/**
-	 * The query keys that hold register and schema references, by kind of reference.
-	 *
-	 * @var array<string, string>
-	 */
-	private const REFERENCE_KEYS = [RegisterReferences::REGISTER => 'registers', RegisterReferences::SCHEMA => 'schemas'];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param PersonalStateStores $stores The readers of the personal state and the watch store.
-	 * @param ViewMapperInterface $views  Stores a restored view.
-	 * @param IL10N               $l10n   The display name and description.
-	 * @param IConfig|null        $config Stores a restored notification preference.
+	 * @param PersonalStateStores       $stores The readers of the personal state and the watch store.
+	 * @param PersonalStateViewTransfer $views The views' export and restore.
+	 * @param IL10N                     $l10n   The display name and description.
+	 * @param IConfig|null              $config Stores a restored notification preference.
 	 */
 	public function __construct(
 		private readonly PersonalStateStores $stores,
-		private readonly ViewMapperInterface $views,
+		private readonly PersonalStateViewTransfer $views,
 		private readonly IL10N $l10n,
 		private readonly ?IConfig $config = null,
 	) {
@@ -222,8 +213,7 @@ class PersonalStateMigrator implements IMigrator {
 	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
 		$output->writeln(self::EXPORT_NOTICE);
-		$views = $this->stores->reader->ownedViews(userId: $user->getUID());
-		$items = ['views' => array_map(fn (View $view): array => $this->portableView(view: $view), $views)]
+				$items = ['views' => $this->views->exported(userId: $user->getUID())]
 			+ (new PersonalStateExport(stores: $this->stores))->collect(uid: $user->getUID());
 
 		try {
@@ -258,92 +248,11 @@ class PersonalStateMigrator implements IMigrator {
 			return;
 		}
 
-		$report = new ImportReport();
-		$this->restoreAll(source: $importSource, target: new ImportTarget(userId: $user->getUID(), report: $report));
-		self::reportSkipped(source: $importSource, report: $report);
-
-		foreach ($report->lines() as $line) {
+		$import = (new PersonalStateImport(views: $this->views, stores: $this->stores))->storingPreferencesIn(config: $this->config);
+		foreach ($import->run(source: $importSource, userId: $user->getUID()) as $line) {
 			$output->writeln($line);
 		}
 	}//end import()
-
-	/**
-	 * Restore the views, watches and notification preferences the export holds.
-	 *
-	 * @param IImportSource $source The export.
-	 * @param ImportTarget  $target The user on this instance and the report to add to.
-	 *
-	 * @return void
-	 */
-	private function restoreAll(IImportSource $source, ImportTarget $target): void {
-		foreach (self::listIn(source: $source, path: self::VIEWS) as $view) {
-			$this->restoreView(data: $view, target: $target);
-		}
-
-		foreach (self::listIn(source: $source, path: self::WATCHES) as $watch) {
-			(new PersonalStateWatchImport(stores: $this->stores))->restoreWatch(data: $watch, target: $target);
-		}
-
-		foreach (self::listIn(source: $source, path: self::NOTIFICATION_PREFERENCES) as $preference) {
-			(new PersonalStatePreferenceImport(config: $this->config))->restorePreference(data: $preference, target: $target);
-		}
-	}//end restoreAll()
-
-	/**
-	 * Report what the export holds that is not restored: recents, feed tokens, notes and timeline entries.
-	 *
-	 * @param IImportSource $source The export.
-	 * @param ImportReport  $report The report to add to.
-	 *
-	 * @return void
-	 */
-	private static function reportSkipped(IImportSource $source, ImportReport $report): void {
-		self::reportRecents(recents: count(self::listIn(source: $source, path: self::RECENTS)), report: $report);
-
-		foreach (self::listIn(source: $source, path: self::FEED_TOKENS) as $token) {
-			$report->skipped(
-				what: 'calendar feed token "' . self::reference(value: ($token['label'] ?? '')) . '"',
-				reason: 'a token is not migrated; create a new one on this instance'
-			);
-		}
-
-		$archived = (count(self::listIn(source: $source, path: self::NOTES)) + count(self::listIn(source: $source, path: self::TIMELINE)));
-		self::reportArchived(archived: $archived, report: $report);
-	}//end reportSkipped()
-
-	/**
-	 * Report the recently opened objects the export lists, which are not restored.
-	 *
-	 * @param int          $recents How many the export lists.
-	 * @param ImportReport $report  The report to add to.
-	 *
-	 * @return void
-	 */
-	private static function reportRecents(int $recents, ImportReport $report): void {
-		if ($recents > 0) {
-			$report->skipped(
-				what: $recents . ' recently opened objects',
-				reason: 'recently opened is read from this instance\'s audit trail and starts afresh here; the list stays in the export'
-			);
-		}
-	}//end reportRecents()
-
-	/**
-	 * Report the notes and timeline entries the export archives, which are not restored.
-	 *
-	 * @param int          $archived How many the export archives.
-	 * @param ImportReport $report   The report to add to.
-	 *
-	 * @return void
-	 */
-	private static function reportArchived(int $archived, ImportReport $report): void {
-		if ($archived > 0) {
-			$report->skipped(
-				what: $archived . ' notes and timeline entries',
-				reason: 'they are kept in the export as an archive; the objects they were written on are not in it'
-			);
-		}
-	}//end reportSkipped()
 
 	/**
 	 * The migrator's id.
@@ -409,203 +318,6 @@ class PersonalStateMigrator implements IMigrator {
 			'notes' => self::MANIFEST_NOTES,
 		];
 	}//end manifest()
-
-	/**
-	 * A view as the export holds it.
-	 *
-	 * @param View $view The view.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function portableView(View $view): array {
-		return [
-			'name' => $view->getName(),
-			'description' => $view->getDescription(),
-			'isDefault' => $view->getIsDefault(),
-			'query' => $this->portableQuery(query: ($view->getQuery() ?? [])),
-			'presentation' => $view->getPresentation(),
-		];
-	}//end portableView()
-	/**
-	 * A view's query with its register and schema references as portable slugs.
-	 *
-	 * @param array<mixed> $query The view's query.
-	 *
-	 * @return array<mixed>
-	 */
-	private function portableQuery(array $query): array {
-		foreach (self::REFERENCE_KEYS as $kind => $key) {
-			if (is_array($query[$key] ?? null) === true) {
-				$query[$key] = array_map(
-					fn (mixed $reference): string => $this->stores->references->portable(kind: $kind, reference: self::reference(value: $reference)),
-					array_values($query[$key])
-				);
-			}
-		}
-
-		return $query;
-	}//end portableQuery()
-
-	/**
-	 * Restore one view, or report why not.
-	 *
-	 * @param array<string, mixed> $data   The view from the export.
-	 * @param ImportTarget         $target The user on this instance and the report.
-	 *
-	 * @return void
-	 */
-	private function restoreView(array $data, ImportTarget $target): void {
-		$what = 'view "' . (string)($data['name'] ?? '') . '"';
-		[$query, $missing] = $this->localQuery(query: (self::arrayOrNull(value: ($data['query'] ?? null)) ?? []));
-		if ($missing !== []) {
-			$target->report->skipped(what: $what, reason: 'this instance has no ' . implode(', ', $missing));
-			return;
-		}
-
-		$view = self::newView(data: (['query' => $query] + $data), owner: $target->userId);
-		$target->store(what: $what, store: fn (): ?string => $this->insertView(view: $view));
-	}//end restoreView()
-
-	/**
-	 * Store a restored view.
-	 *
-	 * @param View $view The view.
-	 *
-	 * @return null Stored; a failure throws.
-	 */
-	private function insertView(View $view): null {
-		$this->views->insert($view);
-		return null;
-	}//end insertView()
-
-	/**
-	 * A view's query with its register and schema slugs resolved on this instance, and the references it has not.
-	 *
-	 * @param array<mixed> $query The view's query from the export.
-	 *
-	 * @return array{0: array<mixed>, 1: list<string>}
-	 */
-	private function localQuery(array $query): array {
-		$missing = [];
-		foreach (self::REFERENCE_KEYS as $kind => $key) {
-			if (is_array($query[$key] ?? null) === true) {
-				[$query[$key], $absent] = $this->localReferences(kind: $kind, references: array_values($query[$key]));
-				$missing = array_merge($missing, $absent);
-			}
-		}
-
-		return [$query, $missing];
-	}//end localQuery()
-
-	/**
-	 * Register or schema slugs resolved on this instance, and those it has not, each named with its kind.
-	 *
-	 * @param string       $kind       RegisterReferences::REGISTER or RegisterReferences::SCHEMA.
-	 * @param list<mixed>  $references The slugs from the export.
-	 *
-	 * @return array{0: list<mixed>, 1: list<string>}
-	 */
-	private function localReferences(string $kind, array $references): array {
-		$local = [];
-		$missing = [];
-		foreach ($references as $reference) {
-			$id = $this->stores->references->local(kind: $kind, reference: self::reference(value: $reference));
-			if ($id === null) {
-				$missing[] = $kind . ' ' . self::reference(value: $reference);
-				continue;
-			}
-
-			$local[] = $id;
-		}
-
-		return [$local, $missing];
-	}//end localReferences()
-
-	/**
-	 * A private view for the user, built from the export's view.
-	 *
-	 * @param array<string, mixed> $data  The view from the export, its query already resolved here.
-	 * @param string               $owner The user on this instance.
-	 *
-	 * @return View
-	 */
-	private static function newView(array $data, string $owner): View {
-		$view = new View();
-		$view->setName((string)($data['name'] ?? ''));
-		$view->setDescription(self::stringOrNull(value: ($data['description'] ?? null)));
-		$view->setOwner($owner);
-		$view->setIsPublic(false);
-		$view->setIsDefault(($data['isDefault'] ?? false) === true);
-		$view->setQuery($data['query']);
-		$view->setPresentation(self::arrayOrNull(value: ($data['presentation'] ?? null)));
-		return $view;
-	}//end newView()
-
-	/**
-	 * The list a JSON file of the export holds; an absent or unreadable file holds none.
-	 *
-	 * @param IImportSource $source The export.
-	 * @param string        $path   The file.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function listIn(IImportSource $source, string $path): array {
-		if ($source->pathExists($path) === false) {
-			return [];
-		}
-
-		$decoded = json_decode($source->getFileContents($path), true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($decoded, 'is_array'));
-	}//end listIn()
-
-	/**
-	 * A register or schema reference as a string; a non-scalar is no reference.
-	 *
-	 * @param mixed $value The reference.
-	 *
-	 * @return string
-	 */
-	private static function reference(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end reference()
-
-	/**
-	 * An array, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<mixed>|null
-	 */
-	private static function arrayOrNull(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end arrayOrNull()
-
-	/**
-	 * A string, or null for anything else.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
 
 	/**
 	 * Encode for the export.
