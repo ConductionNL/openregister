@@ -128,12 +128,7 @@ final class TiffPageRows {
 	 */
 	public function normalise(string $raw, array $colour): string {
 		if ($colour['bits'] === 1) {
-			$grey = $this->bilevel(raw: $raw);
-			if ($colour['kind'] === 'white-is-zero') {
-				return self::inverted(raw: $grey, withAlpha: false);
-			}
-
-			return $grey;
+			return $this->bilevelGrey(raw: $raw, colour: $colour);
 		}
 
 		if ($colour['kind'] === 'white-is-zero') {
@@ -146,6 +141,23 @@ final class TiffPageRows {
 
 		return $raw;
 	}//end normalise()
+
+	/**
+	 * Expand bilevel rows to grey, inverted when white is zero.
+	 *
+	 * @param string $raw    The bilevel rows.
+	 * @param array{kind: string, samples: int, bits: int, channels: int, palette?: list<int>} $colour The model.
+	 *
+	 * @return string The grey rows.
+	 */
+	private function bilevelGrey(string $raw, array $colour): string {
+		$grey = $this->bilevel(raw: $raw);
+		if ($colour['kind'] === 'white-is-zero') {
+			return self::inverted(raw: $grey, withAlpha: false);
+		}
+
+		return $grey;
+	}//end bilevelGrey()
 
 	/**
 	 * One-bit rows as 8-bit grey, one byte per pixel, a 1 bit white.

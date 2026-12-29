@@ -66,23 +66,7 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	#[\Override]
 	public function write(ReferenceMove $move, string $actor): bool {
 		try {
-			$entity = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
-			if ($entity === null) {
-				return false;
-			}
-
-			$data = RoundTripDates::normalise(data: ($entity->getObject() ?? []));
-			$data[$move->path] = $move->after;
-			$entity->setObject($data);
-			$this->objects->saveObject(
-				object: $entity,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-					uuid: $entity->getUuid()
-				),
-				_rbac: true,
-				_multitenancy: true
-			);
+			return $this->relink(move: $move);
 		} catch (NotAuthorizedException $e) {
 			return false;
 		} catch (Throwable $e) {
@@ -91,7 +75,30 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 			);
 			return false;
 		}//end try
+	}//end write()
+
+	/**
+	 * Load the referencing object, point its path at the new uuid and save it, all with RBAC and tenancy on.
+	 *
+	 * @param ReferenceMove $move The object, the path and the uuid it now points at.
+	 *
+	 * @return bool False when the object is not there.
+	 *
+	 * @throws NotAuthorizedException When the caller may not read or write the object.
+	 */
+	private function relink(ReferenceMove $move): bool {
+		$entity = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
+		if ($entity === null) {
+			return false;
+		}
+
+		$data = RoundTripDates::normalise(data: ($entity->getObject() ?? []));
+		$data[$move->path] = $move->after;
+		$entity->setObject($data);
+		$target = new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema());
+		$options = new ObjectSaveOptions(target: $target, uuid: $entity->getUuid());
+		$this->objects->saveObject(object: $entity, options: $options, _rbac: true, _multitenancy: true);
 
 		return true;
-	}//end write()
+	}//end relink()
 }//end class

@@ -160,20 +160,37 @@ class PersonalStateReader {
 
 		$preferences = [];
 		foreach ($this->config->getUserKeys($userId, self::PREFERENCES_APP) as $key) {
-			if (self::isPreferenceKey(key: (string)$key) === false) {
-				continue;
+			$preference = $this->preferenceOf(userId: $userId, key: (string)$key);
+			if ($preference !== null) {
+				$preferences[] = $preference;
 			}
-
-			$value = json_decode($this->config->getUserValue($userId, self::PREFERENCES_APP, (string)$key, ''), true);
-			if (is_array($value) === false) {
-				continue;
-			}
-
-			$preferences[] = ['key' => (string)$key, 'value' => $value];
 		}
 
 		return $preferences;
 	}//end notificationPreferences()
+
+	/**
+	 * One user value as a notification preference, or null when it is not one.
+	 *
+	 * Only called with a config present: notificationPreferences() returns early without one.
+	 *
+	 * @param string $userId The user.
+	 * @param string $key    The user-value key.
+	 *
+	 * @return array{key: string, value: array<mixed>}|null The preference, or null for another key or a value that is not a JSON object or list.
+	 */
+	private function preferenceOf(string $userId, string $key): ?array {
+		if (self::isPreferenceKey(key: $key) === false) {
+			return null;
+		}
+
+		$value = json_decode($this->config?->getUserValue($userId, self::PREFERENCES_APP, $key, '') ?? '', true);
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return ['key' => $key, 'value' => $value];
+	}//end preferenceOf()
 
 	/**
 	 * Whether a user-value key is one of a user's own notification preferences.
@@ -264,20 +281,42 @@ class PersonalStateReader {
 			->andWhere($qb->expr()->eq('actor_id', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC');
 
+		return array_map(static fn (array $row): array => self::noteOf(row: $row), self::fetchAll(qb: $qb));
+	}//end notes()
+
+	/**
+	 * One comment row as an exported note.
+	 *
+	 * @param array<string, mixed> $row The comment row.
+	 *
+	 * @return array{objectUuid: string, message: string, createdAt: string|null} The note.
+	 */
+	private static function noteOf(array $row): array {
+		return [
+			'objectUuid' => (string)$row['object_id'],
+			'message' => (string)$row['message'],
+			'createdAt' => self::stringOrNull(value: ($row['creation_timestamp'] ?? null)),
+		];
+	}//end noteOf()
+
+	/**
+	 * Every row the query returns, in order; the cursor is closed afterwards.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 */
+	private static function fetchAll(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
-		$notes = [];
+		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
-			$notes[] = [
-				'objectUuid' => (string)$row['object_id'],
-				'message' => (string)$row['message'],
-				'createdAt' => self::stringOrNull(value: ($row['creation_timestamp'] ?? null)),
-			];
+			$rows[] = $row;
 		}
 
 		$result->closeCursor();
 
-		return $notes;
-	}//end notes()
+		return $rows;
+	}//end fetchAll()
 
 	/**
 	 * A stored value as a string, or null.
@@ -333,14 +372,6 @@ class PersonalStateReader {
 			->where($qb->expr()->eq($column, $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR)))
 			->orderBy('id', 'ASC');
 
-		$result = $qb->executeQuery();
-		$rows = [];
-		while (($row = $result->fetch()) !== false) {
-			$rows[] = $row;
-		}
-
-		$result->closeCursor();
-
-		return $rows;
+		return self::fetchAll(qb: $qb);
 	}//end rowsOf()
 }//end class

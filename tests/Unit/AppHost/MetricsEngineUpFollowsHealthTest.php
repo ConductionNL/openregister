@@ -27,7 +27,6 @@ use OCA\OpenRegister\AppHost\Observability\MetricsEngine;
 use OCA\OpenRegister\AppHost\Observability\MetricSources;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
-use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
@@ -170,7 +169,6 @@ final class MetricsEngineUpFollowsHealthTest extends TestCase {
 				appConfig: $this->createMock(AppConfigMetricSource::class),
 				provider: $this->createMock(ProviderMetricSource::class)
 			),
-			renderer: new PrometheusRenderer(),
 			runtime: new MetricsRuntime(manifestLoader: $loader, cacheFactory: $cache, config: $config),
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			health: $health

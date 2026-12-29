@@ -73,4 +73,36 @@ final class FlowTriggerFieldsCheckTailTest extends TestCase {
 			graph: ['nodes' => [['id' => 'start', 'type' => 'openregister.trigger-object', 'config' => ['register' => 'zaken', 'schema' => 'melding', 'changedFields' => ['beschrijving']]]]]
 		);
 	}//end testAnUnreadableSchemaIsSkippedAndTheNextIsChecked()
+
+	/**
+	 * The refusal names the step, every unknown field in order, and the schema; known fields and other nodes are left out.
+	 *
+	 * @return void
+	 */
+	public function testTheRefusalNamesTheStepTheUnknownFieldsAndTheSchema(): void {
+		$register = new Register();
+		$register->setSchemas([8]);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willReturn($register);
+
+		$schema = new Schema();
+		$schema->setId(8);
+		$schema->setSlug('melding');
+		$schema->setProperties(['omschrijving' => ['type' => 'string']]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($schema);
+
+		$this->expectException(FlowLifecycleRefused::class);
+		$this->expectExceptionMessage('Step "watch" watches "status", "titel", which schema "melding" does not have.');
+		(new FlowTriggerFieldsCheck($registers, $schemas))->refuseUnknownChangedFields(
+			flowId: 'f1',
+			graph: [
+				'nodes' => [
+					'not a node',
+					['id' => 'other', 'type' => 'openregister.trigger-object', 'config' => ['register' => 'zaken', 'schema' => 'melding']],
+					['id' => 'watch', 'type' => 'openregister.trigger-object', 'config' => ['register' => 'zaken', 'schema' => 'melding', 'changedFields' => ['status', 'omschrijving', 'titel']]],
+				],
+			]
+		);
+	}//end testTheRefusalNamesTheStepTheUnknownFieldsAndTheSchema()
 }//end class

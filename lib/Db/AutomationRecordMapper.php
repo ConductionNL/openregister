@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use DateTimeZone;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -60,18 +61,47 @@ class AutomationRecordMapper extends QBMapper {
 	 *
 	 * @return array<int, AutomationRecord> The records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function findFiltered(AutomationRecordFilter $filter): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
+		self::whereEquals(qb: $qb, filter: $filter);
+		$this->whereRange(qb: $qb, filter: $filter);
 
+		$qb->orderBy('recorded_at', 'DESC')
+			->addOrderBy('id', 'DESC')
+			->setMaxResults($filter->limit)
+			->setFirstResult($filter->offset);
+
+		return $this->findEntities(query: $qb);
+	}//end findFiltered()
+
+	/**
+	 * Narrow the query to the filter's kind, schema and object, where given.
+	 *
+	 * @param IQueryBuilder          $qb     The query to narrow.
+	 * @param AutomationRecordFilter $filter The filter.
+	 *
+	 * @return void
+	 */
+	private static function whereEquals(IQueryBuilder $qb, AutomationRecordFilter $filter): void {
 		foreach (['kind' => $filter->kind, 'schema_id' => $filter->schema, 'object_uuid' => $filter->object] as $column => $value) {
 			if ($value !== '') {
 				$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value)));
 			}
 		}
+	}//end whereEquals()
 
+	/**
+	 * Narrow the query to the filter's key prefix and recorded window, where given.
+	 *
+	 * @param IQueryBuilder          $qb     The query to narrow.
+	 * @param AutomationRecordFilter $filter The filter.
+	 *
+	 * @return void
+	 */
+	private function whereRange(IQueryBuilder $qb, AutomationRecordFilter $filter): void {
 		if ($filter->keyPrefix !== '') {
 			$qb->andWhere($qb->expr()->like('automation_key', $qb->createNamedParameter($this->db->escapeLikeParameter($filter->keyPrefix) . '%')));
 		}
@@ -83,14 +113,7 @@ class AutomationRecordMapper extends QBMapper {
 		if ($filter->until !== null) {
 			$qb->andWhere($qb->expr()->lte('recorded_at', $qb->createNamedParameter(self::utc(moment: $filter->until))));
 		}
-
-		$qb->orderBy('recorded_at', 'DESC')
-			->addOrderBy('id', 'DESC')
-			->setMaxResults($filter->limit)
-			->setFirstResult($filter->offset);
-
-		return $this->findEntities(query: $qb);
-	}//end findFiltered()
+	}//end whereRange()
 
 	/**
 	 * Delete every record written before a moment.

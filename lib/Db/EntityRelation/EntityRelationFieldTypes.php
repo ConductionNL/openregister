@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\EntityRelation;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a entity relation, in registration order.
  *
@@ -30,44 +32,13 @@ namespace OCA\OpenRegister\Db\EntityRelation;
 final class EntityRelationFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from entity-relation-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'entityId' => 'integer',
-		'chunkId' => 'integer',
-		'role' => 'string',
-		'fileId' => 'integer',
-		'objectId' => 'integer',
-		'emailId' => 'integer',
-		'registerId' => 'string',
-		'schemaId' => 'string',
-		'objectUuid' => 'string',
-		'positionStart' => 'integer',
-		'positionEnd' => 'integer',
-		'confidence' => 'float',
-		'detectionMethod' => 'string',
-		'context' => 'string',
-		'anonymized' => 'boolean',
-		'anonymizedValue' => 'string',
-		'bases' => 'json',
-		'skipAnonymization' => 'boolean',
-		'decisionUuid' => 'string',
-		'page' => 'integer',
-		'box' => 'json',
-		'capacity' => 'string',
-		'capacitySource' => 'string',
-		'capacityApplied' => 'string',
-		'capacityConfirmedBy' => 'string',
-		'capacityConfirmedAt' => 'datetime',
-		'personMatch' => 'string',
-		'uncertain' => 'boolean',
-		'policyMatch' => 'string',
-		'archiveMember' => 'string',
-		'createdAt' => 'datetime',
-		'redactionDecision' => 'string',
-		'decidedBy' => 'string',
-		'decidedAt' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/entity-relation-field-types.json');
+	}//end types()
 }//end class

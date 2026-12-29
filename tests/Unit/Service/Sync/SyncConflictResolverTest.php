@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use DateTime;
 use OCA\OpenRegister\Service\Sync\SyncConflict;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -35,7 +36,7 @@ class SyncConflictResolverTest extends TestCase {
 	private SyncConflictResolver $resolver;
 
 	protected function setUp(): void {
-		$this->resolver = new SyncConflictResolver();
+		$this->resolver = new SyncConflictResolver(new DecisionTableEvaluator());
 	}//end setUp()
 
 	public function testNoLocalChangeAlwaysAppliesSource(): void {

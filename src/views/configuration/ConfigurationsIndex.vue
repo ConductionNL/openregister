@@ -273,6 +273,54 @@ function wrappedColumn(key, label) {
 	return { key, label, cellClass: 'cn-cell--wrap' }
 }
 
+/**
+ * The check-version entry of a configuration's menu, shown for a remote one.
+ *
+ * @param {object} vm The index page
+ * @param {object} configuration The configuration
+ * @return {object} The ActionMenu entry
+ */
+function checkVersionAction(vm, configuration) {
+	return {
+		label: t('openregister', 'Check version'),
+		icon: Sync,
+		run: () => vm.checkVersion(configuration),
+		hidden: !vm.isRemoteConfiguration(configuration),
+	}
+}
+
+/**
+ * The preview-update entry of a configuration's menu, shown when an update is
+ * available.
+ *
+ * @param {object} vm The index page
+ * @param {object} configuration The configuration
+ * @return {object} The ActionMenu entry
+ */
+function previewUpdateAction(vm, configuration) {
+	return {
+		label: t('openregister', 'Preview update'),
+		icon: EyeOutline,
+		run: () => vm.previewUpdate(configuration),
+		hidden: !vm.hasUpdateAvailable(configuration),
+	}
+}
+
+/**
+ * The export entry of a configuration's menu.
+ *
+ * @param {object} vm The index page
+ * @param {object} configuration The configuration
+ * @return {object} The ActionMenu entry
+ */
+function exportAction(vm, configuration) {
+	return {
+		label: t('openregister', 'Export'),
+		icon: Download,
+		run: () => vm.handleExport(configuration),
+	}
+}
+
 export default {
 	name: 'ConfigurationsIndex',
 	components: {
@@ -428,23 +476,9 @@ export default {
 			return [
 				viewAction(() => this.handleView(configuration)),
 				editAction(() => this.handleEdit(configuration)),
-				{
-					label: t('openregister', 'Check version'),
-					icon: Sync,
-					run: () => this.checkVersion(configuration),
-					hidden: !this.isRemoteConfiguration(configuration),
-				},
-				{
-					label: t('openregister', 'Preview update'),
-					icon: EyeOutline,
-					run: () => this.previewUpdate(configuration),
-					hidden: !this.hasUpdateAvailable(configuration),
-				},
-				{
-					label: t('openregister', 'Export'),
-					icon: Download,
-					run: () => this.handleExport(configuration),
-				},
+				checkVersionAction(this, configuration),
+				previewUpdateAction(this, configuration),
+				exportAction(this, configuration),
 				deleteAction(() => this.handleDelete(configuration)),
 			]
 		},

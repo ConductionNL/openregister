@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -46,7 +46,7 @@ class TaskPerformerResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper $tasks Supplies the load and recency reads the
+	 * @param TaskMapperInterface $tasks Supplies the load and recency reads the
 	 *                          `least-loaded` and `round-robin` strategies
 	 *                          rank by.
 	 * @param IGroupManager|null $groupManager Expands candidate groups and
@@ -63,7 +63,7 @@ class TaskPerformerResolver {
 	 *                                            nobody is away.
 	 */
 	public function __construct(
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 		private readonly ?IGroupManager $groupManager = null,
 		private readonly ?TaskSubstitution $substitution = null,
 	) {

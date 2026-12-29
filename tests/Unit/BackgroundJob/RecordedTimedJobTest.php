@@ -16,7 +16,7 @@ use OCA\OpenRegister\BackgroundJob\RecordedJobRuntime;
 use OCA\OpenRegister\BackgroundJob\RecordedTimedJob;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
-use OCA\OpenRegister\Service\Operations\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -28,8 +28,8 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\BackgroundJob\RecordedTimedJob
  * @uses   \OCA\OpenRegister\BackgroundJob\RecordedJobRuntime
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunStart
- * @uses   \OCA\OpenRegister\Service\Operations\JobRunContext
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\JobRunStart
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\JobRunContext
  */
 class RecordedTimedJobTest extends TestCase {
 

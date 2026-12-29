@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use OCA\OpenRegister\Middleware\AuthRateLimitExceededException;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\RateLimitMiddleware;
-use OCA\OpenRegister\Service\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
@@ -38,7 +38,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Middleware\AuthRateLimitExceededException
  * @uses \OCA\OpenRegister\Middleware\DispatchedMethod
  * @uses \OCA\OpenRegister\Middleware\InboundCall
- * @uses \OCA\OpenRegister\Service\FailedAttempt
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt
  */
 class RateLimitMiddlewareBehaviourTest extends TestCase {
 

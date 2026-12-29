@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 
@@ -33,12 +33,12 @@ final class UserTaskServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FlowTaskBridge   $bridge Creates and reads the node's task.
+	 * @param FlowTaskNodeBridgeInterface $bridge Creates and reads the node's task.
 	 * @param TaskFormReader   $forms  Reads the form a task asks for.
 	 * @param FlowTimerService $timers Arms the task's deadline timers.
 	 */
 	public function __construct(
-		public readonly FlowTaskBridge $bridge,
+		public readonly FlowTaskNodeBridgeInterface $bridge,
 		public readonly TaskFormReader $forms,
 		public readonly FlowTimerService $timers,
 	) {

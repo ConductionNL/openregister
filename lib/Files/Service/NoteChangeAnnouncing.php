@@ -29,7 +29,7 @@ use OCP\Comments\IComment;
  * NoteService's announcement of an edited or deleted note (ObjectNoteChangedEvent).
  *
  * Kept apart from NoteService, which is at its size limit; it uses the
- * service's timeline dispatcher and readVisibility().
+ * service's timeline dispatcher and NoteMetadata::readVisibility().
  *
  * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-note-edited-or-deleted-here-starts-the-flows-that-sync-it-outward-req-syn-009
  */
@@ -78,7 +78,7 @@ trait NoteChangeAnnouncing {
 				note: [
 					'noteId'     => (string)$comment->getId(),
 					'change'     => $change,
-					'visibility' => $this->readVisibility(comment: $comment),
+					'visibility' => $this->metadata->readVisibility(comment: $comment),
 				]
 			)
 		);

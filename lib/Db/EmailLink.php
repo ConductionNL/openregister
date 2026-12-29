@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\EmailLinkDetailKeys;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkFieldTypes;
@@ -71,7 +72,7 @@ class EmailLink extends Entity implements JsonSerializable {
 	 * attachments it has, how it was linked (manual, mailbox, file), its
 	 * archive copy (such as pdf) and the shared mailbox it came in through.
 	 */
-	public const DETAIL_KEYS = ['direction', 'recipientName', 'attachmentCount', 'linkedVia', 'archivedAs', 'mailboxName'];
+	public const DETAIL_KEYS = EmailLinkDetailKeys::KEYS;
 
 	/**
 	 * The object uuid.
@@ -199,7 +200,7 @@ class EmailLink extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (EmailLinkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (EmailLinkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

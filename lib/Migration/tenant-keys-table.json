@@ -1,0 +1,58 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "tenant_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "Opaque tenant identifier (organisation UUID or similar)"
+            }
+        ],
+        "encrypted_key": [
+            "text",
+            {
+                "notnull": true,
+                "comment": "ICrypto-encrypted 256-bit HMAC key (AES-256-GCM ciphertext)"
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16,
+                "default": "active",
+                "comment": "\"active\" = current key; \"retired\" = superseded by rotation"
+            }
+        ],
+        "created_at": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32,
+                "comment": "ISO-8601 key issuance / rotation timestamp"
+            }
+        ]
+    },
+    "indexes": {
+        "idx_or_tkeys_tenant_status": [
+            [
+                "tenant_id",
+                "status"
+            ],
+            false
+        ],
+        "idx_or_tkeys_tenant_id": [
+            [
+                "tenant_id"
+            ],
+            false
+        ]
+    }
+}
