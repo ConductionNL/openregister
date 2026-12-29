@@ -1163,8 +1163,24 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T15:50:57Z jc-8 end ConductionNL/.github#1339 proof for ten tables prototypes (3450 3451 3452 3440 3439 3459 3466 3465 3424 3427), 3427 handed over; claim kept
 - 2026-12-29T15:50:57Z jc-8 run-end 41m reason:other: 45 minutes nearly used, story continues next run with 3443 stories:ConductionNL/.github#1339
 2026-12-29T16:00:54Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:38:14Z jc-6 end review round: FIXED openregister#20810 (conflict), APPROVE openregister#21681 #21685 integriq#5876 humaniq#2077 stackiq#3627 portaliq#5872, CHANGES (duplicate slices) versioniq#1369 openregister#20615
+- 2026-12-29T16:38:14Z jc-6 run-end 40m reason:other: review queue worked down (8 reviews posted); remaining entries were claimed by siblings or the list call timed out stories:ConductionNL/openregister#20810,ConductionNL/openregister#21681,ConductionNL/openregister#21685,ConductionNL/integriq#5876,ConductionNL/humaniq#2077,ConductionNL/stackiq#3627,ConductionNL/portaliq#5872,ConductionNL/versioniq#1369,ConductionNL/openregister#20615
 2026-12-29T16:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:14:29Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:53:30Z jc-8 end reviews: approved openregister#21683 (opened #21686 for histogram), stackiq#3624 #3625 #3626 #3631, filinq#3440, openregister#21690, learniq#4173 #4174, opencatalogi#4127 #4128; fixed stackiq#3621 (spec delta kept all scenarios, 217da4fd); launchpad#5001 progress comment (gate 46 red), unclaimed; portaliq#5874 unclaimed after a refused post
+- 2026-12-29T16:53:30Z jc-8 run-end 41m reason:other: review queue worked until the 45-minute mark stories:ConductionNL/openregister#21686
 - 2026-12-29T16:17:53Z jc-3 end ConductionNL/buildiq#2605 two coverage slices (#2879 application-insights, #2880 data-import-wizard); also reviewed larpinq#1662, versioniq#1513, launchpad#5148, openregister#21204, workspace-demo#443, decidiq#3545 (all approved); hydra#954 moved to in-review
 - 2026-12-29T16:17:53Z jc-3 run-end 42m reason:other: review queue held by siblings after 6 approvals, then two coverage slices; stopped near the 45 minute mark stories:ConductionNL/buildiq#2605,ConductionNL/hydra#954
 2026-12-29T16:34:08Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:10:17Z jc-2 end ConductionNL/stackiq#3445,keepiq#2855,openregister#21004,#21005,learniq#4016,#4018,decidiq#3547 reviews posted (2 FIXED, 4 CHANGES for duplicates, 1 APPROVE)
+- 2026-12-29T17:10:17Z jc-2 run-end 37m reason:other: review queue claimed by siblings, one review post refused by auto mode and unclaimed; time used stories:ConductionNL/pipelinq#5824
+2026-12-29T16:39:22Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:58:26Z jc-3 end ConductionNL/hermiq#2604 two coverage slices as PRs hermiq#3013 and #3014; approved hermiq#3012 and openregister#21687; third slice (JudgedOutput) committed locally only, push and PR blocked by auto mode
+- 2026-12-29T16:58:26Z jc-3 run-end 23m reason:other: auto mode refused a review post (shillinq#4513, unclaimed) and then the push and PR of a third slice stories:ConductionNL/hermiq#2604
+2026-12-29T16:40:51Z jc-7 end ConductionNL/launchpad#5117 menu actions built on feature/5117/widget-menu-actions (util, wrapper, text paths, Vandaag seed); calendar today event in nextcloud-vue#3784; PR waits on that release and screenshots, claim kept
+2026-12-29T16:40:51Z jc-7 end ConductionNL/launchpad#4672 slice cli-commands sub-namespace listing, PR launchpad#5154
+- 2026-12-29T16:40:51Z jc-7 run-end 36m reason:story-done-next-taken stories:ConductionNL/decidiq#3545,ConductionNL/portaliq#5373,ConductionNL/launchpad#5117,ConductionNL/nextcloud-vue#3784,ConductionNL/opencatalogi#4073,ConductionNL/launchpad#5154
+2026-12-29T16:56:18Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:07:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
