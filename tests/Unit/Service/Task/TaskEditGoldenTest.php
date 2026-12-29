@@ -26,7 +26,9 @@ use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskEdit;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,12 +39,11 @@ use PHPUnit\Framework\TestCase;
  * refusal, are compared with fixtures/task-edit-golden.json. Every date is a
  * fixed one, read in UTC, so the recording never depends on today. Set
  * UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskEdit
- * @uses   \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Exception\TaskValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 class TaskEditGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-edit-golden.json';
 

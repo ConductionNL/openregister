@@ -40,14 +40,59 @@ use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
  * `sh:property` shape is evaluated with every value node as its focus.
  * Deactivated shapes give no result.
  *
+ * Shapes may refer to each other in a cycle, through `sh:property` or a
+ * shape-based component such as `sh:node` or `sh:not`, and the
+ * recommendation leaves the validation of recursive shapes undefined. Over
+ * cyclic data such a cycle would never end, so the evaluation fails closed
+ * (REQ-SHV-015): past DEPTH_CAP nested shapes on one chain, or past
+ * EVALUATION_CAP shape evaluations in one `validate()`, it throws
+ * PathLimitExceededException (`shacl_limits_exceeded`), never a silent pass.
+ *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ShapeEvaluator {
 
 	/**
-	 * How deep shape-based components may nest shapes (REQ-SHV-015).
+	 * Shapes nested on one chain, through `sh:property` or a shape-based component, at most (REQ-SHV-015).
+	 *
+	 * @var integer
 	 */
 	public const DEPTH_CAP = 32;
+
+	/**
+	 * Shape evaluations in one `validate()`, at most (REQ-SHV-015).
+	 *
+	 * @var integer
+	 */
+	public const EVALUATION_CAP = 10000;
+
+	/**
+	 * Shape evaluations in the current `validate()`.
+	 *
+	 * @var integer
+	 */
+	private int $evaluations = 0;
+
+	/**
+	 * Shapes enclosing the one being evaluated.
+	 *
+	 * @var integer
+	 */
+	private int $depth = 0;
+
+	/**
+	 * The compiled shapes of the current `validate()`.
+	 *
+	 * @var array{shapes: array<string, array<string, mixed>>}
+	 */
+	private array $compiled = ['shapes' => []];
+
+	/**
+	 * The data graph of the current `validate()`.
+	 *
+	 * @var Graph
+	 */
+	private Graph $data;
 
 	/**
 	 * Constructor.
@@ -73,15 +118,19 @@ final class ShapeEvaluator {
 	 *
 	 * @return ShaclReport
 	 *
-	 * @throws PathLimitExceededException When a path trips a limit.
+	 * @throws PathLimitExceededException When a path, the shape nesting or the number of evaluations trips a limit.
 	 *
-	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
 	public function validate(array $compiled, Graph $data): ShaclReport {
-		$results = [];
+		$this->evaluations = 0;
+		$this->depth       = 0;
+		$this->compiled    = $compiled;
+		$this->data        = $data;
+		$results           = [];
 		foreach ($compiled['shapes'] as $shape) {
 			foreach ($this->targets->focusNodes(data: $data, targets: $shape['targets']) as $focus) {
-				$results = array_merge($results, $this->evaluate(compiled: $compiled, shape: $shape, data: $data, focus: $focus));
+				$results = array_merge($results, $this->evaluate(shape: $shape, focus: $focus));
 			}
 		}
 
@@ -89,52 +138,38 @@ final class ShapeEvaluator {
 	}//end validate()
 
 	/**
-	 * The results of one shape on one focus node.
+	 * The results of one shape on one focus node, in the current `validate()`.
 	 *
-	 * @param array{shapes: array<string, array<string, mixed>>} $compiled The compiled shapes.
-	 * @param array<string, mixed>                               $shape    The shape.
-	 * @param Graph                                              $data     The data graph.
-	 * @param Resource|Literal                                   $focus    The focus node.
-	 * @param int                                                $depth    How many shape-based components led here.
+	 * @param array<string, mixed> $shape The shape.
+	 * @param Resource|Literal     $focus The focus node.
 	 *
 	 * @return array<int, ShaclResult>
 	 *
-	 * @throws PathLimitExceededException When a path or the nesting depth trips a limit.
+	 * @throws PathLimitExceededException When a path, the nesting or the number of evaluations trips a limit.
 	 *
-	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
-	private function evaluate(array $compiled, array $shape, Graph $data, Resource|Literal $focus, int $depth=0): array {
+	private function evaluate(array $shape, Resource|Literal $focus): array {
 		if ($shape['targets']['deactivated'] === true) {
 			return [];
 		}
 
+		$this->count();
+
 		$values = [$focus];
 		if ($shape['path'] !== null) {
-			$values = $this->paths->values(data: $data, focus: $focus, path: $shape['path']);
+			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
 		}
 
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			$failing = $this->failing(
-				iri: $iri,
-				compiled: $compiled,
-				data: $data,
-				focus: $focus,
-				values: $values,
-				parameters: $parameters,
-				depth: $depth
-			);
-
-			foreach ($failing as $value) {
+			foreach ($this->failing(iri: $iri, focus: $focus, values: $values, parameters: $parameters) as $value) {
 				$results[] = $this->result(focus: $focus, component: $iri, shape: $shape, value: $value);
 			}
 		}
 
 		foreach ($shape['properties'] as $property) {
-			foreach ($values as $value) {
-				$nested  = $this->evaluate(compiled: $compiled, shape: $compiled['shapes'][$property], data: $data, focus: $value, depth: $depth);
-				$results = array_merge($results, $nested);
-			}
+			$results = array_merge($results, $this->nested(property: $property, values: $values));
 		}
 
 		return $results;
@@ -143,36 +178,24 @@ final class ShapeEvaluator {
 	/**
 	 * The value nodes one component reports; a shape-based component gets the nested shapes one level deeper.
 	 *
-	 * @param string                                              $iri        The component IRI.
-	 * @param array{shapes: array<string, array<string, mixed>>}  $compiled   The compiled shapes.
-	 * @param Graph                                               $data       The data graph.
-	 * @param Resource|Literal                                    $focus      The focus node.
-	 * @param list<Resource|Literal>                              $values     The value nodes.
-	 * @param array<string, list<array<string, string>>>         $parameters The parameter values.
-	 * @param int                                                 $depth      The current nesting level.
+	 * @param string                                     $iri        The component IRI.
+	 * @param Resource|Literal                           $focus      The focus node.
+	 * @param list<Resource|Literal>                     $values     The value nodes.
+	 * @param array<string, list<array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|PathedValue|null>
 	 *
-	 * @throws PathLimitExceededException When the nesting depth trips the cap.
+	 * @throws PathLimitExceededException When the nesting or the number of evaluations trips a cap.
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
-	private function failing(
-		string $iri,
-		array $compiled,
-		Graph $data,
-		Resource|Literal $focus,
-		array $values,
-		array $parameters,
-		int $depth
-	): array {
+	private function failing(string $iri, Resource|Literal $focus, array $values, array $parameters): array {
 		$component = $this->registry->component(iri: $iri);
 		if ($component instanceof ShapeBasedComponent) {
-			$nested = $this->nested(compiled: $compiled, data: $data, depth: ($depth + 1));
-			return $component->validateWithShapes($nested, $data, $focus, $values, $parameters);
+			return $component->validateWithShapes($this->conformance(), $this->data, $focus, $values, $parameters);
 		}
 
-		return $component->validate($data, $focus, $values, $parameters);
+		return $component->validate($this->data, $focus, $values, $parameters);
 	}//end failing()
 
 	/**
@@ -206,31 +229,70 @@ final class ShapeEvaluator {
 	}//end result()
 
 	/**
-	 * Conformance of a node to a compiled shape, one nesting level deeper.
+	 * The results of one `sh:property` shape on each value node, one level deeper.
 	 *
-	 * @param array{shapes: array<string, array<string, mixed>>} $compiled The compiled shapes.
-	 * @param Graph                                              $data     The data graph.
-	 * @param int                                                $depth    The nesting level of the shapes it checks.
+	 * @param string                       $property The property shape's id.
+	 * @param array<int, Resource|Literal> $values   The value nodes of the enclosing shape.
+	 *
+	 * @return array<int, ShaclResult>
+	 *
+	 * @throws PathLimitExceededException When the nesting or the number of evaluations trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
+	 */
+	private function nested(string $property, array $values): array {
+		$results = [];
+		$this->depth++;
+		foreach ($values as $value) {
+			$results = array_merge($results, $this->evaluate(shape: $this->compiled['shapes'][$property], focus: $value));
+		}
+
+		$this->depth--;
+		return $results;
+	}//end nested()
+
+	/**
+	 * Conformance of a node to a compiled shape, checked one nesting level deeper.
+	 *
+	 * A shape-based component (`sh:node`, `sh:not`, `sh:and`, ...) asks it; a
+	 * cyclic `sh:not` or `sh:node` trips the same caps as `sh:property`.
 	 *
 	 * @return NestedShapes
 	 *
-	 * @throws PathLimitExceededException Past DEPTH_CAP, so a cyclic sh:not or sh:node cannot recurse without end.
-	 *
-	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
-	private function nested(array $compiled, Graph $data, int $depth): NestedShapes {
-		if ($depth > self::DEPTH_CAP) {
-			throw new PathLimitExceededException(limit: 'logical nesting depth', cap: self::DEPTH_CAP);
-		}
-
+	private function conformance(): NestedShapes {
 		return new NestedShapes(
-			conforms: function (string $shapeId, Resource|Literal $node) use ($compiled, $data, $depth): bool {
-				if (isset($compiled['shapes'][$shapeId]) === false) {
+			conforms: function (string $shapeId, Resource|Literal $node): bool {
+				if (isset($this->compiled['shapes'][$shapeId]) === false) {
 					return true;
 				}
 
-				return $this->evaluate(compiled: $compiled, shape: $compiled['shapes'][$shapeId], data: $data, focus: $node, depth: $depth) === [];
+				$this->depth++;
+				$conforms = ($this->evaluate(shape: $this->compiled['shapes'][$shapeId], focus: $node) === []);
+				$this->depth--;
+				return $conforms;
 			}
 		);
-	}//end nested()
+	}//end conformance()
+
+	/**
+	 * Count one shape evaluation, failing closed at either cap.
+	 *
+	 * @return void
+	 *
+	 * @throws PathLimitExceededException At the depth or evaluation cap.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
+	 */
+	private function count(): void {
+		if ($this->depth > self::DEPTH_CAP) {
+			throw new PathLimitExceededException(limit: 'nested shapes', cap: self::DEPTH_CAP);
+		}
+
+		$this->evaluations++;
+		if ($this->evaluations > self::EVALUATION_CAP) {
+			throw new PathLimitExceededException(limit: 'shape evaluations', cap: self::EVALUATION_CAP);
+		}
+	}//end count()
 }//end class

@@ -160,7 +160,7 @@ final class LogicalConstraintTest extends TestCase {
 	 */
 	public function testCyclicNestingStopsAtTheCap(): void {
 		$this->expectException(PathLimitExceededException::class);
-		$this->expectExceptionMessage('32 logical nesting depth');
+		$this->expectExceptionMessage('32 nested shapes');
 
 		$this->report('ggm:S a sh:NodeShape ; sh:targetClass ggm:Adres ; sh:not ggm:S .', 'obj:a1 a ggm:Adres .');
 	}//end testCyclicNestingStopsAtTheCap()
