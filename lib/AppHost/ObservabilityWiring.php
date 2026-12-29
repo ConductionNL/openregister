@@ -293,7 +293,6 @@ final class ObservabilityWiring {
 	private static function metricsEngine(ContainerInterface $container): MetricsEngine {
 		return new MetricsEngine(
 			sources: self::metricSources(container: $container),
-			renderer: $container->get(PrometheusRenderer::class),
 			runtime: self::metricsRuntime(container: $container),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			health: $container->get(HealthCheckExecutor::class)

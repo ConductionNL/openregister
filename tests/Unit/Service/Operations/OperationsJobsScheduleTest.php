@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
 use OCA\OpenRegister\Service\Operations\JobAlertService;
@@ -98,9 +99,9 @@ final class OperationsJobsScheduleTest extends TestCase {
 		$run = new JobRun();
 		$run->setStarted(new DateTime('@1767225600'));
 
-		$this->runs->expects($this->once())->method('findRecent')->with(
+		$this->runs->expects($this->once())->method('findPage')->with(
 			$this->callback(static fn (JobRunFilter $filter): bool => $filter->jobClass === self::JOB),
-			1
+			new ListQuery(limit: 1, offset: 0)
 		)->willReturn([$run]);
 		$this->schedules->expects($this->once())->method('describe')->with(self::JOB, 1767225600)->willReturn(['interval' => 300]);
 
@@ -113,7 +114,7 @@ final class OperationsJobsScheduleTest extends TestCase {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
 	public function testAJobThatNeverRanIsDescribedWithZero(): void {
-		$this->runs->method('findRecent')->willReturnOnConsecutiveCalls([], [new JobRun()]);
+		$this->runs->method('findPage')->willReturnOnConsecutiveCalls([], [new JobRun()]);
 		$this->schedules->expects($this->exactly(2))->method('describe')->with(self::JOB, 0)->willReturn([]);
 
 		$this->service()->schedule(self::JOB);
@@ -129,7 +130,7 @@ final class OperationsJobsScheduleTest extends TestCase {
 		$change = new JobScheduleChange(enabled: false, intervalSeconds: 600);
 		$order = [];
 
-		$this->runs->method('findRecent')->willReturn([]);
+		$this->runs->method('findPage')->willReturn([]);
 		$this->schedules->expects($this->once())->method('administer')->with(self::JOB, $this->identicalTo($change))->willReturnCallback(
 			static function () use (&$order): array {
 				$order[] = 'administer';

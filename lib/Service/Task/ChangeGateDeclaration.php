@@ -102,12 +102,7 @@ final class ChangeGateDeclaration {
 			return null;
 		}
 
-		return new self(
-			properties: $properties,
-			operations: $operations,
-			exemptGroups: $exempt
-		);
-
+		return new self(properties: $properties, operations: $operations, exemptGroups: $exempt);
 	}//end fromChain()
 
 	/**

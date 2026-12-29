@@ -57,9 +57,10 @@ final class NearDuplicateScope {
 	 * files directly in the folder. Every file is checked for read access
 	 * before it is returned, so an unreadable file never reaches a comparison.
 	 *
-	 * @param list<string> $objectIds The objects whose attached files are compared.
-	 * @param int|null     $folderId  The folder whose files are compared.
-	 * @param list<int>    $fileIds   The files compared.
+	 * @param array{objectIds: list<string>, folderId: int|null, fileIds: list<int>} $scope The objects whose attached
+	 *                                                                                    files are compared, the folder
+	 *                                                                                    whose files are compared, or
+	 *                                                                                    the files compared.
 	 *
 	 * @return list<int> The readable file ids.
 	 *
@@ -67,17 +68,28 @@ final class NearDuplicateScope {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
-	public function readableFileIds(array $objectIds, ?int $folderId, array $fileIds): array {
-		$given = (int) ($objectIds !== []) + (int) ($folderId !== null) + (int) ($fileIds !== []);
+	public function readableFileIds(array $scope): array {
+		$given = (int) ($scope['objectIds'] !== []) + (int) ($scope['folderId'] !== null) + (int) ($scope['fileIds'] !== []);
 		if ($given !== 1) {
 			throw new InvalidArgumentException('Give exactly one scope: objectIds, folderId or fileIds');
 		}
 
-		$candidates = $this->scopeFileIds(objectIds: $objectIds, folderId: $folderId, fileIds: $fileIds);
+		$candidates = $this->scopeFileIds(scope: $scope);
 		if (count($candidates) > self::MAX_FILES) {
 			throw new InvalidArgumentException('A near-duplicate scope may hold at most '.self::MAX_FILES.' files');
 		}
 
+		return $this->readableOf(candidates: $candidates);
+	}//end readableFileIds()
+
+	/**
+	 * The files of these the caller may read, in their order.
+	 *
+	 * @param list<int> $candidates The file ids.
+	 *
+	 * @return list<int> The readable ones.
+	 */
+	private function readableOf(array $candidates): array {
 		$readable = [];
 		foreach ($candidates as $fileId) {
 			if ($this->files->mayReadFile(fileId: $fileId) === true) {
@@ -86,28 +98,26 @@ final class NearDuplicateScope {
 		}
 
 		return $readable;
-	}//end readableFileIds()
+	}//end readableOf()
 
 	/**
 	 * The distinct file ids the scope names, before any read check.
 	 *
-	 * @param list<string> $objectIds The objects.
-	 * @param int|null     $folderId  The folder.
-	 * @param list<int>    $fileIds   The files.
+	 * @param array{objectIds: list<string>, folderId: int|null, fileIds: list<int>} $scope The objects, the folder or the files.
 	 *
 	 * @return list<int> The file ids, ascending.
 	 */
-	private function scopeFileIds(array $objectIds, ?int $folderId, array $fileIds): array {
-		$ids = $fileIds;
-		if ($objectIds !== []) {
+	private function scopeFileIds(array $scope): array {
+		$ids = $scope['fileIds'];
+		if ($scope['objectIds'] !== []) {
 			$ids = [];
-			foreach ($this->files->fileIdsOfObjects(uuids: $objectIds) as $objectFileIds) {
+			foreach ($this->files->fileIdsOfObjects(uuids: $scope['objectIds']) as $objectFileIds) {
 				array_push($ids, ...$objectFileIds);
 			}
 		}
 
-		if ($folderId !== null) {
-			$ids = $this->files->fileIdsInFolder(folderId: $folderId);
+		if ($scope['folderId'] !== null) {
+			$ids = $this->files->fileIdsInFolder(folderId: $scope['folderId']);
 		}
 
 		$ids = array_values(array_unique(array_map('intval', $ids)));

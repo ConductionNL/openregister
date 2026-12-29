@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Outbound\ProxySettings
- * @uses \OCA\OpenRegister\Support\AppConfigValue
+ * @uses \OCA\OpenRegister\Service\Outbound\AppConfigValue
  */
 class ProxySettingsTest extends TestCase {
 

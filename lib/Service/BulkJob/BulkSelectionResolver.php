@@ -189,7 +189,25 @@ class BulkSelectionResolver {
 			unset($query[$key]);
 		}
 
-		$self = ($query['@self'] ?? []);
+		$self = self::scopedSelf(self: ($query['@self'] ?? []), scope: $scope);
+		if ($self !== []) {
+			$query['@self'] = $self;
+		}
+
+		return $query;
+	}//end scopedQuery()
+
+	/**
+	 * The query's "@self" filter with the job's register and schema pinned on it.
+	 *
+	 * A "@self" that is no array is dropped.
+	 *
+	 * @param mixed            $self  The query's "@self" value.
+	 * @param BulkJobSelection $scope The job's scope.
+	 *
+	 * @return array
+	 */
+	private static function scopedSelf(mixed $self, BulkJobSelection $scope): array {
 		if (is_array($self) === false) {
 			$self = [];
 		}
@@ -202,10 +220,6 @@ class BulkSelectionResolver {
 			$self['schema'] = $scope->schemaId;
 		}
 
-		if ($self !== []) {
-			$query['@self'] = $self;
-		}
-
-		return $query;
-	}//end scopedQuery()
+		return $self;
+	}//end scopedSelf()
 }//end class

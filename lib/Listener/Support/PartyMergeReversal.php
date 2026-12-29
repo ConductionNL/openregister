@@ -25,17 +25,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Support;
 
 use DateTime;
-use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
+use OCP\AppFramework\Db\Entity;
 use Throwable;
 
 /**
  * Reverses a party merge on the contact links.
  *
  * @spec openspec/specs/mdm-merge/spec.md
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `ContactLink::partyUid()` is the entity's
- *   named constructor for the uid a party link is stored under.
  */
 class PartyMergeReversal
 {
@@ -67,12 +65,12 @@ class PartyMergeReversal
 	/**
 	 * Undo what one merge did to one link; a link whose memo names another merge is left alone.
 	 *
-	 * @param ContactLink $link        The link carrying a memo.
+	 * @param PartyLinkRecordInterface&Entity $link        The link carrying a memo.
 	 * @param string      $operationId The merge operation being reversed.
 	 *
 	 * @return void
 	 */
-	private function reverseLink(ContactLink $link, string $operationId): void {
+	private function reverseLink(PartyLinkRecordInterface&Entity $link, string $operationId): void {
 		$memo = $this->memos->memoOf(metadata: $link->getMetadata());
 		if (($memo['operation'] ?? null) !== $operationId) {
 			return;
@@ -92,14 +90,14 @@ class PartyMergeReversal
 	/**
 	 * Re-point a moved link to the party it came from and drop the memo.
 	 *
-	 * @param ContactLink $link     The moved link.
+	 * @param PartyLinkRecordInterface&Entity $link     The moved link.
 	 * @param string      $fromUuid The party it came from.
 	 *
 	 * @return void
 	 */
-	private function moveBack(ContactLink $link, string $fromUuid): void {
+	private function moveBack(PartyLinkRecordInterface&Entity $link, string $fromUuid): void {
 		$link->setPartyUuid($fromUuid);
-		$link->setContactUid(ContactLink::partyUid(partyUuid: $fromUuid));
+		$link->setContactUid(PartyLinkRecordInterface::PARTY_UID_PREFIX . $fromUuid);
 		$link->setMetadata($this->memos->withoutMemo(metadata: $link->getMetadata()));
 		$this->links->update($link);
 	}//end moveBack()
@@ -107,19 +105,19 @@ class PartyMergeReversal
 	/**
 	 * Re-create the duplicate row a merge absorbed.
 	 *
-	 * @param ContactLink $link The surviving link carrying the memo.
+	 * @param PartyLinkRecordInterface&Entity $link The surviving link carrying the memo.
 	 * @param array<string, mixed> $memo The memo.
 	 *
 	 * @return void
 	 */
-	private function restoreAbsorbed(ContactLink $link, array $memo): void {
+	private function restoreAbsorbed(PartyLinkRecordInterface&Entity $link, array $memo): void {
 		$absorbed = ($memo['absorbed'] ?? null);
 		$fromUuid = (string)($memo['from'] ?? '');
 		if (is_array($absorbed) === false || $fromUuid === '') {
 			return;
 		}
 
-		$this->links->insert(self::restoredLink(absorbed: $absorbed, fromUuid: $fromUuid));
+		$this->links->insert($this->restoredLink(absorbed: $absorbed, fromUuid: $fromUuid));
 
 		$link->setMetadata($this->memos->withoutMemo(metadata: $link->getMetadata()));
 		$this->links->update($link);
@@ -131,12 +129,12 @@ class PartyMergeReversal
 	 * @param array<string, mixed> $absorbed The absorbed snapshot.
 	 * @param string               $fromUuid The party it came from.
 	 *
-	 * @return ContactLink The row to insert.
+	 * @return PartyLinkRecordInterface&Entity The row to insert.
 	 */
-	private static function restoredLink(array $absorbed, string $fromUuid): ContactLink {
-		$restored = new ContactLink();
+	private function restoredLink(array $absorbed, string $fromUuid): PartyLinkRecordInterface&Entity {
+		$restored = $this->links->newPartyLink();
 		$restored->setObjectUuid((string)($absorbed['objectUuid'] ?? ''));
-		$restored->setContactUid(ContactLink::partyUid(partyUuid: $fromUuid));
+		$restored->setContactUid(PartyLinkRecordInterface::PARTY_UID_PREFIX . $fromUuid);
 		$restored->setPartyUuid($fromUuid);
 		$restored->setPartyKind(self::textOrNull(value: ($absorbed['partyKind'] ?? null)));
 		$restored->setRegisterId((int)($absorbed['registerId'] ?? 0));
@@ -150,12 +148,12 @@ class PartyMergeReversal
 	/**
 	 * Copy the contact, note, primacy, linker and validity of the snapshot onto the rebuilt row.
 	 *
-	 * @param ContactLink          $restored The row being rebuilt.
+	 * @param PartyLinkRecordInterface&Entity          $restored The row being rebuilt.
 	 * @param array<string, mixed> $absorbed The absorbed snapshot.
 	 *
 	 * @return void
 	 */
-	private static function restoreDetails(ContactLink $restored, array $absorbed): void {
+	private static function restoreDetails(PartyLinkRecordInterface&Entity $restored, array $absorbed): void {
 		$restored->setDisplayName(self::textOrNull(value: ($absorbed['displayName'] ?? null)));
 		$restored->setEmail(self::textOrNull(value: ($absorbed['email'] ?? null)));
 		$restored->setNote(self::textOrNull(value: ($absorbed['note'] ?? null)));

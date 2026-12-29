@@ -20,6 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\JourneyRunController;
+use OCA\OpenRegister\Controller\Support\JourneyRunGuard;
+use OCA\OpenRegister\Controller\Support\JourneyRunServices;
+use OCA\OpenRegister\Controller\Support\JourneyRunSubject;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
@@ -49,12 +52,17 @@ final class JourneyRunControllerTailTest extends TestCase {
 			->willReturn(['journey' => 'open', 'step' => 'about']);
 
 		$controller = new JourneyRunController(
-			'openregister',
-			$request,
-			$runs,
-			$this->createMock(IUserSession::class),
-			$this->createMock(IThrottler::class),
-			$this->createMock(LoggerInterface::class)
+			request: $request,
+			services: new JourneyRunServices(
+				run: new JourneyRunSubject(
+					runs: $runs,
+					userSession: $this->createMock(IUserSession::class)
+				),
+				guard: new JourneyRunGuard(
+					throttler: $this->createMock(IThrottler::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 
 		$response = $controller->answer('open');

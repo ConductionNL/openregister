@@ -139,15 +139,25 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 			return $this->uniform(addresses: $addresses, code: self::CODE_CHECK_OFF);
 		}
 
-		return $this->answer(
-			question: new OptOutQuestion(
-				channel: $question->channel,
-				category: self::normaliseCategory(category: $question->category),
-				addresses: $addresses,
-				correlationId: $question->correlationId
-			)
-		);
+		return $this->answer(question: self::cleanedQuestion(question: $question, addresses: $addresses));
 	}//end askQuestion()
+
+	/**
+	 * The question as it is answered: its category normalised and its addresses cleaned.
+	 *
+	 * @param OptOutQuestion    $question  The question as asked.
+	 * @param array<int, string> $addresses The cleaned addresses.
+	 *
+	 * @return OptOutQuestion The question to answer.
+	 */
+	private static function cleanedQuestion(OptOutQuestion $question, array $addresses): OptOutQuestion {
+		return new OptOutQuestion(
+			channel: $question->channel,
+			category: self::normaliseCategory(category: $question->category),
+			addresses: $addresses,
+			correlationId: $question->correlationId
+		);
+	}//end cleanedQuestion()
 
 	/**
 	 * The addresses as strings, without empties and duplicates.
@@ -192,7 +202,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @return array<string, array{send: bool, code: string, unsubscribe: array<string, mixed>|null}>|null By address.
 	 */
-	private function decisionsFrom(?Event $event, array $addresses): ?array {
+	private function decisionsFrom(Event|null $event, array $addresses): array|null {
 		if ($event === null || method_exists($event, 'getDecision') === false) {
 			return null;
 		}
@@ -302,7 +312,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @return Event|null The handled event, or null.
 	 */
-	private function dispatch(OptOutQuestion $question): ?Event {
+	private function dispatch(OptOutQuestion $question): Event|null {
 		$class = $this->resolveEventClass();
 		if ($class === null) {
 			return null;

@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
  * the publisher signed what it published, and the install target is the
  * installing organisation's own choice, not part of the publication.
  *
- * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
  */
 final class BundleObjectStamp {
 
@@ -69,7 +69,7 @@ final class BundleObjectStamp {
 	 *
 	 * @return array<string, mixed> The stamped copy.
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function applyTo(array $bundle): array {
 		if ($this->isEmpty() === true) {

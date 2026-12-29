@@ -111,24 +111,31 @@ class Version1Date20261024120000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
-		if ($schema->hasTable(self::TABLE) === false || $this->collisions > 0) {
-			return $schema;
+		if ($this->mayAddIndex(schema: $schema) === true) {
+			$schema->getTable(self::TABLE)->addUniqueIndex(['task_key'], self::INDEX);
 		}
-
-		$table = $schema->getTable(self::TABLE);
-		if ($table->hasColumn('task_key') === false || $table->hasIndex(self::INDEX) === true) {
-			return $schema;
-		}
-
-		$table->addUniqueIndex(['task_key'], self::INDEX);
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Whether the unique task_key index can be added: the table and column are there, the index is
+	 * not yet, and the pre-check found no duplicate keys.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool True when the index should be added.
+	 */
+	private function mayAddIndex(ISchemaWrapper $schema): bool {
+		if ($schema->hasTable(self::TABLE) === false || $this->collisions > 0) {
+			return false;
+		}
+
+		$table = $schema->getTable(self::TABLE);
+
+		return $table->hasColumn('task_key') === true && $table->hasIndex(self::INDEX) === false;
+	}//end mayAddIndex()
 
 	/**
 	 * The number of non-null keys carried by more than one task.

@@ -22,8 +22,10 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Batch-loads the objects that point back at a page of entities into the inverse relation cache.
@@ -101,12 +103,13 @@ class InverseRelationPreload {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function queryReferencingObjects(InverseBatch $batch): array {
-		return $this->support->mapper->findByRelationBatchInSchema(
-			uuids: $batch->entityUuids,
-			schemaId: (int)$batch->targetSchemaId,
-			registerId: $batch->registerId,
-			fieldName: $batch->inversedByFields[0],
-			additionalFieldNames: array_slice($batch->inversedByFields, 1)
+		return $this->support->mapper->findByRelationBatchIn(
+			ref: new RegisterSchemaRef(register: $batch->registerId, schema: (int)$batch->targetSchemaId),
+			lookup: new RelationBatchLookup(
+				uuids: $batch->entityUuids,
+				fieldName: $batch->inversedByFields[0],
+				additionalFieldNames: array_slice($batch->inversedByFields, 1)
+			)
 		);
 	}//end queryReferencingObjects()
 

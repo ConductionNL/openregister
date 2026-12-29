@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class HardeningAuditWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function accepted(HardeningFact $change): void {
 		$this->write(change: $change, refusal: null);
@@ -82,7 +82,7 @@ class HardeningAuditWriter {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function refused(HardeningFact $change, string $refusal): void {
 		$this->write(change: $change, refusal: $refusal);

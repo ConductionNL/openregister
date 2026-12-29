@@ -82,13 +82,27 @@ class EmailLinkMessageIdBackfill {
 			$page = $this->links->findWithoutRfcMessageId(afterId: $afterId, limit: self::PAGE_SIZE);
 			$tally['read'] += count($page);
 			$tally['recorded'] += $this->recordPage(page: $page);
-			if ($page !== []) {
-				$afterId = (int) end($page)->getId();
-			}
+			$afterId = self::nextAfterId(page: $page, afterId: $afterId);
 		} while (count($page) === self::PAGE_SIZE);
 
 		return $tally;
 	}//end run()
+
+	/**
+	 * Where the next page starts: after the last link of this page, or where this one started when it was empty.
+	 *
+	 * @param EmailLink[] $page    The links just read.
+	 * @param int         $afterId The id this page started after.
+	 *
+	 * @return int The id the next page starts after.
+	 */
+	private static function nextAfterId(array $page, int $afterId): int {
+		if ($page === []) {
+			return $afterId;
+		}
+
+		return (int) end($page)->getId();
+	}//end nextAfterId()
 
 	/**
 	 * Record the ids of one page of links.
@@ -102,16 +116,7 @@ class EmailLinkMessageIdBackfill {
 			return 0;
 		}
 
-		$messageIds = array_map(static fn (EmailLink $link): int => (int) $link->getMailMessageId(), $page);
-		$found = [];
-		foreach ($this->mail->rowsOf(qb: $this->mail->rfcMessageIdsQuery(messageIds: array_unique($messageIds))) as $row) {
-			$messageId = ($row['message_id'] ?? null);
-			if (is_string($messageId) === false) {
-				$messageId = null;
-			}
-
-			$found[(int) $row['id']] = RfcMessageIdColumn::storable(messageId: $messageId);
-		}
+		$found = $this->rfcMessageIdsOf(page: $page);
 
 		$recorded = 0;
 		foreach ($page as $link) {
@@ -123,4 +128,28 @@ class EmailLinkMessageIdBackfill {
 
 		return $recorded;
 	}//end recordPage()
+
+	/**
+	 * The storable RFC Message-ID of each mail message the page's links point at, by message id.
+	 *
+	 * @param EmailLink[] $page The links.
+	 *
+	 * @return array<int, string|null>
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	private function rfcMessageIdsOf(array $page): array {
+		$messageIds = array_map(static fn (EmailLink $link): int => (int) $link->getMailMessageId(), $page);
+		$found = [];
+		foreach ($this->mail->rowsOf(qb: $this->mail->rfcMessageIdsQuery(messageIds: array_unique($messageIds))) as $row) {
+			$messageId = ($row['message_id'] ?? null);
+			if (is_string($messageId) === false) {
+				$messageId = null;
+			}
+
+			$found[(int) $row['id']] = RfcMessageIdColumn::storable(messageId: $messageId);
+		}
+
+		return $found;
+	}//end rfcMessageIdsOf()
 }//end class

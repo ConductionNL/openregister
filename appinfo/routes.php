@@ -736,7 +736,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // return 401 without one. The single-object route `/api/names/{id}` and the
         // `/stats` + `/warmup` routes were REMOVED (SEC-CTRL-2): all three were
         // #[PublicPage], and `{id}` resolved any object's name through
-        // findAcrossAllSources(_rbac: false, _multitenancy: false). Manual warmup
+        // findAcross(_rbac: false, _multitenancy: false). Manual warmup
         // still exists, admin-only, at POST /api/settings/cache/warmup-names.
         ['name' => 'names#index', 'url' => '/api/names', 'verb' => 'GET'],
         ['name' => 'names#create', 'url' => '/api/names', 'verb' => 'POST'],
@@ -1763,14 +1763,14 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
             'requirements' => ['id' => '[^/]+'],
         ],
         [
-            'name' => 'deleted#destructionPreview',
+            'name' => 'deletedDestruction#destructionPreview',
             'url' => '/api/deleted/{id}/destruction-preview',
             'verb' => 'GET',
             'requirements' => ['id' => '[^/]+'],
         ],
-        ['name' => 'deleted#destructionRecord', 'url' => '/api/deleted/{id}/destruction', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'deleted#destroy', 'url' => '/api/deleted/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'deleted#destroyMultiple', 'url' => '/api/deleted', 'verb' => 'DELETE'],
+        ['name' => 'deletedDestruction#destructionRecord', 'url' => '/api/deleted/{id}/destruction', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'deletedDestruction#destroy', 'url' => '/api/deleted/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'deletedDestruction#destroyMultiple', 'url' => '/api/deleted', 'verb' => 'DELETE'],
         // Revert.
         ['name' => 'revert#revert', 'url' => '/api/objects/{register}/{schema}/{id}/revert', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 

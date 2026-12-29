@@ -47,31 +47,11 @@ use InvalidArgumentException;
 final class NocoDbBaseReader implements BaseSetReaderInterface {
 
 	/**
-	 * NocoDB column types without a stored value of their own.
-	 *
-	 * @var list<string>
-	 */
-	private const COMPUTED = [
-		'ID',
-		'ForeignKey',
-		'Formula',
-		'Rollup',
-		'Lookup',
-		'Count',
-		'CreatedTime',
-		'LastModifiedTime',
-		'CreatedBy',
-		'LastModifiedBy',
-		'AutoNumber',
-		'Button',
-	];
-
-	/**
 	 * NocoDB link column types.
 	 *
 	 * @var list<string>
 	 */
-	private const LINKS = ['LinkToAnotherRecord', 'Links'];
+	private const LINKS = NocoDbCellValue::LINKS;
 
 	/**
 	 * NocoDB's view type number for a form.
@@ -81,35 +61,18 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	private const FORM_VIEW = 1;
 
 	/**
-	 * NocoDB column types by the neutral type they read as; any other type reads as a string.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TYPES = [
-		'LongText'    => BaseColumn::TYPE_TEXT,
-		'RichText'    => BaseColumn::TYPE_TEXT,
-		'Number'      => BaseColumn::TYPE_INTEGER,
-		'Rating'      => BaseColumn::TYPE_INTEGER,
-		'Year'        => BaseColumn::TYPE_INTEGER,
-		'Decimal'     => BaseColumn::TYPE_NUMBER,
-		'Currency'    => BaseColumn::TYPE_NUMBER,
-		'Percent'     => BaseColumn::TYPE_NUMBER,
-		'Duration'    => BaseColumn::TYPE_NUMBER,
-		'Checkbox'    => BaseColumn::TYPE_BOOLEAN,
-		'Date'        => BaseColumn::TYPE_DATE,
-		'DateTime'    => BaseColumn::TYPE_DATETIME,
-		'Email'       => BaseColumn::TYPE_EMAIL,
-		'URL'         => BaseColumn::TYPE_URL,
-		'MultiSelect' => BaseColumn::TYPE_LIST,
-		'Attachment'  => BaseColumn::TYPE_FILE,
-	];
-
-	/**
 	 * Reads the JSON documents of the export off disk.
 	 *
 	 * @var BaseExportDocuments
 	 */
 	private readonly BaseExportDocuments $documents;
+
+	/**
+	 * Turns each record cell into a neutral value.
+	 *
+	 * @var NocoDbCellValue
+	 */
+	private readonly NocoDbCellValue $cells;
 
 	/**
 	 * Constructor.
@@ -120,6 +83,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 */
 	public function __construct(?BaseExportDocuments $documents=null) {
 		$this->documents = ($documents ?? new BaseExportDocuments());
+		$this->cells     = new NocoDbCellValue();
 	}//end __construct()
 
 	/**
@@ -290,7 +254,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @return bool
 	 */
 	private static function stored(array $column): bool {
-		if (($column['system'] ?? false) === true || in_array(($column['uidt'] ?? ''), self::COMPUTED, true) === true) {
+		if (($column['system'] ?? false) === true || in_array(($column['uidt'] ?? ''), self::fieldTypes()['computed'], true) === true) {
 			return false;
 		}
 
@@ -306,23 +270,46 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 * @return BaseColumn
 	 */
 	private function column(array $column, array $namesById): BaseColumn {
-		$name    = self::title(item: $column);
-		$primary = (($column['pv'] ?? false) === true);
-		$type    = (string) ($column['uidt'] ?? '');
-
+		$type = (string) ($column['uidt'] ?? '');
 		if (in_array($type, self::LINKS, true) === true) {
-			$options = (array) ($column['colOptions'] ?? []);
-			return new BaseColumn(
-				name: $name,
-				type: BaseColumn::TYPE_LINK,
-				linkTable: ($namesById[(string) ($options['fk_related_model_id'] ?? '')] ?? null),
-				multiple: (($options['type'] ?? 'mm') !== 'bt'),
-				primary: $primary
-			);
+			return $this->linkColumn(column: $column, namesById: $namesById);
 		}
 
-		return new BaseColumn(name: $name, type: (self::TYPES[$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
+		$kind = (self::fieldTypes()['types'][$type] ?? BaseColumn::TYPE_STRING);
+
+		return new BaseColumn(name: self::title(item: $column), type: $kind, primary: self::isPrimary(column: $column));
 	}//end column()
+
+	/**
+	 * One NocoDB link column as a BaseColumn: the table it links to, and whether it holds many.
+	 *
+	 * @param array<string, mixed>  $column    The column.
+	 * @param array<string, string> $namesById Table titles by NocoDB table id.
+	 *
+	 * @return BaseColumn
+	 */
+	private function linkColumn(array $column, array $namesById): BaseColumn {
+		$options = (array) ($column['colOptions'] ?? []);
+
+		return new BaseColumn(
+			name: self::title(item: $column),
+			type: BaseColumn::TYPE_LINK,
+			linkTable: ($namesById[(string) ($options['fk_related_model_id'] ?? '')] ?? null),
+			multiple: (($options['type'] ?? 'mm') !== 'bt'),
+			primary: self::isPrimary(column: $column)
+		);
+	}//end linkColumn()
+
+	/**
+	 * Whether a NocoDB column is its table's primary value column.
+	 *
+	 * @param array<string, mixed> $column The column.
+	 *
+	 * @return bool
+	 */
+	private static function isPrimary(array $column): bool {
+		return (($column['pv'] ?? false) === true);
+	}//end isPrimary()
 
 	/**
 	 * One record's values by column title.
@@ -336,120 +323,11 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 		$values = [];
 		foreach ($columns as $column) {
 			$name = self::title(item: $column);
-			$values[$name] = self::value(raw: ($record[$name] ?? null), type: (string) ($column['uidt'] ?? ''));
+			$values[$name] = $this->cells->of(raw: ($record[$name] ?? null), type: (string) ($column['uidt'] ?? ''));
 		}
 
 		return $values;
 	}//end row()
-
-	/**
-	 * One cell as a neutral value.
-	 *
-	 * @param mixed  $raw  The cell as the records API gives it.
-	 * @param string $type The column type.
-	 *
-	 * @return mixed
-	 */
-	private static function value(mixed $raw, string $type): mixed {
-		if ($raw === null || $raw === '') {
-			return null;
-		}
-
-		if (in_array($type, self::LINKS, true) === true) {
-			return self::linkIds(raw: $raw);
-		}
-
-		return match ($type) {
-			'MultiSelect' => self::options(raw: $raw),
-			'Attachment' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'title', 'size' => 'size', 'mime' => 'mimetype', 'url' => 'url']),
-			'Checkbox' => (bool) $raw,
-			'Number', 'Rating', 'Year' => self::number(raw: $raw, integer: true),
-			'Decimal', 'Currency', 'Percent', 'Duration' => self::number(raw: $raw, integer: false),
-			default => $raw,
-		};
-	}//end value()
-
-	/**
-	 * The linked row ids of a link cell: one record object or a list of them; a bare count is no link.
-	 *
-	 * @param mixed $raw The cell.
-	 *
-	 * @return list<string>
-	 */
-	private static function linkIds(mixed $raw): array {
-		if (is_array($raw) === false) {
-			return [];
-		}
-
-		if (array_is_list($raw) === false) {
-			$raw = [$raw];
-		}
-
-		$ids = [];
-		foreach ($raw as $link) {
-			$id = self::linkId(link: $link);
-			if ($id !== null) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
-	}//end linkIds()
-
-	/**
-	 * The row id one link names: the linked record's `Id` (or `id`), or a bare id.
-	 *
-	 * @param mixed $link One linked record, or its id.
-	 *
-	 * @return string|null The row id, or null when the link names none.
-	 */
-	private static function linkId(mixed $link): ?string {
-		$id = $link;
-		if (is_array($link) === true) {
-			$id = ($link['Id'] ?? $link['id'] ?? null);
-		}
-
-		if (is_scalar($id) === false) {
-			return null;
-		}
-
-		return (string) $id;
-	}//end linkId()
-
-	/**
-	 * The labels of a multi-select cell, which NocoDB gives comma separated.
-	 *
-	 * @param mixed $raw The cell.
-	 *
-	 * @return list<string>
-	 */
-	private static function options(mixed $raw): array {
-		if (is_array($raw) === true) {
-			return array_values(array_map('strval', $raw));
-		}
-
-		return array_values(array_filter(array_map('trim', explode(',', (string) $raw)), static fn (string $label): bool => $label !== ''));
-	}//end options()
-
-	/**
-	 * A numeric cell as a number; anything else is kept as given.
-	 *
-	 * @param mixed $raw     The cell.
-	 * @param bool  $integer Whether the column holds whole numbers.
-	 *
-	 * @return mixed
-	 */
-	private static function number(mixed $raw, bool $integer): mixed {
-		if (is_numeric($raw) === false) {
-			return $raw;
-		}
-
-		if ($integer === true) {
-			return (int) $raw;
-		}
-
-		return (float) $raw;
-	}//end number()
 
 	/**
 	 * The `title` of an item.
@@ -461,4 +339,22 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	private static function title(array $item): string {
 		return trim((string) ($item['title'] ?? ''));
 	}//end title()
+
+	/**
+	 * The field-type tables, read once per process from nocodb-field-types.json beside this class.
+	 *
+	 * `computed` lists the NocoDB column types without a stored value of their own, which are not
+	 * read as columns; `types` maps NocoDB column types to the neutral BaseColumn type they read as.
+	 * Any other type reads as a string.
+	 *
+	 * @return array{computed: list<string>, types: array<string, string>} The tables.
+	 */
+	private static function fieldTypes(): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__ . '/nocodb-field-types.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables;
+	}//end fieldTypes()
 }//end class

@@ -1,0 +1,948 @@
+{
+    "tables": {
+        "openregister_actions": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "slug": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255,
+                        "default": null
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "version": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 20,
+                        "default": "1.0.0"
+                    }
+                ],
+                "status": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20,
+                        "default": "draft"
+                    }
+                ],
+                "event_type": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "engine": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 50
+                    }
+                ],
+                "workflow_id": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "mode": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 10,
+                        "default": "sync"
+                    }
+                ],
+                "execution_order": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "timeout": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 30
+                    }
+                ],
+                "on_failure": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20,
+                        "default": "reject"
+                    }
+                ],
+                "on_timeout": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20,
+                        "default": "reject"
+                    }
+                ],
+                "on_engine_down": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20,
+                        "default": "allow"
+                    }
+                ],
+                "filter_condition": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "configuration": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "mapping": [
+                    "integer",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "schemas": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "registers": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "schedule": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 100,
+                        "default": null
+                    }
+                ],
+                "max_retries": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 3
+                    }
+                ],
+                "retry_policy": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20,
+                        "default": "exponential"
+                    }
+                ],
+                "enabled": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": true
+                    }
+                ],
+                "owner": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64,
+                        "default": null
+                    }
+                ],
+                "application": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64,
+                        "default": null
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64,
+                        "default": null
+                    }
+                ],
+                "last_executed_at": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "execution_count": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "success_count": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "failure_count": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "deleted": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ]
+            },
+            "indexes": {
+                "or_actions_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "or_actions_slug_idx": [
+                    [
+                        "slug"
+                    ],
+                    true
+                ],
+                "or_actions_status_idx": [
+                    [
+                        "status"
+                    ],
+                    false
+                ],
+                "or_actions_enabled_idx": [
+                    [
+                        "enabled"
+                    ],
+                    false
+                ],
+                "or_actions_schedule_idx": [
+                    [
+                        "schedule"
+                    ],
+                    false
+                ],
+                "or_actions_deleted_idx": [
+                    [
+                        "deleted"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_action_logs": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "action_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "action_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "event_type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36,
+                        "default": null
+                    }
+                ],
+                "schema_id": [
+                    "integer",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "register_id": [
+                    "integer",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "engine": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 50
+                    }
+                ],
+                "workflow_id": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "status": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "duration_ms": [
+                    "integer",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "request_payload": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "response_payload": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "error_message": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "attempt": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 1
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_actlog_action_id_idx": [
+                    [
+                        "action_id"
+                    ],
+                    false
+                ],
+                "or_actlog_action_uuid_idx": [
+                    [
+                        "action_uuid"
+                    ],
+                    false
+                ],
+                "or_actlog_object_uuid_idx": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "or_actlog_status_idx": [
+                    [
+                        "status"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_email_links": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "mail_account_id": [
+                    "integer",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "mail_message_id": [
+                    "integer",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "mail_message_uid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "subject": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "sender": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "mail_date": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "integer",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "schema_id": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "linked_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "linked_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "email_links_msg_idx": [
+                    [
+                        "mail_account_id",
+                        "mail_message_id"
+                    ],
+                    false
+                ],
+                "email_links_sender_idx": [
+                    [
+                        "sender"
+                    ],
+                    false
+                ],
+                "email_links_obj_idx": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "email_links_unique_idx": [
+                    [
+                        "mail_account_id",
+                        "mail_message_id",
+                        "object_uuid"
+                    ],
+                    true
+                ]
+            }
+        },
+        "openregister_contact_links": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "contact_uid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "addressbook_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "contact_uri": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 512
+                    }
+                ],
+                "display_name": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "email": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "role": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "linked_by": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "linked_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_contact_object": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "idx_contact_uid": [
+                    [
+                        "contact_uid"
+                    ],
+                    false
+                ],
+                "idx_contact_role": [
+                    [
+                        "role"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_deck_links": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "board_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "stack_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "card_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "card_title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "linked_by": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "linked_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_deck_object_card": [
+                    [
+                        "object_uuid",
+                        "card_id"
+                    ],
+                    true
+                ],
+                "idx_deck_object": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "idx_deck_board": [
+                    [
+                        "board_id"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_selection_lists": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "category": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "retention_years": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "action": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 50,
+                        "default": "vernietigen"
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "schema_overrides": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null,
+                        "comment": "JSON map of schema UUID to override retention years"
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255,
+                        "default": null
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ]
+            },
+            "indexes": {
+                "sl_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "sl_category_idx": [
+                    [
+                        "category"
+                    ],
+                    false
+                ],
+                "sl_organisation_idx": [
+                    [
+                        "organisation"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_destruction_lists": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "status": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 50,
+                        "default": "pending_review"
+                    }
+                ],
+                "objects": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null,
+                        "comment": "JSON array of object UUIDs"
+                    }
+                ],
+                "approved_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255,
+                        "default": null
+                    }
+                ],
+                "approved_at": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "notes": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255,
+                        "default": null
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ]
+            },
+            "indexes": {
+                "dl_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "dl_status_idx": [
+                    [
+                        "status"
+                    ],
+                    false
+                ],
+                "dl_organisation_idx": [
+                    [
+                        "organisation"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

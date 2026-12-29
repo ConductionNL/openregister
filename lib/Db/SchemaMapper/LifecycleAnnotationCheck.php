@@ -125,12 +125,24 @@ final class LifecycleAnnotationCheck {
 		}
 
 		$annotation->faults()->refuseInvalid(errors: $this->blocking(errors: $errors));
-		$this->logger->warning(
-			$annotation->label() . ' is invalid; it was stored as written and the lifecycle listener still acts on it: '
-			. implode(' ', array_map(static fn (array $err) => $err['message'], $errors))
-		);
+		$this->warnStored(label: $annotation->label(), errors: $errors);
 		$this->discarded?->record(family: 'x-openregister-lifecycle', schema: $schema, errors: $errors);
 	}//end check()
+
+	/**
+	 * Log that an invalid lifecycle block was stored as written.
+	 *
+	 * @param string                                           $label  The annotation's label.
+	 * @param array<int, array{code: string, message: string}> $errors The validator's errors.
+	 *
+	 * @return void
+	 */
+	private function warnStored(string $label, array $errors): void {
+		$this->logger->warning(
+			$label . ' is invalid; it was stored as written and the lifecycle listener still acts on it: '
+			. implode(' ', array_map(static fn (array $err) => $err['message'], $errors))
+		);
+	}//end warnStored()
 
 	/**
 	 * The errors that refuse the save.

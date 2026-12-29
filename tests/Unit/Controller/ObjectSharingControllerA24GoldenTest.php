@@ -36,6 +36,11 @@ use OCA\OpenRegister\Service\Rbac\GrantRequest;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\MapperBackedSchemaCatalog;
 use OCA\OpenRegister\Controller\ObjectSharingController;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectSharingGranter;
+use OCA\OpenRegister\Controller\Support\ObjectSharingReads;
+use OCA\OpenRegister\Controller\Support\ObjectSharingStores;
+use OCA\OpenRegister\Controller\Support\ObjectSharingTargets;
+use OCA\OpenRegister\Controller\Support\ObjectSharingWrites;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -106,10 +111,19 @@ class ObjectSharingControllerA24GoldenTest extends TestCase {
 		return new ObjectSharingController(
 			request: $request,
 			services: new ObjectSharingControllerServices(
-				objectService: $this->objects,
-				catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas),
-				sharing: $this->sharing,
-				logger: $this->logger
+				reads: new ObjectSharingReads(
+					targets: new ObjectSharingTargets(
+						objectService: $this->objects,
+						catalog: new MapperBackedSchemaCatalog(registers: $registers, schemas: $schemas)
+					),
+					logger: $this->logger
+				),
+				writes: new ObjectSharingWrites(
+					stores: new ObjectSharingStores(
+						sharing: $this->sharing
+					),
+					granter: new ObjectSharingGranter()
+				)
 			)
 		);
 	}
@@ -147,10 +161,19 @@ class ObjectSharingControllerA24GoldenTest extends TestCase {
 		$controller = new ObjectSharingController(
 			request: $this->createMock(IRequest::class),
 			services: new ObjectSharingControllerServices(
-				objectService: $this->objects,
-				catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->createMock(SchemaMapperInterface::class)),
-				sharing: $this->sharing,
-				logger: $this->logger
+				reads: new ObjectSharingReads(
+					targets: new ObjectSharingTargets(
+						objectService: $this->objects,
+						catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapperInterface::class), schemas: $this->createMock(SchemaMapperInterface::class))
+					),
+					logger: $this->logger
+				),
+				writes: new ObjectSharingWrites(
+					stores: new ObjectSharingStores(
+						sharing: $this->sharing
+					),
+					granter: new ObjectSharingGranter()
+				)
 			)
 		);
 

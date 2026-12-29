@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
-use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
@@ -196,7 +195,6 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 			schemas: $schemas,
 			registers: $registers,
 			objects: $this->search,
-			reader: new ProcessingAnnotationReader(),
 			logger: $logger
 		);
 		$this->service = new DataSubjectRequestService(

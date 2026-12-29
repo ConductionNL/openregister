@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Config;
 
 use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface;
-use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
+use OCA\OpenRegister\Service\Configuration\GitLabFileReaderInterface;
 
 /**
  * The two git hosts a configuration can be fetched from, wired by DI autowiring.
@@ -35,13 +35,13 @@ final class ConfigurationGitSources {
 	 * Bundle the git hosts.
 	 *
 	 * @param GitHubFilesInterface   $github GitHub service.
-	 * @param GitLabHandlerInterface $gitlab GitLab service.
+	 * @param GitLabFileReaderInterface $gitlab GitLab project and file reads.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly GitHubFilesInterface $github,
-		public readonly GitLabHandlerInterface $gitlab,
+		public readonly GitLabFileReaderInterface $gitlab,
 	) {
 	}//end __construct()
 }//end class

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
@@ -42,6 +43,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Mapping
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaPage
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
@@ -117,7 +119,8 @@ class SchemaMapperListAnswerAndGuardsTest extends TestCase {
 		$mapper = $this->mapper();
 
 		$this->assertSame([], (new ReflectionMethod(SchemaMapper::class, 'schemasWithFormerSlug'))->invoke($mapper, '   ', 5));
-		$this->assertSame([], (new ReflectionMethod(SchemaMapper::class, 'findByFormerSlug'))->invoke($mapper, '', new ListQuery(limit: 5), false));
+		$page = new SchemaPage(query: new ListQuery(limit: 5), multitenancy: false);
+		$this->assertSame([], (new ReflectionMethod(SchemaMapper::class, 'findByFormerSlug'))->invoke($mapper, '', $page));
 	}//end testABlankSlugFindsNoFormerSlugSchema()
 
 	/**

@@ -139,9 +139,9 @@ class ScheduledMessageSweepTest extends TestCase {
 		return new ScheduledMessageDelivery(dispatcher: $dispatcher);
 	}//end dispatcher()
 
-	private function attempt(string $worker = 'w1'): ClaimAttempt {
+	private function attemptCall(string $worker = 'w1'): ClaimAttempt {
 		return new ClaimAttempt(worker: $worker, at: new DateTimeImmutable(self::NOW));
-	}//end attempt()
+	}//end attemptCall()
 
 	private static function row(array $extra = []): array {
 		return $extra + [
@@ -161,14 +161,14 @@ class ScheduledMessageSweepTest extends TestCase {
 		$store = $this->store([self::row()]);
 		$sweep = new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent', 'response' => ['sid' => 'SM1']]));
 
-		$this->assertSame(['sent' => 1, 'failed' => 0, 'skipped' => 0], $sweep->run($this->attempt()));
+		$this->assertSame(['sent' => 1, 'failed' => 0, 'skipped' => 0], $sweep->run($this->attemptCall()));
 		$this->assertSame([['source' => 'twilio-sms', 'path' => 'Messages.json', 'body' => ['To' => '+31600000000', 'Body' => 'Uw afspraak']]], $this->dispatched);
 		$this->assertSame('sent', $store->rows['1']['state']);
 		$this->assertSame(1, $store->rows['1']['attempts']);
 		$this->assertSame('<m1@or>', $store->rows['1']['messageId']);
 		$this->assertSame(['sid' => 'SM1'], $store->rows['1']['response']);
 
-		$this->assertSame(['sent' => 0, 'failed' => 0, 'skipped' => 0], $sweep->run($this->attempt()), 'a sent message is not opened again');
+		$this->assertSame(['sent' => 0, 'failed' => 0, 'skipped' => 0], $sweep->run($this->attemptCall()), 'a sent message is not opened again');
 		$this->assertCount(1, $this->dispatched);
 	}
 
@@ -177,8 +177,8 @@ class ScheduledMessageSweepTest extends TestCase {
 		$store->snapshot = [self::row()];
 		$dispatcher = $this->dispatcher(['status' => 'sent', 'response' => []]);
 
-		$first  = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $dispatcher))->run($this->attempt('w1'));
-		$second = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $dispatcher))->run($this->attempt('w2'));
+		$first  = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $dispatcher))->run($this->attemptCall('w1'));
+		$second = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $dispatcher))->run($this->attemptCall('w2'));
 
 		$this->assertSame(1, $first['sent']);
 		$this->assertSame(['sent' => 0, 'failed' => 0, 'skipped' => 1], $second, 'the stale reader loses the compare-and-set');
@@ -193,7 +193,7 @@ class ScheduledMessageSweepTest extends TestCase {
 			self::row(['id' => '4', 'sendAt' => 'next monday-ish']),
 		]);
 
-		$tally = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attempt());
+		$tally = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attemptCall());
 
 		$this->assertSame(['sent' => 0, 'failed' => 0, 'skipped' => 3], $tally, 'the cancelled row is never opened');
 		$this->assertSame([], $this->dispatched);
@@ -202,7 +202,7 @@ class ScheduledMessageSweepTest extends TestCase {
 	public function testAStaleClaimIsTakenOver(): void {
 		$store = $this->store([self::row(['state' => 'claimed', 'attempts' => 1, 'claimedBy' => 'dead', 'claimedAt' => '2026-11-16T07:00:00+00:00'])]);
 
-		$tally = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attempt('w2'));
+		$tally = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attemptCall('w2'));
 
 		$this->assertSame(1, $tally['sent']);
 		$this->assertSame('w2', $store->rows['1']['claimedBy']);
@@ -212,7 +212,7 @@ class ScheduledMessageSweepTest extends TestCase {
 	public function testADegradedSendGoesBackToPendingWithItsCause(): void {
 		$store = $this->store([self::row()]);
 
-		$tally = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['unavailable' => true, 'cause' => 'upstream-service-down'])))->run($this->attempt());
+		$tally = (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['unavailable' => true, 'cause' => 'upstream-service-down'])))->run($this->attemptCall());
 
 		$this->assertSame(['sent' => 0, 'failed' => 1, 'skipped' => 0], $tally);
 		$this->assertSame('pending', $store->rows['1']['state']);
@@ -223,11 +223,11 @@ class ScheduledMessageSweepTest extends TestCase {
 	public function testTheLastAttemptIsParkedNotRetried(): void {
 		$store = $this->store([self::row(['attempts' => ScheduledMessagePolicy::MAX_ATTEMPTS - 1])]);
 
-		(new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(new RuntimeException('smtp down'))))->run($this->attempt());
+		(new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(new RuntimeException('smtp down'))))->run($this->attemptCall());
 
 		$this->assertSame('parked', $store->rows['1']['state']);
 		$this->assertSame('dispatch failed', $store->rows['1']['lastError']);
-		$this->assertSame(['sent' => 0, 'failed' => 0, 'skipped' => 0], (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attempt()));
+		$this->assertSame(['sent' => 0, 'failed' => 0, 'skipped' => 0], (new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attemptCall()));
 	}
 
 	public function testOnePassTakesAtMostTheSweepLimit(): void {
@@ -236,7 +236,7 @@ class ScheduledMessageSweepTest extends TestCase {
 			$rows[] = self::row(['id' => (string)$i]);
 		}
 
-		$tally = (new ScheduledMessageSweep($this->store($rows), new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attempt());
+		$tally = (new ScheduledMessageSweep($this->store($rows), new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent'])))->run($this->attemptCall());
 
 		$this->assertSame(ScheduledMessagePolicy::SWEEP_LIMIT, $tally['sent']);
 	}
@@ -254,7 +254,7 @@ class ScheduledMessageSweepTest extends TestCase {
 			->with($this->callback(static fn (array $m): bool => $m['id'] === '1' && $m['objectUuid'] === 'case-1' && $m['messageId'] === '<new@or>'));
 		$audit->expects($this->never())->method('failed');
 
-		(new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent', 'messageId' => '<new@or>']), $audit))->run($this->attempt());
+		(new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['status' => 'sent', 'messageId' => '<new@or>']), $audit))->run($this->attemptCall());
 
 		$this->assertSame('<new@or>', $store->rows['1']['messageId']);
 	}
@@ -276,7 +276,7 @@ class ScheduledMessageSweepTest extends TestCase {
 			}
 		);
 
-		(new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['unavailable' => true, 'cause' => 'upstream_service_down']), $audit))->run($this->attempt());
+		(new ScheduledMessageSweep($store, new ScheduledMessagePolicy(), $this->dispatcher(['unavailable' => true, 'cause' => 'upstream_service_down']), $audit))->run($this->attemptCall());
 
 		$this->assertSame(['1' => [1, 'pending', 'upstream_service_down'], '2' => [5, 'parked', 'upstream_service_down']], $outcomes);
 	}

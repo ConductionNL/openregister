@@ -135,4 +135,12 @@ class MagicMapperTableListingTest extends TestCase {
 
 		$this->assertSame(['u-1', 'u-2'], $mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), [['a' => 1], ['a' => 2]]));
 	}//end testSaveObjectsSavesEachAndSkipsNone()
+
+	public function testSaveObjectsLeavesOutARowThatReturnedNoUuid(): void {
+		[$register, $schema] = $this->table();
+		$mapper = $this->mapper();
+		$mapper->method('saveObjectToRegisterSchemaTable')->willReturnOnConsecutiveCalls('u-1', '', 'u-3');
+
+		$this->assertSame(['u-1', 'u-3'], $mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), [['a' => 1], ['a' => 2], ['a' => 3]]));
+	}//end testSaveObjectsLeavesOutARowThatReturnedNoUuid()
 }//end class

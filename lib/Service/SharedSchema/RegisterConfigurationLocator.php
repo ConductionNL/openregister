@@ -291,7 +291,7 @@ class RegisterConfigurationLocator {
 				continue;
 			}
 
-			if (isset($base[$key]) === true && is_array($base[$key]) === true && is_array($value) === true) {
+			if (is_array($base[$key] ?? null) === true && is_array($value) === true) {
 				$base[$key] = self::deepMerge(base: $base[$key], overlay: $value);
 				continue;
 			}

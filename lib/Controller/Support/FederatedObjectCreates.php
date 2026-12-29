@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -42,6 +44,13 @@ final class FederatedObjectCreates {
 	private readonly FederatedObjectChanges $changes;
 
 	/**
+	 * Renders a saved object for the share (it keeps no state of its own).
+	 *
+	 * @var FederatedShareReach
+	 */
+	private readonly FederatedShareReach $reach;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederationControllerServices $services The federation controller services.
@@ -54,6 +63,7 @@ final class FederatedObjectCreates {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->changes = new FederatedObjectChanges(services: $services);
+		$this->reach   = new FederatedShareReach(services: $services);
 	}//end __construct()
 
 	/**
@@ -153,6 +163,31 @@ final class FederatedObjectCreates {
 
 		return $saved;
 	}//end saveNewObjectInPlace()
+
+	/**
+	 * Save a new object the share admits and answer with it rendered, or with the failure.
+	 *
+	 * @param FederatedShare       $share The writable share the object is created through.
+	 * @param array<string, mixed> $data  The request body without the token and route.
+	 *
+	 * @return JSONResponse 201 with the object, or 500.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	public function createdResponse(FederatedShare $share, array $data): JSONResponse {
+		try {
+			$saved = $this->saveNewObjectInPlace(share: $share, data: $data);
+		} catch (Throwable $e) {
+			$this->logger->error('[Federation] create object failed: ' . $e->getMessage());
+			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		if ($saved === null) {
+			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new JSONResponse(data: $this->reach->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
+	}//end createdResponse()
 
 	/**
 	 * Remove an object a token create stored outside the share's organisation.
