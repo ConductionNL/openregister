@@ -2042,3 +2042,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T18:15:25Z bb-7 run-end 52m reason:other: time used stories:ConductionNL/keepiq#2458
 2026-12-29T18:16:16Z bb-8 end ConductionNL/humaniq#1748 three scenario tests (humaniq#2088, #2089, #2092); defect stories humaniq#2087, #2091, #2093
 - 2026-12-29T18:16:16Z bb-8 run-end 45m reason:other: the four humaniq scenarios left need dossiq, a seeded host or a defect fix first, recorded on humaniq#1748; review queue fully reviewed stories:ConductionNL/humaniq#1748,ConductionNL/humaniq#2087,ConductionNL/humaniq#2091,ConductionNL/humaniq#2093
+2026-12-29T18:19:37Z bb-12 end ConductionNL/shillinq#4223 PR shillinq#5031 (two N-Z scenario tests and the Cbcr probe fix); ConductionNL/nextcloud-vue#3766 started (spec and row api-call confirm, branch pushed, claim kept)
+- 2026-12-29T18:19:37Z bb-12 run-end 48m reason:other: time used (55-minute run), story in progress stories:ConductionNL/shillinq#4223,ConductionNL/nextcloud-vue#3766
