@@ -1781,6 +1781,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T12:14:58Z bb-7 run-end 48m reason:other: time used; rest of the review queue claimed by siblings stories:ConductionNL/learniq#3615
 2026-12-29T11:50:47Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:34:56Z bb-2 end ConductionNL/versioniq#1207 three coverage slices (PRs 1486, 1487, 1489); reviews: integriq#5857, shillinq#4991, portaliq#5838, buildiq#2858, buildiq#2859 approved
+- 2026-12-29T12:34:56Z bb-2 run-end 45m reason:other: review and slice claims mostly lost to sibling workers; queue left to them stories:ConductionNL/versioniq#1207
 2026-12-29T11:57:54Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:12:50Z bb-3 end ConductionNL/hermiq#2604 slice PR hermiq#2996 (flow-authoring graph naming test); reviewed humaniq#2042
