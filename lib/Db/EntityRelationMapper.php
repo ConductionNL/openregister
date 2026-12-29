@@ -796,8 +796,9 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			(new EntityRelationGuardedLink(db: $this->db, tableName: $this->getTableName()))
-				->swap(relation: $relation, decisionUuid: $decisionUuid, expectedUuid: $expectedUuid);
+			$linked = clone $relation;
+			$linked->setDecisionUuid($decisionUuid);
+			(new EntityRelationGuardedLink(db: $this->db, tableName: $this->getTableName()))->swap(relation: $linked, expectedUuid: $expectedUuid);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);

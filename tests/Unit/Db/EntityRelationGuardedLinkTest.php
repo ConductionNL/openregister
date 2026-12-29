@@ -39,13 +39,16 @@ final class EntityRelationGuardedLinkTest extends TestCase
 	use RecordsQueries;
 
 	/**
-	 * A relation with id 9.
+	 * A relation with id 9, pointed at the given decision.
+	 *
+	 * @param string $decisionUuid The decision's uuid.
 	 *
 	 * @return EntityRelation
 	 */
-	private function relation(): EntityRelation {
+	private function relation(string $decisionUuid): EntityRelation {
 		$relation = new EntityRelation();
 		$relation->setId(9);
+		$relation->setDecisionUuid($decisionUuid);
 
 		return $relation;
 	}//end relation()
@@ -65,7 +68,7 @@ final class EntityRelationGuardedLinkTest extends TestCase
 	 * @return void
 	 */
 	public function testAnExpectedLinkIsComparedExactly(): void {
-		$this->link()->swap(relation: $this->relation(), decisionUuid: 'd-2', expectedUuid: 'd-1');
+		$this->link()->swap(relation: $this->relation(decisionUuid: 'd-2'), expectedUuid: 'd-1');
 
 		$this->assertSame('update(openregister_entity_relations) set(decision_uuid, :p0) where(eq(id, :p1)) andWhere(eq(decision_uuid, :p2)) executeStatement()', $this->sql());
 		$this->assertSame(['d-2', 9, 'd-1'], [$this->bound(':p0'), $this->bound(':p1'), $this->bound(':p2')]);
@@ -77,7 +80,7 @@ final class EntityRelationGuardedLinkTest extends TestCase
 	 * @return void
 	 */
 	public function testNoExpectedLinkMatchesAnEmptyStoredLink(): void {
-		$this->link()->swap(relation: $this->relation(), decisionUuid: 'd-1', expectedUuid: '');
+		$this->link()->swap(relation: $this->relation(decisionUuid: 'd-1'), expectedUuid: '');
 
 		$this->assertSame('update(openregister_entity_relations) set(decision_uuid, :p0) where(eq(id, :p1)) andWhere(orX(isNull(decision_uuid), eq(decision_uuid, :p2))) executeStatement()', $this->sql());
 		$this->assertSame('', $this->bound(':p2'));
@@ -94,6 +97,6 @@ final class EntityRelationGuardedLinkTest extends TestCase
 		$this->expectException(DecisionConflictException::class);
 		$this->expectExceptionMessage('The relation was decided by somebody else in the meantime.');
 
-		$this->link()->swap(relation: $this->relation(), decisionUuid: 'd-2', expectedUuid: null);
+		$this->link()->swap(relation: $this->relation(decisionUuid: 'd-2'), expectedUuid: null);
 	}//end testNoUpdatedRowIsAConflict()
 }//end class

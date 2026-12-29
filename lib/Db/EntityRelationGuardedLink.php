@@ -58,8 +58,7 @@ final class EntityRelationGuardedLink
 	/**
 	 * Point a relation at a decision while the stored link is still the expected one.
 	 *
-	 * @param EntityRelation $relation     The stored relation.
-	 * @param string         $decisionUuid The decision's uuid.
+	 * @param EntityRelation $relation     The stored relation, already carrying the decision's uuid it is to point at.
 	 * @param string|null    $expectedUuid The link the caller read before deciding (null or empty: none).
 	 *
 	 * @return void
@@ -68,10 +67,10 @@ final class EntityRelationGuardedLink
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
-	public function swap(EntityRelation $relation, string $decisionUuid, ?string $expectedUuid): void {
+	public function swap(EntityRelation $relation, ?string $expectedUuid): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->tableName)
-			->set('decision_uuid', $qb->createNamedParameter($decisionUuid))
+			->set('decision_uuid', $qb->createNamedParameter($relation->getDecisionUuid()))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($relation->getId(), IQueryBuilder::PARAM_INT)));
 		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
 
