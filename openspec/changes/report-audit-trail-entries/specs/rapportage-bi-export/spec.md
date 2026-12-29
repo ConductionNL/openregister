@@ -10,7 +10,7 @@ A template with data source `auditTrail` MAY carry a section of type `entries`. 
 - THEN each readable entry in the period is one row, newest first and then the later id first, the changed column names the changed fields joined by `, `, and every writer renders the rows as a table
 
 #### Scenario: Rights
-@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportAuditTrailCountsTest::testEntriesOfObjectsTheUserMayNotReadAreNotCounted, the readable trail the entry list reads}
+@e2e exclude {report engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportAuditTrailCountsTest::testAnEntriesSectionListsTheReadableEntriesNewestFirst (the clerk reads only the entries of objects the clerk may read)}
 - GIVEN a user who may not read some objects
 - WHEN the user renders the entry list
 - THEN entries about those objects are not listed
