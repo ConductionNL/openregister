@@ -1149,3 +1149,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T20:13:40Z cb-6 start
 - pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL
 2026-12-29T20:22:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:38:43Z cb-4 end integriq#5872 PR 5894 open; integriq#5160 slices PR 5895 5896; reviews: portaliq#5610 FIXED, openregister#21191 CHANGES; openregister#21794 review post refused by safety check, unclaimed
+- 2026-12-29T20:38:43Z cb-4 run-end 43m reason:other: time used stories:ConductionNL/integriq#5872,ConductionNL/integriq#5160,ConductionNL/keepiq#2952
