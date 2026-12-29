@@ -48,6 +48,8 @@ final class ObjectFilterRun
 	 * @param array<string, mixed> $properties The schema's declared properties.
 	 * @param bool                 $isPostgres Whether the active platform is PostgreSQL.
 	 * @param bool                 $isSqlite   Whether the active platform is SQLite.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly TableFilterRun $table,
