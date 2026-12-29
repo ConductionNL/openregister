@@ -2770,3 +2770,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T19:14:29Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:21:14Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:28:20Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:08:33Z dd-3 end ConductionNL/openregister#19163,#20060,#19768,#19453 FIXED (conflicts resolved); #18475 APPROVE; #18714 review post refused by auto mode, unclaimed
+- 2026-12-29T20:08:33Z dd-3 run-end 40m reason:other: review queue empty at the end, assigned stories claimed by siblings or outside this session's repo scope stories:ConductionNL/openregister#19163,ConductionNL/openregister#18475,ConductionNL/openregister#20060,ConductionNL/openregister#19768,ConductionNL/openregister#19453
