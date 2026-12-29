@@ -117,3 +117,4 @@
 - 2026-12-28T15:29:10Z rc-8 run-end 17m reason:other: about 45 minutes used, story in review stories:ConductionNL/openregister#20713
 - 2026-12-28T15:48:37Z rc-8 end reviews: pipelinq#6387 approved, dossiq#10876 fixed (billing-line tests), decidiq#3502 changes requested, pipelinq#5921 approved (empty diff); the run-end line at 15:29 was written early
 - 2026-12-28T15:48:37Z rc-8 run-end 37m reason:other: openregister#20713 in review as PR 20719, four reviews posted, the remaining queue entries were held by siblings stories:ConductionNL/openregister#20713
+2026-12-29T12:24:39Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
