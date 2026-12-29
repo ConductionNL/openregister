@@ -1363,9 +1363,27 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T15:04:41Z cc-8 end ConductionNL/humaniq#2028 PR humaniq#2056 opened (audit source matched to openregister#21614's contract, recurring calendar events expanded); reviews: approved versioniq#1507 and openregister#21633; closed openregister#16890 as superseded by main; resolved the main conflict on openregister#16889 (f2877be, needs a fresh review)
 - 2026-12-29T15:04:41Z cc-8 run-end 35m reason:other: 45-minute window nearly used, wrapping up stories:ConductionNL/humaniq#2028,ConductionNL/openregister#16889,ConductionNL/openregister#16890
 2026-12-29T14:49:28Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:33:33Z cc-2 end reviews: dossiq#10782, openregister#19266 #16492 #19400, portaliq#5403 #5424 approved; openregister#19259 #18279 #17988 fixed and handed back; #19602 #19614 #19604 changes (superseded by base)
+- 2026-12-29T15:33:33Z cc-2 run-end 45m reason:other: review queue and conflicts worked for the full run, no story built stories:none
 2026-12-29T14:55:16Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:34:02Z cc-3 end ConductionNL/learniq#3614 four coverage slices (#4146 #4150 #4151 #4152); fixed conflict on openregister#17033
+- 2026-12-29T15:34:02Z cc-3 run-end 45m reason:other: review conflicts all claimed by siblings; used the time on coverage slices stories:ConductionNL/learniq#3614,ConductionNL/openregister#17033
 2026-12-29T15:00:58Z cc-7 end ConductionNL/.github#1175 all four tables prototypes STATE: done (3430 admin save + e2e, 3429 table view on store + schema/references, 3470 saveSchema + live dialog/tiles check); story closed; reviewed keepiq#2967 APPROVE; review progress on pipelinq#6002
 - 2026-12-29T15:00:58Z cc-7 run-end 38m reason:other: remaining queue PRs conflict with their base and are too large to resolve and review in the time left stories:ConductionNL/.github#1175
 2026-12-29T15:05:53Z cc-8 note humaniq#2056 gate-122 red (25 units over the maintainability limits), left for account cc's next run; PHPUnit risky fix pushed (2df8186)
 2026-12-29T15:10:42Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:51:43Z cc-5 end ConductionNL/workspace-demo#435 Collabora smoke check now reads richdocuments initial state; image run 52556900374 pending, claim kept
+- 2026-12-29T15:51:43Z cc-5 run-end 41m reason:story-done-next-taken stories:ConductionNL/workspace-demo#435,ConductionNL/learniq#3614
+2026-12-29T15:16:38Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:46:32Z cc-6 end ConductionNL/openregister#17037 slices UploadSettingsValues (#21662) and MagicSqliteUpsertStatement (#21673) tests opened
+- 2026-12-29T15:46:32Z cc-6 run-end 31m reason:other: review queue and stories held by siblings; two coverage slices done, stopped at the harness nudge stories:ConductionNL/openregister#17037
 2026-12-29T15:22:31Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:58:11Z cc-7 end ConductionNL/openregister#16961 slice PR #21678 (DeferredObjectEventJob::run); reviews: FIXED openregister#18406 (conflict), APPROVE humaniq#2063 keepiq#2972 keepiq#2976 versioniq#1513 larpinq#1662; thematiq#4102 post refused, unclaimed
+- 2026-12-29T15:58:11Z cc-7 run-end 38m reason:other: review queue empty and the remaining slices held by siblings, with under 8 minutes left stories:ConductionNL/openregister#16961
+2026-12-29T15:29:31Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:54:54Z cc-6 end reviews humaniq#2061, learniq#4148, planninq#1977 approved
+- 2026-12-29T15:54:54Z cc-6 run-end 39m reason:other: priority PRs needed nothing; siblings held story 435 and review queue at first; two coverage slices (openregister#21662, #21673) and three approvals done stories:ConductionNL/openregister#17037
+2026-12-29T15:41:16Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:52:04Z cc-1 progress: accepted openregister#16854; reviewed humaniq#1957 (FIXED), opencatalogi#4065 (APPROVE)
+2026-12-29T15:51:08Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
