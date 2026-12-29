@@ -59,6 +59,21 @@ interface TaskLookupInterface {
 	public function findByKey(string $key): array;
 
 	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * Unscoped by caller, like {@see findByKey()}: the kind is the creator's
+	 * own label, and the creator decides what it does with its own work.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return, between 1 and 500.
+	 *
+	 * @return array<int, Task> The open tasks; empty for a blank kind.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function findOpenByKind(string $kind, int $limit=100): array;
+
+	/**
 	 * Resolve, authorize and audit a verb's task WITHOUT running the verb.
 	 *
 	 * For a caller that must do work between the authorization and the

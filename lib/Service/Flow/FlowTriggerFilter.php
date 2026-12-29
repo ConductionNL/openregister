@@ -56,24 +56,48 @@ final class FlowTriggerFilter {
 	}//end __construct()
 
 	/**
-	 * Whether the flow should start for this firing.
+	 * The events whose trigger nodes can narrow with a filter.
 	 *
-	 * @param array<string, mixed>|null $graph   The flow's published graph, or null when unknown.
-	 * @param string                    $event   The event id that fired.
-	 * @param array<string, mixed>      $context The firing's context.
+	 * @var array<int, string>
+	 */
+	public const FILTERED_EVENTS = ['object.transitioned', 'object.updated', 'object.noteAdded'];
+
+	/**
+	 * Whether a firing needs the flow's published graph to be judged.
+	 *
+	 * Only a filtered event, or a change a flow run wrote (`ignoreWritesFrom`),
+	 * can be refused; every other firing is accepted without reading the graph.
+	 *
+	 * @param string               $event   The event id that fired.
+	 * @param array<string, mixed> $context The firing's context.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function accepts(?array $graph, string $event, array $context): bool {
-		$triggers = $this->objectTriggersFor(graph: ($graph ?? []), event: $event);
+	public function needsGraph(string $event, array $context): bool {
+		return in_array($event, self::FILTERED_EVENTS, true) === true
+			|| trim((string)($context[FlowFiringOrigin::FLOW] ?? '')) !== '';
+	}//end needsGraph()
+
+	/**
+	 * Whether the flow should start for this firing.
+	 *
+	 * @param array<string, mixed>|null $graph   The flow's published graph, or null when unknown.
+	 * @param FlowTrigger               $trigger The firing: the event id that fired and its context.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function accepts(?array $graph, FlowTrigger $trigger): bool {
+		$triggers = $this->objectTriggersFor(graph: ($graph ?? []), event: $trigger->event);
 		if ($triggers === []) {
 			return true;
 		}
 
 		foreach ($triggers as $config) {
-			if ($this->triggerAccepts(config: $config, context: $context) === true) {
+			if ($this->triggerAccepts(config: $config, context: $trigger->context) === true) {
 				return true;
 			}
 		}

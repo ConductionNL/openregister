@@ -772,7 +772,7 @@ class NotifierTest extends TestCase {
 	/**
 	 * Emergency self-granted access is announced with who, what, which verbs, until when and why.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function testPrepareBreakGlassTaken(): void {
 		$parsed = $this->renderSubject(
