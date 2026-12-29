@@ -692,58 +692,6 @@
               ]
             }
           }
-        },
-        {
-          "name": "create summariser agent",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// hermiq.agent-step runs an OpenRegister agent (the agents table), so the",
-                  "// fixture is created through the agents API, not as a register object.",
-                  "const b = pm.response.json()",
-                  "pm.test('agent fixture created', () => pm.expect(b.uuid, pm.response.text()).to.be.a('string'))",
-                  "pm.collectionVariables.set('agent', b.uuid || '')",
-                  "pm.collectionVariables.set('agentId', b.id || '')"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "OCS-APIRequest",
-                "value": "true"
-              },
-              {
-                "key": "Authorization",
-                "value": "Basic {{authToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"flow-engine-summariser-{{stamp}}\",\n  \"description\": \"Summarises a mailbox for the flow engine coverage\",\n  \"provider\": \"ollama\",\n  \"model\": \"{{agentModel}}\",\n  \"prompt\": \"You summarise messages in one short sentence.\",\n  \"active\": true\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/apps/openregister/api/agents",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "apps",
-                "openregister",
-                "api",
-                "agents"
-              ]
-            }
-          }
         }
       ]
     },
@@ -4363,50 +4311,6 @@
                 "integriq",
                 "source",
                 "{{ncSource}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "delete agent",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('agent deleted', () => pm.expect([200, 204, 404]).to.include(pm.response.code))"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "OCS-APIRequest",
-                "value": "true"
-              },
-              {
-                "key": "Authorization",
-                "value": "Basic {{authToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/apps/openregister/api/agents/{{agentId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "apps",
-                "openregister",
-                "api",
-                "agents",
-                "{{agentId}}"
               ]
             }
           }

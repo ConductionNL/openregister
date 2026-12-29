@@ -127,11 +127,6 @@ class McpDiscoveryService implements McpCatalogueInterface {
 			'description' => 'Event-driven HTTP callbacks. CRUD, test, view logs.',
 		],
 		[
-			'id' => 'chat',
-			'name' => 'AI Chat',
-			'description' => 'Conversational AI assistant for querying and managing register data.',
-		],
-		[
 			'id' => 'views',
 			'name' => 'Views',
 			'description' => 'Saved search/filter configurations for reusable data views.',
@@ -152,7 +147,6 @@ class McpDiscoveryService implements McpCatalogueInterface {
 		'audit',
 		'bulk',
 		'webhooks',
-		'chat',
 		'views',
 	];
 
@@ -170,7 +164,6 @@ class McpDiscoveryService implements McpCatalogueInterface {
 		'audit' => 'buildAuditCapability',
 		'bulk' => 'buildBulkCapability',
 		'webhooks' => 'buildWebhooksCapability',
-		'chat' => 'buildChatCapability',
 		'views' => 'buildViewsCapability',
 	];
 
@@ -572,44 +565,6 @@ class McpDiscoveryService implements McpCatalogueInterface {
 	];
 
 	/**
-	 * The endpoints of the chat capability.
-	 *
-	 * @var array<int|string, mixed>
-	 */
-	private const CHAT_ENDPOINTS = [
-		[
-			'method' => 'POST',
-			'path' => '/api/chat/send',
-			'description' => 'Send a message to the AI assistant. Body: { "message": "your question" }.',
-		],
-		[
-			'method' => 'GET',
-			'path' => '/api/chat/history',
-			'description' => 'Get chat message history.',
-		],
-		[
-			'method' => 'DELETE',
-			'path' => '/api/chat/history',
-			'description' => 'Clear chat history.',
-		],
-		[
-			'method' => 'GET',
-			'path' => '/api/conversations',
-			'description' => 'List all conversations.',
-		],
-		[
-			'method' => 'POST',
-			'path' => '/api/conversations',
-			'description' => 'Start a new conversation.',
-		],
-		[
-			'method' => 'GET',
-			'path' => '/api/conversations/{uuid}/messages',
-			'description' => 'Get messages in a conversation.',
-		],
-	];
-
-	/**
 	 * The endpoints of the views capability.
 	 *
 	 * @var array<int|string, mixed>
@@ -906,25 +861,6 @@ class McpDiscoveryService implements McpCatalogueInterface {
 			'endpoints' => self::WEBHOOKS_ENDPOINTS,
 		];
 	}//end buildWebhooksCapability()
-
-	/**
-	 * Build the chat capability detail
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod)
-	 *
-	 * @return array<string, mixed> Capability detail with endpoints and context
-	 *
-	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-tier-2-capability-detail-with-live-data
-	 */
-	private function buildChatCapability(): array {
-		return [
-			'id' => 'chat',
-			'name' => 'AI Chat',
-			'description' => 'Conversational AI assistant for querying register data.',
-			'context' => [],
-			'endpoints' => self::CHAT_ENDPOINTS,
-		];
-	}//end buildChatCapability()
 
 	/**
 	 * Build the views capability detail

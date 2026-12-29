@@ -27,8 +27,7 @@ assertions is the Newman collections:**
   responses.
 - `tests/integration/openregister-files-domain.postman_collection.json` — file
   actions / risk classification.
-- `tests/integration/openregister-chat-streaming.postman_collection.json` /
-  `agent-cms-testing.postman_collection.json` — chat / agent surfaces.
+- `agent-cms-testing.postman_collection.json` — agent surfaces.
 
 Run the Newman suite via `tests/newman/run-all.sh` and the integration
 collections via `tests/integration/` (`npm test` there).
@@ -43,7 +42,6 @@ collections via `tests/integration/` (`npm test` there).
 | `audit-content-versioning` | audit trail, versioning, deletion audit | crud |
 | `search-views` | search/filter, faceting, saved views | crud |
 | `files-templates` | file actions, risk classification, schema introspection | files-domain |
-| `chat-agents` | chat, activity, profile, contacts | chat-streaming + agent-cms |
 | `graphql-mcp` | GraphQL, MCP discovery, AI MCP tools | agent-cms |
 | `platform-admin` | health/status, settings, NC compat, OTAP | crud + auth-matrix |
 | `security-rbac` | auth methods, RBAC scopes, row/field security, tenant isolation | auth-matrix |

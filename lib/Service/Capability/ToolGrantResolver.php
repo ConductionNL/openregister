@@ -938,10 +938,9 @@ class ToolGrantResolver {
 			// indexed only that, so a grant written in the underscored form
 			// matched nothing.
 			//
-			// That is not a hypothetical: the agent editor's own endpoint
-			// (`AgentsController::tools()` → hermiq's ToolRegistry) returns the
-			// UNDERSCORED name, so an operator copying an id from the UI writes a
-			// grant that resolves to zero tools. Measured 2026-08-17: an agent
+			// That is not a hypothetical: the agent editor's tool list (hermiq's
+			// ToolRegistry) returns the UNDERSCORED name, so an operator copying
+			// an id from the UI writes a grant that resolves to zero tools. Measured 2026-08-17: an agent
 			// granted five underscored ids reported it had no tools whatsoever,
 			// and the failure is silent — `resolvesToNothing()` fires only when
 			// EVERY grant misses, so a half-underscored list degrades quietly.

@@ -73,7 +73,7 @@ class McpDiscoveryServiceTest extends TestCase {
 		$result = $this->service->getCatalog();
 		$capabilityIds = array_column($result['capabilities'], 'id');
 
-		$expected = ['registers', 'schemas', 'objects', 'search', 'files', 'audit', 'bulk', 'webhooks', 'chat', 'views'];
+		$expected = ['registers', 'schemas', 'objects', 'search', 'files', 'audit', 'bulk', 'webhooks', 'views'];
 		$this->assertSame($expected, $capabilityIds);
 	}
 
@@ -102,7 +102,7 @@ class McpDiscoveryServiceTest extends TestCase {
 	public function testGetCapabilityIds(): void {
 		$ids = $this->service->getCapabilityIds();
 
-		$this->assertCount(10, $ids);
+		$this->assertCount(9, $ids);
 		$this->assertContains('registers', $ids);
 		$this->assertContains('schemas', $ids);
 		$this->assertContains('objects', $ids);
@@ -111,7 +111,7 @@ class McpDiscoveryServiceTest extends TestCase {
 		$this->assertContains('audit', $ids);
 		$this->assertContains('bulk', $ids);
 		$this->assertContains('webhooks', $ids);
-		$this->assertContains('chat', $ids);
+		$this->assertNotContains('chat', $ids);
 		$this->assertContains('views', $ids);
 	}
 
@@ -192,11 +192,8 @@ class McpDiscoveryServiceTest extends TestCase {
 		$this->assertSame('webhooks', $result['id']);
 	}
 
-	public function testGetCapabilityDetailChat(): void {
-		$result = $this->service->getCapabilityDetail('chat');
-
-		$this->assertNotNull($result);
-		$this->assertSame('chat', $result['id']);
+	public function testTheRetiredChatCapabilityIsNotAdvertised(): void {
+		$this->assertNull($this->service->getCapabilityDetail('chat'));
 	}
 
 	public function testGetCapabilityDetailViews(): void {
