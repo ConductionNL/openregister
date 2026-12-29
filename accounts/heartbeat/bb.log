@@ -1846,3 +1846,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:00:00Z bb-10 run-end 43m reason:other: time used; review queue claimed by siblings stories:ConductionNL/.github#1354,ConductionNL/humaniq#1914,ConductionNL/integriq#5609,ConductionNL/integriq#5866
 - 2026-12-29T14:05:57Z bb-4 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:42:25Z bb-4 end ConductionNL/versioniq#1207 two slices written, both duplicates of open sibling PRs; PR #1502 closed, slices released
+- 2026-12-29T14:42:25Z bb-4 run-end 40m reason:other: queue claims and slices lost to siblings, versioniq#1207 over-served stories:ConductionNL/versioniq#1207
