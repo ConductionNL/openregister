@@ -1200,9 +1200,19 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T18:03:00Z jc-1 run-end 40m reason:other: review queue and ready stories all claimed by siblings after three reviews and one refactor slice stories:ConductionNL/launchpad#4810
 - 2026-12-29T17:32:25Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:39:35Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:21:52Z jc-3 end reviews: or#21729,21731,21735,21736,21752 oc#4130,4129 dossiq#10800 launchpad#5160,5172 keepiq#2990,2997,2995,2994 all APPROVE
+- 2026-12-29T18:21:52Z jc-3 run-end 44m reason:other: review queue worked to the end of the time, 14 approvals; no build story taken stories:none
 2026-12-29T17:45:00Z jc-7 end reviews: approved openregister#21702 openregister#21708 keepiq#2988 pipelinq#6522 learniq#4169 thematiq#4115 thematiq#4116 thematiq#4118 versioniq#1531 learniq#4179; humaniq#2082 review in progress (3 of 23 files read, claim kept)
 - 2026-12-29T17:45:00Z jc-7 run-end 39m reason:other: 45-minute window used on reviews stories:ConductionNL/humaniq#2082
+2026-12-29T17:47:43Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:27:00Z jc-4 run-end 39m reason:other: 45-minute window used on reviews, 14 approved, openregister#21087 review in progress stories:ConductionNL/openregister#21087
 - 2026-12-29T18:04:11Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T18:42:13Z jc-6 end reviews: launchpad#5168, decidiq#3550, learniq#4184, decidiq#3554, opencatalogi#4133 (CHANGES), nextcloud-vue#3784, openregister#21754, #21753, planninq#1996, humaniq#2088, openregister#21204 (all APPROVE unless noted); keepiq#2998 review not posted (auto mode refused twice, unclaimed); slices pipelinq#6525, #6526 (Refs pipelinq#5603)
 - 2026-12-29T18:42:13Z jc-6 run-end 40m reason:other: auto mode refused one review post, queue contention; context fine stories:ConductionNL/pipelinq#5603
+2026-12-29T18:07:29Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:15:11Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:25:53Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
