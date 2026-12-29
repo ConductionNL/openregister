@@ -104,6 +104,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
 use OCA\OpenRegister\Service\Object\ObjectSaveCheck;
 use OCA\OpenRegister\Service\Object\ObjectSaveChecks;
 use OCA\OpenRegister\Service\Object\SampleValidationErrors;
+use OCA\OpenRegister\Service\Object\RenderPath;
+use OCA\OpenRegister\Service\Object\RenderPreloads;
 use OCA\OpenRegister\Service\Object\RenderRequest;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
@@ -1991,11 +1993,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // gated on the schema's `x-openregister-processing` opt-in.
         $this->logProcessingRead(object: $object);
 
-        return $this->read->renderHandler->renderEntity(
+        return $this->read->renderHandler->render(
             entity: $object,
-            _extend: $request->extend,
-            registers: $registers,
-            schemas: $schemas,
+            request: new RenderRequest(
+                selection: new RenderSelection(extend: $request->extend, filter: [], fields: [], unset: []),
+                preloads: new RenderPreloads(registers: $registers, schemas: $schemas, objects: []),
+                path: new RenderPath(depth: 0, visitedIds: [])
+            ),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
@@ -2862,11 +2866,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function renderSave(ObjectSaveRun $run, ObjectEntity $saved): ObjectEntity
     {
-        $renderedObject = $this->read->renderHandler->renderEntity(
+        $renderedObject = $this->read->renderHandler->render(
             entity: $saved,
-            _extend: $run->options['extend'] ?? [],
-            registers: null,
-            schemas: null,
+            request: new RenderRequest(
+                selection: new RenderSelection(extend: ($run->options['extend'] ?? []), filter: [], fields: [], unset: []),
+                preloads: new RenderPreloads(registers: null, schemas: null, objects: []),
+                path: new RenderPath(depth: 0, visitedIds: [])
+            ),
             _rbac: $run->options['_rbac'],
             _multitenancy: $run->options['_multitenancy']
         );
