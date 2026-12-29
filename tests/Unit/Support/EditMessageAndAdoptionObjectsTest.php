@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Direct tests for methods no test named: ReportDateDifference::difference
- * and ::moment (metadata fields under `@self`, blank or unparseable moments
+ * and ReportMoment::of (metadata fields under `@self`, blank or unparseable moments
  * give no difference), DatabaseConstraintMessages::forMessage (duplicate
  * key rules only for a "Duplicate entry ... for key" message, the general
  * rules in order, the entity type filled in), LeafAdoption (studly id,
@@ -38,6 +38,7 @@ use OCA\OpenRegister\Files\Service\PendingExtractionWalk;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\LifecycleEdit;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportMoment;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -80,12 +81,12 @@ final class EditMessageAndAdoptionObjectsTest extends TestCase {
 	public function testAMomentIsADateTimeOrAParseableString(): void {
 		$moment = new DateTimeImmutable('2026-05-01');
 
-		$this->assertSame($moment, ReportDateDifference::moment($moment));
-		$this->assertSame('2026-05-01', ReportDateDifference::moment('2026-05-01')->format('Y-m-d'));
-		$this->assertNull(ReportDateDifference::moment(''));
-		$this->assertNull(ReportDateDifference::moment(1700000000));
-		$this->assertNull(ReportDateDifference::moment(null));
-		$this->assertNull(ReportDateDifference::moment('31 februari kwart'));
+		$this->assertSame($moment, ReportMoment::of($moment));
+		$this->assertSame('2026-05-01', ReportMoment::of('2026-05-01')->format('Y-m-d'));
+		$this->assertNull(ReportMoment::of(''));
+		$this->assertNull(ReportMoment::of(1700000000));
+		$this->assertNull(ReportMoment::of(null));
+		$this->assertNull(ReportMoment::of('31 februari kwart'));
 	}
 
 	public function testDuplicateKeysGetTheirOwnSentence(): void {

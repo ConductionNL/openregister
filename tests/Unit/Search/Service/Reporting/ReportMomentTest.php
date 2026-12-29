@@ -23,15 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportMoment;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins ReportMoment::of and that ReportDateDifference::moment delegates.
+ * Pins ReportMoment::of.
  *
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportMoment
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference
  */
 final class ReportMomentTest extends TestCase {
 
@@ -60,13 +58,4 @@ final class ReportMomentTest extends TestCase {
 		$this->assertNull(ReportMoment::of(value: null));
 	}//end testAnythingElseIsNoMoment()
 
-	/**
-	 * ReportDateDifference::moment delegates, so old callers get the same moment.
-	 *
-	 * @return void
-	 */
-	public function testReportDateDifferenceAnswersTheSame(): void {
-		$this->assertEquals(ReportMoment::of(value: '2026-05-01'), ReportDateDifference::moment(value: '2026-05-01'));
-		$this->assertNull(ReportDateDifference::moment(value: 'not a date'));
-	}//end testReportDateDifferenceAnswersTheSame()
 }//end class
