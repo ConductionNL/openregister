@@ -1170,3 +1170,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T16:17:53Z jc-3 end ConductionNL/buildiq#2605 two coverage slices (#2879 application-insights, #2880 data-import-wizard); also reviewed larpinq#1662, versioniq#1513, launchpad#5148, openregister#21204, workspace-demo#443, decidiq#3545 (all approved); hydra#954 moved to in-review
 - 2026-12-29T16:17:53Z jc-3 run-end 42m reason:other: review queue held by siblings after 6 approvals, then two coverage slices; stopped near the 45 minute mark stories:ConductionNL/buildiq#2605,ConductionNL/hydra#954
 2026-12-29T16:34:08Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:39:22Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
