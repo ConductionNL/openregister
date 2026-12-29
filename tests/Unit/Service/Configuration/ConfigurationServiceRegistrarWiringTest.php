@@ -166,7 +166,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaEvolutionInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\SelectionListSeedingInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ProcessingCatalogueSeederInterface',
-				'OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugHandler',
+				'OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugSeedInterface',
 				'OCA\\OpenRegister\\Kernel\\Contracts\\ConfigurationFlowTransferInterface',
 			],
 			'OCA\\OpenRegister\\Service\\Configuration\\ExportHandler' => [
@@ -234,7 +234,6 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Db\\ConfigurationDraftMapperInterface',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'OCP\\IUserSession',
-				'OCP\\IAppConfig',
 			],
 			'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\DeploymentPreviewService' => [
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationDraftService',
