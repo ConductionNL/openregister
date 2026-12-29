@@ -164,10 +164,25 @@ class TaskEdit {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
 	private static function mergedMetadata(?array $current, mixed $changes): ?array {
-		$merged = ($current ?? []);
-		// Set or remove each key in place, so a key keeps its position and an
-		// unchanged value compares equal (array_merge would renumber numeric keys).
-		foreach (self::metadataChanges(changes: $changes) as $key => $value) {
+		$merged = self::appliedChanges(merged: ($current ?? []), changes: self::metadataChanges(changes: $changes));
+		if ($merged === []) {
+			return null;
+		}
+
+		return $merged;
+	}//end mergedMetadata()
+
+	/**
+	 * Set or remove each named key in place, so a key keeps its position and
+	 * an unchanged value compares equal (array_merge would renumber numeric keys).
+	 *
+	 * @param array<string, mixed> $merged  The metadata to change.
+	 * @param array<string, mixed> $changes The keys to set, or null to remove.
+	 *
+	 * @return array<string, mixed> The changed metadata.
+	 */
+	private static function appliedChanges(array $merged, array $changes): array {
+		foreach ($changes as $key => $value) {
 			if ($value === null) {
 				unset($merged[$key]);
 				continue;
@@ -176,12 +191,8 @@ class TaskEdit {
 			$merged[$key] = $value;
 		}
 
-		if ($merged === []) {
-			return null;
-		}
-
 		return $merged;
-	}//end mergedMetadata()
+	}//end appliedChanges()
 
 	/**
 	 * The edit's metadata keys, once they are a map that leaves the engine's own keys alone.
