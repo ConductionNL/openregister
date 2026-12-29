@@ -46,6 +46,7 @@ use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreInstallLedger;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 use OCP\AppFramework\Http;
@@ -1051,7 +1052,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->storeService->method('resolve')->willReturn(['components' => []]);
 		$this->installer->expects($this->once())
 			->method('install')
-			->with($this->identicalTo($store), $this->equalTo(['components' => []]))
+			->with($this->callback(static fn (StoreInstallPlan $plan): bool => $plan->store === $store), $this->equalTo(['components' => []]))
 			->willReturn(['success' => true, 'components' => []]);
 
 		$response = $this->controller()->install(slug: 'vth');
