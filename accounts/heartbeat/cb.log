@@ -1127,3 +1127,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T19:35:49Z cb-4 run-end 38m reason:other: review queue empty after two approvals, six coverage slices opened, remaining untested classes are holders or taken by siblings stories:ConductionNL/integriq#5159
 2026-12-29T19:37:28Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:43:58Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:26:25Z cb-2 end reviews: learniq#3800 FIXED (conflict), openregister#19384 FIXED (conflict + 9 data providers), thematiq#4117 FIXED (psalm 7.55), hermiq#3019/#3020 APPROVE, pipelinq#6535/#6552 APPROVE, openregister#21793 APPROVE, humaniq#2101 APPROVE x2, thematiq#4144 APPROVE, learniq#4025 CHANGES (duplicate test)
+- 2026-12-29T20:26:25Z cb-2 run-end 43m reason:other: review queue worked down to claims held by siblings; every remaining conflict and review was already claimed; stories were held live by sibling cb workers stories:none
