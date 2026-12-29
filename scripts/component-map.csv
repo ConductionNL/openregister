@@ -7239,3 +7239,10 @@ Service/Sparql/Parser/Tokeniser.php,182,Service,Service,Service/Sparql/Parser/To
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
+Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
+Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
+Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
+Service/Sparql/,,Service,,,,,Core
+Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/TokenStream.php,0,,Core
+Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
+Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search

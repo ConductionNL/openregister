@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.2.0"
+    "version": "1.3.1"
   },
   "x-openregister": {
     "type": "core",
@@ -30,7 +30,7 @@
       "report-templates": {
         "slug": "report-templates",
         "title": "Report template",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What a generated report counts, per section, over a period.",
         "description": "A report template. dataSource names the register, schema and filters every section counts in unless the section names its own. dateField is the date property a period narrows (default _created). Each section is one aggregation in the period: total (one number), grouped (a metric per value of groupBy, with every key in rows present, 0 included) or series (a count per interval bucket of the date property). compareWithPreviousYear adds the same section one year earlier.",
@@ -155,9 +155,10 @@
                 "metric": {
                   "type": "string",
                   "title": "Metric",
-                  "description": "count, sum, avg, min or max; count when empty.",
+                  "description": "count, count_distinct, sum, avg, min or max; count when empty. count_distinct counts the distinct values of the field.",
                   "enum": [
                     "count",
+                    "count_distinct",
                     "sum",
                     "avg",
                     "min",
@@ -294,6 +295,73 @@
                 "description": "The organisation name shown in the report header."
               }
             }
+          },
+          "audience": {
+            "type": "object",
+            "title": "Audience",
+            "description": "Who may see and render the template: the Nextcloud groups it is meant for, and the organisations it is switched off for. Leave it out to open the template to everyone in the organisation.",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "title": "Groups",
+                "description": "Nextcloud group ids that may see and render the template.",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "disabledFor": {
+                "type": "array",
+                "title": "Switched off for",
+                "description": "Organisation uuids for which the template is not offered.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "authorization": {
+          "read": [
+            {
+              "group": "authenticated",
+              "match": {
+                "_organisation": "$organisation",
+                "audience.groups": {
+                  "$exists": false
+                }
+              }
+            },
+            {
+              "group": "authenticated",
+              "match": {
+                "_organisation": "$organisation",
+                "audience.groups": {
+                  "$contains": "$user.groups"
+                }
+              }
+            }
+          ],
+          "create": [
+            "admin"
+          ],
+          "update": [
+            "admin"
+          ],
+          "delete": [
+            "admin"
+          ],
+          "deny": {
+            "read": [
+              {
+                "group": "public",
+                "match": {
+                  "audience.disabledFor": {
+                    "$contains": "$organisation"
+                  }
+                }
+              }
+            ]
           }
         }
       }
