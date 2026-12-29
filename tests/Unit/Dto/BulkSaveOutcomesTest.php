@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BulkSaveOutcome::class)]
 #[UsesClass(BulkRowCount::class)]
 #[UsesClass(StreamedRowCount::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkSaveOutcomesTest extends TestCase {
 	/**
 	 * Every requested row written: complete, no failures.
@@ -81,6 +82,7 @@ class BulkSaveOutcomesTest extends TestCase {
 		self::assertCount(expectedCount: 1, haystack: $outcome->failures());
 		$failure = $outcome->failures()[0];
 		self::assertSame(expected: 1, actual: $failure['index']);
+		self::assertSame(expected: 'row-uuid-1', actual: $failure['uuid']);
 		self::assertSame(expected: 'title is required', actual: $failure['error']);
 		self::assertSame(expected: 'ValidationException', actual: $failure['type']);
 	}//end testARejectedRowBecomesOneFailure()
