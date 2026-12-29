@@ -136,6 +136,43 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertArrayNotHasKey('examples', $result->properties['plain']);
 	}
 
+	public function testANestedRequiredListBecomesFlagsOnTheNamedChildren(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'don/nested.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/nested',
+			'title'      => 'Nested',
+			'type'       => 'object',
+			'required'   => ['contact', 'servers'],
+			'properties' => [
+				'contact' => [
+					'type'       => 'object',
+					'required'   => ['email'],
+					'properties' => ['email' => ['type' => 'string'], 'phone' => ['type' => 'string']],
+				],
+				'servers' => [
+					'type'  => 'array',
+					'items' => [
+						'type'       => 'object',
+						'required'   => ['url'],
+						'properties' => ['url' => ['type' => 'string'], 'note' => ['type' => 'string']],
+					],
+				],
+			],
+		]);
+
+		$result = $importer->import(new SourceReference($this->don(), 'don/nested.json'), ImportOptions::fromArray([]));
+
+		$contact = $result->properties['contact'];
+		$this->assertTrue($contact['required']);
+		$this->assertTrue($contact['properties']['email']['required']);
+		$this->assertArrayNotHasKey('required', $contact['properties']['phone']);
+		$servers = $result->properties['servers'];
+		$this->assertTrue($servers['required']);
+		$this->assertTrue($servers['items']['properties']['url']['required']);
+		$this->assertArrayNotHasKey('required', $servers['items']['properties']['note']);
+		$this->assertArrayNotHasKey('required', $servers['items']);
+	}
+
 	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {
 		$this->boundSlug = 'don-organisation';
 		$result          = $this->importer()->import(new SourceReference($this->don(), 'don/api.json'), ImportOptions::fromArray([]));

@@ -245,11 +245,49 @@ class SchemaDocumentMapper
      */
     private function cleaned(array $property, bool $required): array
     {
-        $property = array_diff_key($property, array_flip(self::DROPPED));
+        $property = $this->nestedRequiredFlagged(property: array_diff_key($property, array_flip(self::DROPPED)));
         if ($required === true) {
             $property['required'] = true;
         }
 
         return $property;
     }//end cleaned()
+
+    /**
+     * Turn a nested `required` name list into `required: true` on each named child.
+     *
+     * The register keeps `required` as a flag per property, so a list on an object
+     * (or on the object an array holds) would be overwritten by the parent's own flag.
+     *
+     * @param array<string, mixed> $property The property, possibly an object or an array of objects.
+     *
+     * @return array<string, mixed> The property with its nested required names as child flags.
+     */
+    private function nestedRequiredFlagged(array $property): array
+    {
+        if (isset($property['items']) === true && is_array($property['items']) === true) {
+            $property['items'] = $this->nestedRequiredFlagged(property: $property['items']);
+        }
+
+        if (isset($property['properties']) === false || is_array($property['properties']) === false) {
+            return $property;
+        }
+
+        $names = [];
+        if (is_array($property['required'] ?? null) === true) {
+            $names = array_map('strval', $property['required']);
+        }
+
+        unset($property['required']);
+        foreach ($property['properties'] as $name => $child) {
+            $child = $this->nestedRequiredFlagged(property: (array) $child);
+            if (in_array((string) $name, $names, true) === true) {
+                $child['required'] = true;
+            }
+
+            $property['properties'][$name] = $child;
+        }
+
+        return $property;
+    }//end nestedRequiredFlagged()
 }//end class
