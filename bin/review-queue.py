@@ -644,7 +644,7 @@ def cmd_promo_check(a):
     for c in gh(f"repos/{o}/{r}/pulls/{n}/commits?per_page=100", paginate=True):
         if len(c.get("parents", [])) >= 2:
             continue  # a merge commit: main brought into the stream, or a PR merged into it
-        via = [p for p in gh(f"repos/{o}/{r}/commits/{c['sha']}/pulls") if p.get("merged_at") and p["base"]["ref"] in (stream, "main")]
+        via = [p for p in gh(f"repos/{o}/{r}/commits/{c['sha']}/pulls?per_page=100", paginate=True) if p.get("merged_at") and p["base"]["ref"] in (stream, "main")]
         if via:
             prs.update(p["number"] for p in via)
         else:
