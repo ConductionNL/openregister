@@ -56,12 +56,14 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 *
 	 * @param string       $parameter One of equals, disjoint, lessThan, lessThanOrEquals.
 	 * @param LiteralOrder $order     How two literals compare.
+	 * @param SameTerm     $same      RDF term equality.
 	 *
 	 * @throws InvalidArgumentException When the parameter is not a property pair component.
 	 */
 	public function __construct(
 		private readonly string $parameter,
 		private readonly LiteralOrder $order=new LiteralOrder(),
+		private readonly SameTerm $same=new SameTerm(),
 	) {
 		if (in_array($parameter, ['equals', 'disjoint', 'lessThan', 'lessThanOrEquals'], true) === false) {
 			throw new InvalidArgumentException(message: 'Unknown property pair parameter "'.$parameter.'".');
@@ -147,17 +149,7 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	 * @return bool
 	 */
 	private function contains(array $nodes, Resource|Literal $node): bool {
-		$term = $node->toRdfPhp();
-		ksort($term);
-		foreach ($nodes as $candidate) {
-			$candidateTerm = $candidate->toRdfPhp();
-			ksort($candidateTerm);
-			if ($candidateTerm === $term) {
-				return true;
-			}
-		}
-
-		return false;
+		return $this->same->among(node: $node, terms: array_map(static fn (Resource|Literal $candidate): array => $candidate->toRdfPhp(), $nodes));
 	}//end contains()
 
 	/**

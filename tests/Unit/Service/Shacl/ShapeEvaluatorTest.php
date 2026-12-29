@@ -26,6 +26,8 @@ use EasyRdf\Graph;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\NodeValueConstraints;
+use OCA\OpenRegister\Service\Shacl\Constraint\OtherConstraints;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShippedConstraints;
 use OCA\OpenRegister\Service\Shacl\ConstraintRegistry;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
@@ -47,6 +49,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShapeEvaluator::class)]
 #[CoversClass(ConstraintRegistry::class)]
 #[CoversClass(ShippedConstraints::class)]
+#[CoversClass(NodeValueConstraints::class)]
+#[CoversClass(OtherConstraints::class)]
 #[CoversClass(ShaclReport::class)]
 #[CoversClass(ShaclResult::class)]
 #[CoversClass(MinCountConstraint::class)]
@@ -179,6 +183,8 @@ TTL;
 				'http://www.w3.org/ns/shacl#DisjointConstraintComponent' => ['http://www.w3.org/ns/shacl#disjoint'],
 				'http://www.w3.org/ns/shacl#LessThanConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThan'],
 				'http://www.w3.org/ns/shacl#LessThanOrEqualsConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThanOrEquals'],
+				'http://www.w3.org/ns/shacl#HasValueConstraintComponent' => ['http://www.w3.org/ns/shacl#hasValue'],
+				'http://www.w3.org/ns/shacl#InConstraintComponent' => ['http://www.w3.org/ns/shacl#in'],
 			],
 			$registry->table()
 		);

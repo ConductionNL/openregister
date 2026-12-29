@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 /**
- * The SHACL Core components lane L2 implements, for ConstraintRegistry's
- * default table. A component added here is evaluated for every shape that
+ * The SHACL Core components OpenRegister evaluates, in registry order, for
+ * ConstraintRegistry's default table. A component added here is evaluated for every shape that
  * declares its first parameter.
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
@@ -39,25 +39,6 @@ final class ShippedConstraints {
 	 * @return array<int, ConstraintComponent>
 	 */
 	public function all(): array {
-		return [
-			new MinCountConstraint(),
-			new MaxCountConstraint(),
-			new ClassConstraint(),
-			new DatatypeConstraint(),
-			new NodeKindConstraint(),
-			new ValueRangeConstraint(parameter: 'minExclusive'),
-			new ValueRangeConstraint(parameter: 'minInclusive'),
-			new ValueRangeConstraint(parameter: 'maxExclusive'),
-			new ValueRangeConstraint(parameter: 'maxInclusive'),
-			new MinLengthConstraint(),
-			new MaxLengthConstraint(),
-			new PatternConstraint(),
-			new LanguageInConstraint(),
-			new UniqueLangConstraint(),
-			new PropertyPairConstraint(parameter: 'equals'),
-			new PropertyPairConstraint(parameter: 'disjoint'),
-			new PropertyPairConstraint(parameter: 'lessThan'),
-			new PropertyPairConstraint(parameter: 'lessThanOrEquals'),
-		];
+		return array_merge((new NodeValueConstraints())->all(), (new OtherConstraints())->all());
 	}//end all()
 }//end class
