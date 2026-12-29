@@ -1396,7 +1396,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T07:54:21Z rn-8 run-end 28m reason:other: wrap-up near the 45-minute mark stories:ConductionNL/portaliq#5544,ConductionNL/humaniq#1913
 2026-12-29T07:56:08Z rn-7 end ConductionNL/portaliq#5742 PR #5803 (passkey sign-in on the account card); shillinq#4283 branch feature/4283/balance-sheet-on-the-engine 989cb725 (OpenSpec change + GLLine postingDate), claim kept; learniq#3614 slice PR #4071; reviews approved stackiq#3094 stackiq#3574 stackiq#3585 shillinq#4967 dossiq#10927 #10928 #10929 #10931 #10932; filed stackiq#3588; hydra#982 red is billing-blocked CI, nothing to fix
 - 2026-12-29T07:56:08Z rn-7 run-end 40m reason:other: time used stories:ConductionNL/portaliq#5742,ConductionNL/shillinq#4283,ConductionNL/learniq#3614,ConductionNL/stackiq#3094,ConductionNL/stackiq#3574,ConductionNL/stackiq#3585,ConductionNL/shillinq#4967,ConductionNL/dossiq#10927,ConductionNL/dossiq#10928,ConductionNL/dossiq#10929,ConductionNL/dossiq#10931,ConductionNL/dossiq#10932,ConductionNL/stackiq#3588
+2026-12-29T08:02:03Z rn-2 resync state clone
+2026-12-29T08:22:34Z rn-2 end ConductionNL/dossiq#10919 new=1 guard and spec change on branch feature/10919/new-case-deep-link, claim kept; 7 reviews approved
+- 2026-12-29T08:22:34Z rn-2 run-end 41m reason:other: ladder worked to the end (reviews all claimed by siblings, slices held); stories:ConductionNL/dossiq#10919
 2026-12-29T08:13:04Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T07:59:38Z rn-3 progress: reviewed stackiq#3578 planninq#1952 #1950 shillinq#4970 #4969 #4968 (all APPROVE)
 2026-12-29T08:13:04Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T08:15:52Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T08:23:08Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
