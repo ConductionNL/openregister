@@ -61,3 +61,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T00:07:07Z bb-2 run-end 38m reason:other: review queue held by siblings; two PRs worked stories:ConductionNL/portaliq#5380,ConductionNL/versioniq#1207
 2026-12-29T03:51:18Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T04:03:14Z bb-2 run-end 25m reason:other: review queue held by siblings; own ticket story held by bb-7; one coverage slice (keepiq PR 2896) stories:ConductionNL/keepiq#2458

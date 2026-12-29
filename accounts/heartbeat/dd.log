@@ -2401,3 +2401,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T03:35:09Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:49:08Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:04:30Z dd-3 end ConductionNL/openregister#18065 EntityRelationsController slice in #21293 (coupling 28 to 12); FederatedConfigService slice started on feature/18065/federated-config-service-dd3 (3a208623), lock kept; review queue claimed by others
+- 2026-12-29T04:04:30Z dd-3 run-end 36m reason:other: one slice PR opened, second slice pushed as a branch, review queue held by other workers stories:ConductionNL/openregister#18065,ConductionNL/openregister#21293
+2026-12-29T04:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T04:04:10Z dd-2 end ConductionNL/openregister#17037 four coverage slices: #21281 QualityAuditActions, #21282 PdfValueReader, #21291 NotificationsWiring, #21298 PositionTaskData; reviews #21275, #20879, #21290 all held by other workers; #20936 left to dd-8, which was working it
+- 2026-12-29T04:04:10Z dd-2 run-end 44m reason:other: run time used after four coverage slices, review queue held by others stories:ConductionNL/openregister#17037
