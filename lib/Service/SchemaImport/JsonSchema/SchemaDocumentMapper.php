@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\JsonSchema;
 
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefContext;
@@ -29,6 +30,7 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
 
 /**
  * Turns an object schema (JSON Schema or an OpenAPI component) into properties.
@@ -57,12 +59,14 @@ class SchemaDocumentMapper
     /**
      * @param RefResolver       $resolver The shared reference resolver.
      * @param BoundSchemaLookup $bound    Finds local schemas already imported from a URL.
+     * @param ReferenceSource|null $source Fetches a remote allOf parent (guarded); without it a remote parent is left out.
      *
      * @spec openspec/specs/schema-import/spec.md
      */
     public function __construct(
         private readonly RefResolver $resolver,
         private readonly BoundSchemaLookup $bound,
+        private readonly ?ReferenceSource $source = null,
     ) {
     }//end __construct()
 
@@ -79,7 +83,7 @@ class SchemaDocumentMapper
     public function map(SchemaProvider $provider, RefDocument $source): RefResolution
     {
         $document   = $source->document;
-        $flattened  = $this->flattened(document: $document);
+        $flattened  = $this->flattened(document: $document, source: $source, provider: $provider);
         $flat       = $flattened['schema'];
         $resolution = $this->resolver->resolve(
             document: new RefDocument(document: $flat + $this->carried(document: $document), fetchUrl: $source->fetchUrl),
@@ -124,12 +128,14 @@ class SchemaDocumentMapper
      * Flatten a document and collect the notices on the way.
      *
      * @param array<string, mixed> $document The object schema, also the scope for local `$ref` members.
+     * @param RefDocument          $source   The document with its fetch URL.
+     * @param SchemaProvider       $provider The provider it came from.
      *
      * @return array{schema: array<string, mixed>, warnings: array<int, mixed>} The merged schema and its notices.
      */
-    private function flattened(array $document): array
+    private function flattened(array $document, RefDocument $source, SchemaProvider $provider): array
     {
-        $state  = new FlattenState(scope: $document);
+        $state  = new FlattenState(scope: $document, source: $source, provider: $provider);
         $schema = $this->flatten(document: $document, state: $state);
         return ['schema' => $schema, 'warnings' => $state->warnings];
     }//end flattened()
@@ -167,7 +173,7 @@ class SchemaDocumentMapper
      */
     private function flattenedMember(array $member, FlattenState $state): ?array
     {
-        $resolved = $this->member(member: $member, scope: $state->scope);
+        $resolved = $this->member(member: $member, state: $state);
         if ($resolved === null || $state->depth > 5) {
             $state->warnings[] = ['path' => '', 'message' => 'an allOf member could not be merged and was left out'];
             return null;
@@ -214,25 +220,52 @@ class SchemaDocumentMapper
     }//end unmappedVariants()
 
     /**
-     * An allOf member as an inline schema: a local `$ref` is looked up, anything else is used as is.
+     * An allOf member as an inline schema: a local `$ref` is looked up, a remote one is fetched, anything else is used as is.
      *
      * @param array<string, mixed> $member The allOf member.
-     * @param array<string, mixed> $scope  The whole document.
+     * @param FlattenState         $state  The whole document, its fetch URL and provider.
      *
-     * @return array<string, mixed>|null The member, or null when it cannot be found locally.
+     * @return array<string, mixed>|null The member, or null when it cannot be found or fetched.
      */
-    private function member(array $member, array $scope): ?array
+    private function member(array $member, FlattenState $state): ?array
     {
         if (isset($member['$ref']) === false) {
             return $member;
         }
 
         if (str_starts_with((string) $member['$ref'], '#') === false) {
+            return $this->remoteMember(ref: (string) $member['$ref'], state: $state);
+        }
+
+        return (new RefPointer())->find(document: $state->scope, ref: (string) $member['$ref']);
+    }//end member()
+
+    /**
+     * Fetch a remote allOf parent through the guarded source, when its host may be fetched.
+     *
+     * @param string       $ref   The remote `$ref`.
+     * @param FlattenState $state The document, its fetch URL and provider.
+     *
+     * @return array<string, mixed>|null The parent schema, or null when it may not or cannot be fetched.
+     */
+    private function remoteMember(string $ref, FlattenState $state): ?array
+    {
+        if ($this->source === null || $state->source === null || $state->provider === null) {
             return null;
         }
 
-        return (new RefPointer())->find(document: $scope, ref: (string) $member['$ref']);
-    }//end member()
+        $url = $this->resolver->allowedUrl(document: $state->source, ref: $ref, provider: $state->provider);
+        if ($url === null) {
+            return null;
+        }
+
+        try {
+            return $this->source->document(provider: $state->provider, url: $url)->document;
+        } catch (SchemaFetchException) {
+            $state->warnings[] = ['code' => 'ref_unresolvable', 'path' => '', 'ref' => $ref, 'resolvedUrl' => $url];
+            return null;
+        }
+    }//end remoteMember()
 
     /**
      * The parts of the document that local `$ref`s point into.

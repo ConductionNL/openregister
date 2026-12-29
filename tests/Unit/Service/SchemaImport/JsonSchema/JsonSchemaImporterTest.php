@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
@@ -99,7 +100,7 @@ class JsonSchemaImporterTest extends TestCase {
 				return $this->test->slugFor($url);
 			}
 		};
-		$mapper  = new SchemaDocumentMapper(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $bound);
+		$mapper  = new SchemaDocumentMapper(new RefResolver(new RefUrl(), new RefHostPolicy($guard)), $bound, new FetchedReferenceSource($fetcher));
 		return new JsonSchemaImporter($fetcher, $mapper, new GithubTreeListing($fetcher));
 	}
 
@@ -192,6 +193,44 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertArrayNotHasKey('deprecated', $result->properties['tags']['items']['properties']['label']);
 		$paths = array_column(array_filter($result->warnings, static fn (array $w): bool => ($w['code'] ?? '') === 'keyword_dropped'), 'path');
 		$this->assertEqualsCanonicalizing(['properties.id.readOnly', 'properties.tags.items.properties.label.deprecated'], $paths);
+	}
+
+	public function testARemoteAllOfParentIsMergedIntoTheSchema(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'adr/ProblemDetails.schema.json'] = (string) json_encode([
+			'type'       => 'object',
+			'required'   => ['title'],
+			'properties' => ['type' => ['type' => 'string'], 'title' => ['type' => 'string'], 'status' => ['type' => 'integer']],
+		]);
+		$this->bodies[self::STATIC . 'don/bad-request.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/bad-request',
+			'title'      => 'Bad request',
+			'type'       => 'object',
+			'allOf'      => [['$ref' => '../adr/ProblemDetails.schema.json']],
+			'properties' => ['invalidParams' => ['type' => 'array', 'items' => ['type' => 'string']]],
+		]);
+
+		$result = $importer->import(new SourceReference($this->don(), 'don/bad-request.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame(['invalidParams', 'type', 'title', 'status'], array_keys($result->properties));
+		$this->assertTrue($result->properties['title']['required']);
+		$this->assertSame([], array_filter($result->warnings, static fn (array $w): bool => str_contains((string) ($w['message'] ?? ''), 'allOf member')));
+	}
+
+	public function testARemoteAllOfParentOnAnUnlistedHostIsLeftOutWithANotice(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'don/outside.json'] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/outside',
+			'title'      => 'Outside',
+			'type'       => 'object',
+			'allOf'      => [['$ref' => 'https://127.0.0.1/parent.json']],
+			'properties' => ['own' => ['type' => 'string']],
+		]);
+
+		$result = $importer->import(new SourceReference($this->don(), 'don/outside.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame(['own'], array_keys($result->properties));
+		$this->assertNotEmpty(array_filter($result->warnings, static fn (array $w): bool => str_contains((string) ($w['message'] ?? ''), 'allOf member')));
 	}
 
 	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {

@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\JsonSchema;
 
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument;
+
 /**
  * The scope, nesting depth and notices of one allOf flattening.
  *
@@ -46,10 +49,14 @@ final class FlattenState {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<string, mixed> $scope The whole document, to find local `$ref` members.
+	 * @param array<string, mixed> $scope    The whole document, to find local `$ref` members.
+	 * @param RefDocument|null     $source   The document with its fetch URL, to resolve remote `$ref` members.
+	 * @param SchemaProvider|null  $provider The provider the document came from.
 	 */
 	public function __construct(
-		public readonly array $scope
+		public readonly array $scope,
+		public readonly ?RefDocument $source = null,
+		public readonly ?SchemaProvider $provider = null
 	) {
 	}//end __construct()
 
