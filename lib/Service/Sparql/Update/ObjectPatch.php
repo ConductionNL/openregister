@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sparql\Update;
 
-use RuntimeException;
 use OCA\OpenRegister\Service\Sparql\ObjectRef;
 
 /**
