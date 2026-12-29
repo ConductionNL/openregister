@@ -2462,3 +2462,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T06:11:45Z dd-4 run-end 47m reason:other: ten coverage slice PRs up (state push by git fetch timed out, heartbeat written by the contents API), the class-level untested list on feature/test-coverage is close to exhausted, review queue held by siblings stories:ConductionNL/openregister#17037,ConductionNL/openregister#16986
 2026-12-29T06:36:25Z dd-7 end ConductionNL/openregister#21338 review fixes pushed (follow-up story #21362); CHANGES on #21370; #16986 slices #21378 #21379 #21380
 - 2026-12-29T06:36:25Z dd-7 run-end 42m reason:other: time used, review queue empty stories:ConductionNL/openregister#17555,ConductionNL/openregister#16986
+2026-12-29T06:35:10Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
