@@ -212,7 +212,7 @@ CSS;
 		// Group-based widgets.
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
-			return $this->renderGroupTable(groups: $groups, valueField: $valueField);
+			return $this->renderGroupTable(groups: $groups, valueField: $valueField) . $this->renderForecastNote(data: $data);
 		}
 
 		// Scalar value — render headline.
@@ -235,9 +235,8 @@ CSS;
 	private function renderGroupTable(array $groups, string $valueField): string {
 		$rows = '';
 		foreach ($groups as $group) {
-			$key = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
 			$value = $group[$valueField] ?? $group['value'] ?? $group['count'] ?? '';
-			$rows .= '<tr><td>' . $key . '</td><td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
+			$rows .= $this->groupCells(group: $group) . '<td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
 		}
 
 		return <<<HTML
@@ -248,6 +247,47 @@ CSS;
 HTML;
 
 	}//end renderGroupTable()
+
+	/**
+	 * A group row's opening and its key cell: a roll-up row indented by its level, its total in bold.
+	 *
+	 * @param array<string, mixed> $group One group row.
+	 *
+	 * @return string The `<tr>` and the first `<td>`.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	private function groupCells(array $group): string {
+		$level = ($group['level'] ?? null);
+		if (is_int($level) === false) {
+			return '<tr><td>' . $this->escape(value: (new ReportGroupLabel())->of(group: $group)) . '</td>';
+		}
+
+		$label = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
+		if ($level === 0) {
+			return '<tr class="total"><td><strong>' . $label . '</strong></td>';
+		}
+
+		return '<tr><td style="padding-left: ' . number_format(num: (float)(($level - 1) * 3) / 2.0, decimals: 1) . 'em">' . $label . '</td>';
+	}//end groupCells()
+
+	/**
+	 * The note a series section's forecast carries, when it could not project.
+	 *
+	 * @param array<string, mixed> $data Resolved data.
+	 *
+	 * @return string HTML, empty without a note.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function renderForecastNote(array $data): string {
+		$note = (string)($data['forecast']['note'] ?? '');
+		if ($note === '') {
+			return '';
+		}
+
+		return '<p class="widget-note">' . $this->escape(value: $note) . '</p>';
+	}//end renderForecastNote()
 
 	/**
 	 * A table with named columns: `{columns: [...], rows: [[...], ...]}`.

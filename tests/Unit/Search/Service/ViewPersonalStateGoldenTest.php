@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
@@ -48,6 +49,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  *
  * @covers \OCA\OpenRegister\Search\Service\ViewPersonalState
  * @uses \OCA\OpenRegister\Search\Db\View
+ * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateViewTransfer
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport
@@ -222,13 +224,14 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 	public function testTheMigratorsViewsArchiveIsPinned(): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
+		$references = new RegisterReferences(registers: $this->registers, schemas: $this->schemas);
 		$migrator = new PersonalStateMigrator(
 			stores: new PersonalStateStores(
 				reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
-				references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
+				references: $references,
 				follows: $this->createMock(ObjectFollowsInterface::class)
 			),
-			views: $this->views,
+			views: new PersonalStateViewTransfer(views: $this->section(), references: $references),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);

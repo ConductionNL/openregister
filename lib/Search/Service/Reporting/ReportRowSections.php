@@ -101,6 +101,22 @@ class ReportRowSections {
 	}//end assertConfig()
 
 	/**
+	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the grouping, the metrics or an ordering option is malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function assertGrouped(array $section, int|string $index): void {
+		$this->sections->assertGrouped(section: $section, index: $index);
+	}//end assertGrouped()
+
+	/**
 	 * The render date `TODAY` reads, in the instance time zone; now in UTC without a counter.
 	 *
 	 * @return DateTimeImmutable
