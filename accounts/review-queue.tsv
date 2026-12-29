@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T13:52:26Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/buildiq#2872	84a9a5c9d55643d76c43aa3180a077f396a8dddb	-	2026-12-29	feature/test-coverage<-feature/2605/cov-bb4-slice2	docs(spec): link 8 creation wizard scenarios to their tests (slice of #2605)	review
-ConductionNL/openregister#21586	1c7edb4b3371ea73b9d9551f10a4167c3bb491c4	-	2026-12-29	feature/test-coverage<-feature/17037/destruction-scope-reader-test	test(deletion): DestructionScopeReader (coverage slice)	review
-ConductionNL/shillinq#5013	0e26b46939d11a0361c6adc64f4e25b96c416f46	-	2026-12-29	feature/test-coverage<-feature/4223/purchase-requisition-e2e-links-ag1	test(purchase-requisition): the three Requisitions page scenarios name their Pla	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T14:23:06Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/learniq#4115	cfa562670d6efc0ad7f8ad5dd241eb37ffddc2f2	-	2026-12-29	feature/test-coverage<-feature/3614/cov-public-event-index-cc3	test(portal): PublicEventIndex has a unit test (slice of 3614)	review
+ConductionNL/learniq#4116	f6e82d224b98157c8970c10847360a8e34501fbe	-	2026-12-29	feature/test-coverage<-feature/3614/cov-booking-mode-cc3	test(conference): ConferenceBookingMode has a unit test (slice of 3614)	review
+ConductionNL/learniq#4117	b7d90bb086d202b35de36b9dd51fd5bd9325fa6f	-	2026-12-29	feature/test-coverage<-feature/3614/cov-employer-refusals-cc3	test(portal): EmployerBookingRefusals has a unit test (slice of 3614)	review
