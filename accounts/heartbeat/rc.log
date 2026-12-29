@@ -1809,3 +1809,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T02:30:28Z rc-4 run-end 40m reason:other: review queue worked to empty (18 approvals); no story built stories:none
 2026-12-29T02:35:17Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:42:36Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:46:22Z rc-2 end versioniq#1207 slice: one-click enable scenario marker; scan found no other unlinked scenario
+2026-12-29T02:50:36Z rc-2 end keepiq#2458 slice: leaf-folder cascade scenario markers (PR keepiq#2889); versioniq#1442
+2026-12-29T02:51:10Z rc-2 run-end 20m reason:other: review claims were all lost to siblings (3 tries); built two spec-marker slices stories:ConductionNL/versioniq#1207,ConductionNL/keepiq#2458
