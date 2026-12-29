@@ -107,6 +107,13 @@
 					<NcButton @click="search()">
 						{{ t('openregister', 'Search') }}
 					</NcButton>
+					<NcButton
+						v-if="openFolder"
+						variant="tertiary"
+						class="or-import-wizard__up"
+						@click="openParent">
+						{{ t('openregister', 'Back') }}
+					</NcButton>
 					<NcLoadingIcon v-if="importStore.browseLoading" :size="32" />
 					<p
 						v-else-if="
@@ -141,7 +148,8 @@
 									<FolderOutline :size="16" aria-hidden="true" />
 									{{ itemTitle(item) }}
 								</strong>
-								<span>{{ item.description || item.path || '' }}</span>
+								<span>{{ t('openregister', 'Folder') }}</span>
+								<span v-if="item.description">{{ item.description }}</span>
 							</button>
 							<button
 								v-else
@@ -1001,6 +1009,22 @@ export default {
 		 */
 		isFolder(item) {
 			return item.kind === 'folder' || item.folder === true
+		},
+
+		/**
+		 * Go back from an open folder to its parent, or to the provider's top level.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async openParent() {
+			const slash = String(this.openFolder ?? '').lastIndexOf('/')
+			if (slash < 0) {
+				this.openFolder = null
+				await this.search()
+				return
+			}
+
+			await this.openPath({ path: this.openFolder.slice(0, slash) })
 		},
 
 		/**

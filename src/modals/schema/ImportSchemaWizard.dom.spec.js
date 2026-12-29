@@ -357,6 +357,12 @@ describe('ImportSchemaWizard', () => {
 		await flushPromises()
 		expect(store.browse).toHaveBeenLastCalledWith('don', { path: 'don' })
 		expect(primary(wrapper).attributes('disabled')).toBeDefined()
+		expect(wrapper.find('.or-import-wizard__row').text()).toContain('Folder')
+
+		await wrapper.find('.or-import-wizard__up').trigger('click')
+		await flushPromises()
+		expect(store.browse).toHaveBeenLastCalledWith('don', { q: '', page: 1 })
+		expect(wrapper.find('.or-import-wizard__up').exists()).toBe(false)
 	})
 
 	it('blocks the import while a reference is undecided', async () => {
