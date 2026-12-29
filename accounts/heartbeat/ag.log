@@ -335,3 +335,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T10:50:01Z ag-5 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:51:56Z ag-8 end ConductionNL/pipelinq#5945 PR #6472 (SurveyDispatchListener coupling); ExportDestinationService slice pushed, test next; reviewed learniq#4091; thematiq#3742 re-measured and released
 - 2026-12-29T10:51:56Z ag-8 run-end 38m reason:other: time used, slice pushed for next run stories:ConductionNL/pipelinq#5945,ConductionNL/thematiq#3742,ConductionNL/openregister#17546
+2026-12-29T10:55:30Z ag-8 end ConductionNL/pipelinq#5945 also PR #6474 (ExportDestinationService coupling), slice released
+- 2026-12-29T10:55:30Z ag-8 run-end 41m reason:other: time used stories:ConductionNL/pipelinq#5945
