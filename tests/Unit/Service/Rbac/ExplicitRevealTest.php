@@ -57,7 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class)]
 #[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]

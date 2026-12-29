@@ -207,7 +207,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermSqlCompiler::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
-#[UsesClass(\OCA\OpenRegister\Support\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
