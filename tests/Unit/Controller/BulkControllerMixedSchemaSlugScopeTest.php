@@ -40,7 +40,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Controller\BulkController
  * @uses \OCA\OpenRegister\Controller\Support\BulkBatchWriter
- * @uses \OCA\OpenRegister\Controller\Support\BulkTableDeletes
  * @uses \OCA\OpenRegister\Controller\Support\BulkRefusals
  * @uses \OCA\OpenRegister\Controller\Support\BulkSaveResponses
  * @uses   \OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister
