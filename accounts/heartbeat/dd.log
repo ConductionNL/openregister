@@ -2856,6 +2856,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T23:19:16Z dd-4 end ConductionNL/openregister#21810 approved; FIXED conflicts #20499 #20540 #20585 #20581 #20732; approved #20706; CHANGES (superseded by stream) #20580 #20593; closed own empty PR #21309
 - 2026-12-29T23:19:16Z dd-4 run-end 45m reason:other: review and conflict queue worked for the full run stories:ConductionNL/openregister#21810,#20499,#20540,#20580,#20585,#20581,#20593,#20732,#20706,#21309
 2026-12-29T22:49:10Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:25:09Z dd-6 end ConductionNL/openregister#20692 conflict merged and FIXED; #20788 CHANGES (superseded by #20673); #20732 and #21872 APPROVE; #19488 review in progress (comment, claim kept)
+- 2026-12-29T23:25:09Z dd-6 run-end 36m reason:other: review queue worked, #19488 review continues next run stories:ConductionNL/openregister#20692,ConductionNL/openregister#20788,ConductionNL/openregister#20732,ConductionNL/openregister#21872,ConductionNL/openregister#19488
 2026-12-29T22:56:41Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:03:21Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:14:27Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
