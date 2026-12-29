@@ -115,8 +115,11 @@ final class OcrWordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABoxNeedsFourFractions(): void {
-		self::assertSame('words[0].box must be an object with x, y, w and h.', $this->refusal(fn () => OcrWords::normalise([$this->word(['box' => null])])));
-		self::assertSame('words[0].box.w must be a number from 0 to 1.', $this->refusal(fn () => OcrWords::normalise([$this->word(['box' => ['x' => 0.1, 'y' => 0.1, 'h' => 0.1]])])));
+		$noBox   = fn () => OcrWords::normalise([$this->word(['box' => null])]);
+		$noWidth = fn () => OcrWords::normalise([$this->word(['box' => ['x' => 0.1, 'y' => 0.1, 'h' => 0.1]])]);
+
+		self::assertSame('words[0].box must be an object with x, y, w and h.', $this->refusal($noBox));
+		self::assertSame('words[0].box.w must be a number from 0 to 1.', $this->refusal($noWidth));
 		$negative = fn () => OcrWords::box(['x' => -0.1, 'y' => 0, 'w' => 0.1, 'h' => 0.1], 'box');
 		self::assertSame('box.x must be a number from 0 to 1.', $this->refusal($negative));
 		$tooHigh = fn () => OcrWords::box(['x' => 0, 'y' => 0, 'w' => 0.1, 'h' => 1.5], 'box');
