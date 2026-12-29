@@ -137,4 +137,13 @@ class ReportHardeningParityTest extends TestCase {
 		$this->assertSame($old['failing'], array_column($new['failing']['table']['rows'], 0));
 		$this->assertSame(count($old['failing']), $new['failingCount']['groups'][0]['value']);
 	}
+
+	public function testTheObservationsTheRouteKeepsAreTheReportsOwn(): void {
+		$service = $this->service();
+		$observed = $service->observed();
+
+		$this->assertSame($service->report()['observed'], $observed);
+		$this->assertSame(false, $observed['passwordPolicyRuns']);
+		$this->assertArrayHasKey('addressAllowlists', $observed);
+	}
 }

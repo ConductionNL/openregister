@@ -124,9 +124,14 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	/**
 	 * What the platform is observed to do: brute-force state, throttled surfaces, origins, address allowlists and password policy.
 	 *
+	 * Public so the hardening route can keep this posture detail beside the
+	 * figures it reads from the report engine.
+	 *
 	 * @return array<string, mixed> The observations.
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/instance-hardening/spec.md
 	 */
-	private function observed(): array {
+	public function observed(): array {
 		$origins = $this->posture->policy->allowedOrigins();
 
 		return [
