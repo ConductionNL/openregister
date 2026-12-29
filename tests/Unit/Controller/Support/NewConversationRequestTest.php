@@ -31,15 +31,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Service\ChatService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The fields of a new conversation, read from a create request.
- *
- * @covers \OCA\OpenRegister\Controller\Support\NewConversationRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\NewConversationRequest::class)]
 class NewConversationRequestTest extends TestCase {
 
 	/**

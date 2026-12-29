@@ -23,20 +23,20 @@ use OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface;
 use OCA\OpenRegister\Service\Relation\ParentInheritance;
 use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectDerivation
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectRelationsGraph
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
- * @uses   \OCA\OpenRegister\Service\Relation\ParentInheritance
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ParentInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectRelationsDeriverTest extends TestCase {
 
 	private ObjectRelationServiceInterface&MockObject $relations;

@@ -24,11 +24,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialServiceInterface;
 use OCA\OpenRegister\Service\Calculation\OperatorCatalogueInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\CalculationsControllerServices
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CalculationsControllerServices::class)]
 final class CalculationsControllerServicesTest extends TestCase {
 
 	/**

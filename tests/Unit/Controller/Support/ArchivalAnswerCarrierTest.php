@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -40,10 +41,10 @@ use ReflectionClass;
 /**
  * The carrier records an answer with what carrying it out led to.
  *
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalAnswerCarrier
  *
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalAnswerCarrier::class)]
 final class ArchivalAnswerCarrierTest extends TestCase {
 
 	private const CONFLICT = ['object' => 'linked-1', 'retainedUntil' => '2040-01-01'];

@@ -52,6 +52,8 @@ use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -59,24 +61,23 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Each download asks the exporter for the register (and schema) as the signed-in user, and is named by slug and time.
- *
- * @covers \OCA\OpenRegister\Controller\Support\RegisterDownloads
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
- * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
- * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
- * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Exception\ExportTooLargeException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
- * @uses \OCA\OpenRegister\Exception\OfficeServerRequiredException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RegisterDownloads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegistersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ExportTooLargeException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OfficeServerRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RegisterDownloadsTest extends TestCase {
 	/**
 	 * The exporter double.

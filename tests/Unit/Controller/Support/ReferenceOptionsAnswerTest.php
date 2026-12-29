@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,21 +41,20 @@ use RuntimeException;
 
 /**
  * An unknown property or one without a target schema is 422; otherwise the target table is searched one page at a time.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ReferenceOptionsAnswer
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Controller\Support\ReferenceOptionsAsk
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterException
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders
- * @uses \OCA\OpenRegister\Service\Schemas\ReferencePick
- * @uses \OCA\OpenRegister\Support\FilterParams
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferencePick::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
 class ReferenceOptionsAnswerTest extends TestCase {
 	/**
 	 * The search double.

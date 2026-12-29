@@ -30,14 +30,14 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One page of a user's active or archived conversations.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ConversationListing
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConversationListing::class)]
 class ConversationListingTest extends TestCase {
 
 	/**

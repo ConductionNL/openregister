@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request parameter read as trimmed, non-empty text.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TrimmedRequestParam::class)]
 class TrimmedRequestParamTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);
