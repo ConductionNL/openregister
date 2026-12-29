@@ -238,15 +238,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 		$offset   = (int)($query['offset'] ?? 0);
 		try {
 			if (count($statuses) > 1) {
-				// A list of statuses cannot go to the single-status CalDAV read: read every
-				// task and keep the ones whose status is in the list, then cut the page.
-				$result = $this->taskService->listUserTasks(status: null, query: new ListQuery(limit: self::READ_CAP, offset: 0));
-				$lower  = array_map('strtolower', $statuses);
-				$kept   = array_filter(
-					$result['results'],
-					static fn (array $task): bool => in_array(strtolower((string)($task['status'] ?? '')), $lower, true)
-				);
-				return array_slice(array_values($kept), $offset, $limit);
+				return $this->tasksInStatuses(statuses: $statuses, page: new ListQuery(limit: $limit, offset: $offset));
 			}
 
 			$result = $this->taskService->listUserTasks(status: ($statuses[0] ?? null), query: new ListQuery(limit: $limit, offset: $offset));
@@ -256,6 +248,27 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 			return [];
 		}
 	}//end readTasks()
+
+	/**
+	 * The page of the acting user's tasks whose status is one of several.
+	 *
+	 * A list of statuses cannot go to the single-status CalDAV read: read every
+	 * task and keep the ones whose status is in the list, then cut the page.
+	 *
+	 * @param array<int, string> $statuses The statuses asked for.
+	 * @param ListQuery          $page     The page to cut: its limit and offset.
+	 *
+	 * @return array<int, array<string, mixed>> The task arrays.
+	 */
+	private function tasksInStatuses(array $statuses, ListQuery $page): array {
+		$result = $this->taskService->listUserTasks(status: null, query: new ListQuery(limit: self::READ_CAP, offset: 0));
+		$lower  = array_map('strtolower', $statuses);
+		$kept   = array_filter(
+			$result['results'],
+			static fn (array $task): bool => in_array(strtolower((string)($task['status'] ?? '')), $lower, true)
+		);
+		return array_slice(array_values($kept), (int)$page->offset, $page->limit);
+	}//end tasksInStatuses()
 
 	/**
 	 * The query's status filter.

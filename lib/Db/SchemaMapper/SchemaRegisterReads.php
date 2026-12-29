@@ -54,7 +54,7 @@ final class SchemaRegisterReads {
 	 *
 	 * @return int The number of live objects.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function attachedObjects(int $schemaId): int {
 		$total = 0;

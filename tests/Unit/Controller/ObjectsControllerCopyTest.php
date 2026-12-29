@@ -94,6 +94,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  * @uses \OCA\OpenRegister\Service\Object\ObjectCopyLinks
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides
+ * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 class ObjectsControllerCopyTest extends TestCase {
 

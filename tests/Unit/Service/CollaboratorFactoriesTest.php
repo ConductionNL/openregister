@@ -60,6 +60,8 @@ use stdClass;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @covers \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @covers \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @covers \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  * @covers \OCA\OpenRegister\Service\TenancyCollaborators
  * @covers \OCA\OpenRegister\Service\PropertyAccessCollaborators
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
