@@ -1328,3 +1328,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T23:15:45Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:24:29Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:32:41Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:35:56Z jc-5 end ConductionNL/openregister#20629 PR #21879 opened; 8 reviews posted (larpinq#1673, hermiq#2912, openregister#21870, stackiq#3652, openregister#21813, decidiq#3565 approved; stackiq#3495 changes: superseded)
+- 2026-12-29T23:35:56Z jc-5 run-end 41m reason:other: review queue empty of free PRs, built story openregister#20629 stories:ConductionNL/openregister#20629
+2026-12-29T23:39:02Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
