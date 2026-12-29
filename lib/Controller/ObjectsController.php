@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
+use OCA\OpenRegister\Controller\Support\DraftKeysRequest;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\FormerSlugSignal;
@@ -114,6 +115,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
@@ -1407,7 +1409,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse|null A 400 naming the property, or null.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -1431,7 +1433,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse|null A 400 naming the property, or null.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function historyRefusal(HistoryPredicateInterface $predicate): ?JSONResponse {
 		$refusal = $predicate->refusalFor(projectedProperties: $this->governance->stateHistory->projectedProperties());
@@ -1493,6 +1495,7 @@ class ObjectsController extends Controller implements
 	 * ListingSyncParams is a stateless helper over its arguments; there is nothing to inject. WritePhase is a stateless helper over its
 	 * arguments; there is nothing to inject.
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse|StreamedTextResponse {
 		// Read paths were unmeasured: WritePhaseProbe::flush() is only reached
@@ -1754,6 +1757,12 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		// A malformed geo filter is the caller's error: 422, not an empty 200, and nothing is read.
+		$refusal = $this->geoFilterRefusal(params: $listing['params']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
 			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
 		}
@@ -1962,9 +1971,7 @@ class ObjectsController extends Controller implements
 
 		$table = new RegisterSchema(register: $listing['resolved']['registerEntity'], schema: $listing['resolved']['schemaEntity']);
 		$results = $magicMapper->searchObjectsInRegisterSchemaTable(table: $table, query: $listing['query']);
-		$serializedResults = $this->serializeMagicResults(results: $results, listing: $listing);
-		$page = $this->paginateMagicResults(listing: $listing, rowsOnPage: count($results));
-		$page['results'] = $serializedResults;
+		$page    = $this->magicResultsPage(results: $results, listing: $listing);
 
 		$responseData = $this->decoratedMagicPage(page: $page, listing: $listing);
 		$responseData = self::withDraftKeys(
@@ -1974,6 +1981,22 @@ class ObjectsController extends Controller implements
 
 		return $this->magicListingResponse(responseData: $responseData, listing: $listing);
 	}//end indexFromMagicTable()
+
+	/**
+	 * One page of a magic-table listing: its rows serialised, then its pagination counted.
+	 *
+	 * @param array<int, ObjectEntity> $results The rows the table search found.
+	 * @param array                    $listing The listing scope.
+	 *
+	 * @return array The pagination fields with the serialised rows under 'results'.
+	 */
+	private function magicResultsPage(array $results, array $listing): array {
+		$serializedResults = $this->serializeMagicResults(results: $results, listing: $listing);
+		$page = $this->paginateMagicResults(listing: $listing, rowsOnPage: count($results));
+		$page['results'] = $serializedResults;
+
+		return $page;
+	}//end magicResultsPage()
 
 	/**
 	 * The search query of a magic-table listing, with the scope flags the caller cannot set.
@@ -2706,23 +2729,36 @@ class ObjectsController extends Controller implements
 	 * @return DraftKeysOnList|null The annotation.
 	 */
 	private function draftKeysAnnotation(array $listing, ObjectOperationsInterface $objectService): ?DraftKeysOnList {
-		$schemaEntity   = ($listing['resolved']['schemaEntity'] ?? null);
-		$registerEntity = ($listing['resolved']['registerEntity'] ?? null);
-		if (DraftKeysOnList::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
+		$schemaEntity = ($listing['resolved']['schemaEntity'] ?? null);
+		if (DraftKeysRequest::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
 			return null;
 		}
 
-		// Each find is a lookup that writes no audit row, not a person opening the object.
 		return new DraftKeysOnList(
 			drafts: $this->container->get(DraftService::class),
 			schema: $schemaEntity,
 			caller: $this->userSession->getUser()?->getUID(),
-			load: self::lookupLoader(
-				objectService: $objectService,
-				options: new ObjectFindOptions(register: $registerEntity, schema: $schemaEntity, render: false, audit: false)
-			)
+			load: self::lookupLoader(objectService: $objectService, options: self::lookupOptions(listing: $listing, schema: $schemaEntity))
 		);
 	}//end draftKeysAnnotation()
+
+	/**
+	 * The find options for a draft-key lookup in a listing. Each find is a lookup that writes no
+	 * audit row and renders nothing, not a person opening the object.
+	 *
+	 * @param array  $listing The listing scope.
+	 * @param Schema $schema  The listing's schema.
+	 *
+	 * @return ObjectFindOptions The options.
+	 */
+	private static function lookupOptions(array $listing, Schema $schema): ObjectFindOptions {
+		return new ObjectFindOptions(
+			register: ($listing['resolved']['registerEntity'] ?? null),
+			schema: $schema,
+			render: false,
+			audit: false
+		);
+	}//end lookupOptions()
 
 	/**
 	 * A loader that finds one object of the listing by uuid, unrendered and without an audit row.
@@ -2733,7 +2769,7 @@ class ObjectsController extends Controller implements
 	 * @return \Closure(string): mixed The loader.
 	 */
 	private static function lookupLoader(ObjectOperationsInterface $objectService, ObjectFindOptions $options): \Closure {
-		return fn (string $uuid): mixed => $objectService->find(id: $uuid, options: $options);
+		return fn (string $uuid): mixed => (new WriteCause())->asLookup(fn () => $objectService->find(id: $uuid, options: $options));
 	}//end lookupLoader()
 
 	/**
@@ -2757,7 +2793,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 *
 	 * @no-admin-idor-exempt Guarded per read: ObjectReadBatch answers every read through index() as the same caller, so each one carries
 	 *   index()'s RBAC + multitenancy scoping, its middlewares and its rate limit; the batch adds no object access of its own.
@@ -3171,7 +3207,7 @@ class ObjectsController extends Controller implements
 	}//end reverseGeocodeResponse()
 
 	/**
-	 * A result with its rows run through geo filters, its total following when it has one.
+	 * A result with its rows run through geo filters, its total following when it has one; unchanged without filters or rows.
 	 *
 	 * @param array $result  The result, with an array of rows.
 	 * @param array $filters The parsed filters.
@@ -3181,6 +3217,10 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	private function withGeoFilteredRows(array $result, array $filters): array {
+		if ($filters === [] || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
 		$result['results'] = $this->geo->spatialFilter->applyAll(rows: $result['results'], filters: $filters);
 		if (isset($result['total']) === true) {
 			$result['total'] = count($result['results']);
@@ -3188,6 +3228,34 @@ class ObjectsController extends Controller implements
 
 		return $result;
 	}//end withGeoFilteredRows()
+
+	/**
+	 * The 422 answer for a geo filter the parser refuses; null when the request names none or it parses.
+	 *
+	 * A malformed `geo.bbox` (not four numbers, or west east of east) or a
+	 * `geo.near` without a usable radius is a client error. Answering it with
+	 * an empty 200 listing made it look like an area with no records.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-a-bounding-box
+	 */
+	private function geoFilterRefusal(array $params): ?JSONResponse {
+		$flatParams = $this->flattenGeoParams(params: $params);
+		if ($this->asksForGeoFilter(flatParams: $flatParams) === false) {
+			return null;
+		}
+
+		try {
+			$this->geo->spatialFilter->fromQueryParams(params: $flatParams);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => 'geo filter parse error: ' . $e->getMessage()], statusCode: 422);
+		}
+
+		return null;
+	}//end geoFilterRefusal()
 
 	/**
 	 * Apply geo query-param filters to a listing result.
@@ -3226,12 +3294,46 @@ class ObjectsController extends Controller implements
 			return ['error' => 'geo filter parse error: ' . $e->getMessage(), 'results' => [], 'total' => 0];
 		}
 
+		$result = $this->withGeoFilteredRows(result: $result, filters: $filters);
+		return $this->withNearestFirst(result: $result, filters: self::distanceOrderFilters(params: $params, filters: $filters));
+	}//end applyGeoQueryFilters()
+
+	/**
+	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
+	 *
+	 * @param array $params  The request's query params.
+	 * @param array $filters The parsed filters.
+	 *
+	 * @return array The filters.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private static function distanceOrderFilters(array $params, array $filters): array {
+		if (empty($params['_order']) === false) {
+			return [];
+		}
+
+		return $filters;
+	}//end distanceOrderFilters()
+
+	/**
+	 * A result whose rows carry `_geo_distance` and come nearest first under a near filter.
+	 *
+	 * @param array $result  The result, with an array of rows.
+	 * @param array $filters The filters to order by; without a near filter the rows keep their order.
+	 *
+	 * @return array The result.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private function withNearestFirst(array $result, array $filters): array {
 		if ($filters === [] || is_array($result['results'] ?? null) === false) {
 			return $result;
 		}
 
-		return $this->withGeoFilteredRows(result: $result, filters: $filters);
-	}//end applyGeoQueryFilters()
+		$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
+		return $result;
+	}//end withNearestFirst()
 
 	/**
 	 * Whether geo filtering is configured and the request names a geo param.
@@ -3322,6 +3424,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
@@ -3645,6 +3748,7 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
 	 * WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $id, string $register, string $schema, ObjectHandlerAccessInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.show.in');
@@ -3689,9 +3793,10 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function showByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3718,7 +3823,7 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function updateByKey(string $register, string $schema, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3745,7 +3850,7 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patchByKey(string $register, string $schema, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3772,7 +3877,7 @@ class ObjectsController extends Controller implements
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function destroyByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3788,19 +3893,16 @@ class ObjectsController extends Controller implements
 	 * a key no readable object carries are both 404; a missing value is 400;
 	 * two matches (data from before the identity) are 409 with both uuids.
 	 *
-	 * @param array{0:string,1:string}  $path          The register and schema from the path.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param ObjectKeyResolver         $keys          Resolves the identity values.
+	 * @param array|JSONResponse $target The resolved register and schema (see keyTarget()), or the 404 that resolving gave.
+	 * @param ObjectKeyResolver  $keys   Resolves the identity values.
 	 *
 	 * @return string|JSONResponse The uuid, or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
-	private function idByKey(array $path, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): string|JSONResponse {
-		try {
-			$target = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+	private function idByKey(array|JSONResponse $target, ObjectKeyResolver $keys): string|JSONResponse {
+		if ($target instanceof JSONResponse) {
+			return $target;
 		}
 
 		$target['identity'] = $keys->identityOf(schema: $target['schemaEntity']);
@@ -3810,6 +3912,24 @@ class ObjectsController extends Controller implements
 
 		return $this->idForIdentity(target: $target, keys: $keys);
 	}//end idByKey()
+
+	/**
+	 * The register and schema a by-key request names, or 404 when either is unknown.
+	 *
+	 * @param array{0:string,1:string}  $path          The register and schema from the path.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array|JSONResponse The resolved register and schema, or the 404.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 */
+	private function keyTarget(array $path, ObjectOperationsInterface $objectService): array|JSONResponse {
+		try {
+			return $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+		}
+	}//end keyTarget()
 
 	/**
 	 * The uuid the query string's identity values point at in a resolved register and schema.
@@ -4105,8 +4225,8 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return ObjectEntity|null The object, or null when no grant lets the caller read it.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BreakGlassDeclaration is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -4386,7 +4506,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return bool True when both sides name a register and schema and they differ.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function livesElsewhere(ObjectShow $show, ObjectEntity $entity): bool {
 		$asked = [(string)($show->resolved['register'] ?? ''), (string)($show->resolved['schema'] ?? '')];
@@ -5274,7 +5394,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse|null The answer, or null when the refusal is not a held change.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private static function heldChangeAnswer(HookStoppedException $exception): ?JSONResponse {
 		$errors = $exception->getErrors();
@@ -8761,8 +8881,7 @@ class ObjectsController extends Controller implements
 
 		return $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 			object: $object,
-			query: $query,
-			_rbac: $rbac
+			request: new ReferencedByRequest(query: $query, rbac: $rbac)
 		);
 	}//end referencingGroups()
 

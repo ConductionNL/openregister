@@ -17,6 +17,8 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
+use OCA\OpenRegister\Service\Search\SnippetCopyRecords;
+use OCA\OpenRegister\Service\Search\SnippetCopyText;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
@@ -142,10 +144,8 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 	 */
 	public function testTheContainersSnippetFinderIsUsed(): void {
 		$finder = new ContentSnippetFinder(
-			$this->createMock(ChunkMapperInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(RedactionVerdictReaderInterface::class),
-			$this->createMock(FileReadRestrictionInterface::class),
+			new SnippetCopyRecords($this->createMock(ObjectFileRecordsInterface::class), $this->createMock(RedactionVerdictReaderInterface::class)),
+			new SnippetCopyText($this->createMock(ChunkMapperInterface::class), $this->createMock(FileReadRestrictionInterface::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 		$container = $this->createMock(IAppContainer::class);

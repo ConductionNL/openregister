@@ -36,7 +36,7 @@ interface TemporalCalculationSweepServiceInterface {
 	 *
 	 * @return array{schemasScanned: int, temporalSchemas: int, objectsEvaluated: int, objectsRewritten: int, errors: int} Sweep summary.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Untouched case crosses the reminder tier)
 	 */
 	public function runSweep(): array;

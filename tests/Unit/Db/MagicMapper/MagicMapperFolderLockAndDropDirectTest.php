@@ -159,9 +159,7 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 
 		$mapper = $this->mapper([], $logger);
 		$this->inject($mapper, 'db', $db);
-		$this->inject(
-			$mapper,
-			'liveMagicTablesMemo',
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = (
 			[
 				'openregister_table_1_7' => ['registerId' => 1, 'schemaId' => 7],
 				'openregister_table_3_9' => ['registerId' => 3, 'schemaId' => 9],

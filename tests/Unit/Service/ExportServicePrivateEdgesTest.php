@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\ExportRequest;
+use OCA\OpenRegister\Service\Export\PdfReportHtml;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +52,10 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 * @return ExportService
 	 */
 	private function service(): ExportService {
-		return (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
+		$service = (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
+		(new ReflectionClass(ExportService::class))->getProperty('reveal')->setValue($service, (new ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor());
+
+		return $service;
 	}//end service()
 
 	/**
@@ -110,7 +114,7 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUntitledPdfSectionIsCalledExport(): void {
-		self::assertSame('Export', self::call($this->service(), 'pdfSectionTitle', new ExportRequest()));
+		self::assertSame('Export', (new PdfReportHtml())->sectionTitle(new ExportRequest()));
 	}//end testAnUntitledPdfSectionIsCalledExport()
 
 	/**

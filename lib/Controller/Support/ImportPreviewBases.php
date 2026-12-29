@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The optional services of a whole-base import.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewBases {
 	/**
@@ -34,7 +34,7 @@ final class ImportPreviewBases {
 	 * @param ImportPreviewBasePlanning $planning The planner and the NocoDB connection.
 	 * @param ImportPreviewBaseRunning  $running  The run and the rollback.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ImportPreviewBasePlanning $planning,

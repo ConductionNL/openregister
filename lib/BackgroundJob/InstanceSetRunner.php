@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	#[\Override]
 	protected function run($argument): void {
@@ -89,7 +89,7 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	private function runnableJob(mixed $argument): ?array {
 		$jobId = ($argument['job_id'] ?? null);
@@ -114,7 +114,7 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	private function runAs(array $job, IUser $user): void {
 		$this->actor->userSession->setUser($user);

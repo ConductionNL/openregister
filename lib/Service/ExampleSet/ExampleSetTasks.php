@@ -47,44 +47,6 @@ use Throwable;
  */
 class ExampleSetTasks extends ExampleSetEngineRows {
 	/**
-	 * The task fields a fragment may set. Everything else a task carries comes
-	 * from the engine's own defaults.
-	 */
-	public const FIELDS = [
-		'title',
-		'description',
-		'objectUuid',
-		'state',
-		'assignee',
-		'candidateGroups',
-		'priority',
-		'dueAt',
-		'expiresAt',
-		'completedAt',
-		'completedBy',
-		'kind',
-		'performerType',
-		'uploadRules',
-		'checklist',
-		'taskKey',
-		'organisation',
-		'requester',
-		'runUuid',
-		'nodeId',
-		'claimedBy',
-		'claimedAt',
-		'createdAt',
-		'templateId',
-		'templateVersion',
-		'templateSnapshot',
-		'responses',
-		'evidence',
-		'outcome',
-		'metadata',
-	];
-
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Hands out the task service and mapper on first use.
@@ -132,14 +94,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 */
 	#[\Override]
 	public function refusal(array $data, array $users): string {
+		$checks = new ExampleSetTaskFieldChecks();
+
 		return $this->firstOf(
 			reasons: [
-				$this->fieldsRefusal(data: $data),
-				$this->peopleRefusal(data: $data, users: $users),
-				ExampleSetExternalTask::refusal(data: $data),
+				...$checks->shapeReasons(data: $data, users: $users),
 				$this->stateRefusal(data: $data),
-				ExampleSetTaskDates::refusal(data: $data, now: time()),
-				(new ExampleSetTaskChecklist())->refusal(data: $data),
+				...$checks->timingReasons(data: $data, now: time()),
 			]
 		);
 	}//end refusal()
@@ -284,7 +245,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 			(new ExampleSetTaskCalendar(container: $this->container))->ensureFor(uid: (string) ($data['assignee'] ?? ''));
 		}
 
-		$task = $this->seeds()->seed(row: $this->seedRow(fields: $fields, actor: $actor, data: $data));
+		$task = $this->seeds()->seed(row: $this->seedRow(raised: ['fields' => $fields, 'actor' => $actor], data: $data));
 		(new ExampleSetTaskClaim(container: $this->container))->write(task: $task, data: $data);
 
 		return $task;
@@ -294,16 +255,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * The row the task seed port takes: the fields, who raises it and when, when and by whom it was finished, and the
 	 * run slot that waits on it.
 	 *
-	 * @param array<string, mixed> $fields The fields the engine takes.
-	 * @param string               $actor  Who raises the task.
-	 * @param array<string, mixed> $data   The filled task fields.
+	 * @param array{fields: array<string, mixed>, actor: string} $raised The fields the engine takes, and who raises the task.
+	 * @param array<string, mixed>                               $data   The filled task fields.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function seedRow(array $fields, string $actor, array $data): array {
-		$row = [
-			'fields'    => $fields,
-			'actor'     => $actor,
+	private function seedRow(array $raised, array $data): array {
+		$row = $raised + [
 			'createdAt' => ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)),
 			'runUuid'   => (string) ($data['runUuid'] ?? ''),
 			'nodeId'    => (string) ($data['nodeId'] ?? ''),
@@ -348,68 +306,6 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 
 		return 'removed';
 	}//end revert()
-
-	/**
-	 * A field outside FIELDS, or a missing title or object.
-	 *
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return string
-	 */
-	private function fieldsRefusal(array $data): string {
-		$unknown = array_diff(array_keys($data), self::FIELDS);
-		if ($unknown !== []) {
-			return 'field "'.implode('", "', $unknown).'" is not a task field a set may write';
-		}
-
-		return $this->neededRefusal(data: $data);
-	}//end fieldsRefusal()
-
-	/**
-	 * Why a task lacks its title or the object it is on, or ''.
-	 *
-	 * @param array<string, mixed> $data The filled task fields.
-	 *
-	 * @return string
-	 */
-	private function neededRefusal(array $data): string {
-		if (is_string($data['title'] ?? null) === false || trim($data['title']) === '') {
-			return 'a task needs a title';
-		}
-
-		if (is_string($data['objectUuid'] ?? null) === false || trim($data['objectUuid']) === '') {
-			return 'a task needs the object it is on (objectUuid)';
-		}
-
-		return '';
-	}//end neededRefusal()
-
-	/**
-	 * An assignee, completer or requester that is not one of the set's own accounts.
-	 *
-	 * @param array<string, mixed> $data  The filled task fields.
-	 * @param array<int, string>   $users The account ids the set creates or adopts.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-a-task-its-requester-and-expiry
-	 */
-	private function peopleRefusal(array $data, array $users): string {
-		$fields = ['assignee', 'completedBy', 'requester', 'claimedBy'];
-		if (ExampleSetExternalTask::isExternal(data: $data) === true) {
-			// A party is checked by externalRefusal(), never against the set's accounts.
-			$fields = ['completedBy', 'requester', 'claimedBy'];
-		}
-
-		foreach ($fields as $field) {
-			$uid = (string) ($data[$field] ?? '');
-			if ($uid !== '' && in_array($uid, $users, true) === false) {
-				return $field.' "'.$uid.'" is not an account the set creates or adopts';
-			}
-		}
-
-		return '';
-	}//end peopleRefusal()
 
 	/**
 	 * A state the task engine does not map.

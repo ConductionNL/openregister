@@ -28,7 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The platform services of the registry subscription API.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 final class RegistrySubscriptionPlatform {
 	/**
@@ -37,7 +37,7 @@ final class RegistrySubscriptionPlatform {
 	 * @param IUserSession     $userSession The session user.
 	 * @param ?LoggerInterface $logger      Consumed by HandlesExceptionsTrait for server-side 500 logging.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

@@ -33,6 +33,8 @@ use OCA\OpenRegister\Listener\LifecycleCreate;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\Support\StateFieldVersion;
 use OCA\OpenRegister\Listener\Support\StateFieldWrite;
+use OCA\OpenRegister\Search\SearchProviderClaim;
+use OCA\OpenRegister\Search\SearchProviderDisplay;
 use OCA\OpenRegister\Search\SearchProviderIdentity;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun;
 use OCP\IConfig;
@@ -49,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Service\File\ShareUrlBuilder
  * @covers \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @covers \OCA\OpenRegister\Search\SearchProviderIdentity
+ * @covers \OCA\OpenRegister\Search\SearchProviderClaim
+ * @covers \OCA\OpenRegister\Search\SearchProviderDisplay
  * @covers \OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
@@ -210,12 +214,14 @@ final class StateUrlAndIdentityObjectsTest extends TestCase {
 	public function testAProviderClaimsNormalisedPairs(): void {
 		$this->assertSame('zaken::besluit', SearchProviderIdentity::pairKey(' Zaken ', 'BESLUIT '));
 
-		$provider = new SearchProviderIdentity('dossiq', 'Dossiq', 20, ['zaken::besluit']);
+		$provider = new SearchProviderIdentity(new SearchProviderClaim('dossiq', ['zaken::besluit']), new SearchProviderDisplay('Dossiq', 20));
 		$this->assertTrue($provider->claims('Zaken', 'Besluit'));
 		$this->assertFalse($provider->claims('zaken', 'zaak'));
 		$this->assertFalse($provider->isOpenRegister());
 		$this->assertSame(['id' => 'dossiq', 'name' => 'Dossiq', 'order' => 20], $provider->jsonSerialize());
-		$this->assertTrue((new SearchProviderIdentity('openregister', 'OpenRegister', 0))->isOpenRegister());
+		$this->assertSame(['zaken::besluit'], $provider->pairs);
+		$this->assertSame([], (new SearchProviderClaim('openregister'))->pairs);
+		$this->assertTrue((new SearchProviderIdentity(new SearchProviderClaim('openregister'), new SearchProviderDisplay('OpenRegister', 0)))->isOpenRegister());
 	}
 
 	public function testAThresholdStateKeyNamesSchemaAndNotification(): void {
