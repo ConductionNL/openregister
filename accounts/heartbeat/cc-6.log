@@ -216,3 +216,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:55:07Z cc-6 end ConductionNL/learniq#3614 slices api-contract (#4100), navigation (#4101), enrolment (#4103); reviewed portaliq#5846, openregister#21549, keepiq#2951, buildiq#2863 (all approved)
 - 2026-12-29T12:55:07Z cc-6 run-end 38m reason:other: review queue empty after four approvals, three coverage slices opened; portaliq#5795 stays blocked on a seeded ticket render stories:ConductionNL/learniq#3614,ConductionNL/portaliq#5795
+2026-12-29T22:15:57Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:56:08Z cc-6 end ConductionNL/learniq#3614 reviews only: approved learniq#4238, workspace-demo#444, openregister#19384, #19556; fixed+handed back pipelinq#6355; openregister#19560 verdict refused by auto mode, unclaimed
+- 2026-12-29T22:56:08Z cc-6 run-end 43m reason:other: queue mostly claimed by siblings; one review post refused by auto mode stories:ConductionNL/learniq#3614
