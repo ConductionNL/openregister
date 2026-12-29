@@ -1962,8 +1962,22 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T15:53:09Z rc-2 run-end 24m reason:other: review-queue and mine calls took 2+ minutes each; one slice PR opened (launchpad#5151), a second slice measured too big for the time left stories:ConductionNL/launchpad#4673
 2026-12-29T15:55:33Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:29:17Z rc-5 end ConductionNL/stackiq#3028 three refactoring slices: PRs 3622, 3625, 3628 (reviews: approved 3 PRs, accepted 1 hand-back; later review posts refused by the safety check)
+- 2026-12-29T16:29:17Z rc-5 run-end 34m reason:other: auto mode refused two review posts (unclaimed 3 PRs), built three stackiq slices stories:ConductionNL/stackiq#3028
 2026-12-29T15:56:24Z rc-8 end larpinq#1616 nothing to build (#1598 green and approved), moved to in-review; reviews: APPROVE planninq#1977 keepiq#2971 openregister#21657 launchpad#5148; FIXED thematiq#4111 (e2e links) openregister#19884 (conflict) openregister#19891 (conflict + noteAs help + test) keepiq#2817 (conflict); progress note on portaliq#5373
 - 2026-12-29T15:56:24Z rc-8 run-end 38m reason:other: review queue worked down; remaining items held by siblings or too large for the minutes left stories:ConductionNL/larpinq#1616
 2026-12-29T16:03:09Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:16:50Z rc-3 end ConductionNL/launchpad#4673 duplicate slice closed; learniq#4162 approved; slice.py empty-name crash fixed
+- 2026-12-29T16:16:50Z rc-3 run-end 33m reason:other: review queue claimed by siblings, auto mode refused one review post, listing timed out stories:ConductionNL/launchpad#4673
 2026-12-29T16:10:20Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:50:02Z rc-7 end reviews: APPROVE openregister#21682 dossiq#10751 dossiq#10799 integriq#5876 openregister#21689; FIXED (conflict merged) dossiq#10866 keepiq#2852 keepiq#2867; CHANGES stackiq#3445 versioniq#1368 versioniq#1402 versioniq#1410 keepiq#2850 (superseded slices)
+- 2026-12-29T16:50:02Z rc-7 run-end 41m reason:other: review queue worked for 41 of 45 minutes, too little left for another full review stories:none
+2026-12-29T16:16:52Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:17:51Z rc-1 end reviews approved: openregister#20317 #20810, portaliq#5737, shillinq#5017 #5027, launchpad#5148, learniq#4166; accepted humaniq#1936 #1940
+- 2026-12-29T16:17:51Z rc-1 run-end 50m reason:other: the review queue was held by sibling workers and the state branch moved 200 commits during the run stories:ConductionNL/launchpad#4673
+2026-12-29T16:35:11Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:37:55Z rc-6 end ConductionNL/stackiq#3028 nine refactoring slice PRs (#3623 #3624 #3626 #3627 #3629 #3630 #3631 #3632 #3633), story stays open
+- 2026-12-29T16:40:00Z rc-6 run-end 38m reason:other: ten refactoring slice PRs on stackiq#3028 done, tool-limit/time budget used stories:ConductionNL/stackiq#3028
+- 2026-12-29T16:50:24Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
