@@ -92,6 +92,11 @@ final class OwnAuditActivity implements OwnAuditActivityInterface {
 			throw new AuditTrailsDisabledException(message: 'Audit trails are switched off');
 		}
 
+		// Purged rows keep an empty actor, so an empty user id would match other people's entries.
+		if (trim($userId) === '') {
+			return [];
+		}
+
 		$result  = $this->query(userId: $userId, window: $window)->executeQuery();
 		$entries = [];
 		while (($row = $result->fetch()) !== false) {

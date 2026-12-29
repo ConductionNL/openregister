@@ -119,6 +119,16 @@ class OwnAuditActivityTest extends TestCase {
 		$this->assertFalse($this->logHas('bob'));
 	}
 
+	public function testAnEmptyUserIdReadsNothing(): void {
+		$activity = $this->activity([
+			['created' => '2026-12-29 09:00:00', 'action' => 'read', 'object_uuid' => 'uuid-p', 'changed' => '{}'],
+		]);
+
+		$this->assertSame([], $activity->entriesOf('', $this->day(new DateTimeZone('UTC'))));
+		$this->assertSame([], $activity->entriesOf('  ', $this->day(new DateTimeZone('UTC'))));
+		$this->assertSame([], $this->queryLog, 'no query runs for an empty user id');
+	}
+
 	public function testTheTitleComesFromTheStoredChangeWhenItNamesOne(): void {
 		$this->assertSame('Case 7', OwnAuditActivity::titleOf('{"title":"Case 7"}'));
 		$this->assertSame('Acme', OwnAuditActivity::titleOf('{"name":{"new":"Acme"}}'));
