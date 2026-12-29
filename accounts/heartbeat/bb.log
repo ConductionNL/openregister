@@ -1885,3 +1885,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:51:43Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:56:04Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:14:27Z bb-15 end ConductionNL/dossiq#10987 proxy-change case type pushed, example set next
+- 2026-12-29T15:14:27Z bb-15 run-end 48m reason:other: review post and a push were blocked by the safety check, then a coverage slice had no real gaps; one story continued stories:ConductionNL/dossiq#10987
