@@ -17,7 +17,7 @@ use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrail\CountableSearchTrail;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;

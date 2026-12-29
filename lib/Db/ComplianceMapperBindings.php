@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\SearchTrail\CountableSearchTrail;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 
 /**

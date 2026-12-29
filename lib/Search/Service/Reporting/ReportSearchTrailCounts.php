@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -85,7 +85,8 @@ final class ReportSearchTrailCounts {
 		$this->assertAdministrator();
 		$criteria = $this->criteria(run: $run);
 		if ($run->type() === 'total') {
-			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => $this->trail->count(filters: $criteria['filters'], from: $criteria['from'], to: $criteria['to'])]]];
+			$count = $this->trail->count(filters: $criteria['filters'], from: $criteria['from'], to: $criteria['to']);
+			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => $count]]];
 		}
 
 		return ['groups' => $this->grouped(run: $run, criteria: $criteria)];
