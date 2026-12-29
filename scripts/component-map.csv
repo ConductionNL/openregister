@@ -5652,6 +5652,7 @@ Service/Webhook/OwnedWebhookFieldRules.php,170,Service,,,,,Integrations
 Service/Webhook/OwnedObjectReader.php,,Service,,,,,Integrations
 Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
+Service/Webhook/WebhookInterceptionMatcher.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
 Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluation.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance
