@@ -84,18 +84,20 @@ def refs_story(body, repo, number):
 
 
 def pr_slices(prs, worker=None):
-    """{class: 'PR #n'} for every lib/ or src/ file the open PRs change; a PR whose `Worker:` is this worker is skipped.
+    """{class: 'PR #n'} for every lib/ or src/ file the open PRs change.
 
+    A PR whose `Worker:` is this worker is marked `PR #n (your own open PR)` and still counts: worker names repeat
+    across runs, so it is usually an earlier run's PR that this run knows nothing about (.github#1347).
     `prs` is a list of {number, body, files: [path, ...]}.
     """
     taken = {}
     for pr in prs:
         m = re.search(r"^Worker:\s*(\S+)", pr.get("body") or "", re.MULTILINE)
-        if worker and m and m.group(1) == worker:
-            continue
+        own = bool(worker and m and m.group(1) == worker)
+        label = f"PR #{pr['number']}" + (" (your own open PR)" if own else "")
         for path in pr.get("files", []):
             if path.startswith(SOURCE_DIRS):
-                taken.setdefault(key(path), f"PR #{pr['number']}")
+                taken.setdefault(key(path), label)
     return taken
 
 
@@ -161,7 +163,7 @@ def split_story(story):
 
 
 def taken_for(story, worker=None, now=None):
-    """Every class another worker is changing for this story: {class: who}."""
+    """Every class another worker, or an open PR of this worker, is changing for this story: {class: who}."""
     repo, number = split_story(story)
     now = now or datetime.now(timezone.utc)
     since = (now - timedelta(hours=COMMENT_HOURS)).strftime("%Y-%m-%dT%H:%M:%SZ")
