@@ -490,6 +490,104 @@
         }
       }
     },
-    "objects": []
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "quality-statistics"
+        },
+        "name": "Quality statistics",
+        "slug": "quality-statistics",
+        "description": "The data quality of one schema: the average quality score, the number of objects per status (good, fair, poor) by the schema's own thresholds, and the score distribution in ten buckets. Only objects with a score count.",
+        "app": "openregister",
+        "dataSource": {
+          "register": {
+            "$param": "register"
+          },
+          "schema": {
+            "$param": "schema"
+          },
+          "filters": {}
+        },
+        "parameters": [
+          {
+            "name": "register",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "schema",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "goodThreshold",
+            "type": "number",
+            "required": false,
+            "default": 0.8
+          },
+          {
+            "name": "fairThreshold",
+            "type": "number",
+            "required": false,
+            "default": 0.5
+          }
+        ],
+        "sections": [
+          {
+            "key": "average",
+            "title": "Average quality score",
+            "type": "metric",
+            "expression": "AVG(@self.quality.score)",
+            "decimals": 4
+          },
+          {
+            "key": "buckets",
+            "title": "Objects per quality status",
+            "type": "classify",
+            "rules": [
+              {
+                "label": "good",
+                "condition": "@self.quality.score >= $goodThreshold"
+              },
+              {
+                "label": "fair",
+                "condition": "@self.quality.score >= $fairThreshold"
+              },
+              {
+                "label": "poor",
+                "condition": "@self.quality.score IS NOT NULL"
+              }
+            ],
+            "otherwise": "unscored"
+          },
+          {
+            "key": "histogram",
+            "title": "Score distribution",
+            "type": "histogram",
+            "field": "@self.quality.score",
+            "buckets": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9
+            ]
+          }
+        ],
+        "formats": [
+          "pdf",
+          "ods",
+          "xlsx",
+          "csv",
+          "html"
+        ]
+      }
+    ]
   }
 }
