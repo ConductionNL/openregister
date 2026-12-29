@@ -1133,3 +1133,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T04:50:12Z cc-6 run-end 41m reason:other: review queue emptied for what other workers had not claimed stories:ConductionNL/openregister#21237,ConductionNL/thematiq#4052
 2026-12-29T04:54:15Z cc-7 end ConductionNL/.github#1175 tables#149 (3470): one row-name rule shared with the card layout, field widget setting on listFields, data widget titleField with server field type; progress comment posted, claim kept
 - 2026-12-29T04:54:15Z cc-7 run-end 37m reason:other: time used, story continues stories:ConductionNL/.github#1175
+2026-12-29T04:55:19Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
