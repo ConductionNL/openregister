@@ -789,3 +789,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T04:27:37Z cb-4 run-end 36m reason:other: ladder worked, safety check refused one review post stories:ConductionNL/versioniq#1207
 - 2026-12-29T04:31Z cb-3 end ConductionNL/openregister#16984 PR #21313 LockHandler slice; reviewed versioniq#1449, openregister#21289
 - 2026-12-29T04:31Z cb-3 run-end 40m reason:other: review queue emptied by siblings, one refactoring slice done, no time for the next stories:ConductionNL/openregister#16984
+- 2026-12-29T04:34:23Z cb-5 end ConductionNL/learniq#4014 PR learniq#4045 (hold) with openregister#21311 and nextcloud-vue#3754; keepiq#2458 slices PRs #2898 #2899 #2900; pipelinq#6317 already in PR #6436 (approved)
+- 2026-12-29T04:34:23Z cb-5 run-end 33m reason:other: ladder worked through (own PRs approved, review queue left to others, story built, coverage slices); no context or tool limit hit stories:ConductionNL/learniq#4014,ConductionNL/keepiq#2458,ConductionNL/pipelinq#6317
