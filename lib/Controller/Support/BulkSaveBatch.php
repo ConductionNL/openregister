@@ -20,6 +20,9 @@
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
+use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
+
 /**
  * One accepted bulk-save batch, as every write path receives it.
  *
@@ -43,4 +46,20 @@ final readonly class BulkSaveBatch {
 		public bool $partial,
 	) {
 	}//end __construct()
+
+	/**
+	 * The options of a checked save: the batch's register and schema as the
+	 * defaults, validation on, events off.
+	 *
+	 * @return BulkSaveOptions The options.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function checkedOptions(): BulkSaveOptions {
+		return new BulkSaveOptions(
+			defaults: new BulkBatchDefaults(register: $this->register, schema: $this->schema),
+			validation: true,
+			events: false
+		);
+	}//end checkedOptions()
 }//end class
