@@ -35,17 +35,17 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
- * @covers \OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ControllerMarkersTest extends TestCase {
 
 	/**
