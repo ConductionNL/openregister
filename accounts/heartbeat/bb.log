@@ -2229,3 +2229,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T21:56:12Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:22:26Z bb-4 end launchpad#5181 approved promotion (one unreviewed commit, docblock wrap)
+- 2026-12-29T22:22:26Z bb-4 run-end 17m reason:tool-limit (GitHub REST rate limit of the bb PAT at 0 until 22:53Z, shared by 16 workers; also auto mode refused the review post on buildiq#2897, released unposted) stories:ConductionNL/launchpad#5181
