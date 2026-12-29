@@ -1932,3 +1932,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:54:52Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:15:31Z bb-15 note portaliq#5514: merged main into the branch (321b4ad8, check:specs green), review post refused by auto mode, unclaimed; the next reviewer reviews the merged head
+2026-12-29T16:20:23Z bb-15 end ConductionNL/openregister#17318 approved; portaliq#5514 conflict resolved on branch (321b4ad8), review unposted; buildiq#2880 read in full, approval unposted
+- 2026-12-29T16:20:23Z bb-15 run-end 27m reason:other: auto mode refused two review posts (portaliq#5514 FIXED, buildiq#2880 APPROVE) and GitHub search hit a secondary rate limit stories:none
