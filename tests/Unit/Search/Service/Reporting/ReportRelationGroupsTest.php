@@ -39,6 +39,8 @@ final class ReportRelationGroupsTest extends TestCase
      *
      * @param array<int, array<string, mixed>> $rows    The source objects.
      * @param array<int, array<string, mixed>> $filled The same objects with the path filled in.
+     *
+     * @return ReportRelationGroups
      */
     private function subject(array $rows, array $filled): ReportRelationGroups
     {
