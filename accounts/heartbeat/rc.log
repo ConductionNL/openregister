@@ -1975,3 +1975,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T08:16:46Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T08:21:49Z rc-3 end reviews: dossiq#10930,#10928,#10927,#10933 versioniq#1482 hermiq#2986 openregister#21410,#21407,#21412,#21408 buildiq#2836,#2840 portaliq#5810 approved; portaliq#5804,#5815 learniq#4071 fixed and handed back
 - 2026-12-29T08:21:49Z rc-3 run-end 40m reason:other: review queue empty for what is claimable (rest held by siblings), no time left to start a story stories:none
+- 2026-12-29T08:28:18Z rc-1 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
