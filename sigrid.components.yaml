@@ -4311,8 +4311,6 @@ components:
       - ".*/lib/Search/ObjectsProviderOutput[.]php"
       - ".*/lib/Search/ObjectsSchemaTarget[.]php"
       - ".*/lib/Search/ObjectsSearchWindow[.]php"
-      - ".*/lib/Search/SearchProviderClaim[.]php"
-      - ".*/lib/Search/SearchProviderDisplay[.]php"
       - ".*/lib/Search/SearchProviderIdentities[.]php"
       - ".*/lib/Search/SearchProviderIdentity[.]php"
       - ".*/lib/Search/SearchProviderRegistrar[.]php"
