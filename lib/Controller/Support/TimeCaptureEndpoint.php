@@ -136,6 +136,8 @@ final class TimeCaptureEndpoint {
 	 * @param array{answer: mixed, replayed: bool} $result The idempotent run's result.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @psalm-suppress InvalidTemplateParam The answer is the serialisable result the idempotent run stored; its type is not known here.
 	 */
 	private static function created(array $result): JSONResponse {
 		$response = new JSONResponse($result['answer'], 201);

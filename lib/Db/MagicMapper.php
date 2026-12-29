@@ -8019,13 +8019,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @throws \OCP\DB\Exception If a database error occurs.
 	 */
 	private function getLiveMagicTables(): array {
-		if ($this->requestMemo()->liveMagicTables !== null) {
-			return $this->requestMemo()->liveMagicTables;
+		$cached = $this->requestMemo()->liveMagicTables;
+		if ($cached !== null) {
+			return $cached;
 		}
 
-		$this->requestMemo()->liveMagicTables = $this->loadLiveMagicTables();
+		$tables = $this->loadLiveMagicTables();
+		$this->requestMemo()->liveMagicTables = $tables;
 
-		return $this->requestMemo()->liveMagicTables;
+		return $tables;
 	}//end getLiveMagicTables()
 
 	/**
@@ -12311,7 +12313,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param string $columnName The column name (e.g., '_mail', '_contacts')
 	 * @param string $entityId The entity ID to search for
 	 *
-	 * @return array Array of ObjectEntity objects
+	 * @return array<int, ObjectEntity> Array of ObjectEntity objects
 	 */
 	#[\Override]
 	public function findByLinkedEntity(Schema $schema, string $columnName, string $entityId): array {
