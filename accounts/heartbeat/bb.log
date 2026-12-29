@@ -1924,3 +1924,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T15:33:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:42:11Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:52:28Z bb-16 run-end 56m reason:other: coverage slices and reviews done, account API budget exhausted at 15:42 stories:ConductionNL/humaniq#1748,ConductionNL/workspace-demo#432
