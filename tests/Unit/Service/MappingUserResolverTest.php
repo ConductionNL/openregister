@@ -33,6 +33,7 @@ final class MappingUserResolverTest extends TestCase {
 		'jsmith' => ['John Smith', 'john@example.org', true],
 		'jsmith2' => ['John Smith', 'john.smith@example.org', true],
 		'left' => ['Former Colleague', 'former@example.org', false],
+		'noaddress' => ['No Address', '', true],
 	];
 
 	private function user(string $uid): IUser {
@@ -40,6 +41,7 @@ final class MappingUserResolverTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getDisplayName')->willReturn(self::DIRECTORY[$uid][0]);
 		$user->method('isEnabled')->willReturn(self::DIRECTORY[$uid][2]);
+		$user->method('getEMailAddress')->willReturn(self::DIRECTORY[$uid][1] === '' ? null : self::DIRECTORY[$uid][1]);
 
 		return $user;
 	}
@@ -90,7 +92,26 @@ final class MappingUserResolverTest extends TestCase {
 		$event = new RegisterMappingFunctionsEvent();
 		(new MappingUserFunctionsListener($this->resolver()))->handle($event);
 
-		$this->assertSame(['resolveUser'], $event->getAllowedNames());
+		$this->assertSame(['resolveUser', 'userEmail'], $event->getAllowedNames());
 		$this->assertSame('jdoe', ($event->getFunctions()[0]->getCallable())('jane@example.org'));
+	}
+
+	public function testUserEmailGivesTheAccountsAddress(): void {
+		$this->assertSame('jane@example.org', $this->resolver()->email(' jdoe '));
+	}
+
+	public function testUserEmailIsNullWithoutAnAddressOrAccount(): void {
+		$this->assertNull($this->resolver()->email('noaddress'));
+		$this->assertNull($this->resolver()->email('nobody'));
+		$this->assertNull($this->resolver()->email('left'));
+		$this->assertNull($this->resolver()->email(''));
+		$this->assertNull($this->resolver()->email(['jdoe']));
+	}
+
+	public function testTheListenerRegistersUserEmail(): void {
+		$event = new RegisterMappingFunctionsEvent();
+		(new MappingUserFunctionsListener($this->resolver()))->handle($event);
+
+		$this->assertSame('john@example.org', ($event->getFunctions()[1]->getCallable())('jsmith'));
 	}
 }

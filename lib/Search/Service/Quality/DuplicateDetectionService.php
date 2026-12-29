@@ -598,7 +598,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textSignaturesFor(DedupRun $run): ?array {
-		if ($this->texts->objects === null || $this->textRules(rules: $run->getRules()) === []) {
+		if ($this->texts->objects === null || $this->texts->objects->textRules(rules: $run->getRules()) === []) {
 			return null;
 		}
 
@@ -610,19 +610,6 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			return [];
 		}
 	}//end textSignaturesFor()
-
-	/**
-	 * The text rules among the match rules.
-	 *
-	 * @param array<int, array<string, mixed>> $rules Match rules.
-	 *
-	 * @return list<array<string, mixed>> The text rules.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectTextSimilarity::isTextRule is a pure declaration reader.
-	 */
-	private function textRules(array $rules): array {
-		return array_values(array_filter($rules, static fn (array $rule): bool => ObjectTextSimilarity::isTextRule(rule: $rule)));
-	}//end textRules()
 
 	/**
 	 * Score every pair within a bucket and collect those above the cut-off.
@@ -697,21 +684,6 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			second: ($texts[(string) $pair[1]->getUuid()] ?? [])
 		);
 
-		$scored = [];
-		foreach ($this->textRules(rules: $rules) as $rule) {
-			$weight = 1.0;
-			if (is_numeric($rule['weight'] ?? null) === true) {
-				$weight = (float) $rule['weight'];
-			}
-
-			if ($weight > 0.0) {
-				$scored[] = [
-					'field' => ObjectTextSimilarity::MATCHED_ON, 'method' => ObjectTextSimilarity::METHOD,
-					'weight' => $weight, 'similarity' => $similarity,
-				];
-			}
-		}
-
-		return $scored;
+		return $this->texts->objects->scoredRules(rules: $rules, similarity: $similarity);
 	}//end textScores()
 }//end class

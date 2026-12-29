@@ -211,11 +211,6 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 				'OCA\\OpenRegister\\Service\\Settings\\CacheSettingsHandler',
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\SettingsDraftGate',
 			],
-			'OCA\\OpenRegister\\Service\\TenantKeyService' => [
-				'OCP\\IDBConnection',
-				'OCP\\Security\\ICrypto',
-				'Psr\\Log\\LoggerInterface',
-			],
 			'OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineStore' => [
 				'OCA\\OpenRegister\\Service\\ConfigurationDeployment\\ConfigurationValueStore',
 				'Psr\\Log\\LoggerInterface',

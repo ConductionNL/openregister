@@ -387,7 +387,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->flows->method('find')->willReturn($flow);
 		$this->resolvers->method('resolveFlow')->with('flow-1')->willReturn(['id' => 'flow-1']);
 		$this->runner->expects($this->once())->method('queueRun')
-			->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => []], user: 'alice')))->willReturn($run);
+			->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => [], FlowRunQueueOptions::HELD_BY_CALLER => true], user: 'alice')))->willReturn($run);
 		$this->runner->expects($this->once())->method('executePass')->willReturnCallback(
 			function (FlowRunPass $pass, FlowRunOrigin $origin) use ($run): FlowRun {
 				$this->assertNull($origin->items);
@@ -406,7 +406,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$run = $this->suspendedRun();
 		$this->flows->method('find')->willReturn($flow);
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1']);
-		$this->runner->method('queueRun')->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => ['n1' => [1]]], user: 'alice')))->willReturn($run);
+		$this->runner->method('queueRun')->with('flow-1', $this->equalTo(new FlowRunQueueOptions(subject: [], trigger: 'test', context: ['pins' => ['n1' => [1]], FlowRunQueueOptions::HELD_BY_CALLER => true], user: 'alice')))->willReturn($run);
 		$this->runner->expects($this->once())->method('seedItemsFrom')->with([['json' => ['a' => 1]]])
 			->willReturnCallback(static fn (mixed $value): array => FlowItems::normalise(value: $value));
 		$this->runner->expects($this->once())->method('executePass')->willReturnCallback(
