@@ -114,7 +114,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 *
 	 * @var string
 	 */
-	private const SCOPE_ORGANISATION = CredentialAdmission::SCOPE_ORGANISATION;
+	private const SCOPE_ORGANISATION = CredentialAdmissionGate::SCOPE_ORGANISATION;
 
 	/**
 	 * The pre-existing credential kind: one opaque string in one header.
@@ -255,11 +255,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		// organisation credential is admitted only for an asserted actingUserId that is an
 		// enabled member of the credential's organisation, and that value comes only from
 		// trusted in-process code: both HTTP endpoints refuse a caller without a session.
-		$credential = $this->admission()->loadAdmittedCredential(
-			ask: new CredentialAdmissionRequest(credentialId: $run->credentialId, actingUserId: $run->actingUserId, actingOrganisationId: null)
-		);
+		$credential = $this->admission()->admitted(credentialId: $run->credentialId, actingUserId: $run->actingUserId, actingOrganisationId: null);
 		$run->data  = $credential->jsonSerialize();
-		$run->scope = CredentialAdmission::scopeOf(data: $run->data);
+		$run->scope = $this->admission()->scopeOf(data: $run->data);
 
 		// Guard 2 — allowed app.
 		$this->assertAppAllowed(data: $run->data, appId: $run->appId, credentialId: $run->credentialId);
@@ -569,32 +567,31 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
 	 */
 	private function uuidFor(string $credentialId, ?string $actingUserId): string {
-		return $this->admission()->credentialUuid(ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId));
+		return $this->admission()->uuid(credentialId: $credentialId, actingUserId: $actingUserId);
 	}//end uuidFor()
 
 	/**
 	 * Guard 1 for the session user the guards see now.
 	 *
-	 * @return CredentialAdmission The admission, bound to the current session user.
+	 * @return CredentialAdmissionGate The admission, bound to the current session user.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function admission(): CredentialAdmission {
+	private function admission(): CredentialAdmissionGate {
 		// The session user the guards see: none inside requestForBackgroundUser().
 		$sessionUser = null;
 		if ($this->ignoreSession === false) {
 			$sessionUser = $this->principals->userSession->getUser();
 		}
 
-		$shares = new CredentialShareAdmission(
+		return new CredentialAdmissionGate(
 			principals: $this->principals,
 			sessionUser: $sessionUser,
+			sources: $this->sources,
+			logger: $this->outbound->logger,
 			sharePrincipals: $this->sharePrincipals,
 			objectGrants: $this->objectGrants,
 		);
-		$lookup = new CredentialLookup(objectService: $this->sources->objectService, logger: $this->outbound->logger);
-
-		return new CredentialAdmission(lookup: $lookup, shares: $shares);
 	}//end admission()
 
 	/**
@@ -692,7 +689,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
 		$request = $this->byUuid(request: $request);
 		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
+		$credential = $this->admittedFor(request: $request);
 		$data = $credential->jsonSerialize();
 
 		// Guard 2 — allowed app.
@@ -723,7 +720,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
 		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
+		$credential = $this->admittedFor(request: $request);
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
@@ -798,7 +795,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	private function applyFieldChanges(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
 		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
+		$credential = $this->admittedFor(request: $request);
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
@@ -854,7 +851,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
 		$request = $this->byUuid(request: $request);
-		$credential = $this->admission()->loadAdmittedCredential(ask: self::admissionOf(request: $request));
+		$credential = $this->admittedFor(request: $request);
 		$data = $credential->jsonSerialize();
 
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
@@ -985,9 +982,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 
 		$credentialId = $this->uuidFor(credentialId: $check->credentialId, actingUserId: $check->actingUserId);
-		$credential   = $this->admission()->loadAdmittedCredential(
-			ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $check->actingUserId)
-		);
+		$credential   = $this->admission()->admitted(credentialId: $credentialId, actingUserId: $check->actingUserId);
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $check->appId, credentialId: $credentialId);
 
@@ -1153,7 +1148,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @return string|null The secret, or null when nothing is stored.
 	 */
 	private function secretOf(string $credentialId, array $data): ?string {
-		$scope = CredentialAdmission::scopeOf(data: $data);
+		$scope = $this->admission()->scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
 		$owner = $this->ownerOf(data: $data);
 		if ($store instanceof OwnerVaultSecretReader && $this->ownerHoldsVault(scope: $scope, owner: $owner) === true) {
@@ -1173,7 +1168,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
 	 */
 	private function fieldsOf(string $credentialId, array $data): ?array {
-		$scope = CredentialAdmission::scopeOf(data: $data);
+		$scope = $this->admission()->scopeOf(data: $data);
 		$store = $this->sources->credentialStore;
 		$owner = $this->ownerOf(data: $data);
 		if ($store instanceof OwnerVaultSecretReader && $this->ownerHoldsVault(scope: $scope, owner: $owner) === true) {
@@ -1394,7 +1389,11 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialAccessDeniedException When the name stands for more than one admitted credential.
 	 */
 	private function byUuid(InjectableSecretRequest $request): InjectableSecretRequest {
-		$uuid = $this->admission()->credentialUuid(ask: self::admissionOf(request: $request));
+		$uuid = $this->admission()->uuid(
+			credentialId: $request->credentialId,
+			actingUserId: $request->actingUserId,
+			actingOrganisationId: $request->actingOrganisationId
+		);
 		if ($uuid === $request->credentialId) {
 			return $request;
 		}
@@ -1408,19 +1407,21 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	}//end byUuid()
 
 	/**
-	 * The admission an in-process app's injectable-secret request asks for.
+	 * The admitted credential an injectable-secret request names.
 	 *
-	 * @param InjectableSecretRequest $request The credential, calling app and asserted identities.
+	 * @param InjectableSecretRequest $request The request.
 	 *
-	 * @return CredentialAdmissionRequest The credential and the asserted identities.
+	 * @return ObjectEntity The admitted credential.
+	 *
+	 * @throws CredentialAccessDeniedException When the caller is not admitted.
 	 */
-	private static function admissionOf(InjectableSecretRequest $request): CredentialAdmissionRequest {
-		return new CredentialAdmissionRequest(
+	private function admittedFor(InjectableSecretRequest $request): ObjectEntity {
+		return $this->admission()->admitted(
 			credentialId: $request->credentialId,
 			actingUserId: $request->actingUserId,
 			actingOrganisationId: $request->actingOrganisationId
 		);
-	}//end admissionOf()
+	}//end admittedFor()
 
 
 	/**
