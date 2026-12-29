@@ -405,14 +405,14 @@ final class QueryParser {
 	 *
 	 * @return void
 	 *
-	 * @throws SparqlSyntaxException At the INSERT.
+	 * @throws SparqlSyntaxException At the WHERE, where `{` was expected.
 	 */
 	private function refuseInsertWhere(string $next): void {
 		if ($this->tokens->sees(value: 'INSERT') === true && $next === 'WHERE') {
 			throw new SparqlSyntaxException(
 				problem: 'INSERT WHERE is not SPARQL; use INSERT { ... } WHERE { ... }',
-				sparqlLine: $this->tokens->peek()->line,
-				sparqlColumn: $this->tokens->peek()->column,
+				sparqlLine: $this->tokens->peek(ahead: 1)->line,
+				sparqlColumn: $this->tokens->peek(ahead: 1)->column,
 				expected: '{'
 			);
 		}
