@@ -34,10 +34,14 @@ class ReportAuditTrailScope {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaLookupInterface $lookup Resolves a register or schema reference.
+	 * @param SchemaLookupInterface        $lookup     Resolves a register or schema reference.
+	 * @param ReportReferencedEntries|null $referenced The entries a reference scope counts; null where it cannot be checked.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	public function __construct(
 		private readonly SchemaLookupInterface $lookup,
+		private readonly ?ReportReferencedEntries $referenced=null,
 	) {
 	}//end __construct()
 
@@ -62,6 +66,48 @@ class ReportAuditTrailScope {
 	}//end ids()
 
 	/**
+	 * The entries a source with a reference scope counts for the signed-in reader.
+	 *
+	 * @param ReportSectionRun     $run     The section run; its source MUST carry a reference scope.
+	 * @param array<string, mixed> $filters The column filters.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws RuntimeException When the scope cannot be checked here or its register or schema is not found.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	public function referenced(ReportSectionRun $run, array $filters): array {
+		if ($this->referenced === null) {
+			throw new RuntimeException('A reference scope cannot be checked here.');
+		}
+
+		return $this->referenced->entries(filters: $filters, target: $this->target(source: $run->source));
+	}//end referenced()
+
+	/**
+	 * The scope's recorded field with the register and schema ids of the object it points at.
+	 *
+	 * @param ReportSectionSource $source The source with a reference scope.
+	 *
+	 * @return array{field: string, register: int, schema: int}
+	 *
+	 * @throws RuntimeException When the register or schema is not found.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private function target(ReportSectionSource $source): array {
+		$reference = (array)$source->reference;
+		try {
+			$pair = $this->lookup->resolvePair(registerRef: $reference['register'], schemaRef: $reference['schema']);
+		} catch (Exception $e) {
+			throw new RuntimeException($e->getMessage(), 0, $e);
+		}
+
+		return ['field' => $reference['field'], 'register' => (int)$pair['register']->getId(), 'schema' => (int)$pair['schema']->getId()];
+	}//end target()
+
+	/**
 	 * The ids, looked up: a schema within its register when both are named.
 	 *
 	 * @param ReportSectionSource $source The source.
@@ -69,6 +115,8 @@ class ReportAuditTrailScope {
 	 * @return array<string, int>
 	 *
 	 * @throws Exception When a reference does not resolve.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function resolved(ReportSectionSource $source): array {
 		if ($source->register !== '' && $source->schema !== '') {

@@ -1,0 +1,36 @@
+{
+  "change": "report-audit-recorded-fields",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 21409,
+  "feature_branch": "feature/21409/report-audit-recorded-fields",
+  "created": "2026-12-29",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Write the OpenSpec change",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Filter and group on changed.<path> in ReportAuditTrailCounts",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Sum, mean and the percentile metrics over a recorded number",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "The reference scope",
+      "status": "completed"
+    },
+    {
+      "id": 5,
+      "title": "Tests",
+      "status": "completed"
+    }
+  ]
+}

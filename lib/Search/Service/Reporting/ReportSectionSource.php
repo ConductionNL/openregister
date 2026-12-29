@@ -79,6 +79,15 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The reference scope of an audit trail source, or null when entries are scoped by their own object.
+	 *
+	 * It names the recorded field that holds an object reference, and that object's register and schema.
+	 *
+	 * @var array{field: string, register: string, schema: string}|null
+	 */
+	public readonly ?array $reference;
+
+	/**
 	 * The period the section is rendered for, once the section query has set it; read by MONTHS_IN_PERIOD.
 	 *
 	 * @var ReportPeriod|null
@@ -105,7 +114,63 @@ final class ReportSectionSource {
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$this->reference   = self::referenceOf(type: $this->type, value: ($section['scope'] ?? $dataSource['scope'] ?? null));
 	}//end __construct()
+
+	/**
+	 * The reference scope a source declares, validated; null when it declares none.
+	 *
+	 * @param string $type  The source type.
+	 * @param mixed  $value The raw `scope`.
+	 *
+	 * @return array{field: string, register: string, schema: string}|null
+	 *
+	 * @throws InvalidArgumentException When the scope is not on an audit trail source or is incomplete.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private static function referenceOf(string $type, mixed $value): ?array {
+		if ($value === null) {
+			return null;
+		}
+
+		$reference = self::referenceFields(value: $value);
+		if ($type !== 'auditTrail' || self::isComplete(reference: $reference) === false) {
+			throw new InvalidArgumentException(
+				'A `scope` MUST be on an audit trail source and name a recorded `field` (changed.<path>), a `register` and a `schema`.'
+			);
+		}
+
+		return $reference;
+	}//end referenceOf()
+
+	/**
+	 * The three fields of a raw `scope`, as text.
+	 *
+	 * @param mixed $value The raw `scope`.
+	 *
+	 * @return array{field: string, register: string, schema: string}
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private static function referenceFields(mixed $value): array {
+		$scope = self::map(value: $value);
+
+		return ['field' => (string)($scope['field'] ?? ''), 'register' => (string)($scope['register'] ?? ''), 'schema' => (string)($scope['schema'] ?? '')];
+	}//end referenceFields()
+
+	/**
+	 * Whether a scope names a recorded field, a register and a schema.
+	 *
+	 * @param array{field: string, register: string, schema: string} $reference The scope.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private static function isComplete(array $reference): bool {
+		return (new ReportRecordedFields())->names(field: $reference['field']) === true && $reference['register'] !== '' && $reference['schema'] !== '';
+	}//end isComplete()
 
 	/**
 	 * The first non-null value of a key across the sources, as text.
@@ -114,6 +179,8 @@ final class ReportSectionSource {
 	 * @param array<int, array<string, mixed>> $sources The sources, most specific first.
 	 *
 	 * @return string The value, or '' when no source has the key.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function firstText(string $key, array $sources): string {
 		foreach ($sources as $source) {
@@ -135,6 +202,8 @@ final class ReportSectionSource {
 	 * @param array<string, mixed> $dataSource The template's data source.
 	 *
 	 * @return array<string, mixed> The inherited filters.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function inheritedFilters(array $section, array $dataSource): array {
 		if (isset($section['register']) === true || isset($section['schema']) === true) {
@@ -190,6 +259,8 @@ final class ReportSectionSource {
 	 * @param mixed $value The raw `statusHistory`.
 	 *
 	 * @return mixed
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function fieldNameOf(mixed $value): mixed {
 		if (is_array($value) === true) {
@@ -207,6 +278,8 @@ final class ReportSectionSource {
 	 * @return string
 	 *
 	 * @throws InvalidArgumentException When the type is not one of TYPES.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function typeOf(array $dataSource): string {
 		$type = (string)($dataSource['type'] ?? 'objects');
@@ -224,6 +297,8 @@ final class ReportSectionSource {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When an object source names no register or schema.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private function assertScope(): void {
 		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
@@ -237,6 +312,8 @@ final class ReportSectionSource {
 	 * @param mixed $value The raw filters.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
 	 */
 	private static function map(mixed $value): array {
 		if (is_array($value) === false) {

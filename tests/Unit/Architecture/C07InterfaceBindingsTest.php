@@ -97,7 +97,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 	/**
 	 * Class => the background-job files of its own area that name it on purpose.
 	 *
-	 * AuditTrailMapper is Compliance's class; AuditTrailMapperInterface counts to Core.
+	 * No job names a Compliance class directly any more: LogCleanUpTrails types against the interface.
 	 * The design (functional-areas-depend-in-one-direction, contracts/core.md section 3.2)
 	 * has Compliance's own callers use the mapper directly, so the Compliance job bags
 	 * below name it instead of reaching Core through the interface. Every other
@@ -105,11 +105,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const OWN_AREA_JOB_FILES = [
-		AuditTrailMapper::class => [
-			'BackgroundJob/Support/LogCleanUpTrails.php',
-		],
-	];
+	private const OWN_AREA_JOB_FILES = [];
 
 	/**
 	 * Classes no lib file outside lib/Service names any more.

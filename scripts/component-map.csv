@@ -2159,6 +2159,12 @@ Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Servic
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
+Search/Service/Reporting/ReportRecordedFields.php,,Search,,,,,Search
+Search/Service/Reporting/ReportRecordedMetric.php,,Search,,,,,Search
+Search/Service/Reporting/ReportReferenceScope.php,,Search,,,,,Search
+Search/Service/Reporting/ReportAuditTrailRules.php,,Search,,,,,Search
+Search/Service/Reporting/ReportReferencedEntries.php,,Search,,,,,Search
+Search/Service/Reporting/ReportAuditTrailTally.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
 Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/Reporting/ReportSectionQuery.php,0,,Search
@@ -2304,6 +2310,7 @@ Service/Audit/StoredGroupIds.php,,Service,,,,,Compliance
 Service/Audit/ReadableAuditCursor.php,39,Service,Compliance,Compliance/Service/Audit/ReadableAuditCursor.php,0,,Compliance
 Service/Audit/ReadableAuditTrailEntries.php,30,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailEntries.php,0,,Compliance
 Service/Audit/ReadableAuditTrailLister.php,166,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailLister.php,0,157,Compliance
+Service/Audit/ReferencedAuditTrailEntries.php,,Service,,,,,Compliance
 Service/Audit/ReadableTrailBatch.php,,Service,,,,,Compliance
 Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configuration/Service/Audit/SecuritySettingAnnouncer.php,0,,Compliance
 Service/Audit/SecuritySettingRegistry.php,87,Service,Compliance,Compliance/Service/Audit/SecuritySettingRegistry.php,0,300,Compliance
