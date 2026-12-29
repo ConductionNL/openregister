@@ -1851,3 +1851,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T03:48:23Z rc-7 end ConductionNL/openregister#19398 two interfacing slices up (#21275 sanitizer, #21277 text extraction); reviewed learniq#4037, openregister#21270, #21278, #21276, #21258 (approved), filinq#3402, openregister#21281, launchpad#5097 (fixed), launchpad#5095 (changes)
 - 2026-12-29T03:48:23Z rc-7 run-end 38m reason:other: 45-minute budget used stories:ConductionNL/openregister#19398
 - 2026-12-29T03:50:04Z rc-2 run-end 25m reason:other: reviewed launchpad#5097 and #5098 (approved); released openregister#20879 unreviewed (100-file rename, not read in full; auto mode blocked the approval); stopped there stories:launchpad#5097,launchpad#5098
+2026-12-29T03:50:59Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
