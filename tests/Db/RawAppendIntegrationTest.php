@@ -32,11 +32,10 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RawAppendIntegrationTest extends TestCase {
 	private ObjectService $objectService;
 	private MagicMapper $mapper;

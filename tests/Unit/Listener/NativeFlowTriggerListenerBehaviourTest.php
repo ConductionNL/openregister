@@ -32,12 +32,11 @@ use OCP\SystemTag\TagAssignedEvent;
 use OCP\SystemTag\TagNotFoundException;
 use OCP\SystemTag\TagUnassignedEvent;
 use OCP\User\Events\UserDeletedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\NativeFlowTriggerListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\NativeFlowTriggerListener::class)]
 class NativeFlowTriggerListenerBehaviourTest extends TestCase {
 
 	private FlowTriggerServiceInterface&MockObject $triggers;

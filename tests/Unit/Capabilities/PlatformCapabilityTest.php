@@ -39,8 +39,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Capabilities\PlatformCapability::class)]
 #[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]

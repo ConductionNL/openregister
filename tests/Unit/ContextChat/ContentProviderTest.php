@@ -36,8 +36,6 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\ContextChat\Support\ContentProviderLinks;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\ContextChat\ContentProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
