@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
+use Error;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdPage;
@@ -81,4 +82,28 @@ final class JsonLdPageTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $page->relatedIris);
 	}//end testAPageWithoutRelationsHasNoRelatedIris()
+
+	/**
+	 * The related IRIs cannot be swapped once the page is built, so every node of a page renders the same relations.
+	 *
+	 * @return void
+	 */
+	public function testTheRelatedIrisCannotChangeAfterwards(): void {
+		$page = new JsonLdPage(target: $this->target(registerId: 1, schemaId: 2), relatedIris: ['a' => 'https://example.org/a']);
+
+		$this->expectException(Error::class);
+		$page->relatedIris = [];
+	}//end testTheRelatedIrisCannotChangeAfterwards()
+
+	/**
+	 * The target cannot be swapped once the page is built.
+	 *
+	 * @return void
+	 */
+	public function testTheTargetCannotChangeAfterwards(): void {
+		$page = new JsonLdPage(target: $this->target(registerId: 1, schemaId: 2), relatedIris: []);
+
+		$this->expectException(Error::class);
+		$page->target = $this->target(registerId: 4, schemaId: 5);
+	}//end testTheTargetCannotChangeAfterwards()
 }//end class
