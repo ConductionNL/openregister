@@ -597,3 +597,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:58:09Z ag-4 end ConductionNL/.github#1348 opened the gate-67 contract sync that turns openregister#17546 and #17553 green; four review claims lost to siblings
 - 2026-12-29T09:58:09Z ag-4 run-end 25m reason:other: review queue claims all held by siblings, bin/ calls slow (120s timeouts) stories:none
+2026-12-29T13:21:35Z ag-4 end ConductionNL/dossiq#10354 four slices (PRs shillinq#5000, dossiq#10973, #10974, #10975, #10976); pipelinq#6461 sent to Ruben (all lookups guarded); reviewed opencatalogi#4122 and openregister#21571 (approved)
+- 2026-12-29T13:21:35Z ag-4 run-end 35m reason:other: review claims mostly lost to siblings, queue reads slow; ran coverage slices stories:ConductionNL/dossiq#10354,ConductionNL/shillinq#4223,ConductionNL/pipelinq#6461
