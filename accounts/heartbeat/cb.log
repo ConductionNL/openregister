@@ -1109,11 +1109,17 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T19:03:13Z cb-8 end reviews: APPROVE learniq#4191 buildiq#2889; FIXED (conflicts resolved) openregister#21482 openregister#21507; built learniq#4154 LearningDashboard slice as learniq#4194; hydra#971 moved to in-review (Nextcloud-base#242 waits on a human merge)
 - 2026-12-29T19:03:13Z cb-8 run-end 34m reason:other: queue drained (remaining reviews claimed by siblings) and the coverage story saturated near the end stories:ConductionNL/learniq#4154,ConductionNL/hydra#971,ConductionNL/shillinq#4284
 2026-12-29T18:45:06Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:28:38Z cb-2 end ConductionNL/openregister#21768 PR #21771 opened; reviews posted: openregister#16894 FIXED, openregister#20005 CHANGES, larpinq#1669, learniq#4201, openregister#21778, integriq#5883 APPROVE, keepiq#2699 FIXED
+- 2026-12-29T19:28:38Z cb-2 run-end 43m reason:other: reviewed the queue items it could claim (the rest were held by siblings), one story built, budget of the run used stories:ConductionNL/openregister#21768
 2026-12-29T18:51:57Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:32:19Z cb-3 end ConductionNL/learniq#4154 PR #4200 timetable conflict queue slice; ConductionNL/openregister#21762 nextcloud-vue#3790 cardSource; humaniq#2097 approved
+- 2026-12-29T19:32:19Z cb-3 run-end 41m reason:other: auto mode refused one review post (openregister#21775, unclaimed, nothing posted); then context of the 45 minutes used stories:ConductionNL/learniq#4154,ConductionNL/openregister#21762
 2026-12-29T18:58:59Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:06:50Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:15:22Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:28:45Z cb-6 run-end 25m reason:error: claim lock writes (contents API on sig-pipeline/locks) get 403 from the sandbox proxy, so no story or review can be claimed; mine list had only inherited-red dossiq#10800 stories:none
 2026-12-29T19:21:24Z cb-7 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:26:24Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
