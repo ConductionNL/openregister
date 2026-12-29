@@ -2125,3 +2125,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-29T08:33:24Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T08:33:24Z cx-2 budget-stop n/a/99
 - 2026-12-29T08:33:24Z cx-2 run-end 2m reason:other: budget-stop, cx week at 99% (USAGE 06:07Z, resets Jan 2 04:00; usage only grows until reset) stories:
+2026-12-29T08:37:54Z cx-5 end ConductionNL/openregister#16954 four unit-size slice PRs (#21416 #21417 #21420 #21427); review queue items were held by other workers
+- 2026-12-29T08:37:54Z cx-5 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#16954
