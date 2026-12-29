@@ -53,14 +53,6 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	public const MEDIA_TYPE = 'application/ld+json';
 
 	/**
-	 * The escape prefix used for data keys that begin with `@` (other than the
-	 * injected `@context`/`@id`/`@type`), so the document stays valid JSON-LD.
-	 *
-	 * @var string
-	 */
-	private const RAW_PREFIX = 'or:raw#';
-
-	/**
 	 * The fragment that turns an object's document IRI into its thing IRI.
 	 *
 	 * @var string
@@ -73,19 +65,6 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * @var array<int, string>
 	 */
 	private const DOCUMENT_TYPES = ['foaf:Document', 'or:ObjectDocument'];
-
-	/**
-	 * Pagination keys of an `index()` result and the `or:` term each is
-	 * emitted under, in emission order.
-	 *
-	 * @var array<string, string>
-	 */
-	private const PAGINATION_TERMS = [
-		'total' => 'or:total',
-		'page' => 'or:page',
-		'pages' => 'or:pages',
-		'limit' => 'or:limit',
-	];
 
 	/**
 	 * Constructor.
@@ -162,18 +141,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 		];
 
 		// Pagination metadata under or: terms (keeps the document valid JSON-LD).
-		foreach (self::PAGINATION_TERMS as $key => $term) {
-			if (array_key_exists($key, $paginatedResult) === true) {
-				$document[$term] = $paginatedResult[$key];
-			}
-		}
-
-		$next = $this->buildNextLink(paginatedResult: $paginatedResult);
-		if ($next !== null) {
-			$document['or:next'] = $next;
-		}
-
-		return $document;
+		return $document + (new JsonLdOrTerms())->pagination(paginatedResult: $paginatedResult);
 	}//end serializeCollectionIn()
 
 	/**
@@ -272,7 +240,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	private function thingData(array $renderedObject, JsonLdPage $page): array {
 		$relations = JsonLdRelationProperties::of(schema: $page->target->schema);
 		$data      = [];
-		foreach ($this->dataProperties(renderedObject: $renderedObject) as $key => $value) {
+		foreach ((new JsonLdOrTerms())->data(renderedObject: $renderedObject) as $key => $value) {
 			if (in_array($key, $relations, true) === true) {
 				$value = $this->relationValue(value: $value, relatedIris: $page->relatedIris);
 			}
@@ -299,7 +267,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 		];
 
 		// Lift @self metadata to or: terms (skip null/empty so the node stays lean).
-		foreach ($this->liftSelfMetadata(self: $self) as $term => $value) {
+		foreach ((new JsonLdOrTerms())->lifted(self: $self) as $term => $value) {
 			$record[$term] = $value;
 		}
 
@@ -393,33 +361,6 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	}//end thingIri()
 
 	/**
-	 * The data properties of a rendered object: `@self` dropped (it is lifted
-	 * to `or:` terms) and other `@`-keys escaped under the raw prefix.
-	 *
-	 * @param array<string, mixed> $renderedObject The rendered object.
-	 *
-	 * @return array<int|string, mixed> The properties to copy onto the node, in order.
-	 */
-	private function dataProperties(array $renderedObject): array {
-		$properties = [];
-		foreach ($renderedObject as $key => $value) {
-			if ($key === '@self') {
-				// Replaced by the lifted or: terms; never emitted.
-				continue;
-			}
-
-			if ($this->isReservedKey(key: $key) === true) {
-				$properties[self::RAW_PREFIX . ltrim((string)$key, '@')] = $value;
-				continue;
-			}
-
-			$properties[$key] = $value;
-		}
-
-		return $properties;
-	}//end dataProperties()
-
-	/**
 	 * Resolve an object's document IRI: the canonical object URI, else the
 	 * absolute `objects#show` route URL. The thing IRI is this plus `#this`.
 	 *
@@ -446,106 +387,4 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			]
 		);
 	}//end resolveDocumentIri()
-
-	/**
-	 * Lift the `@self` envelope into `or:`-prefixed JSON-LD terms. The `uri`
-	 * key is excluded (it is the document node's `@id`); null/empty values are skipped.
-	 *
-	 * @param array<string, mixed> $self The `@self` envelope.
-	 *
-	 * @return array<string, mixed> The lifted `or:` terms.
-	 */
-	private function liftSelfMetadata(array $self): array {
-		$lifted = [];
-		foreach ($self as $key => $value) {
-			// The uri is the document's @id, not duplicated; empty values are skipped.
-			if ($key === 'uri' || $this->isEmptyMetadata(value: $value) === true) {
-				continue;
-			}
-
-			$lifted['or:' . $key] = $value;
-		}
-
-		return $lifted;
-	}//end liftSelfMetadata()
-
-	/**
-	 * Whether a `@self` value is empty (null, empty string or empty array).
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True when the value is left off the node.
-	 */
-	private function isEmptyMetadata(mixed $value): bool {
-		return $value === null || $value === '' || $value === [];
-	}//end isEmptyMetadata()
-
-	/**
-	 * Build the `or:next` page URL from a paginated result, when there is a
-	 * next page.
-	 *
-	 * @param array<string, mixed> $paginatedResult The paginated result.
-	 *
-	 * @return string|null The next-page URL, or null when on the last page.
-	 */
-	private function buildNextLink(array $paginatedResult): ?string {
-		// Honour a server-provided next link if present.
-		if (isset($paginatedResult['next']) === true && is_string($paginatedResult['next']) === true) {
-			return $paginatedResult['next'];
-		}
-
-		$page = ($paginatedResult['page'] ?? null);
-		$pages = ($paginatedResult['pages'] ?? null);
-		if ($this->hasNextPage(page: $page, pages: $pages) === false) {
-			return null;
-		}
-
-		// Derive next-page URL from the current request URI when available.
-		return $this->nextPageUrl(current: ($paginatedResult['@self']['self'] ?? null), page: $page);
-	}//end buildNextLink()
-
-	/**
-	 * Whether integer pagination values say there is a page after this one.
-	 *
-	 * @param mixed $page  The current page.
-	 * @param mixed $pages The page count.
-	 *
-	 * @return bool True when both are integers and the page is before the last.
-	 */
-	private function hasNextPage(mixed $page, mixed $pages): bool {
-		return is_int($page) === true && is_int($pages) === true && $page < $pages;
-	}//end hasNextPage()
-
-	/**
-	 * Append `_page={page + 1}` to the current request URI.
-	 *
-	 * @param mixed $current The current request URI, if known.
-	 * @param int   $page    The current page.
-	 *
-	 * @return string|null The next-page URL, or null without a current URI.
-	 */
-	private function nextPageUrl(mixed $current, int $page): ?string {
-		if (is_string($current) === false || $current === '') {
-			return null;
-		}
-
-		$separator = '?';
-		if (str_contains($current, '?') === true) {
-			$separator = '&';
-		}
-
-		return $current . $separator . '_page=' . ($page + 1);
-	}//end nextPageUrl()
-
-	/**
-	 * Whether a data key is a reserved JSON-LD keyword that must be escaped to
-	 * avoid colliding with the injected keywords.
-	 *
-	 * @param int|string $key The data key.
-	 *
-	 * @return bool True when the key must be escaped.
-	 */
-	private function isReservedKey(int|string $key): bool {
-		return is_string($key) === true && str_starts_with($key, '@') === true;
-	}//end isReservedKey()
 }//end class
