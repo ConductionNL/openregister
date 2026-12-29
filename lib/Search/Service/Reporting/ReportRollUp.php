@@ -145,17 +145,29 @@ final class ReportRollUp {
 				continue;
 			}
 
-			$label              = (string)($node['label'] ?? '');
-			$this->labels[$key] = $label;
-			if ($label === '') {
-				$this->labels[$key] = $key;
-			}
-
+			$this->labels[$key] = self::labelOf(node: $node, key: $key);
 			$parents[$key]      = (string)($node['parent'] ?? '');
 		}
 
 		return $parents;
 	}//end indexNodes()
+
+	/**
+	 * A node's caption: its label, or its key when the label is empty.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 * @param string               $key  The node's key.
+	 *
+	 * @return string The caption.
+	 */
+	private static function labelOf(array $node, string $key): string {
+		$label = (string)($node['label'] ?? '');
+		if ($label === '') {
+			return $key;
+		}
+
+		return $label;
+	}//end labelOf()
 
 	/**
 	 * Keep each amount; a booked key the tree lacks becomes a root labelled with its key.
@@ -195,11 +207,19 @@ final class ReportRollUp {
 			$this->children[$parent][] = $key;
 		}
 
-		foreach ($this->children as &$siblings) {
-			// Natural order: 2 before 10, so a chart of accounts reads the way its users expect.
-			usort($siblings, static fn (string $a, string $b): int => strnatcmp($a, $b));
-		}
+		$this->sortSiblings();
 	}//end link()
+
+	/**
+	 * Sort every child list in natural key order: 2 before 10, so a chart of accounts reads the way its users expect.
+	 *
+	 * @return void
+	 */
+	private function sortSiblings(): void {
+		foreach (array_keys($this->children) as $parent) {
+			usort($this->children[$parent], static fn (string $a, string $b): int => strnatcmp($a, $b));
+		}
+	}//end sortSiblings()
 
 	/**
 	 * Whether following the parents from a node comes back to it.
