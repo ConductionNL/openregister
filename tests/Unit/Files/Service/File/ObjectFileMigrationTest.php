@@ -30,6 +30,9 @@ use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMoveAccountPreparer;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMovePlanner;
+use OCA\OpenRegister\Files\Service\File\ObjectFileNameClash;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
@@ -260,7 +263,7 @@ class ObjectFileMigrationTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(fn (): string => $this->quota);
 
-		return new ObjectFileMigration(new ObjectFileMigrationFiles($root, $userManager, $ownership, $reowner), new ObjectFileMigrationSettings($appConfig, $encryption, $config, new DocumentStore($appConfig, $root)), new NullLogger());
+		return new ObjectFileMigration(new ObjectFileMigrationFiles($root, $userManager, $ownership, $reowner), new ObjectFileMigrationSettings($appConfig, $encryption, $config, new DocumentStore($appConfig, $root)), new NullLogger(), new ObjectFileMovePlanner($root, $userManager, $ownership, $encryption), new ObjectFileMoveAccountPreparer($config, $encryption, new NullLogger()));
 	}//end migration()
 
 	public function testAnIntakesAttachmentsMoveWithTheirIds(): void {
@@ -604,13 +607,12 @@ class ObjectFileMigrationTest extends TestCase {
 			static fn (string $name): bool => in_array($name, ['report.pdf', '.env', 'notes', 'a.tar.gz'], true)
 		);
 
-		$freeName = new \ReflectionMethod(ObjectFileMigration::class, 'freeName');
-		$migration = $this->migration();
+		$clash = new ObjectFileNameClash();
 
-		$this->assertSame('report (1).pdf', $freeName->invoke($migration, $folder, 'report.pdf'));
-		$this->assertSame('.env (1)', $freeName->invoke($migration, $folder, '.env'));
-		$this->assertSame('notes (1)', $freeName->invoke($migration, $folder, 'notes'));
-		$this->assertSame('a.tar (1).gz', $freeName->invoke($migration, $folder, 'a.tar.gz'));
-		$this->assertSame('free.txt', $freeName->invoke($migration, $folder, 'free.txt'));
+		$this->assertSame('report (1).pdf', $clash->freeName($folder, 'report.pdf'));
+		$this->assertSame('.env (1)', $clash->freeName($folder, '.env'));
+		$this->assertSame('notes (1)', $clash->freeName($folder, 'notes'));
+		$this->assertSame('a.tar (1).gz', $clash->freeName($folder, 'a.tar.gz'));
+		$this->assertSame('free.txt', $clash->freeName($folder, 'free.txt'));
 	}//end testFreeNamePutsTheCounterBeforeTheExtension()
 }//end class

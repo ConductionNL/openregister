@@ -58,7 +58,7 @@ final class H16InterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		McpToolsService::class => ['Mcp', McpToolCatalogueInterface::class, McpToolsService::class, McpWiring::class . '::FACTORY_BINDINGS'],
-		CompanySearch::class   => ['Service', CompanySearchFactoryInterface::class, CompanySearchFactory::class, IntegrationWiring::class . '::BINDINGS'],
+		CompanySearch::class   => ['Service', CompanySearchFactoryInterface::class, CompanySearchFactory::class, IntegrationWiring::class . '::bindings()'],
 	];
 
 	/**
@@ -100,7 +100,8 @@ final class H16InterfaceBindingsTest extends TestCase {
 		[, $contract, $bound, $map] = self::CLASSES[$class];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($bound), $bound . ' implements ' . $contract);
-		$this->assertSame($bound, constant($map)[$contract] ?? null, $contract . ' is in ' . $map);
+		$pairs = (str_ends_with($map, '()') === true) ? call_user_func(substr($map, 0, -2)) : constant($map);
+		$this->assertSame($bound, $pairs[$contract] ?? null, $contract . ' is in ' . $map);
 
 		$context = new RecordingRegistrationContext();
 		(new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);

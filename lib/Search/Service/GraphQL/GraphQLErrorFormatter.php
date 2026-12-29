@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Search\Service\GraphQL;
 use GraphQL\Error\Error;
 use GraphQL\Error\FormattedError;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 
 /**
  * Formats GraphQL errors into a structured response with extension codes.
@@ -45,20 +44,54 @@ class GraphQLErrorFormatter {
 
 		$previous = $error->getPrevious();
 
-		if ($previous instanceof NotAuthorizedException) {
-			$formatted['extensions']['code'] = 'FORBIDDEN';
-		} elseif ($previous instanceof \OCA\OpenRegister\Exception\ValidationException
-			|| $previous instanceof \OCA\OpenRegister\Exception\CustomValidationException
-		) {
-			$formatted['extensions']['code'] = 'VALIDATION_ERROR';
-		} elseif ($error->getExtensions() !== null && isset($error->getExtensions()['code']) === true) {
-			$formatted['extensions']['code'] = $error->getExtensions()['code'];
-		} elseif ($previous !== null) {
-			$formatted['extensions']['code'] = 'INTERNAL_ERROR';
+		$code = (self::previousCode(previous: $previous) ?? self::extensionCode(error: $error));
+		if ($code === null && $previous !== null) {
+			$code = 'INTERNAL_ERROR';
+		}
+
+		if ($code !== null) {
+			$formatted['extensions']['code'] = $code;
 		}
 
 		return $formatted;
 	}//end format()
+
+	/**
+	 * The code a known cause gives: FORBIDDEN for a refused right, VALIDATION_ERROR for a failed validation.
+	 *
+	 * @param \Throwable|null $previous The error's cause.
+	 *
+	 * @return string|null
+	 */
+	private static function previousCode(\Throwable|null $previous): string|null {
+		if ($previous instanceof NotAuthorizedException) {
+			return 'FORBIDDEN';
+		}
+
+		if ($previous instanceof \OCA\OpenRegister\Exception\ValidationException
+			|| $previous instanceof \OCA\OpenRegister\Exception\CustomValidationException
+		) {
+			return 'VALIDATION_ERROR';
+		}
+
+		return null;
+	}//end previousCode()
+
+	/**
+	 * The code the error carries in its own extensions, if any.
+	 *
+	 * @param Error $error The error.
+	 *
+	 * @return mixed
+	 */
+	private static function extensionCode(Error $error): mixed {
+		$extensions = $error->getExtensions();
+		if ($extensions === null || isset($extensions['code']) === false) {
+			return null;
+		}
+
+		return $extensions['code'];
+	}//end extensionCode()
 
 	/**
 	 * Create a field-level forbidden error.
@@ -84,7 +117,7 @@ class GraphQLErrorFormatter {
 	}//end fieldForbidden()
 
 	/**
-	 * Create a not-found error, the one the resolver raises.
+	 * Create a not-found error, the same one the resolver raises for a missing record.
 	 *
 	 * @param string $type The object type
 	 * @param string $id The object ID
@@ -94,7 +127,15 @@ class GraphQLErrorFormatter {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
 	 */
 	public static function notFound(string $type, string $id): Error {
-		return GraphQLResolver::recordNotFound(type: $type, id: $id);
+		return new Error(
+			"$type with ID '$id' not found",
+			null,
+			null,
+			[],
+			null,
+			null,
+			['code' => 'NOT_FOUND']
+		);
 
 	}//end notFound()
 }//end class

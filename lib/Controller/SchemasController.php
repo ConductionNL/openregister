@@ -90,7 +90,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaCatalogue;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterException;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
@@ -231,84 +231,84 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var SchemaMapperInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * The register mapper.
 	 *
 	 * @var RegisterMapperInterface
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private RegisterMapperInterface $registerMapper;
 
 	/**
 	 * The object entity mapper.
 	 *
 	 * @var MagicMapperInterface
 	 */
-	private readonly MagicMapperInterface $objectEntityMapper;
+	private MagicMapperInterface $objectEntityMapper;
 
 	/**
 	 * The audit trail mapper.
 	 *
 	 * @var AuditTrailMapperInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * The schema cache service.
 	 *
 	 * @var SchemaCacheHandlerInterface
 	 */
-	private readonly SchemaCacheHandlerInterface $schemaCacheService;
+	private SchemaCacheHandlerInterface $schemaCacheService;
 
 	/**
 	 * The facet cache svc.
 	 *
 	 * @var FacetResultCacheClearerInterface
 	 */
-	private readonly FacetResultCacheClearerInterface $facetResults;
+	private FacetResultCacheClearerInterface $facetResults;
 
 	/**
 	 * The logger.
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * The container.
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * The schema versioning service.
 	 *
 	 * @var SchemaVersioningService
 	 */
-	private readonly SchemaVersioningService $schemaVersioning;
+	private SchemaVersioningService $schemaVersioning;
 
 	/**
 	 * The schema import service.
 	 *
 	 * @var ?SchemaImportServiceInterface
 	 */
-	private readonly ?SchemaImportServiceInterface $schemaImportService;
+	private ?SchemaImportServiceInterface $schemaImportService;
 
 	/**
 	 * The semantic type resolver.
 	 *
 	 * @var ?SemanticTypeResolverInterface
 	 */
-	private readonly ?SemanticTypeResolverInterface $semanticTypeResolver;
+	private ?SemanticTypeResolverInterface $semanticTypeResolver;
 
 	/**
 	 * The semantic roles.
 	 *
 	 * @var ?SemanticRoleHandlerInterface
 	 */
-	private readonly ?SemanticRoleHandlerInterface $semanticRoles;
+	private ?SemanticRoleHandlerInterface $semanticRoles;
 
 	/**
 	 * The controller's injected services.
@@ -338,24 +338,46 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
-		$this->schemaMapper = $services->mappers->schemaMapper;
-		$this->registerMapper = $services->mappers->registerMapper;
-		$this->objectEntityMapper = $services->mappers->objectEntityMapper;
-		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
-		$this->schemaCacheService = $services->schemas->schemaCacheService;
-		$this->facetResults = $services->schemas->facetResults;
-		$this->logger = $services->platform->logger;
-		$this->container = $services->platform->container;
-		$this->schemaVersioning = $services->schemas->versioning;
-		$this->schemaImportService = $services->semantics->schemaImportService;
-		$this->semanticTypeResolver = $services->semantics->semanticTypeResolver;
-		$this->semanticRoles = $services->semantics->semanticRoles;
+		$this->assignMappers(services: $services);
+		$this->assignSchemaServices(services: $services);
 		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(
 			registerMapper: $this->registerMapper,
 			schemaMapper: $this->schemaMapper
 		);
 		$this->filterOperandGuard = new ReferenceFilterOperandGuard(schemaMapper: $this->schemaMapper);
 	}//end __construct()
+
+	/**
+	 * Take the four mappers from the services bundle.
+	 *
+	 * @param SchemasControllerServices $services The schemas controller services.
+	 *
+	 * @return void
+	 */
+	private function assignMappers(SchemasControllerServices $services): void {
+		$this->schemaMapper = $services->mappers->schemaMapper;
+		$this->registerMapper = $services->mappers->registerMapper;
+		$this->objectEntityMapper = $services->mappers->objectEntityMapper;
+		$this->auditTrailMapper = $services->mappers->auditTrailMapper;
+	}//end assignMappers()
+
+	/**
+	 * Take the schema, semantics and platform services from the services bundle.
+	 *
+	 * @param SchemasControllerServices $services The schemas controller services.
+	 *
+	 * @return void
+	 */
+	private function assignSchemaServices(SchemasControllerServices $services): void {
+		$this->schemaCacheService = $services->schemas->schemaCacheService;
+		$this->facetResults = $services->schemas->facetResults;
+		$this->schemaVersioning = $services->schemas->versioning;
+		$this->logger = $services->platform->logger;
+		$this->container = $services->platform->container;
+		$this->schemaImportService = $services->semantics->schemaImportService;
+		$this->semanticTypeResolver = $services->semantics->semanticTypeResolver;
+		$this->semanticRoles = $services->semantics->semanticRoles;
+	}//end assignSchemaServices()
 
 	/**
 	 * Retrieves a list of all schemas
@@ -1133,7 +1155,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$schemaArr = $this->forCaller(schema: $schema->jsonSerialize());
 
-		$schemaArr['@self'] = $this->showAnnotations(annotations: ($schemaArr['@self'] ?? []), schema: $schema, id: $id);
+		// Add extendedBy property showing UUIDs of schemas that extend this schema.
+		$schemaArr['@self']['extendedBy'] = $this->schemaMapper->findExtendedBy($id);
+		$schemaArr['@self'] = $this->showAnnotations(annotations: $schemaArr['@self'], schema: $schema);
 
 		// If '@self.stats' is requested, attach statistics to the schema.
 		if (in_array('@self.stats', $extend, true) === true) {
@@ -1144,17 +1168,14 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	}//end showSchema()
 
 	/**
-	 * The `@self` annotations a single-schema read adds: extendedBy, property metadata and semantic roles.
+	 * The `@self` annotations a single-schema read adds after extendedBy: property metadata and semantic roles.
 	 *
-	 * @param array<string, mixed> $annotations The schema's `@self` block.
+	 * @param array<string, mixed> $annotations The schema's `@self` block, with extendedBy.
 	 * @param Schema               $schema      The schema.
-	 * @param int|string           $id          The {id} route parameter the schema was read by.
 	 *
 	 * @return array<string, mixed> The annotated `@self` block.
 	 */
-	private function showAnnotations(array $annotations, Schema $schema, mixed $id): array {
-		// Add extendedBy property showing UUIDs of schemas that extend this schema.
-		$annotations['extendedBy'] = $this->schemaMapper->findExtendedBy($id);
+	private function showAnnotations(array $annotations, Schema $schema): array {
 		$annotations = $this->withPropertyMetadata(annotations: $annotations, schema: $schema);
 		return $this->withSemanticRoles(annotations: $annotations, schema: $schema);
 	}//end showAnnotations()
@@ -2229,15 +2250,17 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 409 naming the schema, or null when the edit may go on.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) LastAdministratorGuard is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function lastAdministratorRefusal(Schema $existing, array $document): ?JSONResponse {
 		$refusal = LastAdministratorGuard::refusal(
-			kind: 'schema',
-			name: (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
-			stored: $existing->getAuthorization(),
+			definition: [
+				'kind'   => 'schema',
+				'name'   => (string) ($existing->getTitle() ?? $existing->getSlug() ?? $existing->getId()),
+				'stored' => $existing->getAuthorization(),
+			],
 			document: $document
 		);
 		if ($refusal === null) {
@@ -2301,7 +2324,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed> `affectedCallers` and `followers`, or nothing
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	private function changeReach(Schema $schema): array {
 		try {
@@ -2324,7 +2347,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	private function queueChangeNotice(?SchemaChangelog $entry, array $update): void {
 		if ($entry === null || $this->isAcknowledgedBreakingChange(update: $update) === false) {
@@ -2964,7 +2987,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @SuppressWarnings(PHPMD.ShortVariable)        $id matches the {id} URL route parameter; renaming breaks route binding.
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Force/cascade dispositions and the orphan-count branch are inherent to a safe delete endpoint.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function destroy(int $id): JSONResponse {
 		// **DELETE SAFETY (runtime-schema-api)**: Count attached objects FIRST.
@@ -3146,7 +3169,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse Empty body on success, or the structured 409 refusal.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function deleteSchemaKeepingObjects(SchemaRemoval $removal): JSONResponse {
 		$refusal = $this->keepingObjectsRefusal(removal: $removal);
@@ -3178,7 +3201,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function removeSchemaKeepingObjects(SchemaRemoval $removal): void {
 		$this->schemaMapper->delete(entity: $removal->schema, force: $removal->force);
@@ -3274,7 +3297,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse The cascade result.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function cascadeDeleteSchema(Schema $schema): JSONResponse {
 		$schemaId = (int)$schema->getId();
@@ -3321,7 +3344,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function invalidateSchemaCaches(int $schemaId): void {
 		$this->schemaCacheService->invalidate(schemaId: $schemaId);
@@ -4340,7 +4363,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse `{ resolved: bool, register, registerSlug, schema, schemaSlug, appId? }`
 	 *                      or `{ resolved: false }`.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]

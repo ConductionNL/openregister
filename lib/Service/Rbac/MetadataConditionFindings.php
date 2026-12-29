@@ -234,7 +234,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	public function matchRules(?array $authorization): array {
+	public function matchRules(array|null $authorization): array {
 		$found = [];
 		foreach ($this->ruleLists(authorization: $authorization) as $label => $rules) {
 			foreach ($rules as $rule) {

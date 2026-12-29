@@ -63,11 +63,41 @@ final class OutsideVaultConnection {
 		public readonly ?string $roleId=null,
 		public readonly string $mount='secret',
 	) {
+		self::refuseBadAddress(baseUrl: $baseUrl);
+		self::refuseBadLogin(authMethod: $authMethod, roleId: $roleId);
+
+		if (preg_match('/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/D', $mount) !== 1) {
+			throw new InvalidArgumentException('The vault mount must be a plain path');
+		}
+	}//end __construct()
+
+	/**
+	 * Refuse an address that is not http or https with a host.
+	 *
+	 * @param string $baseUrl The vault address.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the address is not http or https, or names no host.
+	 */
+	private static function refuseBadAddress(string $baseUrl): void {
 		$scheme = strtolower((string) parse_url($baseUrl, PHP_URL_SCHEME));
 		if (in_array($scheme, ['https', 'http'], true) === false || (string) parse_url($baseUrl, PHP_URL_HOST) === '') {
 			throw new InvalidArgumentException('An outside vault needs an http or https address');
 		}
+	}//end refuseBadAddress()
 
+	/**
+	 * Refuse an unknown login method, or AppRole without a role id.
+	 *
+	 * @param string      $authMethod One of the AUTH_* methods.
+	 * @param string|null $roleId     The AppRole role id; null for a token.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the method is unknown, or AppRole lacks a role id.
+	 */
+	private static function refuseBadLogin(string $authMethod, string|null $roleId): void {
 		if (in_array($authMethod, [self::AUTH_TOKEN, self::AUTH_APPROLE], true) === false) {
 			throw new InvalidArgumentException('An outside vault logs in with a token or AppRole');
 		}
@@ -75,11 +105,7 @@ final class OutsideVaultConnection {
 		if ($authMethod === self::AUTH_APPROLE && trim((string) $roleId) === '') {
 			throw new InvalidArgumentException('AppRole login needs a role id');
 		}
-
-		if (preg_match('/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/D', $mount) !== 1) {
-			throw new InvalidArgumentException('The vault mount must be a plain path');
-		}
-	}//end __construct()
+	}//end refuseBadLogin()
 
 	/**
 	 * The vault address without a trailing slash.

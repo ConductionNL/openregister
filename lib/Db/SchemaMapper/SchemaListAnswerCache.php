@@ -104,6 +104,22 @@ final class SchemaListAnswerCache {
 			return null;
 		}
 
+		$stamps = $this->stamps(rows: $rows);
+		if ($stamps === null) {
+			return null;
+		}
+
+		return 'list:' . hash(algo: 'xxh128', data: $variant . "\n" . $this->generation() . "\n" . implode(',', $stamps));
+	}//end key()
+
+	/**
+	 * The `id@updated` stamp of every row, or null when a row has no usable stamp.
+	 *
+	 * @param array<int, array<string, mixed>> $rows Every listed row's `id` and `updated`.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function stamps(array $rows): array|null {
 		$stamps = [];
 		foreach ($rows as $row) {
 			$id      = ($row['id'] ?? null);
@@ -115,8 +131,8 @@ final class SchemaListAnswerCache {
 			$stamps[] = ((int) $id) . '@' . ((string) $updated);
 		}
 
-		return 'list:' . hash(algo: 'xxh128', data: $variant . "\n" . $this->generation() . "\n" . implode(',', $stamps));
-	}//end key()
+		return $stamps;
+	}//end stamps()
 
 	/**
 	 * The encoded answer under a key, or null.
@@ -202,11 +218,10 @@ final class SchemaListAnswerCache {
 	 *
 	 * @return ICache|null
 	 */
-	private static function localCache(?ICacheFactory $cacheFactory): ?ICache {
+	private static function localCache(ICacheFactory|null $cacheFactory): ICache|null {
 		if ($cacheFactory === null) {
 			return null;
 		}
-
 		try {
 			if ($cacheFactory->isLocalCacheAvailable() === false) {
 				return null;

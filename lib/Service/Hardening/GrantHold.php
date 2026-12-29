@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IAppConfig;
  * 0 holds nothing, so no register changes behaviour until an administrator
  * sets it.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 class GrantHold implements GrantHoldInterface {
 
@@ -80,7 +80,7 @@ class GrantHold implements GrantHoldInterface {
 	 *
 	 * @return float The threshold.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function threshold(): float {
 		$value = trim($this->appConfig->getValueString('openregister', self::THRESHOLD_KEY, ''));
@@ -102,7 +102,7 @@ class GrantHold implements GrantHoldInterface {
 	 *
 	 * @throws InvalidArgumentException When the target is not a stored register or schema.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	#[\Override]
 	public function hold(RegisterInterface|SchemaInterface $target, array $document, string $requestedBy): ?array {
@@ -217,7 +217,7 @@ class GrantHold implements GrantHoldInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The held grants.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function all(): array {
 		// JSON turns an all-digit id into an integer key, so the key type is not checked.
@@ -228,10 +228,9 @@ class GrantHold implements GrantHoldInterface {
 
 		return array_filter(
 			$stored,
-			static fn (mixed $held, mixed $id): bool => is_array($held) === true
+			static fn (mixed $held): bool => is_array($held) === true
 				&& in_array(($held['kind'] ?? null), ['register', 'schema'], true) === true
-				&& is_int($held['targetId'] ?? null) === true,
-			ARRAY_FILTER_USE_BOTH
+				&& is_int($held['targetId'] ?? null) === true
 		);
 	}//end all()
 
@@ -247,7 +246,7 @@ class GrantHold implements GrantHoldInterface {
 	 *
 	 * @throws InvalidArgumentException When the confirming administrator made the grant.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function confirm(string $id, string $confirmedBy): ?array {
 		return $this->settle(id: $id, secondAdmin: $confirmedBy, fact: 'grant.confirmed');
@@ -263,7 +262,7 @@ class GrantHold implements GrantHoldInterface {
 	 *
 	 * @throws InvalidArgumentException When the rejecting administrator made the grant.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function reject(string $id, string $rejectedBy): ?array {
 		return $this->settle(id: $id, secondAdmin: $rejectedBy, fact: 'grant.rejected');

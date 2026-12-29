@@ -45,6 +45,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInjectionInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -162,13 +163,13 @@ class OAuth2ClientResolver {
 	/**
 	 * The credential broker, resolved lazily.
 	 *
-	 * @return CredentialBrokerService The broker.
+	 * @return CredentialBrokerInjectionInterface The broker's injection role.
 	 *
 	 * @throws CredentialAccessDeniedException When it cannot be resolved.
 	 */
-	private function broker(): CredentialBrokerService {
+	private function broker(): CredentialBrokerInjectionInterface {
 		try {
-			return $this->container->get(CredentialBrokerService::class);
+			return $this->container->get(CredentialBrokerInjectionInterface::class);
 		} catch (Throwable $unresolvable) {
 			// Fail CLOSED. A client secret that cannot be resolved is not "no
 			// secret needed"; treating it as one would send an unauthenticated

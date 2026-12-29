@@ -175,7 +175,6 @@ final class TokenCeilingTest extends TestCase {
 		$matcher = $this->matcher();
 
 		return new TokenCeiling(
-			narrower: new TokenGrantNarrower(),
 			compiler: new RbacMatchSql($matcher, new RbacSqlDialect($this->createMock(ContainerInterface::class), new NullLogger())),
 			matcher: $matcher,
 			tableColumns: $tableColumns
