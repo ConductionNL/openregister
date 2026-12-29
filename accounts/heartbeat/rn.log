@@ -1513,3 +1513,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T13:18:55Z rn-2 end reviews: approved 20 PRs (versioniq#1496, learniq#4102, portaliq#5839/#5848/#5850/#5852, opencatalogi#4120, openregister#21560/#21563, pipelinq#6479/#6481/#6482/#6484/#6487, shillinq#5000, dossiq#10973, integriq#5859, stackiq#3601, buildiq#2868, planninq#1968)
 - 2026-12-29T13:18:55Z rn-2 run-end 43m reason:other: review queue worked to the time limit, 20 reviews posted, no story built stories:none
 2026-12-29T13:41:49Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:25:01Z rn-2 end ConductionNL/decidiq#3238 15 reviews posted (14 approve, 1 fixed), 2 coverage slices (decidiq#3538, #3540), openregister#21438 handed to Ruben with a QUESTION
+- 2026-12-29T14:25:01Z rn-2 run-end 43m reason:other: review queue emptied, two coverage slices opened, one decision story put to Ruben stories:ConductionNL/decidiq#3238,ConductionNL/openregister#21438
