@@ -1705,3 +1705,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T08:25:54Z bb-8 end ConductionNL/workspace-demo#432 tenant pins and seed on branch, Image run 52478915129 pending; shillinq#4284 OpenSpec change and resultSection stamp on branch; dossiq#10924 approved
 - 2026-12-29T08:25:54Z bb-8 run-end 54m reason:other: time used, two stories continued on their branches stories:ConductionNL/workspace-demo#432,ConductionNL/shillinq#4284,ConductionNL/opencatalogi#4110,ConductionNL/pipelinq#6317
 2026-12-29T08:29:10Z bb-2 end ConductionNL/filinq#3410 four phpmd slices up as PRs #3411 #3412 #3414 #3415; reviewed openregister#21411 and decidiq#3531 (approved)
+- 2026-12-29T08:29:52Z bb-2 run-end 42m reason:other: queue claimed by siblings and remaining filinq/buildiq slices held, no scenario slice reachable in the time left stories:ConductionNL/filinq#3410
