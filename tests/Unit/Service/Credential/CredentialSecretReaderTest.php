@@ -90,6 +90,38 @@ class CredentialSecretReaderTest extends TestCase {
 		$this->reader(store: $store)->storedSecret(data: ['custody' => 'outside', 'vaultRef' => 'kv/x#y'], credentialId: 'cred-1');
 	}
 
+	public function testARequiredSecretIsReturnedWhenStoredAndRefusedWhenNot(): void {
+		$store = $this->createMock(CredentialStore::class);
+		$store->method('get')->willReturnOnConsecutiveCalls('stored', null);
+		$reader = $this->reader(store: $store);
+
+		$this->assertSame('stored', $reader->requiredSecret(data: ['scope' => 'organisation'], credentialId: 'cred-1'));
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$reader->requiredSecret(data: ['scope' => 'organisation'], credentialId: 'cred-1');
+	}
+
+	public function testWithoutAMinterAGitHubAppKeyIsRefused(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->reader(store: $this->createMock(CredentialStore::class))->installationToken(document: '{"appId":1}', credentialId: 'cred-1');
+	}
+
+	public function testOnlyAFieldStoreHoldsFieldsAndNeverForAnOutsideCredential(): void {
+		$fieldStore = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
+
+		$this->assertTrue($this->reader(store: $fieldStore)->holdsFields(data: []));
+		$this->assertFalse($this->reader(store: $fieldStore)->holdsFields(data: ['custody' => 'outside']));
+		$this->assertFalse($this->reader(store: $this->createMock(CredentialStore::class))->holdsFields(data: []));
+	}
+
+	public function testASecretBecomesTheOneKeyField(): void {
+		$this->assertSame(
+			[CredentialFieldReader::FIELD_KEY => ['value' => 'abc', 'secret' => true]],
+			CredentialSecretReader::asKeyField(secret: 'abc')
+		);
+	}
+
 	private function reader(CredentialStore $store): CredentialSecretReader {
 		$sources = new CredentialSources(
 			objectService: $this->createMock(ObjectOperationsInterface::class),
