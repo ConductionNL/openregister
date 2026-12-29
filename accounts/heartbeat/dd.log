@@ -2361,3 +2361,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T02:03:27Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:09:53Z dd-3 end ConductionNL/openregister#17037 reviewed #21215 and #21172 (both APPROVE); coverage slice ObjectsSearchWindow up as #21243; independence candidates SharedMasterData and Language held by siblings
 - 2026-12-29T02:09:53Z dd-3 run-end 43m reason:other: 45-minute budget used after two reviews and one coverage slice stories:ConductionNL/openregister#17037,ConductionNL/openregister#16986
+2026-12-29T02:10:22Z dd-4 end ConductionNL/openregister#20319 PR #21236 into main ready for review (unreadable schema counts as unknown; other-register, nested and one-to-many paths refused); follow-up story #21237; reviews: approved #21215 and #21150
+- 2026-12-29T02:10:22Z dd-4 run-end 35m reason:other: 45-minute budget used; next review (#20879) and story (#21237) taken by siblings stories:ConductionNL/openregister#20319,ConductionNL/openregister#21237
+2026-12-29T02:14:07Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
