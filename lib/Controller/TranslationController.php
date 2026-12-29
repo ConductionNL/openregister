@@ -46,7 +46,7 @@ use OCA\OpenRegister\Db\TranslationFilter as RowFilter;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Db\TranslationSlot as RowSlot;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\TranslationSearch;
 use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
