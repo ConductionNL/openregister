@@ -5918,6 +5918,8 @@ BackgroundJob/Support/CrashedSliceResume.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowClaimReaper.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowReapRun.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/AutoTransitionServices.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/AutoTransitionActorCheck.php,,BackgroundJob,,,,,Processes
+BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/BulkJobServices.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowRunRetentionStores.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/FlowRunRetentionServices.php,,BackgroundJob,,,,,Processes
@@ -5977,6 +5979,7 @@ BackgroundJob/Support/OAuth2TokenRefreshServices.php,,BackgroundJob,,,,,Integrat
 BackgroundJob/Support/SyncDataServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/SyncDataSources.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/WebhookDeliveryStores.php,,BackgroundJob,,,,,Integrations
+BackgroundJob/Support/ContextChatEntrySync.php,,BackgroundJob,,,,,Integrations
 Controller/Support/PollLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ShareLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/TimeTrackerLinksControllerServices.php,,Controller,,,,,Integrations
