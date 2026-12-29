@@ -1,7 +1,7 @@
 <?php
 
 /**
- * CascadeRelinkerTest: the cascade relinker keeps its own contract.
+ * The CascadeRelinker's own contract: refuse first, restore in one transaction, roll back on failure.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,16 +9,21 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Deletion
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -34,131 +39,131 @@ use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * Restores the dependants and relinks, all in one transaction, and refuses a forbidden plan first.
- */
 #[CoversClass(CascadeRelinker::class)]
+#[UsesClass(CascadeRestorePlan::class)]
+#[UsesClass(CascadeRestoreItem::class)]
+#[UsesClass(CascadeRestoreSubject::class)]
+#[UsesClass(CascadeRelink::class)]
+#[UsesClass(CascadeRestoreStore::class)]
+#[UsesClass(CascadeRestoreRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CascadeRelinkerTest extends TestCase {
+	private MagicMapperInterface&MockObject $objects;
+	private ObjectOperationsInterface&MockObject $operations;
+	private IDBConnection&MockObject $db;
+	private CascadeRelinker $relinker;
 
-	/**
-	 * @var MagicMapperInterface&MockObject
-	 */
-	private MagicMapperInterface $objects;
-
-	/**
-	 * @var ObjectOperationsInterface&MockObject
-	 */
-	private ObjectOperationsInterface $operations;
-
-	/**
-	 * @var IDBConnection&MockObject
-	 */
-	private IDBConnection $db;
-
-	/**
-	 * Builds the mocks.
-	 *
-	 * @return void
-	 */
 	protected function setUp(): void {
+		parent::setUp();
 		$this->objects    = $this->createMock(MagicMapperInterface::class);
 		$this->operations = $this->createMock(ObjectOperationsInterface::class);
 		$this->db         = $this->createMock(IDBConnection::class);
+		$this->relinker   = new CascadeRelinker(
+			store: new CascadeRestoreStore(
+				auditTrails: $this->createMock(AuditTrailMapperInterface::class),
+				objects: $this->objects,
+				operations: $this->operations,
+				db: $this->db
+			)
+		);
 	}//end setUp()
 
-	/**
-	 * Builds the relinker over the mocks.
-	 *
-	 * @return CascadeRelinker The relinker.
-	 */
-	private function relinker(): CascadeRelinker {
-		return new CascadeRelinker(
-			new CascadeRestoreStore($this->createMock(AuditTrailMapperInterface::class), $this->objects, $this->operations, $this->db)
-		);
-	}//end relinker()
-
-	/**
-	 * Builds a plan item.
-	 *
-	 * @param string $class The class.
-	 * @param string $uuid  The subject uuid.
-	 *
-	 * @return CascadeRestoreItem The item.
-	 */
-	private function item(string $class, string $uuid): CascadeRestoreItem {
+	private static function item(string $class, string $uuid): CascadeRestoreItem {
 		return new CascadeRestoreItem(
 			class: $class,
-			reason: 'test',
-			subject: new CascadeRestoreSubject(uuid: $uuid, schema: 'quote', visible: true),
-			relink: new CascadeRelink(property: 'lead', relinkTo: ['a'], register: 4, schemaRef: '9')
+			reason: 'because',
+			subject: new CascadeRestoreSubject(uuid: $uuid, schema: 's', visible: true),
+			relink: new CascadeRelink(property: 'lead', relinkTo: 'root-1', register: '7', schemaRef: '3')
 		);
 	}//end item()
 
-	/**
-	 * A restore writes the root first, then each dependant and each relink, and commits once.
-	 *
-	 * @return void
-	 */
-	public function testARestoreRunsInOneTransactionAndCountsTheRelinks(): void {
-		$plan = new CascadeRestorePlan('root', true, [
-			$this->item(CascadeRestoreService::CLASS_RESTORE, 'd1'),
-			$this->item(CascadeRestoreService::CLASS_RELINK, 'd2'),
-			$this->item(CascadeRestoreService::CLASS_ALREADY, 'd3'),
-		]);
+	private static function root(): ObjectEntity {
 		$root = new ObjectEntity();
-		$root->setUuid('root');
+		$root->setUuid('root-1');
 
-		$this->db->expects(self::once())->method('beginTransaction');
-		$this->db->expects(self::once())->method('commit');
-		$this->db->expects(self::never())->method('rollBack');
+		return $root;
+	}//end root()
+
+	public function testAForbiddenPlanIsRefusedBeforeAnythingIsWritten(): void {
+		$plan = new CascadeRestorePlan(
+			root: 'root-1',
+			cascadeKnown: true,
+			items: [self::item(CascadeRestoreService::CLASS_RESTORE, 'a'), self::item(CascadeRestoreService::CLASS_FORBIDDEN, 'b')]
+		);
+
+		$this->db->expects($this->never())->method('beginTransaction');
+		$this->objects->expects($this->never())->method('restoreObject');
+
+		try {
+			$this->relinker->restoreInOneTransaction(root: self::root(), plan: $plan);
+			$this->fail('A plan holding a forbidden object must be refused.');
+		} catch (CascadeRestoreRefusedException $refusal) {
+			$this->assertSame(403, $refusal->status);
+		}
+	}//end testAForbiddenPlanIsRefusedBeforeAnythingIsWritten()
+
+	public function testRootDependantsAndRelinksAreWrittenInOneTransaction(): void {
+		$plan = new CascadeRestorePlan(
+			root: 'root-1',
+			cascadeKnown: true,
+			items: [
+				self::item(CascadeRestoreService::CLASS_RESTORE, 'dep-1'),
+				self::item(CascadeRestoreService::CLASS_RESTORE, 'dep-2'),
+				self::item(CascadeRestoreService::CLASS_RELINK, 'survivor'),
+				self::item(CascadeRestoreService::CLASS_GONE, 'skipped'),
+			]
+		);
+
 		$restored = [];
-		$this->objects->expects(self::exactly(2))->method('restoreObject')->willReturnCallback(
+		$this->objects->method('restoreObject')->willReturnCallback(
 			function (string $uuid) use (&$restored): ObjectEntity {
 				$restored[] = $uuid;
-				return new ObjectEntity();
+				$object = new ObjectEntity();
+				$object->setUuid($uuid);
+
+				return $object;
 			}
 		);
-		$this->operations->expects(self::once())->method('patchObject');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('commit');
+		$this->db->expects($this->never())->method('rollBack');
+		$this->operations->expects($this->once())->method('patchObject');
 
-		$result = $this->relinker()->restoreInOneTransaction($root, $plan);
+		$result = $this->relinker->restoreInOneTransaction(root: self::root(), plan: $plan);
 
-		self::assertSame(['root', 'd1'], $restored);
-		self::assertCount(1, $result->dependants);
-		self::assertSame(1, $result->relinked);
-	}//end testARestoreRunsInOneTransactionAndCountsTheRelinks()
+		$this->assertSame(['root-1', 'dep-1', 'dep-2'], $restored, 'The root first, then each dependant; the gone one is skipped.');
+		$this->assertCount(2, $result->dependants);
+		$this->assertSame(1, $result->relinked);
+		$this->assertSame($plan, $result->plan);
+	}//end testRootDependantsAndRelinksAreWrittenInOneTransaction()
 
-	/**
-	 * A forbidden plan is refused before any transaction opens or any write happens.
-	 *
-	 * @return void
-	 */
-	public function testAForbiddenPlanIsRefusedBeforeAnyWrite(): void {
-		$plan = new CascadeRestorePlan('root', true, [$this->item(CascadeRestoreService::CLASS_FORBIDDEN, 'd1')]);
+	public function testAFailedWriteRollsBackAndRethrows(): void {
+		$plan = new CascadeRestorePlan(root: 'root-1', cascadeKnown: true, items: [self::item(CascadeRestoreService::CLASS_RELINK, 'survivor')]);
+		$this->operations->method('patchObject')->willThrowException(new RuntimeException('validation failed'));
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->never())->method('commit');
+		$this->db->expects($this->once())->method('rollBack');
 
-		$this->db->expects(self::never())->method('beginTransaction');
-		$this->objects->expects(self::never())->method('restoreObject');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('validation failed');
 
-		$this->expectException(CascadeRestoreRefusedException::class);
-		$this->relinker()->restoreInOneTransaction(new ObjectEntity(), $plan);
-	}//end testAForbiddenPlanIsRefusedBeforeAnyWrite()
+		$this->relinker->restoreInOneTransaction(root: self::root(), plan: $plan);
+	}//end testAFailedWriteRollsBackAndRethrows()
 
-	/**
-	 * A failing write rolls the transaction back and rethrows the failure.
-	 *
-	 * @return void
-	 */
-	public function testAFailingWriteRollsBackAndRethrows(): void {
-		$plan = new CascadeRestorePlan('root', true, [$this->item(CascadeRestoreService::CLASS_RESTORE, 'd1')]);
-		$this->objects->method('restoreObject')->willThrowException(new RuntimeException('disk full'));
+	public function testRelinkAllCountsOnlyTheRelinkItems(): void {
+		$plan = new CascadeRestorePlan(
+			root: 'root-1',
+			cascadeKnown: true,
+			items: [self::item(CascadeRestoreService::CLASS_RELINK, 'a'), self::item(CascadeRestoreService::CLASS_RELINK, 'b'), self::item(CascadeRestoreService::CLASS_RESTORE, 'c')]
+		);
+		$this->operations->expects($this->exactly(2))->method('patchObject');
 
-		$this->db->expects(self::once())->method('rollBack');
-		$this->db->expects(self::never())->method('commit');
-
-		$this->expectExceptionMessage('disk full');
-		$this->relinker()->restoreInOneTransaction(new ObjectEntity(), $plan);
-	}//end testAFailingWriteRollsBackAndRethrows()
+		$this->assertSame(2, $this->relinker->relinkAll(plan: $plan));
+	}//end testRelinkAllCountsOnlyTheRelinkItems()
 }//end class

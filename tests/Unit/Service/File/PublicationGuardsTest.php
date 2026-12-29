@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PublicationGuardsTest: the publication guards keep their own contract.
+ * The PublicationGuards' own contract: the checks a file passes before it is published, and the original's custody.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,16 +9,21 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\File
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -30,99 +35,113 @@ use OCA\OpenRegister\Service\File\PublicationGuards;
 use OCP\Files\File;
 use OCP\IServerContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
-/**
- * Each guard asks its collaborator and refuses or stays silent as the collaborator says.
- */
 #[CoversClass(PublicationGuards::class)]
+#[UsesClass(ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PublicationGuardsTest extends TestCase {
+	private IServerContainer&MockObject $container;
+	private LoggerInterface&MockObject $logger;
+	private PublicationGuards $guards;
 
-	/**
-	 * Builds a file stub with a name and an id.
-	 *
-	 * @param string $name The file name.
-	 *
-	 * @return File The file.
-	 */
-	private function file(string $name): File {
+	protected function setUp(): void {
+		parent::setUp();
+		$this->container = $this->createMock(IServerContainer::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
+		$this->guards    = new PublicationGuards(container: $this->container, logger: $this->logger);
+	}//end setUp()
+
+	private function file(string $name, int $id=9): File&MockObject {
 		$file = $this->createMock(File::class);
 		$file->method('getName')->willReturn($name);
-		$file->method('getId')->willReturn(42);
+		$file->method('getId')->willReturn($id);
 
 		return $file;
 	}//end file()
 
-	/**
-	 * A restricted file is refused and a free one passes.
-	 *
-	 * @return void
-	 */
-	public function testARestrictedFileCannotBePublished(): void {
+	public function testARestrictedFileCannotBePublishedAndAFreeOneCan(): void {
 		$restriction = $this->createMock(FileReadRestrictionInterface::class);
-		$restriction->method('isRestricted')->willReturnOnConsecutiveCalls(true, false);
-		$container = $this->createMock(IServerContainer::class);
-		$container->method('get')->with(FileReadRestrictionInterface::class)->willReturn($restriction);
-		$guards = new PublicationGuards($container, $this->createMock(LoggerInterface::class));
+		$restriction->method('isRestricted')->willReturnCallback(static fn (int $fileId): bool => $fileId === 9);
+		$this->container->method('get')->with(FileReadRestrictionInterface::class)->willReturn($restriction);
 
-		try {
-			$guards->assertNotRestricted($this->file('a.pdf'));
-			self::fail('A restricted file must be refused.');
-		} catch (Exception $refusal) {
-			self::assertSame('A restricted file cannot be published', $refusal->getMessage());
-		}
+		$this->guards->assertNotRestricted(fileNode: $this->file('free.pdf', 10));
 
-		$guards->assertNotRestricted($this->file('a.pdf'));
-		self::addToAssertionCount(1);
-	}//end testARestrictedFileCannotBePublished()
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('A restricted file cannot be published');
+		$this->guards->assertNotRestricted(fileNode: $this->file('secret.pdf', 9));
+	}//end testARestrictedFileCannotBePublishedAndAFreeOneCan()
 
-	/**
-	 * The redaction verdict is only asked for a file whose name marks it as redacted.
-	 *
-	 * @return void
-	 */
-	public function testTheVerdictIsAskedOnlyForARedactedName(): void {
-		$verdicts = $this->createMock(RedactionVerdictStore::class);
-		$verdicts->expects(self::once())->method('assertMayBePublished');
-		$container = $this->createMock(IServerContainer::class);
-		$container->method('get')->with(RedactionVerdictStore::class)->willReturn($verdicts);
-		$guards = new PublicationGuards($container, $this->createMock(LoggerInterface::class));
+	public function testTheRedactionVerdictIsOnlyAskedForAnAnonymisedCopy(): void {
+		$this->container->expects($this->never())->method('get');
 
-		$guards->assertRedactionVerdictPermits($this->file('plain.pdf'));
-		$guards->assertRedactionVerdictPermits($this->file('besluit_anonymized.pdf'));
-	}//end testTheVerdictIsAskedOnlyForARedactedName()
+		$this->guards->assertRedactionVerdictPermits(fileNode: $this->file('plain.pdf'));
+	}//end testTheRedactionVerdictIsOnlyAskedForAnAnonymisedCopy()
 
-	/**
-	 * The publication refusal is asked for the object uuid it was given.
-	 *
-	 * @return void
-	 */
-	public function testPublicationIsAskedForTheObjectUuid(): void {
+	public function testAnAnonymisedCopyMustHaveAVerdictThatPermitsPublication(): void {
+		$copy  = $this->file('report_anonymized.pdf');
+		$store = $this->createMock(RedactionVerdictStore::class);
+		$store->expects($this->once())->method('assertMayBePublished')->with($copy)->willThrowException(new RuntimeException('not signed off'));
+		$this->container->method('get')->with(RedactionVerdictStore::class)->willReturn($store);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('not signed off');
+		$this->guards->assertRedactionVerdictPermits(fileNode: $copy);
+	}//end testAnAnonymisedCopyMustHaveAVerdictThatPermitsPublication()
+
+	public function testThePartyIndicatorRefusalIsAskedForTheObjectBeingPublished(): void {
 		$refusal = $this->createMock(PublicationRefusalInterface::class);
-		$refusal->expects(self::once())->method('assertPublicationAllowed')->with(objectUuid: 'obj-1');
-		$container = $this->createMock(IServerContainer::class);
-		$container->method('get')->with(PublicationRefusalInterface::class)->willReturn($refusal);
+		$refusal->expects($this->once())->method('assertPublicationAllowed')->with('obj-uuid');
+		$this->container->method('get')->with(PublicationRefusalInterface::class)->willReturn($refusal);
 
-		(new PublicationGuards($container, $this->createMock(LoggerInterface::class)))->assertPublicationAllowed('obj-1');
-	}//end testPublicationIsAskedForTheObjectUuid()
+		$this->guards->assertPublicationAllowed(objectUuid: 'obj-uuid');
+	}//end testThePartyIndicatorRefusalIsAskedForTheObjectBeingPublished()
 
-	/**
-	 * Custody is scheduled only for an anonymised copy, and a failure is logged, not thrown.
-	 *
-	 * @return void
-	 */
-	public function testCustodyIsScheduledOnlyForACopyAndAFailureIsLogged(): void {
-		$custody = $this->createMock(OriginalCustodyService::class);
-		$custody->expects(self::once())->method('scheduleOnPublication')->willThrowException(new Exception('boom'));
-		$container = $this->createMock(IServerContainer::class);
-		$container->expects(self::once())->method('get')->with(OriginalCustodyService::class)->willReturn($custody);
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects(self::once())->method('error');
-		$guards = new PublicationGuards($container, $logger);
+	public function testARefusalFromThePartyIndicatorIsNotSwallowed(): void {
+		$refusal = $this->createMock(PublicationRefusalInterface::class);
+		$refusal->method('assertPublicationAllowed')->willThrowException(new RuntimeException('protected address'));
+		$this->container->method('get')->willReturn($refusal);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('protected address');
+		$this->guards->assertPublicationAllowed(objectUuid: 'obj-uuid');
+	}//end testARefusalFromThePartyIndicatorIsNotSwallowed()
+
+	public function testOnlyARedactedCopyHasItsOriginalScheduledForCustody(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$this->guards->scheduleOriginalCustody(fileNode: $this->file('plain.pdf'), object: new ObjectEntity());
+	}//end testOnlyARedactedCopyHasItsOriginalScheduledForCustody()
+
+	public function testACopyIsHandedToTheCustodyServiceWithTheObjectUuid(): void {
+		$copy = $this->file('report_anonymized.pdf');
 		$object = new ObjectEntity();
+		$object->setUuid('obj-uuid');
+		$custody = $this->createMock(OriginalCustodyService::class);
+		$custody->expects($this->once())->method('scheduleOnPublication')->with($copy, 'obj-uuid');
+		$this->container->method('get')->with(OriginalCustodyService::class)->willReturn($custody);
 
-		$guards->scheduleOriginalCustody($this->file('plain.pdf'), $object);
-		$guards->scheduleOriginalCustody($this->file('besluit_anonymized.pdf'), $object);
-	}//end testCustodyIsScheduledOnlyForACopyAndAFailureIsLogged()
+		$this->guards->scheduleOriginalCustody(fileNode: $copy, object: $object);
+	}//end testACopyIsHandedToTheCustodyServiceWithTheObjectUuid()
+
+	public function testAFailingCustodySchedulingIsLoggedAndNeverBlocksThePublication(): void {
+		$custody = $this->createMock(OriginalCustodyService::class);
+		$custody->method('scheduleOnPublication')->willThrowException(new RuntimeException('retention unreadable'));
+		$this->container->method('get')->willReturn($custody);
+		$logged = [];
+		$this->logger->method('error')->willReturnCallback(function (string $message, array $context = []) use (&$logged): void {
+			$logged[] = [$message, $context];
+		});
+
+		$this->guards->scheduleOriginalCustody(fileNode: $this->file('report_anonymized.pdf', 4), object: new ObjectEntity());
+
+		$this->assertCount(1, $logged);
+		$this->assertStringContainsString('the original is kept', $logged[0][0]);
+		$this->assertSame(['fileId' => 4, 'error' => 'retention unreadable'], $logged[0][1]);
+	}//end testAFailingCustodySchedulingIsLoggedAndNeverBlocksThePublication()
 }//end class

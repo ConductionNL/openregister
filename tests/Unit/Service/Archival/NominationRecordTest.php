@@ -1,7 +1,7 @@
 <?php
 
 /**
- * NominationRecordTest: the nomination record writer keeps its own contract.
+ * The NominationRecord's own contract: the block that is written, the history it keeps, the category assignment.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,17 +9,23 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Archival
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
+use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ClassificationOverride;
@@ -29,111 +35,93 @@ use OCA\OpenRegister\Service\Archival\NominationRecord;
 use OCA\OpenRegister\Service\Archival\NominationRun;
 use OCA\OpenRegister\Service\Archival\RecordState;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Writes the nomination block, its history and the derived retention keys onto the object.
- */
 #[CoversClass(NominationRecord::class)]
+#[UsesClass(NominationRun::class)]
+#[UsesClass(NominationCause::class)]
+#[UsesClass(NominationRecompute::class)]
+#[UsesClass(ObjectEntity::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class NominationRecordTest extends TestCase {
+	private NominationRecord $record;
 
-	/**
-	 * An open block carries status, moment and trigger, and the actor and reason only when given.
-	 *
-	 * @return void
-	 */
-	public function testOpenBlockCarriesActorAndReasonOnlyWhenGiven(): void {
-		$record = new NominationRecord();
+	protected function setUp(): void {
+		parent::setUp();
+		$this->record = new NominationRecord();
+	}//end setUp()
 
-		$bare = $record->openBlock('open', new NominationCause(trigger: 'cron'));
-		self::assertSame(['status', 'at', 'trigger'], array_keys($bare));
-		self::assertSame('cron', $bare['trigger']);
+	public function testAnOpenBlockCarriesStatusTriggerAMomentAndOnlyTheActorAndReasonThatWereGiven(): void {
+		$bare = $this->record->openBlock(status: 'nominated', cause: new NominationCause(trigger: 'closure'));
+		$full = $this->record->openBlock(status: 'nominated', cause: new NominationCause(trigger: 'recompute', actor: 'ruben', reason: 'checked'));
 
-		$full = $record->openBlock('open', new NominationCause(trigger: 'manual', actor: 'jan', reason: 'checked'));
-		self::assertSame('jan', $full['actor']);
-		self::assertSame('checked', $full['reason']);
-	}//end testOpenBlockCarriesActorAndReasonOnlyWhenGiven()
+		$this->assertSame(['status', 'at', 'trigger'], array_keys($bare));
+		$this->assertSame('closure', $bare['trigger']);
+		$this->assertNotFalse(DateTimeImmutable::createFromFormat(DATE_ATOM, $bare['at']), 'The moment is an ISO-8601 stamp.');
+		$this->assertSame('ruben', $full['actor']);
+		$this->assertSame('checked', $full['reason']);
+	}//end testAnOpenBlockCarriesStatusTriggerAMomentAndOnlyTheActorAndReasonThatWereGiven()
 
-	/**
-	 * The rule is copied onto the block, and the selection list row only when derived.
-	 *
-	 * @return void
-	 */
-	public function testWithRuleCopiesTheSelectionListRowOnlyWhenDerived(): void {
-		$record = new NominationRecord();
+	public function testTheRuleIsAddedAndTheSelectionRowOnlyWhenThereIsOne(): void {
+		$withRow = $this->record->withRule(block: ['status' => 'nominated'], derived: ['rule' => 'selection_list', 'selectionListRow' => 'B1']);
+		$withoutRow = $this->record->withRule(block: ['status' => 'nominated'], derived: ['rule' => 'schema_default', 'selectionListRow' => null]);
 
-		$without = $record->withRule(['status' => 'open'], ['rule' => 'R1', 'selectionListRow' => null]);
-		self::assertSame('R1', $without['rule']);
-		self::assertArrayNotHasKey('selectionListRow', $without);
+		$this->assertSame(['status' => 'nominated', 'rule' => 'selection_list', 'selectionListRow' => 'B1'], $withRow);
+		$this->assertSame(['status' => 'nominated', 'rule' => 'schema_default'], $withoutRow);
+	}//end testTheRuleIsAddedAndTheSelectionRowOnlyWhenThereIsOne()
 
-		$with = $record->withRule(['status' => 'open'], ['rule' => 'R1', 'selectionListRow' => 'row-7']);
-		self::assertSame('row-7', $with['selectionListRow']);
-	}//end testWithRuleCopiesTheSelectionListRowOnlyWhenDerived()
-
-	/**
-	 * Writing appends the block to the history, keeps earlier history and maps the derived keys.
-	 *
-	 * @return void
-	 */
-	public function testWriteAppendsHistoryAndMapsTheDerivedKeys(): void {
+	public function testWriteStoresTheDerivationTheBlockAndAppendsToTheHistory(): void {
 		$object = new ObjectEntity();
-		$object->setRetention(['nominationHistory' => [['status' => 'earlier']], 'kept' => 1]);
-		$run          = new NominationRun($object, new Schema());
+		$object->setRetention(['nominationHistory' => [['status' => 'earlier']], 'keep' => 'me']);
+		$run = new NominationRun(object: $object, schema: new Schema());
 		$run->derived = [
-			'appraisal' => 'vernietigen',
-			'period' => 'P5Y',
-			'disposalDate' => '2031-01-01',
-			'classification' => null,
-			'source' => 'list-1',
-			'selectionListRow' => null,
+			'appraisal' => 'vernietigen', 'period' => 'P5Y', 'disposalDate' => '2031-01-01',
+			'classification' => 'B1', 'source' => 'Selectielijst', 'selectionListRow' => null,
 		];
+		$block = ['status' => 'nominated'];
 
-		(new NominationRecord())->write($run, ['status' => 'open']);
+		$this->record->write(run: $run, block: $block);
 
 		$retention = $object->getRetention();
-		self::assertSame(1, $retention['kept']);
-		self::assertSame([['status' => 'earlier'], ['status' => 'open']], $retention['nominationHistory']);
-		self::assertSame(['status' => 'open'], $retention['nomination']);
-		self::assertSame('vernietigen', $retention['archiefnominatie']);
-		self::assertSame(RecordState::SEMI_STATIC, $retention['archiefstatus']);
-		self::assertSame('P5Y', $retention['bewaartermijn']);
-		self::assertSame('2031-01-01', $retention['archiefactiedatum']);
-		self::assertSame('list-1', $retention['selectielijstBron']);
-		self::assertArrayNotHasKey('classification', $retention);
-	}//end testWriteAppendsHistoryAndMapsTheDerivedKeys()
+		$this->assertSame('vernietigen', $retention['archiefnominatie']);
+		$this->assertSame(RecordState::SEMI_STATIC, $retention['archiefstatus']);
+		$this->assertSame('P5Y', $retention['bewaartermijn']);
+		$this->assertSame('2031-01-01', $retention['archiefactiedatum']);
+		$this->assertArrayNotHasKey('selectielijstRow', $retention, 'A null derived value is not written.');
+		$this->assertSame($block, $retention['nomination']);
+		$this->assertSame([['status' => 'earlier'], $block], $retention['nominationHistory']);
+		$this->assertSame('me', $retention['keep'], 'Unrelated retention data stays.');
+	}//end testWriteStoresTheDerivationTheBlockAndAppendsToTheHistory()
 
-	/**
-	 * Without a derivation the retention keys stay as they were.
-	 *
-	 * @return void
-	 */
-	public function testWriteWithoutADerivationLeavesTheRetentionKeys(): void {
+	public function testWithoutADerivationOnlyTheBlockAndHistoryAreWritten(): void {
 		$object = new ObjectEntity();
+		$run = new NominationRun(object: $object, schema: new Schema());
 
-		(new NominationRecord())->write(new NominationRun($object, new Schema()), ['status' => 'open']);
+		$this->record->write(run: $run, block: ['status' => 'unnominatable']);
 
-		self::assertArrayNotHasKey('archiefnominatie', $object->getRetention());
-		self::assertSame([['status' => 'open']], $object->getRetention()['nominationHistory']);
-	}//end testWriteWithoutADerivationLeavesTheRetentionKeys()
+		$retention = $object->getRetention();
+		$this->assertArrayNotHasKey('archiefnominatie', $retention);
+		$this->assertSame([['status' => 'unnominatable']], $retention['nominationHistory']);
+	}//end testWithoutADerivationOnlyTheBlockAndHistoryAreWritten()
 
-	/**
-	 * Assigning a classification replaces an earlier assignment and null clears it.
-	 *
-	 * @return void
-	 */
-	public function testAssignClassificationReplacesAndClears(): void {
-		$object  = new ObjectEntity();
-		$request = new NominationRecompute($object, new Schema(), 'jan', 'because');
-		$record  = new NominationRecord();
+	public function testAssigningACategoryStoresItWithWhoAndWhyAndClearingRemovesIt(): void {
+		$object = new ObjectEntity();
+		$object->setRetention(['keep' => 'me']);
+		$request = new NominationRecompute(object: $object, schema: new Schema(), actor: 'ruben', reason: 'misfiled');
 
-		$record->assignClassification($request, 'A');
-		$record->assignClassification($request, 'B');
-		$assignment = $object->getRetention()[ClassificationOverride::ASSIGNMENT_KEY];
-		self::assertSame('B', $assignment['classification']);
-		self::assertSame('jan', $assignment['actor']);
-		self::assertSame('because', $assignment['reason']);
+		$this->record->assignClassification(request: $request, classification: 'B2');
+		$assigned = $object->getRetention()[ClassificationOverride::ASSIGNMENT_KEY];
 
-		$record->assignClassification($request, null);
-		self::assertArrayNotHasKey(ClassificationOverride::ASSIGNMENT_KEY, $object->getRetention());
-	}//end testAssignClassificationReplacesAndClears()
+		$this->assertSame('B2', $assigned['classification']);
+		$this->assertSame('ruben', $assigned['actor']);
+		$this->assertSame('misfiled', $assigned['reason']);
+		$this->assertSame('me', $object->getRetention()['keep']);
+
+		$this->record->assignClassification(request: $request, classification: null);
+
+		$this->assertArrayNotHasKey(ClassificationOverride::ASSIGNMENT_KEY, $object->getRetention());
+		$this->assertSame('me', $object->getRetention()['keep']);
+	}//end testAssigningACategoryStoresItWithWhoAndWhyAndClearingRemovesIt()
 }//end class
