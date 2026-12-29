@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -46,20 +47,18 @@ class RedactionCustodyController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                 $appName    The app name.
 	 * @param IRequest               $request    The request.
 	 * @param CallerFileAccess       $fileAccess Whether the caller may read the file.
 	 * @param IRootFolder            $rootFolder Resolves the file once the caller may read it.
 	 * @param OriginalCustodyService $custody    The custody statement.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly CallerFileAccess $fileAccess,
 		private readonly IRootFolder $rootFolder,
 		private readonly OriginalCustodyService $custody,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -82,18 +81,34 @@ class RedactionCustodyController extends Controller {
 			);
 		}
 
-		try {
-			$file = ($this->rootFolder->getById($fileId)[0] ?? null);
-		} catch (Throwable $unreachable) {
-			$file = null;
-		}
-
-		if (($file instanceof File) === false) {
+		$file = $this->fileOf(fileId: $fileId);
+		if ($file === null) {
 			return new JSONResponse(data: ['error' => 'not_found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $this->custody->statement(file: $file));
 	}//end show()
+
+	/**
+	 * The file with this id, or null when there is none or the storage cannot be reached.
+	 *
+	 * @param int $fileId The file.
+	 *
+	 * @return File|null The file.
+	 */
+	private function fileOf(int $fileId): ?File {
+		try {
+			$file = ($this->rootFolder->getById($fileId)[0] ?? null);
+		} catch (Throwable $unreachable) {
+			return null;
+		}
+
+		if ($file instanceof File) {
+			return $file;
+		}
+
+		return null;
+	}//end fileOf()
 
 	/**
 	 * Whether the caller may read the file: the check that opening it applies.

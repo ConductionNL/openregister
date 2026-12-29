@@ -42,6 +42,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch
+ * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion
  * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement

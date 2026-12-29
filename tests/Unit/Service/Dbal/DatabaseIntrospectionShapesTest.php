@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
-use OCA\OpenRegister\Service\Schema\SchemaDiffService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -170,8 +169,7 @@ final class DatabaseIntrospectionShapesTest extends TestCase {
 		return new DatabaseIntrospectionService(
 			tools: new IntrospectionTools(
 				connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
-				typeMapper: new SqlTypeMapper(logger: new NullLogger()),
-				diffService: new SchemaDiffService()
+				typeMapper: new SqlTypeMapper(logger: new NullLogger())
 			),
 			registerMapper: (new ReflectionClass(RegisterMapper::class))->newInstanceWithoutConstructor(),
 			schemaMapper: (new ReflectionClass(SchemaMapper::class))->newInstanceWithoutConstructor(),

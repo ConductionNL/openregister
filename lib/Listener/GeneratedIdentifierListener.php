@@ -34,20 +34,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use DateTimeImmutable;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
-use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\IConfig;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
-use Throwable;
 
 /**
  * Fills a declared identifier on create, and freezes it afterwards.
@@ -66,20 +57,6 @@ class GeneratedIdentifierListener implements IEventListener {
 	public const ERROR_CODE = 'generated-identifier-frozen';
 
 	/**
-	 * The width of the openregister_sequences.scope_key column.
-	 *
-	 * @var int
-	 */
-	private const SCOPE_KEY_LENGTH = 64;
-
-	/**
-	 * Reads the declared properties of an object's schema.
-	 *
-	 * @var GeneratedIdentifierDeclarations
-	 */
-	private readonly GeneratedIdentifierDeclarations $declarations;
-
-	/**
 	 * Refuses a change to an issued identifier.
 	 *
 	 * @var GeneratedIdentifierFreeze
@@ -87,23 +64,24 @@ class GeneratedIdentifierListener implements IEventListener {
 	private readonly GeneratedIdentifierFreeze $freeze;
 
 	/**
-	 * Constructor.
+	 * Issues the numbers on create.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Resolves the object's schema.
-	 * @param RunningNumbersInterface $sequences Reserves a number, atomically.
-	 * @param LoggerInterface $logger PSR logger.
-	 * @param ObjectEventGateInterface $gate Decides what a draft is held from.
-	 * @param IConfig|null $config The instance secret that keys a random sequence.
+	 * @var GeneratedIdentifierIssuer
+	 */
+	private readonly GeneratedIdentifierIssuer $issuer;
+
+	/**
+	 * Constructor. The freeze reads the same declarations the issuer reads.
+	 *
+	 * @param GeneratedIdentifierIssuer $issuer Issues the numbers on create.
+	 * @param ObjectEventGateInterface  $gate   Decides what a draft is held from.
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly RunningNumbersInterface $sequences,
-		private readonly LoggerInterface $logger,
+		GeneratedIdentifierIssuer $issuer,
 		private readonly ObjectEventGateInterface $gate,
-		private readonly ?IConfig $config=null,
 	) {
-		$this->declarations = new GeneratedIdentifierDeclarations(schemaMapper: $schemaMapper, logger: $logger);
-		$this->freeze = new GeneratedIdentifierFreeze(declarations: $this->declarations);
+		$this->issuer = $issuer;
+		$this->freeze = new GeneratedIdentifierFreeze(declarations: $issuer->declarations);
 	}//end __construct()
 
 	/**
@@ -126,7 +104,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			if ($this->gate->holdsCreation(object: $event->getObject()) === false) {
-				$this->fill(object: $event->getObject(), event: $event);
+				$this->issuer->fill(object: $event->getObject(), event: $event);
 			}
 
 			return;
@@ -134,7 +112,7 @@ class GeneratedIdentifierListener implements IEventListener {
 
 		if ($event instanceof ObjectUpdatingEvent) {
 			if ($this->gate->leavesDraft(new: $event->getNewObject(), old: $event->getOldObject()) === true) {
-				$this->fill(object: $event->getNewObject(), event: $event);
+				$this->issuer->fill(object: $event->getNewObject(), event: $event);
 
 				return;
 			}
@@ -143,275 +121,4 @@ class GeneratedIdentifierListener implements IEventListener {
 		}
 
 	}//end handle()
-
-	/**
-	 * Give every empty declared property its number.
-	 *
-	 * EVERY declared property, not the first: a schema may declare a second
-	 * identifier beside the first, each drawing from its own counter, and a
-	 * loop that stopped at one would leave the second silently empty.
-	 *
-	 * A failure here is NOT swallowed the way a marker's is. An object created
-	 * without the number it was declared to carry is a record somebody will
-	 * quote in a letter, so the create is refused and says why.
-	 *
-	 * @param ObjectEntity $object The object being created, or leaving draft.
-	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write being prepared; it carries a refusal.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
-	 */
-	private function fill(ObjectEntity $object, ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
-		$declarations = $this->declarations->forObject(object: $object);
-		if ($declarations === []) {
-			return;
-		}
-
-		$run = new GeneratedIdentifierIssueRun();
-		$run->event = $event;
-		$run->declarations = $declarations;
-		$run->data = $object->getObject();
-		$run->now = new DateTimeImmutable('now');
-		$issued = $this->issueAll(run: $run);
-		if ($issued !== null && $issued !== []) {
-			$object->setObject(array_replace($run->data, $issued));
-		}
-
-	}//end fill()
-
-	/**
-	 * Issue a number for every declared property the data leaves empty.
-	 *
-	 * @param GeneratedIdentifierIssueRun $run The write, its declarations, data and moment.
-	 *
-	 * @return array<string, string>|null The issued values by property, or null when the write was refused.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
-	 */
-	private function issueAll(GeneratedIdentifierIssueRun $run): ?array {
-		$issued = [];
-		foreach (array_keys($run->declarations) as $field) {
-			try {
-				$issued[$field] = $this->numberFor(run: $run, field: (string)$field);
-			} catch (Throwable $failure) {
-				$message = '[GeneratedIdentifierListener] could not issue '.$field.': '.$failure->getMessage();
-				$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $failure]);
-				$this->refuseUnavailable(run: $run, field: (string)$field);
-				return null;
-			}
-		}
-
-		return array_filter($issued, 'is_string');
-
-	}//end issueAll()
-
-	/**
-	 * The number one empty property gets, or null when a value was supplied.
-	 *
-	 * A create or import that brought its own value keeps it, and pushes the
-	 * counter past it so the next create cannot collide with what was just
-	 * imported.
-	 *
-	 * @param GeneratedIdentifierIssueRun $run   The write, its declarations, data and moment.
-	 * @param string                      $field The declared property.
-	 *
-	 * @return string|null The rendered identifier, or null when the supplied value is kept.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
-	 */
-	private function numberFor(GeneratedIdentifierIssueRun $run, string $field): ?string {
-		$declaration = $run->declarations[$field];
-		$supplied = (string)($run->data[$field] ?? '');
-		if ($supplied !== '') {
-			$this->advancePast(declaration: $declaration, value: $supplied, partition: $this->partitionOf(declaration: $declaration, data: $run->data));
-			return null;
-		}
-
-		$scope = $this->scopeKey(
-			declaration: $declaration,
-			period: $declaration->periodAt(moment: $run->now),
-			partition: $this->partitionOf(declaration: $declaration, data: $run->data)
-		);
-
-		return $this->firstUnreserved(declaration: $declaration, scope: $scope, moment: $run->now);
-
-	}//end numberFor()
-
-	/**
-	 * Take numbers from the counter until one renders to a value that is not reserved.
-	 *
-	 * A skipped number is spent, never handed out later, so a reserved value
-	 * stays unissued for good. A reserved pattern that matches every value would
-	 * spin forever; after MAX_RESERVED_SKIPS the issue fails and the create is refused.
-	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The identifier's declaration.
-	 * @param string                                  $scope       The key of the counter to take from.
-	 * @param DateTimeImmutable                       $moment      The moment of the create.
-	 *
-	 * @return string The first unreserved value.
-	 *
-	 * @throws RuntimeException When every value tried is reserved.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
-	 */
-	private function firstUnreserved(GeneratedIdentifierDeclarationInterface $declaration, string $scope, DateTimeImmutable $moment): string {
-		for ($tried = 0; $tried <= GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS; $tried++) {
-			$value = $declaration->render(
-				sequenceValue: $this->sequences->reserveNext($scope),
-				moment: $moment,
-				randomKey: $this->randomKey(declaration: $declaration)
-			);
-			if ($declaration->isReserved(value: $value) === false) {
-				return $value;
-			}
-		}
-
-		throw new RuntimeException(sprintf('every value of sequence "%s" tried was reserved', $declaration->sequence()));
-	}//end firstUnreserved()
-
-	/**
-	 * The permutation key of a random sequence: the instance secret narrowed to
-	 * the sequence's name, so two sequences never share a code order.
-	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The identifier's declaration.
-	 *
-	 * @return string|null The key, or null for a counter.
-	 *
-	 * @throws RuntimeException When the instance has no secret to key a random sequence with.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
-	 */
-	private function randomKey(GeneratedIdentifierDeclarationInterface $declaration): ?string {
-		if ($declaration->isRandom() === false) {
-			return null;
-		}
-
-		$secret = (string)($this->config?->getSystemValueString('secret', '') ?? '');
-		if ($secret === '') {
-			throw new RuntimeException('the instance has no secret to key a random sequence');
-		}
-
-		return hash_hmac('sha256', 'openregister-generated-identifier:'.$declaration->sequence(), $secret);
-	}//end randomKey()
-
-	/**
-	 * Refuse the write because a number could not be issued.
-	 *
-	 * @param GeneratedIdentifierIssueRun $run   The write; its declaration names the counter.
-	 * @param string                      $field The property that got no number.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
-	 */
-	private function refuseUnavailable(GeneratedIdentifierIssueRun $run, string $field): void {
-		$message = sprintf('The identifier for "%s" could not be issued, so the object was not created.', $field);
-		$sequence = $run->declarations[$field]->sequence();
-		$run->event->setErrors(
-			['code' => 'generated-identifier-unavailable', 'message' => $message, 'property' => $field, 'sequence' => $sequence]
-		);
-		$run->event->stopPropagation();
-
-	}//end refuseUnavailable()
-
-	/**
-	 * Push a counter past a value somebody else supplied.
-	 *
-	 * A value that does not parse against the format is left alone rather than
-	 * refused. An instance that numbered its cases by hand before the
-	 * annotation existed still has to be importable, and its old numbers are
-	 * not this counter's to reason about.
-	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
-	 * @param string $value The value that was supplied.
-	 * @param string $partition The value that splits the counter, '' for none.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
-	 */
-	private function advancePast(GeneratedIdentifierDeclarationInterface $declaration, string $value, string $partition=''): void {
-		$parsed = $declaration->parse(value: $value);
-		if ($parsed === null) {
-			return;
-		}
-
-		$this->sequences->advanceTo(
-			$this->scopeKey(declaration: $declaration, period: $parsed['period'], partition: $partition),
-			reserved: $parsed['sequence']
-		);
-
-	}//end advancePast()
-
-	/**
-	 * The scope key one named counter draws from.
-	 *
-	 * A named sequence is stored at register 0 and schema 0, a pair no register
-	 * and no schema can carry, so a NAMED counter can never collide with one
-	 * the `sequence` calculation node scopes to a real (register, schema). That
-	 * sentinel is also what lets two schemas share a counter by naming it,
-	 * which a per-schema scope cannot express.
-	 *
-	 * A partitioned counter adds the partition value, encoded so that no value
-	 * can read as another sequence's name or period. An empty partition value
-	 * draws from the unpartitioned counter, the one the sequence had before it
-	 * was partitioned. A key that would not fit the scope_key column
-	 * (SCOPE_KEY_LENGTH) carries a hash of the sequence and partition instead.
-	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
-	 * @param string $period The period keying the counter.
-	 * @param string $partition The value that splits the counter, '' for none.
-	 *
-	 * @return string The scope key.
-	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
-	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
-	 */
-	private function scopeKey(GeneratedIdentifierDeclarationInterface $declaration, string $period, string $partition=''): string {
-		if ($partition === '') {
-			return 'gen:'.$declaration->sequence().'|'.$period;
-		}
-
-		$key = 'gen:'.$declaration->sequence().'@'.rawurlencode($partition).'|'.$period;
-		if (strlen($key) <= self::SCOPE_KEY_LENGTH) {
-			return $key;
-		}
-
-		// Too long for the scope_key column: the sequence and partition are
-		// hashed together, so a long value (a uuid, a full name) still gets a
-		// counter of its own, the same one on every write, and the period
-		// still ends the key.
-		return 'gen:#'.sha1($declaration->sequence().'@'.$partition).'|'.$period;
-
-	}//end scopeKey()
-
-	/**
-	 * The value of the object's partition property, or '' when the sequence has
-	 * none or the object leaves it empty.
-	 *
-	 * Only a text or number value splits the counter; anything else (a list, an
-	 * object) is not a value two objects can sensibly share, and counts as empty.
-	 *
-	 * @param GeneratedIdentifierDeclarationInterface $declaration The property's declaration.
-	 * @param array<string, mixed> $data The object's data.
-	 *
-	 * @return string The partition value.
-	 *
-	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
-	 */
-	private function partitionOf(GeneratedIdentifierDeclarationInterface $declaration, array $data): string {
-		$property = $declaration->getPartitionBy();
-		if ($property === null) {
-			return '';
-		}
-
-		$value = ($data[$property] ?? null);
-		if (is_string($value) === true || is_int($value) === true) {
-			return trim((string)$value);
-		}
-
-		return '';
-
-	}//end partitionOf()
 }//end class

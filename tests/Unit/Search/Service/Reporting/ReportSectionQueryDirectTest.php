@@ -167,8 +167,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$asked = [];
 		$dates = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class);
 		$dates->method('average')->willReturnCallback(
-			static function (ReportSectionSource $source, array $filter, array $dates) use (&$asked): float {
-				$asked[] = [$filter, $dates];
+			static function (ReportSectionSource $source, array $call) use (&$asked): float {
+				$asked[] = [$call['filter'], $call['args']];
 				return 3.25;
 			}
 		);
@@ -375,6 +375,12 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertArrayNotHasKey('pivot', $data);
 		$this->assertCount(1, $this->sent);
 	}//end testAGroupedSectionWithoutColumnByHasNoPivot()
+	public function testAStatusHistorySectionWithoutAHistoryReaderIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('A status history section is not available here');
+
+		$this->query([])->data(self::source(['statusHistory' => 'status']), ['type' => 'grouped'], self::period());
+	}//end testAStatusHistorySectionWithoutAHistoryReaderIsRefused()
 
 	public function testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);

@@ -65,8 +65,9 @@ class CalendarLinkServiceWriteGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$events = $this->createMock(CalendarEventService::class);
-		$events->method('createEvent')->willReturnCallback(function (...$args) use ($s) {
-			$this->calls[] = ['events.create', $args];
+		$events->method('createEvent')->willReturnCallback(function (LinkTarget $target, ...$rest) use ($s) {
+			// Recorded as register, schema, uuid, title, data: the golden predates the LinkTarget parameter.
+			$this->calls[] = ['events.create', [$target->registerId, $target->schemaId(), $target->objectUuid, ...$rest]];
 			return $s['created'];
 		});
 

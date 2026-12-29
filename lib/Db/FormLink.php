@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\LinkedFormInterface;
 use OCP\AppFramework\Db\Entity;
 
 /**
@@ -60,7 +61,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  */
-class FormLink extends Entity implements JsonSerializable {
+class FormLink extends Entity implements JsonSerializable, LinkedFormInterface {
 	use ObjectLinkTypesTrait;
 	use TypedFieldsJsonTrait;
 
@@ -157,4 +158,52 @@ class FormLink extends Entity implements JsonSerializable {
 		$this->addType(fieldName: 'linkedAt', type: 'datetime');
 
 	}//end __construct()
+
+	/**
+	 * The form's share hash, which opens it for filling in.
+	 *
+	 * @return string|null The hash, or null when none was cached.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-form-a-task-presents-is-the-one-its-flow-version-declared
+	 */
+	#[\Override]
+	public function getFormHash(): ?string {
+		return $this->formHash;
+	}//end getFormHash()
+
+	/**
+	 * The form's title at the time of linking.
+	 *
+	 * @return string|null The title, or null when none was cached.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-form-a-task-presents-is-the-one-its-flow-version-declared
+	 */
+	#[\Override]
+	public function getTitle(): ?string {
+		return $this->title;
+	}//end getTitle()
+
+	/**
+	 * The form's status at the time of linking.
+	 *
+	 * @return string|null The status, or null when none was cached.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-form-a-task-presents-is-the-one-its-flow-version-declared
+	 */
+	#[\Override]
+	public function getStatus(): ?string {
+		return $this->status;
+	}//end getStatus()
+
+	/**
+	 * When the form stops accepting answers.
+	 *
+	 * @return DateTime|null The expiry, or null when the form does not expire.
+	 *
+	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-form-a-task-presents-is-the-one-its-flow-version-declared
+	 */
+	#[\Override]
+	public function getExpiresAt(): ?DateTime {
+		return $this->expiresAt;
+	}//end getExpiresAt()
 }//end class

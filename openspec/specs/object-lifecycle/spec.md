@@ -753,9 +753,9 @@ derived-field maintenance) belong on `ObjectTransitionedEvent` listeners.
 
 ### Requirement: The delete pipeline MUST honour register/schema scope when both are supplied
 
-When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcrossAllSources()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
+When a caller invokes `ObjectService::deleteObject(string $uuid, Register|string|int|null $register, Schema|string|int|null $schema, ...)` with both `$register` and `$schema` non-null, the delete pipeline MUST resolve the UUID using the scoped path that targets exactly one magic table (`MagicMapper::find($identifier, $register, $schema, ...)`). The pipeline MUST NOT fall back to `findAcross()` / `findAcrossAllMagicTables()` when the caller has expressed a scope. A UUID that exists in a different `(register,schema)` scope MUST raise `DoesNotExistException`, and the pipeline MUST NOT mutate any row in any magic table.
 
-When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcrossAllSources`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
+When the caller omits one or both of `$register` / `$schema`, the legacy unscoped lookup (`findAcross`) MUST remain in force so existing call sites continue to work; the unscoped form is soft-deprecated in the docblock.
 
 `ObjectServiceMapperAdapter::delete(array $criteria)` MUST forward the adapter's own bound `(register, schema)` to `ObjectService::deleteObject()`. The array form MUST NOT collapse to an unscoped delete when the adapter itself is scoped.
 
@@ -788,7 +788,7 @@ The audit-trail row recorded by the scoped delete MUST capture both the `registe
 #### Scenario: Legacy unscoped delete remains unchanged
 - **GIVEN** a caller invokes `ObjectService::deleteObject(uuid: 'abc-123')` with no register/schema (the pre-existing form)
 - **WHEN** the pipeline runs
-- **THEN** the legacy `findAcrossAllSources()` lookup MUST be used (preserves backward compatibility)
+- **THEN** the legacy `findAcross()` lookup MUST be used (preserves backward compatibility)
 - **AND** the row MUST be deleted if found in any magic table
 - **AND** the docblock `@deprecated` notice MUST point callers at the scoped form
 
@@ -4936,6 +4936,28 @@ unlike property `authorization`, an administrator cannot bypass it. Decision
 @e2e exclude a server-side rule (a flow or a caused save may write a systemOwned property) with no screen of its own; asserted by PHPUnit
 - **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
 - **THEN** the write MUST succeed
+
+### Requirement: A consuming app asks whether a create keeps its state
+
+OpenRegister SHALL answer `LifecycleStatesQueryInterface::isKeepingStates()`
+with true while an operation runs inside `LifecycleStatesKeeperInterface::keepingStates()` (including the
+administrator's historic register import) and with false otherwise, so a
+consuming app's own create-side listener can leave the state a historic import
+carries. Asking SHALL NOT open a scope or lift any check.
+
+#### Scenario: An app's create stamp leaves a historic row alone
+@e2e exclude a PHP kernel contract with no screen of its own; asserted by PHPUnit (LifecycleStatesKeeperTest)
+
+- **GIVEN** an operation running inside `keepingStates()`
+- **WHEN** an app's create listener asks `isKeepingStates()`
+- **THEN** the answer SHALL be true, and after the operation it SHALL be false
+
+#### Scenario: Asking opens nothing
+@e2e exclude a PHP kernel contract with no screen of its own; asserted by PHPUnit (LifecycleStatesKeeperTest)
+
+- **GIVEN** no operation running inside `keepingStates()`
+- **WHEN** an app asks `isKeepingStates()`
+- **THEN** the answer SHALL be false and no create keeps its state because of the question
 
 ### Requirement: An update cannot clear a required property that has a default
 

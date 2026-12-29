@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -247,6 +248,6 @@ class BooleanFilterIntegrationTest extends TestCase {
 		$entity->setObject($data);
 		$entity->setOwner('boolean-filter-fixture');
 
-		$this->mapper->insertObjectEntity($entity, $this->register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $this->register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}//end insert()
 }//end class

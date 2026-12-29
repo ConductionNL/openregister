@@ -23,13 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
-use OCA\OpenRegister\Db\DbWiring;
+use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\File\CreateFileHandler;
 use OCA\OpenRegister\Service\File\CreateFileSources;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionProperty;
 
@@ -40,10 +39,7 @@ final class CreateFileObjectReaderPortTest extends TestCase {
 
 	public function testTheObjectReaderResolvesToTheMagicMapper(): void {
 		$this->assertTrue(is_subclass_of(MagicMapper::class, ObjectReaderInterface::class));
-		$this->assertStringContainsString(
-			'ObjectReaderInterface::class => MagicMapper::class',
-			(string)file_get_contents((new ReflectionClass(DbWiring::class))->getFileName())
-		);
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[ObjectReaderInterface::class] ?? null);
 	}
 
 	public function testTheCreatePathTypesAgainstTheObjectReader(): void {

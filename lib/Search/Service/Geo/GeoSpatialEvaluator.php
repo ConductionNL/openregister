@@ -357,7 +357,7 @@ class GeoSpatialEvaluator {
 	 *
 	 * @return ?array `[lon, lat]`, or null when the vertex is not a numeric pair.
 	 */
-	private function numericPair(mixed $pair): ?array {
+	private function numericPair(mixed $pair): array|null {
 		if (is_array($pair) === false || count($pair) < 2 || is_numeric($pair[0]) === false || is_numeric($pair[1]) === false) {
 			return null;
 		}

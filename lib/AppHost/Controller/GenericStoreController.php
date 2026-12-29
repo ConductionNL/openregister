@@ -44,6 +44,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
+use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
+use OCA\OpenRegister\AppHost\Controller\Support\StoreInstallPlan;
+use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchFallback;
+use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchKinds;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
@@ -51,6 +55,7 @@ use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -58,7 +63,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use stdClass;
 use Throwable;
 
 /**
@@ -136,7 +140,7 @@ class GenericStoreController extends Controller {
 			// The app aliased the route but declared no `store` block. Report
 			// not_configured rather than 404: the page then renders its
 			// (empty) built-in list instead of reading as a broken endpoint.
-			return self::searchFallback(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, store: null);
+			return (new StoreSearchFallback())->answer(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, store: null);
 		}
 
 		return $this->searchOrFallback(store: $store);
@@ -159,29 +163,11 @@ class GenericStoreController extends Controller {
 				message: sprintf('[AppHost\\Store] search failed for %s: %s', $this->appName, $e->getMessage()),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return self::searchFallback(outcome: GenericStoreService::OUTCOME_UNREACHABLE, store: $store);
+			return (new StoreSearchFallback())->answer(outcome: GenericStoreService::OUTCOME_UNREACHABLE, store: $store);
 		}
 
 		return $this->searchAnswer(store: $store, result: $result);
 	}//end searchOrFallback()
-
-	/**
-	 * A search answer without cards: no store declared, or the registry did not answer.
-	 *
-	 * @param string             $outcome The generic outcome.
-	 * @param StoreManifest|null $store   The declared store block, null when there is none.
-	 *
-	 * @return JSONResponse 200 with `{outcome, cards, kinds, builtIn}`.
-	 */
-	private static function searchFallback(string $outcome, ?StoreManifest $store): JSONResponse {
-		$data = ['outcome' => $outcome, 'cards' => [], 'kinds' => [], 'builtIn' => []];
-		if ($store !== null) {
-			$data['kinds']   = $store->kinds;
-			$data['builtIn'] = $store->builtIn;
-		}
-
-		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-	}//end searchFallback()
 
 	/**
 	 * The search answer for a store that answered.
@@ -201,7 +187,8 @@ class GenericStoreController extends Controller {
 		// type ids are the honest filter set when the app names no kinds of its
 		// own. Falling through to the shared kind vocabulary would offer chips
 		// (`adapter`, `agent-template`) that match nothing on this page.
-		$kinds = $this->searchKinds(store: $store);
+		$searchKinds = new StoreSearchKinds(catalog: $this->services->sources->catalog);
+		$kinds       = $searchKinds->kinds(store: $store);
 
 		// 🔴 `builtIn` RIDES BACK FOR THE SAME REASON `kinds` DOES.
 		//
@@ -224,7 +211,7 @@ class GenericStoreController extends Controller {
 				'outcome' => $result['outcome'],
 				'cards' => $result['cards'],
 				'kinds' => $kinds,
-				'kindNames' => $this->kindNames(store: $store, kinds: $kinds),
+				'kindNames' => $searchKinds->names(store: $store, kinds: $kinds),
 				'builtIn' => $store->builtIn,
 				'installed' => $this->services->install->ledger->installedIn(appId: $this->appName),
 			],
@@ -247,77 +234,6 @@ class GenericStoreController extends Controller {
 
 		return $value;
 	}//end stringParam()
-
-	/**
-	 * The filter kinds a search answers with: the app's declared kinds, or a
-	 * federated store's offered type ids when it names no kinds of its own.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 *
-	 * @return array<int, string>
-	 */
-	private function searchKinds(StoreManifest $store): array {
-		if ($store->kinds === [] && $store->isFederated() === true) {
-			return $this->offeredTypes(store: $store);
-		}
-
-		return $store->kinds;
-	}//end searchKinds()
-
-	/**
-	 * The display names of the kinds a federated store offers, so the page
-	 * labels a chip "NL Design theme" rather than `nldesign.theme` before any
-	 * card of that type exists. Empty for a store with kinds of its own.
-	 *
-	 * @param StoreManifest      $store The declared store block.
-	 * @param array<int, string> $kinds The kinds the search answers with.
-	 *
-	 * @return array<string, string>|object Type id to name; an empty object when there are none.
-	 *
-	 * @spec openspec/changes/federated-config-sharing
-	 */
-	private function kindNames(StoreManifest $store, array $kinds): array|object {
-		if ($store->kinds !== [] || $store->isFederated() === false) {
-			return new stdClass();
-		}
-
-		$names = $this->services->sources->catalog->typeNames(typeIds: $kinds);
-		if ($names === []) {
-			return new stdClass();
-		}
-
-		return $names;
-	}//end kindNames()
-
-	/**
-	 * The declared type ids this store offers: those an installed app owns.
-	 *
-	 * A type an optional app registers (`nldesign.theme`) is left out while
-	 * that app is disabled, so its chip does not appear and no search walks
-	 * it. When the store owns none of its declared types the declared list is
-	 * kept, so the store stays on the configuration path and the catalogue
-	 * still names the manifest error, rather than silently falling back to
-	 * the objects API.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/changes/federated-config-sharing
-	 */
-	private function offeredTypes(StoreManifest $store): array {
-		$declared = $store->declaredTypes();
-		if ($declared === []) {
-			return [];
-		}
-
-		$owned = $this->services->sources->catalog->ownedTypes(typeIds: $declared);
-		if ($owned === []) {
-			return $declared;
-		}
-
-		return $owned;
-	}//end offeredTypes()
 
 	/**
 	 * Install one store item into this instance.
@@ -364,7 +280,8 @@ class GenericStoreController extends Controller {
 			return $refusal;
 		}
 
-		return $this->installItem(store: $store, slug: $slug, target: $target);
+		$choice = new StoreInstallChoice(slug: $slug, target: $target);
+		return $this->installItem(plan: new StoreInstallPlan(store: $store, choice: $choice));
 	}//end install()
 
 	/**
@@ -455,18 +372,16 @@ class GenericStoreController extends Controller {
 	/**
 	 * Resolve and install one item through the catalogue that owns it.
 	 *
-	 * @param StoreManifest $store  The declared store block.
-	 * @param string        $slug   The remote item slug.
-	 * @param string        $target The chosen install target, '' for none.
+	 * @param StoreInstallPlan $plan The declared store block and the item and target the caller chose.
 	 *
 	 * @return JSONResponse 200 with the install report; 404 when unresolved.
 	 *
 	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
-	private function installItem(StoreManifest $store, string $slug, string $target): JSONResponse {
-		$descriptor = $this->descriptor(store: $store);
+	private function installItem(StoreInstallPlan $plan): JSONResponse {
+		$descriptor = $this->descriptor(store: $plan->store);
 
-		$item = $this->resolveOrNull(descriptor: $descriptor, slug: $slug);
+		$item = $this->resolveOrNull(descriptor: $descriptor, slug: $plan->choice->slug);
 		if ($item === null) {
 			return self::refusal(message: 'The store item could not be resolved.', status: Http::STATUS_NOT_FOUND);
 		}
@@ -474,12 +389,12 @@ class GenericStoreController extends Controller {
 		// A configuration bundle is applied by the type that owns it, so that a
 		// set arrives as registers, schemas, flows and objects rather than as
 		// rows of whichever schema the plane happened to allow.
-		$report = $this->installReport(descriptor: $descriptor, store: $store, item: $item, target: $target);
+		$report = $this->installReport(plan: $plan, resolved: new ResolvedStoreItem(descriptor: $descriptor, item: $item));
 
 		// Only a whole install is recorded: a card that says "Installed in"
 		// for an item half of which was refused would say too much.
 		if (($report['success'] ?? false) === true) {
-			$this->services->install->ledger->record(appId: $this->appName, slug: $slug, target: $target);
+			$this->services->install->ledger->record(appId: $this->appName, choice: $plan->choice);
 		}
 
 		return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);
@@ -488,21 +403,20 @@ class GenericStoreController extends Controller {
 	/**
 	 * Install a resolved item through the catalogue or the installer that owns it.
 	 *
-	 * @param StoreDescriptor      $descriptor The calling app's store parameters.
-	 * @param StoreManifest        $store      The declared store block.
-	 * @param array<string, mixed> $item       The resolved item.
-	 * @param string               $target     The chosen install target, '' for none.
+	 * @param StoreInstallPlan  $plan     The declared store block and the caller's chosen target.
+	 * @param ResolvedStoreItem $resolved The resolved item and the store parameters that resolved it.
 	 *
 	 * @return array<string, mixed> The install report.
 	 *
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
-	private function installReport(StoreDescriptor $descriptor, StoreManifest $store, array $item, string $target): array {
-		if ($descriptor->isFederated() === true) {
-			return $this->services->sources->catalog->install(ref: $item, stamp: $store->installTarget->stampFor(target: $target));
+	private function installReport(StoreInstallPlan $plan, ResolvedStoreItem $resolved): array {
+		$target = $plan->choice->target;
+		if ($resolved->isFederated() === true) {
+			return $this->services->sources->catalog->install(ref: $resolved->item, stamp: $plan->store->installTarget->stampFor(target: $target));
 		}
 
-		return $this->services->install->installer->install(store: $store, item: $item, target: $target);
+		return $this->services->install->installer->install(store: $plan->store, item: $resolved->item, target: $target);
 	}//end installReport()
 
 	/**
@@ -714,7 +628,7 @@ class GenericStoreController extends Controller {
 				cardFields: $store->cardFields
 			),
 			sharing: new StoreSharing(
-				types: $this->offeredTypes(store: $store),
+				types: (new StoreSearchKinds(catalog: $this->services->sources->catalog))->offeredTypes(store: $store),
 				publishFields: $store->publishFields,
 				publishGroups: $store->publishGroups
 			)

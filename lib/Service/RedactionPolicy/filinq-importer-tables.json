@@ -1,0 +1,21 @@
+{
+    "_about": "FilinqPolicyImporter's fixed tables. `matchTypes`: the match types a term rule accepts. `listFields`: per filinq list (`always`, the publication prohibitions, and `never`, the entity-scoped consents), the filinq fields that hold the name, the legal authority and the reason.",
+    "matchTypes": [
+        "exact",
+        "normalized",
+        "bsn",
+        "kvk"
+    ],
+    "listFields": {
+        "always": {
+            "name": "primaryName",
+            "authority": "legalAuthority",
+            "reason": "reason"
+        },
+        "never": {
+            "name": "entityText",
+            "authority": "legalBasis",
+            "reason": "notes"
+        }
+    }
+}

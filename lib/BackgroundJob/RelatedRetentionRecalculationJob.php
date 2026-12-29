@@ -29,8 +29,9 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -53,11 +54,10 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory              $time    The clock
-	 * @param RelatedRetentionLookup    $lookup  Object, schema and register mappers
-	 * @param RelatedRetentionRules     $rules   Dependant index, reference calculator and retention service
-	 * @param LoggerInterface           $logger  The logger
-	 * @param ObjectOperationsInterface $objects The object port, whose system scope the recalculation runs in
+	 * @param ITimeFactory           $time   The clock
+	 * @param RelatedRetentionLookup $lookup Object, schema and register mappers
+	 * @param RelatedRetentionRules  $rules  Dependant index, reference calculator, retention service and system scope
+	 * @param LoggerInterface        $logger The logger
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
@@ -66,7 +66,6 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 		private readonly RelatedRetentionLookup $lookup,
 		private readonly RelatedRetentionRules $rules,
 		private readonly LoggerInterface $logger,
-		private readonly ObjectOperationsInterface $objects,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -128,7 +127,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function recalculateDependantsOf(string $uuid): int {
-		return $this->objects->runAsSystem(fn (): int => $this->recalculateAsSystem(uuid: $uuid));
+		return $this->rules->objects->runAsSystem(fn (): int => $this->recalculateAsSystem(uuid: $uuid));
 	}//end recalculateDependantsOf()
 
 	/**
@@ -180,12 +179,9 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @return array<int, ObjectEntity> The dependant objects.
 	 */
 	private function dependantRows(RetentionDependantPlace $place, int|string $registerId): array {
-		return $this->lookup->objectMapper->findByRelationBatchInSchema(
-			uuids: [$place->sourceUuid],
-			schemaId: (int)$place->schema->getId(),
-			registerId: (int)$registerId,
-			fieldName: $place->relation,
-			additionalFieldNames: [$place->relation]
+		return $this->lookup->objectMapper->findByRelationBatchIn(
+			ref: new RegisterSchemaRef(register: (int)$registerId, schema: (int)$place->schema->getId()),
+			lookup: new RelationBatchLookup(uuids: [$place->sourceUuid], fieldName: $place->relation, additionalFieldNames: [$place->relation])
 		);
 	}//end dependantRows()
 
@@ -238,8 +234,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 * @return bool True when it got a new destruction date
 	 */
 	private function recalculateOne(ObjectEntity $object, RetentionDependantPlace $place): bool {
-		$reference = $this->rules->calculator->referenceOf(value: ($object->getObject()[$place->relation] ?? null));
-		if ($reference === null || str_ends_with($reference, $place->sourceUuid) === false) {
+		if ($this->refersToSource(object: $object, place: $place) === false) {
 			return false;
 		}
 
@@ -247,17 +242,26 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 			return $this->storeFollowed(object: $object, place: $place);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
-				sprintf(
-					'[RelatedRetentionRecalculationJob] could not recalculate %s from %s: %s',
-					(string)$object->getUuid(),
-					$place->sourceUuid,
-					$failure->getMessage()
-				)
+				sprintf('[RelatedRetentionRecalculationJob] could not recalculate %s from %s: %s', $object->getUuid(), $place->sourceUuid, $failure->getMessage())
 			);
 
 			return false;
 		}
 	}//end recalculateOne()
+
+	/**
+	 * Whether the candidate's relation still refers to the source.
+	 *
+	 * @param ObjectEntity            $object The candidate
+	 * @param RetentionDependantPlace $place  The source it refers to and where it lives
+	 *
+	 * @return bool
+	 */
+	private function refersToSource(ObjectEntity $object, RetentionDependantPlace $place): bool {
+		$reference = $this->rules->calculator->referenceOf(value: ($object->getObject()[$place->relation] ?? null));
+
+		return $reference !== null && str_ends_with($reference, $place->sourceUuid) === true;
+	}//end refersToSource()
 
 	/**
 	 * Re-read one dependant whole, let its destruction date follow the source and store it when it moved.

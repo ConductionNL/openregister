@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\Migration\SimpleMigrationStep;
 /**
  * Adds `or_flowrun_org_subject_idx` on `openregister_flow_runs`.
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 class Version1Date20260901123000 extends SimpleMigrationStep {
 	/**
@@ -61,6 +61,13 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 	private const SUBJECT_RUNS_INDEX = 'or_flowrun_org_subject_idx';
 
 	/**
+	 * What the step reports once it added the index.
+	 */
+	private const ADDED_MESSAGE = 'Added ' . self::SUBJECT_RUNS_INDEX . ' on openregister_flow_runs(organisation, subject_uuid, status, id): '
+		. 'the subject-scoped live and completed reads are a range scan on one case '
+		. 'rather than a walk over every run of the tenant.';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -69,14 +76,10 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_flow_runs') === false) {
@@ -91,11 +94,7 @@ class Version1Date20260901123000 extends SimpleMigrationStep {
 		}
 
 		$table->addIndex(['organisation', 'subject_uuid', 'status', 'id'], self::SUBJECT_RUNS_INDEX);
-		$output->info(
-			'Added ' . self::SUBJECT_RUNS_INDEX . ' on openregister_flow_runs(organisation, subject_uuid, status, id): '
-			. 'the subject-scoped live and completed reads are a range scan on one case '
-			. 'rather than a walk over every run of the tenant.'
-		);
+		$output->info(self::ADDED_MESSAGE);
 
 		return $schema;
 	}//end changeSchema()

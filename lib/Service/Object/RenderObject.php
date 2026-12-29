@@ -1132,6 +1132,17 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private const LINKED_ENTITY_EXTENDS = ['_mail', '_contacts', '_notes', '_todos', '_calendar', '_talk', '_deck'];
 
 	/**
+	 * Extend shorthands and the `@self` extend each one stands for.
+	 *
+	 * @var array<string, string>
+	 */
+	private const EXTEND_SHORTHANDS = [
+		'_schema'   => '@self.schema',
+		'_register' => '@self.register',
+		'_files'    => '@self.files',
+	];
+
+	/**
 	 * The `_extend` name that asks for the reader's `unread` marker.
 	 *
 	 * @var string
@@ -1688,15 +1699,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @return void
 	 */
 	private function hydrateFilesOf(ObjectEntity $entity): void {
-		$schema = $this->getSchema(id: $entity->getSchema());
-		if ($schema === null) {
-			return;
-		}
-
-		$fileProperties = array_filter(
-			$schema->getProperties(),
-			fn (array $config): bool => $this->isFilePropertyConfig(propertyConfig: $config)
-		);
+		$fileProperties = $this->filePropertiesOf(entity: $entity);
 		if ($fileProperties === []) {
 			return;
 		}
@@ -1709,6 +1712,27 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			)
 		);
 	}//end hydrateFilesOf()
+
+	/**
+	 * The file-typed properties of the entity's schema, empty when the schema is unknown.
+	 *
+	 * @param ObjectEntity $entity The entity being rendered.
+	 *
+	 * @return array<string, array> The file property configurations, by name.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function filePropertiesOf(ObjectEntity $entity): array {
+		$schema = $this->getSchema(id: $entity->getSchema());
+		if ($schema === null) {
+			return [];
+		}
+
+		return array_filter(
+			$schema->getProperties(),
+			fn (array $config): bool => $this->isFilePropertyConfig(propertyConfig: $config)
+		);
+	}//end filePropertiesOf()
 
 	/**
 	 * The ids of the files in an object's own folder, keyed by themselves.
@@ -2411,6 +2435,22 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $run->entity;
 		}
 
+		$this->transformAndExtend(run: $run, context: $context);
+
+		return $this->finishRender(run: $run, unprojectedData: $unprojectedData);
+	}//end renderWithContext()
+
+	/**
+	 * Unset, redact and inverse the run's data, then apply the normalised extends to it.
+	 *
+	 * @param RenderRun $run The render run, updated in place.
+	 * @param RenderContext $context The render context of the call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function transformAndExtend(RenderRun $run, RenderContext $context): void {
 		$run->data = $this->applyUnset(run: $run);
 		$run->data = $this->redactWriteOnlyForRbac(run: $run);
 		$run->data = $this->applyInversedProperties(run: $run);
@@ -2418,9 +2458,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$run->context = $context->withExtend(self::normalizeExtend(extend: $context->selection->extend, objectData: $run->data));
 		$run->data    = $this->applyExtensions(run: $run);
 		$this->enrichLinkedEntities(entity: $run->entity, extend: $run->context->selection->extend);
-
-		return $this->finishRender(run: $run, unprojectedData: $unprojectedData);
-	}//end renderWithContext()
+	}//end transformAndExtend()
 
 	/**
 	 * Apply the read boundary, the presentation steps and the render markers.
@@ -2731,11 +2769,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function redactWriteOnlyForRbac(RenderRun $run): array {
 		$objectData = $run->data;
-		if ($run->context->rbac !== true || empty($objectData) === true) {
-			return $objectData;
-		}
-
-		$writeOnly = $this->getWriteOnlyProperties(schemaId: $run->entity->getSchema());
+		$writeOnly  = $this->writeOnlyToRedact(run: $run);
 		if (empty($writeOnly) === true) {
 			return $objectData;
 		}
@@ -2749,6 +2783,23 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return $redacted;
 	}//end redactWriteOnlyForRbac()
+
+	/**
+	 * The write-only properties to redact: none when RBAC is off for the run or its data is empty.
+	 *
+	 * @param RenderRun $run The render run.
+	 *
+	 * @return array The write-only property names.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function writeOnlyToRedact(RenderRun $run): array {
+		if ($run->context->rbac !== true || empty($run->data) === true) {
+			return [];
+		}
+
+		return $this->getWriteOnlyProperties(schemaId: $run->entity->getSchema());
+	}//end writeOnlyToRedact()
 
 	/**
 	 * Remove write-only properties from an entity's `relations` search-index copy.
@@ -3019,12 +3070,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $extend;
 		}
 
-		$normalizeMap = [
-			'_schema'   => '@self.schema',
-			'_register' => '@self.register',
-			'_files'    => '@self.files',
-		];
-		foreach ($normalizeMap as $shorthand => $full) {
+		foreach (self::EXTEND_SHORTHANDS as $shorthand => $full) {
 			$key = array_search($shorthand, $extend, true);
 			if ($key !== false) {
 				$extend[$key] = $full;
@@ -3121,13 +3167,27 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		$enriched = $this->enrichers->derivations->linkedEntityEnricher->enrich($entity->jsonSerialize(), $linkedExtend);
-		foreach (array_keys($linkedExtend) as $key) {
-			if (isset($enriched[$key]) === true) {
+		self::setLinkedValues(entity: $entity, values: array_intersect_key($enriched, $linkedExtend));
+	}//end enrichLinkedEntities()
+
+	/**
+	 * Set each non-null linked-entity value on the entity through its setter.
+	 *
+	 * @param ObjectEntity $entity The entity to set the values on.
+	 * @param array $values The values, keyed by linked-entity extend.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function setLinkedValues(ObjectEntity $entity, array $values): void {
+		foreach ($values as $key => $value) {
+			if ($value !== null) {
 				$setter = 'set'.ucfirst(ltrim($key, '_'));
-				$entity->$setter($enriched[$key]);
+				$entity->$setter($value);
 			}
 		}
-	}//end enrichLinkedEntities()
+	}//end setLinkedValues()
 
 	/**
 	 * Evaluate read-time computed fields and enrich recurrence properties.
@@ -3827,12 +3887,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
 	private function applyWatcherMarkers(ObjectEntity $entity): void {
-		if ($this->runtime->container === null) {
-			return;
-		}
-
-		$uuid = (string)$entity->getUuid();
-		if ($uuid === '') {
+		$uuid = $this->markerUuid(entity: $entity);
+		if ($uuid === null) {
 			return;
 		}
 
@@ -3845,6 +3901,28 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			);
 		}
 	}//end applyWatcherMarkers()
+
+	/**
+	 * The uuid to look markers up for, or null when there is no container or no uuid.
+	 *
+	 * @param ObjectEntity $entity The entity being rendered.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
+	 */
+	private function markerUuid(ObjectEntity $entity): ?string {
+		if ($this->runtime->container === null) {
+			return null;
+		}
+
+		$uuid = (string)$entity->getUuid();
+		if ($uuid === '') {
+			return null;
+		}
+
+		return $uuid;
+	}//end markerUuid()
 
 	/**
 	 * Set the caller's own watch state, and the watcher count for a reader who may edit the object.
@@ -3928,12 +4006,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
 	private function applyReadStateMarkers(ObjectEntity $entity): void {
-		if ($this->runtime->container === null) {
-			return;
-		}
-
-		$uuid = (string)$entity->getUuid();
-		if ($uuid === '') {
+		$uuid = $this->markerUuid(entity: $entity);
+		if ($uuid === null) {
 			return;
 		}
 
@@ -4437,18 +4511,29 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		foreach ($data as $key => $date) {
-			if (is_array($date) === false) {
-				continue;
+			if (is_array($date) === true) {
+				$data[$key] = $this->extendWildcardItem(run: $run, item: $date);
 			}
-
-			$tmpExtends = $run->keyExtends;
-			$nested = new ExtendDotRun();
-			$nested->depth = $run->depth;
-			$data[$key] = $this->handleExtendDot(request: new ExtendDotRequest(data: $date, extend: $tmpExtends), run: $nested);
 		}
 
 		$run->data->set($run->key, $data);
 	}//end extendWildcardRoot()
+
+	/**
+	 * Extend one array item under a wildcard root, at the run's depth.
+	 *
+	 * @param ExtendDotRun $run The run of the wildcard root.
+	 * @param array $item The item to extend.
+	 *
+	 * @return array The extended item.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function extendWildcardItem(ExtendDotRun $run, array $item): array {
+		$nested = new ExtendDotRun();
+		$nested->depth = $run->depth;
+		return $this->handleExtendDot(request: new ExtendDotRequest(data: $item, extend: $run->keyExtends), run: $nested);
+	}//end extendWildcardItem()
 
 	/**
 	 * Handle extends on a dot array
@@ -4630,11 +4715,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$object = $this->getObject(id: $identifier);
 		if ($object === null) {
-			$this->logExtendMiss(
-				message: '[RenderObject] Object not found in preloaded cache - preserving original UUID',
-				context: ['identifier' => $identifier, 'context' => 'extend_array_processing']
-			);
-			return $identifier;
+			return $this->missingListItem(identifier: $identifier);
 		}
 
 		if (in_array(self::visitKey(object: $object), $run->visitedIds, true) === true) {
@@ -4643,6 +4724,23 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return $this->renderExtendedObject(run: $run, object: $object);
 	}//end extendDotListItem()
+
+	/**
+	 * Log a list item that is not in the preloaded cache and keep its identifier.
+	 *
+	 * @param mixed $identifier The identifier of the missing item.
+	 *
+	 * @return mixed The identifier, unchanged.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function missingListItem(mixed $identifier): mixed {
+		$this->logExtendMiss(
+			message: '[RenderObject] Object not found in preloaded cache - preserving original UUID',
+			context: ['identifier' => $identifier, 'context' => 'extend_array_processing']
+		);
+		return $identifier;
+	}//end missingListItem()
 
 	/**
 	 * A list entry that is already an array: an extended object gets the link exposure, anything else is dropped.
@@ -4689,11 +4787,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderExtendedObject(ExtendDotRun $run, ObjectEntity $object): array {
-		$subExtend = $run->keyExtends;
-		if ($run->allFlag === true) {
-			$subExtend = array_merge(['all'], $run->keyExtends);
-		}
-
+		$subExtend = self::subExtendOf(run: $run);
 		$memoKey = $this->pageExtendedRenderKey(run: $run, object: $object);
 		if ($memoKey !== null && array_key_exists($memoKey, $this->memo()->extendedRenders) === true) {
 			return $this->applyLinkExposure(rendered: $this->memo()->extendedRenders[$memoKey], descriptor: $run->descriptor);
@@ -4709,6 +4803,23 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return $this->applyLinkExposure(rendered: $rendered, descriptor: $run->descriptor);
 	}//end renderExtendedObject()
+
+	/**
+	 * The extends a nested render gets: the run's key extends, led by `all` when the run carries it.
+	 *
+	 * @param ExtendDotRun $run The extend run.
+	 *
+	 * @return array The extends for the nested render.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function subExtendOf(ExtendDotRun $run): array {
+		if ($run->allFlag === true) {
+			return array_merge(['all'], $run->keyExtends);
+		}
+
+		return $run->keyExtends;
+	}//end subExtendOf()
 
 	/**
 	 * Whether a full page render is in progress (PERF-8).
@@ -4780,21 +4891,48 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$object = $this->getObject(id: $value);
 		if ($object === null) {
-			$this->logExtendMiss(
-				message: '[RenderObject] Single object not found in preloaded cache - skipping to prevent N+1 query',
-				context: ['identifier' => $value, 'context' => 'extend_single_processing']
-			);
+			$this->logMissingSingle(identifier: $value);
 			return;
 		}
 
+		self::storeExtended(run: $run, value: $this->renderedSingle(run: $run, object: $object));
+	}//end extendDotSingle()
+
+	/**
+	 * Render a single reference, replaced by a cycle marker when it closes a cycle.
+	 *
+	 * @param ExtendDotRun $run    The extend run.
+	 * @param ObjectEntity $object The referenced object.
+	 *
+	 * @return array The rendered object, or the cycle marker.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function renderedSingle(ExtendDotRun $run, ObjectEntity $object): array {
 		// A single reference is rendered even when it closes a cycle; the cycle marker then replaces it.
 		$rendered = $this->renderExtendedObject(run: $run, object: $object);
 		if (in_array(self::visitKey(object: $object), $run->visitedIds, true) === true) {
-			$rendered = ['@circular' => true, 'id' => $object->getUuid()];
+			return ['@circular' => true, 'id' => $object->getUuid()];
 		}
 
-		self::storeExtended(run: $run, value: $rendered);
-	}//end extendDotSingle()
+		return $rendered;
+	}//end renderedSingle()
+
+	/**
+	 * Log a single reference that is not in the preloaded cache.
+	 *
+	 * @param mixed $identifier The identifier of the missing object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function logMissingSingle(mixed $identifier): void {
+		$this->logExtendMiss(
+			message: '[RenderObject] Single object not found in preloaded cache - skipping to prevent N+1 query',
+			context: ['identifier' => $identifier, 'context' => 'extend_single_processing']
+		);
+	}//end logMissingSingle()
 
 	/**
 	 * Whether a value is a string starting with '@' or '_', which an extend leaves alone.
@@ -5072,20 +5210,14 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private function extendedSelf(ObjectEntity $entity, array $extend): array {
 		$self = [];
 		if (in_array('@self.register', $extend) === true) {
-			$register = $this->getRegister(id: $entity->getRegister());
-			if ($register !== null) {
-				$self['register'] = $register->jsonSerialize();
-			}
+			$self['register'] = $this->getRegister(id: $entity->getRegister())?->jsonSerialize();
 		}
 
 		if (in_array('@self.schema', $extend) === true) {
-			$schema = $this->getSchema(id: $entity->getSchema());
-			if ($schema !== null) {
-				$self['schema'] = $schema->jsonSerialize();
-			}
+			$self['schema'] = $this->getSchema(id: $entity->getSchema())?->jsonSerialize();
 		}
 
-		return $self;
+		return array_filter($self, static fn ($part): bool => $part !== null);
 	}//end extendedSelf()
 
 	/**
@@ -5218,13 +5350,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function sourceRefTarget(SourceRefRun $run, array $definition): bool {
-		$ref = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
-		if (self::isSchemaRef(ref: $ref) === false) {
-			return false;
-		}
-
-		$run->target = $this->getSchema(id: $ref);
-		$objectSource = $run->target?->getObjectSource();
+		$objectSource = $this->targetObjectSource(run: $run, definition: $definition);
 		if ($objectSource === null) {
 			return false;
 		}
@@ -5238,6 +5364,26 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$run->config = ($objectSource['config'] ?? []);
 		return $run->register !== null;
 	}//end sourceRefTarget()
+
+	/**
+	 * Set the run's target schema from the property's `$ref` and return that schema's object source.
+	 *
+	 * @param SourceRefRun $run The source-ref run; its target is set.
+	 * @param array $definition The property definition.
+	 *
+	 * @return array|null The object source, or null when the property has no schema ref or the target has no object source.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function targetObjectSource(SourceRefRun $run, array $definition): ?array {
+		$ref = ($definition['$ref'] ?? ($definition['items']['$ref'] ?? null));
+		if (self::isSchemaRef(ref: $ref) === false) {
+			return null;
+		}
+
+		$run->target = $this->getSchema(id: $ref);
+		return $run->target?->getObjectSource();
+	}//end targetObjectSource()
 
 	/**
 	 * Whether a `$ref` value can name a schema: an integer or a non-empty string.
@@ -5277,14 +5423,28 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			$run->objectData[$name] = $this->resolveSourceRef(run: $run, identifier: $value);
 		}
 
-		$run->extend = array_values(
+		$run->extend = self::extendWithout(extend: $run->extend, name: $name);
+	}//end resolveSourceRefProperty()
+
+	/**
+	 * The extends without the given property and its dotted sub-extends.
+	 *
+	 * @param array $extend The extends.
+	 * @param mixed $name The property name.
+	 *
+	 * @return array The remaining extends, re-indexed.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private static function extendWithout(array $extend, mixed $name): array {
+		return array_values(
 			array_filter(
-				$run->extend,
+				$extend,
 				fn ($key) => ((string)$key) !== $name
 					&& str_starts_with((string)$key, $name . '.') === false
 			)
 		);
-	}//end resolveSourceRefProperty()
+	}//end extendWithout()
 
 	/**
 	 * Render the external row a raw key names, or keep the raw key when it is not scalar or the row is absent.
@@ -5587,21 +5747,32 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		// Remove any file extension or fragment.
 		$lastSegment = preg_replace('/\.[^.]*$/', '', basename($reference));
-		$lastSegment = strtolower(preg_replace('/#.*$/', '', $lastSegment));
+		return $this->firstSchemaIdWithSlug(slug: strtolower(preg_replace('/#.*$/', '', $lastSegment)));
+	}//end schemaIdByPath()
 
+	/**
+	 * The id of the first schema whose slug is the given one, case-insensitively.
+	 *
+	 * @param string $slug The lower-case slug to look for.
+	 *
+	 * @return string|null The schema id, or null when none matches or the lookup fails.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function firstSchemaIdWithSlug(string $slug): ?string {
 		try {
 			$schemas = $this->stores->mappers->catalog->schemas()->findAll(_rbac: false, _multitenancy: false);
 		} catch (\Exception $e) {
 			return null;
 		}
 
-		$matches = array_filter($schemas, static fn ($schema) => strtolower($schema->getSlug() ?? '') === $lastSegment);
+		$matches = array_filter($schemas, static fn ($schema) => strtolower($schema->getSlug() ?? '') === $slug);
 		if ($matches === []) {
 			return null;
 		}
 
 		return (string)reset($matches)->getId();
-	}//end schemaIdByPath()
+	}//end firstSchemaIdWithSlug()
 
 	/**
 	 * The id of the one schema with a slug.
@@ -5685,16 +5856,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function preloadPage(array $extend, array $entities): void {
-		// Debug level: this fires on EVERY extended list render (hot path).
-		$this->runtime->logger->debug(
-			message: '[RenderObject] [BATCH_PRELOAD] Starting batch preload check',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'extendParam' => $extend,
-				'entityCount' => count($entities),
-			]
-		);
+		$this->logBatchPreloadStart(extend: $extend, entities: $entities);
 
 		// Batch preload ALL related objects BEFORE rendering, to prevent N+1 queries.
 		if (empty($extend) === false && empty($entities) === false) {
@@ -5709,10 +5871,46 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		// the finally of renderPage().
 		$this->batchPreloadFileObjects(entities: $entities);
 
+		$this->prefetchPageStates(entities: $entities);
+	}//end preloadPage()
+
+	/**
+	 * Log, at debug level, the start of a page's batch preload.
+	 *
+	 * @param array $extend The extend parameter of the page.
+	 * @param array $entities The entities of the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function logBatchPreloadStart(array $extend, array $entities): void {
+		// Debug level: this fires on EVERY extended list render (hot path).
+		$this->runtime->logger->debug(
+			message: '[RenderObject] [BATCH_PRELOAD] Starting batch preload check',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'extendParam' => $extend,
+				'entityCount' => count($entities),
+			]
+		);
+	}//end logBatchPreloadStart()
+
+	/**
+	 * Prefetch the translation completeness, registry states and sidecar statuses of a page.
+	 *
+	 * @param array $entities The entities of the page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function prefetchPageStates(array $entities): void {
 		$this->prefetchPageTranslationCompleteness(entities: $entities);
 		$this->prefetchPageRegistryStates(entities: $entities);
 		$this->prefetchPageSidecarStatuses(entities: $entities);
-	}//end preloadPage()
+	}//end prefetchPageStates()
 
 	/**
 	 * Ask the registry subscription state of a page's rows in one query, for the schemas that declare a registry.

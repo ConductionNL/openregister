@@ -252,7 +252,10 @@ final class ReportRelationPathsTest extends TestCase {
 		$dates = new ReportDateDifference(reader: $this->reader, paths: new ReportRelationPaths(reader: $this->reader));
 		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
 
-		$average = $dates->average(source: $source, filter: [], dates: ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']);
+		$average = $dates->average(
+			source: $source,
+			call: ['filter' => [], 'args' => ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']]
+		);
 
 		self::assertEqualsWithDelta(6.0, $average, 0.0001);
 		self::assertSame(['closedAt', 'caseType'], $this->reads[0]['fields']);
@@ -265,6 +268,9 @@ final class ReportRelationPathsTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('DATEDIFF over a relation is not available here');
-		$dates->average(source: $source, filter: [], dates: ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']);
+		$dates->average(
+			source: $source,
+			call: ['filter' => [], 'args' => ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']]
+		);
 	}
 }
