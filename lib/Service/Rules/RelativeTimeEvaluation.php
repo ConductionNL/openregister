@@ -80,9 +80,11 @@ class RelativeTimeEvaluation {
 	/**
 	 * Whether a relative-time condition holds for one document, now.
 	 *
-	 * @param mixed                $node         The `$age` node.
-	 * @param array<string, mixed> $document     The object the condition reads.
-	 * @param string|null          $organisation The object's organisation, for its calendar.
+	 * The evaluation names the object the condition reads and its organisation,
+	 * whose calendar applies.
+	 *
+	 * @param mixed               $node       The `$age` node.
+	 * @param ConditionEvaluation $evaluation The object and its organisation.
 	 *
 	 * @return bool True when it holds.
 	 *
@@ -90,8 +92,8 @@ class RelativeTimeEvaluation {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
-	public function holds(mixed $node, array $document, ?string $organisation = null): bool {
-		$calendar = $this->calendarFor(node: $node, organisation: $organisation);
+	public function holds(mixed $node, ConditionEvaluation $evaluation): bool {
+		$calendar = $this->calendarFor(node: $node, organisation: $evaluation->organisation);
 		$refusal  = $this->condition->refusalFor(node: $node, calendar: $calendar);
 		if ($refusal !== null) {
 			throw new ConditionRefusedException(conditionName: RelativeTimeCondition::KEY, why: $refusal);
@@ -99,7 +101,7 @@ class RelativeTimeEvaluation {
 
 		$moment = new RelativeTimeMoment(now: $this->clock->getDateTime(), calendar: $calendar);
 
-		return $this->condition->holds(node: $node, check: new RelativeTimeCheck(document: $document, moment: $moment));
+		return $this->condition->holds(node: $node, check: new RelativeTimeCheck(document: $evaluation->document, moment: $moment));
 	}//end holds()
 
 	/**
