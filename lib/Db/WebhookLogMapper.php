@@ -126,25 +126,6 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	}//end countByWebhook()
 
 	/**
-	 * The number of webhook logs, counted in the database.
-	 *
-	 * @return int The number of logs.
-	 *
-	 * @spec openspec/changes/report-entity-counts-source/specs/rapportage-bi-export/spec.md
-	 */
-	#[\Override]
-	public function countAll(): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->createFunction('COUNT(*)'))->from($this->getTableName());
-
-		$result = $qb->executeQuery();
-		$count  = (int) $result->fetchOne();
-		$result->closeCursor();
-
-		return $count;
-	}//end countAll()
-
-	/**
 	 * Find failed logs that need retry
 	 *
 	 * @param DateTime $before Before timestamp

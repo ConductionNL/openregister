@@ -10,6 +10,6 @@ A platform overview counts registers, schemas, sources, configurations, organisa
 
 ## Impact
 
-`ReportSectionSource`, `ReportTemplateGenerator`, new `ReportEntityCounts`, `WebhookLogMapper::countAll()`, the report-templates register schema. No stored data changes.
+`ReportSectionSource`, `ReportTemplateGenerator`, new `ReportEntityCounts`, the report-templates register schema. No stored data changes.
 
 Tracking issue: ConductionNL/openregister#21180.
