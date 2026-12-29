@@ -233,6 +233,7 @@ out-of-vocabulary label independently.
 - **THEN** the run MUST enter the approval gate
 - **AND** the pending approval MUST display the flow, the target and the label
 - **AND** no forge write MUST occur before a human approves
+- @e2e exclude {the approval gate and its pending-approval screen are hermiq's (this file's header lists the approval gate among the requirements hermiq still owns); openregister's part is that the pinned flow runner stays write/destructive, so the gate cannot be skipped by narrowing, asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testNarrowingDoesNotDowngradeClassification, and that only an exact per-entry `#noapproval` waiver lifts it, asserted by phpunit:Service\Capability\ToolGrantResolverWaiverScenariosTest::testPromptContentCannotWaiveApproval}
 
 #### Scenario: Prompt content cannot waive approval
 
@@ -246,6 +247,7 @@ out-of-vocabulary label independently.
 - **GIVEN** a run executing in dry-run mode with the command grant present
 - **WHEN** the agent selects it
 - **THEN** the invocation MUST be neutralised, no flow run MUST be queued and no forge request MUST be made
+- @e2e exclude {dry-run execution of an agent run is hermiq's (the run loop is not in openregister); openregister's part is the classification the dry run keys off: the narrowed flow runner stays write/destructive, asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testNarrowingDoesNotDowngradeClassification}
 
 #### Scenario: No other fleet agent acquires the command
 
@@ -277,6 +279,7 @@ An agent SHALL only call the tools its grant lists, in chat and over MCP alike. 
 - **GIVEN** the agents screen and an agent the signed-in user owns
 - **WHEN** the owner removes a tool and saves
 - **THEN** the agent's grant no longer lists that tool, and an MCP session of that agent is refused it on its next call
+- @e2e exclude {the screen's save is a component contract: jest:src/views/agents/AgentsIndex.spec.js 'saves the chosen tools on the agent' asserts the PATCH carries only the remaining tools; the refusal on the next call of an open session is asserted by phpunit:Controller\McpAgentLimitsTest::testANarrowedGrantAppliesToAnOpenSession (the grant is read on every call, the narrowed tool returns an error and does not run)}
 
 ### Requirement: An agent reads only the views it is granted
 
@@ -294,6 +297,7 @@ An agent with one or more views SHALL only find objects inside those views when 
 - **GIVEN** the agents screen and an agent the signed-in user owns
 - **WHEN** the owner removes a view and saves
 - **THEN** the agent no longer finds objects of that view
+- @e2e exclude {the screen's save is a component contract: jest:src/views/agents/AgentsIndex.spec.js 'saves the chosen views with the tools (ai-agent-view-limits)' asserts the PATCH carries only the remaining view; that the chat then finds no object of a view the agent is not granted is asserted by phpunit:Service\Chat\ContextRetrievalAgentViewsTest::testAnObjectOutsideTheAgentsViewsIsNotFound and ::testPickingAViewOutsideTheGrantFindsNoObjects}
 
 ## Non-Functional Requirements
 
