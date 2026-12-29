@@ -1934,3 +1934,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:57:50Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:58:30Z bb-6 end ConductionNL/workspace-demo#432 PR #443 opened; hermiq#2604 slices BudgetScopes (PR #3006) and agent KPI scope (PR #3007)
+- 2026-12-29T15:58:30Z bb-6 run-end 47m reason:other: ran out of buildable work at ladder step 6, priority PRs and own PRs already approved stories:ConductionNL/workspace-demo#432,ConductionNL/hermiq#2604
