@@ -1644,4 +1644,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T05:13:52Z bb-8 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/planninq#1742,ConductionNL/integriq#5799
 2026-12-29T05:20:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:25:11Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:35:05Z bb-5 end ConductionNL/versioniq#1207 three coverage slices as PRs 1466-1468
+- 2026-12-29T05:35:05Z bb-5 run-end 23m reason:other: three slices done, the sandbox's 600s tool limit and slow slice claims left little room stories:ConductionNL/versioniq#1207
 2026-12-29T05:35:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
