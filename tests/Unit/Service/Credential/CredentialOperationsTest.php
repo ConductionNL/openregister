@@ -22,6 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
+use OCA\OpenRegister\Service\Credential\BrokerCallGuard;
+use OCA\OpenRegister\Service\Credential\BrokerHttpCall;
 use OCA\OpenRegister\Service\Credential\CredentialMinting;
 use OCA\OpenRegister\Service\Credential\CredentialOperations;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
@@ -29,6 +33,7 @@ use OCA\OpenRegister\Service\Credential\CredentialRecords;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretWrites;
+use OCA\OpenRegister\Service\Credential\OAuth2TokenSetAccess;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Http\Client\IClientService;
@@ -70,6 +75,9 @@ class CredentialOperationsTest extends TestCase {
 		$this->assertInstanceOf(InjectableSecretWrites::class, $operations->writes());
 		$this->assertInstanceOf(CredentialMinting::class, $operations->minting());
 		$this->assertInstanceOf(CredentialRecords::class, $operations->records());
+		$this->assertInstanceOf(BrokerCallGuard::class, $operations->callGuard());
+		$this->assertInstanceOf(BrokerHttpCall::class, $operations->httpCall());
+		$this->assertInstanceOf(OAuth2TokenSetAccess::class, $operations->tokenSetAccess());
 		$this->assertNotSame($operations->records(), $operations->records());
 	}//end testFactoriesBuildTheirCollaborators()
 
@@ -100,4 +108,21 @@ class CredentialOperationsTest extends TestCase {
 		$this->assertSame('personal', $slot->scope);
 		$this->assertSame('alice', $slot->owner);
 	}//end testSlotOfReadsTheSelfOwner()
+
+	/**
+	 * A signature made with the stored secret matches; one made with another secret does not.
+	 *
+	 * @return void
+	 */
+	public function testHmacMatchesOnlyTheStoredSecret(): void {
+		$operations = $this->operations();
+		$message    = '{"event":"paid"}';
+		$scheme     = new HmacScheme();
+
+		$good = new HmacSignature(scheme: $scheme, message: $message, given: hash_hmac('sha256', $message, 'stored-secret'));
+		$bad  = new HmacSignature(scheme: $scheme, message: $message, given: hash_hmac('sha256', $message, 'guessed'));
+
+		$this->assertTrue($operations->hmacMatches(signature: $good, stored: 'stored-secret'));
+		$this->assertFalse($operations->hmacMatches(signature: $bad, stored: 'stored-secret'));
+	}//end testHmacMatchesOnlyTheStoredSecret()
 }//end class

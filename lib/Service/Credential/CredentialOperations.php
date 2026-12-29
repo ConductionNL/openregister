@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 
 /**
  * Builds the broker's secret writes, minting and records.
@@ -100,4 +101,51 @@ final class CredentialOperations {
 	public function slotOf(string $uuid, array $data): CredentialSlot {
 		return $this->writes()::slotOf(uuid: $uuid, data: $data);
 	}//end slotOf()
+
+	/**
+	 * The host-lock and allow-rule checks of a brokered call (Guards 3 and 4).
+	 *
+	 * @return BrokerCallGuard
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-declared-provider-is-guarded-by-the-same-four-guards-as-a-reviewed-provider
+	 */
+	public function callGuard(): BrokerCallGuard {
+		return new BrokerCallGuard(logger: $this->outbound->logger);
+	}//end callGuard()
+
+	/**
+	 * The outbound HTTP call that carries an admitted request.
+	 *
+	 * @return BrokerHttpCall
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-upstream-transport-failures-carry-a-secret-free-real-reason
+	 */
+	public function httpCall(): BrokerHttpCall {
+		return new BrokerHttpCall(clientService: $this->outbound->clientService, logger: $this->outbound->logger);
+	}//end httpCall()
+
+	/**
+	 * The access to an OAuth2 token set, refreshed when its margin requires.
+	 *
+	 * @return OAuth2TokenSetAccess
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
+	 */
+	public function tokenSetAccess(): OAuth2TokenSetAccess {
+		return new OAuth2TokenSetAccess(tokens: $this->outbound->tokens, logger: $this->outbound->logger);
+	}//end tokenSetAccess()
+
+	/**
+	 * Whether an inbound HMAC signature matches a stored secret.
+	 *
+	 * @param HmacSignature $signature The algorithm, encoding, message and claimed signature.
+	 * @param string        $stored    The stored secret.
+	 *
+	 * @return bool True on a match.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function hmacMatches(HmacSignature $signature, #[\SensitiveParameter] string $stored): bool {
+		return (new HmacSecretMatch())->matches(signature: $signature, stored: $stored) === true;
+	}//end hmacMatches()
 }//end class

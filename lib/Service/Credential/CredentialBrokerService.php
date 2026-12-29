@@ -221,7 +221,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$run->credentialId = $this->uuidFor(credentialId: $credentialId, actingUserId: $actingUserId);
 		$run->appId        = $appId;
 		$run->method       = strtoupper($method);
-		$run->matchPath    = $this->callGuard()->normalisePath(path: $path);
+		$run->matchPath    = $this->operations()->callGuard()->normalisePath(path: $path);
 		$run->path         = $path;
 		$run->headers      = $headers;
 		$run->body         = $body;
@@ -292,9 +292,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			$this->deny(reason: 'inject-only provider cannot be proxied; use resolveInjectable', credentialId: $run->credentialId);
 		}
 
-		$this->callGuard()->assertRuleAllowed(run: $run);
+		$this->operations()->callGuard()->assertRuleAllowed(run: $run);
 
-		return $this->callGuard()->resolveAndLockUrl(run: $run);
+		return $this->operations()->callGuard()->resolveAndLockUrl(run: $run);
 	}//end lockedCallUrl()
 
 	/**
@@ -343,8 +343,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @throws CredentialUpstreamException When the outbound call fails at the transport level.
 	 */
 	private function sendWith(BrokerCallRun $run, #[\SensitiveParameter] string $secret): array {
-		$http = new BrokerHttpCall(clientService: $this->outbound->clientService, logger: $this->outbound->logger);
-		return $http->performCall(run: $run, secret: $secret);
+		return $this->operations()->httpCall()->performCall(run: $run, secret: $secret);
 	}//end sendWith()
 
 	/**
@@ -545,16 +544,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		}
 	}//end requestForBackgroundUser()
 
-	/**
-	 * Guards 3 and 4: the path, the allow-rules and the host lock.
-	 *
-	 * @return BrokerCallGuard The guard.
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function callGuard(): BrokerCallGuard {
-		return new BrokerCallGuard(logger: $this->outbound->logger);
-	}//end callGuard()
 
 	/**
 	 * The uuid a credential reference stands for, for this acting user.
@@ -1009,7 +998,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @return bool True on a match.
 	 */
 	private function hmacMatches(HmacCheck $check, ?string $stored): bool {
-		return $stored !== null && (new HmacSecretMatch())->matches(signature: $check->signature, stored: $stored) === true;
+		return $stored !== null && $this->operations()->hmacMatches(signature: $check->signature, stored: $stored);
 	}//end hmacMatches()
 
 	/**
@@ -1473,7 +1462,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 			return $this->storedInjectionSecret(run: $run);
 		}
 
-		return (new OAuth2TokenSetAccess(tokens: $this->outbound->tokens, logger: $this->outbound->logger))->accessToken(run: $run);
+		return $this->operations()->tokenSetAccess()->accessToken(run: $run);
 	}//end injectionSecret()
 
 	/**
