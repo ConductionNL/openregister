@@ -7,7 +7,7 @@
   - [x] `MagicQualityEnvelopeWrite::fillEmpty()` writes `_quality` on one row while it is still empty, without an object event (a normal save fires ObjectUpdatingEvent, and QualityScoreOnSaveListener would score the object again)
   - [x] `QualityEnvelopeBackfillRun::pair()` fills one register and schema's objects page by page and writes them through `MagicQualityEnvelopeWrite` (with tests)
   - [x] `QualityEnvelopeBackfillSweep::all()` hands every register's schemas to `pair()`, read across organisations (with a test)
-  - [ ] A background job (registered in appinfo/info.xml, like `ObjectIndexBackfillJob`) calls `all()` until it has run once; check the Kernel binding tests for a new BackgroundJob file
+  - [x] `QualityEnvelopeBackfillJob` (daily, registered in appinfo/info.xml) calls `all()` until one sweep has finished, then only reads its done flag (with tests)
 - [x] Engine: a condition operand `$<name>` reads a declared template parameter (classify rules)
 - [x] Engine: `AVG`, `SUM`, `MIN` and `MAX` of `@self.quality.score` (the total is the histogram's sum, since `COUNT` takes a condition, not a field). Grouped and total sections aggregate in SQL over columns (`AggregationQuery`), which cannot read a key inside the `quality` json column; read the values per row as `MEDIAN` and `P<n>` already do, or teach the aggregation a json key of a metadata column
 - [x] Engine: check that the histogram's and classify's row reads ask for the `quality` column when a field names `@self.quality.<key>`, and that the read guard treats it as metadata (checked: the row reader reads whole objects, and `metadataColumn()` marks `@self.quality.score` as metadata, so the property guard skips it)

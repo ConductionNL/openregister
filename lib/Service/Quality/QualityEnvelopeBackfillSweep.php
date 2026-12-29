@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
  */
-final class QualityEnvelopeBackfillSweep {
+class QualityEnvelopeBackfillSweep {
 	/**
 	 * Constructor.
 	 *
