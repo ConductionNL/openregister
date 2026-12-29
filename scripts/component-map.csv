@@ -3579,6 +3579,7 @@ Service/ObjectAction/ObjectActionSelfAssign.php,37,Service,Flows,Flows/Service/O
 Service/ObjectAction/ObjectActionSelfAssignShape.php,30,Service,Flows,Flows/Service/ObjectAction/ObjectActionSelfAssignShape.php,0,,Processes
 Service/ObjectAction/ObjectActionShape.php,113,Service,Flows,Flows/Service/ObjectAction/ObjectActionShape.php,0,,Processes
 Service/ObjectAction/ObjectActionStepsFlow.php,114,Service,Flows,Flows/Service/ObjectAction/ObjectActionStepsFlow.php,0,,Processes
+Service/ObjectAction/ObjectActionStepsShape.php,40,Service,Flows,Flows/Service/ObjectAction/ObjectActionStepsShape.php,0,,Processes
 Service/ObjectAction/ObjectActionValidator.php,75,Service,Flows,Flows/Service/ObjectAction/ObjectActionValidator.php,0,316,Processes
 Service/ObjectAction/ObjectActionWriters.php,11,Service,Flows,Flows/Service/ObjectAction/ObjectActionWriters.php,0,,Processes
 Service/ObjectLinkSeeds.php,102,Service,Integrations,Integrations/Service/ObjectLinkSeeds.php,0,,Integrations
