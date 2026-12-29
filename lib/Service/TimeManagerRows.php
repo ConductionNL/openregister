@@ -25,7 +25,9 @@ namespace OCA\OpenRegister\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use Closure;
 use OCP\IDBConnection;
+use Throwable;
 
 /**
  * TimeManager rows the way TimeManager itself writes them.
@@ -100,7 +102,7 @@ class TimeManagerRows {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function projectNamed(string $clientUuid, string $name, string $uid): ?string {
+	public function projectNamed(string $clientUuid, string $name, string $uid): string|null {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'name', 'status')
 			->from(self::PROJECTS)
@@ -123,6 +125,30 @@ class TimeManagerRows {
 		$result->closeCursor();
 		return $found;
 	}//end projectNamed()
+
+	/**
+	 * Run the work in one transaction on TimeManager's connection: committed when it returns, rolled back when it throws.
+	 *
+	 * @param Closure $work The writes that belong together.
+	 *
+	 * @return mixed What the work returned.
+	 *
+	 * @throws Throwable Whatever the work threw, after the rollback.
+	 *
+	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 */
+	public function transactional(Closure $work): mixed {
+		$this->db->beginTransaction();
+		try {
+			$result = $work();
+			$this->db->commit();
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+
+		return $result;
+	}//end transactional()
 
 	/**
 	 * A new commit row for the user; its uuid goes on every row written in the same change.

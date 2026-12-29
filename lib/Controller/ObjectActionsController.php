@@ -453,17 +453,29 @@ class ObjectActionsController extends Controller {
 
 		$definition = $offered['definition'];
 		$results = array_map(fn (string $id): array => $this->runOnSelected(id: $id, selection: $selection), $selection->ids);
-		$succeeded = count(array_filter($results, static fn (array $row): bool => $row['status'] === 'succeeded'));
 
 		return new JSONResponse(
 			[
 				'action' => $selection->action,
-				'summary' => ['succeeded' => $succeeded, 'failed' => (count($results) - $succeeded)],
+				'summary' => $this->summaryOf(results: $results),
 				'results' => $results,
 				'next' => ($definition->next ?? FlowNextHintsInterface::LIST),
 			]
 		);
 	}//end runSelection()
+
+	/**
+	 * Count the succeeded and failed runs of a selection.
+	 *
+	 * @param array<int, array{status: string}> $results One row per selected object.
+	 *
+	 * @return array{succeeded: int, failed: int} The counts.
+	 */
+	private function summaryOf(array $results): array {
+		$succeeded = count(array_filter($results, static fn (array $row): bool => $row['status'] === 'succeeded'));
+
+		return ['succeeded' => $succeeded, 'failed' => (count($results) - $succeeded)];
+	}//end summaryOf()
 
 	/**
 	 * Hand a selection above the limit to a previewed bulk job.

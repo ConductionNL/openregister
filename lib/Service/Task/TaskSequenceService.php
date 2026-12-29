@@ -145,11 +145,25 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 * @return TaskSequence The inserted sequence.
 	 */
 	private function insertWithPositions(TaskSequence $sequence, ResolvedChain $chain): TaskSequence {
-		$positions = $chain->positions();
 		$sequence = $this->services->sequences->insert($sequence);
-		$creator = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
-		$index = 0;
-		$taskData = new PositionTaskData();
+		$this->importPositions(sequence: $sequence, chain: $chain);
+
+		return $sequence;
+	}//end insertWithPositions()
+
+	/**
+	 * Import one task per position of the chain, in order, created by the sequence's requester.
+	 *
+	 * @param TaskSequence  $sequence The inserted sequence.
+	 * @param ResolvedChain $chain    The chain and its template.
+	 *
+	 * @return void
+	 */
+	private function importPositions(TaskSequence $sequence, ResolvedChain $chain): void {
+		$positions = $chain->positions();
+		$creator   = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
+		$index     = 0;
+		$taskData  = new PositionTaskData();
 		foreach ($positions as $position) {
 			$index++;
 			$snapshot = $this->positionSnapshot(position: $position, template: $chain->template);
@@ -158,9 +172,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 				actor: $creator
 			);
 		}
-
-		return $sequence;
-	}//end insertWithPositions()
+	}//end importPositions()
 
 	/**
 	 * A position as frozen onto its task, carrying the chain's declared

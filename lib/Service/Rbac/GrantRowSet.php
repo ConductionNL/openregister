@@ -187,16 +187,25 @@ final class GrantRowSet {
 			return implode("\0", [$row['origin'], $row['principal']['type'], $row['principal']['id']]);
 		}
 
-		return implode(
-			"\0",
-			[
-				$row['origin'],
-				$row['level'],
-				(string)$row['role'],
-				$row['principal']['type'],
-				$row['principal']['id'],
-				(string)($row['inheritedFrom']['uuid'] ?? ''),
-			]
-		);
+		return implode("\0", self::grantKeyParts(row: $row));
 	}//end keyOf()
+
+	/**
+	 * The parts that identify a non-rule grant row: origin, level, role,
+	 * principal and, for an inherited grant, the object it comes from.
+	 *
+	 * @param array<string, mixed> $row The grant row.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function grantKeyParts(array $row): array {
+		return [
+			$row['origin'],
+			$row['level'],
+			(string)$row['role'],
+			$row['principal']['type'],
+			$row['principal']['id'],
+			(string)($row['inheritedFrom']['uuid'] ?? ''),
+		];
+	}//end grantKeyParts()
 }//end class

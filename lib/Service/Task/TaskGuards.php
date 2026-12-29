@@ -34,27 +34,50 @@ namespace OCA\OpenRegister\Service\Task;
 final class TaskGuards
 {
 	/**
+	 * Refuses a self-decision on a sequence position BEFORE the performer check,
+	 * so the reason is honest. Null: no sequence policy is enforced.
+	 *
+	 * @var TaskSequenceDecisionGuard|null
+	 */
+	public readonly ?TaskSequenceDecisionGuard $sequenceGuard;
+
+	/**
+	 * Refuses a CREATE whose subject object the caller may not read. Null: a
+	 * guard without an object service is used, which refuses every named subject.
+	 *
+	 * @var TaskSubjectAccessGuard|null
+	 */
+	public readonly ?TaskSubjectAccessGuard $subjects;
+
+	/**
+	 * Refuses a delegation to someone without the task's mandate. Null: a guard
+	 * without collaborators is used, which refuses every delegation that has
+	 * something to check.
+	 *
+	 * @var TaskMandateGuard|null
+	 */
+	public readonly ?TaskMandateGuard $mandates;
+
+	/**
+	 * Routes a task assigned to an absent person to their stand-in. Null: nobody
+	 * is substituted.
+	 *
+	 * @var TaskSubstitution|null
+	 */
+	public readonly ?TaskSubstitution $substitution;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskSequenceDecisionGuard|null $sequenceGuard Refuses a self-decision on a sequence position
-	 *                                                      BEFORE the performer check, so the reason is
-	 *                                                      honest. Absent, no sequence policy is enforced.
-	 * @param TaskSubjectAccessGuard|null    $subjects      Refuses a CREATE whose subject object the caller
-	 *                                                      may not read. Absent, a guard without an object
-	 *                                                      service is used, which refuses every named subject.
-	 * @param TaskMandateGuard|null          $mandates      Refuses a delegation to someone without the task's
-	 *                                                      mandate. Absent, a guard without collaborators is
-	 *                                                      used, which refuses every delegation that has
-	 *                                                      something to check.
-	 * @param TaskSubstitution|null          $substitution  Routes a task assigned to an absent person to their
-	 *                                                      stand-in. Absent, nobody is substituted.
+	 * @param TaskDecisionGuards|null $decisions The sequence and mandate guards. Absent, neither is set.
+	 * @param TaskIntakeGuards|null   $intake    The subject access guard and the substitution. Absent, neither is set.
 	 */
-	public function __construct(
-		public readonly ?TaskSequenceDecisionGuard $sequenceGuard=null,
-		public readonly ?TaskSubjectAccessGuard $subjects=null,
-		public readonly ?TaskMandateGuard $mandates=null,
-		public readonly ?TaskSubstitution $substitution=null,
-	) {
+	public function __construct(?TaskDecisionGuards $decisions=null, ?TaskIntakeGuards $intake=null)
+	{
+		$this->sequenceGuard = $decisions?->sequenceGuard;
+		$this->mandates      = $decisions?->mandates;
+		$this->subjects      = $intake?->subjects;
+		$this->substitution  = $intake?->substitution;
 
 	}//end __construct()
 }//end class

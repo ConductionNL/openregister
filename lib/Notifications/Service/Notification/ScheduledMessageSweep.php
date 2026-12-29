@@ -100,12 +100,8 @@ class ScheduledMessageSweep {
 	 * @return string `sent` or `failed`.
 	 */
 	private function send(array $message): string {
-		$id = (string)$message['id'];
-		try {
-			$result = $this->delivery->deliver(message: $message);
-		} catch (Throwable $e) {
-			$result = ['unavailable' => true, 'cause' => 'dispatch failed'];
-		}
+		$id     = (string)$message['id'];
+		$result = $this->attempt(message: $message);
 
 		if (($result['status'] ?? null) === 'sent') {
 			// The channel's own Message-ID (minted at dispatch, e-mail) wins over one stored with the message.
@@ -121,4 +117,19 @@ class ScheduledMessageSweep {
 
 		return 'failed';
 	}//end send()
+
+	/**
+	 * Deliver one message; a dispatch that throws counts as unavailable.
+	 *
+	 * @param array<string, mixed> $message The due message.
+	 *
+	 * @return array<string, mixed> The delivery's result.
+	 */
+	private function attempt(array $message): array {
+		try {
+			return $this->delivery->deliver(message: $message);
+		} catch (Throwable $e) {
+			return ['unavailable' => true, 'cause' => 'dispatch failed'];
+		}
+	}//end attempt()
 }//end class

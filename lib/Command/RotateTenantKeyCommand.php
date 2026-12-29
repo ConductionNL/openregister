@@ -121,7 +121,7 @@ class RotateTenantKeyCommand extends Command {
 	 *
 	 * @return string|null The refusal.
 	 */
-	private function refusal(InputInterface $input, string $tenant): ?string {
+	private function refusal(InputInterface $input, string $tenant): string|null {
 		if ($input->getOption('create') !== true && $this->tenantKeys->hasActiveKey(tenantId: $tenant) === false) {
 			return 'Tenant '.$tenant.' has no active key. Check the identifier, or pass --create to create a first key.';
 		}
