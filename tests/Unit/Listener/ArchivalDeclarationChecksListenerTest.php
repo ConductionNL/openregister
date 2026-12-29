@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 class ArchivalDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesTheMdtoMappingArchivalAndRetentionSlots(): void {
