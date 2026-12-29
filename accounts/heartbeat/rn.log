@@ -1542,3 +1542,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T14:23:23Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T14:48:01Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:55:30Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T15:07:45Z rn-4 end ConductionNL/openregister#18941 review CHANGES: branch already equals base, PR can close
+- 2026-12-29T15:07:45Z rn-4 run-end 18m reason:other: remaining queue items are large conflicting openregister PRs from 21 Dec and a sibling-claimed set; stopped early on my own judgment stories:openregister#18941
