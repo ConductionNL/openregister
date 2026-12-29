@@ -49,7 +49,8 @@ class ReportRollUpSection {
 	 *
 	 * @return array<string, mixed>|null The block, or null when the section does not roll up.
 	 *
-	 * @throws InvalidArgumentException When `rollUp` is not an object, names no `key`, has a `sign` other than 1 or -1, or is combined with `columnBy` or `minGroupSize`.
+	 * @throws InvalidArgumentException When `rollUp` is not an object, names no `key`, has a `sign` other than 1 or -1,
+	 *                                   or is combined with `columnBy` or `minGroupSize`.
 	 *
 	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
 	 */
