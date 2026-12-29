@@ -83,6 +83,13 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationRows $rows;
 
 	/**
+	 * The per-file reads, whose file-entity select findEntitiesForFile() shares.
+	 *
+	 * @var EntityRelationRedactionReads
+	 */
+	private readonly EntityRelationRedactionReads $reads;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection                 $db          Database connection.
@@ -100,6 +107,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
+		$this->reads          = new EntityRelationRedactionReads(db: $db);
 		$this->decisionWriter = new EntityRelationDecisionWriter(
 			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
 			notices: $notices,
@@ -235,7 +243,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	#[\Override]
 	public function findEntitiesForFile(int $fileId): array {
-		$qb = EntityRelationRedactionReads::fileEntitiesQuery(db: $this->db, fileId: $fileId);
+		$qb = $this->reads->fileEntitiesQuery(fileId: $fileId);
 		$qb->orderBy('r.position_start', 'ASC');
 
 		$result = $qb->executeQuery();

@@ -73,7 +73,7 @@ final class EntityRelationRedactionReads implements EntityRelationRedactionReads
 	 */
 	#[\Override]
 	public function findDetectionsForReview(int $fileId): array {
-		$qb = self::fileEntitiesQuery(db: $this->db, fileId: $fileId);
+		$qb = $this->fileEntitiesQuery(fileId: $fileId);
 		$qb->addSelect('r.redaction_decision')->orderBy('r.position_start', 'ASC');
 
 		$result = $qb->executeQuery();
@@ -253,7 +253,7 @@ final class EntityRelationRedactionReads implements EntityRelationRedactionReads
 	 */
 	#[\Override]
 	public function findEntitiesForAnonymization(int $fileId): array {
-		$qb = self::fileEntitiesQuery(db: $this->db, fileId: $fileId);
+		$qb = $this->fileEntitiesQuery(fileId: $fileId);
 		$qb->addSelect('r.bases', 'r.policy_match');
 		$qb->andWhere($qb->expr()->eq('r.skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->orderBy('r.position_start', 'ASC');
@@ -316,13 +316,12 @@ final class EntityRelationRedactionReads implements EntityRelationRedactionReads
 	 * The select of a file's relations joined with their entities, shared with
 	 * the mapper's findEntitiesForFile().
 	 *
-	 * @param IDBConnection $db     The database connection.
-	 * @param int           $fileId The file ID.
+	 * @param int $fileId The file ID.
 	 *
 	 * @return IQueryBuilder The query.
 	 */
-	public static function fileEntitiesQuery(IDBConnection $db, int $fileId): IQueryBuilder {
-		$qb = $db->getQueryBuilder();
+	public function fileEntitiesQuery(int $fileId): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
 		$qb->select(...self::selectColumns(key: 'fileEntity'))
 			->from(self::TABLE, 'r')
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
