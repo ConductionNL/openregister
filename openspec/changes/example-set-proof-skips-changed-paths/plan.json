@@ -1,0 +1,5 @@
+{
+  "change": "example-set-proof-skips-changed-paths",
+  "tracking_issue": 21218,
+  "feature_branch": "feature/21218/proof-skips-changed-paths"
+}
