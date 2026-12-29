@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\AppHost\Service\StoreDescriptor
  * @covers \OCA\OpenRegister\AppHost\Service\StoreListing
  * @covers \OCA\OpenRegister\AppHost\Service\StoreSharing
+ * @uses   \OCA\OpenRegister\AppHost\Service\StoreSearchKey
  */
 final class StoreDescriptorConstructionTest extends TestCase {
 	/**
@@ -128,4 +129,17 @@ final class StoreDescriptorConstructionTest extends TestCase {
 		);
 		self::assertFalse((new StoreDescriptor(listing: $listing, sharing: new StoreSharing(publishGroups: ['admin'])))->isPublishable());
 	}//end testPublishingStillNeedsFieldsAndANamedGroup()
+
+	/**
+	 * The search key is scoped by the descriptor's app and carries the given parts.
+	 *
+	 * @return void
+	 */
+	public function testTheSearchKeyIsScopedByTheApp(): void {
+		$descriptor = new StoreDescriptor(listing: new StoreListing(appId: 'appstore', schema: 'listing', defaultRegister: 'store'));
+		$key        = $descriptor->searchKey(parts: ['q', 'zaak']);
+
+		$this->assertSame(expected: 'appstore', actual: $key->appId);
+		$this->assertSame(expected: ['q', 'zaak'], actual: $key->parts);
+	}//end testTheSearchKeyIsScopedByTheApp()
 }//end class

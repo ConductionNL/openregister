@@ -18,8 +18,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter;
 use OCA\OpenRegister\Service\Credential\OAuth2FlowClaims;
@@ -32,8 +32,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter
- * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint
- * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance

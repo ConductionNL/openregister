@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 
 /**
  * The domain services of the flow run API.
@@ -36,7 +36,7 @@ final class FlowRunAccess {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param OrganisationServiceInterface   $organisationService Scopes the active-runs list to the caller's tenant.
+	 * @param TenancyInterface               $organisationService Scopes the active-runs list to the caller's tenant.
 	 * @param FlowRunnableGuardInterface     $guard               Whether the caller may run the flow a run belongs to.
 	 * @param ?FlowCaller           $flowOwnership       Reads which flows the caller owns, from the
 	 * @param ?FlowRunSignalInterface $signalService       The guarded signal seam the
@@ -44,7 +44,7 @@ final class FlowRunAccess {
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
 	public function __construct(
-		public readonly OrganisationServiceInterface $organisationService,
+		public readonly TenancyInterface $organisationService,
 		public readonly FlowRunnableGuardInterface $guard,
 		public readonly ?FlowCaller $flowOwnership = null,
 		public readonly ?FlowRunSignalInterface $signalService = null,

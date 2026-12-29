@@ -124,30 +124,53 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 			return null;
 		}
 
-		// The route's register and schema are the object's address now, not the history's:
-		// entries from before a move carry the address they were written at.
-		$filters = $this->readerColumns(columns: ($params['filters'] ?? []));
-		unset($filters['register'], $filters['schema']);
-		$filters['object_uuid'] = $object->getUuid();
-
-		$sort = $this->readerColumns(columns: ($params['sort'] ?? []));
-		if ($sort === []) {
-			$sort = ['created' => 'DESC'];
-		}
-
-		$rows = $this->services->auditTrailMapper->findTrail(query: ListQuery::unbounded(filters: $filters, sort: $sort));
-
-		$entries = $this->services->redactor->redact(rows: $rows, readable: $readable);
-
-		// Who read the object is shown only to the groups named for it, and
-		// dropped before paging so the totals count what the reader is given.
-		$entries = $this->readEvents->filter(entries: $entries);
+		$entries = $this->redactedTrail(query: $this->trailQuery(params: $params, objectUuid: $object->getUuid()), readable: $readable);
 
 		return array_merge(
 			$this->paged(entries: $entries, params: $params),
 			['readEventsVisible' => $this->readEvents->maySeeReadEvents()]
 		);
 	}//end page()
+
+	/**
+	 * The trail query for one object: the reader's filters and sort, newest first by default.
+	 *
+	 * @param array  $params     The request's filters and sort.
+	 * @param string $objectUuid The object whose history is read.
+	 *
+	 * @return ListQuery The unbounded query; paging happens after redaction.
+	 */
+	private function trailQuery(array $params, string $objectUuid): ListQuery {
+		// The route's register and schema are the object's address now, not the history's:
+		// entries from before a move carry the address they were written at.
+		$filters = $this->readerColumns(columns: ($params['filters'] ?? []));
+		unset($filters['register'], $filters['schema']);
+		$filters['object_uuid'] = $objectUuid;
+
+		$sort = $this->readerColumns(columns: ($params['sort'] ?? []));
+		if ($sort === []) {
+			$sort = ['created' => 'DESC'];
+		}
+
+		return ListQuery::unbounded(filters: $filters, sort: $sort);
+	}//end trailQuery()
+
+	/**
+	 * The trail entries the query finds, redacted for the reader.
+	 *
+	 * @param ListQuery      $query    The trail query.
+	 * @param ReadableObject $readable The object as its reader may see it.
+	 *
+	 * @return array<int, array> The entries the reader is given.
+	 */
+	private function redactedTrail(ListQuery $query, ReadableObject $readable): array {
+		$rows    = $this->services->auditTrailMapper->findTrail(query: $query);
+		$entries = $this->services->redactor->redact(rows: $rows, readable: $readable);
+
+		// Who read the object is shown only to the groups named for it, and
+		// dropped before paging so the totals count what the reader is given.
+		return $this->readEvents->filter(entries: $entries);
+	}//end redactedTrail()
 
 	/**
 	 * Entries of one object as its reader is given them, or null when the caller may not read it.
@@ -300,23 +323,43 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 */
 	private function schemaInRegister(Register $register, string $schema): ?Schema {
 		foreach ($register->getSchemas() as $schemaId) {
-			if (is_string($schemaId) === false && is_int($schemaId) === false) {
-				continue;
-			}
-
-			$candidate = $this->access->schemaById(schemaId: $schemaId);
-			if ($candidate === null) {
-				continue;
-			}
-
-			$names = [(string)$candidate->getId(), (string)$candidate->getUuid(), (string)$candidate->getSlug()];
-			if (in_array($schema, $names, true) === true) {
+			$candidate = $this->schemaFor(schemaId: $schemaId);
+			if ($candidate !== null && self::isNamed(candidate: $candidate, schema: $schema) === true) {
 				return $candidate;
 			}
 		}
 
 		return null;
 	}//end schemaInRegister()
+
+	/**
+	 * The schema a register's schema entry points at, or null for an entry that is no id.
+	 *
+	 * @param mixed $schemaId One entry of the register's schema list.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaFor($schemaId): ?Schema {
+		if (is_string($schemaId) === false && is_int($schemaId) === false) {
+			return null;
+		}
+
+		return $this->access->schemaById(schemaId: $schemaId);
+	}//end schemaFor()
+
+	/**
+	 * Whether the path's schema names this schema, by id, uuid or slug.
+	 *
+	 * @param Schema $candidate A schema of the register.
+	 * @param string $schema    The schema slug, uuid or id from the path.
+	 *
+	 * @return bool True when it names the candidate.
+	 */
+	private static function isNamed(Schema $candidate, string $schema): bool {
+		$names = [(string)$candidate->getId(), (string)$candidate->getUuid(), (string)$candidate->getSlug()];
+
+		return in_array($schema, $names, true);
+	}//end isNamed()
 
 	/**
 	 * Run the doelbinding guard once per register and schema in this request.
@@ -354,12 +397,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *     The page.
 	 */
 	private function paged(array $entries, array $params): array {
-		$search = trim((string)($params['search'] ?? ''));
-		if ($search !== '') {
-			$entries = array_values(
-				array_filter($entries, fn (array $entry): bool => $this->matches(entry: $entry, search: $search))
-			);
-		}
+		$entries = $this->searched(entries: $entries, search: trim((string)($params['search'] ?? '')));
 
 		$limit = max(1, (int)($params['limit'] ?? 20));
 		$offset = max(0, (int)($params['offset'] ?? 0));
@@ -374,6 +412,24 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 			'offset' => $params['offset'] ?? null,
 		];
 	}//end paged()
+
+	/**
+	 * The entries that match the search; all of them for an empty search.
+	 *
+	 * @param array<int, array> $entries The redacted entries.
+	 * @param string            $search  The trimmed search term.
+	 *
+	 * @return array<int, array> The matching entries, as a list.
+	 */
+	private function searched(array $entries, string $search): array {
+		if ($search === '') {
+			return $entries;
+		}
+
+		return array_values(
+			array_filter($entries, fn (array $entry): bool => $this->matches(entry: $entry, search: $search))
+		);
+	}//end searched()
 
 	/**
 	 * The register an object lives in, for the doelbinding guard.

@@ -69,8 +69,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint
- * @uses \OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
  * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources

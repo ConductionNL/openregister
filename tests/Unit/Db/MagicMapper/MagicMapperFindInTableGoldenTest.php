@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for MagicMapper::findInRegisterSchemaTable().
+ * Golden test for MagicMapper::findInTable().
  *
  * Records every query-builder call, the table-handler and access-control
  * calls, the log lines and the found object (or the exception) per
@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -226,7 +228,7 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 
 		$outcome = [];
 		try {
-			$lookup = fn () => $mapper->findInRegisterSchemaTable($identifier, $register, $schema, $rbac, $multitenancy, $deleted);
+			$lookup = fn () => $mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $identifier, includeDeleted: $deleted), _rbac: $rbac, _multitenancy: $multitenancy);
 			if ($orgContext === true) {
 				$found = (new OrganisationContext())->run('org-a', $lookup);
 			} else {

@@ -38,7 +38,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ObjectSource\NcEntitySemanticMap;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -72,56 +72,42 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	];
 
 	/**
-	 * Read-only minimal property sets per virtual schema slug.
+	 * Read-only minimal property sets per virtual schema slug, read once per process from
+	 * directory-virtual-schema-properties.json beside this class.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * The nc-organisation set is the identity facet of an OpenRegister organisation and
+	 * nothing else. It MUST stay in step with
+	 * {@see \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider}'s
+	 * projection: a property declared here and not projected reads as permanently empty,
+	 * and one projected but not declared is discarded by the store without a word.
+	 * Tenancy administration (quota, users, groups, authorization) is deliberately absent:
+	 * the schema exists so another record can REFERENCE an organisation, not so anyone
+	 * can configure one through the object API.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
-	private const SCHEMA_PROPERTIES = [
-		'nc-user' => [
-			'id' => ['type' => 'string', 'title' => 'User ID', 'description' => 'The Nextcloud user id (uid).'],
-			'displayName' => ['type' => 'string', 'title' => 'Display name', 'description' => 'The user display name.'],
-			'email' => ['type' => 'string', 'title' => 'Email', 'description' => 'The user email address.'],
-		],
-		'nc-group' => [
-			'id' => ['type' => 'string', 'title' => 'Group ID', 'description' => 'The Nextcloud group id (gid).'],
-			'displayName' => ['type' => 'string', 'title' => 'Display name', 'description' => 'The group display name.'],
-		],
-		// The identity facet of an OpenRegister organisation, and nothing else.
-		// This set MUST stay in step with
-		// {@see \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider}'s
-		// projection: a property declared here and not projected reads as
-		// permanently empty, and one projected but not declared is discarded by
-		// the store without a word.
-		//
-		// Tenancy administration (quota, users, groups, authorization) is
-		// deliberately absent. This schema exists so another record can REFERENCE
-		// an organisation, not so anyone can configure one through the object API.
-		'nc-organisation' => [
-			'id' => ['type' => 'string', 'title' => 'Organisation ID', 'description' => 'The organisation uuid.'],
-			'name' => ['type' => 'string', 'title' => 'Name', 'description' => 'The organisation name.'],
-			'description' => ['type' => 'string', 'title' => 'Description', 'description' => 'A description of the organisation.'],
-			'summary' => ['type' => 'string', 'title' => 'Summary', 'description' => 'A short summary.'],
-			'oin' => ['type' => 'string', 'title' => 'OIN', 'description' => 'Organisatie-identificatienummer.'],
-			'tooi' => ['type' => 'string', 'title' => 'TOOI', 'description' => 'TOOI register identifier.'],
-			'rsin' => ['type' => 'string', 'title' => 'RSIN', 'description' => 'Rechtspersonen en Samenwerkingsverbanden Informatienummer.'],
-			'kvk' => ['type' => 'string', 'title' => 'KVK', 'description' => 'Chamber of Commerce number.'],
-			'pki' => ['type' => 'string', 'title' => 'PKI', 'description' => 'PKIoverheid certificate identifier.'],
-			'image' => ['type' => 'string', 'title' => 'Image', 'description' => 'A logo or image URL.'],
-			'type' => ['type' => 'string', 'title' => 'Type', 'description' => 'What kind of organisation this row describes.'],
-			'registrationStatus' => ['type' => 'string', 'title' => 'Registration status', 'description' => 'Registration lifecycle state.'],
-		],
-	];
+	public static function schemaProperties(): array {
+		static $properties = null;
+		if ($properties === null) {
+			$file       = __DIR__ . '/directory-virtual-schema-properties.json';
+			$properties = json_decode((string) file_get_contents($file), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return $properties;
+	}//end schemaProperties()
 
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema mappers.
 	 * @param LoggerInterface        $logger  Logger for seed diagnostics.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -174,7 +160,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
 	private function seedSchemas(VirtualRegisterSeed $seed, IOutput $output): void {
-		foreach (NcEntitySemanticMap::ENTITIES as $row) {
+		foreach (NcEntitySemanticMap::entities() as $row) {
 			// This step only owns the core rows that live on the always-available
 			// `directory` register (all of which are Nextcloud-core, requiredApp
 			// null); app-gated rows on their own app-named registers are seeded by
@@ -192,7 +178,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	/**
 	 * Find or create one virtual schema for a semantic-map row.
 	 *
-	 * @param array<string, mixed> $row One {@see NcEntitySemanticMap::ENTITIES} row.
+	 * @param array<string, mixed> $row One {@see NcEntitySemanticMap::entities()} row.
 	 *
 	 * @return Schema The existing or newly created schema.
 	 *
@@ -215,7 +201,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	/**
 	 * The object-source-backed schema to create for a semantic-map row.
 	 *
-	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::ENTITIES} row.
+	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::entities()} row.
 	 * @param bool                 $readOnly Whether the map marks the row read-only.
 	 *
 	 * @return array<string, mixed> The schema definition.
@@ -227,7 +213,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 			'title' => $row['schema'],
 			'slug' => $row['schema'],
 			'description' => $this->describeSchema(row: $row, readOnly: $readOnly),
-			'properties' => (self::SCHEMA_PROPERTIES[$row['schema']] ?? []),
+			'properties' => (self::schemaProperties()[$row['schema']] ?? []),
 			'configuration' => [
 				'x-schema-org' => $row['schemaOrg'],
 				'x-openregister-object-source' => [
@@ -241,7 +227,7 @@ class SeedDirectoryVirtualSchemas implements IRepairStep {
 	/**
 	 * The description of a row's schema: its access, its name and its schema.org type.
 	 *
-	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::ENTITIES} row.
+	 * @param array<string, mixed> $row      One {@see NcEntitySemanticMap::entities()} row.
 	 * @param bool                 $readOnly Whether the map marks the row read-only.
 	 *
 	 * @return string The description.

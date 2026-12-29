@@ -45,7 +45,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Controller\Support\QueryText;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
 use OCP\AppFramework\Controller;
@@ -111,9 +111,9 @@ class TimelineEntriesController extends Controller {
 	/**
 	 * The internal or public flag and who may set it.
 	 *
-	 * @var TimelineVisibilityService
+	 * @var TimelineVisibilityServiceInterface
 	 */
-	private readonly TimelineVisibilityService $visibility;
+	private readonly TimelineVisibilityServiceInterface $visibility;
 
 	/**
 	 * Logger.
@@ -764,7 +764,7 @@ class TimelineEntriesController extends Controller {
 	 * @return boolean True when the entry may be read.
 	 */
 	private function mayRead(ObjectEntity $object, string $visibility): bool {
-		if ($this->visibility->normalise(value: $visibility) === TimelineVisibilityService::PUBLIC_ENTRY) {
+		if ($this->visibility->normalise(value: $visibility) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY) {
 			return true;
 		}
 

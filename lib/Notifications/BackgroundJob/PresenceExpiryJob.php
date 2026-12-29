@@ -97,18 +97,8 @@ class PresenceExpiryJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		try {
-			$gone = $this->presence->expire();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[PresenceExpiryJob] the presence sweep failed: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			return;
-		}
-
-		if ($gone === []) {
+		$gone = $this->sweep();
+		if ($gone === null || $gone === []) {
 			return;
 		}
 
@@ -117,4 +107,22 @@ class PresenceExpiryJob extends TimedJob {
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 	}//end run()
+
+	/**
+	 * Expire the stale presence rows; a failed sweep is logged.
+	 *
+	 * @return array<int, array<string, mixed>>|null The readers who expired, or null when the sweep failed.
+	 */
+	private function sweep(): ?array {
+		try {
+			return $this->presence->expire();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[PresenceExpiryJob] the presence sweep failed: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+
+			return null;
+		}
+	}//end sweep()
 }//end class

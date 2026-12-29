@@ -64,6 +64,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\Search\Controller\DuplicateController
  * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
+ * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
@@ -170,11 +171,10 @@ final class NearDuplicatesContractTest extends TestCase {
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates, new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger()),
-				new NearDuplicateScope(new FileScopeReader($files, new FileReadScope(new FileReadScopeTree($root, $session), new FileReadScopeRules(), new NullLogger())))
+				new ControllerSession($session, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}//end controller()

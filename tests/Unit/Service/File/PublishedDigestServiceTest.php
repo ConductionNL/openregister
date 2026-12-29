@@ -142,6 +142,24 @@ class PublishedDigestServiceTest extends TestCase {
 		}
 	}//end testAShareThatCannotBeCreatedRollsTheSealBack()
 
+	public function testPublishingClosesTheEarlierRecordsOfTheFileButTheNewOne(): void {
+		$this->metadataManager->method('getMetadata')->willReturn($this->createMock(IFilesMetadata::class));
+		$kept = null;
+		$this->digests->expects($this->once())->method('closeOthersThan')->willReturnCallback(
+			static function (FileDigest $record) use (&$kept): int {
+				$kept = $record;
+				return 1;
+			}
+		);
+
+		$this->service->publishSealed(object: $this->object(), file: $this->readableFile(), makePublic: static function (): void {
+		});
+
+		$this->assertInstanceOf(FileDigest::class, $kept);
+		$this->assertNotNull($kept->getPublishedAt());
+		$this->assertNull($kept->getUnpublishedAt());
+	}//end testPublishingClosesTheEarlierRecordsOfTheFileButTheNewOne()
+
 	public function testAFailedCloseIsLoggedAndTheUnpublicationStands(): void {
 		$this->digests->method('closeOpenForFile')->willThrowException(new RuntimeException('db down'));
 		$this->logger->expects($this->once())->method('error')

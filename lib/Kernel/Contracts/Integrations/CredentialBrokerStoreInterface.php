@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 
 /**
  * Where brokered credentials live, minting one, its provider, and forgetting a cached one.

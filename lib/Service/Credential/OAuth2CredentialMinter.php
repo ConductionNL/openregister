@@ -20,8 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMint;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 
 /**
  * Mints a brand-new connection, in the scope the flow names.
@@ -33,10 +34,10 @@ class OAuth2CredentialMinter {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker Mints the credential.
+	 * @param CredentialBrokerStoreInterface $broker Mints the credential.
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerStoreInterface $broker,
 	) {
 	}//end __construct()
 
