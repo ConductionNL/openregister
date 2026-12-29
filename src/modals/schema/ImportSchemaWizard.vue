@@ -437,13 +437,13 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import {
 	parseErrorText,
 	planKey,
 	useSchemaImportStore,
 } from '../../store/modules/schemaImport.js'
 import { navigationStore, registerStore, schemaStore } from '../../store/store.js'
-import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import {
 	canLeaveStep,
 	findFields,
