@@ -2526,3 +2526,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T09:13:24Z cb-1 end ConductionNL/portaliq#5803 approved passkey sign-in; also approved thematiq#4067,#4068,#4069 and pipelinq#6467
 - 2026-12-29T09:13:24Z cb-1 run-end 35m reason:other: later review claims all lost to sibling workers, assigned stories blocked on unmerged dependencies or too big for the time left stories:ConductionNL/portaliq#5742,ConductionNL/thematiq#3757,ConductionNL/pipelinq#5603
 - 2026-12-29T11:37:58Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:22:03Z cb-1 end ConductionNL/opencatalogi#3895 slice generic-object-modals, PR #4117; reviewed openregister#21521, planninq#1967, pipelinq#6475 (all approved)
+- 2026-12-29T12:22:03Z cb-1 run-end 40m reason:other: story slice done, review queue taken by siblings, time used stories:ConductionNL/opencatalogi#3895
