@@ -10,15 +10,16 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderClock;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The sweep's moment and calendar that a reminder's due moment is computed with.
  *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ReminderClock
  *
  * @spec openspec/specs/notificatie-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ReminderClock::class)]
 class ReminderClockTest extends TestCase {
 
 	public function testItCarriesTheSweepMomentAndTheCalendar(): void {

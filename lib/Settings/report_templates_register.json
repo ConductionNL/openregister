@@ -278,6 +278,11 @@
                   "title": "Compare with the previous year",
                   "description": "Add the same section over the period one year earlier."
                 },
+                "missingFromPeriod": {
+                  "type": "boolean",
+                  "title": "Only keys missing from the period",
+                  "description": "With compareWithPreviousPeriod on a grouped section: list only the group keys counted in the previous period and not in the period, each with its previous-period value."
+                },
                 "expression": {
                   "type": "string",
                   "title": "Expression",

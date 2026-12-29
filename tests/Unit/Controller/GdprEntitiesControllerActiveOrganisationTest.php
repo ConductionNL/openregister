@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * back, not about which query was built.
  *
  * @covers \OCA\OpenRegister\Controller\GdprEntitiesController
+ * @uses   \OCA\OpenRegister\Controller\Support\GdprEntityQueries
  * @uses \OCA\OpenRegister\Db\GdprEntity
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
