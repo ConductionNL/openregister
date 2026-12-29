@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T09:22:03Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/learniq#4082	79fe705b261281496b3b76f9b91b116388cbb79f	-	2026-12-29	feature/test-coverage<-feature/3614/attainment-evidence-test-cc3	test(competency): AttainmentEvidence has its own unit test (slice of 3614)	review
-ConductionNL/learniq#4083	0dd83c4a375f9997b0e19bebdb848ca9f331e5f3	-	2026-12-29	feature/test-coverage<-feature/3614/response-scoring-test-cc3	test(lifecycle): ResponseScoring has its own unit test (slice of 3614)	review
-ConductionNL/pipelinq#6469	393d1a0dcb4ac39c4613712e50200fde7f0d2374	-	2026-12-29	feature/test-coverage<-feature/5604/answers-portal-write-test-rc3	test(portal): AnswersPortalWrite has its own unit test (slice of 5604)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-29T09:52:59Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/integriq#5832	1fc90d7d71cca7b0e7a0fd5effe58894e08be341	-	2026-12-29	main<-feature/5783/endpoint-target-one-lookup	perf(gateway): find an endpoint's target schema by slug in one query	review
+ConductionNL/openregister#21435	4fcd5c64ab0ce87ac29c53da75109c7ca1534e7d	-	2026-12-29	feature/refactoring<-feature/18065/import-handler-schema-tables-dd4	refactor(import): the magic-table step of an import moves into ImportedSchemaTab	review
+ConductionNL/openregister#21464	f24b51d92cbdf9e6a1ab0eeaffd003a0d708ee2a	-	2026-12-29	feature/refactoring<-feature/20360/spec-tags-task-rc7	docs(spec): Task's spec tags name the live specs (slice of #20360)	review
