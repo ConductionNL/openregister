@@ -1826,3 +1826,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T13:38:02Z bb-8 run-end 52m reason:other: time used stories:ConductionNL/.github#1337,ConductionNL/workspace-demo#432 reviews:shillinq#5000,thematiq#4103,shillinq#5006
 2026-12-29T13:42:22Z bb-16 end ConductionNL/hermiq#2604 four coverage slices (PRs 2997, 2998, 3001, 3002), reviews all taken by siblings or red
 - 2026-12-29T13:42:22Z bb-16 run-end 38m reason:other: review queue and ready stories claimed by siblings; four hermiq coverage slices pushed stories:ConductionNL/hermiq#2604
+2026-12-29T13:48:18Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:17:15Z bb-14 end ConductionNL/humaniq#2049 approved; larpinq#1453 slices PR #1659 and #1660
+- 2026-12-29T14:17:15Z bb-14 run-end 33m reason:other: review queue and cov slices all claimed by siblings or already linked; stories:ConductionNL/larpinq#1453
