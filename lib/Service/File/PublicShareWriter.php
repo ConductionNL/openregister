@@ -73,9 +73,9 @@ class PublicShareWriter {
 		try {
 			$shareInfo = $this->fileMapper->publishFile(request: $this->publicShareRequest(fileNode: $fileNode, fileService: $fileService));
 			$message = '[FilePublishingHandler] publishFile: Successfully created public share via FileMapper';
-			$this->debug(message: $message . " - ID: {$shareInfo['id']}, Token: {$shareInfo['token']}, URL: {$shareInfo['accessUrl']}");
+			$this->record(level: 'debug', message: $message . " - ID: {$shareInfo['id']}, Token: {$shareInfo['token']}, URL: {$shareInfo['accessUrl']}");
 		} catch (Exception $e) {
-			$this->error(message: '[FilePublishingHandler] publishFile: Failed to create share via FileMapper: ' . $e->getMessage());
+			$this->record(level: 'error', message: '[FilePublishingHandler] publishFile: Failed to create share via FileMapper: ' . $e->getMessage());
 			throw new Exception('Failed to create share link: ' . $e->getMessage());
 		}
 	}//end createPublicShare()
@@ -156,14 +156,14 @@ class PublicShareWriter {
 		try {
 			$deletionInfo = $this->fileMapper->depublishFile($file->getId());
 			$message = '[FilePublishingHandler] unpublishFile: Successfully removed public shares via FileMapper - ';
-			$this->debug(message: $message . "Deleted shares: {$deletionInfo['deleted_shares']}, File ID: {$deletionInfo['file_id']}");
+			$this->record(level: 'debug', message: $message . "Deleted shares: {$deletionInfo['deleted_shares']}, File ID: {$deletionInfo['file_id']}");
 
 			if ($deletionInfo['deleted_shares'] === 0) {
 				$noSharesMsg = '[FilePublishingHandler] unpublishFile: No public shares were found to delete for file: ';
-				$this->debug(message: $noSharesMsg . $file->getName());
+				$this->record(level: 'debug', message: $noSharesMsg . $file->getName());
 			}
 		} catch (Exception $e) {
-			$this->error(message: '[FilePublishingHandler] unpublishFile: Failed to remove shares via FileMapper: ' . $e->getMessage());
+			$this->record(level: 'error', message: '[FilePublishingHandler] unpublishFile: Failed to remove shares via FileMapper: ' . $e->getMessage());
 			throw new Exception('Failed to remove share links: ' . $e->getMessage());
 		}
 	}//end removePublicShares()
@@ -230,24 +230,20 @@ class PublicShareWriter {
 	}//end publishSealedWithWindow()
 
 	/**
-	 * Log a debug line of this writer.
+	 * Log one line of this writer at the given level.
 	 *
+	 * @param string $level   Either `debug` or `error`.
 	 * @param string $message The message.
 	 *
 	 * @return void
 	 */
-	private function debug(string $message): void {
-		$this->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
-	}//end debug()
+	private function record(string $level, string $message): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__];
+		if ($level === 'error') {
+			$this->logger->error(message: $message, context: $context);
+			return;
+		}
 
-	/**
-	 * Log an error line of this writer.
-	 *
-	 * @param string $message The message.
-	 *
-	 * @return void
-	 */
-	private function error(string $message): void {
-		$this->logger->error(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
-	}//end error()
+		$this->logger->debug(message: $message, context: $context);
+	}//end record()
 }//end class
