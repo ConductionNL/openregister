@@ -40,7 +40,7 @@ class ObjectCreatedInGeoFenceEventTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');
 
-		$event = new ObjectCreatedInGeoFenceEvent(object: $object, geoFenceName: 'district-north', boundaryId: 'north-1');
+		$event = new ObjectCreatedInGeoFenceEvent(object: $object, geoFence: ['name' => 'district-north', 'boundaryId' => 'north-1']);
 
 		$this->assertSame($object, $event->getObject());
 		$this->assertSame('district-north', $event->getGeoFenceName());

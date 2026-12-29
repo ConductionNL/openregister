@@ -29,21 +29,47 @@ namespace OCA\OpenRegister\Search\Service\Geo;
  */
 final class GeoFence {
 	/**
+	 * The schema's geo property the geo-fence watches.
+	 *
+	 * @var string
+	 */
+	public readonly string $property;
+
+	/**
+	 * The GeoJSON Polygon geometry.
+	 *
+	 * @var array<string,mixed>
+	 */
+	public readonly array $polygon;
+
+	/**
+	 * The event types it fires: create, enter, exit.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $eventTypes;
+
+	/**
+	 * The id of the boundary, the name when none is given.
+	 *
+	 * @var string
+	 */
+	public readonly string $boundaryId;
+
+	/**
 	 * A geo-fence.
 	 *
 	 * @param string $name The geo-fence's name, unique on its schema.
-	 * @param string $property The schema's geo property the geo-fence watches.
-	 * @param array<string,mixed> $polygon The GeoJSON Polygon geometry.
-	 * @param list<string> $eventTypes The event types it fires: create, enter, exit.
-	 * @param string $boundaryId The id of the boundary, the name when none is given.
+	 * @param array{property: string, polygon: array<string,mixed>, eventTypes: list<string>, boundaryId: string} $declaration The validated declaration.
 	 */
 	public function __construct(
 		public readonly string $name,
-		public readonly string $property,
-		public readonly array $polygon,
-		public readonly array $eventTypes,
-		public readonly string $boundaryId,
+		array $declaration,
 	) {
+		$this->property = $declaration['property'];
+		$this->polygon = $declaration['polygon'];
+		$this->eventTypes = $declaration['eventTypes'];
+		$this->boundaryId = $declaration['boundaryId'];
 	}//end __construct()
 
 	/**

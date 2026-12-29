@@ -159,10 +159,12 @@ final class GeoFenceDeclaration {
 
 		return new GeoFence(
 			name: $name,
-			property: $this->propertyOf(entry: $entry, name: $name),
-			eventTypes: $this->eventTypes(entry: $entry, name: $name),
-			polygon: $this->polygon(entry: $entry, name: $name),
-			boundaryId: $this->boundaryIdOf(entry: $entry, name: $name),
+			declaration: [
+				'property'   => $this->propertyOf(entry: $entry, name: $name),
+				'eventTypes' => $this->eventTypes(entry: $entry, name: $name),
+				'polygon'    => $this->polygon(entry: $entry, name: $name),
+				'boundaryId' => $this->boundaryIdOf(entry: $entry, name: $name),
+			],
 		);
 	}//end fromEntry()
 

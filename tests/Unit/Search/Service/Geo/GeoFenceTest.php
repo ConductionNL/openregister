@@ -40,10 +40,12 @@ class GeoFenceTest extends TestCase {
 	private function fence(array $eventTypes): GeoFence {
 		return new GeoFence(
 			name: 'district-north',
-			property: 'location',
-			polygon: ['type' => 'Polygon', 'coordinates' => []],
-			eventTypes: $eventTypes,
-			boundaryId: 'north-1',
+			declaration: [
+				'property'   => 'location',
+				'polygon'    => ['type' => 'Polygon', 'coordinates' => []],
+				'eventTypes' => $eventTypes,
+				'boundaryId' => 'north-1',
+			],
 		);
 	}//end fence()
 

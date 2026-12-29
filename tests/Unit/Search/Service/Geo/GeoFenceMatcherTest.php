@@ -55,13 +55,15 @@ class GeoFenceMatcherTest extends TestCase {
 	private function fence(string $name, float $west, float $south, float $east, float $north, array $events = ['create']): GeoFence {
 		return new GeoFence(
 			name: $name,
-			property: 'location',
-			polygon: [
-				'type' => 'Polygon',
-				'coordinates' => [[[$west, $south], [$east, $south], [$east, $north], [$west, $north], [$west, $south]]],
+			declaration: [
+				'property'   => 'location',
+				'polygon'    => [
+					'type' => 'Polygon',
+					'coordinates' => [[[$west, $south], [$east, $south], [$east, $north], [$west, $north], [$west, $south]]],
+				],
+				'eventTypes' => $events,
+				'boundaryId' => $name . '-id',
 			],
-			eventTypes: $events,
-			boundaryId: $name . '-id',
 		);
 	}
 

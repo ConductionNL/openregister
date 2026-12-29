@@ -30,10 +30,7 @@ use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
-use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
-use OCA\OpenRegister\Search\Service\Geo\GeoFenceMatcher;
-use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier;
-use OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator;
+use OCA\OpenRegister\Search\Service\Geo\GeoFenceLocator;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -72,14 +69,7 @@ class GeoFenceCreateListenerTest extends TestCase {
 			$this->warnings[] = $context['message'];
 		});
 
-		$evaluator = new GeoSpatialEvaluator();
-		return new GeoFenceCreateListener(
-			$mapper,
-			new GeoFenceDeclaration(),
-			new GeoFenceMatcher($evaluator, new GeoFilterApplier($evaluator)),
-			$logger,
-			$dispatcher,
-		);
+		return new GeoFenceCreateListener(new GeoFenceLocator($mapper, $logger), $dispatcher);
 	}
 
 	/**

@@ -447,7 +447,7 @@ class WebhookEventListenerTest extends TestCase {
 		$object->setUuid('report-1');
 		$object->setSchema('reports');
 		$object->setObject(['title' => 'Broken streetlight']);
-		$event = new ObjectCreatedInGeoFenceEvent($object, 'district-north', 'district-north-boundary');
+		$event = new ObjectCreatedInGeoFenceEvent($object, ['name' => 'district-north', 'boundaryId' => 'district-north-boundary']);
 
 		$captured = null;
 		$this->webhookService->expects($this->once())

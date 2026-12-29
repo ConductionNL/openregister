@@ -38,13 +38,11 @@ class ObjectCreatedInGeoFenceEvent extends Event {
 	 * Build the event.
 	 *
 	 * @param ObjectEntity $object The created object.
-	 * @param string $geoFenceName The geo-fence's name.
-	 * @param string $boundaryId The geo-fence's boundary id.
+	 * @param array{name: string, boundaryId: string} $geoFence The geo-fence's name and boundary id.
 	 */
 	public function __construct(
 		private readonly ObjectEntity $object,
-		private readonly string $geoFenceName,
-		private readonly string $boundaryId,
+		private readonly array $geoFence,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -64,7 +62,7 @@ class ObjectCreatedInGeoFenceEvent extends Event {
 	 * @return string
 	 */
 	public function getGeoFenceName(): string {
-		return $this->geoFenceName;
+		return $this->geoFence['name'];
 	}//end getGeoFenceName()
 
 	/**
@@ -73,6 +71,6 @@ class ObjectCreatedInGeoFenceEvent extends Event {
 	 * @return string
 	 */
 	public function getBoundaryId(): string {
-		return $this->boundaryId;
+		return $this->geoFence['boundaryId'];
 	}//end getBoundaryId()
 }//end class

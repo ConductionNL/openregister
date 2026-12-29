@@ -175,7 +175,7 @@ class ObjectEventProxyEveryEventTest extends TestCase {
 			'locked'       => [ObjectLockedEvent::class, fn (ObjectEntity $o): Event => new ObjectLockedEvent($o)],
 			'unlocked'     => [ObjectUnlockedEvent::class, fn (ObjectEntity $o): Event => new ObjectUnlockedEvent($o)],
 			'reverted'     => [ObjectRevertedEvent::class, fn (ObjectEntity $o): Event => new ObjectRevertedEvent($o)],
-			'createdInGeoFence' => [ObjectCreatedInGeoFenceEvent::class, fn (ObjectEntity $o): Event => new ObjectCreatedInGeoFenceEvent($o, 'district-north', 'district-north')],
+			'createdInGeoFence' => [ObjectCreatedInGeoFenceEvent::class, fn (ObjectEntity $o): Event => new ObjectCreatedInGeoFenceEvent($o, ['name' => 'district-north', 'boundaryId' => 'district-north'])],
 			'transitioned' => [
 				ObjectTransitionedEvent::class,
 				fn (ObjectEntity $o): Event => new ObjectTransitionedEvent(object: $o, move: new TransitionMove(action: 'approve', from: 'draft', to: 'approved'), scope: new RegisterSchemaRef(register: (string)$o->getRegister(), schema: (string)$o->getSchema()), actor: new TransitionActor(userId: 'u1')),

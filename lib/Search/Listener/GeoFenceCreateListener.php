@@ -22,19 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Listener;
 
-use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
-use OCA\OpenRegister\Search\Service\Geo\GeoFence;
-use OCA\OpenRegister\Search\Service\Geo\GeoFenceDeclaration;
-use OCA\OpenRegister\Search\Service\Geo\GeoFenceMatcher;
+use OCA\OpenRegister\Search\Service\Geo\GeoFenceLocator;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\EventDispatcher\IEventListener;
-use Psr\Log\LoggerInterface;
 
 /**
  * On a new object, fires ObjectCreatedInGeoFenceEvent for every geo-fence
@@ -49,17 +44,11 @@ class GeoFenceCreateListener implements IEventListener {
 	/**
 	 * Build the listener.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Finds the object's schema.
-	 * @param GeoFenceDeclaration $declaration Reads the schema's geo-fences.
-	 * @param GeoFenceMatcher $matcher Finds the geo-fences the object is in.
-	 * @param LoggerInterface $logger Logs a schema whose declaration is invalid.
+	 * @param GeoFenceLocator $locator Finds the geo-fences of the object's schema that contain it.
 	 * @param IEventDispatcher $dispatcher Dispatches the geo-fence events.
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly GeoFenceDeclaration $declaration,
-		private readonly GeoFenceMatcher $matcher,
-		private readonly LoggerInterface $logger,
+		private readonly GeoFenceLocator $locator,
 		private readonly IEventDispatcher $dispatcher,
 	) {
 	}//end __construct()
@@ -114,59 +103,10 @@ class GeoFenceCreateListener implements IEventListener {
 	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-multiple-overlapping-geo-fences
 	 */
 	private function fireFor(ObjectEntity $object): void {
-		$fences = $this->matcher->firing(fences: $this->declaredFences(object: $object), eventType: 'create');
-		foreach ($this->matcher->matching(objectData: $object->getObject(), fences: $fences) as $fence) {
+		foreach ($this->locator->fencesContaining(object: $object, eventType: 'create') as $fence) {
 			$this->dispatcher->dispatchTyped(
-				new ObjectCreatedInGeoFenceEvent(object: $object, geoFenceName: $fence->name, boundaryId: $fence->boundaryId)
+				new ObjectCreatedInGeoFenceEvent(object: $object, geoFence: ['name' => $fence->name, 'boundaryId' => $fence->boundaryId])
 			);
 		}
 	}//end fireFor()
-
-	/**
-	 * The geo-fences the object's schema declares; none when it declares none or an invalid set.
-	 *
-	 * @param ObjectEntity $object The created object.
-	 *
-	 * @return list<GeoFence>
-	 */
-	private function declaredFences(ObjectEntity $object): array {
-		$configuration = $this->schemaConfiguration(object: $object);
-		if (isset($configuration[GeoFenceDeclaration::CONFIG_KEY]) === false) {
-			return [];
-		}
-
-		try {
-			return $this->declaration->fromConfiguration($configuration);
-		} catch (InvalidArgumentException $e) {
-			$this->logger->warning(
-				'OpenRegister: schema {schema} has an invalid geo-fence declaration: {message}',
-				['schema' => (string)$object->getSchema(), 'message' => $e->getMessage()]
-			);
-			return [];
-		}
-	}//end declaredFences()
-
-	/**
-	 * The configuration of the object's schema, or null when it has none.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function schemaConfiguration(ObjectEntity $object): ?array {
-		$schemaRef = (string)$object->getSchema();
-		if ($schemaRef === '') {
-			return null;
-		}
-
-		try {
-			return $this->schemaMapper->find($schemaRef)->getConfiguration();
-		} catch (\Throwable $e) {
-			$this->logger->debug(
-				'OpenRegister: geo-fences skipped, schema {schema} could not be read: {message}',
-				['schema' => $schemaRef, 'message' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end schemaConfiguration()
 }//end class
