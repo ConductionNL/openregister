@@ -26,8 +26,10 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterfac
 use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
+use OCA\OpenRegister\Service\Consumer\BearerHeader;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
+use OCA\OpenRegister\Service\Consumer\CorsOriginReflection;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
 use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
@@ -468,7 +470,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 */
 	public function authorizeOAuth(string $header, array $users = [], array $groups = []): void {
 		$this->resolvedConsumer = null;
-		$this->assertBearerHeader(header: $header);
+		(new BearerHeader(header: $header))->assertPresent();
 		$this->assertRequestCarriedBearer();
 		$user = $this->oauthSessionUser();
 
@@ -476,28 +478,6 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		(new EndpointAllowList(groupManager: $this->groupManager))->assertAdmits(user: $user, audience: $audience);
 
 	}//end authorizeOAuth()
-
-	/**
-	 * Refuse a header that is not a non-empty Bearer value.
-	 *
-	 * @param string $header The authorization header value.
-	 *
-	 * @return void
-	 *
-	 * @throws AuthenticationException If the method is not Bearer or the token is empty.
-	 */
-	private function assertBearerHeader(string $header): void {
-		if (str_starts_with(haystack: $header, needle: 'Bearer') === false) {
-			throw new AuthenticationException(
-				message: 'Invalid method',
-				details: ['reason' => 'The authentication method you are using is not allowed on this resource.']
-			);
-		}
-
-		if (ltrim(substr($header, strlen('Bearer'))) === '') {
-			throw new AuthenticationException(message: 'Invalid token', details: ['reason' => 'Bearer token value is empty.']);
-		}
-	}//end assertBearerHeader()
 
 	/**
 	 * Refuse a request that did not itself carry a Bearer Authorization header.
@@ -591,21 +571,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-3/tasks.md#task-5
 	 */
 	public function corsAfterController(IRequest $request, Response $response): Response {
-		$origin = $request->getHeader('Origin');
-		if (empty($origin) === false) {
-			foreach ($response->getHeaders() as $header => $value) {
-				if (strtolower(string: $header) === 'access-control-allow-credentials'
-					&& strtolower(string: trim(string: $value)) === 'true'
-				) {
-					$msg = 'Access-Control-Allow-Credentials must not be set to true in order to prevent CSRF';
-					throw new SecurityException($msg);
-				}
-			}
-
-			$response->addHeader('Access-Control-Allow-Origin', $origin);
-		}
-
-		return $response;
+		return (new CorsOriginReflection())->apply(request: $request, response: $response);
 	}//end corsAfterController()
 
 	/**

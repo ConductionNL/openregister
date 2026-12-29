@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ class RegisterPrincipalResolversEvent extends Event {
 	 *
 	 * @param PrincipalResolverRegistry $registry The registry to contribute to.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly PrincipalResolverRegistry $registry,
@@ -56,7 +56,7 @@ class RegisterPrincipalResolversEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function registerResolver(IPrincipalResolver $resolver): void {
 		$this->registry->register(resolver: $resolver);

@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AlwaysMatchRelease;
  * belong to Configuration, which binds its AlwaysMatchOverride to this
  * contract (ADR-013).
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-always-and-never-redact-term-lists-apply-on-every-detection-path-req-rpd-001-carried-from-filinq-entity-publication-policies
  */
 interface AlwaysMatchOverrideInterface {
 
@@ -44,7 +44,7 @@ interface AlwaysMatchOverrideInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-always-and-never-redact-term-lists-apply-on-every-detection-path-req-rpd-001-carried-from-filinq-entity-publication-policies
 	 */
 	public function refusal(AlwaysMatchRelease $release, string $actorId, ReviewPolicyInterface $policy): ?array;
 }//end interface

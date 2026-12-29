@@ -173,11 +173,7 @@ class ConditionMatcher implements ConditionMatcherInterface {
 		}
 
 		foreach ($match as $property => $value) {
-			$objectValue = self::comparable(
-				objectValue: $this->getObjectValue(object: $object, property: (string)$property),
-				property: (string)$property,
-				value: $value
-			);
+			$objectValue = $this->comparable(object: $object, condition: [(string)$property => $value]);
 
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
@@ -192,15 +188,16 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	 *
 	 * A nested path reads the stored JSON as the list query does, never an unwrapped relation.
 	 *
-	 * @param mixed  $objectValue The object's value.
-	 * @param string $property    The condition's property path.
-	 * @param mixed  $value       The condition.
+	 * @param array $object    Object data to read.
+	 * @param array $condition One condition: the property path as key, the condition as value.
 	 *
 	 * @return mixed
 	 */
-	private static function comparable(mixed $objectValue, string $property, mixed $value): mixed {
+	private function comparable(array $object, array $condition): mixed {
+		$property    = (string)array_key_first($condition);
+		$objectValue = $this->getObjectValue(object: $object, property: $property);
 		if (NestedMatchPath::isNested(key: $property) === true) {
-			return NestedMatchPath::containable(value: $objectValue, condition: $value);
+			return NestedMatchPath::containable(value: $objectValue, condition: $condition[$property]);
 		}
 
 		return NestedMatchPath::unwrapRelation(value: $objectValue);
@@ -395,8 +392,10 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	private function resolveMemberOf(mixed $operators): ?array {
 		return $this->users->memberOfResolver?->resolveOperators(
 			operators: $operators,
-			userId: $this->users->userSession->getUser()?->getUID(),
-			resolveSibling: fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling)
+			caller: [
+				'userId'         => $this->users->userSession->getUser()?->getUID(),
+				'resolveSibling' => fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling),
+			]
 		);
 	}//end resolveMemberOf()
 

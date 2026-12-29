@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunAdmission;
 use OCA\OpenRegister\Service\Flow\FlowRunConsentGate;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunQueuer;
+use OCA\OpenRegister\Service\Flow\FlowRunStamp;
 use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -210,11 +211,10 @@ final class FlowRunQueuerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('gone'));
 
-		$run = (new FlowQueuedRow(container: $container))->build(
+		$stamp = new FlowRunStamp(attribution: ['user' => 'bob', 'declaredBy' => null, 'organisation' => 'org-1'], version: null);
+		$run   = (new FlowQueuedRow(container: $container, stamp: $stamp))->build(
 			flowId: 'f9',
-			options: new FlowRunQueueOptions(subject: [], trigger: 'manual', context: [], user: 'bob'),
-			attribution: ['user' => 'bob', 'declaredBy' => null, 'organisation' => 'org-1'],
-			version: null
+			options: new FlowRunQueueOptions(subject: [], trigger: 'manual', context: [], user: 'bob')
 		);
 
 		$this->assertSame('f9', $run->getFlowId());

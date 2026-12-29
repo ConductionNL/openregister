@@ -414,7 +414,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws FlowRunRefused When the caller may not run it.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function assertRunnable(Flow $flow): void {

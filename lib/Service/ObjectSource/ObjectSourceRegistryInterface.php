@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
  * ObjectSourceProvidersInterface; both are answered by the same shared
  * instance.
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
  */
 interface ObjectSourceRegistryInterface {
 
@@ -42,7 +42,7 @@ interface ObjectSourceRegistryInterface {
 	 *
 	 * @return ObjectSourceProviderInterface|null Provider, or null when unknown.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function get(string $id): ?ObjectSourceProviderInterface;
 }//end interface

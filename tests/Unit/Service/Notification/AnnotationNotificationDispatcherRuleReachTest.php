@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 
 declare(strict_types=1);
@@ -50,6 +50,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
@@ -81,6 +82,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(AnnotationNotificationDispatcher::class)]
 #[UsesClass(NoteTriggerContext::class)]
 #[UsesClass(ReadableRecipients::class)]
+#[UsesClass(ReadTarget::class)]
 #[UsesClass(NotificationTriggerMatcher::class)]
 #[UsesClass(NotificationRecipientResolver::class)]
 #[UsesClass(NotificationTemplating::class)]

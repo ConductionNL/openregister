@@ -192,7 +192,7 @@ final class LeanEntry {
 		$request = $this->preflightRequest();
 		$reason  = LeanPreflight::reason(request: $request);
 		// Without a writable data directory the copy of base.php cannot be kept: boot normally (step 1).
-		if ($reason === null && LeanBoot::loadOcClass(root: $this->root, request: $request) === false) {
+		if ($reason === null && LeanBaseCopy::loadOcClass(root: $this->root, request: $request) === false) {
 			return 'data directory not writable';
 		}
 

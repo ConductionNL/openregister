@@ -312,6 +312,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @throws RuntimeException When the push fails.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call publishBundle() with a ConfigPublishRequest instead.
 	 */
 	#[\Override]
 	public function publish(
@@ -339,8 +341,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @return array `{published: true, repo, path, topic, status}`.
 	 *
 	 * @throws RuntimeException When the push fails.
+	 *
+	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	private function publishBundle(ConfigPublishRequest $request): array {
+	#[\Override]
+	public function publishBundle(ConfigPublishRequest $request): array {
 		$type = $this->typeOrFail(typeId: $request->typeId);
 
 		// Make the target repo exist and carry the type's discovery topic, so a
@@ -625,9 +630,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	): array {
 		return $this->repoReader()->files(
 			read: GitHubRepoRead::of(repo: $repo, ref: $ref, credentialId: $credentialId, identity: $identity),
-			paths: $paths,
-			maxBytes: self::MAX_PACKAGE_BYTES,
-			maxFiles: self::MAX_PACKAGE_FILES
+			selection: new GitHubFileSelection(
+				paths: $paths,
+				budget: new GitHubFileBudget(maxBytes: self::MAX_PACKAGE_BYTES, maxFiles: self::MAX_PACKAGE_FILES)
+			)
 		);
 	}//end fetchPackage()
 

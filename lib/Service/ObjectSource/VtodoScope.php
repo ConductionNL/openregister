@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
  *    than the bound one;
  *  - `schemas` (int[]) — scope to VTODOs linked to ANY of these schema ids.
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 final class VtodoScope {
 
@@ -68,7 +68,7 @@ final class VtodoScope {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public function __construct(SourcedObjectBinding $binding, array $config) {
 		$this->unscoped   = ($config['unscoped'] ?? false) === true;
@@ -83,7 +83,7 @@ final class VtodoScope {
 	 *
 	 * @return bool True when the task is in scope.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public function admits(array $task): bool {
 		if ($this->unscoped === true) {

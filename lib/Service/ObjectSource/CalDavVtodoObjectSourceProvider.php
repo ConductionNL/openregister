@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return string The provider id.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -111,7 +111,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return ObjectEntity|null The virtual object, or null when absent/denied.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
@@ -147,7 +147,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return ObjectEntity[] The matching virtual objects. Property filters, search, ids and sort are
 	 *                        applied in PHP over the user's tasks (TablesObjectQuery), then the page is cut.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
@@ -230,7 +230,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The task arrays.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	private function readTasks(array $query): array {
 		$statuses = $this->statusList(query: $query);
@@ -312,7 +312,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return ObjectEntity The virtual object (never saved).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	private function toObjectEntity(SourcedObjectBinding $binding, array $task): ObjectEntity {
 		return $binding->toEntity(uuid: (string)($task['uid'] ?? $task['id'] ?? ''), data: $this->taskData(task: $task));
