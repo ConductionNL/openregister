@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Registers\RegisterListReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use RuntimeException;
@@ -41,11 +41,11 @@ final class ReportInstanceObjects {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterListReaderInterface $registers Lists the registers and the schemas each carries.
-	 * @param AggregationRunnerInterface  $runner    Runs one pair's query with the reader's rights.
+	 * @param RegisterSchemaPairsInterface $pairs  Lists the register and schema pairs that hold objects.
+	 * @param AggregationRunnerInterface   $runner Runs one pair's query with the reader's rights.
 	 */
 	public function __construct(
-		private readonly RegisterListReaderInterface $registers,
+		private readonly RegisterSchemaPairsInterface $pairs,
 		private readonly AggregationRunnerInterface $runner,
 	) {
 	}//end __construct()
@@ -111,18 +111,14 @@ final class ReportInstanceObjects {
 	}//end run()
 
 	/**
-	 * Every register and schema pair of the instance, as references.
+	 * Every register and schema pair of the instance that holds objects, as references.
 	 *
 	 * @return list<array{0: string, 1: string}> Register id and schema id.
 	 */
 	private function pairs(): array {
 		$pairs = [];
-		foreach ($this->registers->findAll() as $register) {
-			foreach ($register->getSchemas() as $schema) {
-				if (is_int($schema) === true || (is_string($schema) === true && $schema !== '')) {
-					$pairs[] = [(string)$register->getId(), (string)$schema];
-				}
-			}
+		foreach ($this->pairs->getAllRegisterSchemaPairs() as $pair) {
+			$pairs[] = [(string)$pair['registerId'], (string)$pair['schemaId']];
 		}
 
 		return $pairs;

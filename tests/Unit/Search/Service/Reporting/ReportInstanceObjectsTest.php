@@ -18,9 +18,8 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Registers\RegisterListReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
@@ -46,15 +45,16 @@ final class ReportInstanceObjectsTest extends TestCase {
 	private array $sent = [];
 
 	/**
-	 * Two registers and three schemas: register 1 carries schemas 10 and 11, register 2 carries 12.
+	 * Two registers and three schemas holding objects: register 1 with schemas 10 and 11, register 2 with 12.
 	 * The reader may not read schema 11; any other pair answers what `$answers` holds for it.
 	 *
 	 * @param array<string, array<string, mixed>> $answers Envelope per `register/schema`.
+	 *
+	 * @return ReportInstanceObjects The instance-wide runner.
 	 */
 	private function instance(array $answers): ReportInstanceObjects {
 		$this->sent = [];
-		$registers = $this->createMock(RegisterListReaderInterface::class);
-		$registers->method('findAll')->willReturn([self::register(id: 1, schemas: [10, 11]), self::register(id: 2, schemas: ['12'])]);
+		$registers = self::pairsOf([[1, 10], [1, 11], [2, 12]]);
 
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
@@ -71,16 +71,38 @@ final class ReportInstanceObjectsTest extends TestCase {
 		return new ReportInstanceObjects($registers, $runner);
 	}//end instance()
 
-	private static function register(int $id, array $schemas): Register {
-		$register = new Register();
-		$register->setId($id);
-		$register->setSchemas($schemas);
+	/**
+	 * A pair lister answering the given `[registerId, schemaId]` pairs.
+	 *
+	 * @param list<array{0: int, 1: int}> $pairs The pairs.
+	 *
+	 * @return RegisterSchemaPairsInterface The lister.
+	 */
+	private static function pairsOf(array $pairs): RegisterSchemaPairsInterface {
+		return new class ($pairs) implements RegisterSchemaPairsInterface {
+			/**
+			 * @param list<array{0: int, 1: int}> $pairs The pairs.
+			 */
+			public function __construct(private readonly array $pairs) {
+			}
 
-		return $register;
-	}//end register()
+			/**
+			 * @return array<array{registerId: int, schemaId: int}>
+			 */
+			public function getAllRegisterSchemaPairs(): array {
+				return array_map(static fn (array $pair): array => ['registerId' => $pair[0], 'schemaId' => $pair[1]], $this->pairs);
+			}
+		};
+	}//end pairsOf()
+
+	private function services(): AggregationControllerServices {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+
+		return new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class));
+	}//end services()
 
 	private function sectionQuery(ReportInstanceObjects $instance): ReportSectionQuery {
-		$services = new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class));
+		$services = $this->services();
 
 		return new ReportSectionQuery($services, null, null, $instance);
 	}//end sectionQuery()
@@ -115,7 +137,10 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 		$scoped = new ReportSectionQuery(new AggregationControllerServices($scopedRunner, $this->createMock(TimeseriesRequestValidator::class)));
-		$scopedSource = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case'], 'dateField' => '_created'], ['filters' => $filters]);
+		$scopedSource = new ReportSectionSource(
+			['dataSource' => ['register' => 'zaken', 'schema' => 'case'], 'dateField' => '_created'],
+			['filters' => $filters]
+		);
 		$scoped->data($scopedSource, ['type' => 'total'], self::period());
 
 		$expected = array_merge($filters, ['_created' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]);
@@ -139,8 +164,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 	}//end testAGroupedSectionAddsUpEachKeyAcrossThePairs()
 
 	public function testASchemaThatNoLongerResolvesAddsNothing(): void {
-		$registers = $this->createMock(RegisterListReaderInterface::class);
-		$registers->method('findAll')->willReturn([self::register(id: 1, schemas: [10, 99, ''])]);
+		$registers = self::pairsOf([[1, 10], [1, 99]]);
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static function (string $registerRef, string $schemaRef): array {
@@ -179,7 +203,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 	}//end testAPerObjectMetricIsRefusedOnTheInstance()
 
 	public function testWithoutTheInstanceRunnerTheSectionIsRefused(): void {
-		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
+		$query = new ReportSectionQuery($this->services());
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('not available here');
