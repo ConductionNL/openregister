@@ -2101,3 +2101,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T19:25:13Z bb-12 run-end 49m reason:other: first 17m on an exhausted account API limit, then review queue and versioniq slices all held by siblings stories:ConductionNL/keepiq#2458
 2026-12-29T19:25:57Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:22:01Z bb-8 end ConductionNL/integriq#5159 slice PR #5892 (LtiPlatformHint, LanguagePair tests); reviews: pipelinq#6027 FIXED, shillinq#4561 APPROVE, openregister#17813 APPROVE; pipelinq#6527 red diagnosed in a comment
+- 2026-12-29T20:22:01Z bb-8 run-end 49m reason:other: 55-minute window used (API rate limit spent until 19:52) stories:ConductionNL/integriq#5159
