@@ -1324,3 +1324,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:07:09Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:15:45Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:58:47Z jc-8 end ConductionNL/nextcloud-vue#3778 built, PR #3825 open; reviews: or#20816 FIXED, or#21874 APPROVE, thematiq#4159 APPROVE, thematiq#4157 APPROVE
+- 2026-12-29T23:58:47Z jc-8 run-end 46m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3778
