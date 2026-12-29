@@ -1,1 +1,0 @@
-- 2026-12-29T15:34:45Z cb-1 (pool) WITHDRAWN ConductionNL/openregister#16871 superseded: main split ViewPresentationService itself (ViewKanbanBoard, ViewObjectQueries, ViewPresentationRules); dd-3 review at ea5380af found it conflicting. If phpmd on main still flags ViewPresentationService, start a new slice from main.
