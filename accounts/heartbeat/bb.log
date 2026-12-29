@@ -2069,3 +2069,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T18:35:15Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:43:35Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T18:48:33Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:54:03Z bb-14 end ConductionNL/larpinq#1453 slice PR #1669 (skill requirement report test); reviews: openregister#18377 FIXED, #18699 CHANGES, thematiq#4134, integriq#5882, opencatalogi#4140, portaliq#5897, openregister#21781 APPROVE, shillinq#4836 CHANGES
+- 2026-12-29T19:54:03Z bb-14 run-end 65m reason:other: GitHub rate limit stalled 20m; two review posts refused by auto mode early in the run and redone with accurate bodies stories:ConductionNL/larpinq#1453
