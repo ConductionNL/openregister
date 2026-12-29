@@ -1216,3 +1216,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T23:17:14Z cb-1 end ConductionNL/pipelinq#6339 fixed; reviews: learniq#4249, learniq#4248, stackiq#3652 APPROVE
 - 2026-12-29T23:17:14Z cb-1 run-end 45m reason:other: conflict queue left to siblings (every remaining claim lost to another worker), budget time used stories:ConductionNL/pipelinq#6339,ConductionNL/stackiq#3469,ConductionNL/openregister#20378,ConductionNL/openregister#20642,ConductionNL/launchpad#5059
 2026-12-29T23:20:01Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:26:16Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
