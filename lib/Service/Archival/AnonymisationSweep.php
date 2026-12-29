@@ -183,10 +183,14 @@ class AnonymisationSweep {
 	 */
 	private function planFor(array $candidate, string $salt): AnonymisationPlan {
 		$subject = new AnonymisationSubject(
-			objectUuid: $this->uuidOf(candidate: $candidate),
-			payload: (array)($candidate['payload'] ?? []),
-			annotation: (array)($candidate['annotation'] ?? []),
-			profileName: (string)($candidate['profileName'] ?? '')
+			record: new AnonymisationRecord(
+				objectUuid: $this->uuidOf(candidate: $candidate),
+				payload: (array)($candidate['payload'] ?? [])
+			),
+			profile: new AnonymisationProfileSource(
+				annotation: (array)($candidate['annotation'] ?? []),
+				profileName: (string)($candidate['profileName'] ?? '')
+			)
 		);
 
 		return $this->run->plan(subject: $subject, salt: $salt);

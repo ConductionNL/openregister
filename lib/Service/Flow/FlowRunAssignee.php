@@ -68,7 +68,7 @@ class FlowRunAssignee {
 	 *                                         same reason and with the same direction:
 	 *                                         absent, a typed assignment refuses.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly ?IGroupManager $groupManager = null,
@@ -136,7 +136,7 @@ class FlowRunAssignee {
 	 *
 	 * @return mixed The recorded value: a string, a reference, a list, or '' when unassigned.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function recordedValueFor(FlowRun $run, ?string $nodeId = null): mixed {
 		$context = ($run->getContext() ?? []);
@@ -217,7 +217,7 @@ class FlowRunAssignee {
 	 *
 	 * @return boolean True when the step is unassigned.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::from()` and
 	 * `listFrom()` are NAMED CONSTRUCTORS on a value object, which is the
@@ -299,7 +299,7 @@ class FlowRunAssignee {
 	 *
 	 * @return boolean Whether the actor may answer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function matchesLegacyString(string $actor, string $assignee): bool {
 		if ($actor === $assignee) {
@@ -335,7 +335,7 @@ class FlowRunAssignee {
 	 *
 	 * @return boolean Whether the actor may answer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::from()` and
 	 * `listFrom()` are NAMED CONSTRUCTORS on a value object, which is the

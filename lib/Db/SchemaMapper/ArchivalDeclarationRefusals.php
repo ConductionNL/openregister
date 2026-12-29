@@ -197,15 +197,30 @@ final class ArchivalDeclarationRefusals {
 			return;
 		}
 
+		$this->refuseProfileFaults(schema: $schema, blocks: $blocks);
+	}//end checkAnonymisationProfile()
+
+	/**
+	 * Report the faults of a declared profile: declared in both places, or a plan that does not hold.
+	 *
+	 * @param Schema                                       $schema The schema that declares the profile.
+	 * @param array{0: array<mixed>, 1: array<mixed>|null} $blocks The archival annotation, then the archive block.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	private function refuseProfileFaults(Schema $schema, array $blocks): void {
+		$inArchival = self::declaresProfile(block: $blocks[0]);
 		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-archival');
-		if ($inArchival === true && $inArchive === true) {
+		if ($inArchival === true && self::declaresProfile(block: $blocks[1]) === true) {
 			$this->refuseDoubleProfile(annotation: $annotation);
 		}
 
 		$annotation->faults()->refuseWith(
 			messages: self::planRefusals(schema: $schema, block: self::declaredBlock(blocks: $blocks, inArchival: $inArchival))
 		);
-	}//end checkAnonymisationProfile()
+	}//end refuseProfileFaults()
 
 	/**
 	 * Whether a block declares the anonymisation profile.

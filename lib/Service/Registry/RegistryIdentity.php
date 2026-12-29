@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Registry;
  * The registry (`brp`, `kvk`, ...) and the identity value (a BSN, a KvK
  * number) a subscription is keyed on and an update is addressed to.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 final class RegistryIdentity {
 
@@ -38,7 +38,7 @@ final class RegistryIdentity {
 	 * @param string $registry      The registry id.
 	 * @param string $identityValue The identity value within that registry.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function __construct(
 		public readonly string $registry,
