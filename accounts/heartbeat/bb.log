@@ -1867,3 +1867,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:31:52Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:32:18Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T14:34:51Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:23:22Z bb-8 end ConductionNL/learniq#3614 reviews: buildiq#2765 APPROVE, opencatalogi#4053 APPROVE, keepiq#2742 FIXED (eslint import order), shillinq#4889 FIXED (main merged in, 32 conflicts); slices learniq#4147 CheckInMessages, learniq#4149 LessonLabels
+- 2026-12-29T15:23:22Z bb-8 run-end 48m reason:other: 55-minute window used (GitHub rate limit paused the run 8 minutes; the rest of the review queue was claimed by siblings) stories:ConductionNL/learniq#3614
