@@ -72,7 +72,7 @@ final class MapNodeMappingResolver
 		// reference" while the row sat there matching two of the four.
 		try {
 			return $this->mapper->find($reference);
-		} catch (\Exception $e) {
+		} catch (Throwable $e) {
 			// Fall through to the reference lookup below.
 		}
 

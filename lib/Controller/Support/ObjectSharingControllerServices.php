@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the object sharing API.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingControllerServices {
 
@@ -92,7 +92,7 @@ final class ObjectSharingControllerServices {
 	 * @param ObjectSharingReads  $reads  The object targets and the logger.
 	 * @param ObjectSharingWrites $writes The grant stores and the granter.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(ObjectSharingReads $reads, ObjectSharingWrites $writes) {
 		$this->objectService = $reads->targets->objectService;

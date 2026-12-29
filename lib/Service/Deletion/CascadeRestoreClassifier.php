@@ -77,21 +77,43 @@ final class CascadeRestoreClassifier {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function classify(AuditRecordInterface $row, CascadeRestoreContext $context): CascadeRestoreItem {
-		$uuid   = (string)$row->getObjectUuid();
-		$object = $context->objectOf(uuid: $uuid);
+		$object = $context->objectOf(uuid: (string)$row->getObjectUuid());
 		if ($object === null) {
-			$schema = $row->getSchema();
-			if ($schema !== null) {
-				$schema = (string)$schema;
-			}
-
-			return $this->items->destroyed(uuid: $uuid, schema: $schema);
+			return $this->destroyed(row: $row);
 		}
 
 		if ($row->getAction() === CascadeRestoreService::ACTION_CASCADE_DELETE) {
 			return $this->classifyDependant(object: $object, context: $context);
 		}
 
+		return $this->classifySurvivor(row: $row, object: $object);
+	}//end classify()
+
+	/**
+	 * The item of an object that no longer exists: destroyed, named by its audit row.
+	 *
+	 * @param AuditRecordInterface $row The object's audit row.
+	 *
+	 * @return CascadeRestoreItem The destroyed item.
+	 */
+	private function destroyed(AuditRecordInterface $row): CascadeRestoreItem {
+		$schema = $row->getSchema();
+		if ($schema !== null) {
+			$schema = (string)$schema;
+		}
+
+		return $this->items->destroyed(uuid: (string)$row->getObjectUuid(), schema: $schema);
+	}//end destroyed()
+
+	/**
+	 * The item of an object that survived the delete: its verdict, writable when it is to be relinked.
+	 *
+	 * @param AuditRecordInterface $row    The object's audit row.
+	 * @param ObjectEntity         $object The object as it is now.
+	 *
+	 * @return CascadeRestoreItem The survivor's item.
+	 */
+	private function classifySurvivor(AuditRecordInterface $row, ObjectEntity $object): CascadeRestoreItem {
 		$verdict = $this->verdicts->survivorVerdict(row: $row, object: $object);
 		$item    = $this->items->item(object: $object, verdict: $verdict);
 		if ($verdict->class !== CascadeRestoreService::CLASS_RELINK) {
@@ -99,7 +121,7 @@ final class CascadeRestoreClassifier {
 		}
 
 		return $this->items->writable(item: $item, object: $object);
-	}//end classify()
+	}//end classifySurvivor()
 
 	/**
 	 * Whether a dependant's deletion belongs to the root's: within the cascade span before it.

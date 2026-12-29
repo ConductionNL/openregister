@@ -115,12 +115,7 @@ class NotificationRecipientAnswerController extends Controller {
 	 * @return array|null
 	 */
 	private function answerFor(array $query): ?array {
-		return $this->answers->answer(
-			userId: $query['user'],
-			schemaSlug: $query['schema'],
-			notificationKey: $query['notification'],
-			scopes: $this->scopes()
-		);
+		return $this->answers->answer(question: $query, scopes: $this->scopes());
 	}//end answerFor()
 
 	/**

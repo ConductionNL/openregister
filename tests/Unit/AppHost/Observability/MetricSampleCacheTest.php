@@ -41,7 +41,7 @@ final class MetricSampleCacheTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testRoundTrip(): void {
+	public function testEncodedSamplesDecodeToEqualSamples(): void {
 		$codec   = new MetricSampleCache();
 		$sample  = new MetricSample(name: 'jobs', type: 'gauge', help: 'Open jobs', samples: [['labels' => ['q' => 'a'], 'value' => 3]]);
 		$payload = $codec->encodeSamples(samples: [$sample]);
@@ -53,7 +53,7 @@ final class MetricSampleCacheTest extends TestCase {
 		$this->assertSame('gauge', $restored[0]->type);
 		$this->assertSame('Open jobs', $restored[0]->help);
 		$this->assertSame([['labels' => ['q' => 'a'], 'value' => 3]], $restored[0]->samples);
-	}//end testRoundTrip()
+	}//end testEncodedSamplesDecodeToEqualSamples()
 
 	/**
 	 * A missing, malformed or partial payload reads as no cached payload.
@@ -73,7 +73,7 @@ final class MetricSampleCacheTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testDefaults(): void {
+	public function testMissingHelpAndSamplesDefaultToEmpty(): void {
 		$restored = (new MetricSampleCache())->cachedSamples(
 			cache: $this->cache(value: '[{"name":"a","type":"counter","samples":5}]'),
 			cacheKey: 'k'
@@ -81,5 +81,5 @@ final class MetricSampleCacheTest extends TestCase {
 		$this->assertNotNull($restored);
 		$this->assertSame('', $restored[0]->help);
 		$this->assertSame([], $restored[0]->samples);
-	}//end testDefaults()
+	}//end testMissingHelpAndSamplesDefaultToEmpty()
 }//end class

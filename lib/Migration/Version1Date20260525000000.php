@@ -52,6 +52,34 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525000000 extends SimpleMigrationStep {
 	/**
+	 * The columns of a newly created table, in order: name => [type, options].
+	 */
+	private const CREATE_COLUMNS = [
+		'id'          => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid' => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id' => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'   => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'board_id'    => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'stack_id'    => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'card_id'     => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'card_title'  => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+		'due_date'    => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'labels'      => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'assignees'   => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'linked_by'   => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'   => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The Tier-2 columns an older deck_links table may lack, after schema_id: name => [type, options].
+	 */
+	private const TIER_TWO_COLUMNS = [
+		'due_date'  => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'labels'    => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'assignees' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -62,10 +90,6 @@ class Version1Date20260525000000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_deck_links') === false) {
 			$this->createDeckLinksTable(schema: $schema, output: $output);
@@ -91,19 +115,9 @@ class Version1Date20260525000000 extends SimpleMigrationStep {
 	private function createDeckLinksTable(ISchemaWrapper $schema, IOutput $output): void {
 		$table = $schema->createTable('openregister_deck_links');
 
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('board_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('stack_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('card_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('card_title', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('due_date', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('labels', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('assignees', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $options]) {
+			$table->addColumn($name, $type, $options);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'card_id'], 'idx_deck_object_card');
@@ -123,38 +137,35 @@ class Version1Date20260525000000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendDeckLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_deck_links');
-		$changed = false;
-
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_deck_schema');
-			$output->info('Added schema_id column to openregister_deck_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('due_date') === false) {
-			$table->addColumn('due_date', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added due_date column to openregister_deck_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('labels') === false) {
-			$table->addColumn('labels', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added labels column to openregister_deck_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('assignees') === false) {
-			$table->addColumn('assignees', Types::TEXT, ['notnull' => false, 'default' => null]);
-			$output->info('Added assignees column to openregister_deck_links');
-			$changed = true;
+		$table   = $schema->getTable('openregister_deck_links');
+		$changed = $this->addSchemaId(table: $table, output: $output);
+		foreach (self::TIER_TWO_COLUMNS as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, $type, $options);
+				$output->info("Added $name column to openregister_deck_links");
+				$changed = true;
+			}
 		}
 
 		return $changed;
 	}//end extendDeckLinksTable()
+
+	/**
+	 * Add the schema_id column with its index when the column is missing.
+	 *
+	 * @param object  $table  The deck links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		if ($table->hasColumn('schema_id') === true) {
+			return false;
+		}
+
+		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+		$table->addIndex(['schema_id'], 'idx_deck_schema');
+		$output->info('Added schema_id column to openregister_deck_links');
+		return true;
+	}//end addSchemaId()
 }//end class
