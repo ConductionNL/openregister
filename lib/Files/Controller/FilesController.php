@@ -56,8 +56,6 @@ use OCA\OpenRegister\Files\Service\File\OfficeOpenRequest;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Files\Service\File\FileMetadataFormHandler;
 use OCA\OpenRegister\Files\Service\File\PreviewSize;
-use OCA\OpenRegister\Service\FileServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Files\Service\File\AttachNodeHandler;
 use OCA\OpenRegister\Files\Service\Integration\AttachTargetFilter;
@@ -85,7 +83,6 @@ use OCP\AppFramework\Http\StreamResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Lock\LockedException as NcLockedException;
 use OCP\IL10N;
@@ -130,29 +127,11 @@ class FilesController extends Controller {
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 
 	/**
-	 * File service for handling file operations
+	 * The file store: the file and object services, the root folder, the file mapper and the URL file source.
 	 *
-	 * Handles file storage, retrieval, and management operations.
-	 *
-	 * @var FileServiceInterface File service instance
+	 * @var FileStore
 	 */
-	private readonly FileServiceInterface $fileService;
-
-	/**
-	 * Object service for handling object operations
-	 *
-	 * Used to validate object existence and permissions.
-	 *
-	 * @var ObjectOperationsInterface Object service instance
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * The root folder.
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $rootFolder;
+	private readonly FileStore $store;
 
 	/**
 	 * The user manager.
@@ -167,13 +146,6 @@ class FilesController extends Controller {
 	 * @var IEventDispatcher
 	 */
 	private readonly IEventDispatcher $eventDispatcher;
-
-	/**
-	 * The file mapper.
-	 *
-	 * @var ?\OCA\OpenRegister\Files\Db\FileMapperInterface
-	 */
-	private readonly ?\OCA\OpenRegister\Files\Db\FileMapperInterface $fileMapper;
 
 	/**
 	 * Access, write, restriction, move, seal and malware checks plus the file audit; each is null when absent.
@@ -211,13 +183,6 @@ class FilesController extends Controller {
 	private readonly ?AttachNodeHandler $attachNodeHandler;
 
 	/**
-	 * Fetches a file to create from a URL (files-create-from-url).
-	 *
-	 * @var ?UrlFileSource
-	 */
-	private readonly ?UrlFileSource $urlFileSource;
-
-	/**
 	 * Constructor
 	 *
 	 * Initializes controller with required dependencies for file operations.
@@ -234,7 +199,7 @@ class FilesController extends Controller {
 	) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->adoptStore(store: $services->store);
+		$this->store = $services->store;
 		$this->userManager = $services->platform->userManager;
 		$this->eventDispatcher = $services->platform->eventDispatcher;
 		$this->guards = $services->guards;
@@ -243,22 +208,6 @@ class FilesController extends Controller {
 		$this->officeSessionService = $services->editing->officeSessionService;
 		$this->attachNodeHandler = $services->editing->attachNodeHandler;
 	}//end __construct()
-
-	/**
-	 * Take the file store this controller works with: the root folder, the file mapper,
-	 * the URL file source and the file and object services.
-	 *
-	 * @param FileStore $store The file store.
-	 *
-	 * @return void
-	 */
-	private function adoptStore(FileStore $store): void {
-		$this->rootFolder    = $store->rootFolder;
-		$this->fileMapper    = $store->fileMapper;
-		$this->urlFileSource = $store->urlFileSource;
-		$this->fileService   = $store->fileService;
-		$this->objectService = $store->objectService;
-	}//end adoptStore()
 
 	/**
 	 * Check whether the current request comes from an unauthenticated (anonymous) caller.
@@ -338,8 +287,8 @@ class FilesController extends Controller {
 	 */
 	private function setObjectContext(string $register, string $schema): void {
 		// REGISTER FIRST — see the docblock above. Do not reorder.
-		$this->objectService->setRegister($register);
-		$this->objectService->setSchema($schema);
+		$this->store->objectService->setRegister($register);
+		$this->store->objectService->setSchema($schema);
 	}//end setObjectContext()
 
 	/**
@@ -475,7 +424,7 @@ class FilesController extends Controller {
 	 */
 	private function lookUpRouted(FileObjectRoute $route): mixed {
 		return (new WriteCause())->asLookup(
-			fn () => $this->objectService->find(
+			fn () => $this->store->objectService->find(
 				id: $route->id,
 				options: new ObjectFindOptions(register: $route->register, schema: $route->schema),
 				_rbac: true
@@ -546,9 +495,9 @@ class FilesController extends Controller {
 			);
 		}
 
-		$handler = ($this->attachNodeHandler ?? new AttachNodeHandler(fileService: $this->fileService));
+		$handler = ($this->attachNodeHandler ?? new AttachNodeHandler(fileService: $this->store->fileService));
 		$result = $handler->attach(object: $object, node: $node);
-		$attached = array_map(fn ($file) => $this->fileService->formatFile($file), $result['attached']);
+		$attached = array_map(fn ($file) => $this->store->fileService->formatFile($file), $result['attached']);
 
 		return new JSONResponse(data: ['attached' => $attached, 'skipped' => $result['skipped']]);
 	}//end attachCallerNode()
@@ -598,12 +547,12 @@ class FilesController extends Controller {
 			savedAt: new DateTimeImmutable()
 		));
 
-		$file = $this->fileService->addFile(
+		$file = $this->store->fileService->addFile(
 			target: new FileTarget(object: $object),
 			upload: new FileUpload(fileName: $transcript['filename'], content: $transcript['content'], share: false)
 		);
 
-		return new JSONResponse(data: $this->fileService->formatFile($file));
+		return new JSONResponse(data: $this->store->fileService->formatFile($file));
 	}//end savePostedChat()
 
 	/**
@@ -620,7 +569,7 @@ class FilesController extends Controller {
 		}
 
 		try {
-			$nodes = $this->rootFolder->getUserFolder($uid)->getById($nodeId);
+			$nodes = $this->store->rootFolder->getUserFolder($uid)->getById($nodeId);
 		} catch (\Throwable) {
 			return null;
 		}
@@ -683,8 +632,8 @@ class FilesController extends Controller {
 	 * @throws FileActionRefusal With 404 when there is none.
 	 */
 	private function routedObject(string $id): ObjectEntity {
-		$this->objectService->setObject($id);
-		$object = $this->objectService->getObject();
+		$this->store->objectService->setObject($id);
+		$object = $this->store->objectService->getObject();
 		if ($object === null) {
 			throw new FileActionRefusal(message: 'Object not found', code: 404);
 		}
@@ -703,7 +652,7 @@ class FilesController extends Controller {
 	 * @throws FileActionRefusal With 404 when the object has no such file.
 	 */
 	private function routedFile(ObjectEntity $object, int $fileId): File {
-		$file = $this->fileService->getFile(object: $object, file: $fileId);
+		$file = $this->store->fileService->getFile(object: $object, file: $fileId);
 		if ($file === null) {
 			throw new FileActionRefusal(message: 'File not found', code: 404);
 		}
@@ -834,7 +783,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function scannedUpload(File $file, array $verdict): JSONResponse {
-		$formatted = $this->fileService->formatFile($file);
+		$formatted = $this->store->fileService->formatFile($file);
 		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end scannedUpload()
 
@@ -904,7 +853,7 @@ class FilesController extends Controller {
 	 */
 	private function countDownload(int $fileId): void {
 		try {
-			$this->fileMapper?->incrementDownloadCount(fileId: $fileId);
+			$this->store->fileMapper?->incrementDownloadCount(fileId: $fileId);
 		} catch (\Throwable) {
 			// This controller has no logger; the download goes on.
 		}
@@ -982,7 +931,7 @@ class FilesController extends Controller {
 		}
 
 		$files = $this->readableFiles(route: $route, object: $object, sharedFilesOnly: $isAnonymous);
-		$page  = $this->fileService->formatFiles(files: $files, requestParams: $this->request->getParams());
+		$page  = $this->store->fileService->formatFiles(files: $files, requestParams: $this->request->getParams());
 		if ($isAnonymous === true) {
 			return $page;
 		}
@@ -1003,7 +952,7 @@ class FilesController extends Controller {
 	private function readableFiles(FileObjectRoute $route, ?ObjectEntity $object, bool $sharedFilesOnly): array {
 		// A slug names THIS schema's object (#4037). The raw identifier would be looked
 		// up across every table; only the legacy wiring without the access guard passes it.
-		$files = $this->fileService->getFiles(object: ($object ?? $route->id), sharedFilesOnly: $sharedFilesOnly);
+		$files = $this->store->fileService->getFiles(object: ($object ?? $route->id), sharedFilesOnly: $sharedFilesOnly);
 		if ($this->guards->access->fileRestrictions !== null) {
 			$files = $this->guards->access->fileRestrictions->readableNodes(nodes: $files);
 		}
@@ -1118,7 +1067,7 @@ class FilesController extends Controller {
 	 */
 	private function objectWithoutChecks(FileObjectRoute $route): mixed {
 		return (new WriteCause())->asLookup(
-			fn () => $this->objectService->find(
+			fn () => $this->store->objectService->find(
 				id: $route->id,
 				options: new ObjectFindOptions(register: $route->register, schema: $route->schema, audit: false),
 				_rbac: false,
@@ -1155,8 +1104,8 @@ class FilesController extends Controller {
 		$this->setObjectContext(register: $register, schema: $schema);
 
 		try {
-			$this->objectService->setObject($id);
-			$object = $this->objectService->getObject();
+			$this->store->objectService->setObject($id);
+			$object = $this->store->objectService->getObject();
 
 			// SEC-CTRL-5: the object read rule decides for authenticated callers
 			// (404 when they may not read it). Anonymous callers are gated
@@ -1200,7 +1149,7 @@ class FilesController extends Controller {
 	 * @throws FileActionRefusal With 404 when there is no such file, 403 for an anonymous caller when it is not published.
 	 */
 	private function shownFile(?ObjectEntity $object, int $fileId): File {
-		$file = ($this->fileService->getFile(object: $object, file: $fileId) ?? $this->fileInObjectFolder(object: $object, fileId: $fileId));
+		$file = ($this->store->fileService->getFile(object: $object, file: $fileId) ?? $this->fileInObjectFolder(object: $object, fileId: $fileId));
 		if ($file === null) {
 			throw new FileActionRefusal(message: 'File not found', code: 404);
 		}
@@ -1248,7 +1197,7 @@ class FilesController extends Controller {
 			return true;
 		}
 
-		return ($this->fileMapper !== null && $this->fileMapper->isFilePublished($fileId) === true);
+		return ($this->store->fileMapper !== null && $this->store->fileMapper->isFilePublished($fileId) === true);
 	}//end callerMayFetch()
 
 	/**
@@ -1310,7 +1259,7 @@ class FilesController extends Controller {
 				return null;
 			}
 
-			return $this->firstFile(nodes: $this->rootFolder->getUserFolder($user->getUID())->getById($fileId));
+			return $this->firstFile(nodes: $this->store->rootFolder->getUserFolder($user->getUID())->getById($fileId));
 		} catch (Exception $e) {
 			return null;
 		}
@@ -1415,7 +1364,7 @@ class FilesController extends Controller {
 		}
 
 		$verdict = $this->malwareCheck()->scanPosted(fileName: $posted->fileName, content: $posted->content);
-		$file = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $posted);
+		$file = $this->store->fileService->addFile(target: new FileTarget(object: $object), upload: $posted);
 		$this->dispatchFileAdded(object: $object, file: $file);
 
 		return $this->scannedUpload(file: $file, verdict: $verdict);
@@ -1489,7 +1438,10 @@ class FilesController extends Controller {
 	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
 		$fetched = $this->urlSource()->fetch(url: $this->postedSourceUrl(data: $this->request->getParams()), fileName: $posted->fileName);
 		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
-		$file    = $this->fileService->addFile(target: new FileTarget(object: $object), upload: $this->fetchedUpload(posted: $posted, fetched: $fetched));
+		$file    = $this->store->fileService->addFile(
+			target: new FileTarget(object: $object),
+			upload: $this->fetchedUpload(posted: $posted, fetched: $fetched)
+		);
 		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->guards->access->fileAuditHandler?->logFileAction(
@@ -1499,7 +1451,7 @@ class FilesController extends Controller {
 			data: $fetched->metadata()
 		);
 
-		$formatted = $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched);
+		$formatted = $this->withProvenance(formatted: $this->store->fileService->formatFile($file), fetched: $fetched);
 		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
 	}//end addFetchedFile()
 
@@ -1523,11 +1475,11 @@ class FilesController extends Controller {
 	 * @throws FileActionRefusal With 400 when fetching is not available.
 	 */
 	private function urlSource(): UrlFileSource {
-		if ($this->urlFileSource === null) {
+		if ($this->store->urlFileSource === null) {
 			throw new FileActionRefusal(message: 'Creating a file from a URL is not available', code: 400);
 		}
 
-		return $this->urlFileSource;
+		return $this->store->urlFileSource;
 	}//end urlSource()
 
 	/**
@@ -1672,7 +1624,7 @@ class FilesController extends Controller {
 		$data = $this->request->getParams();
 		$this->requireNameAndContent(data: $data);
 		$verdict = $this->malwareCheck()->scanPosted(fileName: (string)$data['name'], content: (string)$data['content']);
-		$file = $this->fileService->saveFile(
+		$file = $this->store->fileService->saveFile(
 			objectEntity: $object,
 			upload: new FileUpload(
 				fileName: $data['name'],
@@ -1778,7 +1730,7 @@ class FilesController extends Controller {
 			return $refused;
 		}
 
-		$formattedFiles = $this->fileService->formatFiles(files: $outcome['stored'], requestParams: $this->request->getParams());
+		$formattedFiles = $this->store->fileService->formatFiles(files: $outcome['stored'], requestParams: $this->request->getParams());
 
 		// A fully stored batch keeps the bare-list body and 200, so existing clients are untouched.
 		if (empty($outcome['rejected']) === true) {
@@ -2076,7 +2028,7 @@ class FilesController extends Controller {
 
 		$check = $this->malwareCheck();
 		$verdict = $check->scanPosted(fileName: $fileName, content: $content);
-		$stored = $this->fileService->addFile(
+		$stored = $this->store->fileService->addFile(
 			target: new FileTarget(object: $object),
 			upload: new FileUpload(fileName: $fileName, content: $content, share: $file['share'], tags: $file['tags'])
 		);
@@ -2187,7 +2139,7 @@ class FilesController extends Controller {
 			$verdict = $this->malwareCheck()->scanPosted(fileName: $fileName, content: $content);
 		}
 
-		$result = $this->fileService->overwriteFile(overwrite: $this->postedOverwrite(fileId: $fileId, data: $data));
+		$result = $this->store->fileService->overwriteFile(overwrite: $this->postedOverwrite(fileId: $fileId, data: $data));
 
 		return $this->updatedAnswer(file: $result, verdict: $verdict);
 	}//end updateFromRequest()
@@ -2205,7 +2157,7 @@ class FilesController extends Controller {
 			filePath: $fileId,
 			content: $data['content'] ?? null,
 			tags: $data['tags'] ?? [],
-			object: $this->objectService->getObject()
+			object: $this->store->objectService->getObject()
 		);
 	}//end postedOverwrite()
 
@@ -2222,7 +2174,7 @@ class FilesController extends Controller {
 			return $this->scannedUpload(file: $file, verdict: $verdict);
 		}
 
-		return new JSONResponse(data: $this->fileService->formatFile($file));
+		return new JSONResponse(data: $this->store->fileService->formatFile($file));
 	}//end updatedAnswer()
 
 	/**
@@ -2255,8 +2207,8 @@ class FilesController extends Controller {
 			// ADR-005 / gate-7: enforce object-level RBAC before deleting files.
 			$route = new FileObjectRoute(register: $register, schema: $schema, id: $id);
 			$this->ensureObjectAccess(check: (new FileAccessCheck(route: $route))->forRemoving()->onFile(fileId: $fileId));
-			$this->objectService->setObject($id);
-			$result = $this->fileService->deleteFile(file: $fileId, object: $this->objectService->getObject());
+			$this->store->objectService->setObject($id);
+			$result = $this->store->fileService->deleteFile(file: $fileId, object: $this->store->objectService->getObject());
 
 			return new JSONResponse(data: ['success' => $result]);
 		} catch (Exception $e) {
@@ -2372,7 +2324,7 @@ class FilesController extends Controller {
 	 * @throws Exception When the file cannot be read.
 	 */
 	private function digestVerdict(int $fileId): JSONResponse {
-		$file = $this->fileService->getFileById($fileId);
+		$file = $this->store->fileService->getFileById($fileId);
 		if ($file === null) {
 			throw new FileActionRefusal(message: 'File not found', code: 404);
 		}
@@ -2406,7 +2358,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	private function streamById(int $fileId): \OCP\AppFramework\Http\StreamResponse {
-		$file = $this->fileService->getFileById($fileId);
+		$file = $this->store->fileService->getFileById($fileId);
 		if ($file === null) {
 			throw new FileActionRefusal(message: 'File not found', code: 404);
 		}
@@ -2417,7 +2369,7 @@ class FilesController extends Controller {
 		// Record download (counter + audit). Best-effort.
 		$this->recordDownloadEvent(file: $file, object: $object);
 
-		$response = $this->fileService->streamFile($file);
+		$response = $this->store->fileService->streamFile($file);
 		if ($reprDigest !== null) {
 			$response->addHeader('Repr-Digest', $reprDigest);
 		}
@@ -2500,7 +2452,7 @@ class FilesController extends Controller {
 		}
 
 		try {
-			return $this->rootFolder->getUserFolder($uid)->getFirstNodeById((int)$file->getId()) === null;
+			return $this->store->rootFolder->getUserFolder($uid)->getFirstNodeById((int)$file->getId()) === null;
 		} catch (\Throwable $e) {
 			return true;
 		}
@@ -2514,11 +2466,11 @@ class FilesController extends Controller {
 	 * @return ObjectEntity|false|null The object; false for a managed file no object owns; null for any other file.
 	 */
 	private function managedFileObject(File $file): ObjectEntity|false|null {
-		if ($this->fileService->isManagedFile(node: $file) === false) {
+		if ($this->store->fileService->isManagedFile(node: $file) === false) {
 			return null;
 		}
 
-		return ($this->fileService->findObjectForFile(file: $file) ?? false);
+		return ($this->store->fileService->findObjectForFile(file: $file) ?? false);
 	}//end managedFileObject()
 
 	/**
@@ -2681,13 +2633,13 @@ class FilesController extends Controller {
 		$data = $this->request->getParams();
 		$newName = $data['name'] ?? '';
 		$names = ['oldName' => $data['oldName'] ?? '', 'newName' => $newName];
-		$file = $this->fileService->renameAttachedFile(rename: new FileRename(object: $target->object, fileId: $target->fileId, newName: $newName));
+		$file = $this->store->fileService->renameAttachedFile(rename: new FileRename(object: $target->object, fileId: $target->fileId, newName: $newName));
 
 		// Audit trail entry (best-effort -- handler swallows failures).
-		$this->fileService->getAuditHandler()->logFileAction(object: $target->object, fileId: $target->fileId, action: 'file.renamed', data: $names);
+		$this->store->fileService->getAuditHandler()->logFileAction(object: $target->object, fileId: $target->fileId, action: 'file.renamed', data: $names);
 		$this->eventDispatcher->dispatchTyped(new FileRenamedEvent(objectUuid: $target->object->getUuid(), fileId: $target->fileId, data: $names));
 
-		return new JSONResponse(data: $this->fileService->formatFile($file));
+		return new JSONResponse(data: $this->store->fileService->formatFile($file));
 	}//end renameTarget()
 
 	/**
@@ -2811,7 +2763,7 @@ class FilesController extends Controller {
 		}
 
 		$file = $this->runTransfer(transfer: $transfer);
-		return new JSONResponse(data: $this->fileService->formatFile($file), statusCode: $transfer->successStatus());
+		return new JSONResponse(data: $this->store->fileService->formatFile($file), statusCode: $transfer->successStatus());
 	}//end transferFile()
 
 	/**
@@ -2826,8 +2778,8 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function resolveTransferSource(FileTransfer $transfer): ?JSONResponse {
-		$this->objectService->setObject($transfer->route->id);
-		$transfer->source = $this->objectService->getObject();
+		$this->store->objectService->setObject($transfer->route->id);
+		$transfer->source = $this->store->objectService->getObject();
 		if ($transfer->source === null) {
 			return new JSONResponse(data: ['error' => $this->translate(text: 'Source object not found')], statusCode: 404);
 		}
@@ -2875,8 +2827,8 @@ class FilesController extends Controller {
 	private function loadTransferTarget(FileTransfer $transfer, FileObjectRoute $route): ?JSONResponse {
 		$this->ensureObjectAccess(check: new FileAccessCheck(route: $route));
 		$this->setObjectContext(register: $route->register, schema: $route->schema);
-		$this->objectService->setObject($route->id);
-		$transfer->target = $this->objectService->getObject();
+		$this->store->objectService->setObject($route->id);
+		$transfer->target = $this->store->objectService->getObject();
 		if ($transfer->target === null) {
 			return new JSONResponse(data: ['error' => $this->translate(text: 'Target object not found')], statusCode: 404);
 		}
@@ -2919,12 +2871,12 @@ class FilesController extends Controller {
 	 */
 	private function transferredFile(FileTransfer $transfer): File {
 		if ($transfer->isMove() === true) {
-			return $this->fileService->moveAttachedFile(
+			return $this->store->fileService->moveAttachedFile(
 				transfer: new AttachedFileTransfer(source: $transfer->source, fileId: $transfer->fileId, target: $transfer->target)
 			);
 		}
 
-		return $this->fileService->copyAttachedFile(
+		return $this->store->fileService->copyAttachedFile(
 			transfer: new AttachedFileTransfer(source: $transfer->source, fileId: $transfer->fileId, target: $transfer->target)
 		);
 	}//end transferredFile()
@@ -2940,7 +2892,7 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function auditTransfer(FileTransfer $transfer, File $file): void {
-		$auditHandler = $this->fileService->getAuditHandler();
+		$auditHandler = $this->store->fileService->getAuditHandler();
 		$out = [
 			'targetObjectUuid' => $transfer->target->getUuid(),
 			'targetRegister' => $transfer->targetRegister,
@@ -2980,7 +2932,7 @@ class FilesController extends Controller {
 			$this->ensureObjectAccess(check: (new FileAccessCheck(route: $route))->forReading()->onFile(fileId: $fileId));
 			$file = $this->routedFile(object: $this->routedObject(id: $id), fileId: $fileId);
 
-			return new JSONResponse(data: $this->fileService->getVersioningHandler()->listVersions($file));
+			return new JSONResponse(data: $this->store->fileService->getVersioningHandler()->listVersions($file));
 		} catch (NotAuthorizedException | FileActionRefusal $e) {
 			return $this->actionFailed(e: $e);
 		} catch (Exception $e) {
@@ -3030,11 +2982,11 @@ class FilesController extends Controller {
 	 */
 	private function restoreTarget(FileActionTarget $target, string $versionId): JSONResponse {
 		$file = $this->routedFile(object: $target->object, fileId: $target->fileId);
-		$this->fileService->getVersioningHandler()->restoreVersion($file, $versionId);
+		$this->store->fileService->getVersioningHandler()->restoreVersion($file, $versionId);
 		$version = ['versionId' => $versionId];
 
 		// Audit trail entry (best-effort -- handler swallows failures).
-		$this->fileService->getAuditHandler()->logFileAction(
+		$this->store->fileService->getAuditHandler()->logFileAction(
 			object: $target->object,
 			fileId: $target->fileId,
 			action: 'file.version_restored',
@@ -3044,7 +2996,7 @@ class FilesController extends Controller {
 			new FileVersionRestoredEvent(objectUuid: $target->object->getUuid(), fileId: $target->fileId, data: $version)
 		);
 
-		return new JSONResponse(data: $this->fileService->formatFile($file));
+		return new JSONResponse(data: $this->store->fileService->formatFile($file));
 	}//end restoreTarget()
 
 	/**
@@ -3097,10 +3049,10 @@ class FilesController extends Controller {
 	 * @return JSONResponse The lock.
 	 */
 	private function lockTarget(FileActionTarget $target): JSONResponse {
-		$result = $this->fileService->getLockHandler()->lockFile($target->fileId);
+		$result = $this->store->fileService->getLockHandler()->lockFile($target->fileId);
 
 		// Audit trail entry (best-effort -- handler swallows failures).
-		$this->fileService->getAuditHandler()->logFileAction(object: $target->object, fileId: $target->fileId, action: 'file.locked', data: $result);
+		$this->store->fileService->getAuditHandler()->logFileAction(object: $target->object, fileId: $target->fileId, action: 'file.locked', data: $result);
 		$this->eventDispatcher->dispatchTyped(new FileLockedEvent(objectUuid: $target->object->getUuid(), fileId: $target->fileId, data: $result));
 
 		return new JSONResponse(data: $result);
@@ -3157,9 +3109,9 @@ class FilesController extends Controller {
 	 */
 	private function unlockTarget(FileActionTarget $target): JSONResponse {
 		$force = $this->parseBool(value: $this->request->getParams()['force'] ?? false);
-		$result = $this->fileService->getLockHandler()->unlockFile($target->fileId, $force);
+		$result = $this->store->fileService->getLockHandler()->unlockFile($target->fileId, $force);
 
-		$this->fileService->getAuditHandler()->logFileAction(
+		$this->store->fileService->getAuditHandler()->logFileAction(
 			object: $target->object,
 			fileId: $target->fileId,
 			action: $this->unlockAuditAction(force: $force),
@@ -3244,7 +3196,7 @@ class FilesController extends Controller {
 		$fileIds = $data['fileIds'] ?? [];
 		$this->refuseRestrictedFiles(fileIds: (array)$fileIds);
 
-		$handler = $this->fileService->getBatchHandler();
+		$handler = $this->store->fileService->getBatchHandler();
 		$result = $handler->runBatch(
 			request: new FileBatchRequest(object: $object, action: $data['action'] ?? '', params: $data),
 			fileIds: $fileIds
@@ -3335,7 +3287,7 @@ class FilesController extends Controller {
 			width: (int)($this->request->getParam('width') ?? 256),
 			height: (int)($this->request->getParam('height') ?? 256)
 		);
-		$preview = $this->fileService->getPreviewHandler()->getPreview(file: $file, size: $size);
+		$preview = $this->store->fileService->getPreviewHandler()->getPreview(file: $file, size: $size);
 
 		$response = new StreamResponse($preview->read());
 		$response->addHeader('Content-Type', $preview->getMimeType());
@@ -3399,7 +3351,7 @@ class FilesController extends Controller {
 	 */
 	private function updatePostedMetadata(int $fileId): JSONResponse {
 		$data = $this->request->getParams();
-		$entity = $this->fileService->changeFileMetadata(
+		$entity = $this->store->fileService->changeFileMetadata(
 			change: new FileMetadataChange(
 				fileId: $fileId,
 				description: $this->postedText(data: $data, key: 'description'),
@@ -3500,7 +3452,7 @@ class FilesController extends Controller {
 			throw new FileActionRefusal(message: "Send the rows under 'files'.", code: 400);
 		}
 
-		$handler = new FileMetadataFormHandler(fileService: $this->fileService);
+		$handler = new FileMetadataFormHandler(fileService: $this->store->fileService);
 
 		return new JSONResponse(data: $handler->save(object: $object, entries: $entries));
 	}//end savePostedForm()
@@ -3551,11 +3503,11 @@ class FilesController extends Controller {
 			$labels = [];
 		}
 
-		$file = $this->fileService->overwriteFile(
+		$file = $this->store->fileService->overwriteFile(
 			overwrite: new FileOverwrite(filePath: $target->fileId, content: null, tags: $labels, object: $target->object)
 		);
 
-		return new JSONResponse(data: $this->fileService->formatFile($file));
+		return new JSONResponse(data: $this->store->fileService->formatFile($file));
 	}//end labelTarget()
 
 	/**
@@ -3680,7 +3632,7 @@ class FilesController extends Controller {
 	private function officeFile(ObjectEntity $object, int $fileId): File {
 		$this->refuseRestrictedFile(fileId: $fileId);
 
-		$file = $this->fileService->getFile(object: $object, file: $fileId);
+		$file = $this->store->fileService->getFile(object: $object, file: $fileId);
 		if ($file === null) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
 		}
