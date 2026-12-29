@@ -1232,7 +1232,7 @@ Event/ViewDeletedEvent.php,14,Event,Event,Event/ViewDeletedEvent.php,0,,Kernel
 Event/ViewUpdatedEvent.php,22,Event,Event,Event/ViewUpdatedEvent.php,0,,Kernel
 Event/WriteVetoState.php,25,Event,Event,Event/WriteVetoState.php,0,,Kernel
 Exception/AnalyzeRequestRejectedException.php,26,Exception,Exception,Exception/AnalyzeRequestRejectedException.php,0,,Kernel
-Exception/AppendOnlyException.php,35,Exception,Exception,Exception/AppendOnlyException.php,0,,Kernel
+Exception/AppendOnlyException.php,35,Exception,Exception,Exception/AppendOnlyException.php,0,,Core
 Exception/ArchivalImmutableException.php,39,Exception,Exception,Exception/ArchivalImmutableException.php,9,,Kernel
 Exception/TokenRateLimitExceededException.php,19,Exception,Exception,Exception/TokenRateLimitExceededException.php,0,,Kernel
 Exception/ArchiveNotOfferedException.php,15,Exception,Exception,Exception/ArchiveNotOfferedException.php,0,,Core
@@ -1326,7 +1326,7 @@ Exception/RelatedRowFilterNotSupportedException.php,6,Exception,Exception,Except
 Exception/RepairRefusedException.php,14,Exception,Exception,Exception/RepairRefusedException.php,0,,Configuration
 Exception/SanitizationException.php,26,Exception,Exception,Exception/SanitizationException.php,4,,Files
 Exception/SchemaImportException.php,31,Exception,Exception,Exception/SchemaImportException.php,0,,Kernel
-Exception/SchemaNotFoundException.php,9,Exception,Exception,Exception/SchemaNotFoundException.php,4,,Kernel
+Exception/SchemaNotFoundException.php,9,Exception,Exception,Exception/SchemaNotFoundException.php,4,,Core
 Exception/SchemaNotInRegisterException.php,70,Exception,Exception,Exception/SchemaNotInRegisterException.php,0,,Kernel
 Exception/SchemaRunConcurrencyException.php,6,Exception,Exception,Exception/SchemaRunConcurrencyException.php,0,,Core
 Exception/SearchTermSyntaxException.php,22,Exception,Exception,Exception/SearchTermSyntaxException.php,0,,Core
@@ -3905,10 +3905,10 @@ Service/Resilience/DependencyConsole.php,150,Service,Platform,Platform/Service/R
 Service/Resilience/DependencyUnavailableException.php,87,Service,Platform,Platform/Service/Resilience/DependencyUnavailableException.php,0,,Platform
 Service/Resilience/LoadSheddingSettings.php,181,Service,Platform,Platform/Service/Resilience/LoadSheddingSettings.php,0,,Platform
 Service/Resilience/Sheddable.php,15,Service,Platform,Platform/Service/Resilience/Sheddable.php,0,,Kernel
-Service/Resolver/Exception/MissingConfigException.php,27,Service,Service,Service/Resolver/Exception/MissingConfigException.php,20,,Kernel
-Service/Resolver/Exception/PropertyNotFoundException.php,45,Service,Service,Service/Resolver/Exception/PropertyNotFoundException.php,0,,Kernel
-Service/Resolver/Exception/RegisterNotFoundException.php,33,Service,Service,Service/Resolver/Exception/RegisterNotFoundException.php,0,,Kernel
-Service/Resolver/Exception/SchemaNotFoundException.php,33,Service,Service,Service/Resolver/Exception/SchemaNotFoundException.php,0,,Kernel
+Service/Resolver/Exception/MissingConfigException.php,27,Service,Service,Service/Resolver/Exception/MissingConfigException.php,20,,Core
+Service/Resolver/Exception/PropertyNotFoundException.php,45,Service,Service,Service/Resolver/Exception/PropertyNotFoundException.php,0,,Core
+Service/Resolver/Exception/RegisterNotFoundException.php,33,Service,Service,Service/Resolver/Exception/RegisterNotFoundException.php,0,,Core
+Service/Resolver/Exception/SchemaNotFoundException.php,33,Service,Service,Service/Resolver/Exception/SchemaNotFoundException.php,0,,Core
 Service/Resolver/RegisterSchemaPair.php,26,Service,Service,Service/Resolver/RegisterSchemaPair.php,0,,Core
 Service/RetentionPass.php,45,Service,Compliance,Compliance/Service/RetentionPass.php,0,,Compliance
 Service/RetentionService.php,465,Service,Compliance,Compliance/Service/RetentionService.php,4,46,Compliance
@@ -6267,9 +6267,9 @@ Command/ApiConformanceCommand.php,130,Command,Service,Service/Command/ApiConform
 Service/Oas/NlGovConformanceReport.php,200,Service,Service,Service/Oas/NlGovConformanceReport.php,0,,Core
 Service/Oas/NlGovConformanceService.php,110,Service,Service,Service/Oas/NlGovConformanceService.php,0,,Core
 Service/Oas/NlGovResponseProbe.php,380,Service,Service,Service/Oas/NlGovResponseProbe.php,0,,Core
-Service/Resolver/Exception/ResolverConfigException.php,,Service,,,,,Kernel
+Service/Resolver/Exception/ResolverConfigException.php,,Service,,,,,Core
 Service/Resolver/Exception/ResolverConfigKey.php,,Service,,,,,Kernel
-Service/Resolver/Exception/UnresolvedValueException.php,,Service,,,,,Kernel
+Service/Resolver/Exception/UnresolvedValueException.php,,Service,,,,,Core
 Kernel/Contracts/UnavailableServiceExceptionInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/CopySealerInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ExportKeySealersInterface.php,,Kernel,,,,,Kernel
