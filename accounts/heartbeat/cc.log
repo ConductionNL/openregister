@@ -1049,9 +1049,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T00:20:09Z cc-1 run-end 41m reason:other: time used; ladder items taken; slice claims blocked until the state clone was fetched deeper stories:ConductionNL/versioniq#1375
 2026-12-29T00:22:53Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:32:51Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T00:54:18Z cc-7 end ConductionNL/integriq#5783 measured the request floor (password hash, .github#1314) and integriq's per-write listener cost; branch feature/5783/object-event-sync-lookup at 3bd394be, no PR yet (no end-to-end gain proven); closed integriq#5298 (delivered by #5306, remainder is #5744); larpinq#1616, planninq#1874, stackiq#3462 marked in review
+- 2026-12-29T00:54:18Z cc-7 run-end 31m reason:other: time used, story continues; all queued reviews were claimed by siblings stories:ConductionNL/integriq#5298,ConductionNL/integriq#5783
 2026-12-29T00:40:59Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:44:36Z cc-8 end ConductionNL/.github#1175 #3430 prototyped partial (fork PR #148); openregister#20965 end-comment fix and #17477 merged in
 2026-12-29T00:48:37Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:17:24Z cc-2 end ConductionNL/learniq#3614 slice StandbySlotDefaultsStamp test, PR #4025; approved dossiq#10906, portaliq#5784, openregister#21008
 - 2026-12-29T01:17:24Z cc-2 run-end 28m reason:other: review queue and slice claims mostly held by siblings; 3 reviews approved, 1 coverage slice PR stories:ConductionNL/learniq#3614
+2026-12-29T01:01:16Z cc-8 end ConductionNL/.github#1175 #3430 prototype: threshold setting, paged table view, bulk notice, tests, live check (fork PR #148, partial)
+2026-12-29T00:56:40Z cc-1 end ConductionNL/learniq#3614 slice built locally (work group setup node test), push and PR step was stopped by the session safety check, not retried
+- 2026-12-29T00:56:40Z cc-1 run-end 22m reason:other: push/PR step stopped by safety check; dossiq#10898 found already built by PR #10901 and labelled in-review stories:ConductionNL/dossiq#10898,ConductionNL/learniq#3614
