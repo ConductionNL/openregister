@@ -95,28 +95,28 @@ class ManualEntityService {
 	 *
 	 * @var GdprEntityMapperInterface
 	 */
-	private readonly GdprEntityMapperInterface $gdprEntityMapper;
+	private GdprEntityMapperInterface $gdprEntityMapper;
 
 	/**
 	 * Relation mapper.
 	 *
 	 * @var EntityRelationMapperInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private EntityRelationMapperInterface $entityRelationMapper;
 
 	/**
 	 * Chunk reader for the target file.
 	 *
 	 * @var ChunkSourceReaderInterface
 	 */
-	private readonly ChunkSourceReaderInterface $chunkMapper;
+	private ChunkSourceReaderInterface $chunkMapper;
 
 	/**
 	 * Chunk-aware string-match utility.
 	 *
 	 * @var ChunkTextMatcher
 	 */
-	private readonly ChunkTextMatcher $matcher;
+	private ChunkTextMatcher $matcher;
 
 	/**
 	 * Audit-trail persistence.
