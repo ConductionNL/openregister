@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\SourceMapper;
-use OCA\OpenRegister\Db\WebhookLogMapper;
+use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportEntityCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -52,13 +52,13 @@ class ReportEntityCountsTest extends TestCase {
 		$registers->method('findAll')->willReturn([1, 2, 3]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([1, 2, 3, 4, 5]);
-		$sources = $this->createMock(SourceMapper::class);
+		$sources = $this->createMock(SourceMapperInterface::class);
 		$sources->method('findList')->willReturn([1, 2]);
 		$configurations = $this->createMock(ConfigurationMapper::class);
 		$configurations->method('findAll')->willReturn([1]);
 		$organisations = $this->createMock(OrganisationMapper::class);
 		$organisations->method('findByUserId')->willReturnCallback(static fn (string $user): array => ($user === 'ann' ? [1, 2, 3, 4] : [1]));
-		$logs = $this->createMock(WebhookLogMapper::class);
+		$logs = $this->createMock(WebhookLogMapperInterface::class);
 		$logs->method('countAll')->willReturn(42);
 
 		$user = $this->createMock(IUser::class);

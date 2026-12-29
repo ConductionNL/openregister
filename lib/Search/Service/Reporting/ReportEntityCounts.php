@@ -27,8 +27,8 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\SourceMapper;
-use OCA\OpenRegister\Db\WebhookLogMapper;
+use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\IGroupManager;
@@ -47,20 +47,20 @@ class ReportEntityCounts {
 	 *
 	 * @param RegisterMapper     $registers     Lists the registers the reader may read.
 	 * @param SchemaMapper       $schemas       Lists the schemas the reader may read.
-	 * @param SourceMapper       $sources       Lists the sources the reader may read.
+	 * @param SourceMapperInterface $sources       Lists the sources the reader may read.
 	 * @param ConfigurationMapper $configurations Lists the configurations the reader may read.
 	 * @param OrganisationMapper $organisations Lists the organisations the reader may read.
-	 * @param WebhookLogMapper   $webhookLogs   Counts the webhook logs, for administrators only.
+	 * @param WebhookLogMapperInterface $webhookLogs   Counts the webhook logs, for administrators only.
 	 * @param IUserSession       $userSession   Names the reader.
 	 * @param IGroupManager      $groups        Tells whether the reader is an administrator.
 	 */
 	public function __construct(
 		private readonly RegisterMapper $registers,
 		private readonly SchemaMapper $schemas,
-		private readonly SourceMapper $sources,
+		private readonly SourceMapperInterface $sources,
 		private readonly ConfigurationMapper $configurations,
 		private readonly OrganisationMapper $organisations,
-		private readonly WebhookLogMapper $webhookLogs,
+		private readonly WebhookLogMapperInterface $webhookLogs,
 		private readonly IUserSession $userSession,
 		private readonly IGroupManager $groups,
 	) {
