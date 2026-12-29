@@ -2592,3 +2592,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T12:09:14Z dd-3 end ConductionNL/openregister#21505 PR #21525 into feature/refactoring fixes the listed red unit tests; coverage slices #21528 and #21534 for openregister#17037
 - 2026-12-29T12:09:14Z dd-3 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21505,ConductionNL/openregister#17037
 2026-12-29T12:03:16Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:49:57Z dd-8 end ConductionNL/openregister#17037 coverage slices SearchGrammar (#21548) and SinkAppendRun (#21558); approved promotion #21530; Schema phpmd entry split into #21541 (needs-ruben)
+- 2026-12-29T12:49:57Z dd-8 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#17037,ConductionNL/openregister#18065,ConductionNL/openregister#21541
