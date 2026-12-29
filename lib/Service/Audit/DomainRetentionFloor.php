@@ -66,13 +66,19 @@ final class DomainRetentionFloor {
 	public const DEFAULT_PERIOD = 'P10Y';
 
 	/**
+	 * Where the floor is stored; null means the default always applies.
+	 *
+	 * @var IAppConfig|null
+	 */
+	private ?IAppConfig $appConfig;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig|null $appConfig Where the floor is stored; without it the default applies.
 	 */
-	public function __construct(
-		private readonly ?IAppConfig $appConfig = null,
-	) {
+	public function __construct(?IAppConfig $appConfig=null) {
+		$this->appConfig = $appConfig;
 	}//end __construct()
 
 	/**
