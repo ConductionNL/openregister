@@ -42,6 +42,7 @@ use Throwable;
  * @covers \OCA\OpenRegister\Service\WebhookRequestOptions
  * @uses   \OCA\OpenRegister\Db\Webhook
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  * @uses   \OCA\OpenRegister\Service\WebhookDeliveryRecorder
  * @uses \OCA\OpenRegister\Service\WebhookDelivery
  * @uses \OCA\OpenRegister\Service\WebhookDispatchServices

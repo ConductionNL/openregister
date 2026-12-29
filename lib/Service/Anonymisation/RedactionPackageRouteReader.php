@@ -126,7 +126,7 @@ final class RedactionPackageRouteReader {
 	 */
 	private function route(array $regions, string $name, string $content): array {
 		$regions[RedactionLeakRoute::TEXT_UNDER_MARK] .= $content . "\n";
-		$regions[RedactionLeakRoute::XMP]             .= $this->between(haystack: $content, start: '<x:xmpmeta', end: '</x:xmpmeta>');
+		$regions[RedactionLeakRoute::XMP]             .= $this->between(haystack: $content, markers: ['<x:xmpmeta', '</x:xmpmeta>']);
 
 		$byName = [
 			RedactionLeakRoute::EMBEDDED_PREVIEW => self::PREVIEW_PARTS,
@@ -158,7 +158,7 @@ final class RedactionPackageRouteReader {
 	private function marked(string $content, array $markers): string {
 		$out = '';
 		foreach ($markers as $pair) {
-			$out .= $this->between(haystack: $content, start: $pair[0], end: $pair[1]);
+			$out .= $this->between(haystack: $content, markers: $pair);
 		}
 
 		return $out;

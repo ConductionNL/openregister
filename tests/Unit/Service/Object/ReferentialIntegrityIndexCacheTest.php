@@ -51,7 +51,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard::class)]

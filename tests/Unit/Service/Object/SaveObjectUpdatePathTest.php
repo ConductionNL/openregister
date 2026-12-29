@@ -159,7 +159,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
-#[UsesClass(\OCA\OpenRegister\Support\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]

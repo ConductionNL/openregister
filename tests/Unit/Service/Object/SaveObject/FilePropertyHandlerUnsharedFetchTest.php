@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -68,7 +69,7 @@ class FilePropertyHandlerUnsharedFetchTest extends TestCase {
 				return $answer;
 			}
 		);
-		$handler = new FilePropertyHandler(new NullLogger(), $this->createMock(ObjectFilesInterface::class));
+		$handler = new FilePropertyHandler(new FilePropertyParts(new NullLogger(), $this->createMock(ObjectFilesInterface::class)));
 
 		return (new ReflectionMethod($handler, 'fetchFileFromUrl'))->invoke($handler, self::URL);
 	}

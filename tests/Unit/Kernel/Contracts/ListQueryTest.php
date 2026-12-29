@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ListQueryTest extends TestCase {
 
 	public function testEmptyParamsGiveTheDefaults(): void {

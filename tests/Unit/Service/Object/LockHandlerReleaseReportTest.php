@@ -121,7 +121,7 @@ final class LockHandlerReleaseReportTest extends TestCase {
 	 * @return void
 	 */
 	private function resolvesTo(ObjectEntity $object): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => new Register(),

@@ -395,23 +395,32 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		// rule name, so every schema-declared in-app notification renders.
 		$subjectKey = $this->canonicalSubject(trigger: $event->trigger);
 
-		foreach ($notifications as $name => $spec) {
-			if (is_array($spec) === false || self::reminderAllows(spec: $spec, name: (string)$name, context: $event->context) === false) {
-				continue;
-			}
-
-			$firing = new RuleFiring(
-				ruleId: (string)$name,
-				spec: $spec,
-				object: $event->object,
-				schema: $schema,
-				context: $event->context,
-				subjectKey: $subjectKey
-			);
-			$this->fireAndRecord(firing: $firing, trigger: $event->trigger);
+		foreach (self::firableRules(notifications: $notifications, context: $event->context) as $name => $spec) {
+			$declared = ['ruleId' => (string)$name, 'spec' => $spec, 'schema' => $schema, 'subjectKey' => $subjectKey];
+			$this->fireAndRecord(firing: RuleFiring::forEvent(event: $event, declared: $declared), trigger: $event->trigger);
 		}
 
 	}//end fireRules()
+
+	/**
+	 * The declared rules that may fire for this event: well-formed rules whose
+	 * reminder window (if any) allows them, keyed by rule name.
+	 *
+	 * @param array<int|string, mixed> $notifications The schema's declared notification rules.
+	 * @param array<string, mixed>     $context       The event's extras.
+	 *
+	 * @return array<int|string, array<string, mixed>> The rules to fire.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private static function firableRules(array $notifications, array $context): array {
+		return array_filter(
+			$notifications,
+			static fn (mixed $spec, int|string $name): bool => is_array($spec) === true
+				&& self::reminderAllows(rule: ['name' => (string)$name, 'spec' => $spec], context: $context) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end firableRules()
 
 	/**
 	 * Whether a rule takes part in this dispatch, as far as reminders go.
@@ -422,20 +431,19 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * other scheduled rule on the schema would send the reminder past its
 	 * count and its stop condition.
 	 *
-	 * @param array<string, mixed> $spec    The rule.
-	 * @param string               $name    The rule's key.
-	 * @param array<string, mixed> $context The dispatch context.
+	 * @param array{name: string, spec: array<string, mixed>} $rule    The rule's key and the rule.
+	 * @param array<string, mixed>                           $context The dispatch context.
 	 *
 	 * @return boolean True when the rule may fire.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private static function reminderAllows(array $spec, string $name, array $context): bool {
+	private static function reminderAllows(array $rule, array $context): bool {
 		if (array_key_exists('reminderSequence', $context) === true) {
-			return $name === (string)($context['notificationName'] ?? '');
+			return $rule['name'] === (string)($context['notificationName'] ?? '');
 		}
 
-		return is_array($spec['reminder'] ?? null) === false;
+		return is_array($rule['spec']['reminder'] ?? null) === false;
 	}//end reminderAllows()
 
 	/**
@@ -451,7 +459,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @throws \Throwable Whatever the dispatch throws, after recording it.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function fireAndRecord(RuleFiring $firing, string $trigger): void {
 		try {
@@ -474,7 +482,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function recordRun(RuleFiring $firing, ?string $failure = null): void {
 		if ($this->ledger->runRecords === null) {
@@ -513,7 +521,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return NotificationRunResult The outcome, reason, error and per-channel counts.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function runResult(RuleFiring $firing, ?string $failure): NotificationRunResult {
 		$outcome = $firing->tally->outcome();
@@ -540,7 +548,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
 	private function fireRule(RuleFiring $firing, string $trigger): void {
@@ -628,7 +636,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	private function fireWithoutAccounts(RuleFiring $firing, int $addressesReached): void {
 		if ($addressesReached === 0) {
@@ -660,7 +668,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private function narrowToNoteReaders(RuleFiring $firing): void {
 		$uids     = $this->noteContext()->withoutAuthor(uids: $firing->recipients, context: $firing->context);
 		$uids     = $this->noteContext()->withinAudience(uids: $uids, context: $firing->context);
-		$readable = $this->audience->readable;
+		$readable = $this->audience->noteReach->readable;
 		if ($readable === null) {
 			$this->logger->warning(sprintf('[AnnotationNotificationDispatcher] rule="%s" noteAdded without a read check reaches nobody', $firing->ruleId));
 			$firing->recipients = [];
@@ -676,7 +684,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return NoteTriggerContext
 	 */
 	private function noteContext(): NoteTriggerContext {
-		return ($this->audience->notes ?? new NoteTriggerContext(logger: $this->logger));
+		return ($this->audience->noteReach->notes ?? new NoteTriggerContext(logger: $this->logger));
 	}//end noteContext()
 
 	/**
@@ -762,13 +770,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 */
 	private function resolveFiringRecipients(RuleFiring $firing): void {
-		$source   = new RecipientSource(
-			data: $firing->data,
-			object: $firing->object,
-			context: $firing->context,
-			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
-			actorUid: $this->actorUid()
-		);
+		$source   = $this->recipientSourceOf(firing: $firing);
 		$resolved = $this->recipientResolver()->resolveFromSource(recipientsSpec: ($firing->spec['recipients'] ?? []), source: $source);
 		$firing->recipients = $resolved['uids'];
 
@@ -787,6 +789,24 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	}//end resolveFiringRecipients()
 
 	/**
+	 * What a rule's recipients are resolved from: the object, its data, the event's
+	 * extras, the schema's role groups and the acting user.
+	 *
+	 * @param RuleFiring $firing The rule and the event.
+	 *
+	 * @return RecipientSource The source for the recipient resolver.
+	 */
+	private function recipientSourceOf(RuleFiring $firing): RecipientSource {
+		return new RecipientSource(
+			data: $firing->data,
+			object: $firing->object,
+			context: $firing->context,
+			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
+			actorUid: $this->actorUid()
+		);
+	}//end recipientSourceOf()
+
+	/**
 	 * The user who caused the event: the session user, which the deferred
 	 * dispatch job sets to the forwarded actor. Null in a sweep or without a session.
 	 *
@@ -795,7 +815,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-recipient-entry-may-leave-out-the-user-who-caused-the-event
 	 */
 	private function actorUid(): ?string {
-		return $this->audience->userSession?->getUser()?->getUID();
+		return $this->audience->context->userSession?->getUser()?->getUID();
 	}//end actorUid()
 
 	/**
@@ -2587,12 +2607,12 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function resolveUserLocale(string $uid): ?string {
-		if ($this->audience->config === null) {
+		if ($this->audience->context->config === null) {
 			return null;
 		}
 
 		try {
-			$raw = self::storedLanguage(config: $this->audience->config, uid: $uid);
+			$raw = self::storedLanguage(config: $this->audience->context->config, uid: $uid);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -2649,7 +2669,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return array<int, string> Language codes, empty when the register is unknown.
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	private function resolveRegisterLanguages(ObjectEntity $object): array {
 		try {
@@ -2676,11 +2696,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 */
 	private function objectRegister(ObjectEntity $object): ?Register {
 		$registerId = $object->getRegister();
-		if ($this->audience->registerMapper === null || $registerId === null || (string)$registerId === '') {
+		if ($this->audience->context->registerMapper === null || $registerId === null || (string)$registerId === '') {
 			return null;
 		}
 
-		return $this->audience->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
+		return $this->audience->context->registerMapper->find($registerId, _rbac: false, _multitenancy: false);
 	}//end objectRegister()
 
 	/**
@@ -2773,18 +2793,31 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		// so the unit's own check is a second, cheap gate.
 		$this->ncSender()->enqueuePush(
 			push: new PushRideAlong(
-				recipients: array_values(
-					array_filter(
-						$firing->recipients,
-						fn (mixed $uid): bool => is_string($uid) === true && $uid !== '' && $this->userExists(uid: $uid) === true
-					)
-				),
+				recipients: $this->webPushRecipients(firing: $firing),
 				object: $firing->object,
 				rule: new NoticeRule(name: $firing->ruleId, originApp: $firing->originApp, actions: $firing->actions),
 				content: new NoticeContent(subjectKey: '', subject: $firing->broadcastSubject, message: $firing->broadcastMessage)
 			)
 		);
 	}//end enqueueWebPush()
+
+	/**
+	 * The recipients web push can reach: non-empty uids of users that exist.
+	 *
+	 * @param RuleFiring $firing The rule and its recipients.
+	 *
+	 * @return list<string> The pre-verified uids.
+	 *
+	 * @spec openspec/specs/web-push-delivery/spec.md
+	 */
+	private function webPushRecipients(RuleFiring $firing): array {
+		return array_values(
+			array_filter(
+				$firing->recipients,
+				fn (mixed $uid): bool => is_string($uid) === true && $uid !== '' && $this->userExists(uid: $uid) === true
+			)
+		);
+	}//end webPushRecipients()
 
 	/**
 	 * Send a rule addressed to the parties on an object, over their own addresses.

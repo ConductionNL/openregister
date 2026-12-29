@@ -176,7 +176,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
-#[UsesClass(\OCA\OpenRegister\Support\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]

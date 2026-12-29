@@ -141,7 +141,7 @@ final class ArchiveHandlerTest extends TestCase {
 		$register->setId(1);
 		$register->setSlug('zaken');
 
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => $register,
@@ -452,7 +452,7 @@ final class ArchiveHandlerTest extends TestCase {
 	/**
 	 * An object in another register cannot be archived through this one's url.
 	 *
-	 * `findAcrossAllSources()` resolves a uuid wherever it lives, which is
+	 * `findAcross()` resolves a uuid wherever it lives, which is
 	 * right for a lookup and wrong for an authorization boundary. Without the
 	 * scope check the `update` gate would be asked about the wrong schema, and
 	 * an object would be archivable from an address it is not at.
@@ -580,7 +580,7 @@ final class ArchiveHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvedSchemaRefuses(): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(['object' => $this->object(), 'register' => new Register(), 'schema' => null]);
+		$this->magic->method('findAcross')->willReturn(['object' => $this->object(), 'register' => new Register(), 'schema' => null]);
 
 		$this->expectException(ArchiveNotOfferedException::class);
 		$this->expectExceptionMessage('its register and schema could not be resolved');

@@ -151,7 +151,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
-#[UsesClass(\OCA\OpenRegister\Support\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]

@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * a soft-deleted dependent, a lookup that fails and a chain deeper than the depth limit and an unknown onDelete value. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]

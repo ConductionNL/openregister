@@ -70,7 +70,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\FileAuditHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
@@ -210,7 +210,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 	 * @return void
 	 */
 	private function objectIsFound(ObjectEntity $object): void {
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $object, 'register' => null, 'schema' => null]
 		);
 
@@ -287,7 +287,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 	 */
 	public function testARowWhoseObjectCannotBeFoundIsKept(): void {
 		$service = $this->integrityService();
-		$this->objectMapper->method('findAcrossAllSources')->willThrowException(new \RuntimeException('gone'));
+		$this->objectMapper->method('findAcross')->willThrowException(new \RuntimeException('gone'));
 
 		$service->logRestrictBlock(
 			refused: new RefusedDeletion(objectUuid: '11111111-1111-4111-8111-111111111111', schemaId: '2', userId: 'alice'),

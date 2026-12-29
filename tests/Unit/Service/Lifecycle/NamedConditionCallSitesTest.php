@@ -86,7 +86,7 @@ class NamedConditionCallSitesTest extends TestCase {
 	 * @param array<string, mixed> $object
 	 * @param array<string, mixed> $library
 	 */
-	private function attempt(array $object, array $library): TransitionAttempt {
+	private function attemptCall(array $object, array $library): TransitionAttempt {
 		return new TransitionAttempt(
 			write: new LifecycleWrite(newData: $object, oldData: [], schemaSlug: 'case', field: 'status'),
 			move: new TransitionMove(action: 'approve', from: 'open', to: 'approved'),
@@ -97,14 +97,14 @@ class NamedConditionCallSitesTest extends TestCase {
 	public function testATransitionConditionNamingAConditionIsDecidedByIt(): void {
 		$spec = ['condition' => ['$condition' => 'groot']];
 
-		$this->assertNull($this->lifecycle()->refusalOf($spec, $this->attempt(['bedrag' => 900], self::LIBRARY)));
-		$refusal = $this->lifecycle()->refusalOf($spec, $this->attempt(['bedrag' => 100], self::LIBRARY));
+		$this->assertNull($this->lifecycle()->refusalOf($spec, $this->attemptCall(['bedrag' => 900], self::LIBRARY)));
+		$refusal = $this->lifecycle()->refusalOf($spec, $this->attemptCall(['bedrag' => 100], self::LIBRARY));
 		$this->assertSame(LifecycleConditionEvaluator::CODE_UNMET, $refusal['code']);
 		$this->assertArrayNotHasKey('unresolved', $refusal);
 	}
 
 	public function testAnUndeclaredNameRefusesTheTransitionAndSaysWhich(): void {
-		$refusal = $this->lifecycle()->refusalOf(['condition' => ['$condition' => 'groot']], $this->attempt(['bedrag' => 900], []));
+		$refusal = $this->lifecycle()->refusalOf(['condition' => ['$condition' => 'groot']], $this->attemptCall(['bedrag' => 900], []));
 
 		$this->assertSame(LifecycleConditionEvaluator::CODE_UNMET, $refusal['code']);
 		$this->assertSame('groot', $refusal['unresolved']['condition']);
@@ -113,14 +113,14 @@ class NamedConditionCallSitesTest extends TestCase {
 
 	public function testANegatedUndeclaredNameStillRefusesRatherThanPassing(): void {
 		// With a false for the unresolvable reference, `not` would make this TRUE and let every move through.
-		$refusal = $this->lifecycle()->refusalOf(['condition' => ['not' => ['$condition' => 'missing']]], $this->attempt([], self::LIBRARY));
+		$refusal = $this->lifecycle()->refusalOf(['condition' => ['not' => ['$condition' => 'missing']]], $this->attemptCall([], self::LIBRARY));
 
 		$this->assertSame('missing', $refusal['unresolved']['condition']);
 	}
 
 	public function testAnAutoWhenNamingAnUndeclaredConditionMakesNoMove(): void {
-		$this->assertFalse($this->lifecycle()->holds(['not' => ['$condition' => 'missing']], $this->attempt([], self::LIBRARY)));
-		$this->assertTrue($this->lifecycle()->holds(['$condition' => 'groot'], $this->attempt(['bedrag' => 900], self::LIBRARY)));
+		$this->assertFalse($this->lifecycle()->holds(['not' => ['$condition' => 'missing']], $this->attemptCall([], self::LIBRARY)));
+		$this->assertTrue($this->lifecycle()->holds(['$condition' => 'groot'], $this->attemptCall(['bedrag' => 900], self::LIBRARY)));
 	}
 
 	/**

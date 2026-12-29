@@ -67,6 +67,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]

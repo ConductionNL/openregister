@@ -48,6 +48,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Breaking a lock is the administrator escape hatch for a wedged run: a run
@@ -148,7 +150,7 @@ final class LockHandlerBreakLockTest extends TestCase {
 	}//end unlockedObject()
 
 	private function resolvesTo(ObjectEntity $object): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => new Register(),
@@ -159,7 +161,7 @@ final class LockHandlerBreakLockTest extends TestCase {
 
 	public function testANonAdminCannotBreakALock(): void {
 		$this->callerIsAdmin(false);
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->expectException(Exception::class);
@@ -172,8 +174,8 @@ final class LockHandlerBreakLockTest extends TestCase {
 		$this->callerIsAdmin(true);
 		$this->resolvesTo($this->runLockedObject());
 		$this->magic->expects($this->once())
-			->method('unlockObjectEntity')
-			->with($this->anything(), $this->anything(), $this->anything(), null, true)
+			->method('unlockIn')
+			->with($this->anything(), $this->callback(static fn (MagicObjectUnlock $unlock): bool => $unlock->runUuid === null && $unlock->break === true))
 			->willReturn($this->unlockedObject());
 
 		$recorded = [];
@@ -202,7 +204,7 @@ final class LockHandlerBreakLockTest extends TestCase {
 	public function testBreakingWhenThereIsNoLockReturnsFalseAndDoesNotAudit(): void {
 		$this->callerIsAdmin(true);
 		$this->resolvesTo($this->unlockedObject());
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->audit->expects($this->never())->method('writeObjectEvent');
 
 		$this->assertFalse($this->handler()->breakLock(self::OBJ));

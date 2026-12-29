@@ -35,6 +35,7 @@ use ReflectionClass;
  * Which nested objects the pre-validation cascade creates, and what it puts in their place.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]

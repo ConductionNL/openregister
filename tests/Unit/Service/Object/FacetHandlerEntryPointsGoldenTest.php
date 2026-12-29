@@ -14,6 +14,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * queries, the transformed facets with their inferred data types and the log lines. Timings are masked. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
@@ -231,7 +233,7 @@ class FacetHandlerEntryPointsGoldenTest extends TestCase {
 			);
 		}
 
-		return new FacetHandler(new FacetLookups($mapper, $schemas), $cache, $logger, new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile());
+		return new FacetHandler(new FacetLookups($mapper, $schemas), $cache, $logger, new FacetPolicies(new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile()));
 	}//end handler()
 
 	/**

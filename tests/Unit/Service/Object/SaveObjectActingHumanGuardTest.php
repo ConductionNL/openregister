@@ -115,7 +115,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
-#[UsesClass(\OCA\OpenRegister\Support\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]

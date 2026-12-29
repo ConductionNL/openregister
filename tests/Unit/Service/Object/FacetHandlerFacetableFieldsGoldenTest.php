@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -37,6 +38,7 @@ use ReflectionMethod;
  * rewrite the fixture.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
@@ -174,8 +176,7 @@ class FacetHandlerFacetableFieldsGoldenTest extends TestCase {
 			lookups: new FacetLookups($this->createMock(MagicMapper::class), $this->createMock(SchemaMapperInterface::class)),
 			responseCache: $this->createMock(FacetResponseCache::class),
 			logger: $logger,
-			searchProfile: new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile(),
-			propertyRbac: $rbac
+			policies: new FacetPolicies(searchProfile: new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile(), propertyRbac: $rbac)
 		);
 
 		$method = new ReflectionMethod(FacetHandler::class, 'getFacetableFieldsFromSchemas');

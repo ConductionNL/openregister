@@ -44,6 +44,7 @@ use RuntimeException;
  * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\CopyObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectCopyIncoming::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

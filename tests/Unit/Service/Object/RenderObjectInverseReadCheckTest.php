@@ -253,7 +253,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testTheBatchPathLeavesOutWhatTheCallerMayNotRead(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 		$renderer = $this->renderer('2');
 
 		$this->assertSame([self::OPEN], $this->renderedChildren($renderer));
@@ -262,7 +262,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testASlugTargetLeavesOutWhatTheCallerMayNotRead(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 		$renderer = $this->renderer('child');
 
 		$this->assertSame([self::OPEN], $this->renderedChildren($renderer));
@@ -270,7 +270,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testAUuidTargetLeavesOutWhatTheCallerMayNotRead(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 		$renderer = $this->renderer('aaaaaaaa-4444-4444-8444-444444444444');
 
 		$this->assertSame([self::OPEN], $this->renderedChildren($renderer));
@@ -278,7 +278,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testTheFallbackPathLeavesOutWhatTheCallerMayNotRead(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willThrowException(new RuntimeException('batch down'));
+		$this->mapper->method('findByRelationBatchIn')->willThrowException(new RuntimeException('batch down'));
 		$this->mapper->method('findByRelation')->willReturn($this->children());
 		$renderer = $this->renderer('2');
 
@@ -287,7 +287,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testThePagePathLeavesOutWhatTheCallerMayNotRead(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 		$renderer = $this->renderer('2');
 
 		$rendered = $renderer->renderRows(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['children']));
@@ -297,13 +297,13 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testATrustedReadKeepsEveryObject(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 
 		$this->assertSame([self::OPEN, self::CLOSED], $this->renderedChildren($this->renderer('2'), false));
 	}
 
 	public function testATrustedPageReadKeepsEveryObject(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 
 		$rendered = $this->renderer('2')->renderRows(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['children']), _rbac: false);
 
@@ -311,7 +311,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testATrustedReadDoesNotFeedALaterUserRead(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 		$renderer = $this->renderer('2');
 
 		$this->assertCount(2, $this->renderedChildren($renderer, false));
@@ -321,7 +321,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	}
 
 	public function testAUserPageAfterATrustedReadChecksItsPreload(): void {
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 		$renderer = $this->renderer('2');
 
 		$this->renderedChildren($renderer, false);
@@ -334,7 +334,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	public function testAFailedCheckLeavesTheObjectOut(): void {
 		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
 		$this->permissions->method('hasPermission')->willThrowException(new RuntimeException('no session'));
-		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
+		$this->mapper->method('findByRelationBatchIn')->willReturn($this->children());
 
 		$this->assertSame([], $this->renderedChildren($this->renderer('2')));
 	}

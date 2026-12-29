@@ -49,7 +49,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * missing or cannot be read. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

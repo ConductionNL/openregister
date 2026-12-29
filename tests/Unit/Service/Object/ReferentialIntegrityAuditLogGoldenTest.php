@@ -43,7 +43,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]

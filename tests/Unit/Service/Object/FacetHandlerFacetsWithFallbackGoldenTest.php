@@ -15,6 +15,7 @@ use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,6 +35,7 @@ use Throwable;
  * per-facet metrics and malformed scoped results. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
@@ -152,7 +154,7 @@ class FacetHandlerFacetsWithFallbackGoldenTest extends TestCase {
 			new FacetLookups($mapper, $this->createMock(SchemaMapper::class)),
 			$this->createMock(FacetResponseCache::class),
 			$logger,
-			new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile()
+			new FacetPolicies(new \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile())
 		);
 
 		// No week numbering: the buckets stay as the mapper keyed them.

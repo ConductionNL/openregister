@@ -36,6 +36,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * look it up past the read filters. So the cascade hands it the nested object without them.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

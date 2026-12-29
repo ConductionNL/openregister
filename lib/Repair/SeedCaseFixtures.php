@@ -87,57 +87,6 @@ class SeedCaseFixtures implements IRepairStep {
 	public const REPEATING_OBJECT = '00000000-0000-0000-0000-0000000000ac';
 
 	/**
-	 * The fields every permit-case item shares; an item's own fields overlay them.
-	 */
-	private const PERMIT_DEFAULTS = [
-		'objectUuid' => self::PERMIT_OBJECT,
-		'registerId' => 1,
-		'schemaId' => 1,
-		'origin' => CaseItem::ORIGIN_DEFINED,
-		'required' => true,
-		'discretionary' => false,
-		'realisationCount' => 1,
-		'planSettings' => [
-			'authorization' => ['demo-behandelaars'],
-			'results' => ['verleend', 'geweigerd'],
-			'writeThrough' => [
-				'statusField' => 'status',
-				'statusAtField' => 'statusReachedAt',
-				'resultField' => 'resultaat',
-				'resultAtField' => 'resultaatReachedAt',
-			],
-		],
-		'createdBy' => 'demo-seed',
-	];
-
-	/**
-	 * The zaaktype fixture's statustypen, sequence numbers deliberately out of document order.
-	 */
-	private const ZAAKTYPE_STATUSTYPEN = [
-		['volgnummer' => 3, 'omschrijving' => 'In behandeling'],
-		['volgnummer' => 1, 'omschrijving' => 'Ontvangen'],
-		['volgnummer' => 4, 'omschrijving' => 'Afgehandeld'],
-		['volgnummer' => 2, 'omschrijving' => 'Volledig'],
-	];
-
-	/**
-	 * The zaaktype fixture's three roltypen.
-	 */
-	private const ZAAKTYPE_ROLTYPEN = [
-		['omschrijving' => 'Aanvrager', 'omschrijvingGeneriek' => 'initiator'],
-		['omschrijving' => 'Vergunningverlener', 'omschrijvingGeneriek' => 'behandelaar'],
-		['omschrijving' => 'Welstandscommissie', 'omschrijvingGeneriek' => 'adviseur'],
-	];
-
-	/**
-	 * The zaaktype fixture's two resultaattypen.
-	 */
-	private const ZAAKTYPE_RESULTAATTYPEN = [
-		['omschrijving' => 'Verleend', 'archiefnominatie' => 'blijvend_bewaren'],
-		['omschrijving' => 'Geweigerd', 'archiefnominatie' => 'vernietigen', 'archiefactietermijn' => 'P10Y'],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig    $appConfig Holds the opt-in flag.
@@ -219,19 +168,7 @@ class SeedCaseFixtures implements IRepairStep {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
 	 */
 	public static function zaaktypeFixture(): array {
-		return [
-			'url' => 'https://ztc.demo.invalid/api/v1/zaaktypen/00000000-0000-0000-0000-0000000000d1',
-			'identificatie' => 'DEMO-OMGEVINGSVERGUNNING',
-			'omschrijving' => 'Omgevingsvergunning (demo)',
-			'doorlooptijd' => 'P8W',
-			'servicenorm' => 'P6W',
-			'statustypen' => self::ZAAKTYPE_STATUSTYPEN,
-			'roltypen' => self::ZAAKTYPE_ROLTYPEN,
-			'resultaattypen' => self::ZAAKTYPE_RESULTAATTYPEN,
-			// Two elements the mapping does not cover.
-			'publicatieIndicatie' => true,
-			'verlengingMogelijk' => true,
-		];
+		return self::tables()['zaaktype'];
 	}//end zaaktypeFixture()
 
 	/**
@@ -351,7 +288,7 @@ class SeedCaseFixtures implements IRepairStep {
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
 	private static function permitItem(array $fields): array {
-		return array_merge(self::PERMIT_DEFAULTS, $fields);
+		return array_merge(self::tables()['permitDefaults'], $fields);
 	}//end permitItem()
 
 	/**
@@ -580,4 +517,25 @@ class SeedCaseFixtures implements IRepairStep {
 		];
 		// phpcs:enable Generic.Files.LineLength.MaxExceeded
 	}//end activeDocumentRequest()
+	/**
+	 * The fixture tables, read once per process from seed-case-fixtures.json
+	 * beside this class.
+	 *
+	 * - `permitDefaults`: the fields every permit-case item shares; an item's own
+	 *   fields overlay them. Its `objectUuid` is PERMIT_OBJECT and its `origin`
+	 *   is CaseItem::ORIGIN_DEFINED.
+	 * - `zaaktype`: the zaaktype fixture. Its statustypen carry sequence numbers
+	 *   deliberately out of document order; it has three roltypen and two
+	 *   resultaattypen; `publicatieIndicatie` and `verlengingMogelijk` are two
+	 *   elements the mapping does not cover.
+	 *
+	 * @return array{permitDefaults: array<string, mixed>, zaaktype: array<string, mixed>} The tables
+	 */
+	private static function tables(): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/seed-case-fixtures.json'), true, 6, JSON_THROW_ON_ERROR);
+
+		return $tables;
+	}//end tables()
+
 }//end class

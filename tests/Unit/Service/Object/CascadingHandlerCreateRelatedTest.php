@@ -57,6 +57,7 @@ abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
  * Each branch of one cascade create.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

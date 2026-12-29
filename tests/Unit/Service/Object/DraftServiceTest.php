@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
 final class DraftServiceTest extends TestCase {
 
 	private MockObject&DraftVersionMapper $drafts;
