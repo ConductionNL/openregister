@@ -2126,6 +2126,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:25:57Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:33:23Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:32:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:40:42Z bb-13 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T20:24:50Z bb-13 end ConductionNL/keepiq#2458 coverage slices: PRs keepiq#3009, #3010, #3012; reviewed portaliq#5903 (approved)
+- 2026-12-29T20:24:50Z bb-13 run-end 45m reason:other: GitHub quota exhausted for the first 12 minutes (waited for reset); many review claims lost to sibling workers; then three coverage slices stories:ConductionNL/keepiq#2458
 2026-12-29T20:22:01Z bb-8 end ConductionNL/integriq#5159 slice PR #5892 (LtiPlatformHint, LanguagePair tests); reviews: pipelinq#6027 FIXED, shillinq#4561 APPROVE, openregister#17813 APPROVE; pipelinq#6527 red diagnosed in a comment
 - 2026-12-29T20:22:01Z bb-8 run-end 49m reason:other: 55-minute window used (API rate limit spent until 19:52) stories:ConductionNL/integriq#5159
 2026-12-29T20:20:39Z bb-11 end ConductionNL/pipelinq#5603 slice: four scenarios linked in pipelinq#6535 (1594 to 1590 uncovered); follow-up story pipelinq#6536; approved pipelinq#6543; pushed a padding fix to portaliq#5898 without a verdict (review post refused, unclaimed)
@@ -2139,6 +2143,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T19:58:55Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:07:16Z bb-4 start
 - 2026-12-29T20:11:31Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:25:12Z bb-9 end ConductionNL/nextcloud-vue#3766 reason option in the api-call confirm and a bulk api-call runner pushed (head f4930c30), claim kept; review queue fully held by siblings
+- 2026-12-29T20:25:12Z bb-9 run-end 52m reason:other: time used (55-minute run), story in progress stories:ConductionNL/nextcloud-vue#3766
 2026-12-29T20:12:52Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:15:43Z bb-7 end launchpad#5190 closed and launchpad#5191 closed not_planned as duplicates of launchpad#5189 (cc-1); buildiq#2896 has two approvals
