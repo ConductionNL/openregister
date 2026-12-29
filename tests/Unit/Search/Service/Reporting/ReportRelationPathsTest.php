@@ -231,6 +231,25 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame(expected: [['key' => 'false', 'value' => 1], ['key' => 'true', 'value' => 2]], actual: $result);
 	}
 
+	public function testRowsStreamPlainFieldsAndFillAPathOnce(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'c1', data: ['caseType' => 't1', 'title' => 'A']),
+			self::object(uuid: 'c2', data: ['caseType' => 't1', 'title' => 'B']),
+		];
+		$this->objects['case-types'] = [self::object(uuid: 't1', data: ['normDays' => 10])];
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+		$paths = new ReportRelationPaths(reader: $this->reader);
+
+		$plain = iterator_to_array($paths->rows(source: $source, read: ['filter' => [], 'fields' => ['title']]), false);
+		self::assertCount(expectedCount: 2, haystack: $plain);
+		self::assertCount(expectedCount: 1, haystack: $this->reads);
+
+		$filled = [...$paths->rows(source: $source, read: ['filter' => [], 'fields' => ['caseType.normDays']])];
+		self::assertSame(expected: [10, 10], actual: array_column($filled, 'caseType.normDays'));
+		self::assertSame(expected: ['caseType'], actual: $this->reads[1]['fields']);
+		self::assertCount(expectedCount: 3, haystack: $this->reads);
+	}
+
 	public function testAGroupedRelationSectionOnlyCounts(): void {
 		$groups = $this->relationGroups();
 		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
