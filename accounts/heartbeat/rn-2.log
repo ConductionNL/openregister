@@ -196,3 +196,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T06:18:58Z rn-2 end ConductionNL/humaniq#1748 PR humaniq#2018 (leave, absence, administration wiring test); 5 reviews approved: stackiq#3547 #3553 #3560, hermiq#2979 #2980, openregister#21346; openregister#16961 had no unit left
 - 2026-12-29T06:18:58Z rn-2 run-end 41m reason:other: review queue empty or claimed by siblings, humaniq coverage nearly saturated and remaining slices held by siblings stories:ConductionNL/humaniq#1748,ConductionNL/openregister#16961
 - 2026-12-29T06:42:41Z rn-2 start
+- 2026-12-29T06:59:03Z rn-2 end ConductionNL/openregister#21383,#21186 ConductionNL/pipelinq#6025 approved; ConductionNL/portaliq#5733 changes requested (opencatalogi absent read as failed); stackiq#3563 claimed by a sibling; Actions billing block noted (hydra)
+- 2026-12-29T06:59:03Z rn-2 run-end 35m reason:other: review queue empty, CI blocked org-wide by Actions billing, coverage slices not started stories:ConductionNL/openregister#21383,ConductionNL/openregister#21186,ConductionNL/pipelinq#6025,ConductionNL/portaliq#5733
