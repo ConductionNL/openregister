@@ -314,3 +314,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T10:34:16Z cb-3 end ConductionNL/nextcloud-vue#3758 PR #3759 up; opencatalogi#3895 slices PRs #4112 #4114 #4115; reviewed openregister#21481 (approve)
 - 2026-12-29T10:34:16Z cb-3 run-end 52m reason:other: story and slices done, remaining queue items held by siblings stories:ConductionNL/nextcloud-vue#3758,ConductionNL/opencatalogi#3895
+2026-12-29T14:30:46Z cb-3 end ConductionNL/planninq#1741 spec slices found already covered, 3 mistaken PRs closed; 9 reviews approved (portaliq#5862, shillinq#5014, openregister#21596 #21597 #21606 #21609 #21615, dossiq#10984, keepiq#2959)
+- 2026-12-29T14:30:46Z cb-3 run-end 41m reason:other: review queue emptied, planninq#1741 has no uncovered spec scenario left stories:ConductionNL/planninq#1741

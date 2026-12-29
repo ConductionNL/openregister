@@ -181,3 +181,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T14:00:16Z rn-1 end ConductionNL/humaniq#1913 four phpmd StaticAccess slices (PRs 2048, 2049, 2051, 2052), one review approved (openregister#21591)
 - 2026-12-29T14:00:24Z rn-1 run-end 33m reason:other: remaining humaniq phpmd candidates need design decisions, reviews were claimed by siblings stories:ConductionNL/humaniq#1913
 - 2026-12-29T14:05:51Z rn-1 run-end 38m reason:other: review queue emptied by siblings (all claims lost), remaining humaniq phpmd slices need design decisions stories:ConductionNL/humaniq#1913,ConductionNL/openregister#21591,ConductionNL/openregister#21596
+2026-12-29T14:34:36Z rn-1 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
