@@ -1557,3 +1557,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T15:02:23Z rn-5 start
 - 2026-12-29T15:15:08Z rn-5 end ConductionNL/thematiq#3757 slice PR 4110; reviewed learniq#4140 (approved)
 - 2026-12-29T15:15:08Z rn-5 run-end 17m reason:other: auto-mode refusal delayed one call; review queue empty except conflicts stories:ConductionNL/thematiq#3757
+- 2026-12-29T15:23:46Z rn-2 run-end 42m reason:other: review claims mostly lost to sibling workers, queue near empty stories:reviews portaliq#5866,larpinq#1661,openregister#21640,humaniq#2060; conflict fixes pipelinq#6150,launchpad#4884,openregister#18996,#18990,#19004,#19035,#20289,portaliq#5587
