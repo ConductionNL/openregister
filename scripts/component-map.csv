@@ -4202,6 +4202,9 @@ Controller/Support/AuthDenialWarning.php,10,Controller,Flows,Flows/Controller/Su
 Controller/Support/CasePlanRequest.php,13,Controller,Work,Work/Controller/Support/CasePlanRequest.php,0,,Processes
 Controller/Support/CaseTransitionCommand.php,11,Controller,Work,Work/Controller/Support/CaseTransitionCommand.php,0,,Processes
 Controller/Support/EntityRelationPatch.php,13,Controller,,,0,,Processes
+Controller/Support/EntityRelationDecisionAnswer.php,48,Controller,,,0,,Processes
+Controller/Support/EntityRelationObjectAccess.php,116,Controller,,,0,,Processes
+Controller/Support/EntityRelationWriteAccess.php,148,Controller,,,0,,Processes
 Controller/Support/FlowLifecycleRefusalTrait.php,19,Controller,Flows,Flows/Controller/Support/FlowLifecycleRefusalTrait.php,0,,Processes
 Controller/Support/FlowLinksControllerServices.php,12,Controller,Flows,Flows/Controller/Support/FlowLinksControllerServices.php,0,,Integrations
 Controller/Support/FlowNodeCall.php,10,Controller,Flows,Flows/Controller/Support/FlowNodeCall.php,0,,Processes
