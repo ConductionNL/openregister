@@ -973,5 +973,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T13:30:21Z cb-4 run-end 37m reason:other: review queue emptied by siblings, coverage slices done, no time for another slice stories:ConductionNL/planninq#1741
 2026-12-29T13:06:25Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:28:56Z cb-5 end ConductionNL/portaliq#5380 test fix pushed on PR 5779; reviewed thatiq#4104; planninq slices #1972 #1973
 2026-12-29T13:20:58Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:25:56Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:34:55Z cb-5 run-end 31m reason:other: review claims were taken by siblings, remaining ladder items need a stack that is not installed stories:ConductionNL/portaliq#5380,ConductionNL/planninq#1741,ConductionNL/portaliq#5796
