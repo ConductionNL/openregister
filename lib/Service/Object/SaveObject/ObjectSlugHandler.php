@@ -87,6 +87,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-schema-configuration-must-accept-and-persist-the-object-slug-keys
 	 */
+	#[\Override]
 	public function isManaged(Schema $schema): bool {
 		$field = ($schema->getConfiguration() ?? [])['objectSlugField'] ?? null;
 		return is_string($field) === true && trim($field) !== '';
@@ -105,6 +106,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-client-supplied-slug-must-follow-the-same-uniqueness-and-freeze-rules
 	 */
+	#[\Override]
 	public function clientCandidate(string|null $clientSlug): string|null {
 		return $this->source->normaliseClient(clientSlug: $clientSlug);
 	}//end clientCandidate()
@@ -122,6 +124,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-object-slug-must-come-only-from-the-configured-slug-field-and-must-not-be-written-into-the-object-data
 	 */
+	#[\Override]
 	public function candidate(array $objectData, Schema $schema): string|null {
 		if ($this->isManaged(schema: $schema) === false) {
 			return null;
@@ -189,6 +192,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function applyOnSeed(SlugRequest $request): void {
 		if ($this->isManaged(schema: $request->schema) === false) {
 			$this->applyLegacy(request: $request);
@@ -451,6 +455,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
 	 */
+	#[\Override]
 	public function withSuffix(string $slug, string|null $stamp=null): string {
 		return $this->source->withSuffix(slug: $slug, stamp: $stamp);
 	}//end withSuffix()
@@ -465,6 +470,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
 	 */
+	#[\Override]
 	public function isSuffixOf(string $slug, string $candidate): bool {
 		return $this->source->isSuffixOf(slug: $slug, candidate: $candidate);
 	}//end isSuffixOf()

@@ -366,6 +366,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function transitionAsSystem(string $objectId, string $action, string $app, array $data = []): ObjectEntity {
 		$command = new TransitionCommand(objectId: $objectId, submission: new TransitionSubmission(action: $action, data: $data));
 		return $this->transitionApprovedBy(command: $command, app: $app);
@@ -2135,6 +2136,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
+	#[\Override]
 	public function declaredInputs(Schema $schema, string $action): ?array {
 		$annotation = $this->getLifecycleAnnotation(schema: $schema);
 		if ($annotation === null) {
@@ -2423,6 +2425,7 @@ class TransitionEngine implements TransitionEngineInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-may-declare-inputs-bounding-the-payload-it-accepts
 	 */
+	#[\Override]
 	public function resolveTransitionInputs(array $inputs, array $data, string $action): array {
 		return $this->acceptInputs(inputs: $inputs, submission: new TransitionSubmission(action: $action, data: $data));
 	}//end resolveTransitionInputs()
