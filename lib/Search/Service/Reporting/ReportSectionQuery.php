@@ -116,6 +116,11 @@ class ReportSectionQuery {
 		}
 
 		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
+			$relationPivot = $this->relationPivot(source: $source, section: $section, filter: $filter);
+			if ($relationPivot !== null) {
+				return $relationPivot;
+			}
+
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
@@ -126,6 +131,32 @@ class ReportSectionQuery {
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end periodData()
+
+	/**
+	 * A pivot section whose rows group by a relation path, through the relation reader; null for any other pivot.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, with a `columnBy`.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<string, mixed>|null `{groups, pivot, table}`, as ReportPivotSection gives it.
+	 *
+	 * @throws InvalidArgumentException When no relation reader is wired or the section's metric is refused.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 *
+	 * @spec openspec/changes/report-relation-path-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private function relationPivot(ReportSectionSource $source, array $section, array $filter): ?array {
+		if (ReportRelationGroups::groupsBy(groupBy: (string)($section['groupBy'] ?? '')) === false) {
+			return null;
+		}
+
+		$related = ($this->related ?? new ReportRelatedReaders());
+		$pivot = $related->groups()->pivot(source: $source, call: ['section' => $section, 'filter' => $filter]);
+
+		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];
+	}//end relationPivot()
 
 	/**
 	 * A section over a status history: transitions and the time spent before each.

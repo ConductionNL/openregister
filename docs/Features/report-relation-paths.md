@@ -24,6 +24,8 @@ Sum ledger line amounts per task field of the line's account:
 
 `amount` is read from the line itself; only the group key comes through the relation. Lines whose account is empty, gone or hidden from the reader are summed under `unknown`.
 
+Add `"columnBy": "side"` to split each task field into a debit and a credit sum. The section then returns a pivot like any section with `columnBy`: a cell per task field and side, a total per task field and a total per side. `columnBy` may be a plain field or a relation path itself, and listed `rows` come first, as elsewhere.
+
 How it works:
 
 - The related objects are read once per section, for all objects of the section together. A render never reads them one object at a time.

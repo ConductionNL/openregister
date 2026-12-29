@@ -399,6 +399,31 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 	}//end testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows()
 
+	public function testARelationPathSectionWithColumnByPivotsThroughTheRelationReader(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$pivot = [
+			'rows' => ['10'],
+			'columns' => ['credit', 'debit'],
+			'cells' => [['row' => '10', 'column' => 'debit', 'value' => 5], ['row' => '10', 'column' => 'credit', 'value' => 3]],
+			'rowTotals' => [['key' => '10', 'value' => 8]],
+			'columnTotals' => [['key' => 'credit', 'value' => 3], ['key' => 'debit', 'value' => 5]],
+		];
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->never())->method('groups');
+		$relations->expects($this->once())->method('pivot')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['columnBy'] === 'side' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
+			->willReturn($pivot);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+
+		$section = ['type' => 'grouped', 'groupBy' => 'accountRef.taskField', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'];
+		$data = $query->data(self::source(), $section, self::period());
+
+		$this->assertSame($pivot['rowTotals'], $data['groups']);
+		$this->assertSame($pivot, $data['pivot']);
+		$this->assertSame([['10', 3, 5, 8], ['Total', 3, 5, null]], $data['table']['rows'] ?? null);
+	}//end testARelationPathSectionWithColumnByPivotsThroughTheRelationReader()
+
 	public function testARelationPathGroupingWithoutTheRelationReaderIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Grouping by a relation path is not available here');

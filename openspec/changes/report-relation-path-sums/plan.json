@@ -5,8 +5,8 @@
     "tasks": [
         {"id": 1, "title": "OpenSpec change", "status": "done"},
         {"id": 2, "title": "Aggregate a field with sum, avg, min and max per relation path group", "status": "done"},
-        {"id": 3, "title": "Support columnBy on a relation-path section", "status": "todo"},
-        {"id": 4, "title": "Unit tests for every scenario", "status": "todo"},
-        {"id": 5, "title": "Update the documentation", "status": "todo"}
+        {"id": 3, "title": "Support columnBy on a relation-path section", "status": "done"},
+        {"id": 4, "title": "Unit tests for every scenario", "status": "done"},
+        {"id": 5, "title": "Update the documentation", "status": "done"}
     ]
 }

@@ -277,7 +277,7 @@ final class ReportRelationPathsTest extends TestCase {
 			$values[$metric] = array_column($this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => []]), 'value', 'key');
 		}
 
-		self::assertSame(expected: ['Finance' => 40, 'Sales' => 60.25, 'unknown' => 5], actual: $values['avg']);
+		self::assertSame(expected: ['Finance' => 40.0, 'Sales' => 60.25, 'unknown' => 5.0], actual: $values['avg']);
 		self::assertSame(expected: ['Finance' => 40, 'Sales' => 20, 'unknown' => 3], actual: $values['min']);
 		self::assertSame(expected: ['Finance' => 40, 'Sales' => 100.5, 'unknown' => 7], actual: $values['max']);
 	}
@@ -295,6 +295,54 @@ final class ReportRelationPathsTest extends TestCase {
 
 		self::assertSame(expected: [['key' => 'Sales', 'value' => null]], actual: $averaged);
 		self::assertSame(expected: [['key' => 'Sales', 'value' => 0]], actual: $groups->groups(source: $source, call: ['section' => $sum, 'filter' => []]));
+	}
+
+	public function testASumPerRelatedValueSplitsByAColumnWithRowAndColumnTotals(): void {
+		$source = $this->ledgerLines();
+		$this->objects['cases'] = [
+			self::object(uuid: 'l1', data: ['person' => 'p-ann', 'amount' => 100, 'side' => 'debit']),
+			self::object(uuid: 'l2', data: ['person' => 'p-ann', 'amount' => 30, 'side' => 'credit']),
+			self::object(uuid: 'l3', data: ['person' => 'p-bob', 'amount' => 40, 'side' => 'credit']),
+			self::object(uuid: 'l4', data: ['person' => 'p-ann', 'amount' => 5, 'side' => 'debit']),
+			self::object(uuid: 'l5', data: ['person' => 'p-secret', 'amount' => 2, 'side' => 'debit']),
+		];
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'];
+
+		$pivot = $this->relationGroups()->pivot(source: $source, call: ['section' => $section, 'filter' => []]);
+
+		self::assertSame(expected: ['Finance', 'Sales', 'unknown'], actual: $pivot['rows']);
+		self::assertSame(expected: ['credit', 'debit'], actual: $pivot['columns']);
+		self::assertSame(
+			expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 135], ['key' => 'unknown', 'value' => 2]],
+			actual: $pivot['rowTotals']
+		);
+		self::assertSame(expected: [['key' => 'credit', 'value' => 70], ['key' => 'debit', 'value' => 107]], actual: $pivot['columnTotals']);
+		self::assertEqualsCanonicalizing(
+			expected: [
+				['row' => 'Sales', 'column' => 'debit', 'value' => 105],
+				['row' => 'Sales', 'column' => 'credit', 'value' => 30],
+				['row' => 'Finance', 'column' => 'credit', 'value' => 40],
+				['row' => 'unknown', 'column' => 'debit', 'value' => 2],
+			],
+			actual: $pivot['cells']
+		);
+		self::assertSame(expected: ['person', 'side', 'amount'], actual: $this->reads[0]['fields']);
+		self::assertCount(expectedCount: 2, haystack: $this->reads);
+	}
+
+	public function testAPivotOverARelationPathPutsTheListedRowsFirst(): void {
+		$source = $this->ledgerLines();
+		$section = [
+			'type' => 'grouped',
+			'groupBy' => 'person.department',
+			'columnBy' => 'person.department',
+			'rows' => ['Sales', 'Legal'],
+		];
+
+		$pivot = $this->relationGroups()->pivot(source: $source, call: ['section' => $section, 'filter' => []]);
+
+		self::assertSame(expected: ['Sales', 'Legal', 'Finance', 'unknown'], actual: $pivot['rows']);
+		self::assertSame(expected: [['key' => 'Sales', 'value' => 3], ['key' => 'Legal', 'value' => 0]], actual: array_slice($pivot['rowTotals'], 0, 2));
 	}
 
 	/**
