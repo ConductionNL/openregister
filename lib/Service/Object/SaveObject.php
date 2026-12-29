@@ -414,6 +414,21 @@ class SaveObject implements SaveObjectInterface {
 	}//end __construct()
 
 	/**
+	 * Take the UUID and the `@self` metadata out of the incoming data, honouring the schema's own identifier property.
+	 *
+	 * @param array       $data   The incoming object data.
+	 * @param mixed       $schema The schema the object is saved under.
+	 * @param string|null $uuid   The UUID the caller named, if any.
+	 *
+	 * @return array{0: mixed, 1: array, 2: array} The UUID, the `@self` metadata and the remaining data.
+	 */
+	private function splitOwnIdentity(array $data, mixed $schema, ?string $uuid): array {
+		$split = $this->writing->ownId->splitFor(schema: $schema);
+
+		return $split($data, fn (array $fields): array => self::splitSelfData(data: $fields, uuid: $uuid));
+	}//end splitOwnIdentity()
+
+	/**
 	 * The verdict of the running save, built on first use.
 	 *
 	 * @return SaveVerdict The verdict.
@@ -2102,7 +2117,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->writing->ownId->splitFor(schema: $schema)($data, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
+		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
