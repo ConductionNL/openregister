@@ -48,6 +48,13 @@ final class DedupRun {
 	private array $payloads = [];
 
 	/**
+	 * The objects' file signatures by uuid, when a rule compares text; null scores no text rule.
+	 *
+	 * @var array<string, list<list<int>>>|null
+	 */
+	private ?array $textSignatures = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param mixed                  $register   Register id, uuid or slug.
@@ -101,6 +108,22 @@ final class DedupRun {
 	}//end withObjects()
 
 	/**
+	 * A copy of this run carrying the objects' file signatures.
+	 *
+	 * @param array<string, list<list<int>>>|null $signatures Uuid => signatures; null when no text rule can be scored.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 */
+	public function withTextSignatures(?array $signatures): self {
+		$copy = clone $this;
+		$copy->textSignatures = $signatures;
+
+		return $copy;
+	}//end withTextSignatures()
+
+	/**
 	 * The effective, well-formed match rules.
 	 *
 	 * @return array<int, array<string, mixed>>
@@ -144,4 +167,13 @@ final class DedupRun {
 	public function getPayloads(): array {
 		return $this->payloads;
 	}//end getPayloads()
+
+	/**
+	 * The objects' file signatures by uuid; null when no text rule is scored.
+	 *
+	 * @return array<string, list<list<int>>>|null
+	 */
+	public function getTextSignatures(): ?array {
+		return $this->textSignatures;
+	}//end getTextSignatures()
 }//end class

@@ -70,7 +70,7 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskS
 			return null;
 		}
 
-		return ScheduleManifest::fromManifest(applicationId: $appId, manifest: $manifest, cron: new CronScheduleEvaluator());
+		return ScheduleManifest::fromManifest(applicationId: $appId, manifest: $manifest);
 	}//end loadForApp()
 
 	/**

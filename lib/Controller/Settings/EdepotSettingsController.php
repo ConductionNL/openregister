@@ -224,7 +224,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return string `zip` or `bagit`.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function packageFormat(): string {
 		$format = $this->appConfig->getValueString('openregister', self::CONFIG_KEYS['packageFormat'], self::PACKAGE_FORMATS[0]);
@@ -242,7 +242,7 @@ class EdepotSettingsController extends Controller {
 	 *
 	 * @return JSONResponse|null The rejection, or null when no format or a known one is asked.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 */
 	private function invalidPackageFormat(array $params): ?JSONResponse {
 		if (isset($params['packageFormat']) === false

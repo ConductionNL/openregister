@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IRequest;
  * caller may not read, or one that does not exist, is a 404, and the two are
  * the same 404.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class ExternalRegisterController extends Controller {
 
@@ -73,7 +73,7 @@ class ExternalRegisterController extends Controller {
 	 *   read right on the sourced schema first and answers the same 404 for a refusal as for a
 	 *   schema that does not exist.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
 	#[NoAdminRequired]
 	public function show(string $register, string $schema, string $key): JSONResponse {

@@ -1,0 +1,216 @@
+{
+    "table": "openregister_openproject_links",
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        "work_package_id": [
+            "integer",
+            {
+                "notnull": true
+            }
+        ],
+        "subject": [
+            "string",
+            {
+                "notnull": true,
+                "length": 512
+            }
+        ],
+        "type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "priority": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "assignee": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "project": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        "cached_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "linked_by": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "linked_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_op_object_wp": [
+            [
+                "object_uuid",
+                "work_package_id"
+            ],
+            true
+        ],
+        "idx_op_object": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "idx_op_register": [
+            [
+                "register_id"
+            ],
+            false
+        ],
+        "idx_op_schema": [
+            [
+                "schema_id"
+            ],
+            false
+        ]
+    },
+    "added": {
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            },
+            "idx_op_schema"
+        ],
+        "type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            },
+            null
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            },
+            null
+        ],
+        "priority": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            },
+            null
+        ],
+        "assignee": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            },
+            null
+        ],
+        "project": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            },
+            null
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            },
+            null
+        ],
+        "cached_at": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            },
+            null
+        ]
+    }
+}

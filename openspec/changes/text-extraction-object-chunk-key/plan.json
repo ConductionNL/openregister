@@ -1,0 +1,36 @@
+{
+  "change": "text-extraction-object-chunk-key",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17398,
+  "feature_branch": "feature/17398/text-extraction-index-key",
+  "created": "2026-12-26",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. Decide the key and write it in the change's design (D-1: the object's uuid)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. Migration for existing object chunks (D-3): `source_uuid` column and index, backfill from metadata, re-queue chunks without a uuid",
+      "status": "todo"
+    },
+    {
+      "id": 3,
+      "title": "3. Extraction writes, replaces and deletes object chunks by that key (D-4)",
+      "status": "todo"
+    },
+    {
+      "id": 4,
+      "title": "4. The content-search chunk arm resolves owners by that key (D-4)",
+      "status": "todo"
+    },
+    {
+      "id": 5,
+      "title": "5. Unit tests for the three scenarios",
+      "status": "todo"
+    }
+  ]
+}

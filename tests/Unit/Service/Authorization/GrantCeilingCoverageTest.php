@@ -70,6 +70,15 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Objects a write builds and hands the request to, as the construction it makes => [class, method it calls].
+	 * The walk continues into that method, so the ceiling must still be reached there.
+	 */
+	private const CEILING_HANDOFFS = [
+		'new PersonalTokenGrantUpdateRun(' => ['OCA\\OpenRegister\\Controller\\Support\\PersonalTokenGrantUpdateRun', 'answer'],
+		'new PersonalTokenGrantRefusals(' => ['OCA\\OpenRegister\\Controller\\Support\\PersonalTokenGrantRefusals', 'forGrant'],
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -203,6 +212,12 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
+		foreach (self::CEILING_HANDOFFS as $construction => [$handoffClass, $handoffMethod]) {
+			if (str_contains($body, $construction) === true && $this->reachesTheCeiling(class: $handoffClass, method: $handoffMethod, seen: []) === true) {
+				return true;
+			}
+		}
+
 		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls);
 		foreach (array_unique($calls[1]) as $callee) {
 			if ($this->reachesTheCeiling(class: $class, method: $callee, seen: $seen) === true) {
@@ -210,13 +225,14 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
-		return $this->delegateReachesTheCeiling(class: $class, body: $body, seen: $seen);
+		return $this->collaboratorReachesTheCeiling(class: $class, body: $body)
+			|| $this->delegateReachesTheCeiling(class: $class, body: $body, seen: $seen);
 	}//end reachesTheCeiling()
 
 	/**
 	 * Follow a write that hands its work to a helper it builds itself.
 	 *
-	 * A controller action such as `(new PersonalTokenGrantUpdateRun(...))->answer(...)` keeps no
+	 * A controller action such as `(new SomeUpdateRun(...))->answer(...)` keeps no
 	 * ceiling call in its own body. For every OpenRegister class the body instantiates, each method
 	 * the body calls by name on some object is followed into that class, when the class has it.
 	 * The ceiling still has to be reached by a real call path, so a write that drops it fails.
@@ -280,6 +296,37 @@ class GrantCeilingCoverageTest extends TestCase {
 
 		return $qualified;
 	}//end resolveClass()
+
+	/**
+	 * Whether a call on a collaborator the class holds in a typed property
+	 * (`$this->writer->respond(`) reaches the ceiling inside that collaborator.
+	 *
+	 * @param class-string $class The class whose method body is read.
+	 * @param string       $body  The method body.
+	 *
+	 * @return bool
+	 */
+	private function collaboratorReachesTheCeiling(string $class, string $body): bool {
+		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls, flags: PREG_SET_ORDER);
+		foreach ($calls as [, $property, $callee]) {
+			if (property_exists($class, $property) === false) {
+				continue;
+			}
+
+			$type = (new \ReflectionProperty($class, $property))->getType();
+			if (($type instanceof \ReflectionNamedType) === false || $type->isBuiltin() === true
+				|| str_starts_with($type->getName(), 'OCA\\OpenRegister\\') === false
+			) {
+				continue;
+			}
+
+			if ($this->reachesTheCeiling(class: $type->getName(), method: $callee, seen: []) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end collaboratorReachesTheCeiling()
 
 	/**
 	 * A method's source text.
