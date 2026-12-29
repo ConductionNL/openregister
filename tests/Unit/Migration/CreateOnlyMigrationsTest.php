@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -23,10 +24,10 @@ use PHPUnit\Framework\TestCase;
  * over columns it has; on a schema where those tables exist the step must create nothing and
  * hand the schema back.
  *
- * @coversNothing Contract over many migration classes; the per-class tests name their own.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversNothing]
 class CreateOnlyMigrationsTest extends TestCase {
 	use SchemaTableMockTrait;
 

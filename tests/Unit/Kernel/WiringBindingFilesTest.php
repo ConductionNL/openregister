@@ -20,17 +20,17 @@ use OCA\OpenRegister\Notifications\NotificationsRegistrar;
 use OCA\OpenRegister\Notifications\NotificationsWiring;
 use OCA\OpenRegister\Search\SearchRegistrar;
 use OCA\OpenRegister\Search\SearchWiring;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each wiring reads its interface => class pairs from a JSON file beside it.
- *
- * @covers \OCA\OpenRegister\Search\SearchWiring
- * @covers \OCA\OpenRegister\Search\SearchRegistrar
- * @covers \OCA\OpenRegister\Notifications\NotificationsWiring
- * @covers \OCA\OpenRegister\Notifications\NotificationsRegistrar
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Search\SearchRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\NotificationsWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\NotificationsRegistrar::class)]
 final class WiringBindingFilesTest extends TestCase {
 
 	/**

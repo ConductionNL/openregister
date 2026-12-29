@@ -14,18 +14,19 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Three early steps that alter or drop: schema icon/object size columns with the deprecated
  * tables dropped, the misspelt audit `regsiter` column replaced, and the skipped name index.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250430083916
- * @covers \OCA\OpenRegister\Migration\Version1Date20241022135300
- * @covers \OCA\OpenRegister\Migration\Version1Date20250902130000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250430083916::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241022135300::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250902130000::class)]
 class Version1Date20250430083916Test extends TestCase {
 	use SchemaTableMockTrait;
 

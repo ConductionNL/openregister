@@ -9,6 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -16,10 +17,10 @@ use PHPUnit\Framework\TestCase;
  * them in the shape and order the migration used as constants before: tables in creation order, columns as
  * [type, options] or [name, type, options], indexes as [columns, unique] or name => column.
  *
- * @covers \OCA\OpenRegister\Migration\MigrationData
  *
  * @spec exclude Refactoring test without behaviour of its own (#19399).
  */
+#[CoversClass(\OCA\OpenRegister\Migration\MigrationData::class)]
 class MigrationTableFilesTest extends TestCase {
 
 	private static function read(string $name): array {

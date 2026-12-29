@@ -13,17 +13,18 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The schema validation/archive/source columns with the object audit-log table, and the retired
  * extend-column step that only reports.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20241030131427
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102170000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241030131427::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251102170000::class)]
 class Version1Date20241030131427Test extends TestCase {
 	use SchemaTableMockTrait;
 

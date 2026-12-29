@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -22,10 +23,10 @@ use PHPUnit\Framework\TestCase;
  * that already hold every column and index, each must add nothing and hand the schema back: a
  * step without its `hasColumn`/`hasIndex` guard fails an upgrade that meets the column already.
  *
- * @coversNothing Contract over many migration classes; the per-class tests name their own.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversNothing]
 class AddOnlyMigrationsAreIdempotentTest extends TestCase {
 	use SchemaTableMockTrait;
 

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,9 +30,8 @@ use RuntimeException;
 
 /**
  * Every call of a derived tool writes exactly one audit record, on success and on failure.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation::class)]
 class DerivedToolInvocationTest extends TestCase {
 
 	/**

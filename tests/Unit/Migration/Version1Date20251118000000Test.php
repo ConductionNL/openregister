@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20251118000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,10 +20,10 @@ use PHPUnit\Framework\TestCase;
  * Each table is dropped only when it exists; a missing one is reported and skipped, and one
  * missing table does not stop the other from being dropped.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251118000000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251118000000::class)]
 class Version1Date20251118000000Test extends TestCase {
 
 	/**

@@ -13,16 +13,17 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The move of an organisation's `roles` into a new `groups` column.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102180000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251102180000::class)]
 class Version1Date20251102180000Test extends TestCase {
 	use SchemaTableMockTrait;
 
