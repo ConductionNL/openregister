@@ -1594,3 +1594,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T03:19:37Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:25:49Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:32:57Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:36:13Z bb-3 end ConductionNL/planninq#1741 slice DependencyRepository unit test, PR planninq#1928; reviewed openregister#21269, opencatalogi#4106, versioniq#1443, integriq#5792, filinq#3401 (all approved)
+- 2026-12-29T03:36:13Z bb-3 run-end 38m reason:other: no free untested class left in the coverage stories and every other review was claimed by a sibling; a dirty state clone made claims fail for the first 25 minutes stories:ConductionNL/planninq#1741
+- 2026-12-29T03:36:22Z bb-5 end ConductionNL/versioniq#1207 slice VersionRanges test in PR #1444; reviewed learniq#4038-4041, stackiq#3534, openregister#21274, #21275 (all approved)
+- 2026-12-29T03:36:22Z bb-5 run-end 33m reason:other: review queue emptied, one coverage slice built, tool/sandbox classifier interruptions stories:ConductionNL/versioniq#1207
+- 2026-12-29T03:41:39Z bb-6 end ConductionNL/portaliq#5380 reviewed 4 PRs (learniq#4043, filinq#3401-3403); render blocked on a js build, progress comment posted
+- 2026-12-29T03:41:39Z bb-6 run-end 28m reason:other: review queue empty, story needs a built stack beyond the time left stories:ConductionNL/portaliq#5380
