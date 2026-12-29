@@ -1,0 +1,34 @@
+{
+    "valid": [
+        "afgehandeld",
+        "ander_datumkenmerk",
+        "eigenschap",
+        "gerelateerde_zaak",
+        "hoofdzaak",
+        "ingangsdatum_besluit",
+        "termijn",
+        "vervaldatum_besluit",
+        "zaakobject"
+    ],
+    "refusedWithoutSourceDate": [
+        "ander_datumkenmerk",
+        "gerelateerde_zaak",
+        "hoofdzaak",
+        "ingangsdatum_besluit",
+        "vervaldatum_besluit",
+        "zaakobject"
+    ],
+    "relation": [
+        "gerelateerde_zaak",
+        "hoofdzaak",
+        "ingangsdatum_besluit",
+        "vervaldatum_besluit",
+        "zaakobject"
+    ],
+    "datePropertyKeys": {
+        "eigenschap": ["bronEigenschap", false],
+        "ander_datumkenmerk": ["sourceDateProperty", true],
+        "afgehandeld": ["closureField", false],
+        "termijn": ["closureField", false]
+    }
+}

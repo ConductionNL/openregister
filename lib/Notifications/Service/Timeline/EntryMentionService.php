@@ -188,18 +188,18 @@ class EntryMentionService {
 	 * reports and what a test asserts on: a method that returned the uids it
 	 * was ASKED about would pass whether the access check worked or not.
 	 *
-	 * @param WrittenEntry $written  The entry just written: its object, uuid and text.
-	 * @param string|null  $register The register as the caller addressed it.
-	 * @param string|null  $schema   The schema as the caller addressed it.
+	 * @param WrittenEntry                                       $written   The entry just written: its object, uuid and text.
+	 * @param array{register?: string|null, schema?: string|null} $addressed The register and schema as the caller addressed them.
 	 *
 	 * @return array<int,string> The uids notified and subscribed.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	public function apply(WrittenEntry $written, ?string $register = null, ?string $schema = null): array {
+	public function apply(WrittenEntry $written, array $addressed = []): array {
 		$author = $this->principals->userSession->getUser()?->getUID();
+		$run    = new MentionRun(written: $written, register: ($addressed['register'] ?? null), schema: ($addressed['schema'] ?? null), author: $author);
 
-		return $this->pullInNamed(run: new MentionRun(written: $written, register: $register, schema: $schema, author: $author));
+		return $this->pullInNamed(run: $run);
 	}//end apply()
 
 	/**

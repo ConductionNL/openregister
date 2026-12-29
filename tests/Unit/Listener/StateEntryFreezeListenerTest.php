@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\StateEntryFreezeListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\EventDispatcher\Event;
@@ -64,6 +64,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 class StateEntryFreezeListenerTest extends TestCase {
 
 	/**

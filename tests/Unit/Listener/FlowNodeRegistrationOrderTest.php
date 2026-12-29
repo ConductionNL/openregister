@@ -60,6 +60,10 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes::class)]
 class FlowNodeRegistrationOrderTest extends TestCase {
 
 	/**

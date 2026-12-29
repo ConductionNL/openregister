@@ -30,22 +30,42 @@ namespace OCA\OpenRegister\Service\Survey;
 final class SurveyInvitationRequest {
 
 	/**
+	 * The survey register, by id, uuid or slug.
+	 *
+	 * @var string
+	 */
+	public readonly string $register;
+
+	/**
+	 * The survey's uuid.
+	 *
+	 * @var string
+	 */
+	public readonly string $survey;
+
+	/**
+	 * The uuid of the object the survey asks about.
+	 *
+	 * @var string
+	 */
+	public readonly string $subjectObject;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $register      The survey register, by id, uuid or slug.
-	 * @param string $survey        The survey's uuid.
-	 * @param string $subjectObject The uuid of the object the survey asks about.
-	 * @param string $respondent    The respondent's address.
-	 * @param string $expiresAt     Until when the invitation can be answered, as a date this instance can read.
-	 * @param string $minter        The user the invitation link is minted for.
+	 * @param SurveySubject $subject    The survey, its register and the object it asks about.
+	 * @param string        $respondent The respondent's address.
+	 * @param string        $expiresAt  Until when the invitation can be answered, as a date this instance can read.
+	 * @param string        $minter     The user the invitation link is minted for.
 	 */
 	public function __construct(
-		public readonly string $register,
-		public readonly string $survey,
-		public readonly string $subjectObject,
+		SurveySubject $subject,
 		public readonly string $respondent,
 		public readonly string $expiresAt,
 		public readonly string $minter,
 	) {
+		$this->register      = $subject->register;
+		$this->survey        = $subject->survey;
+		$this->subjectObject = $subject->subjectObject;
 	}//end __construct()
 }//end class

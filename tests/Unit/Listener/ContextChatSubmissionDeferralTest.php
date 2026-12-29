@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 class ContextChatSubmissionDeferralTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 	private PermissionHandler&MockObject $permissionHandler;
@@ -82,9 +83,8 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 
 		$this->listener = new ContextChatSubmissionListener(
 			new ContextChatSubmissionServices(
-				$container,
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($container, $this->createMock(IUserManager::class)),
 				$this->schemaMapper,
-				$this->createMock(IUserManager::class),
 				$this->createMock(LoggerInterface::class),
 				$this->deferral,
 			),

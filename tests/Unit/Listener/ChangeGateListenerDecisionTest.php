@@ -88,6 +88,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
 class ChangeGateListenerDecisionTest extends TestCase {
 
 	/**

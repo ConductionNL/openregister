@@ -83,24 +83,36 @@ class RenameReferenceWarnings {
 		$warnings = [];
 		foreach ($renamed as $rename) {
 			foreach ($documents as $document) {
-				$paths = self::pathsNaming(value: $document['content'], name: $rename['name']);
-				if ($paths === []) {
-					continue;
-				}
-
-				$warnings[] = [
-					'kind' => $document['kind'],
-					'id' => $document['id'],
-					'name' => $document['name'],
-					'names' => $rename['name'],
-					'op' => $rename['op'],
-					'paths' => $paths,
-				];
+				$warnings[] = self::warningOf(rename: $rename, document: $document);
 			}
 		}
 
-		return $warnings;
+		return array_values(array_filter($warnings));
 	}//end forPlan()
+
+	/**
+	 * The warning for a document whose content still names a renamed or removed name; null when it does not.
+	 *
+	 * @param array<string, mixed> $rename   The rename: its name and its op.
+	 * @param array<string, mixed> $document The naming document: kind, id, name and content.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function warningOf(array $rename, array $document): ?array {
+		$paths = self::pathsNaming(value: $document['content'], name: $rename['name']);
+		if ($paths === []) {
+			return null;
+		}
+
+		return [
+			'kind' => $document['kind'],
+			'id' => $document['id'],
+			'name' => $document['name'],
+			'names' => $rename['name'],
+			'op' => $rename['op'],
+			'paths' => $paths,
+		];
+	}//end warningOf()
 
 	/**
 	 * The old names a plan renames: the `from` of every `rename` and `renameSchema` step.
@@ -184,8 +196,21 @@ class RenameReferenceWarnings {
 			return [];
 		}
 
+		return self::pathsInArray(items: $value, name: $name, path: $path);
+	}//end pathsNaming()
+
+	/**
+	 * The dotted paths in an array where it names the word, as a key or deeper down.
+	 *
+	 * @param array<mixed> $items The array.
+	 * @param string       $name  The word.
+	 * @param string       $path  The path of the array.
+	 *
+	 * @return list<string> The paths.
+	 */
+	private static function pathsInArray(array $items, string $name, string $path): array {
 		$paths = [];
-		foreach ($value as $key => $item) {
+		foreach ($items as $key => $item) {
 			$itemPath = $path . '.' . $key;
 			if ((string)$key === $name) {
 				$paths[] = $itemPath;
@@ -196,7 +221,7 @@ class RenameReferenceWarnings {
 		}
 
 		return $paths;
-	}//end pathsNaming()
+	}//end pathsInArray()
 
 	/**
 	 * Whether a text is the word or carries it as a whole token.

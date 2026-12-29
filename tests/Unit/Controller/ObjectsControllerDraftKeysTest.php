@@ -124,6 +124,25 @@ final class ObjectsControllerDraftKeysTest extends TestCase {
 		self::assertSame(self::rows(), $data['results']);
 	}
 
+	/**
+	 * A draft-key lookup finds each object in the listing's register and schema, unrendered and
+	 * without an audit row.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md#scenario-a-list-is-the-same-with-and-without-drafts
+	 *
+	 * @return void
+	 */
+	public function testADraftKeyLookupFindsUnrenderedAndWithoutAnAuditRow(): void {
+		$register = new Register();
+		$schema   = new Schema();
+		$method   = new \ReflectionMethod(\OCA\OpenRegister\Controller\ObjectsController::class, 'lookupOptions');
+
+		$options = $method->invoke(null, ['resolved' => ['registerEntity' => $register]], $schema);
+
+		self::assertSame([$register, $schema, false, false], [$options->register, $options->schema, $options->render, $options->audit]);
+		self::assertNull($method->invoke(null, ['resolved' => []], $schema)->register);
+	}
+
 	private static function rows(): array {
 		return [
 			['title' => 'Een', '@self' => ['id' => 'uuid-1']],

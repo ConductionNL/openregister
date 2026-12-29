@@ -54,6 +54,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferralOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 class ContextChatSubmissionListenerEdgesTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */
@@ -96,9 +97,8 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	private function listener(?ListenerDeferralInterface $deferral = null): ContextChatSubmissionListener {
 		return new ContextChatSubmissionListener(
 			new ContextChatSubmissionServices(
-				$this->container,
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($this->container, $this->userManager),
 				$this->schemaMapper,
-				$this->userManager,
 				$this->logger,
 				$deferral,
 			),

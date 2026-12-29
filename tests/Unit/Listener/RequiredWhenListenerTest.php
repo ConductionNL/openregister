@@ -33,8 +33,8 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\RequiredWhenListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\DB\Exception as DbException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 class RequiredWhenListenerTest extends TestCase {
 
 	/**
@@ -135,7 +136,8 @@ class RequiredWhenListenerTest extends TestCase {
 			lookup: new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->logger
-			)
+			),
+			rules: new \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals()
 		);
 	}//end listener()
 
@@ -275,7 +277,8 @@ class RequiredWhenListenerTest extends TestCase {
 			lookup: new EventSchemaLookup(
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->createMock(LoggerInterface::class)
-			)
+			),
+			rules: new \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals()
 		);
 		$event = new ObjectCreatingEvent($this->entity(['requestType' => 'Klacht']));
 

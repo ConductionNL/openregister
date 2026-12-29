@@ -155,48 +155,78 @@ final class AggregationAnnotationValidator implements AggregationAnnotationValid
 			return [];
 		}
 
+		return $this->validateAggregations(schema: $schema);
+	}//end validate()
+
+	/**
+	 * The declared property names of a schema.
+	 *
+	 * @param array<string, mixed> $schema The schema definition.
+	 *
+	 * @return array<int, mixed> The property names; none when `properties` is not a map.
+	 */
+	private static function propKeys(array $schema): array {
 		$properties = ($schema['properties'] ?? []);
-		$propKeys = [];
 		if (is_array($properties) === true) {
-			$propKeys = array_keys($properties);
+			return array_keys($properties);
 		}
 
-		// The declaring schema's own names, so a `schema` key naming another
-		// schema counts as `from` (aggregation-dialect-repair, Fix 1).
-		$ownNames = [($schema['slug'] ?? null), ($schema['title'] ?? null)];
+		return [];
+	}//end propKeys()
 
-		return $this->validateAggregations(aggregations: $schema['x-openregister-aggregations'], propKeys: $propKeys, ownNames: $ownNames);
-	}//end validate()
+	/**
+	 * The declaring schema's own names, so a `schema` key naming another
+	 * schema counts as `from` (aggregation-dialect-repair, Fix 1).
+	 *
+	 * @param array<string, mixed> $schema The schema definition.
+	 *
+	 * @return array<int, mixed> Its slug and title.
+	 */
+	private static function ownNames(array $schema): array {
+		return [($schema['slug'] ?? null), ($schema['title'] ?? null)];
+	}//end ownNames()
 
 	/**
 	 * Validate every entry of the annotation, in declaration order.
 	 *
-	 * @param mixed             $aggregations The annotation value.
-	 * @param array<int, mixed> $propKeys     Declared schema property names.
-	 * @param array<int, mixed> $ownNames     The declaring schema's slug and title.
+	 * @param array<string, mixed> $schema The schema definition, with its `x-openregister-aggregations`.
 	 *
 	 * @return array<int, array{code: string, message: string}> Validation error list.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
-	private function validateAggregations(mixed $aggregations, array $propKeys, array $ownNames=[]): array {
+	private function validateAggregations(array $schema): array {
+		$aggregations = $schema['x-openregister-aggregations'];
 		if (is_array($aggregations) === false || count($aggregations) === 0) {
 			return [$this->error(code: 'aggregations-empty', message: 'x-openregister-aggregations must declare at least one aggregation.')];
 		}
 
 		$errors = [];
 		foreach ($aggregations as $name => $spec) {
-			$shapeError = $this->entryShapeError(name: $name, spec: $spec);
-			$entryErrors = [$shapeError];
-			if ($shapeError === null) {
-				$spec = $this->crossSchemaTarget->resolve(spec: $spec, ownNames: $ownNames);
-				$entryErrors = $this->validateEntry(entry: new AggregationSpecEntry(name: $name, spec: $spec), propKeys: $propKeys);
-			}
-			$errors = array_merge($errors, $entryErrors);
+			$errors = array_merge($errors, $this->aggregationErrors(entry: [$name, $spec], schema: $schema));
 		}
 
 		return $errors;
 	}//end validateAggregations()
+
+	/**
+	 * The errors of one declared aggregation: its shape error, or else what validating the resolved entry finds.
+	 *
+	 * @param array{0: mixed, 1: mixed} $entry  The aggregation's key and its declaration.
+	 * @param array<string, mixed>      $schema The declaring schema definition.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private function aggregationErrors(array $entry, array $schema): array {
+		[$name, $spec] = $entry;
+		$shapeError = $this->entryShapeError(name: $name, spec: $spec);
+		if ($shapeError !== null) {
+			return [$shapeError];
+		}
+
+		$spec = $this->crossSchemaTarget->resolve(spec: $spec, ownNames: self::ownNames(schema: $schema));
+		return $this->validateEntry(entry: new AggregationSpecEntry(name: $name, spec: $spec), propKeys: self::propKeys(schema: $schema));
+	}//end aggregationErrors()
 
 	/**
 	 * The error for an entry whose name is not a non-empty string or whose

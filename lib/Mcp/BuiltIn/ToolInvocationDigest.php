@@ -112,7 +112,7 @@ final class ToolInvocationDigest {
 	 *
 	 * @return string|null The code ('' when the envelope names none).
 	 */
-	private static function refusalCode(array $result): ?string {
+	private static function refusalCode(array $result): string|null {
 		$error = ($result['error'] ?? null);
 		if (is_array($error) === true && is_string($error['code'] ?? null) === true) {
 			return $error['code'];
@@ -139,7 +139,7 @@ final class ToolInvocationDigest {
 	private static function wrappedId(array $result): ?string {
 		$ids = [];
 		foreach ($result as $value) {
-			if (is_array($value) === true && array_is_list($value) === false && is_string($value['id'] ?? null) === true) {
+			if (self::isObjectWithId(value: $value) === true) {
 				$ids[] = $value['id'];
 			}
 		}
@@ -150,6 +150,17 @@ final class ToolInvocationDigest {
 
 		return null;
 	}//end wrappedId()
+
+	/**
+	 * Whether a value of an answer is an object (a map, not a list) with a string id.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isObjectWithId(mixed $value): bool {
+		return is_array($value) === true && array_is_list($value) === false && is_string($value['id'] ?? null) === true;
+	}//end isObjectWithId()
 
 	/**
 	 * The string id of a result, when it has one.

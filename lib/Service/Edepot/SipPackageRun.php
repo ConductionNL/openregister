@@ -55,4 +55,38 @@ final class SipPackageRun {
 	) {
 		$this->contents = new SipContents();
 	}//end __construct()
+
+	/**
+	 * The package's mets.xml: every object of this package, with its MDTO documents from the contents.
+	 *
+	 * @return string The document.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
+	 */
+	public function metsXml(): string {
+		$mets = new SipMetsDocument(transferId: $this->part->transferId);
+		foreach ($this->objectsWithFiles as $item) {
+			$mets->addObject(item: $item, contents: $this->contents);
+		}
+
+		return $mets->xml();
+	}//end metsXml()
+
+	/**
+	 * The package's premis.xml: one entry per file of every object of this package.
+	 *
+	 * @return string The document.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
+	 */
+	public function premisXml(): string {
+		$premis = new SipPremisDocument(transferId: $this->part->transferId);
+		foreach ($this->objectsWithFiles as $item) {
+			foreach ($item['files'] as $file) {
+				$premis->addFile(uuid: $item['object']->getUuid(), file: $file);
+			}
+		}
+
+		return $premis->xml();
+	}//end premisXml()
 }//end class
