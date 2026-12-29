@@ -121,4 +121,16 @@ final class BulkBatchWriterTest extends TestCase {
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame('Streaming bulk saves are for administrators. Send the batch without "stream".', $response->getData()['error']);
 	}//end testAStreamedBatchIsRefusedForANonAdministrator()
+
+	public function testAnAtomicBatchWithARefusedRowIsRolledBackWith422(): void {
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->objects->method('saveObjects')->willReturn(['statistics' => ['saved' => 0, 'invalid' => 1], 'invalid' => [['index' => 0, 'error' => 'name is required']]]);
+
+		$response = $this->writer->writeRequestedBatch(data: ['objects' => [['name' => '']], 'atomic' => true], resolved: ['register' => 1, 'schema' => 2]);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertFalse($response->getData()['success']);
+		$this->assertSame(0, $response->getData()['saved_count']);
+	}//end testAnAtomicBatchWithARefusedRowIsRolledBackWith422()
 }//end class

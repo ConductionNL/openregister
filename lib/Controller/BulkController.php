@@ -37,7 +37,6 @@ use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
 use OCA\OpenRegister\Controller\Support\BulkTableIds;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
@@ -94,7 +93,6 @@ class BulkController extends Controller {
 	 * @var RegisterMapperInterface
 	 */
 	private readonly RegisterMapperInterface $registerMapper;
-
 
 	/**
 	 * Mapper for resolving schemas (RBAC gates)
