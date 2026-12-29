@@ -2330,3 +2330,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T00:56:47Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:58:52Z dd-2 end ConductionNL/openregister#16986 two slices into feature/refactoring: #21182 (GrantExportWhereReadIsGranted to Configuration, ExportRightInterface unexposed) #21196 (UrnCapability through the Core port UrnInstanceInterface); reviews APPROVE #21157 #20316 #21198; #21150 unclaimed, too large for the time left
 - 2026-12-29T00:58:52Z dd-2 run-end 39m reason:other: 45 minutes used, two slices opened and three reviews posted stories:ConductionNL/openregister#16986
+- 2026-12-29T01:01:40Z dd-1 #21185 ratchet (modularity) fixed: pairs through RegisterSchemaPairsInterface, register-list binding dropped; back to review. #21197 handed back: accepted bb-7's fix
