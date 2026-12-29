@@ -81,6 +81,16 @@ The same subset is reachable in-process through `AggregationRunner::runAdhocByRe
 
 Everything else (`sum`/`avg`/`min`/`max`, multi-field grouping, interval buckets, `cumulative`) stays available, but a shipped report should not build on it. It carries no such promise.
 
+### Binding a period into a named aggregation
+
+A named aggregation (`GET /api/objects/aggregations/{register}/{schema}/{name}`) can leave the date range to the caller. Declare `@period.from` and `@period.to` as values in its filter:
+
+```json
+{"orderDate": {"gte": "@period.from", "lt": "@period.to"}}
+```
+
+The caller then passes `period[from]=2026-01-01&period[to]=2026-04-01`. Each bound is an ISO-8601 date or date-time and is placed in the filter as a value, never spliced into SQL. A bound that is not ISO-8601, or a declared placeholder with no bound, answers `400` naming `period.from` or `period.to`; the filter is never dropped or widened. Two periods never share a cache entry. The placeholders work in the aggregation's own `filter`, not in a cross-schema `from` aggregation or a join filter.
+
 ### Status codes
 
 | Code | When |
