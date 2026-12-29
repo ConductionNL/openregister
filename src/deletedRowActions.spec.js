@@ -130,6 +130,8 @@ describe('deletedRowActions', () => {
 		expect(page.component).toBeUndefined()
 		expect(page.config.entitySource).toBe('endpoint')
 		expect(page.config.sourceConfig.url).toBe('/apps/openregister/api/deleted')
+		// The search box searches on the server, which takes `_search`.
+		expect(page.config.sourceConfig.searchParam).toBe('_search')
 		const named = [...page.config.actions, ...page.config.bulkActions].map((action) => action.handler)
 		expect([...new Set(named)].sort()).toEqual(Object.keys(handlers).sort())
 		named.forEach((name) => expect(typeof handlers[name]).toBe('function'))

@@ -207,7 +207,9 @@
         "entitySource": "endpoint",
         "sourceConfig": {
           "url": "/apps/openregister/api/deleted",
-          "rowsPath": "results"
+          "rowsPath": "results",
+          "totalPath": "total",
+          "searchParam": "_search"
         },
         "showAdd": false,
         "description": "Soft deleted items",
