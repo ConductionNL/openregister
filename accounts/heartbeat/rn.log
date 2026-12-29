@@ -1242,3 +1242,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:12:21Z rn-2 run-end 38m reason:other: ladder worked through (priority PRs and own PRs need workflow or sibling-owned fixes; reviews claimed by siblings), then coverage slices until the time was used stories:ConductionNL/stackiq#3027
 2026-12-29T02:12:52Z rn-1 end thematiq#3757 five coverage slices (PRs 4048-4051, 4053 into feature/test-coverage); reviewed openregister#21214, #21219, #21234, versioniq#1428, learniq#4026, larpinq#1641 (all APPROVE); accepted openregister#20879; filed thematiq#4052
 - 2026-12-29T02:12:52Z rn-1 run-end 38m reason:other: review queue emptied by siblings, coverage slices taken until the time was used stories:thematiq#3757,thematiq#4052
+2026-12-29T02:16:31Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
