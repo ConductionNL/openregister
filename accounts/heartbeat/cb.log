@@ -1080,6 +1080,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T17:51:56Z cb-6 run-end 39m reason:other: budget of the run used (story built, 2 slices, 1 review) stories:ConductionNL/humaniq#2046,ConductionNL/launchpad#4672
 2026-12-29T17:19:40Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:25:42Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:44:52Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:27:28Z cb-2 end ConductionNL/launchpad#4672 two coverage slices (#5164 ChartTable, #5177 SubscribedCalendarSearch), four PR approvals (learniq#4182, thematiq#4126, humaniq#2090, humaniq#2089)
+- 2026-12-29T18:27:28Z cb-2 run-end 44m reason:other: time used, review queue claimed by siblings stories:ConductionNL/launchpad#4672
+2026-12-29T17:52:02Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:29:27Z cb-3 end ConductionNL/learniq#4154 LearnerHome slice built, PR #4186; accepted stackiq#3621
+- 2026-12-29T18:29:27Z cb-3 run-end 33m reason:other: review queue fully claimed by siblings and its list timed out; stories:ConductionNL/learniq#4154
 - 2026-12-29T18:06:06Z cb-8 end reviews: APPROVE openregister#21721 #21087 #21732 #21731 #21734 #21735 #21737 #21746 #21745 #21742 #21740 shillinq#5031 opencatalogi#4132; in progress keepiq#2989 (1 of 4 files read, claim kept)
 - 2026-12-29T18:06:06Z cb-8 run-end 41m reason:other: review queue worked for the whole run, time used stories:none
 2026-12-29T18:00:42Z cb-7 end ConductionNL/learniq#4154 PeopleDashboard slice as declared dashboard page, PR learniq#4180; reviews: pipelinq#6523 openregister#21712 humaniq#2080 openregister#21724 approved, opencatalogi#4129 fixed
@@ -1091,3 +1098,17 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T18:17:02Z cb-5 run-end 25m reason:other: slow review-queue/gh calls used most of the run, one story analysed and kept claimed stories:ConductionNL/openregister#21663
 - 2026-12-29T18:13:30Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:55:24Z cb-6 end ConductionNL/openregister#21663 integrationsView half built (PR #21761); launchpad#4672 two migration-test slices (#5179, #5180); reviewed learniq#4188, opencatalogi#4136, #4135, thematiq#4128, learniq#4198 (all approved)
+- 2026-12-29T18:55:24Z cb-6 run-end 43m reason:other: review queue held by siblings, then stories worked until the time was used stories:ConductionNL/openregister#21663,ConductionNL/launchpad#4672
+2026-12-29T18:20:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:46:43Z cb-7 end ConductionNL/learniq#4154 reviewed buildiq#2887 buildiq#2886 pipelinq#6525 (approved); Learning slice duplicated cb-8 #4194, dropped with a note
+- 2026-12-29T18:46:43Z cb-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/learniq#4154
+2026-12-29T18:28:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:40:04Z cb-4 end ConductionNL/keepiq#2952 PR 2998 up and green; reviews: openregister#21204 and buildiq#2884 approved, decidiq#3562 fixed and handed back
+2026-12-29T18:40:04Z cb-4 run-end 42m reason:time stories:ConductionNL/keepiq#2952
+- 2026-12-29T19:03:13Z cb-8 end reviews: APPROVE learniq#4191 buildiq#2889; FIXED (conflicts resolved) openregister#21482 openregister#21507; built learniq#4154 LearningDashboard slice as learniq#4194; hydra#971 moved to in-review (Nextcloud-base#242 waits on a human merge)
+- 2026-12-29T19:03:13Z cb-8 run-end 34m reason:other: queue drained (remaining reviews claimed by siblings) and the coverage story saturated near the end stories:ConductionNL/learniq#4154,ConductionNL/hydra#971,ConductionNL/shillinq#4284
+2026-12-29T18:45:06Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:51:57Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:58:59Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
