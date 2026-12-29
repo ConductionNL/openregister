@@ -2032,3 +2032,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T15:31:17Z rc-4 run-end 41m reason:other: review claims were often lost to sibling workers and the state-branch push was slow stories:ConductionNL/portaliq#5649,ConductionNL/portaliq#5711,ConductionNL/openregister#20236,ConductionNL/openregister#20234,ConductionNL/thematiq#4107,ConductionNL/openregister#20915,ConductionNL/pipelinq#5826,ConductionNL/humaniq#1908
 2026-12-29T15:35:49Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:49:38Z rc-2 end ConductionNL/launchpad#4673 slice MetadataService opened PR 5151
+- 2026-12-29T15:49:38Z rc-2 run-end 20m reason:tool-limit (review-queue list and mine calls each took 2+ minutes; ended after one refactoring slice) stories:ConductionNL/launchpad#4673
+2026-12-29T15:42:29Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
