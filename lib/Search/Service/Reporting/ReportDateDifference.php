@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
 
@@ -75,7 +74,6 @@ class ReportDateDifference {
 	 *
 	 * @return float|null
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a date property.
 	 * @throws InvalidArgumentException When the unit is unknown, the filter cannot be read or too many objects match.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
@@ -92,14 +90,14 @@ class ReportDateDifference {
 	/**
 	 * One value per object of the span: a numeric field's value, or `later - earlier` in the unit.
 	 *
-	 * An object without the field, or without either date, gives no value. `TODAY`
+	 * The objects are read with the caller's rights: a schema or property the caller may
+	 * not read is refused by the row reader. An object without the field, or without either date, gives no value. `TODAY`
 	 * as a date field is the moment of the run, so `DATEDIFF(TODAY, startedAt)` is an age.
 	 *
 	 * @param ReportValueSpan $span The source, filter and the field or the dates.
 	 *
 	 * @return array<int, float> The values, in the objects' order.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a field.
 	 * @throws InvalidArgumentException When the unit is unknown, the filter cannot be read or too many objects match.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
@@ -206,7 +204,7 @@ class ReportDateDifference {
 	 * @return DateTimeInterface
 	 */
 	protected function now(): DateTimeInterface {
-		return new DateTimeImmutable('now');
+		return ReportMoment::now();
 	}//end now()
 
 	/**
@@ -318,7 +316,7 @@ class ReportDateDifference {
 	 */
 	private static function dateOf(array $row, string $field): ?DateTimeInterface {
 		if ($field === self::TODAY) {
-			return new DateTimeImmutable('now');
+			return ReportMoment::now();
 		}
 
 		return self::moment(value: ReportRowFields::valueOf(row: $row, field: $field));
