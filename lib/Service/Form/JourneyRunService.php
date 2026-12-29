@@ -67,6 +67,13 @@ class JourneyRunService {
 	private readonly JourneyRunStore $store;
 
 	/**
+	 * Reads a saved run back as its answers and the step it reached.
+	 *
+	 * @var JourneyRunResume
+	 */
+	private readonly JourneyRunResume $resume;
+
+	/**
 	 * Wire the run.
 	 *
 	 * @param ObjectOperationsInterface  $objects    Reads the journey object.
@@ -76,11 +83,12 @@ class JourneyRunService {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
-		private readonly FormSubmitServiceInterface $submits,
+		FormSubmitServiceInterface $submits,
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
-		$this->store = new JourneyRunStore(objects: $objects, submits: $submits, l10n: $l10n);
+		$this->store  = new JourneyRunStore(objects: $objects, submits: $submits, l10n: $l10n);
+		$this->resume = new JourneyRunResume(submits: $submits, conditions: $conditions, l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -320,7 +328,7 @@ class JourneyRunService {
 			throw $this->noSuchRun();
 		}
 
-		return $this->resumedRun(journey: $journey, draft: $this->ownDraft(destination: $destination, submitter: $runner));
+		return $this->resume->run(journey: $journey, destination: $destination, runner: $runner);
 	}//end resume()
 
 	/**
@@ -344,28 +352,6 @@ class JourneyRunService {
 
 		return $submitter->rescoped(scope: $run->journeyId, draftId: $run->runId, ownerScope: self::TOKEN_SCOPE, ownerReference: $owner);
 	}//end runSubmitter()
-
-	/**
-	 * A resumed run: its answers read back from the draft, and the step it reached.
-	 *
-	 * @param JourneyDefinition                                                                  $journey The journey.
-	 * @param array{id: string, status: string, data: array<string, mixed>, updatedAt: string} $draft   The run's draft.
-	 *
-	 * @return array{journey: string, run: string, step: string, fields: list<string>, answers: array<string, mixed>, updatedAt: string} The run.
-	 */
-	private function resumedRun(JourneyDefinition $journey, array $draft): array {
-		$answers = self::answersFrom(write: ($this->firstWrite(journey: $journey) ?? []), data: $draft['data']);
-		$step    = $this->reachedStep(journey: $journey, answers: $answers);
-
-		return [
-			'journey' => $journey->id,
-			'run' => $draft['id'],
-			'step' => $step,
-			'fields' => $journey->fieldsOf(stepId: $step),
-			'answers' => $answers,
-			'updatedAt' => $draft['updatedAt'],
-		];
-	}//end resumedRun()
 
 	/**
 	 * The journey of a run being resumed: resolve(), with its 404 answered as "no such run".
@@ -432,147 +418,6 @@ class JourneyRunService {
 	private static function tokenReference(string $token): string {
 		return rtrim(strtr(base64_encode(hash('sha256', $token, true)), '+/', '-_'), '=');
 	}//end tokenReference()
-
-	/**
-	 * The answers a draft records: its properties mapped back to the fields that wrote them.
-	 *
-	 * Without a mapping the draft's properties are the answers; with one, each
-	 * `{ field, property }` pair whose property the draft holds gives that
-	 * field its value. Fixed values are the journey's, not answers.
-	 *
-	 * @param array<string, mixed> $write The destination write.
-	 * @param array<string, mixed> $data  The draft's data.
-	 *
-	 * @return array<string, mixed> The answers, keyed by field name.
-	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
-	 */
-	public static function answersFrom(array $write, array $data): array {
-		$mapping = $write['mapping'] ?? null;
-		if (is_array($mapping) === false) {
-			return array_filter($data, static fn (string|int $name): bool => self::isAnswerKey(name: $name), ARRAY_FILTER_USE_KEY);
-		}
-
-		$answers = [];
-		foreach ((array)($mapping['fields'] ?? []) as $field) {
-			$pair = self::mappedPair(field: $field);
-			if ($pair !== null && array_key_exists($pair[1], $data) === true) {
-				$answers[$pair[0]] = $data[$pair[1]];
-			}
-		}
-
-		return $answers;
-	}//end answersFrom()
-
-	/**
-	 * Whether an unmapped draft property is an answer: not the id, the uuid or a `_`/`@` meta key.
-	 *
-	 * @param string|int $name The property name.
-	 *
-	 * @return bool
-	 */
-	private static function isAnswerKey(string|int $name): bool {
-		$name = (string)$name;
-
-		return in_array($name, ['id', 'uuid'], true) === false
-			&& str_starts_with($name, '_') === false
-			&& str_starts_with($name, '@') === false;
-	}//end isAnswerKey()
-
-	/**
-	 * The field and property of one mapping entry, or null when it names neither fully.
-	 *
-	 * @param mixed $field The mapping entry, `{ field, property }`.
-	 *
-	 * @return array{0: string, 1: string}|null The field name and the property.
-	 */
-	private static function mappedPair(mixed $field): ?array {
-		if (is_array($field) === false) {
-			return null;
-		}
-
-		$name     = (string)($field['field'] ?? '');
-		$property = (string)($field['property'] ?? '');
-		if ($name === '' || $property === '') {
-			return null;
-		}
-
-		return [$name, $property];
-	}//end mappedPair()
-
-	/**
-	 * The step a run reached: the first, following the `next` rules, with a field not yet answered.
-	 *
-	 * A run whose every step on its path is answered resumes at its last step.
-	 *
-	 * @param JourneyDefinition    $journey The journey.
-	 * @param array<string, mixed> $answers The recorded answers.
-	 *
-	 * @return string The step id.
-	 */
-	private function reachedStep(JourneyDefinition $journey, array $answers): string {
-		// A draft row carries every declared property, so a field the run never
-		// answered reads back as null: that is still a field to ask, not an answer.
-		$given   = array_keys(array_filter($answers, static fn (mixed $value): bool => $value !== null));
-		$current = $journey->stepIds()[0];
-		$visited = [];
-		while (isset($visited[$current]) === false && array_diff($journey->fieldsOf(stepId: $current), $given) === []) {
-			$visited[$current] = true;
-			$next = $journey->nextAfter(stepId: $current, answers: $answers, conditions: $this->conditions);
-			if ($next === null) {
-				return $current;
-			}
-
-			$current = $next;
-		}
-
-		return $current;
-	}//end reachedStep()
-
-	/**
-	 * The owner's draft: the one named, else the newest; any miss is the one 404.
-	 *
-	 * @param array<string, mixed> $destination The destination write.
-	 * @param FormSubmitter        $submitter   The subject or token owner, and the run id.
-	 *
-	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string} The draft.
-	 *
-	 * @throws FormSubmitRefusedException 404 no such run.
-	 */
-	private function ownDraft(array $destination, FormSubmitter $submitter): array {
-		if ($submitter->draftId === null) {
-			$draft = $this->submits->findDraft(destination: $destination, submitter: $submitter);
-			if ($draft === null) {
-				throw $this->noSuchRun();
-			}
-
-			return $draft;
-		}
-
-		return $this->namedDraft(destination: $destination, submitter: $submitter);
-	}//end ownDraft()
-
-	/**
-	 * The owner's draft the run id names; a 404 is the one "no such run".
-	 *
-	 * @param array<string, mixed> $destination The destination write.
-	 * @param FormSubmitter        $submitter   The subject or token owner, and the run id.
-	 *
-	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string} The draft.
-	 *
-	 * @throws FormSubmitRefusedException 404 no such run; any other refusal of readDraft().
-	 */
-	private function namedDraft(array $destination, FormSubmitter $submitter): array {
-		try {
-			return $this->submits->readDraft(destination: $destination, submitter: $submitter);
-		} catch (FormSubmitRefusedException $refused) {
-			if ($refused->getStatus() === 404) {
-				throw $this->noSuchRun();
-			}
-
-			throw $refused;
-		}
-	}//end namedDraft()
 
 	/**
 	 * Who a resume reads as: the token's owner when a token is presented, else the subject (null).

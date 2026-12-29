@@ -1,0 +1,72 @@
+{
+    "windows": [
+        "exe",
+        "bat",
+        "cmd",
+        "com",
+        "msi",
+        "scr",
+        "vbs",
+        "vbe",
+        "js",
+        "jse",
+        "wsf",
+        "wsh",
+        "ps1",
+        "dll"
+    ],
+    "unix": [
+        "sh",
+        "bash",
+        "csh",
+        "ksh",
+        "zsh",
+        "run",
+        "bin",
+        "app",
+        "deb",
+        "rpm"
+    ],
+    "scripts": [
+        "php",
+        "phtml",
+        "php3",
+        "php4",
+        "php5",
+        "phps",
+        "phar",
+        "py",
+        "pyc",
+        "pyo",
+        "pyw",
+        "pl",
+        "pm",
+        "cgi",
+        "rb",
+        "rbw",
+        "jar",
+        "war",
+        "ear",
+        "class"
+    ],
+    "packages": [
+        "appimage",
+        "snap",
+        "flatpak"
+    ],
+    "macos": [
+        "dmg",
+        "pkg",
+        "command"
+    ],
+    "android": [
+        "apk"
+    ],
+    "other": [
+        "elf",
+        "out",
+        "o",
+        "so",
+        "dylib"
+    ]
+}

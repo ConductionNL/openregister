@@ -956,7 +956,6 @@ class CasePlanService implements CasePlanServiceInterface {
 			$this->ensurer = ($this->bringOver->ensurer ?? new CasePlanEnsurer(
 				store: $this->store,
 				definitions: $this->mechanics->definitions,
-				transitions: new CasePlanTransitions(),
 				timers: $this->bringOver->timers
 			));
 		}
