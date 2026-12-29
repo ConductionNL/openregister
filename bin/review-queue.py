@@ -7,6 +7,7 @@
   bin/review-queue.py post   <owner/repo#n> --worker <name> --head <sha> --verdict APPROVE|CHANGES|FIXED --body-file <f> [--comments-file <json>]
   bin/review-queue.py accept <owner/repo#n> --worker <name> [--body-file <f>]   # the author takes the reviewer's fix
   bin/review-queue.py merge  <owner/repo#n>        # exit 0 merged; 5 left for the merge round; 1 not approved
+  bin/review-queue.py refresh [--limit 60]         # rewrite accounts/review-queue.tsv from the search (a round calls it)
   bin/review-queue.py mine   --login <login>       # PRs assigned to you: handed back or changes requested
   bin/review-queue.py promo-check <owner/repo#n>   # a promotion's commits all came in through merged PRs (exit 0)
   bin/review-queue.py red    <owner/repo#n> --why <checks>  # hand a PR with a new red back to its author's account
@@ -716,6 +717,28 @@ def cmd_mine(a):
         print(f"{o}/{r}#{pr['number']}\t{state}\tauthor:{author}\t{why}\t{pr['title'][:70]}", flush=True)
 
 
+def cmd_refresh(a):
+    """Rewrite accounts/review-queue.tsv from the search, for a round that runs while the cloud merge round does not.
+    Rows are PRs with no review (kind review) and PRs that conflict with their base (kind conflict), at most --limit.
+    Checks are not read here: list re-reads each PR before it offers it."""
+    rows = []
+    for r, pr in itertools.islice(searched(a.repos, ""), a.limit):
+        state = pr.get("mergeable_state")
+        if state not in ("clean", "unstable", "blocked", "has_hooks", "dirty"):
+            continue
+        kind = "conflict" if state == "dirty" else "review"
+        title = pr["title"][:80].replace("\t", " ")
+        rows.append((pr["created_at"][:10], f"{ORG}/{r}#{pr['number']}", pr["head"]["sha"], "-", pr["created_at"][:10],
+                     f"{pr['base']['ref']}<-{pr['head']['ref']}", title, kind))
+    rows.sort(key=lambda x: (x[7] == "conflict", x[0], x[1]))
+    head = ("# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at "
+            f"{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}: ref, head, author worker, created, base<-head, "
+            "title, kind. Rewritten by review-queue.py refresh.")
+    with open(os.path.join(ST, "accounts", "review-queue.tsv"), "w") as f:
+        f.write(head + "\n" + "".join("\t".join(x[1:]) + "\n" for x in rows))
+    print(f"wrote {len(rows)} rows")
+
+
 def cmd_gate(a):
     o, r, n = parse(a.ref)
     try:
@@ -735,7 +758,7 @@ def cmd_author(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red", "unclaim"])
+    ap.add_argument("cmd", choices=["list", "claim", "post", "gate", "author", "accept", "merge", "mine", "promo-check", "red", "unclaim", "refresh"])
     ap.add_argument("ref", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", ""))
     ap.add_argument("--login", default="", help="your GitHub login, to skip PRs you opened as your own user")
@@ -759,7 +782,7 @@ def main():
     if a.cmd == "post" and not (a.head and a.verdict and a.body_file):
         sys.exit("post needs --head, --verdict and --body-file")
     {"list": cmd_list, "claim": cmd_claim, "post": cmd_post, "gate": cmd_gate, "author": cmd_author,
-     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red, "unclaim": cmd_unclaim}[a.cmd](a)
+     "accept": cmd_accept, "merge": cmd_merge, "mine": cmd_mine, "promo-check": cmd_promo_check, "red": cmd_red, "unclaim": cmd_unclaim, "refresh": cmd_refresh}[a.cmd](a)
 
 
 if __name__ == "__main__":
