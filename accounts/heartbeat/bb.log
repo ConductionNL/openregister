@@ -1968,3 +1968,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T16:32:38Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:33:15Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:39:57Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:16:36Z bb-13 end reviews: hermiq#3013 APPROVE, openregister#21201 APPROVE, portaliq#5458 APPROVE; openregister#17366 handed back unposted (auto mode refused the post, review body overclaimed); opened openregister#21704 (draft)
+- 2026-12-29T17:16:36Z bb-13 run-end 45m reason:other: GitHub core rate limit spent 11m at start, queue calls slow, siblings held most reviews, own-account reds already being worked by siblings stories:ConductionNL/openregister#21704
