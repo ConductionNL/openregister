@@ -51,6 +51,7 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
+use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
@@ -185,17 +186,28 @@ class AccessLinkController extends Controller {
 		AccessLinkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->links = $services->domain->links;
-		$this->reader = $services->domain->reader;
-		$this->mintGuard = $services->domain->mintGuard;
-		$this->acts = $services->domain->acts;
-		$this->subjectLinks = $services->domain->subjectLinks;
-		$this->journeys = $services->domain->journeys;
+		$this->adoptDomain(domain: $services->domain);
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
 		$this->urls = $services->urls;
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
 	}//end __construct()
+
+	/**
+	 * Take the access-link domain services this controller works with.
+	 *
+	 * @param AccessLinkDomain $domain The links, their reader, the mint guard, the acts, the subject links and the journeys.
+	 *
+	 * @return void
+	 */
+	private function adoptDomain(AccessLinkDomain $domain): void {
+		$this->links        = $domain->links;
+		$this->reader       = $domain->reader;
+		$this->mintGuard    = $domain->mintGuard;
+		$this->acts         = $domain->acts;
+		$this->subjectLinks = $domain->subjectLinks;
+		$this->journeys     = $domain->journeys;
+	}//end adoptDomain()
 
 	/**
 	 * The counter of rejected anchors and passwords on this surface.
