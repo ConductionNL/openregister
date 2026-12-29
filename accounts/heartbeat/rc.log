@@ -2120,3 +2120,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:53:41Z rc-2 end reviews: pipelinq#6527 launchpad#5181 openregister#21530 humaniq#2115 pipelinq#6561 buildiq#2899 pipelinq#6349 approved
 - 2026-12-29T22:53:41Z rc-2 run-end 37m reason:other: late start (5 min); review claims lost on most queue items to siblings stories:none
+2026-12-29T23:04:05Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
