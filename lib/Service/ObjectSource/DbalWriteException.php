@@ -39,6 +39,18 @@ use Throwable;
 class DbalWriteException extends RuntimeException implements ExternalDatabaseFailureInterface {
 
 	/**
+	 * The sanitized message and HTTP status per constraint SQLSTATE.
+	 *
+	 * @var array<int, array{0: string, 1: int}>
+	 */
+	private const CONSTRAINT_STATES = [
+		'23505' => ['A unique constraint on the external table was violated.', 409],
+		'23503' => ['A foreign-key constraint on the external table was violated.', 409],
+		'23502' => ['A required (not-null) column on the external table was not provided.', 422],
+		'23514' => ['A check constraint on the external table was violated.', 422],
+	];
+
+	/**
 	 * The HTTP status this failure should surface as.
 	 *
 	 * @var integer
@@ -94,20 +106,25 @@ class DbalWriteException extends RuntimeException implements ExternalDatabaseFai
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public static function fromSqlState(string $sqlState, ?Throwable $previous = null): self {
-		switch ($sqlState) {
-			case '23505':
-				return new self('A unique constraint on the external table was violated.', 409, $previous);
-			case '23503':
-				return new self('A foreign-key constraint on the external table was violated.', 409, $previous);
-			case '23502':
-				return new self('A required (not-null) column on the external table was not provided.', 422, $previous);
-			case '23514':
-				return new self('A check constraint on the external table was violated.', 422, $previous);
-			default:
-				if (str_starts_with($sqlState, '22') === true) {
-					return new self('A value did not match the external column type.', 422, $previous);
-				}
-				return new self('The external database rejected the write.', 502, $previous);
-		}//end switch
+		[$message, $status] = (self::CONSTRAINT_STATES[$sqlState] ?? self::unlistedState(sqlState: $sqlState));
+		return new self($message, $status, $previous);
 	}//end fromSqlState()
+
+	/**
+	 * The message and status for a SQLSTATE that names no constraint: a data exception
+	 * (class 22) is the caller's value, anything else is the external database's own failure.
+	 *
+	 * @param string $sqlState The five-character SQLSTATE (empty when unknown).
+	 *
+	 * @return array{0: string, 1: int} The sanitized message and the HTTP status.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private static function unlistedState(string $sqlState): array {
+		if (str_starts_with($sqlState, '22') === true) {
+			return ['A value did not match the external column type.', 422];
+		}
+
+		return ['The external database rejected the write.', 502];
+	}//end unlistedState()
 }//end class

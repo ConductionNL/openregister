@@ -66,18 +66,16 @@ class FlowProgressController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest               $request  The request.
-	 * @param FlowServiceInterface   $flows    Reads flows with the caller's organisation guard.
-	 * @param FlowAccessInterface    $access   The session user and their rights.
-	 * @param FlowProgressService    $progress Adds up runs, steps and tasks.
-	 * @param TaskTemporalProjection $temporal The clock the window ends at by default.
+	 * @param IRequest             $request  The request.
+	 * @param FlowServiceInterface $flows    Reads flows with the caller's organisation guard.
+	 * @param FlowAccessInterface  $access   The session user and their rights.
+	 * @param FlowProgressService  $progress Adds up runs, steps and tasks.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly FlowServiceInterface $flows,
 		private readonly FlowAccessInterface $access,
 		private readonly FlowProgressService $progress,
-		private readonly TaskTemporalProjection $temporal,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -108,6 +106,18 @@ class FlowProgressController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->flowReport(id: $id, period: $period);
+	}//end show()
+
+	/**
+	 * One flow's progress over the window, or a 404 when there is no such flow.
+	 *
+	 * @param string             $id     The flow uuid.
+	 * @param FlowProgressPeriod $period The window.
+	 *
+	 * @return JSONResponse
+	 */
+	private function flowReport(string $id, FlowProgressPeriod $period): JSONResponse {
 		try {
 			$flow = $this->flows->find(uuid: $id);
 		} catch (DoesNotExistException $e) {
@@ -115,7 +125,7 @@ class FlowProgressController extends Controller {
 		}
 
 		return new JSONResponse($this->progress->forFlow(flow: $flow, period: $period));
-	}//end show()
+	}//end flowReport()
 
 	/**
 	 * Per-flow totals for a page of the caller's flows over a window.
@@ -142,6 +152,17 @@ class FlowProgressController extends Controller {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->pageReport(period: $period);
+	}//end index()
+
+	/**
+	 * Per-flow totals for the asked page of flows over the window.
+	 *
+	 * @param FlowProgressPeriod $period The window.
+	 *
+	 * @return JSONResponse
+	 */
+	private function pageReport(FlowProgressPeriod $period): JSONResponse {
 		$limit = min(self::MAX_LIMIT, max(1, (int)$this->request->getParam('_limit', 20)));
 		$page = max(1, (int)$this->request->getParam('_page', 1));
 		$flows = $this->flows->findAll(limit: $limit, offset: (($page - 1) * $limit));
@@ -153,7 +174,7 @@ class FlowProgressController extends Controller {
 			'limit' => $limit,
 			'window' => ['from' => $period->from->format(DATE_ATOM), 'to' => $period->to->format(DATE_ATOM)],
 		]);
-	}//end index()
+	}//end pageReport()
 
 	/**
 	 * The request's window.
@@ -166,7 +187,8 @@ class FlowProgressController extends Controller {
 		return new FlowProgressPeriod(
 			from: $this->stringParam(name: 'from'),
 			to: $this->stringParam(name: 'to'),
-			now: $this->temporal->now()
+			// The tasks' clock, so the window ends where their deadlines are measured.
+			now: (new TaskTemporalProjection())->now()
 		);
 	}//end period()
 

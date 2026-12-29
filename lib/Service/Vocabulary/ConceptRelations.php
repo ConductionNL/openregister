@@ -199,6 +199,15 @@ final class ConceptRelations {
 			return $reference;
 		}
 
+		return ($this->uriByUuid()[$reference] ?? $reference);
+	}//end uriOfReference()
+
+	/**
+	 * The concept uris by their uuid, built once on first use.
+	 *
+	 * @return array<string, string>
+	 */
+	private function uriByUuid(): array {
 		if ($this->uriByUuid === null) {
 			$this->uriByUuid = [];
 			foreach ($this->conceptsByUri as $uri => $concept) {
@@ -208,8 +217,8 @@ final class ConceptRelations {
 			}
 		}
 
-		return ($this->uriByUuid[$reference] ?? $reference);
-	}//end uriOfReference()
+		return $this->uriByUuid;
+	}//end uriByUuid()
 
 	/**
 	 * Read a single uri out of one relation-list entry.

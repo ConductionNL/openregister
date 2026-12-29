@@ -21,6 +21,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
@@ -107,7 +110,19 @@ final class ObjectExportControllerTailTest extends TestCase {
 		$export = $this->createMock(ExportService::class);
 		$export->expects($this->once())->method('exportToJson')->willReturn('"not a list"');
 
-		$controller = new ObjectExportController('openregister', $request, $session, $export, $container, $this->createMock(LoggerInterface::class));
+		$controller = new ObjectExportController(
+			request: $request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $session,
+					exportService: $export
+				),
+				lookup: new ObjectExportLookups(
+					container: $container,
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
+		);
 
 		$response = $controller->export('1', '2', $objects);
 

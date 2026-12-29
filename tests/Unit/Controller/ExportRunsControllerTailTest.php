@@ -46,7 +46,7 @@ final class ExportRunsControllerTailTest extends TestCase {
 		$runs->method('openForDownload')->willReturn(['status' => 200, 'file' => $file]);
 		$runs->expects($this->never())->method('countDownload');
 
-		$controller = new ExportRunsController('openregister', $this->createMock(IRequest::class), $runs, $session, $this->createMock(ExportRightService::class));
+		$controller = new ExportRunsController($this->createMock(IRequest::class), $runs, $session, $this->createMock(ExportRightService::class));
 
 		$response = $controller->download(uuid: 'run-1');
 

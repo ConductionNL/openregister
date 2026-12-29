@@ -20,10 +20,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Reference\TeamResourceDeclaration;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -31,7 +30,7 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Adds the `x-openregister-team-resources` check, in its slot of the schema save.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
  */
@@ -48,15 +47,13 @@ final class TeamResourcesDeclarationCheckListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::TEAM_RESOURCES,
-				check: fn (Schema $schema) => $this->checkTeamResources(schema: $schema)
-			)
+		$event->addAt(
+			position: SchemaDeclarationOrder::TEAM_RESOURCES,
+			check: fn (Schema $schema) => $this->checkTeamResources(schema: $schema)
 		);
 	}//end handle()
 

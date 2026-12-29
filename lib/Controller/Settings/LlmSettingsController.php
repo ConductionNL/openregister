@@ -25,7 +25,7 @@ use OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionReportsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -43,6 +43,9 @@ use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Settings
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Each endpoint keeps its failure guard and hands its work to
+ *   a unit within 15 lines, so the sum of small units reaches the threshold without any large one.
  */
 class LlmSettingsController extends Controller {
 	/**
@@ -90,9 +93,9 @@ class LlmSettingsController extends Controller {
 	/**
 	 * Reports the saved provider to integriq's connection registry.
 	 *
-	 * @var ConnectionReporterInterface
+	 * @var ConnectionReportsInterface
 	 */
-	private readonly ConnectionReporterInterface $connectionReporter;
+	private readonly ConnectionReportsInterface $connectionReporter;
 
 	/**
 	 * Constructor.
@@ -215,21 +218,32 @@ class LlmSettingsController extends Controller {
 	 */
 	public function testEmbedding(): JSONResponse {
 		try {
-			$provider = (string)$this->request->getParam('provider');
-			$config = $this->request->getParam('config', []);
-			$testText = (string)$this->request->getParam('testText', self::DEFAULT_TEST_TEXT);
-			$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$probe  = new EmbeddingProbe(provider: $provider, config: $config, testText: $testText);
-			$result = $this->vectorizationService->testEmbedding(probe: $probe);
-			return $this->testResult(result: $result);
+			return $this->runEmbeddingTest();
 		} catch (Exception $e) {
 			return $this->testFailure(prefix: 'Failed to generate embedding: ', e: $e);
 		}
 	}//end testEmbedding()
+
+	/**
+	 * Embed the request's test text with the named provider; 400 without a provider or config.
+	 *
+	 * @return JSONResponse The test result.
+	 *
+	 * @throws Exception When the vectorization service fails.
+	 */
+	private function runEmbeddingTest(): JSONResponse {
+		$provider = (string)$this->request->getParam('provider');
+		$config = $this->request->getParam('config', []);
+		$testText = (string)$this->request->getParam('testText', self::DEFAULT_TEST_TEXT);
+		$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
+		if ($invalid !== null) {
+			return $invalid;
+		}
+
+		$probe  = new EmbeddingProbe(provider: $provider, config: $config, testText: $testText);
+		$result = $this->vectorizationService->testEmbedding(probe: $probe);
+		return $this->testResult(result: $result);
+	}//end runEmbeddingTest()
 
 	/**
 	 * Test LLM chat functionality
@@ -253,22 +267,31 @@ class LlmSettingsController extends Controller {
 	 */
 	public function testChat(): JSONResponse {
 		try {
-			$provider = (string)$this->request->getParam('provider');
-			$config = $this->request->getParam('config', []);
-			$testMessage = (string)$this->request->getParam('testMessage', ChatProbe::DEFAULT_MESSAGE);
-			$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
-			if ($invalid !== null) {
-				return $invalid;
-			}
-
-			$result = $this->chatService()->testChat(
-				probe: new ChatProbe(provider: $provider, config: $config, testMessage: $testMessage)
-			);
-			return $this->testResult(result: $result);
+			return $this->runChatTest();
 		} catch (Exception $e) {
 			return $this->testFailure(prefix: 'Failed to test chat: ', e: $e);
 		}
 	}//end testChat()
+
+	/**
+	 * Send the request's test message to the named provider; 400 without a provider or config.
+	 *
+	 * @return JSONResponse The test result.
+	 *
+	 * @throws Exception When the chat service fails.
+	 */
+	private function runChatTest(): JSONResponse {
+		$provider = (string)$this->request->getParam('provider');
+		$config = $this->request->getParam('config', []);
+		$testMessage = (string)$this->request->getParam('testMessage', ChatProbe::DEFAULT_MESSAGE);
+		$invalid = $this->invalidTestRequest(provider: $provider, config: $config);
+		if ($invalid !== null) {
+			return $invalid;
+		}
+
+		$result = $this->chatService()->testChat(probe: new ChatProbe(provider: $provider, config: $config, testMessage: $testMessage));
+		return $this->testResult(result: $result);
+	}//end runChatTest()
 
 	/**
 	 * The chat service that sends a test message, resolved when a test runs.

@@ -214,7 +214,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 		}
 
 		foreach (self::PREFIX_COLUMNS as $key => $column) {
-			$this->applyPrefixFilter(qb: $qb, column: $column, prefix: ($filters[$key] ?? null));
+			$this->applyPrefixFilter(qb: $qb, term: new AuditTrailFilterTerm(field: $column, value: ($filters[$key] ?? null)));
 		}
 
 		$this->applyPeriod(qb: $qb, filters: $filters);
@@ -223,15 +223,15 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 	/**
 	 * One prefix filter; an empty or non-string value is no filter.
 	 *
-	 * @param IQueryBuilder $qb     The query.
-	 * @param string        $column The column.
-	 * @param mixed         $prefix The prefix the column must start with.
+	 * @param IQueryBuilder        $qb   The query.
+	 * @param AuditTrailFilterTerm $term The column, and the prefix it must start with.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
-	private function applyPrefixFilter(IQueryBuilder $qb, string $column, mixed $prefix): void {
+	private function applyPrefixFilter(IQueryBuilder $qb, AuditTrailFilterTerm $term): void {
+		$prefix = $term->value;
 		if (is_scalar($prefix) === false) {
 			return;
 		}
@@ -242,7 +242,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 		}
 
 		$qb->andWhere(
-			$qb->expr()->like($column, $qb->createNamedParameter($this->db->escapeLikeParameter($prefix) . '%'))
+			$qb->expr()->like($term->field, $qb->createNamedParameter($this->db->escapeLikeParameter($prefix) . '%'))
 		);
 	}//end applyPrefixFilter()
 

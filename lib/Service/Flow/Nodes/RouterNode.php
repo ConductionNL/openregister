@@ -251,7 +251,7 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 	 *
 	 * @return string|null The chosen output, or null.
 	 */
-	private function outputFor(array $config, array $data): ?string {
+	private function outputFor(array $config, array $data): string|null {
 		foreach ($this->rulesOf(config: $config) as $rule) {
 			$output = trim((string)($rule['output'] ?? ''));
 			if ($output === '') {
@@ -263,12 +263,13 @@ class RouterNode extends LogicNodeBase implements IFlowNode, RouterNodeInterface
 			}
 		}
 
+		// No rule selects an output: the configured default, when there is one.
 		$fallback = trim((string)($config['default'] ?? ''));
-		if ($fallback !== '') {
-			return $fallback;
-		}
 
-		return null;
+		return match ($fallback) {
+			'' => null,
+			default => $fallback,
+		};
 	}//end outputFor()
 
 	/**

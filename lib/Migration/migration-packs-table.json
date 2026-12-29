@@ -1,0 +1,80 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "pack_slug": [
+            "string",
+            {
+                "notnull": true,
+                "length": 128
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "source_format": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        "version": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32
+            }
+        ],
+        "definition": [
+            "text",
+            {
+                "notnull": true
+            }
+        ],
+        "builtin": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        "owner": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "created_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "updated_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_or_migration_pack_slug": [
+            [
+                "pack_slug"
+            ],
+            true
+        ]
+    }
+}

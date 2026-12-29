@@ -110,8 +110,10 @@ final class ReportDateDifferenceTest extends TestCase {
 
 		$average = $this->service()->average(
 			source: self::source(),
-			filter: ['status' => 'afgehandeld', '_created' => ['gte' => '2026-03-01', 'lt' => '2026-04-01']],
-			dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']
+			call: self::call(
+				args: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'],
+				filter: ['status' => 'afgehandeld', '_created' => ['gte' => '2026-03-01', 'lt' => '2026-04-01']]
+			)
 		);
 
 		// (2 days + 4.5 days) / 2; the object without an update does not count.
@@ -131,8 +133,7 @@ final class ReportDateDifferenceTest extends TestCase {
 
 		$hours = $this->service()->average(
 			source: self::source(),
-			filter: [],
-			dates: ['later' => 'afgehandeld_op', 'earlier' => '_created', 'unit' => 'hours']
+			call: self::call(args: ['later' => 'afgehandeld_op', 'earlier' => '_created', 'unit' => 'hours'])
 		);
 
 		$this->assertEqualsWithDelta(((500 * 12) + 24) / 501, $hours, 0.0001);
@@ -144,7 +145,7 @@ final class ReportDateDifferenceTest extends TestCase {
 
 		$dates = ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'];
 
-		$this->assertNull($this->service()->average(source: self::source(), filter: [], dates: $dates));
+		$this->assertNull($this->service()->average(source: self::source(), call: self::call(args: $dates)));
 	}
 
 	public function testAnUnknownUnitIsRefusedBeforeAnythingIsRead(): void {
@@ -152,7 +153,10 @@ final class ReportDateDifferenceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Unknown DATEDIFF unit "fortnights"');
 
-		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'fortnights']);
+		$this->service()->average(
+			source: self::source(),
+			call: self::call(args: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'fortnights'])
+		);
 	}
 
 	public function testADatePropertyTheCallerMayNotReadRefusesTheMetric(): void {
@@ -160,7 +164,10 @@ final class ReportDateDifferenceTest extends TestCase {
 		$this->expectException(NotAuthorizedException::class);
 		$this->expectExceptionMessage('geheim_op');
 
-		$this->service()->average(source: self::source(), filter: [], dates: ['later' => 'geheim_op', 'earlier' => '@self.created', 'unit' => 'days']);
+		$this->service()->average(
+			source: self::source(),
+			call: self::call(args: ['later' => 'geheim_op', 'earlier' => '@self.created', 'unit' => 'days'])
+		);
 	}
 
 	public function testAnUnreadableSchemaRefusesTheMetric(): void {
@@ -168,7 +175,10 @@ final class ReportDateDifferenceTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->expectException(NotAuthorizedException::class);
 
-		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']);
+		$this->service()->average(
+			source: self::source(),
+			call: self::call(args: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'])
+		);
 	}
 
 	public function testTooManyObjectsAreRefusedRatherThanCountedInPart(): void {
@@ -176,7 +186,10 @@ final class ReportDateDifferenceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('narrow the period');
 
-		$this->service()->average(source: self::source(), filter: [], dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']);
+		$this->service()->average(
+			source: self::source(),
+			call: self::call(args: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'])
+		);
 	}
 
 	public function testTheFilterSpellingAndAnExactValue(): void {
@@ -213,8 +226,7 @@ final class ReportDateDifferenceTest extends TestCase {
 
 		$average = $service->average(
 			source: self::source(),
-			filter: [],
-			dates: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'workdays', 'calendar' => 'nl']
+			call: self::call(args: ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'workdays', 'calendar' => 'nl'])
 		);
 
 		$this->assertEqualsWithDelta(3.5, $average, 0.0001, '(4 + 3) / 2; the object without an update does not count');
@@ -224,7 +236,19 @@ final class ReportDateDifferenceTest extends TestCase {
 	public function testWorkingDaysWithoutACalendarAreRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('DATEDIFF_WORKDAYS needs a working calendar');
-		$this->service()->average(source: self::source(), filter: [], dates: ['later' => 'a', 'earlier' => 'b', 'unit' => 'workdays']);
+		$this->service()->average(source: self::source(), call: self::call(args: ['later' => 'a', 'earlier' => 'b', 'unit' => 'workdays']));
+	}
+
+	/**
+	 * A DATEDIFF call as ReportObjectMetrics hands it over: the narrowed filter and the arguments.
+	 *
+	 * @param array<string, string> $args   The later and earlier field and the unit.
+	 * @param array<string, mixed>  $filter The section filter, narrowed to the period.
+	 *
+	 * @return array{filter: array<string, mixed>, args: array<string, string>}
+	 */
+	private static function call(array $args, array $filter=[]): array {
+		return ['filter' => $filter, 'args' => $args];
 	}
 
 	public function testTodayIsTheRunsMomentAndIsNotReadAsAField(): void {

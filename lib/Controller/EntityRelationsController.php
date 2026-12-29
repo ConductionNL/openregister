@@ -45,13 +45,13 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EntityRelationPatch;
 use OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
@@ -102,7 +102,7 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @var ObjectAccessInterface
 	 */
-	private readonly ObjectAccessInterface $permissionHandler;
+	private ObjectAccessInterface $permissionHandler;
 
 	/**
 	 * ObjectEntity loader (for object-bound authz).
@@ -114,9 +114,9 @@ class EntityRelationsController extends Controller {
 	/**
 	 * Schema loader (for hasPermission inputs) and register loader (for object lookup disambiguation).
 	 *
-	 * @var SchemaCatalogInterface
+	 * @var RegisterSchemaCatalogInterface
 	 */
-	private readonly SchemaCatalogInterface $catalog;
+	private readonly RegisterSchemaCatalogInterface $catalog;
 
 	/**
 	 * Email link parent reader (for email-bound authz indirection).
@@ -137,21 +137,21 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @var RelationDecisionServiceInterface
 	 */
-	private readonly RelationDecisionServiceInterface $relationDecisions;
+	private RelationDecisionServiceInterface $relationDecisions;
 
 	/**
 	 * Masks a decision the caller may not see (REQ-ROD-002).
 	 *
 	 * @var DecisionVisibilityInterface
 	 */
-	private readonly DecisionVisibilityInterface $decisionVisibility;
+	private DecisionVisibilityInterface $decisionVisibility;
 
 	/**
 	 * The object that owns a file in OpenRegister's own tree.
 	 *
 	 * @var ReviewPolicyFileOwners|null
 	 */
-	private readonly ?ReviewPolicyFileOwners $fileOwners;
+	private ?ReviewPolicyFileOwners $fileOwners;
 
 	/**
 	 * Constructor.
@@ -167,15 +167,26 @@ class EntityRelationsController extends Controller {
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 		$this->session = $services->platform->session;
 		$this->rootFolder = $services->platform->rootFolder;
-		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->catalog = $services->mappers->catalog;
 		$this->magicMapper = $this->catalog->tables();
 		$this->emailLinkParents = $services->links->emailLinkParents;
 		$this->logger = $services->platform->session->logger;
+		$this->assignDomainServices(services: $services);
+	}//end __construct()
+
+	/**
+	 * Take the permission handler, relation decisions, decision visibility and file owners.
+	 *
+	 * @param EntityRelationsControllerServices $services The entity relations controller services.
+	 *
+	 * @return void
+	 */
+	private function assignDomainServices(EntityRelationsControllerServices $services): void {
+		$this->permissionHandler = $services->domain->permissionHandler;
 		$this->relationDecisions = $services->domain->relationDecisions;
 		$this->decisionVisibility = $services->domain->decisionVisibility;
 		$this->fileOwners = $services->domain->fileOwners;
-	}//end __construct()
+	}//end assignDomainServices()
 
 	/**
 	 * PATCH /api/entity-relations/{id}.
@@ -215,13 +226,11 @@ class EntityRelationsController extends Controller {
 	 *
 	 * @param int $id Relation row id.
 	 *
-	 * @return EntityRelation|JSONResponse The relation, or the 404 answer.
+	 * @return EntityRelationInterface|JSONResponse The relation, or the 404 answer.
 	 */
-	private function findRelation(int $id): EntityRelation|JSONResponse {
+	private function findRelation(int $id): EntityRelationInterface|JSONResponse {
 		try {
 			// The relation store's one implementation returns the stored row.
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-			/** @var EntityRelation $relation */
 			$relation = $this->entityRelationMapper->find($id);
 			return $relation;
 		} catch (DoesNotExistException $e) {
@@ -372,12 +381,12 @@ class EntityRelationsController extends Controller {
 	 * Every denial path is logged at `info` (expected operator denials)
 	 * or `warning` (lookup failures) so unexpected drift is visible.
 	 *
-	 * @param EntityRelation $relation Relation row.
+	 * @param EntityRelationInterface $relation Relation row.
 	 * @param string $userId Acting user UID.
 	 *
 	 * @return bool True when the acting user may write.
 	 */
-	private function actorCanWriteRelationSubject(EntityRelation $relation, string $userId): bool {
+	private function actorCanWriteRelationSubject(EntityRelationInterface $relation, string $userId): bool {
 		$fileId = $relation->getFileId();
 		if ($this->isPositiveId(id: $fileId) === true) {
 			return $this->canWriteFile(fileId: $fileId, userId: $userId);
@@ -468,12 +477,12 @@ class EntityRelationsController extends Controller {
 	 * back to the magic-mapper's cross-table find, which yields
 	 * `DoesNotExistException` if no match — denied.
 	 *
-	 * @param EntityRelation $relation Relation row with a positive object id.
+	 * @param EntityRelationInterface $relation Relation row with a positive object id.
 	 * @param string         $userId   Acting user UID.
 	 *
 	 * @return bool
 	 */
-	private function canUpdateObject(EntityRelation $relation, string $userId): bool {
+	private function canUpdateObject(EntityRelationInterface $relation, string $userId): bool {
 		$object = $this->resolveRelationObject(relation: $relation);
 		if ($object === null) {
 			return false;
@@ -579,11 +588,11 @@ class EntityRelationsController extends Controller {
 	/**
 	 * Resolve the relation's object, disambiguated by register and schema when given.
 	 *
-	 * @param EntityRelation $relation Relation row with a positive object id.
+	 * @param EntityRelationInterface $relation Relation row with a positive object id.
 	 *
 	 * @return ObjectEntity|null The object, or null (logged) when any lookup fails.
 	 */
-	private function resolveRelationObject(EntityRelation $relation): ObjectEntity|null {
+	private function resolveRelationObject(EntityRelationInterface $relation): ObjectEntity|null {
 		try {
 			return $this->magicMapper->find(
 				identifier: $relation->getObjectId(),
@@ -599,12 +608,12 @@ class EntityRelationsController extends Controller {
 	/**
 	 * Log that a relation's object could not be resolved, so the check denies.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 * @param \Throwable     $error    Why the lookup failed.
 	 *
 	 * @return void
 	 */
-	private function warnUnresolved(EntityRelation $relation, \Throwable $error): void {
+	private function warnUnresolved(EntityRelationInterface $relation, \Throwable $error): void {
 		$this->warnDenial(
 			message: '[EntityRelationsController] Object-bound auth check could not resolve object, denying',
 			context: [
