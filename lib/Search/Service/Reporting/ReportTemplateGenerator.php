@@ -60,6 +60,12 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the section query, the writers and the audience.
  */
 class ReportTemplateGenerator {
+
+	/**
+	 * The comparisons a section's `flags` may make between two figures.
+	 */
+	private const FLAG_OPS = ['<', '<=', '>', '>=', '=', '!='];
+
 	/**
 	 * The section types a template may declare.
 	 *
@@ -222,6 +228,7 @@ class ReportTemplateGenerator {
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
 			$this->assertCarry(section: $section, index: $index);
+			$this->assertFlags(section: $section, index: $index);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -337,6 +344,43 @@ class ReportTemplateGenerator {
 			);
 		}
 	}//end assertCarry()
+
+	/**
+	 * Refuse `flags` that are not a list of `{name, left, op, right}` with a known comparison.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a flag is malformed or its `op` is unknown.
+	 *
+	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
+	 */
+	private function assertFlags(array $section, int|string $index): void {
+		if (array_key_exists('flags', $section) === false) {
+			return;
+		}
+
+		$flags = $section['flags'];
+		if (is_array($flags) === false || array_is_list($flags) === false) {
+			throw new InvalidArgumentException(sprintf('Section %s: `flags` MUST be a list', (string) $index));
+		}
+
+		foreach ($flags as $flag) {
+			$named = (is_array($flag) === true && is_string($flag['name'] ?? null) === true);
+			$sides = ($named === true && is_string($flag['left'] ?? null) === true && is_string($flag['right'] ?? null) === true);
+			if ($sides === false || in_array($flag['op'] ?? null, self::FLAG_OPS, true) === false) {
+				throw new InvalidArgumentException(
+					sprintf(
+						'Section %s: each of `flags` MUST have a name, a left and a right figure and an `op` of %s',
+						(string) $index,
+						implode(' ', self::FLAG_OPS)
+					)
+				);
+			}
+		}
+	}//end assertFlags()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.

@@ -251,6 +251,37 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testACarryThatDoesNotNameBothMetricsIsRefused()
 
+	public function testAFlagWithAnUnknownComparisonIsRefused(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key'     => 'reserves',
+				'type'    => 'grouped',
+				'groupBy' => 'reserve',
+				'flags'   => [['name' => 'underFloor', 'left' => 'closing', 'op' => '<<', 'right' => 'floor']],
+			],
+		];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`op`');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAFlagWithAnUnknownComparisonIsRefused()
+
+	public function testAWellFormedFlagIsAccepted(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key'     => 'reserves',
+				'type'    => 'grouped',
+				'groupBy' => 'reserve',
+				'flags'   => [['name' => 'underFloor', 'left' => 'closing', 'op' => '<', 'right' => 'floor']],
+			],
+		];
+
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+		$this->assertNotSame([], $this->runs, 'A well-formed flag lets the section be read.');
+	}//end testAWellFormedFlagIsAccepted()
+
 	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
 		$template = $this->template();
 		$template['fiscalYearStart'] = 13;
