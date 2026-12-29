@@ -173,10 +173,8 @@ final class DutchColumnCatalogue {
 		}
 
 		return $this->namesFrom(
-			sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
-			bindings: ['pattern' => '%openregister\_table\_%'],
-			column: 'table_name',
-			context: []
+			sql: 'SELECT table_name AS name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
+			bindings: ['pattern' => '%openregister\_table\_%']
 		);
 	}//end openRegisterTableNames()
 
@@ -195,10 +193,8 @@ final class DutchColumnCatalogue {
 		}
 
 		return $this->namesFrom(
-			sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
-			bindings: ['table' => $table],
-			column: 'column_name',
-			context: ['table' => $table]
+			sql: 'SELECT column_name AS name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
+			bindings: ['table' => $table]
 		);
 	}//end columnsOf()
 
@@ -226,10 +222,8 @@ final class DutchColumnCatalogue {
 	 */
 	private function sqliteTableNames(): array {
 		return $this->namesFrom(
-			sql: "SELECT name AS table_name FROM sqlite_master WHERE type = 'table' AND name LIKE :pattern ORDER BY name",
-			bindings: ['pattern' => '%openregister_table_%'],
-			column: 'table_name',
-			context: []
+			sql: "SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE :pattern ORDER BY name",
+			bindings: ['pattern' => '%openregister_table_%']
 		);
 	}//end sqliteTableNames()
 
@@ -244,42 +238,31 @@ final class DutchColumnCatalogue {
 	 */
 	private function sqliteColumnsOf(string $table): array {
 		return $this->namesFrom(
-			sql: 'SELECT name AS column_name FROM pragma_table_info(:table)',
-			bindings: ['table' => $table],
-			column: 'column_name',
-			context: ['table' => $table]
+			sql: 'SELECT name FROM pragma_table_info(:table)',
+			bindings: ['table' => $table]
 		);
 	}//end sqliteColumnsOf()
 
 	/**
-	 * Run a catalogue query and return one column of it; a failed query is logged and yields no names.
+	 * Run a catalogue query and return its `name` column; a failed query is logged and yields no names.
 	 *
-	 * @param string                $sql      The query.
-	 * @param array<string, string> $bindings The named values.
-	 * @param string                $column   The column holding the name.
-	 * @param array<string, string> $context  Extra log context (the table, when one is read).
+	 * @param string                $sql      The query, selecting one column named `name`.
+	 * @param array<string, string> $bindings The named values; a `table` binding is logged with a failure.
 	 *
 	 * @return array<int, string> The names.
 	 *
 	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
-	private function namesFrom(string $sql, array $bindings, string $column, array $context): array {
+	private function namesFrom(string $sql, array $bindings): array {
 		try {
-			$stmt = $this->executed(sql: $sql, bindings: $bindings);
+			return self::namesIn(stmt: $this->executed(sql: $sql, bindings: $bindings), column: 'name');
 		} catch (\Throwable $e) {
-			$what = 'list tables; skipping.';
-			if ($context !== []) {
-				$what = 'read columns; skipping table.';
-			}
-
 			$this->logger->warning(
-				'RenameDutchColumns: could not ' . $what,
-				($context + ['exception' => $e->getMessage()])
+				'RenameDutchColumns: could not read the catalogue; skipping.',
+				($bindings + ['exception' => $e->getMessage()])
 			);
 			return [];
 		}
-
-		return self::namesIn(stmt: $stmt, column: $column);
 	}//end namesFrom()
 
 	/**
