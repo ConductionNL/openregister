@@ -31,8 +31,9 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Db\ObjectRelationReaderInterface
- * @covers \OCA\OpenRegister\Db\ObjectRelationMapperInterface
+ * An interface is no coverage target; these tests check its shape.
+ *
+ * @coversNothing
  */
 final class ObjectRelationReaderInterfaceTest extends TestCase {
 

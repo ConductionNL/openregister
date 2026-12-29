@@ -23,14 +23,14 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
 final class ScheduledFilterDatesTest extends TestCase {
 
 	/**

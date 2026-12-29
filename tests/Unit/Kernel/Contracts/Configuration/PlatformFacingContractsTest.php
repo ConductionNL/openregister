@@ -22,14 +22,14 @@ use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedOutcomeInterface;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCA\OpenRegister\Service\Export\ExportRightService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The four contracts are interfaces (no executable lines), so this test covers nothing:
  * PHPUnit warns on @covers of an interface, and failOnWarning turns that into a failure.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class PlatformFacingContractsTest extends TestCase {
 
 	/**
