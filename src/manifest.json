@@ -229,7 +229,7 @@
           {
             "key": "@self.deleted.deleted",
             "label": "Deleted date",
-            "type": "datetime"
+            "formatter": "datetime"
           },
           {
             "key": "@self.deleted.deletedBy",
@@ -238,7 +238,7 @@
           {
             "key": "@self.deleted.destroyableFrom",
             "label": "Destroyable from",
-            "type": "datetime"
+            "formatter": "datetime"
           }
         ],
         "actions": [
