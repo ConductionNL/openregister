@@ -49,6 +49,9 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 final class RequestLanguagesPortTest extends TestCase {
 
 	public function testTheLanguageServiceIsThePort(): void {
