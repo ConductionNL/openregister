@@ -351,3 +351,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T14:56:05Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:38:46Z jc-5 end ConductionNL/keepiq#2459 six refactoring slices (PRs #2969-#2974, #2976) into feature/refactoring, four reviews approved
 - 2026-12-29T15:38:46Z jc-5 run-end 45m reason:other: time used, review locks mostly held by siblings; slices done, story claim kept stories:ConductionNL/keepiq#2459,ConductionNL/learniq#4148,ConductionNL/humaniq#2061,ConductionNL/learniq#4147,ConductionNL/thematiq#4111,ConductionNL/versioniq#1511,ConductionNL/openregister#21657
+2026-12-29T15:55:46Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T16:30:04Z jc-5 end ConductionNL/keepiq#2459 three refactoring slices (PRs #2981, #2982, #2984, #2985) into feature/refactoring; one review approved (humaniq#2071); review post on humaniq#2075 refused by auto mode, claim released
+- 2026-12-29T16:30:04Z jc-5 run-end 37m reason:other: review claims mostly held by siblings, one review post refused by auto mode, slices done stories:ConductionNL/keepiq#2459
