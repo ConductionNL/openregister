@@ -148,7 +148,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 		$params   = $run->toRequest();
 		$response = $this->request(
 			route: '/run',
-			send: static fn (object $api): mixed => $api->exAppRequest(self::APP_ID, '/run', null, 'POST', $params, ['timeout' => $timeout])
+			send: static fn ($api): mixed => $api->exAppRequest(self::APP_ID, '/run', null, 'POST', $params, ['timeout' => $timeout])
 		);
 		if ($response === null) {
 			throw CodeRunFailedException::withLogs(
@@ -168,7 +168,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	private function probe(): bool {
 		$response = $this->request(
 			route: '/health',
-			send: static fn (object $api): mixed => $api->exAppRequest(self::APP_ID, '/health', null, 'GET', [])
+			send: static fn ($api): mixed => $api->exAppRequest(self::APP_ID, '/health', null, 'GET', [])
 		);
 		if ($response === null) {
 			return false;
