@@ -2453,3 +2453,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T06:14:14Z dd-6 end ConductionNL/openregister#17037 PR #21375 into feature/test-coverage: two object-interactions scenarios (recent chip with a filter, guard is not an open) get Playwright tests; review queue empty, class coverage saturated
 - 2026-12-29T06:14:14Z dd-6 run-end 26m reason:other: one scenario slice opened as #21375 after an empty review queue stories:ConductionNL/openregister#17037
 2026-12-29T06:21:27Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:24:59Z dd-5 end ConductionNL/openregister#17037 two coverage slices #21363 (ObjectEventFilterRun) and #21374 (DestructionScopeReader); review APPROVE #21359; #16986 map moves exhausted, remaining contract candidates held by siblings
+- 2026-12-29T06:24:59Z dd-5 run-end 44m reason:other: 45-minute budget used after two coverage slices and one review stories:ConductionNL/openregister#17037,ConductionNL/openregister#21359,ConductionNL/openregister#16986
