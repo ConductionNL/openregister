@@ -118,13 +118,11 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
+		// All three run every time, in this order; the schema is returned whether or not they changed it.
 		$table = $schema->getTable(self::TABLE);
-		$changed = $this->addColumns(table: $table);
-		$changed = $this->relaxColumns(table: $table) || $changed;
-		$changed = $this->moveIndexes(table: $table) || $changed;
-		if ($changed === false) {
-			return $schema;
-		}
+		$this->addColumns(table: $table);
+		$this->relaxColumns(table: $table);
+		$this->moveIndexes(table: $table);
 
 		return $schema;
 	}//end changeTargetedSchema()
@@ -195,11 +193,23 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 			$changed = true;
 		}
 
-		if ($table->hasIndex(self::USER_INDEX) === false) {
-			$table->addIndex(['user_id'], self::USER_INDEX);
-			$changed = true;
+		// The user index is added whatever happened above; it only joins the result.
+		return $this->addUserIndex(table: $table) || $changed;
+	}//end moveIndexes()
+
+	/**
+	 * Index the user id when it is not indexed yet.
+	 *
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addUserIndex($table): bool {
+		if ($table->hasIndex(self::USER_INDEX) === true) {
+			return false;
 		}
 
-		return $changed;
-	}//end moveIndexes()
+		$table->addIndex(['user_id'], self::USER_INDEX);
+		return true;
+	}//end addUserIndex()
 }//end class

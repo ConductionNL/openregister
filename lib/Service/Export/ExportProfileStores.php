@@ -26,8 +26,8 @@ namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Db\ExportProfileMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 
 /**
  * A dependency bundle of {@see ExportProfileService}.
@@ -52,14 +52,14 @@ final class ExportProfileStores {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ExportProfileMapperInterface $mapper  Profile persistence.
-	 * @param SchemaCatalogInterface       $catalog Register and schema lookups.
+	 * @param ExportProfileMapperInterface   $mapper  Profile persistence.
+	 * @param RegisterSchemaCatalogInterface $catalog Register and schema lookups.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ExportProfileMapperInterface $mapper,
-		SchemaCatalogInterface $catalog,
+		RegisterSchemaCatalogInterface $catalog,
 	) {
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper = $catalog->schemas();

@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTimeInterface;
 use Exception;
+use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCP\Files\File;
 use Throwable;
@@ -96,13 +97,7 @@ class PublishedDigestReader {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function publishedOf(int $fileId): ?array {
-		try {
-			$record = $this->digests->findOpenForFile(fileId: $fileId);
-		} catch (Throwable $e) {
-			// A listing never fails over the seal; the file is shown without it.
-			return null;
-		}
-
+		$record = $this->openDigest(fileId: $fileId);
 		if ($record === null) {
 			return null;
 		}
@@ -116,4 +111,20 @@ class PublishedDigestReader {
 			'sealedBy' => ['uuid' => $seal['uuid'], 'hash' => $seal['hash']],
 		];
 	}//end publishedOf()
+
+	/**
+	 * The file's open digest record, or null when it has none or it cannot be read.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return FileDigest|null The record.
+	 */
+	private function openDigest(int $fileId): ?FileDigest {
+		try {
+			return $this->digests->findOpenForFile(fileId: $fileId);
+		} catch (Throwable $e) {
+			// A listing never fails over the seal; the file is shown without it.
+			return null;
+		}
+	}//end openDigest()
 }//end class

@@ -69,15 +69,16 @@ class OrganisationActiveSelection {
 	/**
 	 * Get a user's active organisation UUID from preferences, or null when none is set.
 	 *
+	 * The answer is memoised for the request: this runs on the hot tenant-filter path
+	 * (once per mapper query), so an object write would otherwise re-issue the same
+	 * preference read hundreds of times. A cached null (the user has no active
+	 * organisation) is a hit too, hence array_key_exists and not isset. A failed read is not cached, so a later call retries.
+	 *
 	 * @param string $userId The user ID
 	 *
 	 * @return string|null The active organisation UUID or null
 	 */
 	public function forUser(string $userId): ?string {
-		// Request-scoped memo: this runs on the hot tenant-filter path (once per mapper
-		// query), so an object write would otherwise re-issue this identical preference
-		// read hundreds of times. array_key_exists (not isset) so a cached null — the user
-		// has no active organisation — is honoured as a hit and does not re-query.
 		if (array_key_exists($userId, $this->activeOrgUuidCache) === true) {
 			return $this->activeOrgUuidCache[$userId];
 		}
@@ -85,9 +86,8 @@ class OrganisationActiveSelection {
 		try {
 			$this->activeOrgUuidCache[$userId] = $this->storedActiveOrganisation(userId: $userId);
 		} catch (Exception $e) {
+			// Do NOT cache a transient DB failure: a later call retries.
 			$this->warnActiveOrganisationUnread(userId: $userId, error: $e);
-
-			// Do NOT cache a transient DB failure — leave it uncached so a later call retries.
 			return null;
 		}
 

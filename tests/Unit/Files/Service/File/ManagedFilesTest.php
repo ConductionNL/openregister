@@ -33,16 +33,16 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ManagedFiles
- * @uses   \OCA\OpenRegister\Service\File\DocumentStore
- * @uses   \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ManagedFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFileOwnerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ManagedFilesTest extends TestCase
 {
 
@@ -120,7 +120,7 @@ class ManagedFilesTest extends TestCase
         $object = new ObjectEntity();
         $object->setFolder('42');
         $objects = $this->createMock(MagicObjectFinderInterface::class);
-        $objects->method('findAcrossAllSources')->willReturn(['object' => $object]);
+        $objects->method('findAcross')->willReturn(['object' => $object]);
         [$managed, , $owners] = $this->build(stored: '', objects: $objects);
         $file = $this->fileIn(name: 'uuid-1', id: 42);
 
@@ -131,7 +131,7 @@ class ManagedFilesTest extends TestCase
     public function testNoOwnerIsNull(): void
     {
         $objects = $this->createMock(MagicObjectFinderInterface::class);
-        $objects->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('none'));
+        $objects->method('findAcross')->willThrowException(new DoesNotExistException('none'));
         [$managed] = $this->build(stored: '', objects: $objects);
 
         $this->assertNull($managed->ownerOf(file: $this->fileIn(name: 'uuid-2', id: 7)));
@@ -140,7 +140,7 @@ class ManagedFilesTest extends TestCase
     public function testAFailingLookupPropagates(): void
     {
         $objects = $this->createMock(MagicObjectFinderInterface::class);
-        $objects->method('findAcrossAllSources')->willThrowException(new RuntimeException('database down'));
+        $objects->method('findAcross')->willThrowException(new RuntimeException('database down'));
         [$managed] = $this->build(stored: '', objects: $objects);
 
         $this->expectException(RuntimeException::class);

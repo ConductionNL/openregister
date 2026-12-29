@@ -30,6 +30,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSchemaCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSequencePlacement::class)]
 class MdtoSupplementsTest extends TestCase {
 
 	/**
@@ -64,7 +66,7 @@ class MdtoSupplementsTest extends TestCase {
 			}
 		);
 
-		return new MdtoSupplements(dispatcher: $dispatcher, writer: $this->writer, logger: $logger);
+		return new MdtoSupplements(dispatcher: $dispatcher, logger: $logger);
 	}//end supplements()
 
 	/**

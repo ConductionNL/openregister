@@ -88,14 +88,7 @@ class DataSubjectRequestController extends Controller {
 			)
 		);
 
-		return new JSONResponse(
-			data: [
-				'subject' => $subject,
-				'count' => count($results),
-				'results' => $results,
-			]
-		);
-
+		return new JSONResponse(data: ['subject' => $subject, 'count' => count($results), 'results' => $results]);
 	}//end subjectData()
 
 	/**
@@ -145,12 +138,7 @@ class DataSubjectRequestController extends Controller {
 			return $this->badRequest(message: 'object and changes are required');
 		}
 
-		$result = $this->service->rectify(objectIdentifier: $objectId, changes: $changes);
-		if ($result === null) {
-			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(data: $result);
+		return self::updatedOrNotFound(result: $this->service->rectify(objectIdentifier: $objectId, changes: $changes));
 	}//end rectify()
 
 	/**
@@ -206,18 +194,8 @@ class DataSubjectRequestController extends Controller {
 			return $this->badRequest(message: 'object is required');
 		}
 
-		$result = $this->service->setRestriction(
-			objectIdentifier: $objectId,
-			flag: new ProcessingFlag(
-				active: filter_var($this->request->getParam(key: 'restricted'), FILTER_VALIDATE_BOOLEAN),
-				reason: (string)($this->request->getParam(key: 'reason') ?? '')
-			)
-		);
-		if ($result === null) {
-			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(data: $result);
+		$flag = $this->processingFlag(activeParameter: 'restricted');
+		return self::updatedOrNotFound(result: $this->service->setRestriction(objectIdentifier: $objectId, flag: $flag));
 	}//end restrict()
 
 	/**
@@ -239,18 +217,8 @@ class DataSubjectRequestController extends Controller {
 			return $this->badRequest(message: 'object is required');
 		}
 
-		$result = $this->service->setObjection(
-			objectIdentifier: $objectId,
-			flag: new ProcessingFlag(
-				active: filter_var($this->request->getParam(key: 'objected'), FILTER_VALIDATE_BOOLEAN),
-				reason: (string)($this->request->getParam(key: 'reason') ?? '')
-			)
-		);
-		if ($result === null) {
-			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return new JSONResponse(data: $result);
+		$flag = $this->processingFlag(activeParameter: 'objected');
+		return self::updatedOrNotFound(result: $this->service->setObjection(objectIdentifier: $objectId, flag: $flag));
 	}//end objection()
 
 	/**
@@ -266,6 +234,35 @@ class DataSubjectRequestController extends Controller {
 
 		return (string)$type;
 	}//end optionalType()
+
+	/**
+	 * The processing flag a restrict or objection request asks for: the given boolean parameter and an optional reason.
+	 *
+	 * @param string $activeParameter The parameter that switches the flag on or off.
+	 *
+	 * @return ProcessingFlag
+	 */
+	private function processingFlag(string $activeParameter): ProcessingFlag {
+		return new ProcessingFlag(
+			active: filter_var($this->request->getParam(key: $activeParameter), FILTER_VALIDATE_BOOLEAN),
+			reason: (string)($this->request->getParam(key: 'reason') ?? '')
+		);
+	}//end processingFlag()
+
+	/**
+	 * The updated object envelope, or 404 when the object was not found, not authorised or immutable.
+	 *
+	 * @param array<string, mixed>|null $result The service's answer.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function updatedOrNotFound(?array $result): JSONResponse {
+		if ($result === null) {
+			return new JSONResponse(data: ['error' => 'Object not found, not authorised, or immutable'], statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return new JSONResponse(data: $result);
+	}//end updatedOrNotFound()
 
 	/**
 	 * 422 — the required `subject` parameter is missing.
