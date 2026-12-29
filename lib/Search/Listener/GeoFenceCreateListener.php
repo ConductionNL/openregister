@@ -84,14 +84,24 @@ class GeoFenceCreateListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if ((new QuietWrites())->silences(event: $event) === true) {
-			return;
-		}
-
-		if (($event instanceof ObjectCreatedEvent) === true) {
+		if ($this->isAudibleCreate(event: $event) === true) {
 			$this->fireFor(object: $event->getObject());
 		}
 	}//end handle()
+
+	/**
+	 * Whether the event is an object create that a quiet write does not silence.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true ObjectCreatedEvent $event
+	 */
+	private function isAudibleCreate(Event $event): bool {
+		return ($event instanceof ObjectCreatedEvent) === true
+			&& (new QuietWrites())->silences(event: $event) === false;
+	}//end isAudibleCreate()
 
 	/**
 	 * Fire one event per geo-fence of the object's schema that fires on create and contains it.
