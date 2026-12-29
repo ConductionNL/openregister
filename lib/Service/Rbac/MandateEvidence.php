@@ -105,7 +105,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 
 		$registerId = $task->getRegisterId();
 		$schemaId   = $task->getSchemaId();
-		$object     = $this->subjectOf(uuid: $task->getObjectUuid(), registerId: $registerId, schemaId: $schemaId);
+		$object     = $this->subjectOf(task: $task);
 		$schema     = $this->schemaOf(schemaId: $schemaId, object: $object);
 		if ($schema === null) {
 			return null;
@@ -181,23 +181,21 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 * The task's subject object, read without the caller's rights: the
 	 * question is the delegate's rights, asked next.
 	 *
-	 * @param string|null $uuid       The subject's uuid.
-	 * @param int|null    $registerId The subject's register.
-	 * @param int|null    $schemaId   The subject's schema.
+	 * @param TaskInterface $task The task naming the subject's uuid, register and schema.
 	 *
 	 * @return ObjectEntity|null The subject, or null when there is none.
 	 *
 	 * @throws \RuntimeException When a subject is named that cannot be loaded.
 	 */
-	private function subjectOf(string|null $uuid, int|null $registerId, int|null $schemaId): ObjectEntity|null {
-		$uuid = trim((string)$uuid);
+	private function subjectOf(TaskInterface $task): ObjectEntity|null {
+		$uuid = trim((string)$task->getObjectUuid());
 		if ($uuid === '') {
 			return null;
 		}
 
 		$object = $this->objects?->find(
 			id: $uuid,
-			options: new ObjectFindOptions(register: $registerId, schema: $schemaId, render: false, audit: false),
+			options: new ObjectFindOptions(register: $task->getRegisterId(), schema: $task->getSchemaId(), render: false, audit: false),
 			_rbac: false,
 			_multitenancy: false
 		);
