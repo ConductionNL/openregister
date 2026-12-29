@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Service\ExecutedDestruction;
 use DateTime;
 use Exception;
@@ -590,7 +591,7 @@ final class DestructionListRun {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}
