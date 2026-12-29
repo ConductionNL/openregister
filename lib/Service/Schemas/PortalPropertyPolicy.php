@@ -151,7 +151,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	public function refusedChanges(array $properties, array $incoming, ?array $existing): array {
 		$guarded = self::guardedKeys(candidates: array_keys($incoming), properties: $properties);
 
-		return self::changedKeys(keys: $guarded, incoming: $incoming, existing: $existing);
+		return self::changedKeys(keys: $guarded, write: ['incoming' => $incoming, 'stored' => ($existing ?? [])]);
 	}//end refusedChanges()
 
 	/**
@@ -173,7 +173,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 		$candidates = array_values(array_unique(array_merge(array_keys($properties), array_keys($incoming))));
 		$guarded    = self::guardedKeys(candidates: $candidates, properties: $properties);
 
-		return self::changedKeys(keys: $guarded, incoming: $incoming, existing: $existing);
+		return self::changedKeys(keys: $guarded, write: ['incoming' => $incoming, 'stored' => ($existing ?? [])]);
 	}//end refusedReplaceChanges()
 
 	/**
@@ -199,30 +199,30 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	/**
 	 * The keys whose value the write would change.
 	 *
-	 * @param array<int, string>        $keys     The keys to judge.
-	 * @param array<string, mixed>      $incoming The values the write sends.
-	 * @param array<string, mixed>|null $existing The stored values, null for a create.
+	 * The write holds the values it sends and the stored values (none for a create).
+	 *
+	 * @param array<int, string>                                                  $keys  The keys to judge.
+	 * @param array{incoming: array<string, mixed>, stored: array<string, mixed>} $write The sent and the stored values.
 	 *
 	 * @return array<int, string> The changed keys, in the given order.
 	 */
-	private static function changedKeys(array $keys, array $incoming, ?array $existing): array {
-		$stored = ($existing ?? []);
-
+	private static function changedKeys(array $keys, array $write): array {
 		return array_values(
-			array_filter($keys, static fn (string $key): bool => self::changes(key: $key, incoming: $incoming, stored: $stored))
+			array_filter($keys, static fn (string $key): bool => self::changes(key: $key, write: $write))
 		);
 	}//end changedKeys()
 
 	/**
 	 * Whether the write changes one key: a sent value that differs from the stored one, or a stored value a replace drops.
 	 *
-	 * @param string               $key      The key.
-	 * @param array<string, mixed> $incoming The sent values.
-	 * @param array<string, mixed> $stored   The stored values.
+	 * @param string                                                              $key   The key.
+	 * @param array{incoming: array<string, mixed>, stored: array<string, mixed>} $write The sent values and the stored values.
 	 *
 	 * @return bool True when the key's value would change.
 	 */
-	private static function changes(string $key, array $incoming, array $stored): bool {
+	private static function changes(string $key, array $write): bool {
+		['incoming' => $incoming, 'stored' => $stored] = $write;
+
 		$sent = array_key_exists($key, $incoming);
 		$had  = (array_key_exists($key, $stored) === true && $stored[$key] !== null);
 		if ($sent === false) {

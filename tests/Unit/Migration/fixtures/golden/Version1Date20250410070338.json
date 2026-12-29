@@ -1,0 +1,114 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_configurations": {
+                "columns": [
+                    [
+                        "id",
+                        "integer",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "title",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "description",
+                        "text",
+                        {
+                            "notnull": false,
+                            "default": null
+                        }
+                    ],
+                    [
+                        "type",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "registers",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "version",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255,
+                            "default": "0.0.1"
+                        }
+                    ],
+                    [
+                        "owner",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "openregister_config_type_idx": [
+                        [
+                            "type"
+                        ],
+                        false
+                    ],
+                    "openregister_config_owner_idx": [
+                        [
+                            "owner"
+                        ],
+                        false
+                    ],
+                    "openregister_config_created_idx": [
+                        [
+                            "created"
+                        ],
+                        false
+                    ],
+                    "openregister_config_updated_idx": [
+                        [
+                            "updated"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

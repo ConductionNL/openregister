@@ -116,6 +116,9 @@ final class MergeInstruction {
 	/**
 	 * The same three maps without any confirmed or kept conflict.
 	 *
+	 * Drops both the confirmed and the kept names on purpose: it rebuilds the
+	 * raw conflict set, so every conflict shows whatever the request decided.
+	 *
 	 * @return self The unresolved instruction.
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011

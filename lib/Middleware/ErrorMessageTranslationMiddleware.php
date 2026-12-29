@@ -534,6 +534,18 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 			return $value;
 		}
 
+		return $this->templatedLocation(value: $value, depth: $depth);
+	}//end location()
+
+	/**
+	 * A location that matches one of the validator's location templates, translated with its values; anything else as it is.
+	 *
+	 * @param string $value The value.
+	 * @param int    $depth How deep in a nested location this is.
+	 *
+	 * @return string
+	 */
+	private function templatedLocation(string $value, int $depth): string {
 		foreach (self::LOCATIONS as $location) {
 			$values = $this->valuesOf(template: $location, message: $value);
 			if ($values !== null) {
@@ -543,5 +555,5 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		}
 
 		return $value;
-	}//end location()
+	}//end templatedLocation()
 }//end class
