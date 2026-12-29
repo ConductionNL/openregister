@@ -2170,3 +2170,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:50:51Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:31:01Z bb-2 end reviews approved: learniq#4218 portaliq#5915 launchpad#5202 launchpad#5206 launchpad#5205 openregister#21805 openregister#21814 stackiq#3648 shillinq#5037-5040
+- 2026-12-29T21:31:01Z bb-2 run-end 40m reason:other: review ladder worked (11 approvals); two review posts refused by auto mode (one retried with a corrected body and posted, openregister#19453 left unreviewed and unclaimed); several claims lost to siblings stories:none
