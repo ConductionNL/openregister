@@ -193,7 +193,8 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties($properties);
 		$query = $this->query();
-		(new ReflectionMethod(AggregationRunner::class, 'addNativeFilterPredicates'))->invoke($this->runner(uid: null), $query, $filter, $schema);
+		$keyed = (new ReflectionMethod(AggregationRunner::class, 'identifierFilterKeys'))->invoke(null, $filter, $schema);
+		(new ReflectionMethod(AggregationRunner::class, 'addNativeFilterPredicates'))->invoke($this->runner(uid: null), $query, $keyed);
 
 		return $query;
 	}
