@@ -2302,6 +2302,7 @@ components:
       - ".*/lib/Listener/Support/PartyMergeMemos[.]php"
       - ".*/lib/Listener/Support/PartyMergeReversal[.]php"
       - ".*/lib/Listener/Support/PushSlugResolver[.]php"
+      - ".*/lib/Listener/Support/RequiredFieldAnswers[.]php"
       - ".*/lib/Listener/Support/SourceRecordChangeServices[.]php"
       - ".*/lib/Listener/Support/StateFieldRulePlatform[.]php"
       - ".*/lib/Listener/Support/StateFieldVersion[.]php"

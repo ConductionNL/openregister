@@ -4570,6 +4570,8 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/PushSlugResolver[.]php$'
         - type: directory
+          value: 'lib/Listener/Support/RequiredFieldAnswers[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/SourceRecordChangeServices[.]php$'
         - type: directory
           value: 'lib/Listener/Support/StateFieldRulePlatform[.]php$'
