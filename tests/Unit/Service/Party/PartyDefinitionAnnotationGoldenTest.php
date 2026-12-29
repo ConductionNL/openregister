@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for every value PartyDefinition::fromAnnotation() reads.
+ * Golden test for every value PartyDefinitionReader::fromAnnotation() reads.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
-use OCA\OpenRegister\Service\Party\PartyDefinition;
+use OCA\OpenRegister\Service\Party\PartyDefinitionReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,7 +38,7 @@ class PartyDefinitionAnnotationGoldenTest extends TestCase {
 	 * @return array<string, mixed> The values.
 	 */
 	private static function values(array $annotation): array {
-		$definition = PartyDefinition::fromAnnotation(annotation: $annotation);
+		$definition = PartyDefinitionReader::fromAnnotation(annotation: $annotation);
 
 		return [
 			'kind' => $definition->kind(),
