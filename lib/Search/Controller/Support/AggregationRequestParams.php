@@ -92,18 +92,31 @@ final class AggregationRequestParams {
 		}
 
 		$field = $this->request->getParam('field');
-		$metrics = [];
-		foreach ($names as $name) {
-			$entryField = $field;
-			if ($name === AggregationQuery::METRIC_COUNT) {
-				$entryField = null;
-			}
+		return array_map(
+			fn (string $name): array => $this->metricEntry(
+				entry: ['metric' => $name, 'field' => self::fieldOf(name: $name, field: $field)]
+			),
+			$names
+		);
+	}//end parseMetricCommaList()
 
-			$metrics[] = $this->metricEntry(entry: ['metric' => $name, 'field' => $entryField]);
+	/**
+	 * The field a listed metric takes: none for count, the one `field` param otherwise.
+	 *
+	 * @param string $name  The metric name.
+	 * @param mixed  $field The request's `field` param.
+	 *
+	 * @return mixed The metric's field.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 */
+	private static function fieldOf(string $name, mixed $field): mixed {
+		if ($name === AggregationQuery::METRIC_COUNT) {
+			return null;
 		}
 
-		return $metrics;
-	}//end parseMetricCommaList()
+		return $field;
+	}//end fieldOf()
 
 	/**
 	 * The metric names of `metric=count,sum,avg`, or null unless at least two are listed.
@@ -256,6 +269,28 @@ final class AggregationRequestParams {
 
 		return $bounds;
 	}//end periodParam()
+
+	/**
+	 * What a period comparison asks for: the trimmed `register` and `schema` and both periods.
+	 *
+	 * @return array{register: string, schema: string, periods: array<string, array{from: string, to: string}>}|null
+	 *         `periods` holds `period1` and `period2`; null when the register, the schema or a bound of either period is missing.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 */
+	public function comparison(): ?array {
+		$register = trim((string)$this->request->getParam('register', ''));
+		$schema   = trim((string)$this->request->getParam('schema', ''));
+		$periods  = [
+			'period1' => $this->periodParam(name: 'period1'),
+			'period2' => $this->periodParam(name: 'period2'),
+		];
+		if (in_array('', [$register, $schema], true) === true || in_array(null, $periods, true) === true) {
+			return null;
+		}
+
+		return ['register' => $register, 'schema' => $schema, 'periods' => $periods];
+	}//end comparison()
 
 	/**
 	 * One bound of a period, `<name>[<bound>]` before `<name>_<bound>`, trimmed; null when missing.

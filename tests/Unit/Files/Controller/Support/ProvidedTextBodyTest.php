@@ -44,10 +44,9 @@ class ProvidedTextBodyTest extends TestCase {
 	 */
 	public function testAValidBodyBecomesARequest(): void {
 		$words   = [['text' => 'Joep', 'page' => 1, 'box' => [0, 0, 10, 10]]];
-		$request = (new ProvidedTextBody())->toRequest(
+		$request = (new ProvidedTextBody(policyContext: ['policy' => 'strict']))->toRequest(
 			fileId: 7,
-			params: ['text' => 'Joep woont hier', 'words' => $words, 'entityTypes' => ['a' => 'PERSON', 'b' => 'EMAIL']],
-			policyContext: ['policy' => 'strict']
+			params: ['text' => 'Joep woont hier', 'words' => $words, 'entityTypes' => ['a' => 'PERSON', 'b' => 'EMAIL']]
 		);
 
 		self::assertSame(7, $request->fileId);

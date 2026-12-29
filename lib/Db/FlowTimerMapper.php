@@ -37,6 +37,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -218,23 +219,33 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	#[\Override]
 	public function findOpenByRun(string $runUuid): array {
 		$qb = $this->db->getQueryBuilder();
-		$runParam = $qb->createNamedParameter($runUuid);
 		$qb->select('*')
 			->from($this->getTableName())
-			->where(
-				$qb->expr()->orX(
-					$qb->expr()->eq('run_uuid', $runParam),
-					$qb->expr()->andX(
-						$qb->expr()->eq('subject_type', $qb->createNamedParameter('run')),
-						$qb->expr()->eq('subject_uuid', $runParam)
-					)
-				)
-			)
+			->where(self::ofRun(qb: $qb, runUuid: $runUuid))
 			->andWhere($this->isOpen(qb: $qb))
 			->orderBy('id', 'ASC');
 
 		return $this->findEntities(query: $qb);
 	}//end findOpenByRun()
+
+	/**
+	 * The condition for a timer of a run: it runs in the run, or the run is its subject.
+	 *
+	 * @param IQueryBuilder $qb      The query builder.
+	 * @param string        $runUuid The run UUID.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private static function ofRun(IQueryBuilder $qb, string $runUuid): ICompositeExpression {
+		$runParam = $qb->createNamedParameter($runUuid);
+		return $qb->expr()->orX(
+			$qb->expr()->eq('run_uuid', $runParam),
+			$qb->expr()->andX(
+				$qb->expr()->eq('subject_type', $qb->createNamedParameter('run')),
+				$qb->expr()->eq('subject_uuid', $runParam)
+			)
+		);
+	}//end ofRun()
 
 	/**
 	 * Every timer in a state, paged by id, for the invariant check.

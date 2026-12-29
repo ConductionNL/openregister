@@ -302,7 +302,7 @@ class RecordImportControllerTest extends TestCase {
 	}
 
 	public function testProgressAnswersTheRowsReportedForTheCallersToken(): void {
-		$this->progress->report(key: $this->progress->key(userId: 'admin', token: 'tok-12345678'), rows: 150, done: false);
+		$this->progress->reading(key: $this->progress->key(userId: 'admin', token: 'tok-12345678'), rows: 150);
 		$controller = $this->controller($this->request(file: null));
 
 		$response = $controller->progress('tok-12345678');
@@ -312,7 +312,7 @@ class RecordImportControllerTest extends TestCase {
 	}
 
 	public function testProgressOfAnotherUsersImportIsNotFound(): void {
-		$this->progress->report(key: $this->progress->key(userId: 'someone-else', token: 'tok-12345678'), rows: 150, done: true);
+		$this->progress->finished(key: $this->progress->key(userId: 'someone-else', token: 'tok-12345678'), rows: 150);
 
 		$response = $this->controller($this->request(file: null))->progress('tok-12345678');
 

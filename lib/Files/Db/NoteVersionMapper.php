@@ -192,7 +192,7 @@ class NoteVersionMapper extends QBMapper {
 	 *
 	 * @return string|null The formatted moment, or null when there is none.
 	 */
-	private function formatMoment(mixed $value): ?string {
+	private function formatMoment(mixed $value): string|null {
 		if ($value instanceof \DateTimeInterface) {
 			return $value->format('c');
 		}

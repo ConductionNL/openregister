@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * Rewrites a recorded secret app config entry when the run password changed.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
  */
 final class ExampleSetSecretFollow {
 	/**
@@ -56,11 +56,11 @@ final class ExampleSetSecretFollow {
 	 * @return array{entry: array<string, mixed>|null, written: bool} The updated entry (null when nothing was written)
 	 *                                                                and whether the key was written.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-value-may-name-the-run-password
 	 */
 	public function follow(array $entry, ExampleSetConfigValue $target): array {
 		$unchanged = ['entry' => null, 'written' => false];
-		if ($target->kind !== ExampleSetConfigValue::KIND_SECRET || ($entry['secret'] ?? false) !== true) {
+		if (self::isSecretEntry(entry: $entry, target: $target) === false) {
 			return $unchanged;
 		}
 
@@ -77,4 +77,16 @@ final class ExampleSetSecretFollow {
 
 		return ['entry' => array_merge($entry, ['fingerprint' => $fingerprint]), 'written' => true];
 	}//end follow()
+
+	/**
+	 * Whether both the target and the recorded entry are a secret.
+	 *
+	 * @param array<string, mixed>  $entry  The recorded entry.
+	 * @param ExampleSetConfigValue $target The target value.
+	 *
+	 * @return bool
+	 */
+	private static function isSecretEntry(array $entry, ExampleSetConfigValue $target): bool {
+		return $target->kind === ExampleSetConfigValue::KIND_SECRET && ($entry['secret'] ?? false) === true;
+	}//end isSecretEntry()
 }//end class

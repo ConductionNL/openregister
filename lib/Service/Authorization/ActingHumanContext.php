@@ -90,7 +90,7 @@ class ActingHumanContext implements ActingHumanRecordInterface {
 	 * @spec openspec/specs/delegation-grants/spec.md#requirement-every-delegated-execution-must-be-auditable
 	 */
 	#[\Override]
-	public function toArray(): ?array {
+	public function toArray(): array|null {
 		if ($this->actingUser === null || $this->actorVia === null) {
 			return null;
 		}

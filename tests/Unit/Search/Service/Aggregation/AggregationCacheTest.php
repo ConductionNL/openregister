@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
@@ -216,7 +217,7 @@ class AggregationCacheTest extends TestCase {
 		$this->cache->method('get')->willReturn(null);
 		$cache = $this->makeCache();
 		$query = AggregationQuery::create(metric: 'count');
-		$this->assertNull($cache->getAdhoc('reg', 'sch', $query));
+		$this->assertNull($cache->get(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $query)));
 	}
 
 	public function testSetAdhocRoundTripsThroughGetAdhoc(): void {
@@ -245,8 +246,8 @@ class AggregationCacheTest extends TestCase {
 		);
 
 		$envelope = ['groups' => [['key' => '2026-05-01T00:00:00Z', 'value' => 7]], 'backend' => 'postgres', 'cached' => false];
-		$cache->setAdhoc('reg', 'sch', $query, $envelope);
-		$result = $cache->getAdhoc('reg', 'sch', $query);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $query), $envelope);
+		$result = $cache->get(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $query));
 		$this->assertSame($envelope, $result);
 	}
 
@@ -261,7 +262,7 @@ class AggregationCacheTest extends TestCase {
 		$query = AggregationQuery::create(metric: 'count', filter: ['status' => 'open']);
 
 		$cache->set(slot: new AggregationSlot(registerSlug: 'reg', schemaSlug: 'sch', name: 'totalOpen', filter: []), result: ['value' => 1]);
-		$cache->setAdhoc('reg', 'sch', $query, ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $query), ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
 
 		$this->assertCount(2, $captured);
 		$this->assertNotSame(
@@ -301,8 +302,8 @@ class AggregationCacheTest extends TestCase {
 			filter: ['priority' => 'high', 'status' => 'open']
 		);
 
-		$cache->setAdhoc('reg', 'sch', $first, ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
-		$cache->setAdhoc('reg', 'sch', $second, ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $first), ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $second), ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
 
 		$this->assertSame($captured[0], $captured[1], 'ad-hoc keys MUST be stable under filter key reordering');
 	}
@@ -336,8 +337,8 @@ class AggregationCacheTest extends TestCase {
 			)
 		);
 
-		$cache->setAdhoc('reg', 'sch', $dayQ, ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
-		$cache->setAdhoc('reg', 'sch', $hourQ, ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $dayQ), ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
+		$cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('reg', 'sch'), $hourQ), ['value' => 1, 'backend' => 'postgres', 'cached' => false]);
 
 		$this->assertNotSame(
 			$captured[0],

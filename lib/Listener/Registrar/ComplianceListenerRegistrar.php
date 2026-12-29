@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -64,6 +64,23 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class ComplianceListenerRegistrar {
 
 	/**
+	 * The entity events the entity edit auditor listens to, in registration order.
+	 *
+	 * @var array<int, class-string>
+	 */
+	private const ENTITY_EDIT_EVENTS = [
+		SchemaCreatedEvent::class,
+		SchemaUpdatedEvent::class,
+		SchemaDeletedEvent::class,
+		RegisterCreatedEvent::class,
+		RegisterUpdatedEvent::class,
+		RegisterDeletedEvent::class,
+		OrganisationCreatedEvent::class,
+		OrganisationUpdatedEvent::class,
+		OrganisationDeletedEvent::class,
+	];
+
+	/**
 	 * The listeners that put administrator changes on the audit trail.
 	 *
 	 * Authorisation changes on a schema, record-type changes, and every schema
@@ -80,18 +97,7 @@ final class ComplianceListenerRegistrar {
 		$context->registerEventListener(SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class);
 		// One row per edit (history-schema-and-settings-edits-audited 1.4): the entity edit
 		// auditor writes the schema and register rows, with cause, category and masking.
-		$entityEvents = [
-			SchemaCreatedEvent::class,
-			SchemaUpdatedEvent::class,
-			SchemaDeletedEvent::class,
-			RegisterCreatedEvent::class,
-			RegisterUpdatedEvent::class,
-			RegisterDeletedEvent::class,
-			OrganisationCreatedEvent::class,
-			OrganisationUpdatedEvent::class,
-			OrganisationDeletedEvent::class,
-		];
-		foreach ($entityEvents as $entityEvent) {
+		foreach (self::ENTITY_EDIT_EVENTS as $entityEvent) {
 			$context->registerEventListener($entityEvent, EntityEditAuditListener::class);
 		}
 
@@ -109,7 +115,7 @@ final class ComplianceListenerRegistrar {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public static function declarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, ArchivalDeclarationChecksListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, ArchivalDeclarationChecksListener::class);
 	}//end declarationChecks()
 
 	/**

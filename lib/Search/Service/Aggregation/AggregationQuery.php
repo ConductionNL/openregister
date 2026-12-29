@@ -56,7 +56,7 @@ class AggregationQuery {
 	/**
 	 * The number of distinct non-null values of the field (a lesson completed twice counts once).
 	 *
-	 * @spec openspec/changes/report-distinct-count/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
 	public const METRIC_COUNT_DISTINCT = 'count_distinct';
 
@@ -371,7 +371,7 @@ class AggregationQuery {
 	 * Serialise the query to a stable associative array.
 	 *
 	 * The output is the canonical input to the ad-hoc aggregation cache
-	 * key (see {@see AggregationCache::getAdhoc()}). Filter sub-arrays are
+	 * key (see {@see AggregationSlot::fromAdhocQuery()}). Filter sub-arrays are
 	 * recursively ksort-sorted so two structurally-equivalent queries
 	 * produce identical JSON encodings — `{a: 1, b: 2}` and `{b: 2, a: 1}`
 	 * hash to the same cache key.

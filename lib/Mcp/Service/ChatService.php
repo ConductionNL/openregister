@@ -161,7 +161,10 @@ class ChatService implements ChatServiceInterface {
 		$conversation = $this->findOwnConversation(request: $request);
 		$agent = $this->findConversationAgent(conversation: $conversation);
 		// Special rights, before anything is stored or sent to a model.
-		$this->refuseMissingRight(conversation: $conversation, agent: $agent, userId: $request->userId);
+		$this->refuseMissingRight(
+			rightsNeeded: self::rightsNeeded(conversation: $conversation, agent: $agent),
+			userId: $request->userId
+		);
 		$this->recordUserMessage(request: $request, conversation: $conversation);
 		$result = $this->answerMessage(request: $request, agent: $agent);
 		$this->titleNewConversation(request: $request, conversation: $conversation);
@@ -206,16 +209,15 @@ class ChatService implements ChatServiceInterface {
 	/**
 	 * Refuse a message when the caller lacks a special right it needs.
 	 *
-	 * @param Conversation $conversation The conversation.
-	 * @param Agent|null   $agent        The agent it runs, or null.
-	 * @param string       $userId       The caller.
+	 * @param array<string, string|null> $rightsNeeded Right key → organisation UUID, from rightsNeeded().
+	 * @param string                     $userId       The caller.
 	 *
 	 * @return void
 	 *
 	 * @throws Exception With code 403 when the caller lacks llm_use or agent_use.
 	 */
-	private function refuseMissingRight(Conversation $conversation, ?Agent $agent, string $userId): void {
-		$missing = $this->missingRight(conversation: $conversation, agent: $agent, userId: $userId);
+	private function refuseMissingRight(array $rightsNeeded, string $userId): void {
+		$missing = $this->missingRight(rightsNeeded: $rightsNeeded, userId: $userId);
 		if ($missing !== null) {
 			throw new Exception('You do not hold the special right ' . $missing . ' in this organisation', 403);
 		}
@@ -236,8 +238,10 @@ class ChatService implements ChatServiceInterface {
 		$conversation = $this->stores->conversationMapper->find($conversationId);
 
 		return $this->missingRight(
-			conversation: $conversation,
-			agent: $this->findConversationAgent(conversation: $conversation),
+			rightsNeeded: self::rightsNeeded(
+				conversation: $conversation,
+				agent: $this->findConversationAgent(conversation: $conversation)
+			),
 			userId: $userId
 		);
 	}//end missingRightIn()
@@ -251,16 +255,15 @@ class ChatService implements ChatServiceInterface {
 	 * {@see ObjectGrantsInterface::mayUse()} for administrators, a missing
 	 * organisation and a missing key.
 	 *
-	 * @param Conversation $conversation The conversation.
-	 * @param Agent|null   $agent        The agent it runs, or null.
-	 * @param string       $userId       The caller.
+	 * @param array<string, string|null> $rightsNeeded Right key → organisation UUID, from rightsNeeded().
+	 * @param string                     $userId       The caller.
 	 *
 	 * @return string|null The right's key, or null when the caller holds both.
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
-	private function missingRight(Conversation $conversation, ?Agent $agent, string $userId): ?string {
-		foreach (self::rightsNeeded(conversation: $conversation, agent: $agent) as $right => $organisationUuid) {
+	private function missingRight(array $rightsNeeded, string $userId): ?string {
+		foreach ($rightsNeeded as $right => $organisationUuid) {
 			if ($this->specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid) === false) {
 				return $right;
 			}

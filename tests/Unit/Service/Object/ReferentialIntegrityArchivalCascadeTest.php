@@ -363,6 +363,36 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 	}//end testAnOrdinaryCascadeReportsAnEmptyRetainedList()
 
 	/**
+	 * A cascade's writes run under cause `cascade`, with the root object as their run.
+	 *
+	 * The soft delete of the children (and the audit rows built beside it) reads the
+	 * cause frame, so every entry names the write that caused it (REQ-RCN-001).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 */
+	public function testACascadeWritesUnderCauseCascadeNamingTheRootWrite(): void {
+		$ordinary = $this->entity('child-ordinary', self::SCHEMA_ORDINARY);
+		$this->objectMapper->method('findStoredAcrossAllMagicTables')->willReturn([$ordinary]);
+		$seen = null;
+		$this->objectMapper->method('softDeleteMultipleObjectEntities')->willReturnCallback(
+			static function (array $entities) use (&$seen): array {
+				$seen = (new \OCA\OpenRegister\Service\WriteCause())->current();
+				return $entities;
+			}
+		);
+
+		$this->service->applyDeletionActions(
+			new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: [$this->target('child-ordinary', self::SCHEMA_ORDINARY)])),
+			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
+		);
+
+		$this->assertSame(['cause' => 'cascade', 'run' => 'parent-uuid'], $seen);
+		$this->assertSame('person', (new \OCA\OpenRegister\Service\WriteCause())->current()['cause']);
+	}//end testACascadeWritesUnderCauseCascadeNamingTheRootWrite()
+
+	/**
 	 * A held child on an ORDINARY schema stays live and is named on the hold.
 	 *
 	 * Finding 2 of openregister#3975: an erasure that reached a held record

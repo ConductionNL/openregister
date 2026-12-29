@@ -580,7 +580,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 * Sets up field types for all properties
 	 */
 	public function __construct() {
-		foreach (AuditTrailFieldTypes::TYPES as $fieldName => $type) {
+		foreach (AuditTrailFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

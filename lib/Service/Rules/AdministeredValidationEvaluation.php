@@ -48,6 +48,8 @@ class AdministeredValidationEvaluation {
 	 * @param Schema|null $schema The schema, or null when it could not be resolved.
 	 *
 	 * @return array<string, mixed>|null The declared validations; null when absent, empty or not a map.
+	 *
+	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
 	public function declaredOn(?Schema $schema): ?array {
 		$declared = (($schema?->getConfiguration() ?? [])[AdministeredValidations::ANNOTATION] ?? null);
@@ -65,9 +67,11 @@ class AdministeredValidationEvaluation {
 	 * @param array<string, mixed> $document The document to evaluate.
 	 *
 	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
+	 *
+	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
 	public function evaluate(ValidatedWrite $write, array $document): array {
-		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
+		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibraryInterface::ANNOTATION] ?? null));
 		$input   = new ValidationInput(
 			document: $document,
 			library: $library,

@@ -26,13 +26,11 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\SecurityService;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles file property processing including upload, validation, and security checks.
@@ -179,8 +177,8 @@ class FilePropertyHandler {
 	/**
 	 * Constructor for FilePropertyHandler.
 	 *
-	 * @param LoggerInterface             $logger      Logger for logging operations
-	 * @param ObjectFilesInterface        $fileService File service for file operations
+	 * @param FilePropertyParts           $parts       The input reader, upload guard, file writer and configs,
+	 *                                                 with the file service they write through
 	 * @param DocumentStoreMoveGuard|null $moveGuard   Holds file writes off a register being moved
 	 * @param UrlFileFetchInterface|null  $urlFetcher  The shared URL fetch (Files' UrlFileFetcher); null uses the guarded fallback.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans each file before it is written; without it a file is refused
@@ -188,13 +186,12 @@ class FilePropertyHandler {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function __construct(
-		LoggerInterface $logger,
-		private readonly ObjectFilesInterface $fileService,
+		FilePropertyParts $parts,
 		private readonly ?DocumentStoreMoveGuard $moveGuard = null,
 		?UrlFileFetchInterface $urlFetcher = null,
 		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
-		$this->parts = new FilePropertyParts(logger: $logger, fileService: $fileService);
+		$this->parts = $parts;
 		$this->urlFetcher = $urlFetcher;
 	}//end __construct()
 
@@ -687,7 +684,7 @@ class FilePropertyHandler {
 		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
 		$verdict = $check->scanPosted(fileName: $fileName, content: $fileData['content']);
 
-		$file = $this->fileService->addFile(
+		$file = $this->parts->fileService->addFile(
 			target: new FileTarget(object: $request->objectEntity),
 			upload: new FileUpload(
 				fileName: $fileName,
@@ -770,7 +767,7 @@ class FilePropertyHandler {
 		}
 
 		try {
-			return $this->urlFetcher->fetch(url: $url, maxBytes: PHP_INT_MAX, strict: false);
+			return $this->urlFetcher->fetchLenient(url: $url, maxBytes: PHP_INT_MAX);
 		} catch (UrlFetchRefused $refused) {
 			if ($refused->reason === UrlFetchRefused::REFUSED_ADDRESS) {
 				throw new InvalidArgumentException($refused->getMessage());

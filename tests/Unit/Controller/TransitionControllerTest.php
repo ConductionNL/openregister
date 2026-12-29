@@ -409,4 +409,29 @@ class TransitionControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'Missing required field "action".'], $response->getData());
 	}//end testTransitionRefusesAMissingActionExactly()
+	/**
+	 * The action list's refusals keep their three statuses: 403 for a caller who may not see the moves,
+	 * 502 for a provider that could not answer (matched before the RuntimeException it extends), 404 otherwise.
+	 *
+	 * @return void
+	 */
+	public function testTheActionListRefusalsKeepTheirStatuses(): void {
+		$cases = [
+			[new NotAuthorizedException('no'), Http::STATUS_FORBIDDEN],
+			[new LifecycleProviderException('provider down'), Http::STATUS_BAD_GATEWAY],
+			[new RuntimeException('no lifecycle'), Http::STATUS_NOT_FOUND],
+		];
+		$respond = new \ReflectionMethod(TransitionController::class, 'availableActionsResponse');
+
+		foreach ($cases as [$error, $status]) {
+			$engine = $this->createMock(TransitionEngine::class);
+			$engine->method('availableActions')->willThrowException($error);
+			$controller = new TransitionController($this->createMock(IRequest::class), $engine);
+
+			$response = $respond->invoke($controller, 'obj-1');
+
+			$this->assertSame($status, $response->getStatus(), $error::class);
+			$this->assertSame(['error' => $error->getMessage()], $response->getData());
+		}
+	}//end testTheActionListRefusalsKeepTheirStatuses()
 }//end class
