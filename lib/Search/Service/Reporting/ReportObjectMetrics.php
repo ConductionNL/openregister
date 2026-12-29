@@ -27,8 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
+
 /**
- * Answers DATEDIFF and SUMPRODUCT through their per-object readers.
+ * Answers DATEDIFF, SUMPRODUCT and status history sections through their per-object readers.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
@@ -38,10 +40,14 @@ class ReportObjectMetrics {
 	 *
 	 * @param ReportDateDifference $dates    Answers DATEDIFF.
 	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
+	 * @param ReportStatusHistory|null $history Answers a section over a status history; without it such a section is refused.
+	 * @param ReportExpressionSum|null $expressions Answers SUMEXPR; without it SUMEXPR is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
+		private readonly ?ReportStatusHistory $history = null,
+		private readonly ?ReportExpressionSum $expressions = null,
 	) {
 	}//end __construct()
 
@@ -50,7 +56,7 @@ class ReportObjectMetrics {
 	 *
 	 * The call names ReportMetricExpression::DATEDIFF or ::SUMPRODUCT, the section filter
 	 * narrowed to the period, and its arguments: `{later, earlier, unit}` for DATEDIFF,
-	 * `{factors}` for SUMPRODUCT.
+	 * `{factors}` for SUMPRODUCT, `{expression}` for SUMEXPR, and for SUMEXPR the `period`.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
 	 * @param array<string, mixed> $call   `{metric, filter, args}`.
@@ -63,10 +69,59 @@ class ReportObjectMetrics {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function answer(ReportSectionSource $source, array $call): ?float {
+		if ($call['metric'] === ReportMetricExpression::SUMEXPR) {
+			if ($this->expressions === null) {
+				throw new InvalidArgumentException('SUMEXPR is not available here');
+			}
+
+			return $this->expressions->sum(source: $source, call: $call);
+		}
+
 		if ($call['metric'] === ReportMetricExpression::SUMPRODUCT) {
 			return $this->products->sum(source: $source, call: $call);
 		}
 
 		return $this->dates->average(source: $source, call: $call);
 	}//end answer()
+
+	/**
+	 * A total, grouped or pivot section whose metric is SUMEXPR.
+	 *
+	 * @param array<string, mixed> $request `{source, section, filter}`: the source in its period, the section with its
+	 *                                      `expression`, and the source filter narrowed to the period.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When SUMEXPR is not wired or the expression does not parse.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function section(array $request): array {
+		if ($this->expressions === null) {
+			throw new InvalidArgumentException('SUMEXPR is not available here');
+		}
+
+		return (new ReportExpressionSection(sums: $this->expressions))->data(request: $request);
+	}//end section()
+
+	/**
+	 * The groups of a section over a status history.
+	 *
+	 * @param ReportSectionSpan    $span    Where the section counts (its source's status field) and over which period.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When no status history reader is wired or the section cannot be answered.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or the field.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function statusHistory(ReportSectionSpan $span, array $section): array {
+		if ($this->history === null) {
+			throw new InvalidArgumentException('A status history section is not available here');
+		}
+
+		return $this->history->groups(span: $span, section: $section);
+	}//end statusHistory()
 }//end class

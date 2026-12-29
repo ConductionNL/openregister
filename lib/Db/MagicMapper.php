@@ -108,6 +108,20 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNotSuppliedColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
+use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
+use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
+use OCA\OpenRegister\Db\MagicMapper\PlanScanResolver;
+use OCA\OpenRegister\Db\MagicMapper\ResolvedScan;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
+use OCA\OpenRegister\Db\MagicMapper\ScanColumns;
+use OCA\OpenRegister\Db\MagicMapper\ScanCompiler;
+use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
+use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSource;
+use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -169,12 +183,14 @@ use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Db\MagicMapper\MagicWriteState;
+use OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\OrganisationContext;
@@ -200,6 +216,8 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
@@ -318,6 +336,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private ?MagicWriteState $writeState = null;
 
 	/**
+	 * Which magic tables exist, the live table list, the column-to-property map per schema and
+	 * the last UNION search's row total, for the rest of the request. Read it through
+	 * requestMemo(): a mapper built without its constructor still gets one.
+	 *
+	 * @var MagicRequestMemo|null
+	 */
+	private ?MagicRequestMemo $requestMemo = null;
+
+	/**
 	 * Number of magic tables probed per UNION ALL query in the locate phase.
 	 *
 	 * `findAcrossAllMagicTables` used to issue one `SELECT *` per magic table,
@@ -366,49 +393,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private const IDENTIFIER_MATCH_LIMIT = 50;
 
-	/**
-	 * Request-scoped memo for {@see checkTableExistsInDatabase()}.
-	 *
-	 * Whether a magic table exists changes only when a register/schema pair is
-	 * created or dropped, which cannot happen concurrently with the request that
-	 * asks. Measured 2026-07-30: an object UPDATE issued 27
-	 * `information_schema.tables` probes and a DELETE 27, against 9 for a
-	 * create — all asking the same handful of questions repeatedly.
-	 *
-	 * @var array<string, boolean>
-	 */
-	private array $tableExistsMemo = [];
 
-	/**
-	 * How many tables of the statistics walk's list were last marked as existing
-	 * in tableExistsMemo (-1: none yet), so the list is copied once per change,
-	 * not once per counted table.
-	 *
-	 * @var int
-	 */
-	private int $listedTablesMarked = -1;
 
-	/**
-	 * The row total the last single-statement UNION search counted alongside its page.
-	 *
-	 * Null when the last search ran in several batches, on another path, or
-	 * returned no rows (an empty page cannot carry the total).
-	 *
-	 * @var integer|null
-	 */
-	private ?int $unionRowTotal = null;
 
-	/**
-	 * Request-scoped memo for {@see getLiveMagicTables()}.
-	 *
-	 * That method lists EVERY magic table from `information_schema` and then
-	 * fetches the full register and schema id lists to discard orphans — on this
-	 * instance, 2,728 tables. Measured 2026-07-30: an object UPDATE called it 12
-	 * times, ~60ms of the request, for an answer that cannot change mid-request.
-	 *
-	 * @var array<string, array<string, mixed>>|null
-	 */
-	private ?array $liveMagicTablesMemo = null;
 
 	/**
 	 * Cache timeout for table existence checks (5 minutes)
@@ -516,14 +503,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private static array $calcVersionCache = [];
 
-	/**
-	 * PERF-12: request-scoped memo of the column→property map per schema id,
-	 * used by rowToObjectEntity(). Without it the schema was re-resolved and
-	 * the map rebuilt for every single row in fallback hydration.
-	 *
-	 * @var array<int, array<string, string>>
-	 */
-	private array $rowColumnToPropertyCache = [];
 
 
 	/**
@@ -838,7 +817,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			catalogue: $this->catalogue()
 		);
 
-		$this->rbacHandler         = $this->buildRbacHandler();
+		$this->rbacHandler         = $this->createRbacHandler();
 		$this->organizationHandler = $this->buildOrganizationHandler();
 	}//end initializeAccessHandlers()
 
@@ -856,33 +835,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end accessIdentity()
 
 	/**
-	 * The collaborators the RBAC handler reads settings and conditions from.
-	 *
-	 * @return MagicRbacSupport
-	 */
-	private function rbacSupport(): MagicRbacSupport {
-		return new MagicRbacSupport(
-			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
-			container: $this->container,
-			logger: $this->logger
-		);
-	}//end rbacSupport()
-
-	/**
-	 * Build the RBAC handler over the metadata column healer.
-	 *
-	 * @return MagicRbacHandler
-	 */
-	private function buildRbacHandler(): MagicRbacHandler {
-		return new MagicRbacHandler(
-			identity: $this->accessIdentity(),
-			settings: new MagicRbacSettings(appConfig: $this->appConfig, metadataColumns: $this->metadataColumnHealer),
-			support: $this->rbacSupport(),
-			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
-		);
-	}//end buildRbacHandler()
-
-	/**
 	 * Build the organisation handler.
 	 *
 	 * @return MagicOrganizationHandler
@@ -895,6 +847,48 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			logger: $this->logger
 		);
 	}//end buildOrganizationHandler()
+
+	/**
+	 * The RBAC handler, reading metadata columns from the healer and a table's
+	 * columns from the column cache, so a match rule on a column a diverged
+	 * table lacks compiles to nothing (openregister#11364).
+	 *
+	 * @return MagicRbacHandler The handler.
+	 */
+	private function createRbacHandler(): MagicRbacHandler {
+		return new MagicRbacHandler(
+			identity: $this->accessIdentity(),
+			settings: $this->rbacSettings(),
+			support: $this->rbacSupport(),
+			resolvers: new RbacResolvers(tokenGrantSource: $this->tokenGrantSource())
+		);
+	}//end createRbacHandler()
+
+	/**
+	 * The collaborators the RBAC handler evaluates rules with.
+	 *
+	 * @return MagicRbacSupport The collaborators.
+	 */
+	private function rbacSupport(): MagicRbacSupport {
+		return new MagicRbacSupport(
+			conditionMatcher: $this->container->get(\OCA\OpenRegister\Service\ConditionMatcher::class),
+			container: $this->container,
+			logger: $this->logger
+		);
+	}//end rbacSupport()
+
+	/**
+	 * The settings the RBAC handler reads, with the column readers it judges match rules by.
+	 *
+	 * @return MagicRbacSettings The settings.
+	 */
+	private function rbacSettings(): MagicRbacSettings {
+		return new MagicRbacSettings(
+			appConfig: $this->appConfig,
+			metadataColumns: $this->metadataColumnHealer,
+			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+		);
+	}//end rbacSettings()
 
 	/**
 	 * The request's token grant source, for the RBAC handler's token ceiling.
@@ -1219,15 +1213,15 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function markListedTablesExist(): void {
 		$listed = ($this->statisticsHandler?->listedMagicTables() ?? []);
-		if (count($listed) === $this->listedTablesMarked) {
+		if (count($listed) === $this->requestMemo()->listedTablesMarked) {
 			return;
 		}
 
 		foreach ($listed as $tableName) {
-			$this->tableExistsMemo[$tableName] = true;
+			$this->requestMemo()->tableExists[$tableName] = true;
 		}
 
-		$this->listedTablesMarked = count($listed);
+		$this->requestMemo()->listedTablesMarked = count($listed);
 	}//end markListedTablesExist()
 
 	/**
@@ -1663,6 +1657,106 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
 		return $this->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
 	}//end getTableNameForRegisterSchema()
+
+	/**
+	 * Run a query plan as one SQL statement with the caller's access rules inside every scan.
+	 *
+	 * Every scan is resolved to its magic table, compiled with the list path's rules (lifecycle
+	 * defaults, lenses, organisation boundary and the row-level read rule) and the plan is
+	 * composed over the compiled scans. Null means the plan cannot run as one statement (a
+	 * scan the caller cannot resolve, or an organisation scope SQL cannot express), so the
+	 * caller falls back to the PHP path.
+	 *
+	 * @param MagicQueryPlan $plan The plan.
+	 *
+	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
+	 *
+	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	public function executePlan(MagicQueryPlan $plan): ?array {
+		$platform = (string) $this->db->getDatabaseProvider();
+		$resolver = $this->planResolver(platform: $platform);
+		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$executor = new PlanExecutor(
+			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
+			dialect: new ScanTable(name: '', platform: $platform),
+			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
+		);
+
+		return $executor->execute(plan: $plan);
+	}//end executePlan()
+
+	/**
+	 * Resolves a plan scan to its schema, table and the caller's access.
+	 *
+	 * @param string $platform The database platform.
+	 *
+	 * @return PlanScanResolver
+	 */
+	private function planResolver(string $platform): PlanScanResolver {
+		return new PlanScanResolver(
+			lookup: fn (ScanTarget $target): ?ScanSource => $this->planSource(target: $target),
+			tableName: fn (Register $register, Schema $schema): string => $this->getTableNameForRegisterSchema(register: $register, schema: $schema),
+			access: new ScanAccessResolver(tables: $this, scopes: $this->organizationHandler),
+			platform: $platform
+		);
+	}//end planResolver()
+
+	/**
+	 * The columns a plan scan selects for the caller: a property column only when its read rule admits the caller at all.
+	 *
+	 * @return ScanColumns
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacRuleChecks is the named builder of the RBAC rule checks.
+	 */
+	private function planColumns(): ScanColumns {
+		$visibility = RbacRuleChecks::aggregateVisibility(rbac: $this->planPropertyRbac(), logger: $this->logger);
+
+		return new ScanColumns(
+			tableColumns: fn (string $table): array => array_map('strval', array_keys($this->getExistingTableColumns(tableName: $table))),
+			mayRead: static fn (Schema $schema, string $property): bool => $visibility->maySummarise(schema: $schema, property: $property)
+		);
+	}//end planColumns()
+
+	/**
+	 * The property read check for a plan, or null when it cannot be had.
+	 *
+	 * Without it AggregateVisibility withholds every governed property, which is the safe direction.
+	 *
+	 * @return PropertyRbacHandlerInterface|null
+	 */
+	private function planPropertyRbac(): ?PropertyRbacHandlerInterface {
+		try {
+			return $this->container->get(PropertyRbacHandlerInterface::class);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] No property read check for a plan; governed properties are withheld',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end planPropertyRbac()
+
+	/**
+	 * The register and schema a plan scan names, as the caller may read them, or null.
+	 *
+	 * @param ScanTarget $target The scan's register and schema.
+	 *
+	 * @return ScanSource|null The source, or null when either is unknown or not readable.
+	 */
+	private function planSource(ScanTarget $target): ?ScanSource {
+		try {
+			return new ScanSource(
+				register: $this->registerMapper->find(id: $target->register),
+				schema: $this->schemaMapper->find(id: $target->schema)
+			);
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
+			return null;
+		}
+	}//end planSource()
 
 	/**
 	 * Check if a specialized table exists for register+schema combination
@@ -2581,7 +2675,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if UNION ALL can be used.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
 	private function shouldUseUnionQuery(array $query): bool {
 		// Don't use UNION for aggregations (not supported). `_facets` does not count:
@@ -2630,7 +2724,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// Which tables exist is all the row probe needs; their columns are read
 		// below, for the tables that get an arm only.
 		$this->primeTableExistenceForPairs(registerSchemaPairs: $registerSchemaPairs);
-		$this->unionRowTotal = null;
+		$this->requestMemo()->unionRowTotal = null;
 		$search = $this->unionSearchOf(query: $query, registerSchemaPairs: $registerSchemaPairs);
 		if ($search === null) {
 			return [];
@@ -2654,7 +2748,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// A table without rows adds nothing to the page or the total, only an arm to build and plan.
 		$registerSchemaPairs = $this->pairsWithRows(query: $query, registerSchemaPairs: $registerSchemaPairs);
 		if ($registerSchemaPairs === []) {
-			$this->unionRowTotal = 0;
+			$this->requestMemo()->unionRowTotal = 0;
 			return null;
 		}
 
@@ -2729,10 +2823,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				$rows[] = $row;
 			}
 
-			$total = $this->unionBatchTotal(sum: $total, batchTotal: $this->unionRowTotal);
+			$total = $this->unionBatchTotal(sum: $total, batchTotal: $this->requestMemo()->unionRowTotal);
 		}
 
-		$this->unionRowTotal = $total;
+		$this->requestMemo()->unionRowTotal = $total;
 
 		return $rows;
 	}//end unionRowsOfBatches()
@@ -2951,11 +3045,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {
-			$this->unionRowTotal = $page->totalOfShortFirstPage(rowCount: 0);
+			$this->requestMemo()->unionRowTotal = $page->totalOfShortFirstPage(rowCount: 0);
 			return $rows;
 		}
 
-		$this->unionRowTotal = (int)($rows[0][self::UNION_TOTAL_COLUMN] ?? 0);
+		$this->requestMemo()->unionRowTotal = (int)($rows[0][self::UNION_TOTAL_COLUMN] ?? 0);
 		foreach (array_keys($rows) as $index) {
 			unset($rows[$index][self::UNION_TOTAL_COLUMN]);
 		}
@@ -2980,7 +3074,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function unionBatchRows(MagicUnionBatch $batch): array {
 		$rows = [];
-		$this->unionRowTotal = null;
+		$this->requestMemo()->unionRowTotal = null;
 		foreach ($this->unionPage(query: $batch->query)->batchSteps() as $index => $step) {
 			$stepRows = $this->unionStepRows(step: $step, scope: [$batch->registerSchemaPairs, $batch->textColumns, $index === 0]);
 			$rows = array_merge($rows, $stepRows);
@@ -4192,12 +4286,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function checkTableExistsInDatabase(string $tableName): bool {
-		if (isset($this->tableExistsMemo[$tableName]) === true) {
-			return $this->tableExistsMemo[$tableName];
+		if (isset($this->requestMemo()->tableExists[$tableName]) === true) {
+			return $this->requestMemo()->tableExists[$tableName];
 		}
 
 		if ($this->catalogue()->get(kind: 'exists', table: $tableName) === true) {
-			$this->tableExistsMemo[$tableName] = true;
+			$this->requestMemo()->tableExists[$tableName] = true;
 			return true;
 		}
 
@@ -4208,7 +4302,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// table and then writes to it — and caching "no" would make that write
 		// fail against a table that now exists.
 		if ($exists === true) {
-			$this->tableExistsMemo[$tableName] = true;
+			$this->requestMemo()->tableExists[$tableName] = true;
 			$this->catalogue()->set(kind: 'exists', table: $tableName, value: true);
 		}
 
@@ -4309,7 +4403,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// PERF-12: this instance-scoped map is keyed by schema id (not the
 		// composite cacheKey), so drop it wholesale on any table-structure
 		// invalidation to avoid serving a stale column→property map.
-		$this->rowColumnToPropertyCache = [];
+		$this->requestMemo()->rowColumnToProperty = [];
 
 		$this->logger->debug(
 			message: '[MagicMapper] Invalidated table cache',
@@ -4864,6 +4958,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $this->writeState;
 	}//end writeState()
+
+	/**
+	 * The request-scoped memos of this mapper, made on first use.
+	 *
+	 * @return MagicRequestMemo The memos.
+	 */
+	private function requestMemo(): MagicRequestMemo {
+		if ($this->requestMemo === null) {
+			$this->requestMemo = new MagicRequestMemo();
+		}
+
+		return $this->requestMemo;
+	}//end requestMemo()
 
 	/**
 	 * What the last single-object write actually did.
@@ -5951,8 +6058,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return void
 	 */
 	private function forgetDroppedTable(string $tableName): void {
-		unset($this->tableExistsMemo[$tableName]);
-		$this->liveMagicTablesMemo = null;
+		unset($this->requestMemo()->tableExists[$tableName]);
+		$this->requestMemo()->liveMagicTables = null;
 		$this->catalogue()->bump();
 		$this->getMetadataColumnHealer()->forget(tableName: $tableName);
 
@@ -7907,13 +8014,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws \OCP\DB\Exception If a database error occurs.
 	 */
 	private function getLiveMagicTables(): array {
-		if ($this->liveMagicTablesMemo !== null) {
-			return $this->liveMagicTablesMemo;
+		if ($this->requestMemo()->liveMagicTables !== null) {
+			return $this->requestMemo()->liveMagicTables;
 		}
 
-		$this->liveMagicTablesMemo = $this->loadLiveMagicTables();
+		$this->requestMemo()->liveMagicTables = $this->loadLiveMagicTables();
 
-		return $this->liveMagicTablesMemo;
+		return $this->requestMemo()->liveMagicTables;
 	}//end getLiveMagicTables()
 
 	/**
@@ -7931,9 +8038,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function invalidateTableMemos(): void {
-		$this->tableExistsMemo = [];
-		$this->listedTablesMarked = -1;
-		$this->liveMagicTablesMemo = null;
+		$this->requestMemo()->forgetTables();
 
 		// The statistics handler keeps a THIRD memo of the same fact, and it was
 		// not cleared here. A register whose magic table was created after the
@@ -9024,7 +9129,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, int> Uuid => folder file id; objects without a numeric folder are absent.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function findFolderIdsByUuids(array $uuids): array {
@@ -12621,7 +12726,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$schemaId = (int)$row['_schema'];
 
-		return ($this->rowColumnToPropertyCache[$schemaId] ?? $this->loadColumnToPropertyMap(schemaId: $schemaId));
+		return ($this->requestMemo()->rowColumnToProperty[$schemaId] ?? $this->loadColumnToPropertyMap(schemaId: $schemaId));
 	}//end rowColumnToPropertyMap()
 
 	/**
@@ -12642,7 +12747,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return [];
 		}
 
-		$this->rowColumnToPropertyCache[$schemaId] = $map;
+		$this->requestMemo()->rowColumnToProperty[$schemaId] = $map;
 
 		return $map;
 	}//end loadColumnToPropertyMap()
@@ -12869,7 +12974,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$stmt->execute([$fullTableNameLower]);
 
 		$columns = ['names' => [], 'types' => []];
-		while (($row = $stmt->fetch()) !== false) {
+		// Stop on anything that is not a row: a driver or double that answers
+		// null instead of false would otherwise loop for ever.
+		while (is_array($row = $stmt->fetch()) === true) {
 			$columns['names'][$row['col']] = true;
 			$columns['types'][$row['col']] = (string)($row['col_type'] ?? '');
 		}
@@ -12972,7 +13079,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$wanted = [];
 		foreach ($registerSchemaPairs as $pair) {
 			$tableName = $this->tableNameOfPair(pair: $pair);
-			if ($tableName !== null && isset($this->tableExistsMemo[$tableName]) === false) {
+			if ($tableName !== null && isset($this->requestMemo()->tableExists[$tableName]) === false) {
 				$wanted[strtolower($prefix . $tableName)] = $tableName;
 			}
 		}
@@ -13012,7 +13119,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		while (($row = $stmt->fetch()) !== false) {
 			$found = strtolower((string)($row['tbl'] ?? $row['TBL'] ?? ''));
 			if (isset($chunk[$found]) === true) {
-				$this->tableExistsMemo[$chunk[$found]] = true;
+				$this->requestMemo()->tableExists[$chunk[$found]] = true;
 			}
 		}
 	}//end markExistingTables()
@@ -13113,7 +13220,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$table = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
-		if (($this->tableExistsMemo[$table] ?? false) !== true) {
+		if (($this->requestMemo()->tableExists[$table] ?? false) !== true) {
 			return null;
 		}
 
@@ -13253,7 +13360,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 			self::$columnExistsCache[$fullTableNameLower]       = $tableColumns['names'];
 			self::$columnTypeCache[$fullTableNameLower]         = $tableColumns['types'];
-			$this->tableExistsMemo[$chunk[$fullTableNameLower]] = true;
+			$this->requestMemo()->tableExists[$chunk[$fullTableNameLower]] = true;
 		}
 	}//end recordCatalogueColumns()
 
@@ -13270,7 +13377,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		foreach ($tableNames as $tableName) {
 			$fullTableNameLower = strtolower($prefix . $tableName);
 			$known = isset(self::$columnExistsCache[$fullTableNameLower], self::$columnTypeCache[$fullTableNameLower]);
-			if ($known === false || isset($this->tableExistsMemo[$tableName]) === false) {
+			if ($known === false || isset($this->requestMemo()->tableExists[$tableName]) === false) {
 				$wanted[$fullTableNameLower] = $tableName;
 			}
 		}
@@ -14481,13 +14588,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	private function deferredCreatedArgument(string $uuid, RegisterSchema $table): array {
-		return [
+		$argument = [
 			'uuid'       => $uuid,
 			'registerId' => (int)($table->register->getId() ?? 0),
 			'schemaId'   => (int)($table->schema->getId() ?? 0),
 			'action'     => 'created',
 			'user'       => ($this->userSession->getUser()?->getUID() ?? ''),
 		];
+
+		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
+		if ((new QuietWrites())->active() === true) {
+			$argument['quiet'] = true;
+		}
+
+		return $argument;
 	}//end deferredCreatedArgument()
 
 	/**
@@ -14503,12 +14617,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares by design.
 	 */
 	private function queueCreatedAfterCommit(ObjectEntity $entity, \Closure $add): void {
-		(new AfterCommitQueue())->defer(function () use ($add, $entity): void {
+		// A quiet write that falls back to the inline event announces it quietly too.
+		$quiet    = new QuietWrites();
+		$wasQuiet = $quiet->active();
+		(new AfterCommitQueue())->defer(function () use ($add, $entity, $quiet, $wasQuiet): void {
 			try {
 				$add();
 			} catch (\Throwable $e) {
 				$this->logDeferralFailure(error: $e, uuid: (string)$entity->getUuid());
-				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				$announce = function () use ($entity): void {
+					(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+				};
+				if ($wasQuiet === true) {
+					$quiet->during(operation: $announce);
+					return;
+				}
+
+				$announce();
 			}
 		});
 	}//end queueCreatedAfterCommit()
@@ -17300,7 +17425,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$results = $this->unionMultiSchemaPairs(search: $search);
 
 		if ($countedFirst === false) {
-			$search->total = ($this->unionRowTotal ?? $this->countMultiSchemaTables(search: $search));
+			$search->total = ($this->requestMemo()->unionRowTotal ?? $this->countMultiSchemaTables(search: $search));
 		}
 
 		return $results;
@@ -17314,7 +17439,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array The result rows.
 	 */
 	private function unionMultiSchemaPairs(MultiSchemaSearch $search): array {
-		$this->unionRowTotal = null;
+		$this->requestMemo()->unionRowTotal = null;
 		if (empty($search->pairs) === true) {
 			return [];
 		}
@@ -17692,17 +17817,30 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$flags      = ['_rbac' => $request['rbac'], '_multitenancy' => $request['multitenancy']];
 		$countQuery = array_replace($request['count'], $flags);
 		$total      = $this->perTableTotal(countQuery: $countQuery, pairs: $tables['pairs']);
-		$this->unionRowTotal = null;
+		$this->requestMemo()->unionRowTotal = null;
 		$results = $this->searchAcrossMultipleTables(query: array_replace($request['search'], $flags), registerSchemaPairs: $tables['pairs']);
+		$total ??= ($this->requestMemo()->unionRowTotal
+			?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs']));
+
+		return array_merge(['results' => $results, 'total' => $total], self::globalSearchScope(tables: $tables));
+	}//end globalSearchPage()
+
+	/**
+	 * The part of a global search page that names what was searched: the registers and schemas,
+	 * no ignored filters, and the magic mapper as the source.
+	 *
+	 * @param array $tables The resolved tables: `registers` and `schemas` as the page reports them.
+	 *
+	 * @return array{registers: mixed, schemas: mixed, ignoredFilters: array, '@self': array{source: string}}
+	 */
+	private static function globalSearchScope(array $tables): array {
 		return [
-			'results' => $results,
-			'total' => ($total ?? $this->unionRowTotal ?? $this->countAcrossMultipleTables(query: $countQuery, registerSchemaPairs: $tables['pairs'])),
 			'registers' => $tables['registers'],
 			'schemas' => $tables['schemas'],
 			'ignoredFilters' => [],
 			'@self' => ['source' => 'magic_mapper'],
 		];
-	}//end globalSearchPage()
+	}//end globalSearchScope()
 
 	/**
 	 * The per-table count a property filter needs, or null when nothing filters.

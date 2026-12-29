@@ -121,13 +121,7 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 	 */
 	private function addIndexes(IOutput $output, array $target): bool {
 		[$table, $tableName] = [$target['table'], $target['name']];
-		$changed = false;
-		if ($table->hasIndex('idx_audit_hash') === false) {
-			$table->addIndex(['hash'], 'idx_audit_hash');
-			$output->info("Added index 'idx_audit_hash' on {$tableName}");
-			$changed = true;
-		}
-
+		$changed = $this->addHashIndex(output: $output, target: $target);
 		if ($table->hasIndex('idx_audit_proc_act') === false
 			&& $table->hasColumn('processing_activity_id') === true
 		) {
@@ -138,4 +132,22 @@ class Version1Date20260322100000 extends SimpleMigrationStep {
 
 		return $changed;
 	}//end addIndexes()
+
+	/**
+	 * Add the index on hash, when it is missing.
+	 *
+	 * @param IOutput              $output Output interface.
+	 * @param array<string, mixed> $target The table under `table` and its name under `name`.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addHashIndex(IOutput $output, array $target): bool {
+		if ($target['table']->hasIndex('idx_audit_hash') === true) {
+			return false;
+		}
+
+		$target['table']->addIndex(['hash'], 'idx_audit_hash');
+		$output->info("Added index 'idx_audit_hash' on {$target['name']}");
+		return true;
+	}//end addHashIndex()
 }//end class

@@ -2023,13 +2023,13 @@ class TextExtractionServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function entityPassSucceeds(): void {
-		$this->entityHandler->method('processSourceChunks')->willReturn(
-			[
-				'chunks_processed' => 0,
-				'entities_found' => 0,
-				'relations_created' => 0,
-			]
-		);
+		$totals = [
+			'chunks_processed' => 0,
+			'entities_found' => 0,
+			'relations_created' => 0,
+		];
+		$this->entityHandler->method('processSourceChunks')->willReturn($totals);
+		$this->entityHandler->method('extractEntities')->willReturn($totals);
 	}
 
 	public function testExtractObjectWithNullUpdatedTimestamp(): void {
@@ -3019,6 +3019,49 @@ class TextExtractionServiceTest extends TestCase {
 	// path through ObjectHandler requires real mappers.
 	// ────────────────────────────────────────────────────────
 
+	/**
+	 * An object's chunks are replaced by its uuid and stored with it, never by its numeric id,
+	 * which another magic table's object may share.
+	 *
+	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnObjectsChunksAreReplacedAndStoredByItsUuid(): void {
+		$updated = new DateTime();
+		$updated->setTimestamp(100);
+
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUpdated($updated);
+		$object->setUuid('u-object-7');
+		$object->setObject(['subject' => 'Een besluit over een handhavingszaak.']);
+
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
+
+		$this->entityHandler->method('extractEntities')->willReturn(['entities_found' => 0, 'relations_created' => 0]);
+		$objectChunks = $this->createMock(\OCA\OpenRegister\Files\Db\ObjectChunks::class);
+		$objectChunks->expects($this->once())->method('find')->with('u-object-7')->willReturn([]);
+		$objectChunks->expects($this->once())->method('delete')->with('u-object-7');
+		$this->chunkMapper->method('objectChunks')->willReturn($objectChunks);
+		$this->chunkMapper->expects($this->never())->method('findBySource');
+		$this->chunkMapper->expects($this->never())->method('deleteBySource');
+		$stored = [];
+		$this->chunkMapper->method('insert')->willReturnCallback(
+			static function (\OCA\OpenRegister\Files\Db\Chunk $chunk) use (&$stored): \OCA\OpenRegister\Files\Db\Chunk {
+				$stored[] = $chunk;
+				return $chunk;
+			}
+		);
+
+		$this->service->extractObject(7, false);
+
+		$this->assertNotEmpty($stored);
+		foreach ($stored as $chunk) {
+			$this->assertSame(['object', 7, 'u-object-7'], [$chunk->getSourceType(), $chunk->getSourceId(), $chunk->getSourceUuid()]);
+		}
+	}
+
 	public function testExtractObjectEntityExtractionFailureLogsError(): void {
 		// The catch around the entity handler is there so a failure in entity
 		// recognition does not throw away the chunks that were already
@@ -3037,7 +3080,7 @@ class TextExtractionServiceTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn($object);
 		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
 
-		$this->entityHandler->method('processSourceChunks')
+		$this->entityHandler->method('extractEntities')
 			->willThrowException(new Exception('entity recognition unavailable'));
 
 		$logged = [];

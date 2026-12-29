@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
@@ -75,8 +76,7 @@ class WebhookMapperInterceptionInvalidationTest extends TestCase {
 		);
 
 		$this->mapper = new WebhookMapper(
-			$this->db,
-			new MapperTenancy($this->createMock(IDBConnection::class), $this->organisationMapper, $this->userSession, $this->groupManager),
+			new TenantedTable($this->db, new MapperTenancy($this->createMock(IDBConnection::class), $this->organisationMapper, $this->userSession, $this->groupManager)),
 			$this->appConfig,
 			$this->interceptionCache
 		);
@@ -167,8 +167,7 @@ class WebhookMapperInterceptionInvalidationTest extends TestCase {
 	 */
 	public function testInsertWorksWithoutCacheBackend(): void {
 		$mapper = new WebhookMapper(
-			$this->db,
-			new MapperTenancy($this->createMock(IDBConnection::class), $this->organisationMapper, $this->userSession, $this->groupManager),
+			new TenantedTable($this->db, new MapperTenancy($this->createMock(IDBConnection::class), $this->organisationMapper, $this->userSession, $this->groupManager)),
 			$this->appConfig
 		);
 

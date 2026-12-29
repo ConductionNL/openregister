@@ -29,7 +29,7 @@ use Throwable;
 /**
  * Counts an attempt on an unknown journey; a throttler failure is logged, never raised.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
  */
 final class JourneyRunGuard {
 	/**
@@ -38,7 +38,7 @@ final class JourneyRunGuard {
 	 * @param IThrottler      $throttler Counts attempts on unknown journeys.
 	 * @param LoggerInterface $logger    Logs a throttler failure.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
 	 */
 	public function __construct(
 		public readonly IThrottler $throttler,
@@ -54,7 +54,7 @@ final class JourneyRunGuard {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
 	 */
 	public function registerAttempt(string $action, string $remoteAddress): void {
 		try {

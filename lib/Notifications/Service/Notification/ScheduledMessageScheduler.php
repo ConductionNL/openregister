@@ -188,13 +188,7 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	public function cancel(ObjectEntity $object, string $id): array {
 		$row = $this->cancellableRow(object: $object, id: $id);
 
-		$open = [ScheduledMessagePolicy::PENDING, ScheduledMessagePolicy::CLAIMED];
-		$cancelled = in_array($row['state'], $open, true) === true
-			&& $this->store->compareAndSet(
-				expect: ['id' => (string)$row['id'], 'state' => (string)$row['state'], 'attempts' => (int)$row['attempts']],
-				set: ['state' => ScheduledMessagePolicy::CANCELLED]
-			);
-		if ($cancelled === false) {
+		if ($this->markCancelled(row: $row) === false) {
 			$state = $this->currentState(id: $id, fallback: (string)$row['state']);
 			throw new ScheduledMessageRefusal(message: 'This message can no longer be cancelled: it reads '.$state, status: 409);
 		}
@@ -206,6 +200,27 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 
 		return ['id' => (string)$row['id'], 'state' => ScheduledMessagePolicy::CANCELLED];
 	}//end cancel()
+
+	/**
+	 * Move a pending or claimed message to cancelled, only when it still reads as the row says.
+	 *
+	 * @param array<string, mixed> $row The message as it was read.
+	 *
+	 * @return bool True when this call cancelled it.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function markCancelled(array $row): bool {
+		$open = [ScheduledMessagePolicy::PENDING, ScheduledMessagePolicy::CLAIMED];
+		if (in_array($row['state'], $open, true) === false) {
+			return false;
+		}
+
+		return $this->store->compareAndSet(
+			expect: ['id' => (string)$row['id'], 'state' => (string)$row['state'], 'attempts' => (int)$row['attempts']],
+			set: ['state' => ScheduledMessagePolicy::CANCELLED]
+		);
+	}//end markCancelled()
 
 	/**
 	 * The message to cancel: it must be on this object, and the caller its author or someone who may update the object.

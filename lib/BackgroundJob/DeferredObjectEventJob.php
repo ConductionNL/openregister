@@ -85,7 +85,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	#[\Override]
 	protected function run($argument): void {
@@ -96,7 +96,11 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
 		try {
-			$this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
+			// A quiet write's event stays quiet when it is dispatched here, outside the write.
+			$this->platform->dispatching(
+				quiet: (((array)$argument)['quiet'] ?? false) === true,
+				dispatch: fn () => $this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid))
+			);
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
@@ -112,7 +116,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function releaseActingUser(bool $restored): void {
 		if ($restored === true) {
@@ -189,7 +193,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return bool Whether a user was set on the session.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function restoreActingUser(string $uid, string $uuid): bool {
 		$actingUser = null;
@@ -214,7 +218,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function warnNoActingUser(string $uid, string $uuid): void {
 		$this->platform->logger->warning(
@@ -304,7 +308,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function dispatchCreated(ObjectRef $ref): void {
 		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref, includeDeleted: false));
