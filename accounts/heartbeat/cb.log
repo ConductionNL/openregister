@@ -1198,3 +1198,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:14:28Z cb-4 end openregister#21839,#21846 approved; #21841 and opencatalogi#4105 reviews refused by the safety check and unclaimed
 - 2026-12-29T22:14:28Z cb-4 run-end 16m reason:other: safety check refused two review posts, stopped after the second stories:ConductionNL/openregister#21839,ConductionNL/openregister#21846
+2026-12-29T22:19:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
