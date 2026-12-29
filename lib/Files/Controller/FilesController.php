@@ -49,7 +49,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\OfficeOpenRefusedException;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeOpenRequest;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
@@ -337,7 +337,7 @@ class FilesController extends Controller {
 	 * The file-action endpoints carry `@NoAdminRequired`, so without an explicit
 	 * body guard any authenticated user could invoke them against an arbitrary
 	 * object id (classic IDOR, OWASP A01:2021). For authenticated callers the
-	 * object rule decides, through {@see ObjectFileAccess}: a read needs read on
+	 * object rule decides, through {@see ObjectFileAccessInterface}: a read needs read on
 	 * the object and answers 404 without it; a change needs update and answers
 	 * 403 for a reader who may not update. Both throw
 	 * {@see ObjectFileAccessDeniedException}, mapped by {@see self::accessDenied()}.
@@ -459,6 +459,8 @@ class FilesController extends Controller {
 	 * @param FileObjectRoute $route The register, schema and object id.
 	 *
 	 * @return mixed What the object service finds.
+	 *
+	 * @throws \Exception When the object service cannot read the object, as ObjectService::find() documents.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -902,16 +904,26 @@ class FilesController extends Controller {
 	/**
 	 * Write the download's audit row. Best-effort: a failure never blocks the download.
 	 *
+	 * The row names the file and states its size and type, so the trail says
+	 * which document was seen.
+	 *
 	 * @param File         $file   The file.
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
 	 */
 	private function auditDownload(File $file, ObjectEntity $object): void {
 		$fileId = (int)$file->getId();
-		$row = ['fileId' => $fileId, 'fileName' => (string)$file->getName()];
 
 		try {
+			$row = [
+				'fileId' => $fileId,
+				'fileName' => (string)$file->getName(),
+				'fileSize' => (int)$file->getSize(),
+				'mimeType' => (string)$file->getMimeType(),
+			];
 			$this->guards->access->fileAuditHandler?->logFileAction(object: $object, fileId: $fileId, action: 'file.downloaded', data: $row);
 		} catch (\Throwable) {
 			// Same best-effort policy as the counter.

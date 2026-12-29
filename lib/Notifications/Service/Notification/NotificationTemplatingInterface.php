@@ -67,7 +67,7 @@ interface NotificationTemplatingInterface {
 	 * @return string The interpolated string.
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-translatable-value-must-fill-its-placeholder
 	 */
 	public function render(string $template, PlaceholderValues $values): string;
 }//end interface

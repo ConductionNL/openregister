@@ -32,7 +32,6 @@ use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Search\Db\ViewMapperAccess;
 use OCA\OpenRegister\Search\ObjectsProvider;
 use OCA\OpenRegister\Search\ObjectsProviderOutput;
-use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
 use OCA\OpenRegister\Search\Service\MapMarkerSource;
 use OCA\OpenRegister\Search\Service\MapsOverviewService;
 use OCA\OpenRegister\Search\Service\MapsOverviewSources;
@@ -112,7 +111,6 @@ class SearchAccessWiringGoldenTest extends TestCase {
 		return new MapsOverviewService(
 			new MapsOverviewSources(
 				$objects,
-				$this->createMock(GeoFeatureCollectionBuilder::class),
 				$this->createMock(PageWidgetRegistryInterface::class)
 			),
 			$this->session($uid), $this->groupManager()

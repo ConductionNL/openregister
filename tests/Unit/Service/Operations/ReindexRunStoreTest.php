@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Service\Operations\ReindexRunStore;
+use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReindexRunStore::class)]
 #[UsesClass(ReindexSelection::class)]
+#[UsesClass(ReindexScope::class)]
 final class ReindexRunStoreTest extends TestCase {
 
 	public function testQueueStoresTheSelectionUnderTheRunKeyAndQueuesTheRunWithIt(): void {

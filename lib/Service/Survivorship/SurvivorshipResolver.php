@@ -430,7 +430,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 */
 	private function baselineTier(TrustTuple $tuple, SurvivorshipRun $run): array {
 		$trust = $run->trust;
-		$tier  = $trust->trustResolver->resolveTier(tuple: $tuple, trustRows: $trust->trustRows, asOf: $trust->asOf);
+		$tier  = $trust->tierOf(tuple: $tuple);
 
 		if ($tier === null) {
 			return ['tier' => $run->policy->defaultTier, 'decayDays' => null];

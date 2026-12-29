@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -253,7 +254,7 @@ class MagicMapperSequentialOrderTest extends TestCase {
 		$rows = $method->invoke(
 			$this->mapper(),
 			array_merge(self::ROWS['zaak'], self::ROWS['taak']),
-			$query
+			new MagicUnionBatch(query: $query, registerSchemaPairs: [])
 		);
 
 		return array_column($rows, '_uuid');

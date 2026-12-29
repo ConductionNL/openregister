@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Calendar;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
-use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -88,8 +86,7 @@ class DeclaredDateCalendars {
 	 * object service on its first event search.
 	 *
 	 * @param ObjectDateEventsSourceInterface $feed        The one event generator, shared with the feed.
-	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
-	 * @param SavedViewsInterface             $views       The saved views, through the Search port.
+	 * @param PrincipalSavedViews             $views       Lists a principal's saved views as the principal.
 	 * @param IUserManager                    $userManager The user a principal names.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
@@ -97,8 +94,7 @@ class DeclaredDateCalendars {
 	 */
 	public function __construct(
 		private readonly ObjectDateEventsSourceInterface $feed,
-		private readonly NamedUserScopeInterface $userScope,
-		private readonly SavedViewsInterface $views,
+		private readonly PrincipalSavedViews $views,
 		private readonly IUserManager $userManager,
 		private readonly LoggerInterface $logger,
 	) {
@@ -134,15 +130,17 @@ class DeclaredDateCalendars {
 	/**
 	 * The platform calendar of a schema that declares date kinds.
 	 *
-	 * @param Schema               $schema       The schema.
-	 * @param array<string, mixed> $config       Its calendar provider configuration.
-	 * @param string               $principalUri The principal.
+	 * @param CalendarDefinition $definition   The schema and its calendar provider configuration.
+	 * @param string             $principalUri The principal.
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
+	public function schemaCalendar(CalendarDefinition $definition, string $principalUri): ObjectDateCalendar {
+		$schema = $definition->schema;
+		$config = $definition->config;
+
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
 				label: new ObjectDateCalendarLabel(
@@ -212,7 +210,7 @@ class DeclaredDateCalendars {
 			return [];
 		}
 
-		$results = $this->matchingResults(events: $events, key: $scope->key, query: $query);
+		$results = $this->matchingResults(search: ['events' => $events, 'key' => $scope->key], query: $query);
 
 		return array_values(array_slice($results, (int)($query->offset ?? 0), $query->limit));
 	}//end searchResults()
@@ -220,18 +218,19 @@ class DeclaredDateCalendars {
 	/**
 	 * The generated events as search results that match the pattern and the timerange.
 	 *
-	 * @param ObjectDateEvents    $events The generated events.
-	 * @param string              $key    The calendar key.
-	 * @param CalendarSearchQuery $query  The search.
+	 * @param array<string, mixed> $search The generated events (`events`) and the calendar key (`key`).
+	 * @param CalendarSearchQuery  $query  The search.
+	 *
+	 * @psalm-param array{events: ObjectDateEvents, key: string} $search
 	 *
 	 * @return array<int, array<string, mixed>> The results.
 	 */
-	private function matchingResults(ObjectDateEvents $events, string $key, CalendarSearchQuery $query): array {
-		$filter  = new DeclaredDateSearchFilter(shape: $this->shape);
+	private function matchingResults(array $search, CalendarSearchQuery $query): array {
+		$filter  = new DeclaredDateSearchFilter(shape: $this->shape, events: $search['events']);
 		$results = [];
-		foreach ($events->events as $event) {
-			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $key);
-			if ($result === null || $filter->matches(vevent: $result['objects'][0], events: $events, query: $query) === false) {
+		foreach ($search['events']->events as $event) {
+			$result = $this->shape->toSearchResult(lines: $event['lines'], calendarKey: $search['key']);
+			if ($result === null || $filter->matches(vevent: $result['objects'][0], query: $query) === false) {
 				continue;
 			}
 
@@ -250,7 +249,7 @@ class DeclaredDateCalendars {
 	 */
 	private function visibleViews(IUser $user): array {
 		try {
-			$views = $this->userScope->run($user, fn () => $this->views->ownedBy(userId: $user->getUID()));
+			$views = $this->views->ownedBy(user: $user);
 		} catch (Throwable $failure) {
 			return $this->noViews(failure: $failure);
 		}

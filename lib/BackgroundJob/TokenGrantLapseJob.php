@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -128,7 +129,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function warnFor(array $consumer, DateTimeInterface $now): int {
-		$grant = TokenGrant::fromStored(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
+		$grant = StoredTokenGrant::read(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
 
 		return $this->notifyIfLapsing(
 			warning: ['grant' => $grant, 'holder' => $consumer['holder'], 'name' => $consumer['name']],
@@ -139,7 +140,7 @@ class TokenGrantLapseJob extends TimedJob {
 	/**
 	 * Warn the owner of one personal token when its grant lapses within the window.
 	 *
-	 * @param array{uid: string, tokenId: string} $token The token's owner and its id.
+	 * @param array{uid: string, tokenId: string} $token The token: its owner and its id, as the personal grant store lists it.
 	 * @param DateTimeInterface                   $now   The sweep's moment.
 	 *
 	 * @return int 1 when the owner was warned, else 0.

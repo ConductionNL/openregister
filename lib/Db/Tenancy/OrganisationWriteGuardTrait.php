@@ -185,7 +185,7 @@ trait OrganisationWriteGuardTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logCrossTenantDenial(Entity $entity, ?string $activeOrgUuid): void {
 		if ($this->tenancyLogger() === null) {
@@ -219,7 +219,7 @@ trait OrganisationWriteGuardTrait {
 	 *
 	 * @throws SharedMasterDataWriteException When the caller is a declared consumer.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function refuseSharedMasterDataWrite(Entity $entity): void {
 		$table = $this->getTableName();
@@ -265,7 +265,7 @@ trait OrganisationWriteGuardTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logSharedMasterDataRefusal(SharedMasterDataWriteException $refusal, int $entityId): void {
 		if ($this->tenancyLogger() === null) {

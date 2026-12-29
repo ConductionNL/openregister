@@ -175,6 +175,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-4
 	 */
+	#[\Override]
 	public function getLogs(string $register, string $schema, string $id, array $config = []): array {
 		return $this->logsOf(ref: new ObjectRef(register: $register, schema: $schema, id: $id), config: $config);
 	}//end getLogs()
@@ -245,6 +246,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-4
 	 */
+	#[\Override]
 	public function count(string $register, string $schema, string $id, array $config = []): int {
 		return $this->countOf(ref: new ObjectRef(register: $register, schema: $schema, id: $id), config: $config);
 	}//end count()
@@ -355,6 +357,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec exclude Thin delegation to AuditTrailMapper::findAll with default pagination/sort; no business logic.
 	 */
+	#[\Override]
 	public function getAllLogs(array $config = []): array {
 		return $this->auditTrailMapper->findTrail(
 			query: new ListQuery(
@@ -381,6 +384,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function countAllLogs(array $filters = []): int {
 		return max(0, $this->auditTrailMapper->countTrail(filters: $filters));
 	}//end countAllLogs()
@@ -393,6 +397,7 @@ class LogService implements LogServiceInterface {
 	 * @return mixed The audit trail entry
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If audit trail not found
 	 */
+	#[\Override]
 	public function getLog(int $id) {
 		return $this->auditTrailMapper->find($id);
 	}//end getLog()
@@ -407,6 +412,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function maskExplicitReveal(array $entries): array {
 		return $this->revealMasker->mask(entries: $entries);
 	}//end maskExplicitReveal()
@@ -432,6 +438,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-4
 	 */
+	#[\Override]
 	public function exportLogs(string $format, array $config = []): array {
 		// Get all logs with current filters.
 		$logs = $this->auditTrailMapper->findTrail(
@@ -463,6 +470,7 @@ class LogService implements LogServiceInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
+	#[\Override]
 	public function exportRows(string $format, array $logs, array $config = []): array {
 		$rows = $this->exportFormatter->rows(entries: $this->maskExplicitReveal(entries: $logs), config: $config);
 

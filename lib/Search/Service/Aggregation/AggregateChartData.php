@@ -84,18 +84,18 @@ final class AggregateChartData {
 	/**
 	 * The chart data of a set of report rows.
 	 *
-	 * @param string                           $type          One of TYPES.
-	 * @param array<int, array<string, mixed>> $rows          The report rows, in order.
-	 * @param string                           $labelColumn   The row column the labels come from.
-	 * @param array<int, string>               $metricColumns The row columns holding the metrics, in order.
+	 * @param array<int, array<string, mixed>> $rows   The report rows, in order.
+	 * @param array                            $layout The chart type (one of TYPES), the label column and the metric columns in order.
+	 * @psalm-param array{type: string, labelColumn: string, metricColumns: array<int, string>} $layout
 	 *
 	 * @return array<string, mixed> `{labels, series}`, plus `percentages` for a slice type.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
 	 */
-	public static function fromRows(string $type, array $rows, string $labelColumn, array $metricColumns): array {
-		$labels = self::labels(rows: $rows, column: $labelColumn);
-		if (in_array($type, self::SLICE_TYPES, true) === true) {
+	public static function fromRows(array $rows, array $layout): array {
+		$labels        = self::labels(rows: $rows, column: $layout['labelColumn']);
+		$metricColumns = $layout['metricColumns'];
+		if (in_array($layout['type'], self::SLICE_TYPES, true) === true) {
 			$data = self::column(rows: $rows, column: (string)($metricColumns[0] ?? ''));
 
 			return [

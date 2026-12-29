@@ -36,42 +36,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 class ContentSearchProbes {
 
 	/**
-	 * The paging, facet, field and scope keys the metadata-arm probe drops.
-	 *
-	 * @var list<string>
-	 */
-	private const PROBE_DROPPED_KEYS = [
-		'_limit',
-		'_offset',
-		'_page',
-		'_facetable',
-		'_facets',
-		'_aggregations',
-		'_extend',
-		'_fields',
-		'_content_search',
-		'_register',
-		'_registers',
-		'_schema',
-		'_schemas',
-		'register',
-		'schema',
-		'_ids',
-	];
-
-	/**
-	 * The scope keys the metadata-arm probe drops from `@self`.
-	 *
-	 * @var list<string>
-	 */
-	public const PROBE_DROPPED_SELF_KEYS = [
-		'register',
-		'registers',
-		'schema',
-		'schemas',
-	];
-
-	/**
 	 * Whether a probe carries a filter on a property or on `@self`: any key
 	 * that is not an underscore option.
 	 *
@@ -227,12 +191,12 @@ class ContentSearchProbes {
 	 * @spec openspec/specs/search-index/spec.md
 	 */
 	public function probeQuery(array $query): array {
-		foreach (self::PROBE_DROPPED_KEYS as $key) {
+		foreach (self::keys()['dropped'] as $key) {
 			unset($query[$key]);
 		}
 
 		if (is_array($query['@self'] ?? null) === true) {
-			foreach (self::PROBE_DROPPED_SELF_KEYS as $key) {
+			foreach ($this->droppedSelfKeys() as $key) {
 				unset($query['@self'][$key]);
 			}
 		}
@@ -329,4 +293,32 @@ class ContentSearchProbes {
 
 		return true;
 	}//end matchesScope()
+
+	/**
+	 * The scope keys the metadata-arm probe drops from `@self`.
+	 *
+	 * @return list<string> The keys.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	public function droppedSelfKeys(): array {
+		return self::keys()['droppedSelf'];
+	}//end droppedSelfKeys()
+
+	/**
+	 * The dropped-key lists, read once per process from content-search-probe-keys.json beside this class.
+	 *
+	 * `dropped` lists the paging, facet, field and scope keys the metadata-arm probe drops from the
+	 * query; `droppedSelf` the scope keys it drops from `@self`.
+	 *
+	 * @return array<string, list<string>> The lists, keyed `dropped` and `droppedSelf`.
+	 */
+	private static function keys(): array {
+		static $keys = null;
+		if ($keys === null) {
+			$keys = json_decode((string) file_get_contents(__DIR__ . '/content-search-probe-keys.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $keys;
+	}//end keys()
 }//end class

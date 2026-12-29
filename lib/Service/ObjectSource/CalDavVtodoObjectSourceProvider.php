@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 
 declare(strict_types=1);
@@ -70,20 +70,6 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	private const READ_CAP = 1000;
 
 	/**
-	 * The core object fields: field => [VTODO key, default when absent].
-	 *
-	 * @var array<string, array{0: string, 1: string|null}>
-	 */
-	private const CORE_FIELDS = [
-		'title' => ['summary', ''],
-		'description' => ['description', ''],
-		'status' => ['status', ''],
-		'dueDate' => ['due', null],
-		'completed' => ['completed', null],
-		'priority' => ['priority', null],
-	];
-
-	/**
 	 * App availability checks.
 	 *
 	 * @var IAppManager
@@ -110,7 +96,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return string The provider id.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -125,7 +111,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return ObjectEntity|null The virtual object, or null when absent/denied.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
@@ -161,7 +147,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 * @return ObjectEntity[] The matching virtual objects. Property filters, search, ids and sort are
 	 *                        applied in PHP over the user's tasks (TablesObjectQuery), then the page is cut.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
@@ -244,7 +230,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The task arrays.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	private function readTasks(array $query): array {
 		$statuses = $this->statusList(query: $query);
@@ -252,15 +238,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 		$offset   = (int)($query['offset'] ?? 0);
 		try {
 			if (count($statuses) > 1) {
-				// A list of statuses cannot go to the single-status CalDAV read: read every
-				// task and keep the ones whose status is in the list, then cut the page.
-				$result = $this->taskService->listUserTasks(status: null, query: new ListQuery(limit: self::READ_CAP, offset: 0));
-				$lower  = array_map('strtolower', $statuses);
-				$kept   = array_filter(
-					$result['results'],
-					static fn (array $task): bool => in_array(strtolower((string)($task['status'] ?? '')), $lower, true)
-				);
-				return array_slice(array_values($kept), $offset, $limit);
+				return $this->tasksInStatuses(statuses: $statuses, page: new ListQuery(limit: $limit, offset: $offset));
 			}
 
 			$result = $this->taskService->listUserTasks(status: ($statuses[0] ?? null), query: new ListQuery(limit: $limit, offset: $offset));
@@ -270,6 +248,27 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 			return [];
 		}
 	}//end readTasks()
+
+	/**
+	 * The page of the acting user's tasks whose status is one of several.
+	 *
+	 * A list of statuses cannot go to the single-status CalDAV read: read every
+	 * task and keep the ones whose status is in the list, then cut the page.
+	 *
+	 * @param array<int, string> $statuses The statuses asked for.
+	 * @param ListQuery          $page     The page to cut: its limit and offset.
+	 *
+	 * @return array<int, array<string, mixed>> The task arrays.
+	 */
+	private function tasksInStatuses(array $statuses, ListQuery $page): array {
+		$result = $this->taskService->listUserTasks(status: null, query: new ListQuery(limit: self::READ_CAP, offset: 0));
+		$lower  = array_map('strtolower', $statuses);
+		$kept   = array_filter(
+			$result['results'],
+			static fn (array $task): bool => in_array(strtolower((string)($task['status'] ?? '')), $lower, true)
+		);
+		return array_slice(array_values($kept), (int)$page->offset, $page->limit);
+	}//end tasksInStatuses()
 
 	/**
 	 * The query's status filter.
@@ -313,7 +312,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return ObjectEntity The virtual object (never saved).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	private function toObjectEntity(SourcedObjectBinding $binding, array $task): ObjectEntity {
 		return $binding->toEntity(uuid: (string)($task['uid'] ?? $task['id'] ?? ''), data: $this->taskData(task: $task));
@@ -330,7 +329,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 */
 	private function taskData(array $task): array {
 		$data = [];
-		foreach (self::CORE_FIELDS as $field => [$key, $default]) {
+		foreach (self::coreFields() as $field => [$key, $default]) {
 			$data[$field] = ($task[$key] ?? $default);
 		}
 
@@ -340,4 +339,20 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 
 		return $data;
 	}//end taskData()
+
+	/**
+	 * The core object fields, read once per process from caldav-vtodo-core-fields.json beside this class.
+	 *
+	 * Each object field maps to the VTODO key it reads and the value it takes when the key is absent.
+	 *
+	 * @return array<string, array{0: string, 1: string|null}> Field => [VTODO key, default when absent].
+	 */
+	private static function coreFields(): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/caldav-vtodo-core-fields.json'), true, 4, JSON_THROW_ON_ERROR)['fields'];
+		}
+
+		return $fields;
+	}//end coreFields()
 }//end class

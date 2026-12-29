@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +40,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
  * @uses   \OCA\OpenRegister\Exception\PdfAnonymisationException
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
@@ -73,6 +76,20 @@ class PdfTextReplacerSappFailureTest extends TestCase {
 	private function call(string $name, mixed ...$args): mixed {
 		return (new ReflectionMethod($this->replacer, $name))->invoke($this->replacer, ...$args);
 	}//end call()
+
+	/**
+	 * Call one private method of the residual check the replacer runs.
+	 *
+	 * @param string $name The method.
+	 * @param mixed  ...$args Its arguments.
+	 *
+	 * @return mixed
+	 */
+	private function callCheck(string $name, mixed ...$args): mixed {
+		$check = new PdfResidualCheck(logger: $this->logger);
+
+		return (new ReflectionMethod($check, $name))->invoke($check, ...$args);
+	}//end callCheck()
 
 	/**
 	 * A PDF SAPP throws on is wrapped as an internal error at the load stage.
@@ -142,4 +159,29 @@ class PdfTextReplacerSappFailureTest extends TestCase {
 
 		$this->assertSame('%PDF-1.4 bytes', $this->call('serialise', $doc));
 	}//end testASerialisationIsReturned()
+
+	/**
+	 * Invalid UTF-8 cannot be normalised: the raw extraction is used and the failure logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnormalisableHaystackFallsBackToTheRawText(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Haystack normalisation failed'),
+			$this->callback(static fn (array $context): bool => $context['stage'] === 'validate.normalise' && $context['preg_error'] !== '')
+		);
+
+		$this->assertSame("Jan\xff  Jansen", $this->callCheck('normaliseHaystack', "Jan\xff  Jansen"));
+	}//end testAnUnnormalisableHaystackFallsBackToTheRawText()
+
+	/**
+	 * Valid text has its whitespace runs collapsed.
+	 *
+	 * @return void
+	 */
+	public function testAHaystackHasItsWhitespaceCollapsed(): void {
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame('Jan Jansen woont', $this->callCheck('normaliseHaystack', "Jan \n\t Jansen  woont"));
+	}//end testAHaystackHasItsWhitespaceCollapsed()
 }//end class

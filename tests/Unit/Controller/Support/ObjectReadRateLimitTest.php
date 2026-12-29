@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
@@ -32,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Anonymous callers are not counted here; a signed-in caller is counted with the index route's own limit and period,
- * and not at all while index() declares none (plain reads carry no OpenRegister rate limit since 13 Dec 2026).
+ * and not at all while index() declares no user limit (it declares one again since 23 Dec 2026, gate 82).
  *
  * @covers \OCA\OpenRegister\Controller\Support\ObjectReadRateLimit
  */
@@ -43,11 +44,18 @@ class ObjectReadRateLimitTest extends TestCase {
 		$this->assertNull((new ObjectReadRateLimit($limiter, null))->refusal());
 	}
 
-	public function testASignedInCallerIsNotCountedWhileIndexDeclaresNoLimit(): void {
-		$this->assertNull(ObjectReadRateLimit::indexUserRateLimit());
+	public function testASignedInCallerIsCountedWithTheIndexRoutesLimit(): void {
+		$limit = ObjectReadRateLimit::indexUserRateLimit();
+		$this->assertNotNull($limit);
+		$user = $this->createMock(IUser::class);
 		$limiter = $this->createMock(ILimiter::class);
-		$limiter->expects($this->never())->method('registerUserRequest');
+		$limiter->expects($this->once())->method('registerUserRequest')->with(
+			ObjectsController::class . '::index',
+			$limit->getLimit(),
+			$limit->getPeriod(),
+			$user
+		);
 
-		$this->assertNull((new ObjectReadRateLimit($limiter, $this->createMock(IUser::class)))->refusal());
+		$this->assertNull((new ObjectReadRateLimit($limiter, $user))->refusal());
 	}
 }
