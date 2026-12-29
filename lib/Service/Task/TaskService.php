@@ -627,6 +627,47 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end edit()
 
 	/**
+	 * Annotate a terminal task: merge metadata keys into it without moving it.
+	 *
+	 * Authorization runs first (the requester or an administrator; a denial
+	 * is audited and writes nothing). An open task is refused, because an
+	 * open task is edited. The engine's own keys are refused; the change and
+	 * its audit entry are written in one transaction, and an annotation that
+	 * changes nothing writes nothing.
+	 *
+	 * @param TaskActorRef         $ref      The task and the annotating identity.
+	 * @param array<string, mixed> $metadata The metadata keys to set, or null to remove.
+	 *
+	 * @return Task The task as it now stands.
+	 *
+	 * @throws TaskValidationException When the annotation is empty, not a map or names an engine key.
+	 * @throws TaskConflictException When the task is still open.
+	 *
+	 * @spec openspec/changes/task-annotate/specs/flow-tasks/spec.md
+	 */
+	#[\Override]
+	public function annotate(TaskActorRef $ref, array $metadata): Task {
+		$task = $this->services->tables->tasks->findByUuid(uuid: $ref->uuid);
+		$act  = new TaskAct(verb: 'annotate', actor: $ref->actor);
+		$this->authorizeOrRecord(task: $task, act: $act);
+
+		if ($task->isInTerminalState() === false) {
+			throw new TaskConflictException(
+				message: sprintf("Verb 'annotate' refused: task '%s' is still open; an open task is edited.", $ref->uuid)
+			);
+		}
+
+		$changed = ($this->services->intake->editor ?? new TaskEdit())->annotate(task: $task, metadata: $metadata);
+		if ($changed === []) {
+			return $task;
+		}
+
+		$reason = sprintf('Annotated: %s.', implode(', ', $changed));
+
+		return $this->updateAudited(task: $task, act: new TaskAct(verb: 'annotate', actor: $ref->actor, reason: $reason));
+	}//end annotate()
+
+	/**
 	 * Persist and audit an applied edit, or nothing when nothing changed.
 	 *
 	 * @param Task $task The edited task.

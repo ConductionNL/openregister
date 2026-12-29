@@ -91,6 +91,48 @@ class TaskEdit {
 	}//end apply()
 
 	/**
+	 * Apply an annotation: merge metadata keys into a task that may be terminal.
+	 *
+	 * Only metadata is touched, with the same merge and the same refusal of the
+	 * engine's own keys as an edit; a key set to null is removed.
+	 *
+	 * @param Task                 $task     The task to annotate.
+	 * @param array<string, mixed> $metadata The metadata keys to set or remove.
+	 *
+	 * @return array<int, string> The metadata keys that changed, sorted.
+	 *
+	 * @throws TaskValidationException When the annotation is empty or not a map, or names an engine key.
+	 *
+	 * @spec openspec/changes/task-annotate/specs/flow-tasks/spec.md
+	 */
+	public function annotate(Task $task, array $metadata): array {
+		if ($metadata === []) {
+			throw new TaskValidationException(message: 'An annotation sets or removes at least one metadata key.');
+		}
+
+		$current = ($task->getMetadata() ?? []);
+		$next    = (self::mergedMetadata(current: $current, changes: $metadata) ?? []);
+		$changed = [];
+		foreach (array_unique(array_merge(array_keys($current), array_keys($next))) as $key) {
+			if (array_key_exists($key, $current) !== array_key_exists($key, $next) || ($current[$key] ?? null) !== ($next[$key] ?? null)) {
+				$changed[] = (string)$key;
+			}
+		}
+
+		if ($changed !== [] && $next === []) {
+			$task->setMetadata(null);
+		}
+
+		if ($changed !== [] && $next !== []) {
+			$task->setMetadata($next);
+		}
+
+		sort($changed);
+
+		return $changed;
+	}//end annotate()
+
+	/**
 	 * The new values, every one valid, or a refusal.
 	 *
 	 * Fields are checked in a fixed order, title, description, priority,
