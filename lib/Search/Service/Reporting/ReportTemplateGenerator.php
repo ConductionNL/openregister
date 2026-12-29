@@ -263,6 +263,8 @@ class ReportTemplateGenerator {
 	 * @param mixed $section The section.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
 	 */
 	private static function typeOf(mixed $section): string {
 		if (is_array($section) === false) {

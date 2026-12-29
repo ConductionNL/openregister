@@ -202,6 +202,8 @@ class ReportDateDifference {
 	 * The moment of a read, taken once at its start.
 	 *
 	 * @return DateTimeInterface
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
 	 */
 	protected function now(): DateTimeInterface {
 		return ReportMoment::now();
