@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,9 @@ use PHPUnit\Framework\TestCase;
  *
  */
 #[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall::class)]
 class DerivedToolVerbsTest extends TestCase {
 
 	/**
