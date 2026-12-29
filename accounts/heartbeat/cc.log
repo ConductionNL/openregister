@@ -1398,3 +1398,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T16:24:36Z cc-1 run-end 43m reason:other: review queue worked to the time limit, most claims lost to siblings, no story built stories:none
 2026-12-29T16:21:30Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:28:52Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:48:14Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:21:21Z cc-2 end ConductionNL/decidiq#3546,keepiq#2915,openregister#21696,larpinq#1668,openregister#21697,shillinq#5029,decidiq#3548,planninq#1986,integriq#5878,planninq#1991,openregister#21707,decidiq#3549,pipelinq#6520 reviewed, all approved
+- 2026-12-29T17:21:21Z cc-2 run-end 40m reason:other: review queue shrank to PRs other workers claimed first stories:none built, 13 reviews posted
