@@ -1459,3 +1459,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T10:58:26Z rn-1 end ConductionNL/openregister#21386 review progress posted, verdict pending (Hydra Gates and ratchet red at head, fixtures not fully read); claim kept
 2026-12-29T10:59:03Z rn-7 end ConductionNL/dossiq#10919 case type preset via caseType uuid on branch (3e7878e8), waits on nextcloud-vue#3761; closed duplicate nextcloud-vue#3760; reviews: openregister#21489 #21491 #21497 #21496 buildiq#2850 portaliq#5819 learniq#4092 #4094 pipelinq#6472 approved, launchpad#5128 fixed; thematiq#4085 #4086 coverage slices
 - 2026-12-29T10:59:03Z rn-7 run-end 41m reason:other: time used stories:ConductionNL/dossiq#10919,ConductionNL/thematiq#3757
+2026-12-29T11:01:35Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
