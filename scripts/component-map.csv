@@ -2162,6 +2162,7 @@ Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Servi
 Search/Service/Reporting/ReportRecordedFields.php,,Search,,,,,Search
 Search/Service/Reporting/ReportRecordedMetric.php,,Search,,,,,Search
 Search/Service/Reporting/ReportReferenceScope.php,,Search,,,,,Search
+Search/Service/Reporting/ReportAuditTrailRules.php,,Search,,,,,Search
 Search/Service/Reporting/ReportReferencedEntries.php,,Search,,,,,Search
 Search/Service/Reporting/ReportAuditTrailTally.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionRun.php,25,Search,Search,Search/Service/Reporting/ReportSectionRun.php,0,,Search

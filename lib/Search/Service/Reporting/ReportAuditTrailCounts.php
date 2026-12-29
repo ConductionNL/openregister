@@ -77,7 +77,7 @@ class ReportAuditTrailCounts {
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function data(ReportSectionRun $run): array {
-		$metric = $this->metricOf(run: $run);
+		$metric = (new ReportAuditTrailRules(run: $run))->metric();
 		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run));
 		if ($metric !== null && $run->type() === 'total') {
 			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => ($counts[''] ?? null)]]];
@@ -85,25 +85,6 @@ class ReportAuditTrailCounts {
 
 		return ['groups' => $this->groups(run: $run, counts: $counts)];
 	}//end data()
-
-	/**
-	 * The metric over a recorded number the section asks for, null when it counts.
-	 *
-	 * @param ReportSectionRun $run The section run.
-	 *
-	 * @return string|null
-	 *
-	 * @throws InvalidArgumentException When the metric or the recorded paths are not allowed.
-	 */
-	private function metricOf(ReportSectionRun $run): ?string {
-		$metric = (new ReportRecordedMetric())->of(section: $run->section);
-		$this->assertScopedPaths(run: $run);
-		if ($metric !== null && $run->type() === 'series') {
-			throw new InvalidArgumentException('An audit trail metric MUST be on a total or grouped section');
-		}
-
-		return $metric;
-	}//end metricOf()
 
 	/**
 	 * The count or the figure of each group, over the entries the reader may count.
@@ -117,7 +98,7 @@ class ReportAuditTrailCounts {
 	 */
 	private function counted(ReportSectionRun $run, callable $key): array {
 		$tally    = new ReportAuditTrailTally(run: $run, key: $key);
-		$recorded = $this->recordedFilters(run: $run);
+		$recorded = (new ReportAuditTrailRules(run: $run))->recorded();
 		try {
 			foreach ($this->entries(run: $run) as $entry) {
 				$tally->addWhen(entry: $entry, filters: $recorded);
@@ -183,11 +164,11 @@ class ReportAuditTrailCounts {
 	 */
 	private function groupKey(ReportSectionRun $run): callable {
 		$field = (string)($run->section['groupBy'] ?? '');
-		$recorded = new ReportRecordedFields();
+		$rules = new ReportAuditTrailRules(run: $run);
 		$this->assertGroupable(run: $run, field: $field);
 
-		if ($recorded->names(field: $field) === true) {
-			return static fn (array $entry): string => self::label(value: $recorded->value(entry: $entry, field: $field));
+		if ($rules->isRecorded(field: $field) === true) {
+			return static fn (array $entry): string => $rules->labelOf(entry: $entry, field: $field);
 		}
 
 		return static fn (array $entry): string => (string)($entry[$field] ?? '');
@@ -205,7 +186,7 @@ class ReportAuditTrailCounts {
 	 */
 	private function assertGroupable(ReportSectionRun $run, string $field): void {
 		$column = in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true);
-		$known  = $column === true || (new ReportRecordedFields())->names(field: $field) === true;
+		$known  = $column === true || (new ReportAuditTrailRules(run: $run))->isRecorded(field: $field) === true;
 		if ($run->type() !== 'grouped' || $known === false) {
 			throw new InvalidArgumentException(
 				sprintf(
@@ -287,7 +268,7 @@ class ReportAuditTrailCounts {
 	 * @throws \RuntimeException When the named register or schema does not exist.
 	 */
 	private function filters(ReportSectionRun $run): array {
-		$columns = $this->columnFilters(run: $run);
+		$columns = (new ReportAuditTrailRules(run: $run))->columns();
 		$this->assertKnownColumns(columns: array_keys($columns));
 
 		$filters = array_merge($columns, $this->scope->ids(source: $run->source));
@@ -317,75 +298,6 @@ class ReportAuditTrailCounts {
 			);
 		}
 	}//end assertKnownColumns()
-
-	/**
-	 * The source's filters on the trail's own columns: every filter that does not name a recorded field.
-	 *
-	 * @param ReportSectionRun $run The section.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function columnFilters(ReportSectionRun $run): array {
-		$recorded = new ReportRecordedFields();
-
-		return array_filter(
-			$run->source->filter,
-			static fn (string $field): bool => $recorded->names(field: $field) === false,
-			ARRAY_FILTER_USE_KEY
-		);
-	}//end columnFilters()
-
-	/**
-	 * A section with a reference scope reads only the recorded paths the scope allows.
-	 *
-	 * @param ReportSectionRun $run The section run.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the section reads another recorded path.
-	 */
-	private function assertScopedPaths(ReportSectionRun $run): void {
-		$reference = $run->source->reference;
-		if ($reference !== null) {
-			$used  = [(string)($run->section['groupBy'] ?? ''), (string)($run->section['field'] ?? '')];
-			$named = array_merge(array_keys($this->recordedFilters(run: $run)), $used);
-			ReportReferenceScope::assertReadable(named: $named, scopeField: $reference['field']);
-		}
-	}//end assertScopedPaths()
-
-	/**
-	 * The source's filters on recorded fields, applied to each entry after the walk.
-	 *
-	 * @param ReportSectionRun $run The section.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function recordedFilters(ReportSectionRun $run): array {
-		return array_diff_key($run->source->filter, $this->columnFilters(run: $run));
-	}//end recordedFilters()
-
-	/**
-	 * The group label of a recorded value: a scalar as text, nothing as an empty key.
-	 *
-	 * @param mixed $value The recorded value.
-	 *
-	 * @return string
-	 */
-	private static function label(mixed $value): string {
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
-	}//end label()
 
 	/**
 	 * The signed-in user's id.

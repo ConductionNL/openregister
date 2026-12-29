@@ -57,29 +57,6 @@ class ReportReferenceScope {
 	}//end __construct()
 
 	/**
-	 * Refuse a recorded path a scoped section may not read.
-	 *
-	 * @param array<int, string> $named      The fields the section filters, groups or aggregates on.
-	 * @param string             $scopeField The scope's own recorded field, which is always allowed.
-	 *
-	 * @return void
-	 *
-	 * @throws \InvalidArgumentException When a recorded path is outside the scope field and ALLOWED_PATHS.
-	 *
-	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
-	 */
-	public static function assertReadable(array $named, string $scopeField): void {
-		$open = array_merge([$scopeField], self::ALLOWED_PATHS);
-		foreach ($named as $path) {
-			if ((new ReportRecordedFields())->names(field: $path) === true && in_array($path, $open, true) === false) {
-				throw new \InvalidArgumentException(
-					sprintf('A section with a reference scope can read only %s, not %s', implode(', ', $open), $path)
-				);
-			}
-		}
-	}//end assertReadable()
-
-	/**
 	 * The entries whose referenced object the reader may read, in their order.
 	 *
 	 * An entry that records no reference is left out. When the readable set cannot be decided
