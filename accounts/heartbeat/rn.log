@@ -1374,3 +1374,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T06:47:47Z rn-8 run-end 40m reason:other: story progress pushed with a progress comment, last three queue reviews taken by siblings stories:ConductionNL/integriq#5784,ConductionNL/nextcloud-vue#3755
 2026-12-29T06:54:13Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:58:54Z rn-7 end ConductionNL/integriq#5302 dossiq PR #10916 (issue-package reference fields deprecated), story to in-review; .github#1173 coverage measured for 29 Dec; learniq#3614 slices #4064 #4065; reviews approved versioniq#1475 learniq#4061 keepiq#2906 planninq#1938; openregister#21377 left to its change-requesting reviewer
+- 2026-12-29T06:58:54Z rn-7 run-end 44m reason:other: time used stories:ConductionNL/integriq#5302,ConductionNL/.github#1173,ConductionNL/learniq#3614,ConductionNL/versioniq#1475,ConductionNL/learniq#4061,ConductionNL/keepiq#2906,ConductionNL/planninq#1938
