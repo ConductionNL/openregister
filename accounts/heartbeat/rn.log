@@ -1615,4 +1615,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T17:48:44Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:00:24Z rn-8 end ConductionNL/dossiq#10711 #10800 conflict resolved; slice 3 (PHPUnit 13.5 bump and call-site fixes) on feature/10711/phpunit-13, claim kept; reviews: learniq#4180 FIXED, humaniq#2084 APPROVE
-- 2026-12-29T18:00:24Z rn-8 run-end 38m reason:other: 45 minutes used stories:ConductionNL/dossiq#10711,ConductionNL/learniq#4180,ConductionNL/humaniq#2084
+- 2026-12-29T18:00:24Z rn-8 run-end 38m reason:other: run window used up (review and story work until the end) stories:ConductionNL/dossiq#10711,ConductionNL/learniq#4180,ConductionNL/humaniq#2084
