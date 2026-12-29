@@ -1522,3 +1522,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T00:26:26Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T00:32:20Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T00:42:41Z bb-5 end ConductionNL/versioniq#1207 7 test slices opened (#1412 #1414-#1419); reviewed openregister#21168, versioniq#1409, portaliq#5784; stackiq#3245 merged main and answered change request
+- 2026-12-29T00:42:41Z bb-5 run-end 33m reason:other: 45-minute window not fully used, slices are mostly held by sibling workers and the context was growing stories:ConductionNL/versioniq#1207,ConductionNL/stackiq#3245
