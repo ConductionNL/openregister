@@ -42,7 +42,7 @@ class BrpFamilySelection {
 	/**
 	 * Length of a family reference: a truncated hex HMAC (design D3).
 	 */
-	public const REFERENCE_LENGTH = 32;
+	public const REFERENCE_LENGTH = BrpFamilyReferenceKey::LENGTH;
 
 
 	/**
@@ -156,7 +156,7 @@ class BrpFamilySelection {
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public function reference(string $residentBsn, string $relativeBsn, string $secret): string {
-		return substr(hash_hmac('sha256', $residentBsn . ':' . $relativeBsn, $secret), 0, self::REFERENCE_LENGTH);
+		return (new BrpFamilyReferenceKey(secret: $secret))->referenceFor(residentBsn: $residentBsn, relativeBsn: $relativeBsn);
 	}//end reference()
 
 	/**

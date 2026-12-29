@@ -68,7 +68,7 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 */
 	#[\Override]
 	public function fetch(string $url, int $maxBytes): string {
-		$body = $this->readAnswer(url: $url, maxBytes: $maxBytes, refusesStatus: self::isOutsideSuccess(...));
+		$body = $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isOutsideSuccess(...));
 		if ($body === '') {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::EMPTY, message: 'The URL answered with an empty body.');
 		}
@@ -93,24 +93,23 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 */
 	#[\Override]
 	public function fetchLenient(string $url, int $maxBytes): string {
-		return $this->readAnswer(url: $url, maxBytes: $maxBytes, refusesStatus: self::isErrorStatus(...));
+		return $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isErrorStatus(...));
 	}//end fetchLenient()
 
 	/**
 	 * Check the address, make one request and read at most the ceiling.
 	 *
-	 * @param string                 $url           The URL.
-	 * @param int                    $maxBytes      The size ceiling; reading stops past it.
-	 * @param callable(?int): bool   $refusesStatus Whether an answer's status refuses the fetch.
+	 * @param array{url: string, maxBytes: int} $ask           The URL, and the size ceiling past which reading stops.
+	 * @param callable(?int): bool              $refusesStatus Whether an answer's status refuses the fetch.
 	 *
 	 * @return string The body.
 	 *
 	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
 	 */
-	private function readAnswer(string $url, int $maxBytes, callable $refusesStatus): string {
-		self::assertSafeAddress(url: $url);
+	private function readAnswer(array $ask, callable $refusesStatus): string {
+		self::assertSafeAddress(url: $ask['url']);
 
-		$opened = $this->opener->open(url: $url);
+		$opened = $this->opener->open(url: $ask['url']);
 		if ($opened['stream'] === null) {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL could not be reached in time.');
 		}
@@ -121,7 +120,7 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 				throw new UrlFetchRefused(reason: UrlFetchRefused::STATUS, message: sprintf('The URL answered with status %s.', ($status ?? 'unknown')));
 			}
 
-			return self::read(stream: $opened['stream'], maxBytes: $maxBytes);
+			return self::read(stream: $opened['stream'], maxBytes: $ask['maxBytes']);
 		} finally {
 			fclose($opened['stream']);
 		}

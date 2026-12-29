@@ -1045,7 +1045,7 @@ class AggregationController extends Controller {
 	 */
 	private function withChange(array $out): array {
 		$entries = $this->requestParams()->reportEntries(metrics: null);
-		$column  = self::primaryColumn(entries: $entries);
+		$column  = AggregateReportEnvelope::primaryMetricName(metrics: $entries);
 
 		$out['change'] = AggregateReportPeriods::change(current: $out['period1'][$column], previous: $out['period2'][$column]);
 		$out['metric'] = $entries[0]['metric'];
@@ -1053,21 +1053,6 @@ class AggregationController extends Controller {
 
 		return $out;
 	}//end withChange()
-
-	/**
-	 * The column name of the first metric entry.
-	 *
-	 * @param array<int, array{metric: string, field: mixed}> $entries The metric entries.
-	 *
-	 * @return string
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportEnvelope is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private static function primaryColumn(array $entries): string {
-		$names = AggregateReportEnvelope::metricNames(metrics: $entries);
-
-		return (string)reset($names);
-	}//end primaryColumn()
 
 	/**
 	 * Each period with its label, range and the one metric's value, or the first refusal.
@@ -1081,7 +1066,7 @@ class AggregationController extends Controller {
 	 */
 	private function periodValues(AggregationRun $run, array $periods): array|JSONResponse {
 		$entries = $this->requestParams()->reportEntries(metrics: null);
-		$column  = self::primaryColumn(entries: $entries);
+		$column  = AggregateReportEnvelope::primaryMetricName(metrics: $entries);
 		$out     = [];
 		foreach ($periods as $name => $period) {
 			$result = $this->reportQuery()->periodResult(run: $run, metric: $entries[0] + $period);

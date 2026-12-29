@@ -92,7 +92,7 @@ final class TriggerCalendarMoment {
 			return self::shiftedPlainly(date: $date, duration: $duration);
 		}
 
-		return $this->counted(date: $date, duration: $duration, calendar: $calendar);
+		return $this->counted(date: $date, offset: new WorkingOffset(duration: $duration, calendar: $calendar));
 	}//end moment()
 
 	/**
@@ -130,21 +130,19 @@ final class TriggerCalendarMoment {
 	/**
 	 * The offset counted in the calendar's working time, then moved to an opening.
 	 *
-	 * @param DateTimeImmutable              $date     The date, in the calendar's zone.
-	 * @param array{0: int, 1: DateInterval} $duration The sign (1 or -1) and the unsigned offset.
-	 * @param WorkingCalendar                $calendar The calendar.
+	 * @param DateTimeImmutable $date   The date, in the calendar's zone.
+	 * @param WorkingOffset     $offset The signed offset and the calendar it is counted in.
 	 *
 	 * @return DateTimeImmutable The moment.
 	 */
-	private function counted(DateTimeImmutable $date, array $duration, WorkingCalendar $calendar): DateTimeImmutable {
-		[$sign, $interval] = $duration;
-		$months = new DateInterval(sprintf('P%dY%dM', $interval->y, $interval->m));
-		$moment = $date->add($months);
-		if ($sign < 0) {
-			$moment = $date->sub($months);
+	private function counted(DateTimeImmutable $date, WorkingOffset $offset): DateTimeImmutable {
+		$calendar = $offset->calendar;
+		$moment   = $date->add($offset->months());
+		if ($offset->sign < 0) {
+			$moment = $date->sub($offset->months());
 		}
 
-		foreach (self::workingSteps(sign: $sign, interval: $interval) as [$value, $unit]) {
+		foreach (self::workingSteps(sign: $offset->sign, interval: $offset->interval) as [$value, $unit]) {
 			$moment = $this->calculator->add(
 				addition: new SlaAddition(start: $moment, value: $value, unit: $unit, calendar: $calendar)
 			);

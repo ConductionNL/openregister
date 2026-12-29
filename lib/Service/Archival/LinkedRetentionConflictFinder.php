@@ -129,8 +129,11 @@ class LinkedRetentionConflictFinder {
 
 		return [
 			'conflicts' => array_merge(
-				$this->conflictsOf(entry: $entry, links: array_slice($incoming, 0, self::MAX_LINKS), direction: 'incoming'),
-				$this->conflictsOf(entry: $entry, links: $this->loaded(uuids: array_slice($outgoing, 0, self::MAX_LINKS)), direction: 'outgoing')
+				$this->conflictsOf(entry: $entry, links: ['direction' => 'incoming', 'records' => array_slice($incoming, 0, self::MAX_LINKS)]),
+				$this->conflictsOf(
+					entry: $entry,
+					links: ['direction' => 'outgoing', 'records' => $this->loaded(uuids: array_slice($outgoing, 0, self::MAX_LINKS))]
+				)
 			),
 			'truncated' => (count($incoming) > self::MAX_LINKS || count($outgoing) > self::MAX_LINKS),
 		];
@@ -304,17 +307,17 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * The conflicts between an entry and its links in one direction.
 	 *
-	 * @param ObjectEntity             $entry     The entry.
-	 * @param array<int, ObjectEntity> $links     The links, at most the cap.
-	 * @param string                   $direction `incoming` or `outgoing`.
+	 * @param ObjectEntity                                                  $entry The entry.
+	 * @param array{direction: string, records: array<int, ObjectEntity>} $links The direction (`incoming` or `outgoing`)
+	 *                                                                           and the links, at most the cap.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function conflictsOf(ObjectEntity $entry, array $links, string $direction): array {
+	private function conflictsOf(ObjectEntity $entry, array $links): array {
 		$conflicts = [];
-		$entryDate = (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null);
-		foreach ($links as $linked) {
-			$kind = $this->kindOf(entry: $entry, entryDate: $entryDate, linked: $linked);
+		$direction = $links['direction'];
+		foreach ($links['records'] as $linked) {
+			$kind = $this->kindOf(entry: $entry, linked: $linked);
 			if ($kind === null) {
 				continue;
 			}
@@ -337,13 +340,12 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * Which conflict a linked record is, if any; the most binding one wins.
 	 *
-	 * @param ObjectEntity $entry     The entry to be destroyed.
-	 * @param mixed        $entryDate The entry's archive date.
-	 * @param ObjectEntity $linked    The linked record.
+	 * @param ObjectEntity $entry  The entry to be destroyed; its archive date is compared with the link's.
+	 * @param ObjectEntity $linked The linked record.
 	 *
 	 * @return string|null The kind, or null when the link is no conflict.
 	 */
-	private function kindOf(ObjectEntity $entry, mixed $entryDate, ObjectEntity $linked): ?string {
+	private function kindOf(ObjectEntity $entry, ObjectEntity $linked): ?string {
 		$retention = ($linked->getRetention() ?? []);
 		if ($this->holds->hasActiveHoldFromRetention($retention) === true) {
 			return self::ON_HOLD;
@@ -357,7 +359,10 @@ class LinkedRetentionConflictFinder {
 			return self::DERIVES_DATE;
 		}
 
-		return $this->dateKind(linkedDate: ($retention['archiefactiedatum'] ?? null), entryDate: $entryDate);
+		return $this->dateKind(
+			linkedDate: ($retention['archiefactiedatum'] ?? null),
+			entryDate: (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null)
+		);
 	}//end kindOf()
 
 	/**

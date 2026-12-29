@@ -441,11 +441,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function calculateArchiveActionDate(RetentionClock $clock): ?string {
-		return $this->rules->actionDateCalculator->calculate(
-			object: $clock->object,
-			schema: $clock->schema,
-			retentionPeriod: $clock->retentionPeriod
-		);
+		return $this->rules->actionDateCalculator->calculate(clock: $clock);
 	}//end calculateArchiveActionDate()
 
 	/**

@@ -64,7 +64,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-abstractschemasearchprovider-must-search-only-within-its-configured-schema-under-the-same-rbac-and-multitenancy-contract-as-the-generic-search-provider
 	 */
 	public function __construct(
 		private readonly SearchHitLinks $links,

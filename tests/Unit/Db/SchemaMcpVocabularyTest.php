@@ -24,7 +24,7 @@ declare(strict_types=1);
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for AnnotationVocabulary::keys() + configuration round-trip of
  * `x-openregister-mcp`.
  *
- * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  *   (Requirement: REQ-DIALECT-001 — The x-openregister-mcp schema dialect)
  */
 class SchemaMcpVocabularyTest extends TestCase {
@@ -53,7 +53,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	/**
 	 * ANNOTATION_VOCABULARY constant contains x-openregister-mcp.
 	 *
-	 * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: Dialect key is retained into configuration on import)
 	 */
 	public function testAnnotationVocabularyContainsMcp(): void {
@@ -67,7 +67,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	 * A well-formed x-openregister-mcp block survives setConfiguration() →
 	 * getConfiguration() unchanged (fold, not drop).
 	 *
-	 * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: A well-formed full block saves and round-trips)
 	 */
 	public function testMcpAnnotationSurvivesRoundTrip(): void {
@@ -95,7 +95,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	/**
 	 * `enabled:false` is a valid opt-out and still round-trips verbatim.
 	 *
-	 * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: enabled:false is a valid opt-out)
 	 */
 	public function testDisabledMcpAnnotationSurvivesRoundTrip(): void {
@@ -112,7 +112,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	 * A schema with no x-openregister-mcp key has no such entry in
 	 * configuration (default OFF — nothing is auto-populated).
 	 *
-	 * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Scenario: Default OFF — absent block exposes nothing)
 	 */
 	public function testAbsentMcpAnnotationIsNotPresent(): void {
@@ -129,7 +129,7 @@ class SchemaMcpVocabularyTest extends TestCase {
 	 * correctly-spelled sibling survives — proves the vocabulary gate is
 	 * exact-match, not prefix-match.
 	 *
-	 * @spec openspec/changes/or-mcp-schema-dialect/specs/ai-mcp/spec.md
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DIALECT-001 — The x-openregister-mcp schema dialect)
 	 */
 	public function testTypoedMcpKeyIsDropped(): void {

@@ -222,11 +222,7 @@ class BulkJobExecutor {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function processBatch(BulkJob $job, int $batchSize): bool {
-		$members = $this->stores->memberMapper->findPendingBatch(
-			jobId: (int)$job->getId(),
-			cursor: new IdCursor(afterId: $job->getCursor(), limit: $batchSize)
-		);
-
+		$members = $this->pendingBatch(job: $job, batchSize: $batchSize);
 		if ($members === []) {
 			$this->complete(job: $job);
 
@@ -242,6 +238,21 @@ class BulkJobExecutor {
 
 		return true;
 	}//end processBatch()
+
+	/**
+	 * The next batch of members a job has not walked yet, after its cursor.
+	 *
+	 * @param BulkJob $job       The running job.
+	 * @param int     $batchSize How many members to read.
+	 *
+	 * @return array The pending members.
+	 */
+	private function pendingBatch(BulkJob $job, int $batchSize): array {
+		return $this->stores->memberMapper->findPendingBatch(
+			jobId: (int)$job->getId(),
+			cursor: new IdCursor(afterId: $job->getCursor(), limit: $batchSize)
+		);
+	}//end pendingBatch()
 
 	/**
 	 * Mark a job whose members are all walked as completed.

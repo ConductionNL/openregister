@@ -260,7 +260,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 		foreach ($call->items as $index => $item) {
 			$json  = (array)($item[FlowItems::JSON] ?? []);
 			$out[] = FlowItems::item(
-				json: $this->answered(json: $json, config: $call->config, context: $call->context),
+				json: $this->answered(json: $json, call: $call),
 				fromItemIndex: $index
 			);
 		}
@@ -271,20 +271,20 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	/**
 	 * One item with the tool's answer added.
 	 *
-	 * @param array<string, mixed> $json    The item's record.
-	 * @param array<string, mixed> $config  The validated config.
-	 * @param array<string, mixed> $context The run context.
+	 * @param array<string, mixed> $json The item's record.
+	 * @param FlowNodeCall         $call The step's validated config and run context.
 	 *
 	 * @return array<string, mixed> The record with the answer under the result key.
 	 *
 	 * @throws McpToolCallRefused When the call is refused or the tool reports an error the step does not keep going on.
 	 */
-	private function answered(array $json, array $config, array $context): array {
+	private function answered(array $json, FlowNodeCall $call): array {
+		$config   = $call->config;
 		$toolName = trim((string)FlowValueTemplate::render(value: $config['toolName'], json: $json));
 		$args     = FlowValueTemplate::render(value: $this->settings->arguments(config: $config), json: $json);
 
 		// A refusal propagates as is: it is a RuntimeException, so the step's onError policy applies.
-		$endpoint = $this->settings->endpoint(config: $config, context: $context);
+		$endpoint = $this->settings->endpoint(config: $config, context: $call->context);
 		$result   = $this->caller->callTool(call: new McpToolCall(endpoint: $endpoint, toolName: $toolName, arguments: (array)$args));
 
 		$text = $this->textOf(content: $result['content']);
