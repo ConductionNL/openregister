@@ -45,7 +45,9 @@ interface MagicTrashPageInterface {
 	 *                                                          an admin or system caller.
 	 * @param DeletedFilter|null                        $filter Only this register, schema and deletion window; null reads the whole bin.
 	 *
-	 * @return array{objects: ObjectEntity[], total: int} The page and the number of deleted objects in all.
+	 * @return array{objects: ObjectEntity[], total: int, facets?: array<string, list<array{value: string, count: int}>>}
+	 *         The page, the number of deleted objects in all, and how many of them sit in each
+	 *         register and schema (DeletedFacetTally).
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
