@@ -2339,3 +2339,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T01:24:12Z dd-6 end ConductionNL/openregister#17481 PR #21204 open for review (histogram labels, early refusal, one TODAY per read)
 2026-12-29T01:24:12Z dd-6 end ConductionNL/openregister#19943 first part pushed on feature/19943/fast-non-admin-object-reads (per-table catalogue read); claim kept, measurement on the stack next
 - 2026-12-29T01:24:12Z dd-6 run-end 38m reason:other: 45-minute budget used stories:ConductionNL/openregister#17481,ConductionNL/openregister#19943
+2026-12-29T01:21:16Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
