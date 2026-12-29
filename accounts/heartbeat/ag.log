@@ -350,3 +350,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:37:07Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:43:24Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:58:00Z ag-4 end ConductionNL/shillinq#4223 slice portal-contribution pushed on feature/4223/cov-portal-contribution-ag4 (PR open refused by safety check)
+- 2026-12-29T11:58:00Z ag-4 run-end 40m reason:other: PR creation refused by auto mode after the slice was built and pushed stories:ConductionNL/shillinq#4223
