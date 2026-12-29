@@ -1,0 +1,45 @@
+{
+    "index-file-missing": {
+        "title": "Files the index never read",
+        "description": "A file in extraction scope with no chunks and no recorded skip.",
+        "repair": "Queue a text extraction for each file.",
+        "repairKind": "queue-file-extraction",
+        "repairColumn": "fileid",
+        "table": "filecache",
+        "query": "missingFilesQuery"
+    },
+    "index-chunk-orphaned": {
+        "title": "Chunks of a file that is gone",
+        "description": "A chunk whose source file no longer exists.",
+        "repair": "Delete the chunks.",
+        "repairKind": "delete",
+        "table": "openregister_chunks",
+        "query": "orphanedChunksQuery"
+    },
+    "index-chunk-stale": {
+        "title": "Chunks older than their file",
+        "description": "A chunk written before its source file last changed.",
+        "repair": "Queue a text extraction for each file.",
+        "repairKind": "queue-file-extraction",
+        "repairColumn": "source_id",
+        "table": "openregister_chunks",
+        "query": "staleChunksQuery"
+    },
+    "index-embedding-missing": {
+        "title": "Chunks marked embedded without an embedding",
+        "description": "A content chunk recorded as vectorised while no embedding exists for it, with vectorisation on.",
+        "repair": "Mark the chunks for vectorisation again.",
+        "repairKind": "mark-for-vectorisation",
+        "table": "openregister_chunks",
+        "skip": null,
+        "query": "missingEmbeddingsQuery"
+    },
+    "index-embedding-orphaned": {
+        "title": "Embeddings of a chunk that is gone",
+        "description": "An embedding of a file chunk that no longer exists.",
+        "repair": "Delete the embeddings.",
+        "repairKind": "delete",
+        "table": "openregister_vectors",
+        "query": "orphanedEmbeddingsQuery"
+    }
+}

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Application;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a application, in registration order.
  *
@@ -30,32 +32,17 @@ namespace OCA\OpenRegister\Db\Application;
 final class ApplicationFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from application-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * Field types are keyed by PROPERTY name, not column name: Entity::setter()
+	 * looks up $_fieldTypes[$property], so a snake_case key silently skips the
+	 * cast and lets a BIGINT column come back from the driver as a string.
+	 *
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'name' => 'string',
-		'description' => 'string',
-		'version' => 'string',
-		'organisation' => 'string',
-		'configurations' => 'json',
-		'registers' => 'json',
-		'schemas' => 'json',
-		'owner' => 'string',
-		'active' => 'boolean',
-		// Field types are keyed by PROPERTY name, not column name: Entity::setter()
-		// looks up $_fieldTypes[$property], so a snake_case key silently skips the
-		// cast and lets a BIGINT column come back from the driver as a string.
-		'storageQuota' => 'integer',
-		'bandwidthQuota' => 'integer',
-		'requestQuota' => 'integer',
-		'userQuota' => 'integer',
-		'groupQuota' => 'integer',
-		'groups' => 'json',
-		'authorization' => 'json',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/application-field-types.json');
+	}//end types()
 }//end class

@@ -33,8 +33,10 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\AuditHashService;
@@ -239,6 +241,6 @@ class PublishedDigestChainTest extends TestCase {
 		$entity->setObject(['title' => 'Published ' . $this->suffix]);
 		$entity->setOwner($this->officer?->getUID());
 
-		return $mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		return $mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}//end objectInANewRegister()
 }//end class

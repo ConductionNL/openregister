@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Repair\FillCalendarTimeZones;
+use OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources;
 use OCP\IConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -45,6 +46,8 @@ use RuntimeException;
 #[UsesClass(RegisterSchemaSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\WorkingCalendarStore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
@@ -74,7 +77,7 @@ class FillCalendarTimeZonesTest extends TestCase {
 	}//end setUp()
 
 	private function step(): FillCalendarTimeZones {
-		return new FillCalendarTimeZones($this->objects, $this->config, $this->logger);
+		return new FillCalendarTimeZones(new CalendarTimeZoneSources($this->objects, $this->config), $this->logger);
 	}//end step()
 
 	/**
@@ -218,7 +221,7 @@ class FillCalendarTimeZonesTest extends TestCase {
 			$output = $this->createMock(IOutput::class);
 			$output->expects($this->once())->method('info')->with('Every working calendar names its time zone.');
 
-			(new FillCalendarTimeZones($objects, $this->config, $this->logger))->run($output);
+			(new FillCalendarTimeZones(new CalendarTimeZoneSources($objects, $this->config), $this->logger))->run($output);
 		}
 	}//end testACountInsteadOfRowsAndNonObjectRowsAreNoCalendars()
 

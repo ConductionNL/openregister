@@ -23,19 +23,15 @@
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ApplicationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 
 /**
  * ApplicationMapper handles database operations for Application entities
@@ -70,57 +66,22 @@ use Psr\Log\LoggerInterface;
 class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	use SelectByColumnTrait;
 	use ColumnFiltersTrait;
-	use MultiTenancyTrait;
 
 	/**
-	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 * The organisation filter, organisation checks and RBAC check, bound to this table (Core's port).
 	 *
-	 * @var LoggerInterface|null
+	 * @var MapperTenancyInterface
 	 */
-	protected ?LoggerInterface $logger = null;
-
-	/**
-	 * App configuration the tenancy traits read when the host has one; this mapper injects none, so it stays null.
-	 *
-	 * @var IAppConfig|null
-	 */
-	protected ?IAppConfig $appConfig = null;
-
-	/**
-	 * Organisation mapper for multi-tenancy
-	 *
-	 * Used to get active organisation and apply organisation filters.
-	 *
-	 * @var OrganisationMapperInterface Organisation mapper instance
-	 */
-	protected OrganisationMapperInterface $organisationMapper;
-
-	/**
-	 * User session for current user
-	 *
-	 * Used to get current user context for RBAC and multi-tenancy.
-	 *
-	 * @var IUserSession User session instance
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Group manager for RBAC
-	 *
-	 * Used to check user group memberships for permission verification.
-	 *
-	 * @var IGroupManager Group manager instance
-	 */
-	private readonly IGroupManager $groupManager;
+	private readonly MapperTenancyInterface $tenancy;
 
 	/**
 	 * Announces application events
 	 *
 	 * Announces when applications are created, updated, or deleted.
 	 *
-	 * @var AppEntityEventsInterface Entity events publisher
+	 * @var ApplicationEventsInterface Entity events publisher
 	 */
-	private readonly AppEntityEventsInterface $entityEvents;
+	private readonly ApplicationEventsInterface $entityEvents;
 
 	/**
 	 * Constructor
@@ -128,27 +89,21 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * Initializes mapper with database connection and required dependencies
 	 * for multi-tenancy, RBAC, and event dispatching.
 	 *
-	 * @param IDBConnection $db Database connection for queries
-	 * @param TenancyServices $tenancy Organisation mapper, session and groups for multi-tenancy and RBAC
-	 * @param AppEntityEventsInterface $entityEvents Announces application events
+	 * @param IDBConnection             $db       Database connection for queries
+	 * @param ApplicationMapperServices $services The tenancy port (Core's port) and the application event announcer
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IDBConnection $db,
-		// REMOVED: Services should not be in mappers.
-		TenancyServices $tenancy,
-		AppEntityEventsInterface $entityEvents,
+		ApplicationMapperServices $services,
 	) {
 		// Initialize parent mapper with table name and entity class.
 		parent::__construct(db: $db, tableName: 'openregister_applications', entityClass: Application::class);
 
-		// Store dependencies for use in mapper methods.
-		// REMOVED: Services should not be in mappers.
-		$this->organisationMapper = $tenancy->organisationMapper;
-		$this->userSession = $tenancy->userSession;
-		$this->groupManager = $tenancy->groupManager;
-		$this->entityEvents = $entityEvents;
+		// No app config and no logger: this mapper never handed the trait either, so the port gets neither.
+		$this->tenancy = $services->tenancy->forTable(tableName: 'openregister_applications');
+		$this->entityEvents = $services->entityEvents;
 	}//end __construct()
 
 	/**
@@ -170,13 +125,13 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	#[\Override]
 	public function find(int $id): Application {
 		// Verify RBAC permission to read applications.
-		$this->verifyRbacPermission(action: 'read', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'application');
 
 		// Build query to find application by ID.
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'id', value: $id));
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		// Execute query and return entity.
 		return $this->findEntity(query: $qb);
@@ -201,13 +156,13 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	#[\Override]
 	public function findByUuid(string $uuid): Application {
 		// Verify RBAC permission to read applications.
-		$this->verifyRbacPermission(action: 'read', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'application');
 
 		// Build query to find application by UUID.
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'uuid', value: $uuid));
 
 		// Apply organisation filter to ensure user can only access their organisation's applications.
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		// Execute query and return entity.
 		return $this->findEntity(query: $qb);
@@ -230,7 +185,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 */
 	public function findByOrganisation(string $organisationUuid, ListQuery $query): array {
 		// Verify RBAC permission to read applications.
-		$this->verifyRbacPermission(action: 'read', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'application');
 
 		// Build query to find applications by organisation.
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'organisation', value: $organisationUuid));
@@ -286,8 +241,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 */
 	#[\Override]
 	public function findAllBy(ListQuery $query): array {
-		// Verify RBAC permission to read applications.
-		$this->verifyRbacPermission(action: 'read', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'application');
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -295,11 +249,8 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 			->setMaxResults($query->limitOrNull())
 			->setFirstResult($query->offset ?? 0)
 			->orderBy('created', 'DESC');
-
 		$this->applyEqualityFilters(qb: $qb, filters: $query->filters);
-
-		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return $this->findEntities(query: $qb);
 	}//end findAllBy()
@@ -340,39 +291,44 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 */
 	#[\Override]
 	public function insert(Entity $entity): Entity {
-		// Verify RBAC permission to create applications.
-		$this->verifyRbacPermission(action: 'create', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'create', entityType: 'application');
 
-		// Set up application-specific fields if entity is Application instance.
 		if ($entity instanceof Application) {
-			// Generate UUID if not already set.
-			if (empty($entity->getUuid()) === true) {
-				$entity->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
-			}
-
-			// Set creation and update timestamps.
-			$entity->setCreated(new DateTime());
-			$entity->setUpdated(new DateTime());
+			$this->stampNewApplication(application: $entity);
 		}
 
 		// Auto-set organisation from active session (multi-tenancy).
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
-		// Insert entity into database using parent method.
 		$entity = parent::insert(entity: $entity);
-
-		// Dispatch creation event for other components to react to.
 		$this->entityEvents->applicationCreated(application: $entity);
 
 		return $entity;
 	}//end insert()
 
 	/**
+	 * Give a new application a UUID when it has none, and its creation and update timestamps.
+	 *
+	 * @param Application $application The application about to be inserted.
+	 *
+	 * @return void
+	 */
+	private function stampNewApplication(Application $application): void {
+		if (empty($application->getUuid()) === true) {
+			$application->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
+		}
+
+		$application->setCreated(new DateTime());
+		$application->setUpdated(new DateTime());
+	}//end stampNewApplication()
+
+	/**
 	 * Update an existing application
 	 *
 	 * Updates an existing application entity in the database.
 	 * Verifies user has access to the application's organisation.
-	 * Updates timestamp and dispatches ApplicationUpdatedEvent with old and new state.
+	 * Updates timestamp and dispatches ApplicationUpdatedEvent with the stored
+	 * state from before the update and the new state.
 	 *
 	 * @param Application $entity Application entity to update
 	 *
@@ -384,24 +340,16 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 */
 	#[\Override]
 	public function update(Entity $entity): Entity {
-		// Verify RBAC permission to update applications.
-		$this->verifyRbacPermission(action: 'update', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'update', entityType: 'application');
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
-		// Verify user has access to this application's organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
-
-		// Get old state before update for event payload.
 		$oldEntity = $this->find(id: $entity->getId());
 
-		// Update timestamp if entity is Application instance.
 		if ($entity instanceof Application) {
 			$entity->setUpdated(new DateTime());
 		}
 
-		// Update entity in database using parent method.
 		$entity = parent::update(entity: $entity);
-
-		// Dispatch update event with old and new state for other components.
 		$this->entityEvents->applicationUpdated(newApplication: $entity, oldApplication: $oldEntity);
 
 		return $entity;
@@ -426,10 +374,10 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete applications.
-		$this->verifyRbacPermission(action: 'delete', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'delete', entityType: 'application');
 
 		// Verify user has access to this application's organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		// Delete entity from database using parent method.
 		$entity = parent::delete(entity: $entity);
@@ -506,23 +454,14 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * @psalm-return int
 	 */
 	public function countByOrganisation(string $organisationUuid): int {
-		// Verify RBAC permission to read applications.
-		$this->verifyRbacPermission(action: 'read', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'application');
 
-		// Build query to count applications by organisation.
 		$qb = $this->db->getQueryBuilder();
-
 		$qb->select($qb->createFunction('COUNT(*)'))
 			->from($this->tableName)
 			->where((new LinkColumn(name: 'organisation', value: $organisationUuid))->equals(qb: $qb));
 
-		// Execute query and get count.
-		$result = $qb->executeQuery();
-		$count = $result->fetchOne();
-		$result->closeCursor();
-
-		// Return count as integer.
-		return (int)$count;
+		return $this->fetchCount(qb: $qb);
 	}//end countByOrganisation()
 
 	/**
@@ -540,24 +479,30 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 */
 	#[\Override]
 	public function countAll(): int {
-		// Verify RBAC permission to read applications.
-		$this->verifyRbacPermission(action: 'read', entityType: 'application');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'application');
 
-		// Build query to count all applications.
 		$qb = $this->db->getQueryBuilder();
-
 		$qb->select($qb->createFunction('COUNT(*)'))
 			->from($this->tableName);
 
-		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		// All users, admins included, must have an active organisation.
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
-		// Execute query and get count.
+		return $this->fetchCount(qb: $qb);
+	}//end countAll()
+
+	/**
+	 * Run a COUNT(*) query and read its one value as an integer.
+	 *
+	 * @param IQueryBuilder $qb The count query.
+	 *
+	 * @return int
+	 */
+	private function fetchCount(IQueryBuilder $qb): int {
 		$result = $qb->executeQuery();
-		$count = $result->fetchOne();
+		$count  = $result->fetchOne();
 		$result->closeCursor();
 
-		// Return count as integer.
 		return (int)$count;
-	}//end countAll()
+	}//end fetchCount()
 }//end class

@@ -197,13 +197,24 @@ class PublicFormDefinition {
 			return array_values(array_filter($writes, 'is_array'));
 		}
 
+		return self::destinationWrite(body: $body);
+	}//end writesOf()
+
+	/**
+	 * The single write a legacy `destination` declares, or none when it names no schema.
+	 *
+	 * @param array<string, mixed> $body The form body.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function destinationWrite(array $body): array {
 		$destination = ($body['destination'] ?? null);
 		if (is_array($destination) === false || trim((string)($destination['schema'] ?? '')) === '') {
 			return [];
 		}
 
 		return [['register' => ($destination['register'] ?? null), 'schema' => $destination['schema']]];
-	}//end writesOf()
+	}//end destinationWrite()
 
 	/**
 	 * The fields to render: the form's own, else derived from the single write's schema.
@@ -283,14 +294,27 @@ class PublicFormDefinition {
 			return null;
 		}
 
-		$field       = ['key' => $key, 'label' => (string)($property['title'] ?? $key), 'type' => $type];
+		$field = ['key' => $key, 'label' => (string)($property['title'] ?? $key), 'type' => $type];
+
+		return self::withEnum(field: self::withDescription(field: $field, property: $property), property: $property);
+	}//end fieldFor()
+
+	/**
+	 * A field with the property's description added when it has a non-blank one.
+	 *
+	 * @param array<string, mixed> $field    The field so far.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withDescription(array $field, array $property): array {
 		$description = ($property['description'] ?? null);
 		if (is_string($description) === true && $description !== '') {
 			$field['description'] = $description;
 		}
 
-		return self::withEnum(field: $field, property: $property);
-	}//end fieldFor()
+		return $field;
+	}//end withDescription()
 
 	/**
 	 * A string field turned into a choice when its property lists allowed values.

@@ -21,8 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Exception;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ManagedObjectFoldersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -71,9 +73,9 @@ class ReadFileHandler {
 	/**
 	 * Folder management handler.
 	 *
-	 * @var FolderManagementHandler
+	 * @var ManagedObjectFoldersInterface
 	 */
-	private readonly FolderManagementHandler $folderMgmtHandler;
+	private readonly ManagedObjectFoldersInterface $folderMgmtHandler;
 
 	/**
 	 * Object mapper for magic table operations.
@@ -336,7 +338,7 @@ class ReadFileHandler {
 			return $object;
 		}
 
-		return $this->objectMapper->findAcrossAllSources(identifier: $object, _multitenancy: false, _rbac: false)['object'];
+		return $this->objectMapper->findAcross(find: new MagicIdentifierFind(identifier: $object), _rbac: false, _multitenancy: false)['object'];
 	}//end entityOf()
 
 	/**

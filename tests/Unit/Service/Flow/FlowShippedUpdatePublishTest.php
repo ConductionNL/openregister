@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
@@ -143,7 +142,7 @@ final class FlowShippedUpdatePublishTest extends TestCase {
 
 		return new FlowVersionService(
 			new FlowVersionRows($versions, $flows, $this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class)),
-			new FlowVersionGraphs($this->pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class), new FlowSemanticVersion())
+			new FlowVersionGraphs($this->pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class))
 		);
 	}
 

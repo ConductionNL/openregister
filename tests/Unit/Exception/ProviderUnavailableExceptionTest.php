@@ -24,12 +24,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Exception\ProviderUnavailableException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
 final class ProviderUnavailableExceptionTest extends TestCase {
 
 	/**

@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwnerPort;
 use PHPUnit\Framework\TestCase;
@@ -54,7 +55,7 @@ final class ObjectWriteOwnerPortTest extends TestCase {
 		$handoff = (new ObjectWriteOwnerPort())->handoff(item: $this->item(owner: 'alice', fromRunIdentity: false));
 
 		self::assertSame(expected: 'alice', actual: $handoff->newOwner);
-		self::assertFalse(condition: $handoff->quietForCaller);
+		self::assertSame(expected: CallerNotice::Send, actual: $handoff->callerNotice);
 	}//end testANamedOwnerIsAnAnnouncedHandoff()
 
 	/**
@@ -66,6 +67,6 @@ final class ObjectWriteOwnerPortTest extends TestCase {
 		$handoff = (new ObjectWriteOwnerPort())->handoff(item: $this->item(owner: 'bob', fromRunIdentity: true));
 
 		self::assertSame(expected: 'bob', actual: $handoff->newOwner);
-		self::assertTrue(condition: $handoff->quietForCaller);
+		self::assertSame(expected: CallerNotice::Skip, actual: $handoff->callerNotice);
 	}//end testTheRunIdentityIsAQuietHandoff()
 }//end class

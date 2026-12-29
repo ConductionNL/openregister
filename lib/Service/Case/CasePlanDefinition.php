@@ -56,9 +56,6 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CyclomaticComplexity) `rowFrom()` is one setter
  * per optional definition field; each nullable field is one branch.
  * @SuppressWarnings(PHPMD.NPathComplexity) Same cause.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The sum of every shape
- * the boundary refuses; each refusal is one `if` with one message, and the
- * spec asks for all of them to fail at save time.
  *
  * @spec openspec/specs/flow-cases/spec.md#requirement-cmmn-notation-is-not-adopted-and-bpmn-remains-a-format
  */

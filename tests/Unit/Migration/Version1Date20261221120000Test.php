@@ -1,10 +1,5 @@
 <?php
 
-/**
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- */
-
 declare(strict_types=1);
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -15,102 +10,122 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20261221120000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
- * Gives flows a slug and a configuration reference: both columns, the
- * unique (organisation, app, slug) key and the configuration lookup, each
- * only when missing, and says so when the flows table is not there yet.
+ * The slug and configuration columns and their indexes on flows.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20261221120000
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-final class Version1Date20261221120000Test extends TestCase {
+class Version1Date20261221120000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	/**
-	 * Changes made, in order.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $changes = [];
+	public function testEveryMissingColumnAndIndexIsAddedInOrder(): void {
+		$calls = [];
+		$table = $this->table(columns: [], indexes: [], calls: $calls);
 
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
+		$this->runChange(schema: $this->schema(table: $table), output: $this->createMock(IOutput::class));
 
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
+		$this->assertSame(
+			[
+				'column slug length=128',
+				'column configuration length=255',
+				'unique or_flows_org_app_slug on organisation,app,slug',
+				'index or_flows_configuration on configuration',
+			],
+			$calls
+		);
+	}
+
+	public function testExistingColumnsAndIndexesAreLeftAlone(): void {
+		$calls = [];
+		$table = $this->table(columns: ['slug'], indexes: ['or_flows_configuration'], calls: $calls);
+
+		$this->runChange(schema: $this->schema(table: $table), output: $this->createMock(IOutput::class));
+
+		$this->assertSame(
+			['column configuration length=255', 'unique or_flows_org_app_slug on organisation,app,slug'],
+			$calls
+		);
+	}
+
+	public function testNothingIsAddedWhenEverythingExists(): void {
+		$calls = [];
+		$table = $this->table(
+			columns: ['slug', 'configuration'],
+			indexes: ['or_flows_org_app_slug', 'or_flows_configuration'],
+			calls: $calls
+		);
+
+		$this->runChange(schema: $this->schema(table: $table), output: $this->createMock(IOutput::class));
+
+		$this->assertSame([], $calls);
+	}
+
+	public function testAMissingTableIsReportedAndLeftAlone(): void {
 		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
+		$output->expects($this->once())->method('info')->with('openregister_flows does not exist yet; nothing to alter.');
 
-		return (new Version1Date20261221120000())->changeSchema($output, static fn () => $schema, []);
+		$this->runChange(schema: $this->schema(table: null), output: $output);
 	}
 
 	/**
-	 * @param array<int, string> $present Columns and indexes the table already has.
+	 * A table double with these columns and indexes that records what is added to it.
+	 *
+	 * @param list<string> $columns The columns it has.
+	 * @param list<string> $indexes The indexes it has.
+	 * @param list<string> $calls   Receives one line per addition.
+	 *
+	 * @return mixed The double.
 	 */
-	private function schema(bool $hasTable, array $present=[]): ISchemaWrapper {
+	private function table(array $columns, array $indexes, array &$calls): mixed {
 		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-		$table->method('hasIndex')->willReturnCallback(static fn (string $i): bool => in_array($i, $present, true));
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options=[]) {
-			$this->changes[] = 'add ' . $name . ' ' . $type . ' ' . json_encode($options);
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => in_array($name, $columns, true));
+		$table->method('hasIndex')->willReturnCallback(static fn (string $name): bool => in_array($name, $indexes, true));
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options) use (&$calls) {
+			$this->assertSame(['notnull' => false, 'length' => $options['length'], 'default' => null], $options);
+			$calls[] = 'column ' . $name . ' length=' . $options['length'];
 			return $this->createColumnMock();
 		});
-		$table->method('addIndex')->willReturnCallback(function (array $columns, ?string $name=null) use ($table) {
-			$this->changes[] = 'index ' . $name . ' ' . implode(',', $columns);
+		$table->method('addUniqueIndex')->willReturnCallback(static function (array $cols, string $name) use (&$calls, $table) {
+			$calls[] = 'unique ' . $name . ' on ' . implode(',', $cols);
 			return $table;
 		});
-		$table->method('addUniqueIndex')->willReturnCallback(function (array $columns, ?string $name=null) use ($table) {
-			$this->changes[] = 'unique ' . $name . ' ' . implode(',', $columns);
+		$table->method('addIndex')->willReturnCallback(static function (array $cols, string $name) use (&$calls, $table) {
+			$calls[] = 'index ' . $name . ' on ' . implode(',', $cols);
 			return $table;
 		});
+		return $table;
+	}
 
+	/**
+	 * A schema holding the flows table, or not.
+	 *
+	 * @param mixed $table The flows table double, or null.
+	 *
+	 * @return ISchemaWrapper The double.
+	 */
+	private function schema(mixed $table): ISchemaWrapper {
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => $hasTable && $t === 'openregister_flows');
-		if ($hasTable === true) {
-			$schema->method('getTable')->with('openregister_flows')->willReturn($table);
-		} else {
-			$schema->expects($this->never())->method('getTable');
-		}
+		$schema->method('hasTable')->willReturn($table !== null);
+		$schema->method('getTable')->willReturnCallback(static fn (): mixed => $table);
 		return $schema;
 	}
 
-	public function testWithoutTheTableItOnlyReports(): void {
-		$schema = $this->schema(hasTable: false);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-		$this->assertSame(['openregister_flows does not exist yet; nothing to alter.'], $this->lines);
-	}
-
-	public function testBothColumnsTheUniqueKeyAndTheLookupAreAdded(): void {
-		$schema = $this->schema(hasTable: true);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame(
-			[
-				'add slug ' . Types::STRING . ' {"notnull":false,"length":128,"default":null}',
-				'add configuration ' . Types::STRING . ' {"notnull":false,"length":255,"default":null}',
-				'unique or_flows_org_app_slug organisation,app,slug',
-				'index or_flows_configuration configuration',
-			],
-			$this->changes
-		);
-		$this->assertSame([], $this->lines);
-	}
-
-	public function testOnlyWhatIsMissingIsAdded(): void {
-		$this->migrate($this->schema(hasTable: true, present: ['slug', 'or_flows_configuration']));
-
-		$this->assertSame(
-			[
-				'add configuration ' . Types::STRING . ' {"notnull":false,"length":255,"default":null}',
-				'unique or_flows_org_app_slug organisation,app,slug',
-			],
-			$this->changes
-		);
+	/**
+	 * Run the protected targeted change.
+	 *
+	 * @param ISchemaWrapper $schema The schema double.
+	 * @param IOutput        $output The output double.
+	 *
+	 * @return void
+	 */
+	private function runChange(ISchemaWrapper $schema, IOutput $output): void {
+		$method = new ReflectionMethod(Version1Date20261221120000::class, 'changeTargetedSchema');
+		$this->assertSame($schema, $method->invoke(new Version1Date20261221120000(), $output, static fn () => $schema, []));
 	}
 }

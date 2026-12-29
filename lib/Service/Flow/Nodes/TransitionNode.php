@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -54,6 +54,7 @@ use UnexpectedValueException;
 class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
 	IFlowNodeConfigForm
 {
+	use FormFieldsTrait;
 
 	/**
 	 * The step type.
@@ -79,11 +80,11 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	/**
 	 * Constructor.
 	 *
-	 * @param TransitionEngine     $engine       The lifecycle engine.
+	 * @param TransitionEngineInterface     $engine       The lifecycle engine.
 	 * @param FlowNodePresentation $presentation Translations and the URL generator for the palette icon.
 	 */
 	public function __construct(
-		private readonly TransitionEngine $engine,
+		private readonly TransitionEngineInterface $engine,
 		FlowNodePresentation $presentation,
 	) {
 		$this->l10n = $presentation->l10n;
@@ -164,25 +165,14 @@ class TransitionNode extends ObjectNodeBase implements IFlowNode, TransitionNode
 	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'action',
-				'label' => $this->l10n->t('Transition'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'The lifecycle action to run, such as "submit". Placeholders such as {{action}} are filled in from each item. '
-						. 'The action\'s inputs are edited in the JSON pane as "data".'
-				),
-				'required' => true,
-			],
-			[
-				'key' => 'object',
-				'label' => $this->l10n->t('Object'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Which object to move. Leave empty to move the item\'s own object; placeholders such as {{uuid}} are '
-						. 'filled in from each item.'
-				),
-			],
+			$this->requiredField(field: new NodeFormField(key: 'action', label: $this->l10n->t('Transition'), type: 'text', help: $this->l10n->t(
+				'The lifecycle action to run, such as "submit". Placeholders such as {{action}} are filled in from each item. '
+					. 'The action\'s inputs are edited in the JSON pane as "data".'
+			))),
+			$this->field(field: new NodeFormField(key: 'object', label: $this->l10n->t('Object'), type: 'text', help: $this->l10n->t(
+				'Which object to move. Leave empty to move the item\'s own object; placeholders such as {{uuid}} are '
+					. 'filled in from each item.'
+			))),
 		];
 	}//end configForm()
 

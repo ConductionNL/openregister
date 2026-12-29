@@ -40,9 +40,13 @@ final class FlowRegistrar {
 	/**
 	 * The interfaces callers outside the component type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = FlowWiring::BINDINGS;
+	public static function bindings(): array {
+		return FlowWiring::bindings();
+	}//end bindings()
 
 	/**
 	 * Register the flow run guards, the run context and the step dispatcher.

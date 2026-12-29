@@ -1,0 +1,60 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "search_text": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "indexed_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "uniq_or_search_index_uuid": [
+            [
+                "object_uuid"
+            ],
+            true
+        ],
+        "idx_or_search_index_table": [
+            [
+                "register_id",
+                "schema_id"
+            ],
+            false
+        ]
+    }
+}

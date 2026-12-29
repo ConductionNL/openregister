@@ -34,6 +34,17 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251107170000 extends SimpleMigrationStep {
 	/**
+	 * The options of the chunks_json column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'JSON-encoded array of text chunks with metadata',
+	];
+
+	/**
 	 * Modify the database schema
 	 *
 	 * @param IOutput $output Output handler
@@ -49,40 +60,34 @@ class Version1Date20251107170000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$updated = false;
-
-		if ($schema->hasTable('openregister_file_texts') === true) {
-			$table = $schema->getTable('openregister_file_texts');
-
-			if ($table->hasColumn('chunks_json') === false) {
-				$table->addColumn(
-					'chunks_json',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'JSON-encoded array of text chunks with metadata',
-					]
-				);
-				$output->info(message: '✅ Added chunks_json column to file_texts table');
-				$updated = true;
-			}
-
-			if ($table->hasColumn('chunks_json') === true && $updated === false) {
-				$output->info(message: 'ℹ️  chunks_json column already exists in file_texts table');
-			}
-		}//end if
-
 		if ($schema->hasTable('openregister_file_texts') === false) {
 			$output->warning(message: '⚠️  openregister_file_texts table does not exist');
-		}//end if
-
-		if ($updated === false) {
 			return $schema;
 		}
 
+		$this->addChunksColumn(schema: $schema, output: $output);
+
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the chunks column to the file texts table unless it is there, and say which.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output handler.
+	 *
+	 * @return void
+	 */
+	private function addChunksColumn(ISchemaWrapper $schema, IOutput $output): void {
+		$table = $schema->getTable('openregister_file_texts');
+		if ($table->hasColumn('chunks_json') === true) {
+			$output->info(message: 'ℹ️  chunks_json column already exists in file_texts table');
+			return;
+		}
+
+		$table->addColumn('chunks_json', Types::TEXT, self::COLUMN_OPTIONS);
+		$output->info(message: '✅ Added chunks_json column to file_texts table');
+	}//end addChunksColumn()
 
 	/**
 	 * Post-schema change hook

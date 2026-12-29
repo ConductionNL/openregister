@@ -92,38 +92,6 @@ class ObjectsTool extends AbstractTool {
 	}//end getDescription()
 
 	/**
-	 * The function definitions, one row each: [name, subject, action,
-	 * description, [parameter => [type, description]], required], expanded
-	 * by {@see ToolFunctionTable::expand()}.
-	 *
-	 * @var array<int, array<int, mixed>>
-	 */
-	protected const FUNCTIONS = [
-		['search_objects', 'object', 'search', 'Search for objects with optional filters', [
-			'query' => ['string', 'Search query text (optional)'],
-			'register' => ['string', 'Filter by register ID (optional)'],
-			'schema' => ['string', 'Filter by schema ID (optional)'],
-			'limit' => ['integer', 'Maximum number of results (default: 20)'],
-			'offset' => ['integer', 'Number of results to skip (default: 0)'],
-		], []],
-		['get_object', 'object', 'get', 'Get details about a specific object by ID or UUID', [
-			'id' => ['string', 'The object ID or UUID to retrieve'],
-		], ['id']],
-		['create_object', 'object', 'create', 'Create a new object with data', [
-			'register' => ['string', 'The register ID where the object should be created'],
-			'schema' => ['string', 'The schema ID that defines the object structure'],
-			'data' => ['object', 'The object data conforming to the schema'],
-		], ['register', 'schema', 'data']],
-		['update_object', 'object', 'update', 'Update an existing object', [
-			'id' => ['string', 'The object ID to update'],
-			'data' => ['object', 'The updated object data (partial updates supported)'],
-		], ['id', 'data']],
-		['delete_object', 'object', 'delete', 'Delete an object by ID', [
-			'id' => ['string', 'The object ID to delete'],
-		], ['id']],
-	];
-
-	/**
 	 * Execute a function
 	 *
 	 * @param string $functionName Function name
@@ -370,34 +338,29 @@ class ObjectsTool extends AbstractTool {
 	 * @psalm-return array{success: true, message: string, data: mixed}
 	 */
 	private function saveNew(array $scope, array $data): array {
-		$objectData = array_merge(
-			$data,
-			[
-				'@self' => [
-					'register' => $scope['register'],
-					'schema' => $scope['schema'],
-				],
-			]
-		);
+		$objectData = array_merge($data, ['@self' => ['register' => $scope['register'], 'schema' => $scope['schema']]]);
+		$target     = new ObjectFindTarget(register: (int)$scope['register'], schema: (int)$scope['schema']);
+		$object     = $this->objectService->saveObject(object: $objectData, options: new ObjectSaveOptions(target: $target));
 
-		$object = $this->objectService->saveObject(
-			object: $objectData,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: (int)$scope['register'], schema: (int)$scope['schema'])
-			)
-		);
-
-		return $this->formatSuccess(
-			data: [
-				'id' => $object->getId(),
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'data' => $object->getObject(),
-			],
-			message: 'Object created successfully'
-		);
+		return $this->formatSuccess(data: self::savedObject(object: $object), message: 'Object created successfully');
 	}//end saveNew()
+
+	/**
+	 * The row a create or an update answers with: identity, place and data.
+	 *
+	 * @param ObjectEntity $object The saved object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function savedObject(ObjectEntity $object): array {
+		return [
+			'id' => $object->getId(),
+			'uuid' => $object->getUuid(),
+			'register' => $object->getRegister(),
+			'schema' => $object->getSchema(),
+			'data' => $object->getObject(),
+		];
+	}//end savedObject()
 
 	/**
 	 * Update an existing object
@@ -434,16 +397,7 @@ class ObjectsTool extends AbstractTool {
 			)
 		);
 
-		return $this->formatSuccess(
-			data: [
-				'id' => $object->getId(),
-				'uuid' => $object->getUuid(),
-				'register' => $object->getRegister(),
-				'schema' => $object->getSchema(),
-				'data' => $object->getObject(),
-			],
-			message: 'Object updated successfully'
-		);
+		return $this->formatSuccess(data: self::savedObject(object: $object), message: 'Object updated successfully');
 	}//end updateObject()
 
 	/**

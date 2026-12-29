@@ -61,7 +61,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
@@ -76,15 +76,14 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	}//end testTheFollowsPortIsTheWatcherService()
 
 	/**
-	 * The watcher and watch-marker ports are bound here, by the area that owns the watcher
-	 * service, to the same class as the watcher service, and not by the flow wiring.
+	 * The watcher and watch-marker ports are bound here, in the Notifications area's own map, not in the flow area's.
 	 *
 	 * @return void
 	 */
-	public function testTheWatcherPortsAreBoundByTheirOwnArea(): void {
+	public function testTheWatcherPortsAreBoundInThisMap(): void {
 		foreach ([ObjectWatchersInterface::class, ObjectWatchMarkersInterface::class] as $port) {
-			$this->assertSame(WatcherService::class, NotificationsServiceRegistrar::BINDINGS[$port] ?? null, $port);
-			$this->assertArrayNotHasKey($port, FlowWiring::BINDINGS, $port);
+			$this->assertSame(expected: WatcherService::class, actual: NotificationsServiceRegistrar::BINDINGS[$port]);
+			$this->assertArrayNotHasKey(key: $port, array: FlowWiring::bindings());
 		}
-	}//end testTheWatcherPortsAreBoundByTheirOwnArea()
+	}//end testTheWatcherPortsAreBoundInThisMap()
 }//end class

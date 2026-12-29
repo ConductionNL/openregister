@@ -1,62 +1,99 @@
 <?php
 
 /**
- * HarvestedWrite: the payload a harvest writes and the local object it overwrites.
+ * Tests for the payload a harvest writes and the local object it overwrites.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Sync
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * @version GIT: <git-id>
  *
- * @link https://www.OpenRegister.app
- *
- * @spec openspec/changes/unit-test-coverage/tasks.md
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use Error;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Sync\HarvestedWrite;
+use OCA\OpenRegister\Service\Sync\ResolutionStep;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestedWrite
+ * A write carries its payload and its local object; a resolution step builds one from its own local object.
+ *
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class HarvestedWriteTest extends TestCase {
 
-	public function testAWriteWithoutALocalObjectCreatesOne(): void {
-		$write = new HarvestedWrite(payload: ['title' => 'Permit 12'], local: null);
-
-		self::assertSame(['title' => 'Permit 12'], $write->payload);
-		self::assertNull($write->local);
-	}
-
-	public function testAWriteOverALocalObjectKeepsThatSameObject(): void {
+	/**
+	 * A write keeps the payload and the local object it was given.
+	 *
+	 * @return void
+	 */
+	public function testAWriteKeepsItsPayloadAndLocalObject(): void {
 		$local = new ObjectEntity();
-		$local->setUuid('5b1f0c2e-3d4a-4b6c-8e9f-0a1b2c3d4e5f');
+		$write = new HarvestedWrite(payload: ['title' => 'Harvested'], local: $local);
 
-		$write = new HarvestedWrite(payload: ['title' => 'Permit 12, merged'], local: $local);
+		$this->assertSame(['title' => 'Harvested'], $write->payload);
+		$this->assertSame($local, $write->local);
+	}//end testAWriteKeepsItsPayloadAndLocalObject()
 
-		self::assertSame($local, $write->local);
-		self::assertSame('5b1f0c2e-3d4a-4b6c-8e9f-0a1b2c3d4e5f', $write->local->getUuid());
-		self::assertSame(['title' => 'Permit 12, merged'], $write->payload);
-	}
+	/**
+	 * A write without a local object creates a new one.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutALocalObjectCreatesANewOne(): void {
+		$write = new HarvestedWrite(payload: ['title' => 'New'], local: null);
 
-	public function testTheWriteCannotBeChangedAfterItIsDecided(): void {
-		$write = new HarvestedWrite(payload: ['title' => 'Permit 12'], local: null);
+		$this->assertNull($write->local);
+	}//end testAWriteWithoutALocalObjectCreatesANewOne()
+
+	/**
+	 * A resolution step writes the given payload over its own local object.
+	 *
+	 * @return void
+	 */
+	public function testAStepWritesThePayloadOverItsLocalObject(): void {
+		$local = new ObjectEntity();
+		$step  = new ResolutionStep(action: 'merge', fields: ['title' => 'harvested'], local: $local);
+
+		$write = $step->writing(['title' => 'Merged']);
+
+		$this->assertSame(['title' => 'Merged'], $write->payload);
+		$this->assertSame($local, $write->local);
+	}//end testAStepWritesThePayloadOverItsLocalObject()
+
+	/**
+	 * A resolution step with no linked object writes a new one.
+	 *
+	 * @return void
+	 */
+	public function testAStepWithoutALocalObjectWritesANewOne(): void {
+		$step = new ResolutionStep(action: 'use-harvested', fields: [], local: null);
+
+		$this->assertNull($step->writing(['title' => 'Fresh'])->local);
+	}//end testAStepWithoutALocalObjectWritesANewOne()
+
+	/**
+	 * A write cannot be changed once it is built.
+	 *
+	 * @return void
+	 */
+	public function testAWriteCannotBeChangedOnceBuilt(): void {
+		$write = new HarvestedWrite(payload: ['title' => 'Harvested'], local: null);
 
 		$this->expectException(Error::class);
 		$write->payload = [];
-	}
-}
+	}//end testAWriteCannotBeChangedOnceBuilt()
+}//end class

@@ -23,7 +23,7 @@ use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\Object\ObjectSlugChangeSet;
 use OCA\OpenRegister\Service\Object\RelationLoadRun;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Object\RelationLoadRun
  * @covers \OCA\OpenRegister\Service\Object\ObjectSlugChangeSet
- * @covers \OCA\OpenRegister\Service\Consent\ConsentPropertyWrite
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite
  * @covers \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema

@@ -65,6 +65,6 @@ class PdfReportWriter {
 
 		$html = $this->htmlWriter->write(dashboard: $dashboard, resolvedWidgets: $resolvedWidgets);
 
-		return $this->pdfConverter->htmlToPdf(html: $html, landscape: false);
+		return $this->pdfConverter->htmlToPdf(html: $html);
 	}//end write()
 }//end class

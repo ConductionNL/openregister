@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbApiReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbApiClient::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\NocoDbSession::class)]
 final class NocoDbConnectionTest extends TestCase {

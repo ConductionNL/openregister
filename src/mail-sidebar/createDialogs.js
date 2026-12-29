@@ -39,14 +39,21 @@ export function offeredCreateDialogs() {
  * @return {boolean}
  */
 function names(wanted, known) {
-	if (wanted === undefined || wanted === null || !known) return false
+	if (!known || isMissing(wanted)) return false
 	const value = String(wanted)
 	return [known.slug, known.id, known.uuid].some(
-		(candidate) =>
-			candidate !== undefined
-			&& candidate !== null
-			&& String(candidate) === value,
+		(candidate) => !isMissing(candidate) && String(candidate) === value,
 	)
+}
+
+/**
+ * Whether a slug-or-id is absent (undefined or null).
+ *
+ * @param {string|number|null|undefined} value The slug or id.
+ * @return {boolean}
+ */
+function isMissing(value) {
+	return value === undefined || value === null
 }
 
 /**

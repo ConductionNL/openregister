@@ -32,8 +32,8 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\Support\ConflictVeto;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Service\Object\RetentionDestructionInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -100,12 +100,7 @@ class StateDeleteGuardListener implements IEventListener {
 		}
 
 		$object = $event->getObject();
-		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
-			return;
-		}
-
-		$block = self::refusingBlock(schema: $schema, data: $object->getObject());
+		$block  = $this->refusingBlockOf(object: $object);
 		if ($block === null) {
 			return;
 		}
@@ -116,6 +111,22 @@ class StateDeleteGuardListener implements IEventListener {
 			detail: ['state' => $block['state'], 'uuid' => $object->getUuid()]
 		);
 	}//end handle()
+
+	/**
+	 * The lifecycle block that refuses deleting the object in its current state, or null.
+	 *
+	 * @param ObjectEntity $object The object about to be deleted.
+	 *
+	 * @return array{state: string, message: string}|null
+	 */
+	private function refusingBlockOf(ObjectEntity $object): ?array {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
+			return null;
+		}
+
+		return self::refusingBlock(schema: $schema, data: $object->getObject());
+	}//end refusingBlockOf()
 
 	/**
 	 * The object's schema, or null when it names none or the schema does not load.

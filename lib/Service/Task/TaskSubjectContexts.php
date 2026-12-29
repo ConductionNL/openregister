@@ -179,7 +179,7 @@ final class TaskSubjectContexts {
 	 */
 	private function contextRow(array $serialised): ?array {
 		$self = self::selfOf(serialised: $serialised);
-		$uuid = trim((string)($self['id'] ?? ($serialised['id'] ?? ($serialised['uuid'] ?? ''))));
+		$uuid = trim((string)self::subjectUuid(self: $self, serialised: $serialised));
 		if ($uuid === '') {
 			return null;
 		}
@@ -188,10 +188,34 @@ final class TaskSubjectContexts {
 			'uuid' => $uuid,
 			'register' => ($self['register'] ?? ($serialised['register'] ?? null)),
 			'schema' => ($self['schema'] ?? ($serialised['schema'] ?? null)),
-			'title' => ($self['name'] ?? ($serialised['name'] ?? ($serialised['title'] ?? null))),
+			'title' => self::subjectTitle(self: $self, serialised: $serialised),
 			'identifier' => $this->subjectIdentifier(serialised: $serialised),
 		];
 	}//end contextRow()
+
+	/**
+	 * The subject's uuid: the `@self` id, else its `id`, else its `uuid`; empty when none is set.
+	 *
+	 * @param array<string, mixed> $self       The `@self` block.
+	 * @param array<string, mixed> $serialised The object's serialised form.
+	 *
+	 * @return mixed The uuid as stored.
+	 */
+	private static function subjectUuid(array $self, array $serialised): mixed {
+		return ($self['id'] ?? ($serialised['id'] ?? ($serialised['uuid'] ?? '')));
+	}//end subjectUuid()
+
+	/**
+	 * The subject's title: the `@self` name, else its `name`, else its `title`; null when none is set.
+	 *
+	 * @param array<string, mixed> $self       The `@self` block.
+	 * @param array<string, mixed> $serialised The object's serialised form.
+	 *
+	 * @return mixed The title as stored.
+	 */
+	private static function subjectTitle(array $self, array $serialised): mixed {
+		return ($self['name'] ?? ($serialised['name'] ?? ($serialised['title'] ?? null)));
+	}//end subjectTitle()
 
 	/**
 	 * A serialised object's `@self` block, or an empty one.

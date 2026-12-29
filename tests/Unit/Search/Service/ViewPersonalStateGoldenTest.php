@@ -21,13 +21,15 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\PersonalStateSectionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Search\Service\PersonalViews;
 use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
+use OCA\OpenRegister\Service\UserMigration\PersonalStateRestore;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -50,13 +52,12 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateWatchImport
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStatePreferenceImport
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Service\UserMigration\RegisterReferences
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
+ * @uses \OCA\OpenRegister\Search\Service\PersonalViews
  */
 final class ViewPersonalStateGoldenTest extends TestCase {
 
@@ -222,13 +223,15 @@ final class ViewPersonalStateGoldenTest extends TestCase {
 	public function testTheMigratorsViewsArchiveIsPinned(): void {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
+		$stores = new PersonalStateStores(
+			reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
+			references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
+			follows: $this->createMock(ObjectFollowsInterface::class),
+			views: new PersonalViews(db: $this->db(rows: self::ROWS), views: $this->views)
+		);
 		$migrator = new PersonalStateMigrator(
-			stores: new PersonalStateStores(
-				reader: new PersonalStateReader(db: $this->db(rows: self::ROWS)),
-				references: new RegisterReferences(registers: $this->registers, schemas: $this->schemas),
-				follows: $this->createMock(ObjectFollowsInterface::class)
-			),
-			views: $this->views,
+			stores: $stores,
+			restore: new PersonalStateRestore(stores: $stores),
 			l10n: $l10n
 		);
 		$user = $this->createMock(IUser::class);

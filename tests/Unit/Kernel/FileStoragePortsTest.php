@@ -93,8 +93,8 @@ final class FileStoragePortsTest extends TestCase {
 	}
 
 	public function testFilesBindsTheFileRecordsPortToItsMapper(): void {
-		$this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[ObjectFileRecordsInterface::class]);
-		$this->assertSame(FilesRegistrar::BINDINGS[FileMapperInterface::class], FilesRegistrar::BINDINGS[ObjectFileRecordsInterface::class]);
+		$this->assertSame(FileMapper::class, FilesRegistrar::bindings()[ObjectFileRecordsInterface::class]);
+		$this->assertSame(FilesRegistrar::bindings()[FileMapperInterface::class], FilesRegistrar::bindings()[ObjectFileRecordsInterface::class]);
 	}
 
 	public function testTheFileNodeAndFolderPortsBindToTheFileService(): void {
@@ -143,7 +143,7 @@ final class FileStoragePortsTest extends TestCase {
 		$folders->expects($this->once())->method('getObjectFolder')->with($this->identicalTo($object))->willReturn($folder);
 
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('deleteObjectEntity')->willReturn($object);
+		$mapper->method('deleteObjectIn')->willReturn($object);
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
 		$logger = $this->createMock(LoggerInterface::class);
