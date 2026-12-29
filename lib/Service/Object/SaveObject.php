@@ -2144,7 +2144,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = OwnIdProperty::split($data, $schema, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
+		[$uuid, $selfData, $data] = OwnIdProperty::splitFor(schema: $schema)($data, fn (array $d): array => self::splitSelfData(data: $d, uuid: $options->uuid));
 		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
 
 		$call = new ObjectSaveCall();
@@ -2364,7 +2364,8 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$healed = [];
-		$this->healNestedSaveTable(target: new NestedHealTarget(register: $call->register, schema: $call->schema), healed: $healed);
+		$target = new NestedHealTarget(table: new RegisterSchema(register: $call->register, schema: $call->schema));
+		$this->healNestedSaveTable(target: $target, healed: $healed);
 	}//end healNestedSaveTables()
 
 	/**

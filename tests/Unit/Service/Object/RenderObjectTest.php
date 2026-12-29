@@ -791,7 +791,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A reference that names no schema is looked up once per render, not once per row.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testGetSchemaRemembersAMiss(): void {
 		$this->schemaMapper->expects($this->once())
@@ -807,7 +807,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A remembered miss is forgotten with the rest of the render caches.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testClearCacheForgetsARememberedMiss(): void {
 		$schema = $this->createSchema(5);
