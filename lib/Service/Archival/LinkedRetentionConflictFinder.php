@@ -41,7 +41,7 @@ use Throwable;
  * list is not a conflict: it goes with the entry. Lookups run without RBAC and
  * multitenancy, as the retention pass does.
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 class LinkedRetentionConflictFinder {
 
@@ -93,7 +93,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array{conflicts: array<int, array<string, mixed>>, truncated: bool}> By entry uuid.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function forList(array $entries, array $referencing): array {
 		$this->archives = [];
@@ -121,7 +121,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array{conflicts: array<int, array<string, mixed>>, truncated: bool}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function entryConflicts(ObjectEntity $entry, array $offList): array {
 		$incoming = $offList['incoming'];
@@ -147,7 +147,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function outgoingOff(ObjectEntity $entry, array $onList): array {
 		return array_values(array_filter($this->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false));
@@ -186,7 +186,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<string, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function linksFrom(ReferencingSchema $source, array $uuids): array {
 		$byEntry = [];
@@ -219,7 +219,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<int, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function withFullRecords(array $byEntry, array $onList): array {
 		// A link on the list itself is dropped afterwards; it needs no read.
@@ -489,7 +489,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
 		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);

@@ -31,7 +31,7 @@ use Throwable;
 /**
  * Refuses a scheme migration while another migration of the same sequence runs.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 class IdentifierSchemeMigrationRunningException extends RuntimeException {
 
@@ -42,7 +42,7 @@ class IdentifierSchemeMigrationRunningException extends RuntimeException {
 	 * @param IdentifierSchemeRun|null $running  The run already migrating it, when it could be read.
 	 * @param Throwable|null           $previous The store failure that revealed it, if any.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(
 		string $sequence,
@@ -71,7 +71,7 @@ class IdentifierSchemeMigrationRunningException extends RuntimeException {
 	 *
 	 * @return IdentifierSchemeRun|null
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function getRunning(): ?IdentifierSchemeRun {
 		return $this->running;
