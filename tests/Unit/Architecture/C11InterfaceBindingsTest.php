@@ -12,9 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
-use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Mcp\McpProviderDiscovery;
@@ -23,8 +21,6 @@ use OCA\OpenRegister\Mcp\Service\ChatService;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
 use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
-use OCA\OpenRegister\Notifications\Db\MessageMapper;
-use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -50,8 +46,6 @@ final class C11InterfaceBindingsTest extends TestCase {
 		AgentMapperInterface::class                   => AgentMapper::class,
 		ChatServiceInterface::class                   => ChatService::class,
 		ContextChatSubmissionListenerInterface::class => ContextChatSubmissionListener::class,
-		ConversationMapperInterface::class            => ConversationMapper::class,
-		MessageMapperInterface::class                 => MessageMapper::class,
 		ToolRegistryInterface::class                  => ToolRegistry::class,
 	];
 

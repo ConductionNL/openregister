@@ -33,7 +33,7 @@ class McpRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(6, $expected);
+        $this->assertCount(4, $expected);
 
         // The listener contracts the ordered listener list registers come next.
         foreach (McpRegistrar::LISTENER_BINDINGS as $contract => $service) {
@@ -41,7 +41,7 @@ class McpRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(8, $expected);
+        $this->assertCount(6, $expected);
 
         // The factory-registered McpToolsService is aliased after the autowired bindings.
         foreach (McpWiring::FACTORY_BINDINGS as $contract => $service) {
@@ -49,7 +49,7 @@ class McpRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(9, $expected);
+        $this->assertCount(7, $expected);
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 }//end class

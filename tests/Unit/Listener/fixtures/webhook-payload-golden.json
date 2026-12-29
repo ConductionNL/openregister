@@ -170,63 +170,6 @@
             }
         ]
     ],
-    "OCA\\OpenRegister\\Event\\ConversationCreatedEvent": [
-        [
-            "debug",
-            "[WebhookEventListener] Processing event for webhooks",
-            "ConversationCreatedEvent"
-        ],
-        [
-            "dispatch",
-            "ConversationCreatedEvent",
-            {
-                "objectType": "conversation",
-                "action": "created",
-                "conversation": {
-                    "entity": "ConversationInterface",
-                    "from": "getConversation"
-                }
-            }
-        ]
-    ],
-    "OCA\\OpenRegister\\Event\\ConversationDeletedEvent": [
-        [
-            "debug",
-            "[WebhookEventListener] Processing event for webhooks",
-            "ConversationDeletedEvent"
-        ],
-        [
-            "dispatch",
-            "ConversationDeletedEvent",
-            {
-                "objectType": "conversation",
-                "action": "deleted",
-                "conversation": {
-                    "entity": "ConversationInterface",
-                    "from": "getConversation"
-                }
-            }
-        ]
-    ],
-    "OCA\\OpenRegister\\Event\\ConversationUpdatedEvent": [
-        [
-            "debug",
-            "[WebhookEventListener] Processing event for webhooks",
-            "ConversationUpdatedEvent"
-        ],
-        [
-            "dispatch",
-            "ConversationUpdatedEvent",
-            {
-                "objectType": "conversation",
-                "action": "updated",
-                "conversation": {
-                    "entity": "ConversationInterface",
-                    "from": "getConversation"
-                }
-            }
-        ]
-    ],
     "OCA\\OpenRegister\\Event\\ObjectCreatedEvent": [
         [
             "debug",

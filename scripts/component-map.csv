@@ -1065,9 +1065,6 @@ Event/CaseItemTransitionedEvent.php,33,Event,Event,Event/CaseItemTransitionedEve
 Event/ConfigurationCreatedEvent.php,14,Event,Event,Event/ConfigurationCreatedEvent.php,0,,Kernel
 Event/ConfigurationDeletedEvent.php,14,Event,Event,Event/ConfigurationDeletedEvent.php,0,,Kernel
 Event/ConfigurationUpdatedEvent.php,22,Event,Event,Event/ConfigurationUpdatedEvent.php,0,,Kernel
-Event/ConversationCreatedEvent.php,14,Event,Event,Event/ConversationCreatedEvent.php,0,,Kernel
-Event/ConversationDeletedEvent.php,14,Event,Event,Event/ConversationDeletedEvent.php,0,,Kernel
-Event/ConversationUpdatedEvent.php,22,Event,Event,Event/ConversationUpdatedEvent.php,0,,Kernel
 Event/CredentialReferencesEvent.php,,Event,,,,,Integrations
 Event/CredentialRelinkRequiredEvent.php,26,Event,Event,Event/CredentialRelinkRequiredEvent.php,0,,Integrations
 Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEvent.php,0,,Core
@@ -1613,8 +1610,6 @@ Mcp/Controller/Support/McpServerDomain.php,16,Mcp,Mcp,Mcp/Controller/Support/Mcp
 Mcp/Controller/Support/McpServerPlatform.php,12,Mcp,Mcp,Mcp/Controller/Support/McpServerPlatform.php,0,,Integrations
 Mcp/Db/Agent.php,171,Mcp,Mcp,Mcp/Db/Agent.php,59,156,Integrations
 Mcp/Db/AgentMapper.php,229,Mcp,Mcp,Mcp/Db/AgentMapper.php,43,89,Integrations
-Mcp/Db/Conversation.php,53,Mcp,Mcp,Mcp/Db/Conversation.php,6,377,Integrations
-Mcp/Db/ConversationMapper.php,210,Mcp,Mcp,Mcp/Db/ConversationMapper.php,7,122,Integrations
 Mcp/IMcpScannableServices.php,6,Mcp,Mcp,Mcp/IMcpScannableServices.php,35,,Integrations
 Mcp/IMcpToolProvider.php,8,Mcp,Mcp,Mcp/IMcpToolProvider.php,83,,Integrations
 Mcp/Listener/ContextChatSubmissionListener.php,222,Mcp,Mcp,Mcp/Listener/ContextChatSubmissionListener.php,0,100,Integrations
@@ -1709,9 +1704,6 @@ Notifications/Db/EntryReference.php,36,Notifications,Notifications,Notifications
 Notifications/Db/EntryReferenceMapper.php,29,Notifications,Notifications,Notifications/Db/EntryReferenceMapper.php,0,,Notifications
 Notifications/Db/EntryClosure.php,,Notifications,,,,,Notifications
 Notifications/Db/EntryClosureMapper.php,,Notifications,,,,,Notifications
-Notifications/Db/Message.php,47,Notifications,Notifications,Notifications/Db/Message.php,0,404,Integrations
-Notifications/Db/MessageMapper.php,63,Notifications,Notifications,Notifications/Db/MessageMapper.php,0,353,Integrations
-Notifications/Db/MessageMapperInterface.php,15,Notifications,Notifications,Notifications/Db/MessageMapperInterface.php,0,,Integrations
 Notifications/Db/NotificationBroadcast.php,44,Notifications,Notifications,Notifications/Db/NotificationBroadcast.php,0,,Notifications
 Notifications/Db/NotificationBroadcastMapper.php,84,Notifications,Notifications,Notifications/Db/NotificationBroadcastMapper.php,0,,Notifications
 Notifications/Db/NotificationBroadcastReceipt.php,24,Notifications,Notifications,Notifications/Db/NotificationBroadcastReceipt.php,0,,Notifications
@@ -4570,7 +4562,6 @@ Db/XwikiLinkMapperInterface.php,,Db,,,,,Integrations
 Event/AbstractAgentEvent.php,,Event,,,,,Kernel
 Event/AbstractApplicationEvent.php,,Event,,,,,Kernel
 Event/AbstractConfigurationEvent.php,,Event,,,,,Kernel
-Event/AbstractConversationEvent.php,,Event,,,,,Kernel
 Event/AbstractDecisionRequestEvent.php,,Event,,,,,Processes
 Event/AbstractObjectEntityEvent.php,,Event,,,,,Kernel
 Event/AbstractOrganisationEvent.php,,Event,,,,,Kernel

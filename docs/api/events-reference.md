@@ -25,7 +25,6 @@ All OpenRegister events follow a consistent structure:
 - [Source Events](#source-events)
 - [Configuration Events](#configuration-events)
 - [View Events](#view-events)
-- [Conversation Events](#conversation-events)
 - [Organisation Events](#organisation-events)
 
 ---
@@ -642,55 +641,6 @@ $event->getOldView();
 
 // Deleted
 $event->getView();
-```
-
----
-
-## Conversation Events
-
-### ConversationCreatedEvent
-
-**Event Class**: `OCA\OpenRegister\Event\ConversationCreatedEvent`
-
-**When Triggered**: After a new conversation is created.
-
-**Payload Structure**:
-
-```json
-{
-  "event": "OCA\\OpenRegister\\Event\\ConversationCreatedEvent",
-  "data": {
-    "conversation": {
-      "id": 1,
-      "uuid": "conversation-uuid",
-      "title": "Support Ticket #123",
-      "messages": [],
-      "created": "2024-01-15T10:00:00+00:00",
-      "updated": "2024-01-15T10:00:00+00:00"
-    }
-  }
-}
-```
-
-**PHP Access**:
-
-```php
-$event->getConversation(); // Returns Conversation entity
-```
-
----
-
-### ConversationUpdatedEvent / ConversationDeletedEvent
-
-**PHP Access**:
-
-```php
-// Updated
-$event->getNewConversation();
-$event->getOldConversation();
-
-// Deleted
-$event->getConversation();
 ```
 
 ---

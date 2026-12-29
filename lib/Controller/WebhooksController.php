@@ -339,32 +339,6 @@ class WebhooksController extends Controller {
 			'properties' => ['view'],
 		],
 
-		// Conversation events.
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationCreatedEvent',
-			'name' => 'Conversation Created',
-			'description' => 'Triggered after a conversation is created',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['conversation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationUpdatedEvent',
-			'name' => 'Conversation Updated',
-			'description' => 'Triggered after a conversation is updated',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['newConversation', 'oldConversation'],
-		],
-		[
-			'class' => 'OCA\OpenRegister\Event\ConversationDeletedEvent',
-			'name' => 'Conversation Deleted',
-			'description' => 'Triggered after a conversation is deleted',
-			'category' => 'Conversation',
-			'type' => 'after',
-			'properties' => ['conversation'],
-		],
-
 		// Organisation events.
 		[
 			'class' => 'OCA\OpenRegister\Event\OrganisationCreatedEvent',

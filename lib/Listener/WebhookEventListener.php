@@ -37,9 +37,6 @@ use OCA\OpenRegister\Event\ApplicationUpdatedEvent;
 use OCA\OpenRegister\Event\ConfigurationCreatedEvent;
 use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
 use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
-use OCA\OpenRegister\Event\ConversationCreatedEvent;
-use OCA\OpenRegister\Event\ConversationDeletedEvent;
-use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -113,9 +110,6 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 		ViewCreatedEvent::class => ['view', 'created', 'getView'],
 		ViewUpdatedEvent::class => ['view', 'updated', 'getView'],
 		ViewDeletedEvent::class => ['view', 'deleted', 'getView'],
-		ConversationCreatedEvent::class => ['conversation', 'created', 'getConversation'],
-		ConversationUpdatedEvent::class => ['conversation', 'updated', 'getConversation'],
-		ConversationDeletedEvent::class => ['conversation', 'deleted', 'getConversation'],
 		OrganisationCreatedEvent::class => ['organisation', 'created', 'getOrganisation'],
 		OrganisationUpdatedEvent::class => ['organisation', 'updated', 'getOrganisation'],
 		OrganisationDeletedEvent::class => ['organisation', 'deleted', 'getOrganisation'],

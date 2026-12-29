@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun;
-use OCA\OpenRegister\Mcp\Db\ConversationColumns;
 use OCA\OpenRegister\Service\File\FileServicePlatform;
 use OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope;
 use OCP\Files\IRootFolder;
@@ -204,18 +203,6 @@ class MiscCarriersDirectTest extends TestCase
         $this->assertSame(['zaaknummer' => ['pattern' => 'Z-{seq}']], $run->declarations);
         $this->assertSame(['titel' => 'Bouwvergunning'], $run->data);
         $this->assertSame($now, $run->now);
-    }
-
-    public function testConversationColumnsTypeEveryStoredField(): void
-    {
-        $this->assertSame('string', ConversationColumns::TYPES['uuid']);
-        $this->assertSame('integer', ConversationColumns::TYPES['agentId']);
-        $this->assertSame('json', ConversationColumns::TYPES['metadata']);
-        foreach (['deletedAt', 'created', 'updated'] as $field) {
-            $this->assertSame('datetime', ConversationColumns::TYPES[$field], $field);
-        }
-
-        $this->assertSame([], array_diff(array_unique(ConversationColumns::TYPES), ['string', 'integer', 'json', 'datetime']));
     }
 
     /**

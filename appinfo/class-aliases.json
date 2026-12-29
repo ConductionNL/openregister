@@ -471,16 +471,6 @@
 			"eager": false,
 			"service": true
 		},
-		"OCA\\OpenRegister\\Db\\Message": {
-			"class": "OCA\\OpenRegister\\Notifications\\Db\\Message",
-			"eager": false,
-			"service": true
-		},
-		"OCA\\OpenRegister\\Db\\MessageMapper": {
-			"class": "OCA\\OpenRegister\\Notifications\\Db\\MessageMapper",
-			"eager": false,
-			"service": true
-		},
 		"OCA\\OpenRegister\\Db\\NotificationBroadcast": {
 			"class": "OCA\\OpenRegister\\Notifications\\Db\\NotificationBroadcast",
 			"eager": false,
@@ -1658,16 +1648,6 @@
 		},
 		"OCA\\OpenRegister\\Db\\AgentMapper": {
 			"class": "OCA\\OpenRegister\\Mcp\\Db\\AgentMapper",
-			"eager": true,
-			"service": true
-		},
-		"OCA\\OpenRegister\\Db\\Conversation": {
-			"class": "OCA\\OpenRegister\\Mcp\\Db\\Conversation",
-			"eager": true,
-			"service": true
-		},
-		"OCA\\OpenRegister\\Db\\ConversationMapper": {
-			"class": "OCA\\OpenRegister\\Mcp\\Db\\ConversationMapper",
 			"eager": true,
 			"service": true
 		},

@@ -883,7 +883,7 @@ class WebhooksControllerTest extends TestCase {
 		$expectedCategories = [
 			'Object', 'Register', 'Schema', 'Application',
 			'Agent', 'Source', 'Configuration', 'View',
-			'Conversation', 'Organisation',
+			'Organisation',
 		];
 		foreach ($expectedCategories as $expected) {
 			$this->assertContains($expected, $categories, "Missing category: $expected");

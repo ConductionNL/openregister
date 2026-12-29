@@ -16,7 +16,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Register;
@@ -26,7 +25,6 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Event\ConfigurationCreatedEvent;
 use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
 use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
-use OCA\OpenRegister\Event\ConversationCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -1216,19 +1214,6 @@ class SettingsHandlersIntegrationTest extends TestCase {
 	public function testHandleViewCreatedEvent(): void {
 		$view = new View();
 		$event = new ViewCreatedEvent($view);
-
-		$this->webhookListener->handle($event);
-		$this->assertTrue(true);
-	}
-
-	/**
-	 * Test handle with ConversationCreatedEvent
-	 *
-	 * @return void
-	 */
-	public function testHandleConversationCreatedEvent(): void {
-		$conv = new Conversation();
-		$event = new ConversationCreatedEvent($conv);
 
 		$this->webhookListener->handle($event);
 		$this->assertTrue(true);

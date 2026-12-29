@@ -5,7 +5,6 @@ namespace OCA\OpenRegister\Tests\Unit\Event;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Register;
@@ -21,9 +20,6 @@ use OCA\OpenRegister\Event\ApplicationUpdatedEvent;
 use OCA\OpenRegister\Event\ConfigurationCreatedEvent;
 use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
 use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
-use OCA\OpenRegister\Event\ConversationCreatedEvent;
-use OCA\OpenRegister\Event\ConversationDeletedEvent;
-use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -58,8 +54,6 @@ class SimpleCrudEventsTest extends TestCase {
 			'ApplicationDeletedEvent' => [ApplicationDeletedEvent::class, Application::class, 'getApplication'],
 			'ConfigurationCreatedEvent' => [ConfigurationCreatedEvent::class, Configuration::class, 'getConfiguration'],
 			'ConfigurationDeletedEvent' => [ConfigurationDeletedEvent::class, Configuration::class, 'getConfiguration'],
-			'ConversationCreatedEvent' => [ConversationCreatedEvent::class, Conversation::class, 'getConversation'],
-			'ConversationDeletedEvent' => [ConversationDeletedEvent::class, Conversation::class, 'getConversation'],
 			'ObjectCreatedEvent' => [ObjectCreatedEvent::class, ObjectEntity::class, 'getObject'],
 			'ObjectDeletedEvent' => [ObjectDeletedEvent::class, ObjectEntity::class, 'getObject'],
 			'OrganisationCreatedEvent' => [OrganisationCreatedEvent::class, Organisation::class, 'getOrganisation'],
@@ -82,7 +76,6 @@ class SimpleCrudEventsTest extends TestCase {
 		return [
 			'AgentUpdatedEvent' => [AgentUpdatedEvent::class, Agent::class, 'getNewAgent', 'getOldAgent'],
 			'ApplicationUpdatedEvent' => [ApplicationUpdatedEvent::class, Application::class, 'getNewApplication', 'getOldApplication'],
-			'ConversationUpdatedEvent' => [ConversationUpdatedEvent::class, Conversation::class, 'getNewConversation', 'getOldConversation'],
 			'OrganisationUpdatedEvent' => [OrganisationUpdatedEvent::class, Organisation::class, 'getNewOrganisation', 'getOldOrganisation'],
 			'RegisterUpdatedEvent' => [RegisterUpdatedEvent::class, Register::class, 'getNewRegister', 'getOldRegister'],
 			'SchemaUpdatedEvent' => [SchemaUpdatedEvent::class, Schema::class, 'getNewSchema', 'getOldSchema'],

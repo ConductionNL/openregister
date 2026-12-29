@@ -23,14 +23,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
-use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
 use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapperPlatform;
-use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -41,8 +38,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins the SQL and the results of the agent organisation listing and the
- * conversation owner listings, counts and title lookup.
+ * Pins the SQL and the results of the agent organisation listing.
  *
  * The agent listing is an access path: a private agent is returned only to
  * its owner or an invited user, and every agent in the page is returned when
@@ -60,28 +56,11 @@ class McpMapperListingGoldenTest extends TestCase {
 		];
 	}//end agentRows()
 
-	private static function conversationCalls(): array {
-		return [
-			'findByUser defaults' => ['findByUser', ['userId' => 'alice'], [[['id' => 1, 'uuid' => 'c1']]]],
-			'findByUser org, deleted, page' => ['findByUser', ['userId' => 'alice', 'organisation' => 'org-1', 'includeDeleted' => true, 'limit' => 5, 'offset' => 10], [[]]],
-			'findByUser org only' => ['findByUser', ['userId' => 'alice', 'organisation' => 'org-1'], [[]]],
-			'findDeletedByUser defaults' => ['findDeletedByUser', ['userId' => 'alice'], [[['id' => 2, 'uuid' => 'c2']]]],
-			'findDeletedByUser org, page' => ['findDeletedByUser', ['userId' => 'alice', 'organisation' => 'org-1', 'limit' => 3, 'offset' => 6], [[]]],
-			'countByUser defaults' => ['countByUser', ['userId' => 'alice'], [[['count' => 4]]]],
-			'countByUser org, deleted' => ['countByUser', ['userId' => 'alice', 'organisation' => 'org-1', 'includeDeleted' => true], [[['count' => 7]]]],
-			'countDeletedByUser org' => ['countDeletedByUser', ['userId' => 'alice', 'organisation' => 'org-1'], [[['count' => 2]]]],
-			'findTitlesByUserAgent' => ['findTitlesByUserAgent', ['userId' => 'alice', 'agentId' => 9, 'titlePattern' => 'New%'], [[['title' => 'New'], ['title' => null], ['title' => 'New (2)']]]],
-		];
-	}//end conversationCalls()
-
 	public function testListingsMatchGolden(): void {
 		$actual = [];
 		$actual['agent findByOrganisation, no user'] = $this->agent(args: ['organisationUuid' => 'org-1']);
 		$actual['agent findByOrganisation, stranger'] = $this->agent(args: ['organisationUuid' => 'org-1', 'userId' => 'stranger', 'limit' => 5, 'offset' => 10]);
 		$actual['agent findByOrganisation, invited'] = $this->agent(args: ['organisationUuid' => 'org-1', 'userId' => 'guest']);
-		foreach (self::conversationCalls() as $name => [$method, $args, $rows]) {
-			$actual["conversation {$name}"] = $this->conversation(method: $method, args: $args, rows: $rows);
-		}
 
 		if (getenv('UPDATE_GOLDEN') === '1') {
 			file_put_contents(self::FIXTURE, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
@@ -138,39 +117,6 @@ class McpMapperListingGoldenTest extends TestCase {
 		);
 		return $outcome;
 	}//end agent()
-
-	private function conversation(string $method, array $args, array $rows): array {
-		$mapper = new ConversationMapper(
-			db: $this->reset(rows: $rows),
-			eventDispatcher: $this->createMock(IEventDispatcher::class)
-		);
-		return $this->call(mapper: $mapper, method: $method, args: self::conversationArgs(method: $method, args: $args));
-	}//end conversation()
-
-	/**
-	 * The value objects a conversation lookup takes, built from the fields a case names.
-	 *
-	 * @param string               $method The lookup.
-	 * @param array<string, mixed> $args   The case's fields.
-	 *
-	 * @return array<int, object>
-	 */
-	private static function conversationArgs(string $method, array $args): array {
-		if ($method === 'findTitlesByUserAgent') {
-			return [new TitleClaim(baseTitle: rtrim($args['titlePattern'], '%'), userId: $args['userId'], agentId: $args['agentId'])];
-		}
-
-		$scope = new ConversationScope(
-			userId: $args['userId'],
-			organisation: ($args['organisation'] ?? null),
-			includeDeleted: ($args['includeDeleted'] ?? false)
-		);
-		if (str_starts_with($method, 'count') === true) {
-			return [$scope];
-		}
-
-		return [$scope, new ListQuery(limit: ($args['limit'] ?? 50), offset: ($args['offset'] ?? 0))];
-	}//end conversationArgs()
 
 	private function call(object $mapper, string $method, array $args): array {
 		$outcome = [];
