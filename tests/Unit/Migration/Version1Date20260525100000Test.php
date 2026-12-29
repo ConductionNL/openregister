@@ -64,7 +64,15 @@ class Version1Date20260525100000Test extends TestCase {
 	 *
 	 * @return ISchemaWrapper|null What the step returned.
 	 */
-	private function runOnExistingTable(array $columns, array $indexes): ?ISchemaWrapper {
+	/**
+	 * A table mock that holds the given columns and indexes and records what is added to it.
+	 *
+	 * @param array<int, string> $columns Columns the table has.
+	 * @param array<int, string> $indexes Indexes the table has.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The table mock.
+	 */
+	private function recordingTable(array $columns, array $indexes): \PHPUnit\Framework\MockObject\MockObject {
 		$table = $this->createTableMock();
 		$table->method('hasColumn')->willReturnCallback(
 			fn (string $name): bool => in_array($name, $columns, true) || array_key_exists($name, $this->addedColumns)
@@ -90,6 +98,12 @@ class Version1Date20260525100000Test extends TestCase {
 				return $table;
 			}
 		);
+
+		return $table;
+	}//end recordingTable()
+
+	private function runOnExistingTable(array $columns, array $indexes): ?ISchemaWrapper {
+		$table = $this->recordingTable(columns: $columns, indexes: $indexes);
 
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('openregister_email_links')->willReturn(true);
@@ -161,5 +175,49 @@ class Version1Date20260525100000Test extends TestCase {
 
 		$this->assertSame([], $this->addedColumns);
 		$this->assertSame(['idx_email_object_message'], $this->addedIndexes);
+	}
+
+	public function testAMissingTableIsCreatedWithEveryColumnAndIndex(): void {
+		$table = $this->recordingTable(columns: [], indexes: []);
+		$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
+
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_email_links')->willReturnOnConsecutiveCalls(false, true);
+		$schema->expects($this->once())->method('createTable')->with('openregister_email_links')->willReturn($table);
+		$schema->method('getTable')->with('openregister_email_links')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(
+			function (string $message): void {
+				$this->messages[] = $message;
+			}
+		);
+
+		$result = (new Version1Date20260525100000())->changeSchema($output, static fn () => $schema, []);
+
+		$this->assertSame($schema, $result);
+		$this->assertSame(
+			[
+				'id'               => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				'object_uuid'      => [Types::STRING, ['notnull' => true, 'length' => 36]],
+				'register_id'      => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'schema_id'        => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+				'mail_account_id'  => [Types::INTEGER, ['notnull' => true]],
+				'mail_message_id'  => [Types::INTEGER, ['notnull' => true]],
+				'mail_message_uid' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+				'subject'          => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+				'sender'           => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+				'mail_date'        => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+				'metadata'         => [Types::TEXT, ['notnull' => false, 'default' => null]],
+				'linked_by'        => [Types::STRING, ['notnull' => true, 'length' => 64]],
+				'linked_at'        => [Types::DATETIME, ['notnull' => true]],
+			],
+			$this->addedColumns
+		);
+		$this->assertSame(
+			['idx_email_object_message', 'idx_email_object', 'idx_email_account_message', 'idx_email_sender', 'idx_email_schema'],
+			$this->addedIndexes
+		);
+		$this->assertSame(['Created openregister_email_links table (Tier-2 schema)'], $this->messages);
 	}
 }//end class
