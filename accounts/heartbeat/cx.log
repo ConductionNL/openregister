@@ -1946,3 +1946,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-29T00:25:58Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T00:25:58Z cx-1 budget-stop n/a/98
 - 2026-12-29T00:25:58Z cx-1 run-end 1m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
+2026-12-29T00:28:44Z cx-6 end ConductionNL/openregister#21028 save and delete find the object once, PR #21177 (8 to 3 row reads per API PUT); follow-up #21181; reviewed #21176 (approve)
+- 2026-12-29T00:28:44Z cx-6 run-end 36m reason:other: 45-minute budget nearly used after story done and a review stories:ConductionNL/openregister#21028,ConductionNL/openregister#21181
+2026-12-29T00:33:03Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T00:33:03Z cx-2 budget-stop n/a/98
+- 2026-12-29T00:33:03Z cx-2 run-end 1m reason:other: budget-stop week 98% (USAGE row 00:07Z) stories:
