@@ -130,7 +130,11 @@ final class ReportReadLog {
 				continue;
 			}
 
-			$periods = array_merge($sectionPeriods->earlier(section: $section, period: $period), [$period], $sectionPeriods->compared(section: $section, period: $period));
+			$periods = array_merge(
+				$sectionPeriods->earlier(section: $section, period: $period),
+				[$period],
+				$sectionPeriods->compared(section: $section, period: $period)
+			);
 			foreach ($periods as $counts) {
 				$counted[] = [$source, $counts];
 			}
