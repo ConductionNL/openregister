@@ -20,7 +20,7 @@ every platform report onto the engine; this change does it for the quality stati
   The stats route reads the thresholds from the schema's `x-openregister-quality` annotation
   (falling back to 0.8 and 0.5, as `QualityScorer::status()` does) and passes them in, so the
   buckets keep honouring each schema's own thresholds.
-- Two small engine additions the template needs, each usable by any template:
+- Three small engine additions the template needs, each usable by any template:
   1. A field `@self.<column>.<key>` reads one key inside a metadata column. The on-save listener
      writes the score to `@self.quality.score`; a template must be able to read it there.
      A section's `field` may also be a list, `["@self.quality.score", "qualityScore"]`, and then
@@ -31,6 +31,9 @@ every platform report onto the engine; this change does it for the quality stati
      bound as a `{"$param": ...}` filter marker: `ReportParameters::bind()` hands the typed
      values to the section, and `ReportCondition` resolves `$goodThreshold` from them when it
      compares. An undeclared `$name` is refused before anything is read.
+  3. `SUM`, `AVG`, `MIN` and `MAX` of a key inside a metadata column are taken over
+     the per-object values, as `MEDIAN` already is, because the aggregation runner reads columns
+     and `@self.quality.score` is a key inside the `quality` json column.
 - The histogram needs no engine change: the engine's buckets already hold their lower bound and
   not their upper bound (`under 0.1`, `0.1 to under 0.2`, ..., `0.9+`), which are the old
   `[min, max)` buckets with the last one closed, because a score is never above 1. The route
@@ -52,14 +55,17 @@ touched.
 ## Deliberate differences
 
 None in the figures. The average is rounded to four decimals by the template's metric
-`ROUND(AVG(score), 4)`, as today. An object without a numeric score is not counted in any
+`AVG(@self.quality.score)` with `decimals: 4`, as today. The total is the sum of the histogram's
+buckets, which counts exactly the objects with a score, as today. An object without a numeric score is not counted in any
 section, as today.
 
 ## Impact
 
 - `lib/Settings/report_templates_register.json`: the new template.
 - `lib/Search/Service/Reporting/ReportRowFields.php`, `ReportParameters.php`,
-  `ReportCondition.php`, `ReportClassifier.php`: the two engine additions, with tests.
+  `ReportCondition.php`, `ReportConditionParameters.php`, `ReportClassifier.php`,
+  `ReportSectionQuery.php`, `ReportObjectMetrics.php`, `ReportValueAggregate.php`: the three
+  engine additions, with tests.
 - `lib/Controller/QualityController.php`: `stats()` renders the template.
 - `lib/Service/Quality/QualityStatisticsService.php`, `QualityStatisticsRun.php`,
   `lib/Kernel/Contracts/Core/QualityStatisticsServiceInterface.php`: the statistics half removed.
