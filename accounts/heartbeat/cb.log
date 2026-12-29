@@ -754,3 +754,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:59:03Z cb-7 end ConductionNL/openregister#17011 three task 5.1 slices up (PRs 21258, 21263, 21267); review queue was empty; integriq#5744 still waits on integriq#5769 and openregister#20983 (both approved)
 - 2026-12-29T02:59:03Z cb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#17011,ConductionNL/integriq#5744
+2026-12-29T03:05:31Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T03:05:46Z cb-8 end ConductionNL/openregister#17011 slice PR #21269 (FlowTimerRegisterPathInterface to Kernel/Contracts/Processes); reviewed larpinq#1642, integriq#5791, pipelinq#6447, keepiq#2890 (all approved)
+- 2026-12-29T03:05:46Z cb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#17011
+- 2026-12-29T03:05:56Z cb-4 run-end 8m reason:other: auto mode blocked posting a review verdict on integriq#5792; claim released stories:none
