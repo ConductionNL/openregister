@@ -594,14 +594,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		);
 	}//end admission()
 
-	/**
-	 * The writes to an admitted inject-only credential, through the configured secret writer.
-	 *
-	 * @return InjectableSecretWrites
-	 */
-	private function writes(): InjectableSecretWrites {
-		return new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger);
-	}//end writes()
 
 	/**
 	 * The allowed-app, provider and provider-kind guards (Guards 2 to 4).
@@ -611,6 +603,15 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	private function providerGuard(): CredentialProviderGuard {
 		return new CredentialProviderGuard(sources: $this->sources, logger: $this->outbound->logger);
 	}//end providerGuard()
+
+	/**
+	 * The secret writes, minting and records the broker hands an admitted request to.
+	 *
+	 * @return CredentialOperations
+	 */
+	private function operations(): CredentialOperations {
+		return new CredentialOperations(sources: $this->sources, outbound: $this->outbound);
+	}//end operations()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -724,8 +725,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		$data = $credential->jsonSerialize();
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		$this->writes()->rewrite(
-			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
+		$this->operations()->writes()->rewrite(
+			slot: $this->operations()->slotOf(uuid: (string)$credential->getUuid(), data: $data),
 			secret: $secret,
 			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
 			appId: $request->appId
@@ -776,7 +777,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		return $this->writes()->audited(
+		return $this->operations()->writes()->audited(
 			request: $request,
 			changes: $changes,
 			update: fn (): string => $this->applyFieldChanges(request: $request, changes: $changes)
@@ -801,8 +802,8 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 
 		$uuid = (string)$credential->getUuid();
 
-		return $this->writes()->updateFields(
-			slot: InjectableSecretWrites::slotOf(uuid: $uuid, data: $data),
+		return $this->operations()->writes()->updateFields(
+			slot: $this->operations()->slotOf(uuid: $uuid, data: $data),
 			changes: $changes,
 			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
 			read: fn (): ?string => $this->secretOf(credentialId: $uuid, data: $data)
@@ -1293,7 +1294,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function mintCredential(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): ObjectEntity {
-		return $this->minting()->mint(mint: $mint, options: $options);
+		return $this->operations()->minting()->mint(mint: $mint, options: $options);
 	}//end mintCredential()
 
 	/**
@@ -1311,19 +1312,6 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 		return CredentialMinting::connectionMetadata(metadata: $metadata);
 	}//end connectionMetadata()
 
-	/**
-	 * The mint path, which saves the credential object and stores its secret.
-	 *
-	 * @return CredentialMinting
-	 */
-	private function minting(): CredentialMinting {
-		return new CredentialMinting(
-			sources: $this->sources,
-			outbound: $this->outbound,
-			register: self::REGISTER,
-			schema: self::SCHEMA
-		);
-	}//end minting()
 
 	/**
 	 * The provider of a credential, or null when there is no such credential or it cannot be read.
@@ -1336,7 +1324,7 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		return $this->records()->providerOf(credentialId: $credentialId);
+		return $this->operations()->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -1353,17 +1341,9 @@ class CredentialBrokerService implements CredentialBrokerInterface, CredentialBr
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$this->records()->forget(credentialId: $credentialId, scope: $scope);
+		$this->operations()->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
 
-	/**
-	 * The record operations over this broker's object service and secret store.
-	 *
-	 * @return CredentialRecords
-	 */
-	private function records(): CredentialRecords {
-		return new CredentialRecords(objectService: $this->sources->objectService, store: $this->sources->credentialStore);
-	}//end records()
 
 	/**
 	 * Whether a resolved provider entry is inject-only (app-side injection, never proxied).
