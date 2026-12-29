@@ -89,6 +89,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
+	public function testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest(): void {
+		$groups = [['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 7], ['key' => 'c', 'value' => 4], ['key' => 'd', 'value' => 2]];
+		$data = $this->query(['groups' => $groups])->data(
+			self::source(),
+			['groupBy' => 'onderwerp', 'orderBy' => 'value', 'direction' => 'desc', 'limit' => 2, 'other' => 'Overig'],
+			self::period()
+		);
+
+		$this->assertSame(['b', 'c', 'Overig'], array_column($data['groups'], 'key'));
+		$this->assertSame([7, 4, 3], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest()
+
 	/**
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
@@ -363,4 +375,32 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertArrayNotHasKey('pivot', $data);
 		$this->assertCount(1, $this->sent);
 	}//end testAGroupedSectionWithoutColumnByHasNoPivot()
+
+	public function testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('groups')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['groupBy'] === 'person.department' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
+			->willReturn([['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+
+		$data = $query->data(self::source(), ['type' => 'grouped', 'groupBy' => 'person.department', 'rows' => ['Finance', 'Sales']], self::period());
+
+		$this->assertSame(
+			['groups' => [['key' => 'Finance', 'value' => 0], ['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]],
+			$data
+		);
+	}//end testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows()
+
+	public function testARelationPathGroupingWithoutTheRelationReaderIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Grouping by a relation path is not available here');
+		$this->query([])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'person.department'], self::period());
+	}//end testARelationPathGroupingWithoutTheRelationReaderIsRefused()
+
+	public function testAMetadataGroupingIsNotARelationPath(): void {
+		$this->query(['groups' => []])->data(self::source(), ['type' => 'grouped', 'groupBy' => '@self.owner'], self::period());
+		$this->assertCount(1, $this->sent);
+	}//end testAMetadataGroupingIsNotARelationPath()
 }//end class
