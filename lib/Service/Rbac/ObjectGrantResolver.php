@@ -540,7 +540,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return bool True unless the grant is marked as local.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isInheritable(string $objectUuid): bool {
 		return (array_key_exists($objectUuid, $this->notInheritable) === false);

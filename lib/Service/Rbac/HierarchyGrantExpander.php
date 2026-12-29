@@ -161,7 +161,7 @@ class HierarchyGrantExpander {
 	 *
 	 * @return string|null The parent property, or null without a hierarchy.
 	 *
-	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function parentPropertyOf(Schema $schema): ?string {
@@ -218,7 +218,6 @@ class HierarchyGrantExpander {
 	 *         The expanded map, and where each inherited entry came from.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
 	public function expand(array $granted, ?array $seeds = null): array {
 		// A grant marked as not inheritable still admits the object it was

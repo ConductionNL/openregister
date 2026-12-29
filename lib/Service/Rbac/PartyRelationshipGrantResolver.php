@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
  * table or search: each answers "no relationship grants this", which hides
  * access rather than handing it out.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
  */
 class PartyRelationshipGrantResolver {
 
@@ -85,7 +85,7 @@ class PartyRelationshipGrantResolver {
 	 *
 	 * @return array<string, mixed>|null The relationship as the scopes read names it.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function grantFor(?string $userId, ObjectEntity $object, string $verb): ?array {
 		return $this->grantOn(ask: new RelationshipGrantAsk(userId: $userId, objectUuid: $object->getUuid(), verb: $verb));
@@ -122,7 +122,7 @@ class PartyRelationshipGrantResolver {
 	 *
 	 * @return bool True when at least one well-formed declaration exists.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function declaresAny(): bool {
 		try {
@@ -145,7 +145,7 @@ class PartyRelationshipGrantResolver {
 	 *
 	 * @return array<string, array<string, mixed>> Verb => the relationship granting it.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function grantsFor(?string $userId, ObjectEntity $object, array $actions): array {
 		$grants = [];
