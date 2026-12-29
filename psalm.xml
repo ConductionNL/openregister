@@ -34,6 +34,15 @@
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>
+        <InaccessibleProperty>
+            <errorLevel type="suppress">
+                <!-- ObjectTaskRecord::copyDecisionAndTiming() is called only from the constructor,
+                     where PHP lets the class initialise its readonly properties. The suppression
+                     lives here, not in a docblock, because lib/Contract/ is published byte for byte
+                     as hydra-gates/contracts/ and gate 67 fails on any difference (ADR-084). -->
+                <file name="lib/Contract/ObjectTaskRecord.php"/>
+            </errorLevel>
+        </InaccessibleProperty>
         <MissingOverrideAttribute>
             <errorLevel type="suppress">
                 <!-- OutboundHttpClient::sendRequest() implements IClient::sendRequest(), which
