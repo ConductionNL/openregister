@@ -586,6 +586,38 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 	/**
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function testAHardeningControlsTemplateIsReadByTheControlsNotTheObjectQuery(): void {
+		$template = ['name' => 'Hardening', 'dataSource' => ['type' => 'hardeningControls'], 'sections' => [['type' => 'total', 'filters' => ['meetsFloor' => false]]]];
+		$objects = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$controls = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControls::class);
+		$controls->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'Total', 'value' => 2]]]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format): array {
+				$this->assertSame([['key' => 'Total', 'value' => 2]], $content->resolvedWidgets[0]['data']['groups']);
+				return ['mime' => 'text/csv', 'filename' => 'hardening.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, hardeningControls: $controls))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function testAHardeningControlsTemplateWithoutTheControlsIsRefused(): void {
+		$template = ['dataSource' => ['type' => 'hardeningControls'], 'sections' => [['type' => 'total']]];
+		$generator = new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $this->createMock(ReportRenderService::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('hardening controls');
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
 	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
 	 */
 	public function testAnEntriesSectionHandsItsTableToTheWriters(): void {

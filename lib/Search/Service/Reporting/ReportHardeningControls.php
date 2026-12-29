@@ -1,0 +1,177 @@
+<?php
+
+/**
+ * A report section over the instance's hardening controls, as the hardening report reads them.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Hardening\HardeningControl;
+use OCA\OpenRegister\Service\Hardening\HardeningReportService;
+use OCP\IGroupManager;
+use OCP\IUserSession;
+
+/**
+ * Lists or counts the hardening controls in force at the render moment; the template's period does not apply.
+ *
+ * The controls are live platform settings, so they are read where they are and
+ * never copied into a register (REQ-IHC-006: a copy could drift from the value
+ * the platform enforces).
+ *
+ * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+ */
+class ReportHardeningControls {
+	/**
+	 * The control fields a section may filter on.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FILTER_FIELDS = ['meetsFloor', 'state', 'category', 'source', 'id'];
+
+	/**
+	 * The section types a hardening-controls template may have.
+	 *
+	 * @var array<int, string>
+	 */
+	public const SECTION_TYPES = ['rows', 'total'];
+
+	/**
+	 * The fields of a control row, in the hardening report's order.
+	 *
+	 * @var array<int, string>
+	 */
+	public const ROW_FIELDS = ['id', 'title', 'category', 'source', 'unit', 'value', 'floor', 'comparator', 'state', 'meetsFloor', 'note'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param HardeningReportService $hardening Reads the controls, with the value in force and the floor beside it.
+	 * @param IUserSession           $session   The signed-in user.
+	 * @param IGroupManager          $groups    Says whether that user is an administrator.
+	 */
+	public function __construct(
+		private readonly HardeningReportService $hardening,
+		private readonly IUserSession $session,
+		private readonly IGroupManager $groups,
+	) {
+	}//end __construct()
+
+	/**
+	 * A section's data: the control rows, or the number of controls that pass the filters.
+	 *
+	 * @param ReportSectionRun $run The section and its filters; the period is ignored.
+	 *
+	 * @return array<string, mixed> `{groups: [], table: {columns, rows}}` for a rows section, one row per control with
+	 *                              its values in ROW_FIELDS order (`note` empty when unset); `{groups: [{key, value}]}`
+	 *                              for a total section.
+	 *
+	 * @throws NotAuthorizedException When the reader is not an administrator.
+	 * @throws InvalidArgumentException When the section type or a filter field is not one the controls have.
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function data(ReportSectionRun $run): array {
+		$this->assertAdministrator();
+		$type = $run->type();
+		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
+			throw new InvalidArgumentException(
+				sprintf('A hardeningControls section MUST be one of: %s; `%s` is not', implode(', ', self::SECTION_TYPES), $type)
+			);
+		}
+
+		$rows = $this->filtered(filters: $run->source->filter);
+		if ($type === 'total') {
+			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => count($rows)]]];
+		}
+
+		$table = array_map(
+			static fn (array $row): array => array_map(static fn (string $field): mixed => ($row[$field] ?? ''), self::ROW_FIELDS),
+			$rows
+		);
+
+		return ['groups' => [], 'table' => ['columns' => self::ROW_FIELDS, 'rows' => $table]];
+	}//end data()
+
+	/**
+	 * Refuse a reader who is not an administrator.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When nobody is signed in or the user is not an administrator.
+	 */
+	private function assertAdministrator(): void {
+		$uid = ($this->session->getUser()?->getUID() ?? '');
+		if ($uid === '' || $this->groups->isAdmin($uid) === false) {
+			throw new NotAuthorizedException(message: 'Only an administrator may read the hardening controls.');
+		}
+	}//end assertAdministrator()
+
+	/**
+	 * The control rows that match every filter, in catalogue order.
+	 *
+	 * @param array<string, mixed> $filters Field to wanted value.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When a filter names a field the controls do not have.
+	 */
+	private function filtered(array $filters): array {
+		foreach (array_keys($filters) as $field) {
+			if (in_array(needle: $field, haystack: self::FILTER_FIELDS, strict: true) === false) {
+				throw new InvalidArgumentException(
+					sprintf('A hardeningControls filter MUST name one of: %s; `%s` is not', implode(', ', self::FILTER_FIELDS), $field)
+				);
+			}
+		}
+
+		$rows = array_map(static fn (HardeningControl $control): array => $control->jsonSerialize(), $this->hardening->controls());
+
+		return array_values(array_filter($rows, static fn (array $row): bool => self::matches(row: $row, filters: $filters)));
+	}//end filtered()
+
+	/**
+	 * Whether a row has every filter's value.
+	 *
+	 * @param array<string, mixed> $row     The control row.
+	 * @param array<string, mixed> $filters Field to wanted value.
+	 *
+	 * @return bool
+	 */
+	private static function matches(array $row, array $filters): bool {
+		foreach ($filters as $field => $wanted) {
+			$value = ($row[$field] ?? null);
+			if (is_bool($value) === true) {
+				$wanted = filter_var($wanted, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+			}
+
+			if (is_bool($value) === false) {
+				$value  = (string)$value;
+				$wanted = (string)$wanted;
+			}
+
+			if ($value !== $wanted) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end matches()
+}//end class

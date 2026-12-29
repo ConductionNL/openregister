@@ -93,6 +93,8 @@ class ReportTemplateGenerator {
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
+	 * @param ReportHardeningControls|null $hardeningControls Lists or counts the hardening controls; without it a
+	 *                                                       `hardeningControls` template is refused.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
@@ -101,6 +103,7 @@ class ReportTemplateGenerator {
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
+		private readonly ?ReportHardeningControls $hardeningControls = null,
 	) {
 	}//end __construct()
 
@@ -362,11 +365,17 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired, or an object section lists entries.
+	 * @throws InvalidArgumentException When the source is the audit trail or the hardening controls and nothing is wired
+	 *                                  for it, or an object section lists entries.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type === 'hardeningControls') {
+			return ($this->hardeningControls?->data(run: $run)
+				?? throw new InvalidArgumentException('The hardening controls are not available as a report data source here'));
+		}
+
 		if ($run->source->type !== 'auditTrail') {
 			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
