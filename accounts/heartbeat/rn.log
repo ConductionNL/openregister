@@ -1244,3 +1244,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T02:12:52Z rn-1 run-end 38m reason:other: review queue emptied by siblings, coverage slices taken until the time was used stories:thematiq#3757,thematiq#4052
 2026-12-29T02:16:31Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:23:36Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T02:26:18Z rn-6 reviewed learniq#4031 versioniq#1434 versioniq#1435 stackiq#3532 openregister#21252 (approved)
+2026-12-29T02:49:31Z rn-6 end review-queue 6 approvals (learniq#4031, versioniq#1434, versioniq#1435, stackiq#3532, openregister#21252, openregister#21247)
+- 2026-12-29T02:49:31Z rn-6 run-end 40m reason:other: review queue list timing out after 6 approvals; remaining reviews lost to sibling claims stories:none
