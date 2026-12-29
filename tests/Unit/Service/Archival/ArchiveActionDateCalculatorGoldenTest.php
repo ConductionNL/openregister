@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Archival\RecordDating;
+use OCA\OpenRegister\Service\RetentionClock;
 
 /**
  * Golden outcomes of ArchiveActionDateCalculator.
@@ -96,7 +97,7 @@ class ArchiveActionDateCalculatorGoldenTest extends TestCase {
 		$out = [];
 		foreach ($cases as $case) {
 			$object = $this->record(data: $case[1]);
-			$out[] = $calculator->calculate($object, $this->schema(archive: $case[0]), $case[2]);
+			$out[] = $calculator->calculate(new RetentionClock(object: $object, schema: $this->schema(archive: $case[0]), retentionPeriod: $case[2]));
 			$out[] = $object->getCreated()->format('c');
 		}
 
