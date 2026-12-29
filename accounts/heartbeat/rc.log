@@ -2060,3 +2060,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T12:48:36Z rc-7 run-end 39m reason:other: review queue held by siblings, story pushed as PR stories:ConductionNL/.github#1332
 2026-12-29T13:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:08:50Z rc-1 run-end 40m reason:other: remaining queue PRs were all claimed by sibling workers; 10 approvals posted in total (adds integriq#5859 to the earlier line), openregister#21468 waits on .github#1350 for gate 67 stories:ConductionNL/dossiq#10353
+2026-12-29T13:11:15Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
