@@ -880,23 +880,33 @@ export default {
 		 */
 		async confirmBase() {
 			await this.call(async () => {
-				const form = this.baseForm()
-				form.append('policy', policyFor(this.updateExisting))
-				form.append(
-					'views',
-					this.takeViews && this.viewCount > 0 ? 'true' : 'false',
-				)
-				form.append('trial', this.scope === 'trial' ? 'true' : 'false')
 				const response = await axios.post(
 					generateUrl(
 						'/apps/openregister/api/import-previews/base/confirm',
 					),
-					form,
+					this.confirmForm(),
 				)
 				this.job = response.data
 				this.startedAt = new Date()
 				this.startPolling()
 			})
+		},
+
+		/**
+		 * The confirm request: the base form with the chosen policy, whether
+		 * the views come along, and whether this is a trial.
+		 *
+		 * @return {FormData} The form.
+		 */
+		confirmForm() {
+			const form = this.baseForm()
+			form.append('policy', policyFor(this.updateExisting))
+			form.append(
+				'views',
+				this.takeViews && this.viewCount > 0 ? 'true' : 'false',
+			)
+			form.append('trial', this.scope === 'trial' ? 'true' : 'false')
+			return form
 		},
 
 		/**

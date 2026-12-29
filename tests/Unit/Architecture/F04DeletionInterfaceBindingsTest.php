@@ -99,7 +99,7 @@ final class F04DeletionInterfaceBindingsTest extends TestCase {
 			return;
 		}
 
-		$bound = (constant($registrar . '::BINDINGS')[$interface] ?? null);
+		$bound = (\OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar)[$interface] ?? null);
 		$this->assertSame($class, $bound, $interface . ' is bound in ' . $registrar);
 	}//end testTheRegistrarBindsTheInterface()
 

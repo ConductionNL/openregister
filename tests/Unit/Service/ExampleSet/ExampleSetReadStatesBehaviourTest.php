@@ -117,7 +117,7 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 */
 	public function testAWriteWithoutAMomentAndAFailedWrite(): void {
 		$this->mapper->method('markSeen')->willReturnCallback(
-			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+			function (string $userId, string $objectUuid, ?string $register, ?string $schema, ?\DateTime $seenAt): void {
 				if ($objectUuid === 'broken') {
 					throw new RuntimeException('duplicate');
 				}

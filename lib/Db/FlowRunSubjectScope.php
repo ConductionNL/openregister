@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db;
  * it. A null or empty value means "not given": the live-runs read then drops
  * that predicate, the completed-runs read refuses to answer at all.
  *
- * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+ * @spec openspec/specs/flow-runs-subject-scope/spec.md
  */
 final readonly class FlowRunSubjectScope {
 	/**

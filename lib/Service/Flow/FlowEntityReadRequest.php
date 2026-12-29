@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * One read of one entity.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 final class FlowEntityReadRequest {
 
@@ -55,9 +55,9 @@ final class FlowEntityReadRequest {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is a stateless helper over its arguments.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
-	public static function forItem(string $entityType, string $template, array $json, array $context): ?self {
+	public static function forItem(string $entityType, string $template, array $json, array $context): self|null {
 		$rendered = FlowValueTemplate::renderTracked(value: $template, json: $json);
 		if (is_scalar($rendered['value']) === false || $rendered['unresolved'] !== []) {
 			return null;

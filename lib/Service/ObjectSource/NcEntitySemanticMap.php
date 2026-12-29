@@ -69,136 +69,66 @@ final class NcEntitySemanticMap {
 	 *                    annotation the save/delete dispatch reads before it will
 	 *                    delegate a write. Only `nc-organisation` carries it.
 	 *
-	 * @var array<string, array{register: string, schema: string, schemaOrg: string,
-	 *     provider: string, requiredApp: string|null, application: string,
-	 *     writable?: bool}>
+	 * Notes on the rows:
+	 *  - `organisation` is OpenRegister's own organisation, projected so a leaf schema
+	 *    can point a `{"$ref": ...}` at it. Several apps declared their own
+	 *    `organization` SCHEMA precisely because there was nothing here to reference,
+	 *    and a schema slug is global per organisation, so those copies collide. It is
+	 *    `nc-`-prefixed for the reason the app-gated rows are: it must not collide with
+	 *    the leaf-app `organization` schemas it exists to replace, which have to keep
+	 *    working until each app has migrated off them. It is WRITABLE, and the only row
+	 *    that is. A read-only projection cannot replace the leaf copies, because the
+	 *    apps that declared them CREATE organisations: stackiq's setup walkthrough says
+	 *    "Click New and save an organisation" and advances on `object-created`. The
+	 *    write goes through `OrganisationService::createOrganisation()`, so the slug,
+	 *    the owner and the admin-group RBAC grant are assigned as they are anywhere
+	 *    else, and `remove()` refuses outright. The other rows project someone else's
+	 *    system (a Nextcloud user, a Deck card) and stay read-only.
+	 *  - The app-gated rows (contact onwards) each live on their OWN app-named register
+	 *    whose `application` names the backing app, so the ADR-048 app-enabled gate degrades the
+	 *    projection when the backing app is uninstalled. Their schemas are
+	 *    `nc-`-prefixed to avoid colliding with same-named leaf-app schemas (e.g.
+	 *    `contact`, `event`).
+	 *  - `task` reuses the EXISTING `caldav-vtodo` provider (no new provider class):
+	 *    VTODOs are served from the core `dav` app, so the register's `application`
+	 *    gates on the optional `tasks` UI app.
+	 *  - `note` is the acting user's own notes on OpenRegister objects (Nextcloud
+	 *    comments with objectType "openregister"), so a dashboard can show "my notes"
+	 *    back. Gated on the shipped `comments` app.
+	 *  - `tables`: Nextcloud Tables hosts MANY tables (unlike the one-entity-kind
+	 *    rows), so this row records only the provider and app gate; the concrete
+	 *    per-table schemas are auto-seeded under the `tables` register by
+	 *    SeedTablesVirtualSchemas / `occ openregister:tables:sync` (design D7). Its
+	 *    `schema` slug is a nominal placeholder: no single schema is seeded from it.
+	 *
+	 * The rows live in nc-entity-semantic-map.json beside this class; `register`
+	 * there is the literal `directory` (DIRECTORY_REGISTER) for the core rows.
 	 */
-	public const ENTITIES = [
-		'user' => [
-			'register' => self::DIRECTORY_REGISTER,
-			'schema' => 'nc-user',
-			'schemaOrg' => 'schema:Person',
-			'provider' => 'user-directory-source',
-			'requiredApp' => null,
-			'application' => 'openregister',
-		],
-		'group' => [
-			'register' => self::DIRECTORY_REGISTER,
-			'schema' => 'nc-group',
-			'schemaOrg' => 'schema:Organization',
-			'provider' => 'group-source',
-			'requiredApp' => null,
-			'application' => 'openregister',
-		],
-		// OpenRegister's own organisation, projected so a leaf schema can point a
-		// `{"$ref": ...}` at it. Several apps declared their own `organization`
-		// SCHEMA precisely because there was nothing here to reference, and a
-		// schema slug is global per organisation, so those copies collide.
-		//
-		// `nc-`-prefixed for the reason the app-gated rows below are: it must not
-		// collide with the leaf-app `organization` schemas it exists to replace,
-		// which have to keep working until each app has migrated off them.
-		//
-		// WRITABLE, and the only row that is. A read-only projection cannot
-		// replace the leaf copies, because the apps that declared them CREATE
-		// organisations: stackiq's setup walkthrough says "Click New and save an
-		// organisation" and advances on `object-created`. The write goes through
-		// `OrganisationService::createOrganisation()`, so the slug, the owner and
-		// the admin-group RBAC grant are assigned as they are anywhere else, and
-		// `remove()` refuses outright.
-		//
-		// The other rows project someone else's system (a Nextcloud user, a Deck
-		// card) and stay read-only. This one projects OpenRegister's own entity.
-		'organisation' => [
-			'register' => self::DIRECTORY_REGISTER,
-			'schema' => 'nc-organisation',
-			'schemaOrg' => 'schema:Organization',
-			'provider' => 'organisation-source',
-			'requiredApp' => null,
-			'application' => 'openregister',
-			'writable' => true,
-		],
-		// App-gated rows — each lives on its OWN app-named register (application =
-		// register slug) so the ADR-048 app-enabled gate degrades the projection
-		// when the backing app is uninstalled. Schemas are `nc-`-prefixed to avoid
-		// colliding with same-named leaf-app schemas (e.g. `contact`, `event`).
-		'contact' => [
-			'register' => 'contacts',
-			'schema' => 'nc-contact',
-			'schemaOrg' => 'schema:Person',
-			'provider' => 'contacts-source',
-			'requiredApp' => 'contacts',
-			'application' => 'contacts',
-		],
-		'event' => [
-			'register' => 'calendar',
-			'schema' => 'nc-event',
-			'schemaOrg' => 'schema:Event',
-			'provider' => 'calendar-event-source',
-			'requiredApp' => 'calendar',
-			'application' => 'calendar',
-		],
-		'file' => [
-			'register' => 'files',
-			'schema' => 'nc-file',
-			'schemaOrg' => 'schema:DigitalDocument',
-			'provider' => 'files-source',
-			'requiredApp' => null,
-			'application' => 'files',
-		],
-		'card' => [
-			'register' => 'deck',
-			'schema' => 'nc-card',
-			'schemaOrg' => 'schema:Action',
-			'provider' => 'deck-source',
-			'requiredApp' => 'deck',
-			'application' => 'deck',
-		],
-		'talk' => [
-			'register' => 'talk',
-			'schema' => 'nc-conversation',
-			'schemaOrg' => 'schema:Conversation',
-			'provider' => 'talk-source',
-			'requiredApp' => 'spreed',
-			'application' => 'spreed',
-		],
-		// Tasks reuse the EXISTING `caldav-vtodo` provider (no new provider
-		// class) — VTODOs are served from the core `dav` app, so the register's
-		// `application` gates on the optional `tasks` UI app.
-		'task' => [
-			'register' => 'tasks',
-			'schema' => 'nc-task',
-			'schemaOrg' => 'schema:Action',
-			'provider' => 'caldav-vtodo',
-			'requiredApp' => 'tasks',
-			'application' => 'tasks',
-		],
-		// The acting user's own notes on OpenRegister objects (Nextcloud
-		// comments with objectType "openregister"), so a dashboard can show
-		// "my notes" back. Gated on the shipped `comments` app.
-		'note' => [
-			'register' => 'notes',
-			'schema' => 'nc-note',
-			'schemaOrg' => 'schema:Comment',
-			'provider' => 'notes-source',
-			'requiredApp' => 'comments',
-			'application' => 'comments',
-		],
-		// Nextcloud Tables hosts MANY tables (unlike the one-entity-kind rows
-		// above), so this row records only the provider + app gate; the concrete
-		// per-table schemas are auto-seeded under the `tables` register by
-		// SeedTablesVirtualSchemas / `occ openregister:tables:sync` (design D7).
-		// The `schema` slug here is a nominal placeholder — no single schema is
-		// seeded from this row.
-		'tables' => [
-			'register' => 'tables',
-			'schema' => 'nc-table',
-			'schemaOrg' => 'schema:Dataset',
-			'provider' => 'tables',
-			'requiredApp' => 'tables',
-			'application' => 'tables',
-		],
-	];
+	private const FILE = __DIR__ . '/nc-entity-semantic-map.json';
+
+	/**
+	 * The rows, read once per process.
+	 *
+	 * @var array<string, array<string, mixed>>|null
+	 */
+	private static ?array $entities = null;
+
+	/**
+	 * Canonical NC-entity → virtual-schema rows, keyed by entity (shape above).
+	 *
+	 * @return array<string, array{register: string, schema: string, schemaOrg: string,
+	 *     provider: string, requiredApp: string|null, application: string,
+	 *     writable?: bool}> The rows.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public static function entities(): array {
+		if (self::$entities === null) {
+			self::$entities = json_decode((string) file_get_contents(self::FILE), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$entities;
+	}//end entities()
 
 	/**
 	 * Not instantiable — this is a static map only.

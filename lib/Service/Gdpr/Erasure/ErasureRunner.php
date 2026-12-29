@@ -40,7 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
 use OCA\OpenRegister\Db\ErasurePreview;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 
@@ -72,7 +72,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	 *
 	 * @param ErasurePreviewService     $previewService The preview, recomputed for the digest check.
 	 * @param ErasurePreviewStore       $store          The recorded preview and its approval.
-	 * @param DataSubjectRequestService $subjects       Discovery and the audited pseudonymise write.
+	 * @param DataSubjectRequestServiceInterface $subjects       Discovery and the audited pseudonymise write.
 	 * @param ErasureDestroyer          $destroyer      The one recorded destruction path, refusals first.
 	 *
 	 * @return void
@@ -80,7 +80,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	public function __construct(
 		private readonly ErasurePreviewService $previewService,
 		private readonly ErasurePreviewStore $store,
-		private readonly DataSubjectRequestService $subjects,
+		private readonly DataSubjectRequestServiceInterface $subjects,
 		private readonly ErasureDestroyer $destroyer,
 	) {
 	}//end __construct()
@@ -146,7 +146,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	/**
 	 * The subject's discovery hits, indexed by object uuid.
 	 *
-	 * @param array<int, array<string, mixed>> $hits DataSubjectRequestService::findSubjectObjects() output.
+	 * @param array<int, array<string, mixed>> $hits DataSubjectRequestServiceInterface::findSubjectObjects() output.
 	 *
 	 * @return array<string, array> The hits.
 	 */
@@ -182,7 +182,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	 * Stamp completeness and the per-bucket counts on the run report.
 	 *
 	 * A RUN THAT KEPT DATA BACK IS NOT A COMPLETE ERASURE, on the same terms
-	 * DataSubjectRequestService::erase() already answers on: `withheld` is
+	 * DataSubjectRequestServiceInterface::erase() already answers on: `withheld` is
 	 * explained to the subject, `refused` waits for a rule to move, `failed`
 	 * is retried. Only an empty three means the request is closed.
 	 *

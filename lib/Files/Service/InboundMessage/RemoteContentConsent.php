@@ -29,7 +29,7 @@ use Throwable;
 /**
  * One reader's per-message choice to load remote references, kept as a user preference and audited.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class RemoteContentConsent {
 
@@ -70,7 +70,7 @@ final class RemoteContentConsent {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
 	public function isAllowed(string $uid, int $fileId): bool {
 		return in_array($fileId, $this->allowed(uid: $uid), true);
@@ -79,15 +79,15 @@ final class RemoteContentConsent {
 	/**
 	 * Record that the reader allows remote references for this message.
 	 *
-	 * @param string $uid    The reader.
-	 * @param int    $fileId The message's file.
-	 * @param int    $held   How many references the reader saw held.
+	 * @param string                          $uid     The reader.
+	 * @param array{fileId: int, held: int} $message The message's file, and how many references the reader saw held.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
-	public function allow(string $uid, int $fileId, int $held): void {
+	public function allow(string $uid, array $message): void {
+		['fileId' => $fileId, 'held' => $held] = $message;
 		$allowed   = array_values(array_diff($this->allowed(uid: $uid), [$fileId]));
 		$allowed[] = $fileId;
 		$allowed   = array_slice($allowed, -self::KEPT);

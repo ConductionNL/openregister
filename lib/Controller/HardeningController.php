@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -114,7 +114,7 @@ class HardeningController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 */
@@ -137,7 +137,7 @@ class HardeningController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -157,7 +157,7 @@ class HardeningController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -193,7 +193,7 @@ class HardeningController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -211,6 +211,17 @@ class HardeningController extends Controller {
 			);
 		}
 
+		return $this->appliedFloors(requested: $requested);
+	}//end updateFloors()
+
+	/**
+	 * Apply the requested floors once the administrator is elevated.
+	 *
+	 * @param array<string, mixed> $requested The requested floor per control.
+	 *
+	 * @return JSONResponse The floors now in force, or the refusal (403, 409 or 400).
+	 */
+	private function appliedFloors(array $requested): JSONResponse {
 		try {
 			// Declaring a floor is an administration write too: a floor moved
 			// down is what lets the next control be weakened. REQ-IHC-002.
@@ -224,8 +235,7 @@ class HardeningController extends Controller {
 		} catch (InvalidArgumentException $invalid) {
 			return new JSONResponse(data: ['error' => $invalid->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}//end try
-
-	}//end updateFloors()
+	}//end appliedFloors()
 
 	/**
 	 * Start an elevated administration period by confirming the password.
@@ -238,7 +248,7 @@ class HardeningController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
 	 *
@@ -250,13 +260,7 @@ class HardeningController extends Controller {
 		$password = (string)($this->request->getParam('password') ?? '');
 
 		if ($this->elevation->elevate(password: $password) === false) {
-			$refused = new JSONResponse(
-				data: ['error' => 'That password was not confirmed.', 'elevationRequired' => true],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
-			$refused->throttle(['action' => ThrottledSurfacesInterface::ELEVATION]);
-
-			return $refused;
+			return $this->refusedElevation();
 		}
 
 		return new JSONResponse(
@@ -268,5 +272,20 @@ class HardeningController extends Controller {
 		);
 
 	}//end elevate()
+
+	/**
+	 * The throttled 401 for a password that was not confirmed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function refusedElevation(): JSONResponse {
+		$refused = new JSONResponse(
+			data: ['error' => 'That password was not confirmed.', 'elevationRequired' => true],
+			statusCode: Http::STATUS_UNAUTHORIZED
+		);
+		$refused->throttle(['action' => ThrottledSurfacesInterface::ELEVATION]);
+
+		return $refused;
+	}//end refusedElevation()
 
 }//end class

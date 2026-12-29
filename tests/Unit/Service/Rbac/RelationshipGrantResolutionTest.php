@@ -71,6 +71,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
+ * @uses \OCA\OpenRegister\Service\Rbac\RelationshipTerms
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRelationshipSources
  * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantAsk
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration

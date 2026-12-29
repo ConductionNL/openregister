@@ -47,7 +47,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Search\Service\MetricOutcome;
+use OCA\OpenRegister\Event\SoftDeleteAnnouncements;
 use OCA\OpenRegister\Search\Service\MetricRecord;
 use OCA\OpenRegister\Search\Service\MetricsService;
 use OCA\OpenRegister\Search\Service\MetricSubject;
@@ -97,23 +97,48 @@ class ObjectMetricsListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		$announcements = new SoftDeleteAnnouncements(consumer: 'metrics');
+		$softDeleted   = $announcements->deletedObject(event: $event);
+		if ($softDeleted !== null) {
+			// One soft delete is one delete metric, whether it arrives as the update that stamps it, the soft delete event, or both.
+			if ($announcements->isFirst(object: $softDeleted) === true) {
+				$this->record(metricType: MetricsService::METRIC_OBJECT_DELETED, object: $softDeleted);
+			}
+
+			return;
+		}
+
 		$metricType = $this->metricTypeFor(event: $event);
 		if ($metricType === null) {
 			return;
 		}
 
-		try {
-			$object = $this->objectFor(event: $event);
-			if ($object === null) {
-				return;
-			}
+		$object = $this->objectFor(event: $event);
+		if ($object === null) {
+			return;
+		}
 
+		$this->record(metricType: $metricType, object: $object);
+	}//end handle()
+
+	/**
+	 * Record one CRUD metric; a failure is logged, never thrown.
+	 *
+	 * @param string       $metricType The metric type.
+	 * @param ObjectEntity $object     The affected object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#crud-operation-counters
+	 */
+	private function record(string $metricType, ObjectEntity $object): void {
+		try {
 			$this->metricsService->recordMetric(record: $this->metricRecord(metricType: $metricType, object: $object));
 		} catch (Throwable $e) {
 			// Observability must never break the write it observes.
 			$this->logRecordFailure(metricType: $metricType, error: $e);
 		}//end try
-	}//end handle()
+	}//end record()
 
 	/**
 	 * The successful CRUD metric row for an object, attributed to the acting user.
@@ -133,7 +158,6 @@ class ObjectMetricsListener implements IEventListener {
 				entityId: $object->getUuid(),
 				userId: $this->currentUserId()
 			),
-			outcome: new MetricOutcome(status: 'success', durationMs: null, errorMessage: null),
 			metadata: [
 				'register' => (string)($object->getRegister() ?? ''),
 				'schema' => (string)($object->getSchema() ?? ''),

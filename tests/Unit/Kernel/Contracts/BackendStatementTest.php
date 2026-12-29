@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Kernel\Contracts\BackendStatement
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport
  * @covers \OCA\OpenRegister\Service\Anonymisation\BackendInfo
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting

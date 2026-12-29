@@ -115,16 +115,26 @@ final class AggregateReducers {
 			return count($records);
 		}
 
-		$values = self::values(records: $records, path: (string)($reducer['path'] ?? ''));
+		return self::reduced(values: self::values(records: $records, path: (string)($reducer['path'] ?? '')), reducer: $reducer);
+	}//end apply()
 
-		return match ($op) {
+	/**
+	 * Reduce the values a path read from a group with the reducer's op.
+	 *
+	 * @param array<int, mixed>    $values  The values.
+	 * @param array<string, mixed> $reducer The reducer: op, and round or unique where they apply.
+	 *
+	 * @return mixed The reduced value.
+	 */
+	private static function reduced(array $values, array $reducer): mixed {
+		return match ((string)$reducer['op']) {
 			'sum' => self::sum(values: $values, decimals: $reducer['round'] ?? null),
 			'min' => self::extreme(values: $values, highest: false),
 			'max' => self::extreme(values: $values, highest: true),
 			'count' => count($values),
 			default => self::collect(values: $values, unique: (($reducer['unique'] ?? false) === true)),
 		};
-	}//end apply()
+	}//end reduced()
 
 	/**
 	 * The non-null values at a path across records; the whole record when the path is empty.

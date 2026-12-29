@@ -35,7 +35,7 @@ interface DetectorRecordInterface {
 	 *
 	 * @throws \Throwable When the backend state cannot be read.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
 	public function detectorRecord(): ?string;
 }//end interface

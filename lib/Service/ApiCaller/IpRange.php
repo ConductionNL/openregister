@@ -130,14 +130,7 @@ final class IpRange {
 			return null;
 		}
 
-		$candidate = $value;
-		if (stripos($candidate, '::ffff:') === 0) {
-			$tail = substr($candidate, 7);
-			if (filter_var($tail, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
-				$candidate = $tail;
-			}
-		}
-
+		$candidate = self::unmapped(value: $value);
 		if (filter_var($candidate, FILTER_VALIDATE_IP) === false) {
 			return null;
 		}
@@ -150,6 +143,27 @@ final class IpRange {
 		return $packed;
 
 	}//end pack()
+
+	/**
+	 * The IPv4 address inside an IPv4-mapped IPv6 address, or the value as given.
+	 *
+	 * @param string $value The address.
+	 *
+	 * @return string The plain IPv4 address for `::ffff:a.b.c.d`, otherwise the value unchanged.
+	 */
+	private static function unmapped(string $value): string {
+		if (stripos($value, '::ffff:') !== 0) {
+			return $value;
+		}
+
+		$tail = substr($value, 7);
+		if (filter_var($tail, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+			return $value;
+		}
+
+		return $tail;
+
+	}//end unmapped()
 
 	/**
 	 * Read a prefix length, refusing one outside the family's range.

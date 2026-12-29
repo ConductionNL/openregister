@@ -36,6 +36,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Controller\ObjectsController;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -128,14 +129,14 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 		// register scope, which is how any uuid from any tenant answered here.
 		$seen = [];
 		$this->magicMapper->expects($this->once())
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturnCallback(
-				function ($identifier, $includeDeleted, $rbac, $multitenancy, $registerIdScope) use (&$seen) {
+				function (MagicIdentifierFind $find, bool $rbac=true, bool $multitenancy=true) use (&$seen) {
 					$seen = [
-						'includeDeleted' => $includeDeleted,
+						'includeDeleted' => $find->includeDeleted,
 						'rbac' => $rbac,
 						'multitenancy' => $multitenancy,
-						'registerIdScope' => $registerIdScope,
+						'registerIdScope' => $find->registerIdScope,
 					];
 
 					return [];
@@ -153,7 +154,7 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 	public function testAnObjectThatDoesNotResolveForThisCallerGetsThePlain404(): void {
 		// Nothing came back under the caller's own rules, so the answer is the
 		// bare 404 — no existence, no trashed state, no restore deadline.
-		$this->magicMapper->method('findAcrossAllSources')->willReturn([]);
+		$this->magicMapper->method('findAcross')->willReturn([]);
 
 		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);
 
@@ -171,7 +172,7 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 		$deleted->setDeleted(['deletedBy' => 'sanne', 'deleted' => '2026-12-01T10:00:00+00:00']);
 		$schema = new Schema();
 		$schema->setId(4);
-		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $deleted, 'schema' => $schema]);
+		$this->magicMapper->method('findAcross')->willReturn(['object' => $deleted, 'schema' => $schema]);
 		$refusal = ['error' => 'Object with id some-uuid is deleted', 'deleted' => ['restorableUntil' => '2026-12-31']];
 		$this->windowService->expects($this->once())->method('refusalBody')
 			->with($deleted, $schema)
@@ -186,7 +187,7 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 		// The lookup found a row that is not soft-deleted: no trash refusal.
 		$live = new \OCA\OpenRegister\Db\ObjectEntity();
 		$live->setUuid('some-uuid');
-		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $live]);
+		$this->magicMapper->method('findAcross')->willReturn(['object' => $live]);
 		$this->windowService->expects($this->never())->method('refusalBody');
 
 		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);
@@ -196,7 +197,7 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 
 	public function testAFailingTrashLookupGetsThePlain404(): void {
 		// The fallback is a courtesy: when it cannot be asked, the answer is the bare 404.
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new \RuntimeException('table gone'));
+		$this->magicMapper->method('findAcross')->willThrowException(new \RuntimeException('table gone'));
 		$this->windowService->expects($this->never())->method('refusalBody');
 
 		$response = $this->controller->show('some-uuid', 'zaken', 'persoon', $this->objectService);

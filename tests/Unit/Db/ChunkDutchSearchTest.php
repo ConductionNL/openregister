@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
+ * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  * @uses \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
@@ -129,7 +130,7 @@ final class ChunkDutchSearchTest extends TestCase {
 			->searchByKeyword(search: new KeywordChunkSearch(query: 'besluiten', limit: 5));
 
 		$this->assertSame(
-			"SELECT id, source_type, source_id, text_content, chunk_index, position_reference, ts_rank(to_tsvector('simple', text_content), plainto_tsquery('simple', :query)) AS score "
+			"SELECT id, source_type, source_id, source_uuid, text_content, chunk_index, position_reference, ts_rank(to_tsvector('simple', text_content), plainto_tsquery('simple', :query)) AS score "
 			. "FROM *PREFIX*openregister_chunks WHERE to_tsvector('simple', text_content) @@ plainto_tsquery('simple', :query) ORDER BY score DESC LIMIT 5",
 			$this->sql[0]
 		);

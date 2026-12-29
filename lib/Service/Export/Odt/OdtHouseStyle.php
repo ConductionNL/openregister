@@ -49,23 +49,52 @@ final class OdtHouseStyle {
 	public const MAX_LINE_LENGTH = 200;
 
 	/**
+	 * The table header background as `#rrggbb`, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $headBackground;
+
+	/**
+	 * The table header text colour as `#rrggbb`, or null for the default.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $headText;
+
+	/**
+	 * The logo in the page header, or null for none; set through withLogo().
+	 *
+	 * @var OdtLogo|null
+	 */
+	public private(set) OdtLogo|null $logo = null;
+
+	/**
+	 * The embedded heading font, or null for the default font; set through withFonts().
+	 *
+	 * @var OdtFont|null
+	 */
+	public private(set) OdtFont|null $headingFont = null;
+
+	/**
+	 * The embedded body font, or null for the default font; set through withFonts().
+	 *
+	 * @var OdtFont|null
+	 */
+	public private(set) OdtFont|null $bodyFont = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string|null  $headBackground The table header background as `#rrggbb`, or null for the default.
-	 * @param string|null  $headText       The table header text colour as `#rrggbb`, or null for the default.
-	 * @param list<string> $footerLines    The footer lines printed above the page number.
-	 * @param OdtLogo|null $logo           The logo in the page header, or null for none.
-	 * @param OdtFont|null $headingFont    The embedded heading font, or null for the default font.
-	 * @param OdtFont|null $bodyFont       The embedded body font, or null for the default font.
+	 * @param OdtTableColours|null $colours     The table header colours, or null for the defaults.
+	 * @param list<string>         $footerLines The footer lines printed above the page number.
 	 */
 	public function __construct(
-		public readonly ?string $headBackground = null,
-		public readonly ?string $headText = null,
+		OdtTableColours|null $colours = null,
 		public readonly array $footerLines = [],
-		public readonly ?OdtLogo $logo = null,
-		public readonly ?OdtFont $headingFont = null,
-		public readonly ?OdtFont $bodyFont = null,
 	) {
+		$this->headBackground = $colours?->headBackground;
+		$this->headText       = $colours?->headText;
 	}//end __construct()
 
 	/**
@@ -78,6 +107,26 @@ final class OdtHouseStyle {
 	public function fonts(): array {
 		return array_values(array_filter([$this->headingFont, $this->bodyFont]));
 	}//end fonts()
+
+	/**
+	 * The logo and font files this style embeds, as ODT package parts.
+	 *
+	 * @return array<string, string> Part path => bytes; empty when the style embeds nothing.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 */
+	public function packageParts(): array {
+		$parts = [];
+		if ($this->logo !== null) {
+			$parts[$this->logo->packagePath()] = $this->logo->bytes;
+		}
+
+		foreach ($this->fonts() as $font) {
+			$parts[$font->packagePath()] = $font->bytes;
+		}
+
+		return $parts;
+	}//end packageParts()
 
 	/**
 	 * A style with the fonts added per role, or the style unchanged when there are none.
@@ -100,14 +149,11 @@ final class OdtHouseStyle {
 			return $style;
 		}
 
-		return new self(
-			headBackground: $style?->headBackground,
-			headText: $style?->headText,
-			footerLines: ($style->footerLines ?? []),
-			logo: $style?->logo,
-			headingFont: $heading,
-			bodyFont: $body
-		);
+		$copy = clone ($style ?? new self());
+		$copy->headingFont = $heading;
+		$copy->bodyFont    = $body;
+
+		return $copy;
 	}//end withFonts()
 
 	/**
@@ -146,14 +192,10 @@ final class OdtHouseStyle {
 			return $style;
 		}
 
-		return new self(
-			headBackground: $style?->headBackground,
-			headText: $style?->headText,
-			footerLines: ($style->footerLines ?? []),
-			logo: $logo,
-			headingFont: $style?->headingFont,
-			bodyFont: $style?->bodyFont
-		);
+		$copy = clone ($style ?? new self());
+		$copy->logo = $logo;
+
+		return $copy;
 	}//end withLogo()
 
 	/**
@@ -173,10 +215,8 @@ final class OdtHouseStyle {
 			return null;
 		}
 
-		$colours = self::section(profile: $profile, key: 'colours');
 		$style = new self(
-			headBackground: self::colour(value: ($colours['primary'] ?? null)),
-			headText: self::colour(value: ($colours['primaryText'] ?? null)),
+			colours: self::tableColours(colours: self::section(profile: $profile, key: 'colours')),
 			footerLines: self::footerLines(footer: self::section(profile: $profile, key: 'footer'))
 		);
 
@@ -204,13 +244,8 @@ final class OdtHouseStyle {
 		$candidates[] = ($footer['accessibilityUrl'] ?? null);
 		$candidates[] = ($footer['privacyUrl'] ?? null);
 
-		$lines = [];
-		foreach ($candidates as $candidate) {
-			$line = self::line(value: $candidate);
-			if ($line !== null) {
-				$lines[] = $line;
-			}
-		}
+		$lines = array_map(static fn (mixed $candidate): ?string => self::line(value: $candidate), $candidates);
+		$lines = array_values(array_filter($lines, static fn (?string $line): bool => $line !== null));
 
 		return array_slice($lines, 0, self::MAX_FOOTER_LINES);
 	}//end footerLines()
@@ -223,6 +258,20 @@ final class OdtHouseStyle {
 	public function carriesNothing(): bool {
 		return $this->headBackground === null && $this->headText === null && $this->footerLines === [];
 	}//end carriesNothing()
+
+	/**
+	 * The table header colours of the profile's colours section; a value that is not a hex colour is dropped.
+	 *
+	 * @param array<string, mixed> $colours The colours section.
+	 *
+	 * @return OdtTableColours
+	 */
+	private static function tableColours(array $colours): OdtTableColours {
+		return new OdtTableColours(
+			headBackground: self::colour(value: ($colours['primary'] ?? null)),
+			headText: self::colour(value: ($colours['primaryText'] ?? null))
+		);
+	}//end tableColours()
 
 	/**
 	 * One array section of the profile, or an empty array.

@@ -66,20 +66,42 @@ final class OoxmlPartNames {
 			return ltrim($target, '/');
 		}
 
-		$directory = dirname($source);
-		$segments  = [];
-		if ($directory !== '.' && $directory !== '') {
-			$segments = explode('/', $directory);
-		}
-
+		$segments = self::directorySegments(source: $source);
 		foreach (explode('/', $target) as $segment) {
 			if ($segment === '..') {
 				array_pop($segments);
-			} elseif ($segment !== '.' && $segment !== '') {
+			} elseif (self::isNamedSegment(segment: $segment) === true) {
 				$segments[] = $segment;
 			}
 		}
 
 		return implode('/', $segments);
 	}//end resolve()
+
+	/**
+	 * The segments of the directory a part sits in; none for a part at the package root.
+	 *
+	 * @param string $source The source part name.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function directorySegments(string $source): array {
+		$directory = dirname($source);
+		if ($directory !== '.' && $directory !== '') {
+			return explode('/', $directory);
+		}
+
+		return [];
+	}//end directorySegments()
+
+	/**
+	 * Whether a path segment names something: neither empty nor `.`.
+	 *
+	 * @param string $segment The segment.
+	 *
+	 * @return bool
+	 */
+	private static function isNamedSegment(string $segment): bool {
+		return $segment !== '.' && $segment !== '';
+	}//end isNamedSegment()
 }//end class

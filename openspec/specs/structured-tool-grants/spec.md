@@ -144,3 +144,4 @@ re-implement the split.
 - **WHEN** it reads that grant
 - **THEN** it obtains the coordinates from the stored structure or the codec
 - **AND** it does not split the tool id itself
+- @e2e exclude an architecture rule with no screen of its own; asserted by phpunit:Architecture\ToolIdsAreSplitByTheCodecTest::testNoConsumerSplitsAToolIdItself (no file under lib/Service/Capability or lib/Mcp splits an id on a dot outside ToolGrantCodec; ToolRegistryFacade's `<app>.<group>` registry id is the named exception) and phpunit:Service\Capability\ToolGrantCodecTest::testTheDerivedActionIsReadFromAThreeSegmentIdOnly

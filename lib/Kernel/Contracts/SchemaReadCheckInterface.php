@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Implemented in Core over the permission check, with the same answer as
  * `hasPermission(schema, 'read', register: ...)`.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 interface SchemaReadCheckInterface {
 
@@ -42,7 +42,7 @@ interface SchemaReadCheckInterface {
 	 *
 	 * @return bool True when the read is allowed.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function canReadSchema(SchemaInterface $schema, string $register): bool;
 }//end interface

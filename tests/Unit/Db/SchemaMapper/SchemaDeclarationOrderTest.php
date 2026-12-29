@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -427,9 +428,9 @@ final class SchemaDeclarationOrderTest extends TestCase {
 		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface::class);
 		$check->method('position')->willReturn($position);
 		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
-		$dispatcher->method('dispatchTyped')->willReturnCallback(
-			static function (object $event) use ($check): void {
-				if ($event instanceof SchemaDeclarationChecksEvent) {
+		$dispatcher->method('dispatch')->willReturnCallback(
+			static function (string $eventName, object $event) use ($check): void {
+				if ($eventName === SchemaDeclarationChecksInterface::class && $event instanceof SchemaDeclarationChecksEvent) {
 					$event->add($check);
 				}
 			}

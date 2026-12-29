@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\GiveFederationSharesALifetime;
+use OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore;
 use OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -58,7 +59,7 @@ class GiveFederationSharesALifetimeTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('3 federated share(s) now expire in 90 days.');
 
-		(new GiveFederationSharesALifetime($db, (new FixedClock($this))->lifetime(), $this->createMock(LoggerInterface::class)))->run($output);
+		(new GiveFederationSharesALifetime(new FederationShareLifetimeStore($db, (new FixedClock($this))->lifetime()), $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testOnlySharesWithoutAnExpiryGetOne()
 
 	/**
@@ -75,7 +76,7 @@ class GiveFederationSharesALifetimeTest extends TestCase {
 		$db->expects($this->once())->method('getQueryBuilder')->willReturn($qb);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
-		$step = new GiveFederationSharesALifetime($db, (new FixedClock($this))->lifetime(), $logger);
+		$step = new GiveFederationSharesALifetime(new FederationShareLifetimeStore($db, (new FixedClock($this))->lifetime()), $logger);
 
 		$step->run($this->createMock(IOutput::class));
 		$step->run($this->createMock(IOutput::class));
