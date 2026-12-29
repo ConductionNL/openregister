@@ -157,7 +157,7 @@ final class ReportRollUpSectionTest extends TestCase {
 		$groups = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], [['id' => 'a', 'up' => null]]), ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'signs' => 'credit']]);
 
 		$this->assertSame(['id', 'up'], $this->read[3]);
-		$this->assertEquals([['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => 3.0], ['key' => 'Total', 'label' => 'Total', 'level' => 0, 'value' => 3.0]], $groups);
+		$this->assertEquals([['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => 3.0], ['key' => 'Total', 'label' => 'nl:Total', 'level' => 0, 'value' => 3.0]], $groups);
 	}//end testWithoutALabelTheKeyIsTheLabelAndABadSignsValueIsIgnored()
 
 	public function testSiblingsComeInNaturalKeyOrderDepthFirst(): void {
@@ -187,8 +187,21 @@ final class ReportRollUpSectionTest extends TestCase {
 		$this->assertSame('A', $groups[1]['label']);
 	}//end testTheGroupWithoutAValueHasATranslatedCaption()
 
+	public function testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate(): void {
+		$nodes = [['id' => 'a', 'up' => null, 'name' => 'A']];
+		$base  = ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']];
+
+		$default = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], $nodes), $base);
+		$this->assertSame('nl:Total', $default[1]['label']);
+
+		$base['rollUp']['totalLabel'] = 'Grand total';
+		$own = self::rolledGroups($this->generator([['key' => 'a', 'value' => 3]], $nodes), $base);
+		$this->assertSame('Grand total', $own[1]['label']);
+		$this->assertSame('Total', $own[1]['key'], 'the key stays stable for consumers');
+	}//end testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate()
+
 	public function testAFieldNameThatIsNotTextIsRefusedNamingTheOption(): void {
-		foreach (['parent', 'label'] as $option) {
+		foreach (['parent', 'label', 'totalLabel'] as $option) {
 			try {
 				ReportRollUpSection::config(['rollUp' => ['key' => 'k', $option => ['x']]]);
 				$this->fail('refused: '.$option);

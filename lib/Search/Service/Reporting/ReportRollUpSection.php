@@ -66,7 +66,7 @@ class ReportRollUpSection {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
 		}
 
-		foreach (['parent', 'label'] as $option) {
+		foreach (['parent', 'label', 'totalLabel'] as $option) {
 			if (isset($rollUp[$option]) === true && is_string($rollUp[$option]) === false) {
 				throw new InvalidArgumentException(sprintf('A `rollUp` option `%s` MUST be a property name (a string)', $option));
 			}
@@ -117,7 +117,14 @@ class ReportRollUpSection {
 		}
 
 		$rows = ReportRollUp::rows(tree: ['nodes' => $this->nodes(source: $request['source'], rollUp: $rollUp), 'amounts' => $amounts], options: $options);
+		$totalLabel = $rollUp['totalLabel'] ?? $this->l10n->t('Total');
 		foreach ($rows as $at => $row) {
+			if ($row['level'] === 0) {
+				// The total row's caption is the template's own, else the translated default.
+				$rows[$at]['label'] = (string)$totalLabel;
+				continue;
+			}
+
 			if ($row['key'] === '') {
 				// Amounts booked on objects without a value for the group-by property.
 				$rows[$at]['label'] = $this->l10n->t('(no value)');

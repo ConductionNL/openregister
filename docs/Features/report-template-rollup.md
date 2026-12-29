@@ -28,6 +28,7 @@ The section first sums `amount` per `account`, as any grouped section does. `rol
 | --- | --- |
 | `key` | The node property that holds the key the amounts are grouped on. Required. |
 | `parent` | The node property that holds the parent's key. Default `parent`. A relation object counts by its `id` or `uuid`. |
+| `totalLabel` | The caption of the total row. Default: "Total", translated. |
 | `label` | The node property shown as the row's caption. Default: the key. |
 | `register`, `schema` | Where the nodes live. Default: the section's own. |
 | `filters` | Narrow the nodes read, in the object-collection filter vocabulary. |
