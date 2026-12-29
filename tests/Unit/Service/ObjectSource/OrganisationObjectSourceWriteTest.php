@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -278,8 +279,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$entity = $this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['name' => 'New name']
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['name' => 'New name'])
 		);
 
 		$this->assertSame('New name', $entity->getObject()['name']);
@@ -308,8 +308,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['name' => 'New name']
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['name' => 'New name'])
 		);
 
 	}//end testAMemberWhoIsNotTheAdministratorCannotWrite()
@@ -340,8 +339,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'old-uuid',
-			data: ['name' => 'New name']
+			update: new SourcedObjectUpdate(id: 'old-uuid', data: ['name' => 'New name'])
 		);
 
 	}//end testAWriteOnAMergedAwayOrganisationIsRefused()
@@ -368,8 +366,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$entity = $this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['summary' => 'A municipality', 'storageQuota' => 999]
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['summary' => 'A municipality', 'storageQuota' => 999])
 		);
 
 		$this->assertSame(5, $existing->getStorageQuota(), 'the quota is not writable through the projection');
@@ -393,8 +390,7 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 
 		$this->provider()->update(
 			source: new SourcedTable(new RegisterSchema(new Register(), new Schema())),
-			id: 'org-uuid',
-			data: ['storageQuota' => 999]
+			update: new SourcedObjectUpdate(id: 'org-uuid', data: ['storageQuota' => 999])
 		);
 
 	}//end testAnUpdateWithNothingProjectableDoesNotSave()

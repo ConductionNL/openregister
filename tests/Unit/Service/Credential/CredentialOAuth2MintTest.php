@@ -93,7 +93,7 @@ class CredentialOAuth2MintTest extends TestCase {
 				'refresh_token' => 'REFRESH_TOKEN_HERE',
 				'expires_in' => 3600,
 				'scope' => 'read:accounts write:statuses',
-			])->withAccount(id: '42', handle: '@example@mastodon.example', displayName: 'Example');
+			])->withAccountOf(account: ['id' => '42', 'handle' => '@example@mastodon.example', 'displayName' => 'Example']);
 
 		$broker->mintCredential(
 			mint: new CredentialMint(

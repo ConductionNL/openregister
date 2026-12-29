@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -250,7 +250,7 @@ class PartyRelationshipGrantResolver {
 		$current = [];
 		foreach ($records as $uuid => $data) {
 			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
-			if (self::isGrantingTo(relationship: $relationship, party: $party, types: $types) === true
+			if (self::isGrantingTo(relationship: $relationship, grant: [$party, $types]) === true
 				&& $relationship->isCurrentOn(now: $now) === true
 			) {
 				$current[] = $relationship;
@@ -263,15 +263,15 @@ class PartyRelationshipGrantResolver {
 	/**
 	 * Whether a relationship record reads, names the party at its `to` end and is of a granting type.
 	 *
-	 * @param PartyRelationship|null $relationship The relationship, null when the record is malformed.
-	 * @param string                 $party        The party whose record it is.
-	 * @param array<int, string>     $types        The relationship types granting the verb.
+	 * @param PartyRelationship|null                    $relationship The relationship, null when the record is malformed.
+	 * @param array{0: string, 1: array<int, string>} $grant        The party whose record it is, and the relationship types granting the verb.
 	 *
 	 * @return bool True when the relationship grants to the party, whatever its period.
 	 *
 	 * @phpstan-assert-if-true PartyRelationship $relationship
 	 */
-	private static function isGrantingTo(?PartyRelationship $relationship, string $party, array $types): bool {
+	private static function isGrantingTo(?PartyRelationship $relationship, array $grant): bool {
+		[$party, $types] = $grant;
 		return $relationship !== null && $relationship->to === $party && in_array($relationship->type, $types, true) === true;
 	}//end isGrantingTo()
 

@@ -37,7 +37,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+ * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 /**
  * Dispatches the event that fits the object's status.
  *
- * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+ * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
  */
 class ObjectEventGate implements ObjectEventGateInterface {
 
@@ -80,7 +80,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function created(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
@@ -99,7 +99,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * same class decides what a creation is.
 	 * @param ObjectEntity $object The object about to be stored.
 	 * @return bool True for a draft.
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
 	 */
 	#[\Override]
 	public function holdsCreation(ObjectEntity $object): bool {
@@ -111,7 +111,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * @param ObjectEntity      $new The object as it is about to be stored.
 	 * @param ObjectEntity|null $old The object as stored, when the caller knows it.
 	 * @return bool True when the stored object is a draft and the new one is not.
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
 	 */
 	#[\Override]
 	public function leavesDraft(ObjectEntity $new, ?ObjectEntity $old): bool {
@@ -126,7 +126,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-drafts-updates-and-delete-must-stay-on-the-draft-path
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-drafts-updates-and-delete-must-stay-on-the-draft-path
 	 */
 	public function updated(ObjectEntity $new, ?ObjectEntity $old = null): void {
 		// Still a draft, or the save that just left draft. The second is
@@ -147,7 +147,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-drafts-updates-and-delete-must-stay-on-the-draft-path
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-drafts-updates-and-delete-must-stay-on-the-draft-path
 	 */
 	public function deleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {
@@ -191,7 +191,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function leftDraft(ObjectEntity $object, DateTimeImmutable $receivedAt): void {
 		$this->events->dispatchTyped(new ObjectCreatedEvent(object: $object));

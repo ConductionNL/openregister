@@ -62,24 +62,52 @@ final class ContentSnippetFinder {
 	private readonly SnippetBuilder $snippets;
 
 	/**
+	 * The files in an object's folder.
+	 *
+	 * @var ObjectFileRecordsInterface
+	 */
+	private readonly ObjectFileRecordsInterface $files;
+
+	/**
+	 * The verdict stored on a copy.
+	 *
+	 * @var RedactionVerdictReaderInterface
+	 */
+	private readonly RedactionVerdictReaderInterface $verdicts;
+
+	/**
+	 * The extracted text of a file, chunk by chunk.
+	 *
+	 * @var ChunkMapperInterface
+	 */
+	private readonly ChunkMapperInterface $chunks;
+
+	/**
+	 * Whether the caller may read a file.
+	 *
+	 * @var FileReadRestrictionInterface
+	 */
+	private readonly FileReadRestrictionInterface $restrictions;
+
+	/**
 	 * Constructor. The snippet builder holds no state, so the finder builds it itself.
 	 *
-	 * @param ChunkMapperInterface             $chunks       The extracted text of a file, chunk by chunk.
-	 * @param ObjectFileRecordsInterface       $files        The files in an object's folder.
-	 * @param RedactionVerdictReaderInterface  $verdicts     The verdict stored on a copy.
-	 * @param FileReadRestrictionInterface     $restrictions Whether the caller may read a file.
-	 * @param LoggerInterface                  $logger       Where an unreadable fact is noted.
+	 * @param SnippetCopyRecords $records The files in an object's folder and the verdict stored on each copy.
+	 * @param SnippetCopyText    $text    The extracted text of a copy and whether the caller may read it.
+	 * @param LoggerInterface    $logger  Where an unreadable fact is noted.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ChunkMapperInterface $chunks,
-		private readonly ObjectFileRecordsInterface $files,
-		private readonly RedactionVerdictReaderInterface $verdicts,
-		private readonly FileReadRestrictionInterface $restrictions,
+		SnippetCopyRecords $records,
+		SnippetCopyText $text,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->snippets = new SnippetBuilder();
+		$this->files        = $records->files;
+		$this->verdicts     = $records->verdicts;
+		$this->chunks       = $text->chunks;
+		$this->restrictions = $text->restrictions;
+		$this->snippets     = new SnippetBuilder();
 	}//end __construct()
 
 	/**

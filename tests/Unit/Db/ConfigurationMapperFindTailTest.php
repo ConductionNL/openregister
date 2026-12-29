@@ -73,4 +73,22 @@ final class ConfigurationMapperFindTailTest extends TestCase {
 		$this->assertSame([], $this->mapper()->findListing(new ListQuery(limit: 5, filters: ['app' => 'dossiq'])));
 		$this->assertStringContainsString('andWhere(1 = 0)', $this->sql());
 	}
+
+	/**
+	 * The deprecated findAll() without search conditions runs the same query as an unbounded findListing().
+	 *
+	 * @return void
+	 */
+	public function testFindAllRunsTheSameQueryAsAnUnboundedListing(): void {
+		$mapper = $this->mapper();
+		$mapper->findAll(filters: ['app' => 'dossiq']);
+		$mapper->findListing(query: new ListQuery(limit: ListQuery::UNBOUNDED, filters: ['app' => 'dossiq']));
+
+		// Placeholder numbers run on across the test's queries, so they are left out of the comparison.
+		$wrapped = preg_replace('/:p\\d+/', ':p', $this->sql(index: 0));
+		$typed   = preg_replace('/:p\\d+/', ':p', $this->sql(index: 1));
+
+		$this->assertStringContainsString(needle: 'eq(app, :p)', haystack: (string) $wrapped);
+		$this->assertSame(expected: $wrapped, actual: $typed);
+	}
 }

@@ -38,21 +38,34 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  */
 class ExampleSetChangeFollower {
 	/**
-	 * Constructor.
+	 * Reads and writes values at dot paths; stateless, so built here.
 	 *
-	 * @param ExampleSetPaths        $paths   Reads and writes values at dot paths.
-	 * @param ExampleSetChangeFields $fields  Reads the fields a change touches.
-	 * @param ExampleSetWrittenValue $written Compares and records written values.
-	 * @param ExampleSetStore|null   $store   Reads the object a held entry names; null skips that check.
+	 * @var ExampleSetPaths
+	 */
+	private readonly ExampleSetPaths $paths;
+
+	/**
+	 * Compares and records written values; stateless, so built here.
+	 *
+	 * @var ExampleSetWrittenValue
+	 */
+	private readonly ExampleSetWrittenValue $written;
+
+	/**
+	 * Constructor. The path reader and the written-value comparison are
+	 * stateless and built here.
+	 *
+	 * @param ExampleSetChangeFields $fields Reads the fields a change touches.
+	 * @param ExampleSetStore|null   $store  Reads the object a held entry names; null skips that check.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ExampleSetPaths $paths,
 		private readonly ExampleSetChangeFields $fields,
-		private readonly ExampleSetWrittenValue $written,
 		private readonly ?ExampleSetStore $store=null,
 	) {
+		$this->paths   = new ExampleSetPaths();
+		$this->written = new ExampleSetWrittenValue();
 	}//end __construct()
 
 	/**
@@ -95,7 +108,7 @@ class ExampleSetChangeFollower {
 			return false;
 		}
 
-		$found = $this->store->idOf(row: (array) $resolved['row']);
+		$found = (new ExampleSetRowValues())->idOf(row: (array) $resolved['row']);
 
 		return $found !== '' && $found !== (string) $entry['id'];
 	}//end replaced()

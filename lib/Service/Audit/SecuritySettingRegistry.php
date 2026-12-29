@@ -216,7 +216,7 @@ class SecuritySettingRegistry {
 			[$blob, $field] = explode('.', $path, 2);
 			$this->loadBlob(blob: $blob, blobs: $blobs);
 
-			return self::fieldOf(values: $blobs[$blob], field: $field, default: $default);
+			return (self::fieldOf(values: $blobs[$blob], field: $field) ?? $default);
 		} catch (Throwable $unreadable) {
 			return $default;
 		}
@@ -225,23 +225,22 @@ class SecuritySettingRegistry {
 	/**
 	 * A field of a decoded blob, following a dotted path into nested sections.
 	 *
-	 * @param array<mixed> $values  The decoded blob.
-	 * @param string       $field   The field, `apiKey` or `openaiConfig.apiKey`.
-	 * @param mixed        $default The value when the field is absent.
+	 * @param array<mixed> $values The decoded blob.
+	 * @param string       $field  The field, `apiKey` or `openaiConfig.apiKey`.
 	 *
-	 * @return mixed The stored value.
+	 * @return mixed The stored value, or null when the field is absent.
 	 */
-	private static function fieldOf(array $values, string $field, mixed $default): mixed {
+	private static function fieldOf(array $values, string $field): mixed {
 		$value = $values;
 		foreach (explode('.', $field) as $step) {
 			if (is_array($value) === false || array_key_exists($step, $value) === false) {
-				return $default;
+				return null;
 			}
 
 			$value = $value[$step];
 		}
 
-		return ($value ?? $default);
+		return $value;
 	}//end fieldOf()
 
 	/**

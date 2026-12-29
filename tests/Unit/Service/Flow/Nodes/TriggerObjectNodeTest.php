@@ -123,6 +123,15 @@ final class TriggerObjectNodeTest extends TestCase {
 	}//end testTransitionOnTheWrongEventIsRefused()
 
 	/**
+	 * A visibility filter on another event than a note being added names the key and the event it belongs to.
+	 *
+	 * @return void
+	 */
+	public function testVisibilityOnTheWrongEventIsRefused(): void {
+		$this->assertRefused($this->config('object.updated', ['visibility' => 'public']), ['"visibility"', 'object.noteAdded', 'object.updated']);
+	}//end testVisibilityOnTheWrongEventIsRefused()
+
+	/**
 	 * A malformed transition filter is refused, naming what is wrong.
 	 *
 	 * @return void

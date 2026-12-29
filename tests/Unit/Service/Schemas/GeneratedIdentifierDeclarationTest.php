@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -83,11 +84,11 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 
 		$this->assertSame(
 			'Z-2026-00001',
-			$declaration->render(sequenceValue: 1, moment: $moment)
+			$declaration->render(draw: new SequenceDraw(value: 1), moment: $moment)
 		);
 		$this->assertSame(
 			'Z-2026-00002',
-			$declaration->render(sequenceValue: 2, moment: $moment)
+			$declaration->render(draw: new SequenceDraw(value: 2), moment: $moment)
 		);
 
 	}//end testTwoValuesRenderConsecutively()
@@ -109,7 +110,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		$this->assertSame(
 			'Z-2026-100001',
 			$declaration->render(
-				sequenceValue: 100001,
+				draw: new SequenceDraw(value: 100001),
 				moment: new DateTimeImmutable('2026-03-04 10:00:00')
 			)
 		);
@@ -129,7 +130,7 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 		$moment = new DateTimeImmutable('2026-11-04 10:00:00');
 
 		foreach ([1, 42, 9999, 123456] as $value) {
-			$rendered = $declaration->render(sequenceValue: $value, moment: $moment);
+			$rendered = $declaration->render(draw: new SequenceDraw(value: $value), moment: $moment);
 			$parsed = $declaration->parse(value: $rendered);
 
 			$this->assertNotNull($parsed, 'did not parse back: '.$rendered);
