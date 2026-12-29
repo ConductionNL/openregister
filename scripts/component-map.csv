@@ -4823,7 +4823,7 @@ Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
 Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
-Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/ObjectRelationCleanupServiceInterface.php,,Kernel,,,,,Core
 Service/ObjectStreamingSaveInterface.php,,Service,,,,,Core
 Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes

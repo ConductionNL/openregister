@@ -189,7 +189,7 @@ final class BindingsInOneMapTest extends TestCase {
 		$kept = [
 			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\DeepLinkResolverInterface::class             => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
-			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
 		foreach ($kept as $contract => $service) {
 			$this->assertSame($service, ContractBindings::BINDINGS[$contract]);
