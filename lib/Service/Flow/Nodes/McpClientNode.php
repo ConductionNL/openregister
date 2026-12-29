@@ -206,20 +206,47 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 */
 	private function answerFields(): array {
 		return [
-			$this->field(field: new NodeFormField(key: 'credentialId', label: $this->l10n->t('Credential'), type: 'text',
-				help: $this->l10n->t('The id of a stored credential that signs in to the server. Leave empty for a server that needs no sign-in.')
-			)),
-			$this->field(field: new NodeFormField(key: 'resultKey', label: $this->l10n->t('Result field'), type: 'text',
-				help: $this->l10n->t('The field on the item that receives the answer. Defaults to mcp.')
-			)),
-			$this->field(field: new NodeFormField(
-				key: 'continueOnToolError',
-				label: $this->l10n->t('Keep going when the tool reports an error'),
-				type: 'boolean',
-				help: $this->l10n->t('When on, an error the tool reports is added to the item instead of failing it.')
-			)),
+			$this->credentialField(),
+			$this->resultKeyField(),
+			$this->continueOnToolErrorField(),
 		];
 	}//end answerFields()
+
+	/**
+	 * The form field that names the credential signing in to the server.
+	 *
+	 * @return array{key: string, label: string, type: string, help: string}
+	 */
+	private function credentialField(): array {
+		return $this->field(field: new NodeFormField(key: 'credentialId', label: $this->l10n->t('Credential'), type: 'text',
+			help: $this->l10n->t('The id of a stored credential that signs in to the server. Leave empty for a server that needs no sign-in.')
+		));
+	}//end credentialField()
+
+	/**
+	 * The form field that names the item field receiving the answer.
+	 *
+	 * @return array{key: string, label: string, type: string, help: string}
+	 */
+	private function resultKeyField(): array {
+		return $this->field(field: new NodeFormField(key: 'resultKey', label: $this->l10n->t('Result field'), type: 'text',
+			help: $this->l10n->t('The field on the item that receives the answer. Defaults to mcp.')
+		));
+	}//end resultKeyField()
+
+	/**
+	 * The form switch for keeping an item going when the tool reports an error.
+	 *
+	 * @return array{key: string, label: string, type: string, help: string}
+	 */
+	private function continueOnToolErrorField(): array {
+		return $this->field(field: new NodeFormField(
+			key: 'continueOnToolError',
+			label: $this->l10n->t('Keep going when the tool reports an error'),
+			type: 'boolean',
+			help: $this->l10n->t('When on, an error the tool reports is added to the item instead of failing it.')
+		));
+	}//end continueOnToolErrorField()
 
 	/**
 	 * Refuse a config without a usable server address or tool, or with malformed optional keys.
@@ -260,7 +287,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 		foreach ($call->items as $index => $item) {
 			$json  = (array)($item[FlowItems::JSON] ?? []);
 			$out[] = FlowItems::item(
-				json: $this->answered(json: $json, config: $call->config, context: $call->context),
+				json: $this->answered(json: $json, call: $call),
 				fromItemIndex: $index
 			);
 		}
@@ -271,20 +298,20 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	/**
 	 * One item with the tool's answer added.
 	 *
-	 * @param array<string, mixed> $json    The item's record.
-	 * @param array<string, mixed> $config  The validated config.
-	 * @param array<string, mixed> $context The run context.
+	 * @param array<string, mixed> $json The item's record.
+	 * @param FlowNodeCall         $call The step's validated config and run context.
 	 *
 	 * @return array<string, mixed> The record with the answer under the result key.
 	 *
 	 * @throws McpToolCallRefused When the call is refused or the tool reports an error the step does not keep going on.
 	 */
-	private function answered(array $json, array $config, array $context): array {
+	private function answered(array $json, FlowNodeCall $call): array {
+		$config   = $call->config;
 		$toolName = trim((string)FlowValueTemplate::render(value: $config['toolName'], json: $json));
 		$args     = FlowValueTemplate::render(value: $this->settings->arguments(config: $config), json: $json);
 
 		// A refusal propagates as is: it is a RuntimeException, so the step's onError policy applies.
-		$endpoint = $this->settings->endpoint(config: $config, context: $context);
+		$endpoint = $this->settings->endpoint(config: $config, context: $call->context);
 		$result   = $this->caller->callTool(call: new McpToolCall(endpoint: $endpoint, toolName: $toolName, arguments: (array)$args));
 
 		$text = $this->textOf(content: $result['content']);

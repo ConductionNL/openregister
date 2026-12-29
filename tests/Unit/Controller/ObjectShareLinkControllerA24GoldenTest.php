@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md
+ * @spec openspec/specs/share-links-and-email-invites/spec.md
  */
 
 declare(strict_types=1);

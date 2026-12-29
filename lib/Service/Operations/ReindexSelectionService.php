@@ -132,9 +132,8 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	/**
 	 * Reindex the selection a queued run stored, as the administrator who started it.
 	 *
-	 * @param string   $runKey     The key start() returned.
-	 * @param string   $actor      The administrator who started it.
-	 * @param callable $onProgress Called with the progress details at the start, every 100 objects and at the end.
+	 * @param ReindexRun $run        The run key start() returned and the administrator who started it.
+	 * @param callable   $onProgress Called with the progress details at the start, every 100 objects and at the end.
 	 *
 	 * @return ReindexProgress The counts at the end.
 	 *
@@ -143,17 +142,17 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	#[\Override]
-	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress {
-		$stored = $this->runs->stored(runKey: $runKey);
+	public function run(ReindexRun $run, callable $onProgress): ReindexProgress {
+		$stored = $this->runs->stored(runKey: $run->runKey);
 
 		try {
 			if ($stored === []) {
-				throw new RuntimeException('The selection of reindex run '.$runKey.' is no longer stored.');
+				throw new RuntimeException('The selection of reindex run '.$run->runKey.' is no longer stored.');
 			}
 
-			$user = $this->users->get($actor);
+			$user = $this->users->get($run->actor);
 			if ($user === null) {
-				throw new RuntimeException('The account that started reindex run '.$runKey.' no longer exists.');
+				throw new RuntimeException('The account that started reindex run '.$run->runKey.' no longer exists.');
 			}
 
 			$selection = ReindexSelection::fromArray(stored: $stored);
@@ -163,7 +162,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 				fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
 			);
 		} finally {
-			$this->runs->forget(runKey: $runKey);
+			$this->runs->forget(runKey: $run->runKey);
 		}
 
 	}//end run()

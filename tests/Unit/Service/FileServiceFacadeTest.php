@@ -59,7 +59,7 @@ use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\FolderSignals;
@@ -109,7 +109,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses \OCA\OpenRegister\Service\File\FileOverwrite
- * @uses \OCA\OpenRegister\Service\File\FolderAccessCheck
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck
  * @uses \OCA\OpenRegister\Service\File\FolderManagementHandler
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
