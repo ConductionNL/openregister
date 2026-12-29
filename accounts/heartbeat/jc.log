@@ -1277,3 +1277,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T21:15:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:32:10Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:14:03Z jc-2 end ConductionNL/nextcloud-vue#3765 PR #3812 up (readerGroups tests, schema 2.258.0); approved 8 PRs (shillinq#5043, opencatalogi#4160 #4161, launchpad#5212, learniq#4228 #4233, thematiq#4153, openregister#21837); openregister#20950 set in-review
+- 2026-12-29T22:14:03Z jc-2 run-end 43m reason:other: review queue held by siblings after the story PR and 8 reviews; no time for another slice stories:ConductionNL/nextcloud-vue#3765
