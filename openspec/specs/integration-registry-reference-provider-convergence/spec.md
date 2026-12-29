@@ -25,6 +25,7 @@ docs.
   exactly one bucket (READ/RENDER or VALUE-ADD)
 - **AND** the matrix SHALL state, for each READ/RENDER row, whether `IReferenceProvider` can
   cover it
+- @e2e exclude a decision record under docs, not app behaviour; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Docs\IntegrationConvergenceRecordTest::testMatrixClassifiesEveryResponsibilityOnce
 
 #### Scenario: Matrix is grounded in the actual code
 - **GIVEN** the responsibilities matrix
@@ -32,6 +33,7 @@ docs.
   and the 22 built-in providers
 - **THEN** the matrix SHALL reference the actual contract methods and SHALL note that OR already
   ships an `IReferenceProvider` (`OCA\OpenRegister\Reference\ObjectReferenceProvider`)
+- @e2e exclude a decision record under docs, not app behaviour; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Docs\IntegrationConvergenceRecordTest::testMatrixIsGroundedInTheCode
 
 ### Requirement: REQ-CONV-002 — The change SHALL deliver a go/no-go recommendation
 
@@ -46,12 +48,14 @@ risk list.
 - **THEN** exactly one of {converge, partial-converge, keep-separate-but-align} SHALL be stated
   as the headline recommendation
 - **AND** the rationale SHALL reference the responsibilities matrix and the ADR-041 boundary
+- @e2e exclude a decision record under docs, not app behaviour; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Docs\IntegrationConvergenceRecordTest::testRecommendationIsExplicitAndSingular
 
 #### Scenario: Phased plan and risks accompany a converging recommendation
 - **GIVEN** a recommendation of `converge` or `partial-converge`
 - **WHEN** a reviewer reads the follow-up section
 - **THEN** the record SHALL list ordered phases for the follow-up implementation
 - **AND** the record SHALL enumerate the risks of executing them
+- @e2e exclude a decision record under docs, not app behaviour; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Docs\IntegrationConvergenceRecordTest::testPhasesAreOrderedAndRisksEnumerated
 
 ### Requirement: REQ-CONV-003 — The change SHALL enumerate the migration blast radius
 
@@ -67,6 +71,7 @@ the registry contract.
   the frontend single-entity widget surface, and ADR-019 + ADR-036
 - **AND** for each named dependent it SHALL state whether a convergence would break, preserve,
   or be transparent to it
+- @e2e exclude a decision record under docs, not app behaviour; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Docs\IntegrationConvergenceRecordTest::testBlastRadiusNamesTheDependents
 
 ### Requirement: REQ-CONV-004 — The change SHALL NOT modify production registry code
 

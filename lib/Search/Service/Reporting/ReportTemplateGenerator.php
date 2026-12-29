@@ -82,6 +82,7 @@ class ReportTemplateGenerator {
 	 * @param ReportTemplateAudience|null $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 * @param ReportVocabularyRows|null $vocabulary Lists every value of a grouped section's vocabulary, labelled; without it `vocabulary` is not read.
 	 * @param ReportMultiValueGroups|null $multiValue Says when a grouped section counts an object under several values; without it no note is added.
+	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportSectionQuery $sectionQuery,
@@ -89,6 +90,7 @@ class ReportTemplateGenerator {
 		private readonly ?ReportTemplateAudience $audience = null,
 		private readonly ?ReportVocabularyRows $vocabulary = null,
 		private readonly ?ReportMultiValueGroups $multiValue = null,
+		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 	) {
 	}//end __construct()
 
@@ -190,6 +192,8 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			$this->assertYears(section: $section, index: $index);
+			// A malformed forecast is refused before anything is read.
+			new ReportSeriesForecast(section: $section);
 		}
 
 		return array_values($sections);
@@ -219,8 +223,8 @@ class ReportTemplateGenerator {
 			);
 		}
 
-		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
-			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		if ($type === 'grouped') {
+			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
 		if ($type === 'metric') {
@@ -229,6 +233,28 @@ class ReportTemplateGenerator {
 			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
+
+	/**
+	 * Refuse a grouped section without `groupBy` or with a malformed metric list.
+	 *
+	 * Checked before anything is read, so a malformed metric list is a 400 rather than half a report.
+	 *
+	 * @param array<string, mixed> $section The grouped section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is malformed.
+	 *
+	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 */
+	private function assertGroupedSection(array $section, int|string $index): void {
+		if (is_string($section['groupBy'] ?? null) === false) {
+			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		$this->sectionQuery->assertGrouped(section: $section);
+	}//end assertGroupedSection()
 
 	/**
 	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
@@ -297,15 +323,10 @@ class ReportTemplateGenerator {
 	 */
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets=[]): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
-		$data = $this->sectionQuery->data(source: $source, section: $section, period: $period, sets: $sets);
-		if ($this->vocabulary !== null) {
-			$data = $this->vocabulary->apply(source: $source, section: $section, data: $data);
-		}
-
+		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
 		$subtitle = $period->label();
-		if ($this->multiValue !== null && $this->multiValue->applies(source: $source, section: $section) === true) {
-			$data['note'] = ReportMultiValueGroups::NOTE;
-			$subtitle    .= ' · ' . ReportMultiValueGroups::NOTE;
+		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
+			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
 		}
 
 		return [
@@ -315,7 +336,7 @@ class ReportTemplateGenerator {
 				'type' => (string)($section['type'] ?? 'grouped'),
 				'dataSource' => ['mode' => 'aggregation', 'register' => $source->register, 'schema' => $source->schema],
 			],
-			'data' => $data,
+			'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period),
 		];
 	}//end resolvedSection()
 
@@ -323,6 +344,47 @@ class ReportTemplateGenerator {
 
 
 
+
+	/**
+	 * A section's data: counted over the audit trail or over stored objects, as its source says.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key; an object section reads them.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 *
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	private function sectionData(ReportSectionRun $run, array $sets): array {
+		if ($run->source->type !== 'auditTrail') {
+			return $this->objectData(run: $run, sets: $sets);
+		}
+
+		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+	}//end sectionData()
+
+	/**
+	 * A section counted over stored objects, its vocabulary rows labelled and a note when it counts an object under several values.
+	 *
+	 * @param ReportSectionRun                               $run  The section, its source and the period.
+	 * @param array<string, array{within: int, groups: int}> $sets The sections rendered so far, by key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectData(ReportSectionRun $run, array $sets): array {
+		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		if ($this->vocabulary !== null) {
+			$data = $this->vocabulary->apply(source: $run->source, section: $run->section, data: $data);
+		}
+
+		if ($this->multiValue !== null && $this->multiValue->applies(source: $run->source, section: $run->section) === true) {
+			$data['note'] = ReportMultiValueGroups::NOTE;
+		}
+
+		return $data;
+	}//end objectData()
 
 	/**
 	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.

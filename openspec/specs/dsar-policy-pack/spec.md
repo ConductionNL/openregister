@@ -62,7 +62,7 @@ this resolution.
 - **WHEN** a handler selects a `denialGround` key on a case whose active pack maps that key to a label and citation
 - **THEN** the label and statutory citation MUST come from the pack
 - **AND** the register JSON MUST NOT hold jurisdiction-specific denial wording
-- @e2e exclude covered by src/store/modules/avg.spec.js 'maps denial grounds to options with label + citation' (jest; label and citation come from the pack) and tests/Unit/Settings/DsarRegisterJsonTest.php::testDenialGroundIsAGenericKeyEnum (phpunit; the register JSON holds generic keys only)
+- @e2e exclude {the AVG case page offers exactly the options the store builds from the active pack, so the wording is asserted where it is built: jest src/store/modules/avg.spec.js "maps denial grounds to options with label + citation" (label and citation come from the pack) and DsarRegisterJsonTest::testEveryDenialGroundKeyIsWordedByEveryPackAndNotByTheCase (every seeded pack words every ground, the case schema words none)}
 
 #### Scenario: A retention window resolves its duration from the pack
 - **WHEN** a case selects a named `retentionWindow` (e.g. `standard`)

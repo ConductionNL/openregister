@@ -320,6 +320,7 @@ object SHALL carry the same block, key for key.
 - **WHEN** `GET /api/objects/openconnector/call_log/<uuid>` returns the row
 - **THEN** the JSON SHALL include `"_retention"` carrying `"retentionPeriod": "PT1H"`, `"disposalDate": "<created+1h>"` and `"basis": "schema_annotation"`
 - **AND** `_retention.annotation` SHALL carry `{ "effectiveRetention": "PT1H", "matchedRule": 0, "defaulted": false, "expiresAt": "<created+1h, ATOM>" }`
+- @e2e exclude resolver-internal, the decision a read and a create compute is not a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testAMatchedRuleKeepsItsIndexAndIsNotDefaulted
 
 #### Scenario: No matching rule reads the same on create and on read
 - **GIVEN** the same schema annotation
@@ -328,6 +329,7 @@ object SHALL carry the same block, key for key.
 - **AND** it SHALL NOT carry `matchedRule`
 - **AND** no key anywhere in `_retention` SHALL hold `null`
 - **AND** `GET /api/objects/openconnector/call_log/<uuid>` SHALL return a `_retention` block identical to the create response's
+- @e2e exclude resolver-internal, the decision a read and a create compute is not a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled and phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip
 
 #### Scenario: Non-archival schema read does not show _retention
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`

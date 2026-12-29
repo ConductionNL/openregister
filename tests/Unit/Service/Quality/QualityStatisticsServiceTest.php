@@ -336,6 +336,32 @@ class QualityStatisticsServiceTest extends TestCase {
 	}//end testAnAnnotationThatIsNoObjectIsIgnored()
 
 	/**
+	 * The statistics and the lowest-quality listing load the caller's own objects:
+	 * one read of the register and schema, with RBAC and multitenancy left on.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-rbac-and-tenant-scoping-are-respected
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-listing-respects-rbac
+	 *
+	 * @return void
+	 */
+	public function testObjectsAreLoadedWithTheCallersRbacAndTenantScope(): void {
+		$this->stubQualityAnnotation([]);
+		$calls = [];
+		$this->objectService->method('findAll')->willReturnCallback(
+			function (array $config, bool $rbac = true, bool $multitenancy = true) use (&$calls): array {
+				$calls[] = [$config['filters'], $rbac, $multitenancy];
+				return [$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.4])];
+			}
+		);
+
+		$this->service->statisticsFor('reg', 'sch');
+		$this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
+
+		$scope = [['register' => 'reg', 'schema' => 'sch'], true, true];
+		$this->assertSame([$scope, $scope], $calls);
+	}//end testObjectsAreLoadedWithTheCallersRbacAndTenantScope()
+
+	/**
 	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-worst-objects-first
 	 */
 	public function testLowestQualityOrdersAscendingByScore(): void {

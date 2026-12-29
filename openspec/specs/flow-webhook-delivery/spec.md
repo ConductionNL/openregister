@@ -91,13 +91,16 @@ is saved and SHALL admit no delivery.
 - GIVEN a profile whose own credential cannot verify, with an alternative naming an app credential and `secretSelector` `jsonMember:webhookSecret`
 - WHEN a delivery signed with that member's secret arrives
 - THEN the delivery is admitted
+- @e2e exclude a signed inbound webhook call, no browser involved; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\WebhookProfileVerifierTest::testAnAlternativeCredentialAdmitsTheCall
 
 #### Scenario: The plain secret still admits a delivery
 - GIVEN a profile whose own credential holds the plain secret, with an alternative declared
 - WHEN a delivery signed with the plain secret arrives
 - THEN the delivery is admitted
+- @e2e exclude a signed inbound webhook call, no browser involved; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\WebhookProfileVerifierTest::testTheProfilesOwnCredentialStillAdmits
 
 #### Scenario: Malformed alternatives are refused
 - GIVEN a profile whose `alternatives` is an object, a string, or a list holding a non-object
 - WHEN the flow is saved or a delivery arrives
 - THEN the save is refused and no delivery is admitted
+- @e2e exclude a signed inbound webhook call, no browser involved; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\WebhookProfileVerifierTest::testMalformedAlternativesAreRefused

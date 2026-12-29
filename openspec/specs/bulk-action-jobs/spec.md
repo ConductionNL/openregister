@@ -220,3 +220,4 @@ The Tables page SHALL list, for a selection, the bulk actions the bulk action re
 - **GIVEN** a filtered list with 260 matching records and a page size of 25
 - **WHEN** the user selects all 260 matching and exports them
 - **THEN** the job's selection is the query and its count at creation is 260
+- @e2e exclude a 260-row fixture is not a browser run; the selection sent is asserted by jest:src/views/search/exportJob.spec.js "exports the filtered set as the query without paging once all matching are selected", and a query selection's count at creation by phpunit:OCA\OpenRegister\Tests\Unit\Service\BulkJob\BulkJobServiceTest::testAQuerySelectionReportsItsDeltaAtCommit
