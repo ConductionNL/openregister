@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
+use OCA\OpenRegister\Service\Search\SearchFieldSchema;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Support\FilterParams;
@@ -188,8 +189,7 @@ class SearchQueryHandler {
 			return $params;
 		}
 
-		$properties = ($this->schemaProbe->schemaOrNull(reference: $searched->schema, register: $searched->register)?->getProperties() ?? []);
-		$split      = (new SearchFieldTerms())->split(search: trim($search), properties: $properties, language: $this->activeLanguage(params: $params));
+		$split = (new SearchFieldTerms())->split(search: trim($search), schema: $this->fieldSchema(params: $params, searched: $searched));
 		foreach ($split->filters as $property => $value) {
 			if (array_key_exists($property, $params) === true) {
 				throw new SearchTermSyntaxException(
@@ -204,6 +204,20 @@ class SearchQueryHandler {
 
 		return self::withRemainingSearch(params: $params, remaining: $split->remaining);
 	}//end withFieldTerms()
+
+	/**
+	 * The searched schema's properties and the active language, for resolving field terms.
+	 *
+	 * @param array<string, mixed> $params   The search parameters.
+	 * @param SearchedSchema       $searched The searched schema and register.
+	 *
+	 * @return SearchFieldSchema
+	 */
+	private function fieldSchema(array $params, SearchedSchema $searched): SearchFieldSchema {
+		$properties = ($this->schemaProbe->schemaOrNull(reference: $searched->schema, register: $searched->register)?->getProperties() ?? []);
+
+		return new SearchFieldSchema(properties: $properties, language: $this->activeLanguage(params: $params));
+	}//end fieldSchema()
 
 	/**
 	 * A free-text search that names a field: a string holding a colon.

@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\ContractBindings
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
  * @covers \OCA\OpenRegister\Service\ProcessesServiceRegistrar
  * @covers \OCA\OpenRegister\Service\ServiceRegistrar
  * @uses   \OCA\OpenRegister\Notifications\NotificationsRegistrar

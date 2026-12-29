@@ -722,7 +722,7 @@ class BulkController extends Controller {
 	 *             to delete the schema AND its objects. Retained only for API back-compat;
 	 *             the misleading name is documented rather than changed.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[Sheddable]
 	public function deleteSchema(string $register, string $schema): JSONResponse {

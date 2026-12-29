@@ -65,7 +65,7 @@ class MdtoSupplementsTest extends TestCase {
 			}
 		);
 
-		return new MdtoSupplements(dispatcher: $dispatcher, writer: $this->writer, logger: $logger);
+		return new MdtoSupplements(dispatcher: $dispatcher, logger: $logger);
 	}//end supplements()
 
 	/**

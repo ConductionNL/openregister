@@ -47,6 +47,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
 use OCA\OpenRegister\Service\File\DocumentVersions;
@@ -657,7 +658,10 @@ class DocumentStoreSwapTest extends TestCase {
 			}
 
 			$outcome = new DocumentMoveOutcome(registerId: $registerId, name: (string)$register->getTitle(), state: DocumentMoveOutcome::SWITCHED);
-			$move->rewriteReferences(register: $register, copy: ['moved' => $copy['moved'], 'kinds' => $copy['kinds'], 'withoutVersions' => []], outcome: $outcome);
+			$move->rewriteReferences(
+				move: new DocumentRegisterMove(register: $register, outcome: $outcome),
+				copy: ['moved' => $copy['moved'], 'kinds' => $copy['kinds'], 'withoutVersions' => []]
+			);
 		}
 
 		$delete = $db->getQueryBuilder();

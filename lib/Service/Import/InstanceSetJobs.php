@@ -107,7 +107,7 @@ class InstanceSetJobs {
 			$selection['encryption'] = $entry;
 		}
 
-		return $this->queue(action: self::ACTION_SERIALISE, uid: $uid, selection: $selection);
+		return $this->queue(job: ['action' => self::ACTION_SERIALISE, 'startedBy' => $uid, 'selection' => $selection]);
 	}//end queueSerialise()
 
 	/**
@@ -151,7 +151,7 @@ class InstanceSetJobs {
 			$selection['encryption'] = $entry;
 		}
 
-		return $this->queue(action: self::ACTION_LOAD, uid: $uid, selection: $selection);
+		return $this->queue(job: ['action' => self::ACTION_LOAD, 'startedBy' => $uid, 'selection' => $selection]);
 	}//end queueLoad()
 
 	/**
@@ -262,21 +262,19 @@ class InstanceSetJobs {
 	/**
 	 * Create the running job record and queue its runner.
 	 *
-	 * @param string               $action    The action.
-	 * @param string               $uid       The administrator.
-	 * @param array<string, mixed> $selection What the job runs on.
+	 * @param array{action: string, startedBy: string, selection: array<string, mixed>} $job The action, the administrator and what the job runs on.
 	 *
 	 * @return array<string, mixed> The job.
 	 */
-	private function queue(string $action, string $uid, array $selection): array {
+	private function queue(array $job): array {
 		$job = $this->records->open(
 			[
-				'action'        => $action,
+				'action'        => $job['action'],
 				'parameters'    => [],
 				'selectionType' => RunRecordsInterface::SELECTION_INSTANCE_SET,
-				'selection'     => $selection,
+				'selection'     => $job['selection'],
 				'state'         => RunRecordsInterface::STATE_RUNNING,
-				'startedBy'     => $uid,
+				'startedBy'     => $job['startedBy'],
 			]
 		);
 
@@ -296,7 +294,7 @@ class InstanceSetJobs {
 		$entry = ($job['selection']['encryption'] ?? null);
 		$set   = $this->serialisedSet(encrypted: is_array($entry));
 		$json  = json_encode($set, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-		$path = $this->writtenSet(json: $json, entry: $entry, token: (string)$job['uuid']);
+		$path = $this->writtenSet(json: $json, job: $job);
 
 		$rows = array_merge($set['outcome'], $set['fileOutcome']);
 
@@ -410,20 +408,20 @@ class InstanceSetJobs {
 	/**
 	 * Write the set, encrypted when the job carries an encryption entry.
 	 *
-	 * @param string $json  The set as JSON.
-	 * @param mixed  $entry The job's encryption entry, or null.
-	 * @param string $token What makes the file name unique.
+	 * @param string               $json The set as JSON.
+	 * @param array<string, mixed> $job  The job: its uuid names the file, its selection's `encryption` entry encrypts it.
 	 *
 	 * @return string The written file.
 	 *
 	 * @throws InvalidArgumentException When the set cannot be written.
 	 */
-	private function writtenSet(string $json, mixed $entry, string $token): string {
+	private function writtenSet(string $json, array $job): string {
+		$entry = ($job['selection']['encryption'] ?? null);
 		if (is_array($entry) === true) {
-			return $this->writeEncrypted(json: $json, entry: $entry, token: $token);
+			return $this->writeEncrypted(json: $json, job: $job);
 		}
 
-		$path = self::fileFor(token: $token);
+		$path = self::fileFor(token: (string)$job['uuid']);
 		if (file_put_contents($path, $json) === false) {
 			throw new InvalidArgumentException('The instance set could not be written.');
 		}
@@ -434,17 +432,16 @@ class InstanceSetJobs {
 	/**
 	 * Write the set encrypted, the key read through the broker and dropped afterwards.
 	 *
-	 * @param string                $json  The set as JSON.
-	 * @param array<string, string> $entry The job's encryption entry.
-	 * @param string                $token What makes the file name unique.
+	 * @param string               $json The set as JSON.
+	 * @param array<string, mixed> $job  The job: its uuid names the file, its selection's `encryption` entry holds the key.
 	 *
 	 * @return string The written file.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
-	private function writeEncrypted(string $json, array $entry, string $token): string {
-		$path = self::fileFor(token: $token, extension: self::ENCRYPTED_EXTENSION);
-		$this->encryptionService()->writeSet(json: $json, entry: $entry, path: $path);
+	private function writeEncrypted(string $json, array $job): string {
+		$path = self::fileFor(token: (string)$job['uuid'], extension: self::ENCRYPTED_EXTENSION);
+		$this->encryptionService()->writeSet(json: $json, entry: $job['selection']['encryption'], path: $path);
 
 		return $path;
 	}//end writeEncrypted()

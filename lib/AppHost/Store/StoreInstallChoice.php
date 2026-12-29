@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\AppHost\Store;
 /**
  * One install request: which item, and into which declared target ('' for none).
  *
- * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
  */
 final class StoreInstallChoice {
 

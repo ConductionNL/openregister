@@ -77,7 +77,7 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 
 		$table = $schema->getTable('openregister_configurations');
 		foreach (array_keys((new MigrationData())->read(file: self::COLUMNS_FILE)['columns']) as $name) {
-			$this->ensureColumn(table: $table, output: $output, name: (string)$name);
+			$this->ensureColumn(output: $output, column: ['table' => $table, 'name' => (string)$name]);
 		}
 
 		array_map(static fn (string $line) => $output->info(message: $line), self::CLOSING);
@@ -88,13 +88,16 @@ class Version1Date20251115000000 extends SimpleMigrationStep {
 	/**
 	 * Add a column when the table lacks it, and report it when the table has it.
 	 *
-	 * @param object  $table  The configurations table (the server's own table type)
-	 * @param IOutput $output Migration output
-	 * @param string  $name   The column name, a key of the `columns` in COLUMNS_FILE that holds its type and options
+	 * @param IOutput              $output Migration output
+	 * @param array<string, mixed> $column The configurations table (`table`, the server's own table type) and the
+	 *                                     column name (`name`, a key of the `columns` in COLUMNS_FILE that holds its type and options)
+	 *
+	 * @psalm-param array{table: object, name: string} $column
 	 *
 	 * @return void
 	 */
-	private function ensureColumn(object $table, IOutput $output, string $name): void {
+	private function ensureColumn(IOutput $output, array $column): void {
+		[$table, $name] = [$column['table'], $column['name']];
 		if ($table->hasColumn($name) === false) {
 			[$type, $options] = (new MigrationData())->read(file: self::COLUMNS_FILE)['columns'][$name];
 			$table->addColumn($name, $type, $options);

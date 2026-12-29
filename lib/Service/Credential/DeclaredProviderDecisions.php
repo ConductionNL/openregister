@@ -95,8 +95,7 @@ class DeclaredProviderDecisions {
 	/**
 	 * Constructor.
 	 *
-	 * @param DeclaredProviderLoader    $loader        The discovered declarations.
-	 * @param DeclaredProviderResolver  $resolver      The current admission state.
+	 * @param DeclaredProviderResolver  $resolver      The current admission state and the declaration behind it.
 	 * @param DeclaredProviderApprovals $approvals     The read side, forgotten after a write.
 	 * @param ObjectOperationsInterface $objectService Writes the approval record.
 	 * @param LoggerInterface           $logger        Logs a failed write, secret-free.
@@ -104,7 +103,6 @@ class DeclaredProviderDecisions {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
 	public function __construct(
-		private readonly DeclaredProviderLoader $loader,
 		private readonly DeclaredProviderResolver $resolver,
 		private readonly DeclaredProviderApprovals $approvals,
 		private readonly ObjectOperationsInterface $objectService,
@@ -161,11 +159,7 @@ class DeclaredProviderDecisions {
 	 * @throws DeclaredProviderDecisionRefused When there is nothing to decide on.
 	 */
 	private function decidable(string $identifier): array {
-		$declaration = null;
-		if ($this->resolver->isDeclaredIdentifier(identifier: $identifier) === true) {
-			$declaration = $this->loader->get(identifier: $identifier);
-		}
-
+		$declaration = $this->resolver->declarationOf(identifier: $identifier);
 		if ($declaration === null) {
 			throw new DeclaredProviderDecisionRefused(message: 'No enabled app declares this provider.', status: 404);
 		}

@@ -235,12 +235,7 @@ class TaskSubstitution {
 		}
 
 		try {
-			$data = $this->currentAbsence(uid: $uid);
-			if ($data === null) {
-				return null;
-			}
-
-			return $this->describeAbsence(data: $data, uid: $uid);
+			return $this->readAbsence(uid: $uid);
 		} catch (Throwable $failure) {
 			// An absence that cannot be read is treated as no absence: the task
 			// stays with the person it was given to, which is what happened
@@ -253,6 +248,24 @@ class TaskSubstitution {
 			return null;
 		}
 	}//end absenceOf()
+
+	/**
+	 * The current absence of a user, described; null when the user is not absent.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @throws Throwable When the absence cannot be read, for absenceOf() to log.
+	 *
+	 * @return array{id: string, start: string, end: string, replacement: string|null}|null The absence, or null.
+	 */
+	private function readAbsence(string $uid): ?array {
+		$data = $this->currentAbsence(uid: $uid);
+		if ($data === null) {
+			return null;
+		}
+
+		return $this->describeAbsence(data: $data, uid: $uid);
+	}//end readAbsence()
 
 	/**
 	 * The absence in effect for a user, or null.

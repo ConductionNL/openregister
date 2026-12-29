@@ -39,6 +39,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowClauseBatch;
+use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
@@ -488,12 +489,12 @@ class RelatedRowExistsClauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdentifierWithATrailingNewlineIsRefused(): void {
-		$method = new \ReflectionMethod(RelatedRowExistsClause::class, 'quoteIdentifier');
+		$sql = new RelatedRowColumnSql();
 
-		$this->assertSame('"case_id"', $method->invoke($this->clause, 'case_id', RelatedRowExistsClause::ENGINE_POSTGRES));
-		$this->assertSame('`case_id`', $method->invoke($this->clause, 'case_id', RelatedRowExistsClause::ENGINE_MARIADB));
+		$this->assertSame('"case_id"', $sql->quoted(name: 'case_id', engine: RelatedRowExistsClause::ENGINE_POSTGRES));
+		$this->assertSame('`case_id`', $sql->quoted(name: 'case_id', engine: RelatedRowExistsClause::ENGINE_MARIADB));
 		$this->expectException(InvalidArgumentException::class);
-		$method->invoke($this->clause, "case_id\n", RelatedRowExistsClause::ENGINE_MARIADB);
+		$sql->quoted(name: "case_id\n", engine: RelatedRowExistsClause::ENGINE_MARIADB);
 	}//end testAnIdentifierWithATrailingNewlineIsRefused()
 
 	/**

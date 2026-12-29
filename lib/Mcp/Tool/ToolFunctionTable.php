@@ -25,11 +25,62 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\Tool;
 
+use ReflectionClass;
+
 /**
- * Turns `[name, subject, action, description, [parameter => [type,
- * description]], required]` rows into function definitions.
+ * Finds a tool's `[name, subject, action, description, [parameter => [type,
+ * description]], required]` rows and turns them into function definitions.
  */
 final class ToolFunctionTable {
+
+	/**
+	 * The function rows of a tool, from the nearest class in its hierarchy that has some.
+	 *
+	 * Walks the tool's class and then its parents, stopping before the base class.
+	 * A class that declares its own FUNCTIONS constant answers with it; any other
+	 * class answers with its entry in tool-functions.json, keyed by fully qualified
+	 * class name.
+	 *
+	 * @param class-string $tool The tool class.
+	 * @param class-string $base The base class, whose own FUNCTIONS constant is not a declaration.
+	 *
+	 * @return array<int, array<int, mixed>> The rows, or none when no class in the hierarchy declares any.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public static function rowsOf(string $tool, string $base): array {
+		foreach ([$tool, ...array_values(class_parents($tool))] as $class) {
+			$rows = self::rowsDeclaredBy(class: $class, base: $base);
+			if ($rows !== null) {
+				return $rows;
+			}
+		}
+
+		return [];
+	}//end rowsOf()
+
+	/**
+	 * The rows one class declares itself: its own FUNCTIONS constant, else its file entry.
+	 *
+	 * The file beside this class is read once per process. One row per function:
+	 * [name, subject, action, description, {parameter: [type, description]}, required].
+	 *
+	 * @param class-string $class The class to ask.
+	 * @param class-string $base  The base class, whose own FUNCTIONS constant is not a declaration.
+	 *
+	 * @return array<int, array<int, mixed>>|null The rows, or null when the class declares none.
+	 */
+	private static function rowsDeclaredBy(string $class, string $base): ?array {
+		static $file = null;
+		$constant = (new ReflectionClass($class))->getReflectionConstant('FUNCTIONS');
+		if ($constant !== false && $constant->getDeclaringClass()->getName() === $class && $class !== $base) {
+			return $constant->getValue();
+		}
+
+		$file ??= json_decode((string) file_get_contents(__DIR__ . '/tool-functions.json'), true, 6, JSON_THROW_ON_ERROR);
+
+		return ($file[$class] ?? null);
+	}//end rowsDeclaredBy()
 
 	/**
 	 * Expand every row into a function definition.

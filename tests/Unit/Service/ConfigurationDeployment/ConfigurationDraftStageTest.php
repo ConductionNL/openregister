@@ -36,7 +36,6 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
-use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -106,9 +105,7 @@ final class ConfigurationDraftStageTest extends TestCase {
 			$sets,
 			$drafts,
 			$store,
-			$session,
-			$this->createMock(IAppConfig::class),
-			'openregister'
+			$session
 		);
 	}
 

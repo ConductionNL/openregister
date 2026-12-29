@@ -1567,6 +1567,33 @@ class TaskServiceTest extends TestCase {
 	}//end testATaskAddedOncePerCaseIsFoundByItsKey()
 
 	/**
+	 * The open tasks of one kind: the kind is trimmed, the limit clamped to 1..500, a blank kind asks nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function testFindOpenByKindTrimsClampsAndSkipsABlankKind(): void {
+		$task  = $this->openTask();
+		$asked = [];
+		$this->tasks->expects($this->exactly(3))->method('findOpenByKind')
+			->willReturnCallback(
+				function (string $kind, int $limit) use ($task, &$asked): array {
+					$asked[] = $kind.':'.$limit;
+					return [$task];
+				}
+			);
+
+		$service = $this->service();
+
+		$this->assertSame([$task], $service->findOpenByKind(kind: ' mandate-decision '));
+		$this->assertSame([$task], $service->findOpenByKind(kind: 'mandate-decision', limit: 9000));
+		$this->assertSame([$task], $service->findOpenByKind(kind: 'mandate-decision', limit: -3));
+		$this->assertSame([], $service->findOpenByKind(kind: '   '), 'a blank kind finds nothing and never reaches the mapper');
+		$this->assertSame(['mandate-decision:100', 'mandate-decision:500', 'mandate-decision:1'], $asked);
+	}//end testFindOpenByKindTrimsClampsAndSkipsABlankKind()
+
+	/**
 	 * The template freeze: id, version and snapshot land at creation.
 	 *
 	 * @return void
