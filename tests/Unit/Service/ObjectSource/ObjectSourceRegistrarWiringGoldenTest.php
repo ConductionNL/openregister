@@ -30,6 +30,11 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\UserDirectoryObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\GroupObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationListing
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationWrites
  * @uses   \OCA\OpenRegister\Service\ObjectSource\ContactsObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider

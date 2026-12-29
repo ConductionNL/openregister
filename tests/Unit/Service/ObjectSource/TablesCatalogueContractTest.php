@@ -27,7 +27,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface
+ * @coversNothing
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TablesCatalogueContractTest extends TestCase {
 

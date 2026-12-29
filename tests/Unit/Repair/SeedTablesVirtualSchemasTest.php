@@ -35,6 +35,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Repair\SeedTablesVirtualSchemas
  * @uses \OCA\OpenRegister\Repair\AdminUserIds
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SeedTablesVirtualSchemasTest extends TestCase {
 
