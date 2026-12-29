@@ -210,6 +210,22 @@ class TransitionActionTest extends TestCase {
 	}//end testARefusedMoveFailsWithTheEnginesMessage()
 
 	/**
+	 * A padded action is trimmed before the preview looks it up and names it.
+	 *
+	 * @return void
+	 */
+	public function testThePreviewTrimsTheAction(): void {
+		$this->engine->method('availableActions')->willReturnOnConsecutiveCalls(
+			[['action' => 'start', 'to' => 'in behandeling']],
+			[['action' => 'reject', 'to' => 'afgewezen']]
+		);
+		$padded = new BulkStep($this->aanvraag(status: 'ontvangen'), ['action' => '  start '], false, $this->handler());
+
+		$this->assertSame(BulkJobMember::OUTCOME_APPLIED, $this->action->apply($padded)->getOutcome());
+		$this->assertSame('"start" is not available in state "ontvangen"', $this->action->apply($padded)->getReason());
+	}//end testThePreviewTrimsTheAction()
+
+	/**
 	 * The preview lists a member as available when the actor may start it, and as
 	 * failed when the action is not offered or is blocked; nothing is moved.
 	 *

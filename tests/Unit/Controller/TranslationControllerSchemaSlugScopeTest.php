@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;

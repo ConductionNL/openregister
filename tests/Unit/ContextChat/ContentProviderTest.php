@@ -104,7 +104,10 @@ class ContentProviderTest extends TestCase {
 	 */
 	public function testGetItemUrlUsesDeepLinkWhenRegistered(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
-		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/procest/#/cases/obj-uuid-1');
+		$this->deepLinkRegistry->expects($this->once())
+			->method('resolveUrl')
+			->with(1, 2, ['name' => 'Test', 'id' => 'obj-uuid-1', 'uuid' => 'obj-uuid-1', 'register' => 1, 'schema' => 2])
+			->willReturn('/apps/procest/#/cases/obj-uuid-1');
 
 		$this->urlGenerator->expects($this->never())->method('linkToRoute');
 
@@ -120,7 +123,10 @@ class ContentProviderTest extends TestCase {
 	public function testGetItemUrlFallsBackToGenericRoute(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
-		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/1/2/obj-uuid-1');
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('openregister.objects.show', ['register' => 1, 'schema' => 2, 'id' => 'obj-uuid-1'])
+			->willReturn('/apps/openregister/objects/1/2/obj-uuid-1');
 
 		$url = $this->provider->getItemUrl('obj-uuid-1');
 		$this->assertSame('/apps/openregister/objects/1/2/obj-uuid-1', $url);
@@ -134,7 +140,10 @@ class ContentProviderTest extends TestCase {
 	 */
 	public function testGetItemUrlFallsBackWhenObjectNotFound(): void {
 		$this->magicMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/0/0/missing');
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('openregister.objects.show', ['register' => 0, 'schema' => 0, 'id' => 'missing'])
+			->willReturn('/apps/openregister/objects/0/0/missing');
 
 		$url = $this->provider->getItemUrl('missing');
 		$this->assertSame('/apps/openregister/objects/0/0/missing', $url);

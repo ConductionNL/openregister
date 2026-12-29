@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Controller\Support\FederationControllerServices;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
@@ -51,7 +51,7 @@ final class IntegrationsCallerPortsTest extends TestCase {
 
 	public function testTheCallersTypeAgainstThePorts(): void {
 		$this->assertContains(SchemaAuthorizationRulesInterface::class, $this->constructorTypes(class: SchemasToolProvider::class));
-		$this->assertContains(SharedObjectPropertiesInterface::class, $this->constructorTypes(class: FederationControllerServices::class));
+		$this->assertContains(SharedObjectPropertiesInterface::class, $this->constructorTypes(class: FederationSharePrincipals::class));
 	}
 
 	public function testAnOpenEndedExternalGrantIsRefusedAsTheGuardRefusesIt(): void {

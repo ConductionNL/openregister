@@ -28,7 +28,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolCatalogueInterface;
-use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpAgentScopeServices;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
@@ -71,6 +70,18 @@ class McpAgentScopeGoldenTest extends TestCase {
 	private bool $auditFails = false;
 
 	/**
+	 * Organisation uuids the scope asked agent_use for, and whether the user holds it there.
+	 *
+	 * @var array<int, string|null>
+	 */
+	private array $agentUseAsked = [];
+
+	/**
+	 * Whether the user holds the special right agent_use.
+	 */
+	private bool $holdsAgentUse = true;
+
+	/**
 	 * Error messages the scope logged.
 	 *
 	 * @var array<int, string>
@@ -103,7 +114,10 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$tools->method('listTools')->willReturn(['tools' => self::catalog()]);
 
 		$specialRights = $this->createMock(ObjectGrantsInterface::class);
-		$specialRights->method('mayUse')->willReturn(true);
+		$specialRights->method('mayUse')->willReturnCallback(function (string $right, string $userId, ?string $organisationUuid): bool {
+			$this->agentUseAsked[] = $right . ' ' . $userId . ' ' . ($organisationUuid ?? '-');
+			return $this->holdsAgentUse;
+		});
 
 		$audit = $this->createMock(ToolCallAuditInterface::class);
 		$audit->method('recordToolCall')->willReturnCallback(function (string $toolId, string $paramsDigest, array $resultSummary): void {
@@ -113,7 +127,7 @@ class McpAgentScopeGoldenTest extends TestCase {
 			$this->audited[] = new ToolInvocation($toolId, $paramsDigest, $resultSummary);
 		});
 
-		$this->scope = new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $this->recordingLogger(), $audit), $specialRights);
+		$this->scope = new McpAgentScope(new McpAgentScopeServices($agentMapper, $tools, $cacheFactory, $this->recordingLogger(), $audit), $specialRights);
 	}//end setUp()
 
 	private function recordingLogger(): NullLogger {
@@ -346,6 +360,23 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$this->assertSame('Agent off is not available to this user', $this->refusal('s1', 'alice', 'openregister.objects.search', []));
 		$this->assertSame('Unknown agent: gone', $this->refusal('s2', 'alice', 'openregister.objects.search', []));
 	}//end testABoundAgentThatIsGoneOrInactiveRefuses()
+
+	public function testAnAgentNeedsAgentUseInItsOrganisationOnEveryCall(): void {
+		$this->agent('a1', ['openregister.objects.search']);
+		$this->agents['a1']->setOrganisation('org-1');
+		$this->scope->assertUsable('a1', 'alice');
+		$this->scope->bind('s1', 'a1');
+		$this->holdsAgentUse = false;
+
+		$this->assertSame(
+			'Agent a1 needs the special right agent_use, which this user does not hold',
+			$this->refusal('s1', 'alice', 'openregister.objects.search', [])
+		);
+		$this->assertSame(
+			[ObjectGrantsInterface::AGENT_USE . ' alice org-1', ObjectGrantsInterface::AGENT_USE . ' alice org-1'],
+			$this->agentUseAsked
+		);
+	}//end testAnAgentNeedsAgentUseInItsOrganisationOnEveryCall()
 
 	public function testARefusalStillRefusesWhenTheAuditTrailCannotBeWritten(): void {
 		$this->agent('a1', ['openregister.objects.search']);

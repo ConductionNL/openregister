@@ -31,6 +31,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Merge\ReferenceMove;
+use OCA\OpenRegister\Service\Merge\ReferencingObject;
 use OCA\OpenRegister\Service\Merge\RelationIndexReferenceFinder;
 use OCA\OpenRegister\Service\Merge\SavePathReferenceWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -66,7 +67,7 @@ class ReferenceFinderWriterTest extends TestCase {
 	}//end object()
 
 	private function move(): ReferenceMove {
-		return new ReferenceMove(objectUuid: 'conn-1', register: 'catalogus', schema: 'connection', path: 'module', before: 'loser', after: 'survivor');
+		return (new ReferencingObject(uuid: 'conn-1', register: 'catalogus', schema: 'connection', data: []))->moveOf(path: 'module', before: 'loser', after: 'survivor');
 	}//end move()
 
 	public function testTheFinderListsEveryReferencingObjectButTheRecordItself(): void {

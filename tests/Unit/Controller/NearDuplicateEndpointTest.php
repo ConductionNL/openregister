@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Search\Controller\DuplicateController
  * @covers \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
  * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
+ * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScope
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
@@ -222,11 +223,10 @@ final class NearDuplicateEndpointTest extends TestCase {
 		return new DuplicateController(
 			$request,
 			new DuplicateControllerServices(
-				$duplicates,
+				new \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection($duplicates, $scope),
 				$this->createMock(DismissedPairStore::class),
 				$this->createMock(ObjectOperationsInterface::class),
-				new ControllerSession($userSession, $this->createMock(IGroupManager::class), new NullLogger()),
-				$scope
+				new ControllerSession($userSession, $this->createMock(IGroupManager::class), new NullLogger())
 			)
 		);
 	}//end controller()

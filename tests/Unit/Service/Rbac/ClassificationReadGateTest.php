@@ -180,6 +180,22 @@ class ClassificationReadGateTest extends TestCase {
 		$this->assertNull($this->gate()->refusal(self::schema(classified: false), self::object('geheim'), new ClassificationCaller(null, [], 'read')));
 	}
 
+	/**
+	 * The logger factory builds a working gate: it refuses above the clearance and warns on that same logger.
+	 *
+	 * @return void
+	 */
+	public function testTheLoggerFactoryBuildsAGateThatRefusesAboveTheClearance(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$gate   = ClassificationReadGate::withLogger($logger);
+
+		$this->assertSame(
+			'The object is classified "vertrouwelijk", above the caller\'s clearance "intern"',
+			$gate->refusal(self::schema(), self::object('vertrouwelijk'), new ClassificationCaller('mila', ['medewerkers'], 'read'))
+		);
+		$this->assertNull($gate->refusal(self::schema(), self::object('intern'), new ClassificationCaller('mila', ['medewerkers'], 'read')));
+	}
+
 	public function testABindingScaleClearsAnAdministratorFromTheirGroups(): void {
 		$gate    = $this->gate();
 		$binding = self::schema(extra: [ClassificationScale::ADMINISTRATOR_CLEARANCE => 'groups']);

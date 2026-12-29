@@ -39,10 +39,11 @@ use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
-use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\BackgroundJob\IJobList;
@@ -76,9 +77,9 @@ class WebhookService {
 	/**
 	 * Resolves and classifies webhook target addresses.
 	 *
-	 * @var OutboundAddressGuard|null
+	 * @var OutboundAddressesInterface|null
 	 */
-	private ?OutboundAddressGuard $addressGuard = null;
+	private ?OutboundAddressesInterface $addressGuard = null;
 
 	/**
 	 * Records delivery outcomes; built on first use from this service's collaborators.
@@ -264,10 +265,12 @@ class WebhookService {
 	/**
 	 * The shared outbound address guard, created on first use.
 	 *
-	 * @return OutboundAddressGuard The guard.
+	 * @return OutboundAddressesInterface The guard.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl hands out the Kernel address guard, so this class names only its contract.
 	 */
-	private function addressGuard(): OutboundAddressGuard {
-		$this->addressGuard ??= new OutboundAddressGuard();
+	private function addressGuard(): OutboundAddressesInterface {
+		$this->addressGuard ??= SafeFetchUrl::addressGuard();
 		return $this->addressGuard;
 	}//end addressGuard()
 
@@ -1121,12 +1124,8 @@ class WebhookService {
 
 		$request = new WebhookRequestOptions(webhook: $webhook, timeoutCapSeconds: $delivery->timeoutCapSeconds);
 		$options = ['headers' => $request->headers(payload: $payload)] + $request->timeouts();
-		$options += $this->connectionOptions(
-			request: $request,
-			url: $webhook->getUrl(),
-			checkedAddresses: $checkedAddresses,
-			allowPrivate: $allowPrivate
-		);
+		$options['allow_redirects'] = $this->redirectPolicy(request: $request, allowPrivate: $allowPrivate);
+		$options += $this->addressPin(url: $webhook->getUrl(), checkedAddresses: $checkedAddresses);
 
 		// For GET requests, use query parameters; for others, send JSON body.
 		$options[self::payloadOption(method: (string)$webhook->getMethod())] = $payload;
@@ -1150,49 +1149,56 @@ class WebhookService {
 	}//end payloadOption()
 
 	/**
-	 * The redirect policy and address pin of one delivery.
+	 * The redirect policy of one delivery: `allow_redirects`.
 	 *
-	 * The client resolves the host again when it connects, so the connection is
-	 * pinned to the addresses the guard checked (an IP-literal host needs no pin;
-	 * without the curl handler the option is ignored). A redirect would reach a
-	 * second host resolved again past that pin, so it is not followed: the 3xx is
-	 * a failed delivery. Only a hook an administrator opted into private targets
-	 * follows redirects (notificatie-engine spec); it is neither range-checked nor
-	 * pinned anyway.
+	 * A redirect would reach a second host resolved again past the address pin
+	 * (addressPin()), so it is not followed: the 3xx is a failed delivery. Only a
+	 * hook an administrator opted into private targets follows redirects
+	 * (notificatie-engine spec); it is neither range-checked nor pinned anyway.
 	 *
-	 * @param WebhookRequestOptions $request          The request options of this delivery.
-	 * @param string                $url              The delivery URL.
-	 * @param list<string>          $checkedAddresses The addresses the guard checked.
-	 * @param bool                  $allowPrivate     The hook's effective allowPrivateTargets opt-in.
+	 * @param WebhookRequestOptions $request      The request options of this delivery.
+	 * @param bool                  $allowPrivate The hook's effective allowPrivateTargets opt-in.
 	 *
-	 * @return array<string, mixed> The `allow_redirects` and, when pinned, `curl` options.
+	 * @return array<string, mixed>|false False, or the redirect options with each hop checked.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
-	private function connectionOptions(
-		WebhookRequestOptions $request,
-		string $url,
-		array $checkedAddresses,
-		bool $allowPrivate
-	): array {
-		$options = ['allow_redirects' => false];
-		if ($allowPrivate === true) {
-			$options['allow_redirects'] = $request->redirects(
-				assertSafe: function (string $uri) use ($allowPrivate): void {
-					$this->assertSafeWebhookUri(uri: $uri, allowPrivate: $allowPrivate);
-				}
-			);
+	private function redirectPolicy(WebhookRequestOptions $request, bool $allowPrivate): array|false {
+		if ($allowPrivate === false) {
+			return false;
 		}
 
+		return $request->redirects(
+			assertSafe: function (string $uri) use ($allowPrivate): void {
+				$this->assertSafeWebhookUri(uri: $uri, allowPrivate: $allowPrivate);
+			}
+		);
+	}//end redirectPolicy()
+
+	/**
+	 * The address pin of one delivery: the `curl` option, or none.
+	 *
+	 * The client resolves the host again when it connects, so the connection is
+	 * pinned to the addresses the guard checked (an IP-literal host needs no pin;
+	 * without the curl handler the option is ignored).
+	 *
+	 * @param string       $url              The delivery URL.
+	 * @param list<string> $checkedAddresses The addresses the guard checked.
+	 *
+	 * @return array<string, mixed> The `curl` option when pinned, else empty.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function addressPin(string $url, array $checkedAddresses): array {
 		$resolve = $this->urlGuard()->pinnedResolve(uri: $url, addresses: $checkedAddresses);
-		if ($resolve !== [] && defined('CURLOPT_RESOLVE') === true) {
-			$options['curl'] = [CURLOPT_RESOLVE => $resolve];
+		if ($resolve === [] || defined('CURLOPT_RESOLVE') === false) {
+			return [];
 		}
 
-		return $options;
-	}//end connectionOptions()
+		return ['curl' => [CURLOPT_RESOLVE => $resolve]];
+	}//end addressPin()
 
 	/**
 	 * Intercept request and send to webhooks

@@ -28,6 +28,7 @@ use Exception;
  * Reads the columns a magic table has and repairs the drift from the columns its schema needs.
  *
  * One role of MagicMapperInterface: a caller that needs only this role types against it.
+ * Widening number columns is a separate role, MagicDecimalWideningInterface.
  */
 interface MagicColumnDriftInterface {
 	/**
@@ -138,50 +139,4 @@ interface MagicColumnDriftInterface {
 	 * @spec exclude magic-table DDL sync
 	 */
 	public function migrateRelationColumnsToVarchar(string $tableName, MagicColumnDrift $columns): array;
-
-	/**
-	 * Find number columns narrower than their property now maps to.
-	 *
-	 * A table made before a number column took its scale from the schema has
-	 * DECIMAL(10,2) columns, which round every value with more decimals.
-	 *
-	 * @param array $currentColumns  Live columns, keyed by physical column name.
-	 * @param array $requiredColumns Desired columns, keyed by property name.
-	 *
-	 * @return array<string> Physical column names to widen.
-	 *
-	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
-	 */
-	public function findDecimalColumnsNeedingWiden(array $currentColumns, array $requiredColumns): array;
-
-	/**
-	 * Widen number columns in place; never narrows, so no stored value changes.
-	 *
-	 * A failure is logged and the column left as it is: the write path refuses
-	 * a value the property's column size cannot hold, so nothing is rounded.
-	 *
-	 * @param string           $tableName The magic table (without prefix).
-	 * @param MagicColumnDrift $columns   The live columns (keyed by physical column name) and the desired ones (keyed by property name).
-	 *
-	 * @return array<string> The column names widened.
-	 *
-	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
-	 */
-	public function widenDecimalColumns(string $tableName, MagicColumnDrift $columns): array;
-
-	/**
-	 * Widen every number column of a table to at least the default DECIMAL(20,6).
-	 *
-	 * The upgrade step runs this over the physical tables, so a table whose
-	 * schema no register lists any more is widened too. A property whose
-	 * multipleOf needs a larger scale gets it from the reconcile command or its
-	 * next schema change.
-	 *
-	 * @param string $tableName The magic table (without prefix).
-	 *
-	 * @return array<string> The column names widened.
-	 *
-	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
-	 */
-	public function widenNumberColumnsToDefault(string $tableName): array;
 }//end interface

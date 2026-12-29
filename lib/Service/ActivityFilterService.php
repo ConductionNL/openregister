@@ -449,9 +449,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			'subject' => (string)($row['subject'] ?? ''),
 			'type' => (string)($row['type'] ?? ''),
 			'timestamp' => (int)($row['timestamp'] ?? 0),
-			'affecteduser' => (string)($row['affecteduser'] ?? ''),
-			'actor_id' => (string)($row['affecteduser'] ?? ''),
-			'object_id' => (string)($row['object_id'] ?? ''),
+			...self::actorFields(row: $row),
 			'url' => '/index.php/apps/activity/' . $activityId,
 			// An NC Activity row records what a handler did, so it is always
 			// internal; only a note ever carries the public flag.
@@ -459,6 +457,21 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			'data' => $row,
 		];
 	}//end normaliseRow()
+
+	/**
+	 * Who an activity row is about and which object it concerns.
+	 *
+	 * @param array<string, mixed> $row The raw activity row.
+	 *
+	 * @return array{affecteduser: string, actor_id: string, object_id: string} The fields.
+	 */
+	private static function actorFields(array $row): array {
+		return [
+			'affecteduser' => (string)($row['affecteduser'] ?? ''),
+			'actor_id' => (string)($row['affecteduser'] ?? ''),
+			'object_id' => (string)($row['object_id'] ?? ''),
+		];
+	}//end actorFields()
 
 	/**
 	 * Log a degraded-path failure (AD-23: any DB error → empty result).

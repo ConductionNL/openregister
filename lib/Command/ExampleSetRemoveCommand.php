@@ -103,6 +103,20 @@ class ExampleSetRemoveCommand extends Command {
 			return self::SUCCESS;
 		}
 
+		return $this->printReport(report: $report, output: $output);
+	}//end execute()
+
+	/**
+	 * Print what was removed, what was left in place and what failed; answer the exit code.
+	 *
+	 * @param array<string, mixed> $report The remover's report of an installed set.
+	 * @param OutputInterface      $output The command output.
+	 *
+	 * @return int The exit code.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	private function printReport(array $report, OutputInterface $output): int {
 		foreach ($report['removed'] as $kind => $count) {
 			$output->writeln('Removed '.$kind.': '.$count);
 		}
@@ -110,7 +124,7 @@ class ExampleSetRemoveCommand extends Command {
 		$this->printLeft(left: $report['left'], output: $output);
 
 		return $this->reportFailed(failed: $report['failed'], output: $output);
-	}//end execute()
+	}//end printReport()
 
 	/**
 	 * Print what was left in place: a note of its own, or an account the set adopted.

@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
+use OCA\OpenRegister\Search\Controller\Support\TransparencyReportAnswers;
 use OCA\OpenRegister\Search\Controller\TransparencyReportController;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
@@ -86,9 +87,7 @@ class TransparencyReportControllerTest extends TestCase {
 
 		return new TransparencyReportController(
 			request: $request,
-			report: $this->report,
-			render: $this->render,
-			urls: $urls,
+			answers: new TransparencyReportAnswers(report: $this->report, render: $this->render, urls: $urls),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()

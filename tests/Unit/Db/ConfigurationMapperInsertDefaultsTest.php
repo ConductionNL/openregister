@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
@@ -69,7 +69,7 @@ final class ConfigurationMapperInsertDefaultsTest extends TestCase {
 		$organisations = $this->createMock(OrganisationMapper::class);
 		$organisations->method('getActiveOrganisationWithFallback')->willReturn('org-1');
 
-		return new ConfigurationMapper($db, new TenancyServices($organisations, $session, $this->createMock(IGroupManager::class)), $this->createMock(EntityEventsInterface::class));
+		return new ConfigurationMapper($db, new MapperTenancy($db, $organisations, $session, $this->createMock(IGroupManager::class)), $session, $this->createMock(EntityEventsInterface::class));
 	}//end mapper()
 
 	/**

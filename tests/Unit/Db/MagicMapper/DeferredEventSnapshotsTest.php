@@ -106,6 +106,19 @@ class DeferredEventSnapshotsTest extends TestCase {
 		self::assertSame(['select', 'delete'], $trail);
 	}//end testAMissingRowIsNullAndAZeroIdAsksNothing()
 
+	public function testAnEmptyOrNonObjectPayloadIsNullAndItsRowStillGoes(): void {
+		foreach (['', 'not json', '"a string"'] as $stored) {
+			$trail = [];
+			$db    = $this->createMock(IDBConnection::class);
+			$db->method('getQueryBuilder')->willReturnCallback(function () use (&$trail, $stored) {
+				return $this->queryBuilder($trail, $stored);
+			});
+
+			self::assertNull((new DeferredEventSnapshots($db))->take(5), 'payload '.var_export($stored, true));
+			self::assertSame(['select', 'delete'], $trail);
+		}
+	}//end testAnEmptyOrNonObjectPayloadIsNullAndItsRowStillGoes()
+
 	public function testTheTableCheckIsAskedOncePerProcess(): void {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects(self::once())->method('tableExists')->with('openregister_event_snapshots')->willReturn(true);
