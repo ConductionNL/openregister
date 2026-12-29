@@ -105,7 +105,7 @@ class TaskVerbList {
 			array_filter(
 				self::VERBS,
 				fn (string $verb): bool => $this->stateAllows(verb: $verb, assigned: $assigned) === true
-					&& $this->may(verb: $verb, task: $task, caller: (string)$caller) === true
+					&& $this->may(act: new TaskAct(verb: $verb, actor: (string)$caller), task: $task) === true
 			)
 		);
 	}//end for()
@@ -145,15 +145,14 @@ class TaskVerbList {
 	/**
 	 * Whether the authorization service lets the caller run the verb.
 	 *
-	 * @param string $verb   The verb.
-	 * @param Task   $task   The task.
-	 * @param string $caller The caller's uid.
+	 * @param TaskAct $act  The verb and the caller's uid.
+	 * @param Task    $task The task.
 	 *
 	 * @return bool
 	 */
-	private function may(string $verb, Task $task, string $caller): bool {
+	private function may(TaskAct $act, Task $task): bool {
 		try {
-			$this->authorization->assertMay(act: new TaskAct(verb: $verb, actor: $caller), task: $task);
+			$this->authorization->assertMay(act: $act, task: $task);
 		} catch (TaskAccessDeniedException) {
 			return false;
 		}

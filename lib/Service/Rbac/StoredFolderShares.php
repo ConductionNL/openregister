@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
  * elsewhere that carries the same name is not the object's folder and
  * grants nothing.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class StoredFolderShares {
 
@@ -58,7 +58,7 @@ final class StoredFolderShares {
 	 *
 	 * @return list<array{0: string, 1: IShare}> The admitted pairs; none when the stored folders cannot be read.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function admitted(array $candidates): array {
 		if ($candidates === []) {

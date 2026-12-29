@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -288,7 +288,7 @@ final class LeafDescriptor {
 	 *
 	 * @return bool Whether it declares the shared entry.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function claimsSharedEntry(): bool {
 		return ($this->rendering->loadStrategy === self::LOADS_VIA_SHARED_ENTRY);

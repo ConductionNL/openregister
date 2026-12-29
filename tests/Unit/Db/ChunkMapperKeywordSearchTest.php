@@ -113,6 +113,35 @@ class ChunkMapperKeywordSearchTest extends TestCase {
 		$this->assertGreaterThan($results[1]['score'], $results[0]['score']);
 	}//end testSearchByKeywordBuildsRankedTsQueryOnPostgres()
 
+	/**
+	 * An object's chunk names its owner by uuid as well as by id; a file's chunk names none.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 *
+	 * @return void
+	 */
+	public function testAnObjectHitCarriesTheObjectsUuid(): void {
+		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+
+		$objectRow = ['source_type' => 'object', 'source_id' => 42, 'source_uuid' => 'uuid-of-b'] + $this->makeKeywordRow(1, 'only b', 0.9);
+		$fileRow   = ['source_uuid' => null] + $this->makeKeywordRow(2, 'only b in a file', 0.5);
+		$stmt = $this->createMock(IResult::class);
+		$stmt->method('fetchAll')->willReturn([$objectRow, $fileRow]);
+		$capturedSql = '';
+		$this->db->method('executeQuery')->willReturnCallback(
+			function (string $sql) use (&$capturedSql, $stmt) {
+				$capturedSql = $sql;
+				return $stmt;
+			}
+		);
+
+		$results = $this->mapper->searchByKeyword(search: new KeywordChunkSearch(query: 'only b', limit: 10));
+
+		$this->assertStringContainsString('source_uuid', $capturedSql);
+		$this->assertSame(['object', '42', 'uuid-of-b'], [$results[0]['entity_type'], $results[0]['entity_id'], $results[0]['entity_uuid']]);
+		$this->assertArrayNotHasKey('entity_uuid', $results[1], 'a file chunk names no object uuid');
+	}//end testAnObjectHitCarriesTheObjectsUuid()
+
 	public function testSearchByKeywordHonoursSourceTypeFilter(): void {
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 

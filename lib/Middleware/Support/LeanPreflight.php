@@ -42,7 +42,7 @@ final class LeanPreflight {
 	public const SUPPORTED_MAJORS = [34];
 
 	/**
-	 * The last statement of `lib/base.php`, the one LeanBoot leaves out.
+	 * The last statement of `lib/base.php`, the one LeanBaseCopy leaves out.
 	 */
 	public const INIT_CALL = 'OC::init();';
 

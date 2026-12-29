@@ -124,7 +124,7 @@ final class AuthorizationBlock {
 	}//end withoutCreators()
 
 	/**
-	 * The block with the readable conditions of every action appended as conditional rules.
+	 * The block with the readable conditions of every action appended as conditional rules, after the action's listed rules.
 	 *
 	 * @param array<string, mixed> $authorization The block so far.
 	 * @param mixed                $conditions    The `conditions` map as stored.
@@ -139,7 +139,7 @@ final class AuthorizationBlock {
 		foreach ($conditions as $action => $declared) {
 			$rules = $this->conditionalRules(declared: $declared);
 			if ($rules !== [] && (string)$action !== '') {
-				$authorization[(string)$action] = array_merge($this->listedRules(authorization: $authorization, action: (string)$action), $rules);
+				$authorization[$action] = array_merge($this->listedRules(authorization: $authorization, action: (string)$action), $rules);
 			}
 		}
 

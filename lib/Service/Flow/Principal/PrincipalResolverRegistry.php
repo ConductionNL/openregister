@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 * @param IEventDispatcher $dispatcher Dispatches the contribution event.
 	 * @param LoggerInterface  $logger     Where a failing resolver is reported.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
@@ -83,7 +83,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @throws UnexpectedValueException When the type is already claimed.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function register(IPrincipalResolver $resolver): void {
 		$type = trim($resolver->type());
@@ -113,7 +113,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return bool Whether a resolver answers for it.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function has(string $type): bool {
@@ -128,7 +128,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The types, sorted so the list is stable.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function types(): array {
@@ -152,7 +152,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The user ids, possibly empty.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function resolve(PrincipalReference $reference): array {
@@ -263,7 +263,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function resolveAll(array $references): array {
@@ -281,7 +281,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function load(): void {
 		if ($this->loaded === true) {

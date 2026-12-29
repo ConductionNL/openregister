@@ -68,22 +68,22 @@ class ShippedPartReset {
 			];
 		}
 
-		$parts = new DescriptorParts();
-		$flat  = self::flatShippedAndLive(parts: $parts, shipped: $baseline['definition'], live: $request->live);
+		$flat = self::flatShippedAndLive(shipped: $baseline['definition'], live: $request->live);
 
-		return ($this->resetRefusal(request: $request, flat: $flat) ?? $this->resetPreview(path: $request->path, flat: $flat, parts: $parts));
+		return ($this->resetRefusal(request: $request, flat: $flat) ?? self::resetPreview(path: $request->path, flat: $flat));
 	}//end previewPartReset()
 
 	/**
 	 * The shipped definition (seeded with the guarded annotations) and the live one, each flattened into parts.
 	 *
-	 * @param DescriptorParts      $parts   The flattener.
 	 * @param array<string, mixed> $shipped The recorded shipped definition.
 	 * @param array<string, mixed> $live    The live definition.
 	 *
 	 * @return array{shipped: array<string, mixed>, live: array<string, mixed>} The flattened parts.
 	 */
-	private static function flatShippedAndLive(DescriptorParts $parts, array $shipped, array $live): array {
+	private static function flatShippedAndLive(array $shipped, array $live): array {
+		$parts = new DescriptorParts();
+
 		return [
 			'shipped' => $parts->flatten(descriptor: (new GuardedAnnotations())->seededBaseline(baseline: $shipped, live: $live)),
 			'live' => $parts->flatten(descriptor: $live),
@@ -160,20 +160,19 @@ class ShippedPartReset {
 	 *
 	 * @param string                                  $path  The part to reset.
 	 * @param array<string, array<string|int, mixed>> $flat  The flattened shipped and live parts.
-	 * @param DescriptorParts                         $parts The flattener, reused for the round trip.
 	 *
 	 * @return array{applicable: bool, reason: string, from: mixed, to: mixed, definition: array<string, mixed>} The preview.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
-	private function resetPreview(string $path, array $flat, DescriptorParts $parts): array {
+	private static function resetPreview(string $path, array $flat): array {
 		// A part that is absent reads as null, exactly as a part present with a null value.
 		return [
 			'applicable' => true,
 			'reason' => '',
 			'from' => ($flat['live'][$path] ?? null),
 			'to' => ($flat['shipped'][$path] ?? null),
-			'definition' => $parts->unflatten(parts: self::partsAfterReset(path: $path, flat: $flat)),
+			'definition' => (new DescriptorParts())->unflatten(parts: self::partsAfterReset(path: $path, flat: $flat)),
 		];
 	}//end resetPreview()
 

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Middleware\RevealAuditMiddleware;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 /**
  * Pending reveals are flushed after a controller succeeds and after it throws, and a failing
  * flush never changes the response or the exception.
- *
- * @covers \OCA\OpenRegister\Middleware\RevealAuditMiddleware
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\RevealAuditMiddleware::class)]
 final class RevealAuditMiddlewareTest extends TestCase {
 
 	private RevealFlusherInterface&MockObject $flusher;

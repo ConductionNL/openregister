@@ -29,18 +29,43 @@ namespace OCA\OpenRegister\Event;
  */
 final class FlowEmailMessage {
 	/**
+	 * Who the email went to: an address for an external recipient, a uid for a user.
+	 *
+	 * @var string
+	 */
+	public readonly string $recipient;
+
+	/**
+	 * Whether the recipient was a Nextcloud user or an external address.
+	 *
+	 * @var string
+	 */
+	public readonly string $channelKind;
+
+	/**
+	 * The rendered subject.
+	 *
+	 * @var string
+	 */
+	public readonly string $subject;
+
+	/**
+	 * The rendered body, as sent.
+	 *
+	 * @var string
+	 */
+	public readonly string $body;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $recipient Who the email went to: an address for an external recipient, a uid for a user.
-	 * @param string $channelKind Whether the recipient was a Nextcloud user or an external address.
-	 * @param string $subject The rendered subject.
-	 * @param string $body The rendered body, as sent.
+	 * @param FlowEmailRecipient $to      Who the email went to, and through which kind of channel.
+	 * @param FlowEmailContent   $content The rendered subject and body.
 	 */
-	public function __construct(
-		public readonly string $recipient,
-		public readonly string $channelKind,
-		public readonly string $subject,
-		public readonly string $body,
-	) {
+	public function __construct(FlowEmailRecipient $to, FlowEmailContent $content) {
+		$this->recipient   = $to->recipient;
+		$this->channelKind = $to->channelKind;
+		$this->subject     = $content->subject;
+		$this->body        = $content->body;
 	}//end __construct()
 }//end class

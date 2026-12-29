@@ -59,6 +59,7 @@ final class ContactCasesReaderTailTest extends TestCase {
 		$this->assertSame(1, $panel['unreadable']);
 		$this->assertSame([], $panel['groups']);
 	}//end testASchemalessLinkIsCountedApartWithoutLookingUpASchema()
+
 	public function testAnObjectWithoutItsRegisterAndSchemaIsLinkedUnderTheLinksIds(): void {
 		$contacts = $this->createMock(ContactService::class);
 		$contacts->method('getObjectsForContact')->willReturn(
