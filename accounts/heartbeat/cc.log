@@ -1453,6 +1453,12 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T19:18:15Z cc-1 run-end 37m reason:other: review queue and slice-lock pushes timed out repeatedly, auto mode refused two promotion approvals (openregister#21767, launchpad#5181, claims released), no time left for another full item stories:ConductionNL/learniq#3614
 - 2026-12-29T18:45:39Z cc-6 run-end 38m reason:other: fifth slice (HelperFactory, buildiq) done after the earlier run-end line; review listing was timing out stories:ConductionNL/buildiq#2605
 - 2026-12-29T18:47:04Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T18:54:35Z cc-3 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:34:07Z cc-3 end ConductionNL/openregister#21769,ConductionNL/humaniq#2095,ConductionNL/openregister#21772,ConductionNL/openregister#21761,ConductionNL/keepiq#3001,ConductionNL/portaliq#5865 reviewed and approved; openregister#19268 conflict resolved at 4e7e79c2 (PR head lagged, review not posted, commented)
+- 2026-12-29T19:34:07Z cc-3 run-end 41m reason:other: review queue emptied of claimable items (siblings hold the rest; openregister#19247 has 8 conflicting files plus a change request, left for a fresh run) stories:none
+- 2026-12-29T19:29:13Z cc-2 end ConductionNL/openregister#19377 9 slice PRs (#21775 to #21787)
+- 2026-12-29T19:29:13Z cc-2 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#19377
 2026-12-29T19:01:59Z cc-7 end (continued after the early run-end line, which miscounted the time) review openregister#19268 changes (conflict with main's FlowSelection rework)
 - 2026-12-29T19:01:59Z cc-7 run-end 41m reason:other: review queue empty for this worker and the time nearly used; story claim kept stories:ConductionNL/nextcloud-vue#3767
 - 2026-12-29T19:01:14Z cc-4 start
@@ -1462,3 +1468,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T19:16:07Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:21:45Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:29:13Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
