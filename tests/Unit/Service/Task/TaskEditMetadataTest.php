@@ -108,6 +108,30 @@ class TaskEditMetadataTest extends TestCase {
 	}//end testAnUnchangedMetadataEditChangesNothing()
 
 	/**
+	 * Re-sending the first of several keys with its own value is no change, and no key moves.
+	 *
+	 * @return void
+	 */
+	public function testAnUnchangedKeyAmongOthersChangesNothing(): void {
+		$task = $this->task(['route' => 'consultation', 'legacyRef' => 'dossiq:consultation/cn-1']);
+
+		$this->assertSame([], (new TaskEdit())->apply($task, ['metadata' => ['route' => 'consultation']]));
+		$this->assertSame(['route' => 'consultation', 'legacyRef' => 'dossiq:consultation/cn-1'], $task->getMetadata());
+	}//end testAnUnchangedKeyAmongOthersChangesNothing()
+
+	/**
+	 * A changed key keeps its place among the others.
+	 *
+	 * @return void
+	 */
+	public function testAChangedKeyKeepsItsPlace(): void {
+		$task = $this->task(['route' => 'consultation', 'legacyRef' => 'dossiq:consultation/cn-1']);
+
+		$this->assertSame(['metadata'], (new TaskEdit())->apply($task, ['metadata' => ['route' => 'objection']]));
+		$this->assertSame(['route' => 'objection', 'legacyRef' => 'dossiq:consultation/cn-1'], $task->getMetadata());
+	}//end testAChangedKeyKeepsItsPlace()
+
+	/**
 	 * Metadata that is not a map of keys.
 	 *
 	 * @return array<string, array{0: mixed}>

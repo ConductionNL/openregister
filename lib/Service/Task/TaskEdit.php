@@ -206,9 +206,17 @@ class TaskEdit {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
 	private static function mergedMetadata(?array $current, mixed $changes): ?array {
-		$named  = self::metadataChanges(changes: $changes);
-		// Disjoint keys, so `+` keeps both sides whole (array_merge would renumber numeric keys).
-		$merged = (array_diff_key(($current ?? []), $named) + array_filter($named, static fn (mixed $value): bool => $value !== null));
+		$merged = ($current ?? []);
+		// Set or remove each key in place, so a key keeps its position and an
+		// unchanged value compares equal (array_merge would renumber numeric keys).
+		foreach (self::metadataChanges(changes: $changes) as $key => $value) {
+			if ($value === null) {
+				unset($merged[$key]);
+				continue;
+			}
+
+			$merged[$key] = $value;
+		}
 
 		if ($merged === []) {
 			return null;
