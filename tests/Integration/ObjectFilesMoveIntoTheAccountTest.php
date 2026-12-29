@@ -31,11 +31,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Integration;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Controller\FilesController;
@@ -357,7 +359,7 @@ class ObjectFilesMoveIntoTheAccountTest extends TestCase {
 			$entity->setObject(['title' => $title . ' ' . $this->suffix]);
 			$entity->setOwner($this->people['alice']->getUID());
 			$entity->setOrganisation($this->organisation);
-			$objects[] = $mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$objects[] = $mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		return [$register, $schema, $objects[0], $objects[1]];

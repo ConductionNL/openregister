@@ -307,6 +307,20 @@ class DeclaredProviderResolverTest extends TestCase {
 		$this->assertSame('unknown', $this->resolver()->resolve('alpha:codeberg')['status']);
 	}
 
+	public function testTheDeclarationOfAnIdentifierIsReadOnlyInTheDeclaredSpace(): void {
+		$entry = $this->codeberg('alpha');
+		$this->declare('alpha', ['alpha:codeberg' => $entry]);
+		$resolver = $this->resolver();
+
+		$declaration = $resolver->declarationOf('alpha:codeberg');
+		$this->assertSame('alpha', $declaration['app']);
+		$this->assertSame('https://codeberg.org/api/v1', $declaration['entry']['baseUrl']);
+		$this->assertTrue($declaration['valid']);
+
+		$this->assertNull($resolver->declarationOf('alpha:gitea'));
+		$this->assertNull($resolver->declarationOf('codeberg'));
+	}
+
 	public function testADisabledAppsDeclarationIsUnknown(): void {
 		$entry = $this->codeberg('alpha');
 		$this->declare('alpha', ['alpha:codeberg' => $entry]);

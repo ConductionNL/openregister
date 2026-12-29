@@ -26,7 +26,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
-use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -52,7 +51,6 @@ class InstanceSetSerialiserShapeTest extends TestCase {
 			$this->createMock(RegisterMapperInterface::class),
 			$this->createMock(ExportHandler::class),
 			$this->createMock(InstanceAppConfigReader::class),
-			new InstanceSecretFilter(),
 			null,
 			$fields
 		);

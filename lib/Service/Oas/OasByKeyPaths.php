@@ -82,12 +82,8 @@ final class OasByKeyPaths {
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public static function pathItem(object $schema, array $itemPath): ?array {
-		$configuration = null;
-		if (method_exists($schema, 'getConfiguration') === true && is_array($schema->getConfiguration()) === true) {
-			$configuration = $schema->getConfiguration();
-		}
-
-		$identity = SchemaDeclarationValidators::uniqueConstraints()->identity(configuration: $configuration);
+		$configuration = self::declared(schema: $schema, getter: 'getConfiguration');
+		$identity      = SchemaDeclarationValidators::uniqueConstraints()->identity(configuration: $configuration);
 		if ($identity === null) {
 			return null;
 		}
@@ -114,12 +110,7 @@ final class OasByKeyPaths {
 	 * @return array<string, mixed>
 	 */
 	private static function byKey(array $operation, array $keyParameters, string $identityName): array {
-		$others = array_values(
-			array_filter(
-				(array)($operation['parameters'] ?? []),
-				static fn (mixed $parameter): bool => (is_array($parameter) === false || ($parameter['in'] ?? null) !== 'path')
-			)
-		);
+		$others = self::nonPathParameters(operation: $operation);
 
 		$operation['operationId'] = (string)($operation['operationId'] ?? '') . 'ByKey';
 		$operation['summary']     = (string)($operation['summary'] ?? '') . ' by its key';
@@ -137,6 +128,43 @@ final class OasByKeyPaths {
 	}//end byKey()
 
 	/**
+	 * An operation's parameters other than its path parameters, which the by-key path replaces.
+	 *
+	 * @param array<string, mixed> $operation The operation.
+	 *
+	 * @return list<mixed> The other parameters, in order.
+	 */
+	private static function nonPathParameters(array $operation): array {
+		return array_values(
+			array_filter(
+				(array)($operation['parameters'] ?? []),
+				static fn (mixed $parameter): bool => (is_array($parameter) === false || ($parameter['in'] ?? null) !== 'path')
+			)
+		);
+	}//end nonPathParameters()
+
+	/**
+	 * What a schema-like object declares through a getter, when it has that getter and it gives an array.
+	 *
+	 * @param object $schema The schema, or a stand-in with fewer getters.
+	 * @param string $getter The getter, such as getConfiguration or getProperties.
+	 *
+	 * @return array<string, mixed>|null The declaration, or null.
+	 */
+	private static function declared(object $schema, string $getter): ?array {
+		if (method_exists($schema, $getter) === false) {
+			return null;
+		}
+
+		$value = $schema->$getter();
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end declared()
+
+	/**
 	 * The required query parameter of each identity property, typed from the schema.
 	 *
 	 * @param object       $schema     The schema.
@@ -145,10 +173,7 @@ final class OasByKeyPaths {
 	 * @return list<array<string, mixed>>
 	 */
 	private static function keyParameters(object $schema, array $properties): array {
-		$definitions = [];
-		if (method_exists($schema, 'getProperties') === true && is_array($schema->getProperties()) === true) {
-			$definitions = $schema->getProperties();
-		}
+		$definitions = (self::declared(schema: $schema, getter: 'getProperties') ?? []);
 
 		$parameters = [];
 		foreach ($properties as $property) {

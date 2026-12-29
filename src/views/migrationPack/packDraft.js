@@ -149,11 +149,7 @@ function str(value) {
 function ordered({ base, values, known }) {
 	const out = {}
 	for (const key of Object.keys(isPlainObject(base) ? base : {})) {
-		if (has(values, key)) {
-			out[key] = values[key]
-		} else if (!known.includes(key)) {
-			out[key] = clone(base[key])
-		}
+		storedEntry(out, { key, base, values, known })
 	}
 	for (const key of Object.keys(values)) {
 		if (!has(out, key)) {
@@ -161,6 +157,25 @@ function ordered({ base, values, known }) {
 		}
 	}
 	return out
+}
+
+/**
+ * Copy one stored key into the rebuilt object: the editor's value, else the stored one when the editor does not model it.
+ *
+ * @param {object} out The rebuilt object, filled in place.
+ * @param {object} entry The stored key and its context.
+ * @param {string} entry.key The stored key.
+ * @param {object} entry.base The stored object.
+ * @param {object} entry.values The values the editor produced.
+ * @param {Array<string>} entry.known The keys the editor models.
+ * @return {void}
+ */
+function storedEntry(out, { key, base, values, known }) {
+	if (has(values, key)) {
+		out[key] = values[key]
+	} else if (!known.includes(key)) {
+		out[key] = clone(base[key])
+	}
 }
 
 /**

@@ -151,6 +151,18 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 			return [$refused->getMessage()];
 		}
 
+		return $this->unrenderable(fields: $fields, schema: $schema);
+	}//end formViolations()
+
+	/**
+	 * Why each field the form asks for cannot be rendered, one translated reason per field.
+	 *
+	 * @param array<int, array{field: string, required: bool}> $fields The fields the form asks for.
+	 * @param Schema                                           $schema The schema the fields belong to.
+	 *
+	 * @return array<int, string> The reasons; empty when every field can be asked for.
+	 */
+	private function unrenderable(array $fields, Schema $schema): array {
 		$reasons = [];
 		foreach ($fields as $field) {
 			$reason = $this->forms->unrenderableReason(schema: $schema, field: $field['field']);
@@ -163,7 +175,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		}
 
 		return $reasons;
-	}//end formViolations()
+	}//end unrenderable()
 
 	/**
 	 * The fields a position form asks for that must render; none for an external form, which is
@@ -201,20 +213,29 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		$schema = new Schema();
 		$schema->setSlug(trim((string)($data['slug'] ?? '')));
 		$schema->setProperties((array)($data['properties'] ?? []));
+		$schema->setConfiguration($this->checkedConfiguration(data: $data));
+
+		return $schema;
+	}//end bodySchema()
+
+	/**
+	 * The body's configuration as the vocabulary accepts it, or an empty one when it refuses it.
+	 *
+	 * @param array<string, mixed> $data The schema body.
+	 *
+	 * @return array
+	 */
+	private function checkedConfiguration(array $data): array {
 		try {
-			$schema->setConfiguration(
-				$this->configurationCheck->checked(
-					configuration: (array)($data['configuration'] ?? []),
-					properties: (array)($data['properties'] ?? [])
-				) ?? []
-			);
+			return $this->configurationCheck->checked(
+				configuration: (array)($data['configuration'] ?? []),
+				properties: (array)($data['properties'] ?? [])
+			) ?? [];
 		} catch (Throwable) {
 			// A configuration the vocabulary refuses is answered by the save
 			// itself; only a lifecycle action form needs it here, and that
 			// form is then refused as naming an undeclared action.
-			$schema->setConfiguration([]);
+			return [];
 		}
-
-		return $schema;
-	}//end bodySchema()
+	}//end checkedConfiguration()
 }//end class

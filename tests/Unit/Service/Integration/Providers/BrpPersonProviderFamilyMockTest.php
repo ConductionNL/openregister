@@ -21,7 +21,7 @@ use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 use OCP\IL10N;
@@ -250,7 +250,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	 */
 	private function provider(): BrpPersonProvider {
 		$seed = json_decode((string)file_get_contents(__DIR__ . '/../../../../../lib/Settings/brp_register.json'), true);
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($seed): array {
 				$filters = $config['filters'];
@@ -268,7 +268,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 			}
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($objects);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(

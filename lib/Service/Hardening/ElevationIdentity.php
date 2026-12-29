@@ -29,7 +29,7 @@ use OCP\IUserSession;
 /**
  * Who asks to elevate and where the elevation is kept: the session, the user session and the user manager.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
  */
 final class ElevationIdentity {
 	/**

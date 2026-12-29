@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * The party records implement it (the Processes map binds it to the party service), so a caller reads exactly
  * what it read through the party service before. Never for a request, which reads with its caller's rights.
  *
- * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 interface TrustedObjectReadInterface {
 
@@ -41,7 +41,7 @@ interface TrustedObjectReadInterface {
 	 *
 	 * @return ObjectEntity|null The object.
 	 *
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	public function findUnscoped(string $uuid): ?ObjectEntity;
 }//end interface

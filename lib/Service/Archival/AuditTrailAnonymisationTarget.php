@@ -69,21 +69,27 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	private ?array $verdict = null;
 
 	/**
+	 * How a diff loses its values; stateless, so the target builds it.
+	 *
+	 * @var AuditDiffRedactionTarget
+	 */
+	private readonly AuditDiffRedactionTarget $redaction;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditDiffStoreInterface  $store     The record's stored diffs.
 	 * @param AuditResealInterface     $chain     The hash chain.
 	 * @param AnonymisationAuthority   $authority Who runs the act and under which decision.
 	 * @param int|null                 $objectId  The record's database id, put on the entry when known.
-	 * @param AuditDiffRedactionTarget $redaction How a diff loses its values.
 	 */
 	public function __construct(
 		private readonly AuditDiffStoreInterface $store,
 		private readonly AuditResealInterface $chain,
 		private readonly AnonymisationAuthority $authority,
 		private readonly ?int $objectId = null,
-		private readonly AuditDiffRedactionTarget $redaction = new AuditDiffRedactionTarget(),
 	) {
+		$this->redaction = new AuditDiffRedactionTarget();
 	}//end __construct()
 
 	/**

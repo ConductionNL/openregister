@@ -1,0 +1,27 @@
+{
+    "_about": [
+        "The scales TaskPriority normalises onto low|normal|high|urgent.",
+        "strings: the canonical four, and the notification scale (medium is normal, critical is urgent).",
+        "ical: the iCal 0-9 mapping, by position. RFC 5545: 0 undefined, 1-4 high, 5 medium, 6-9 low. 1, the value a VTODO marks its most urgent work with, lands on urgent; the rest of the high band on high."
+    ],
+    "strings": {
+        "low": "low",
+        "normal": "normal",
+        "high": "high",
+        "urgent": "urgent",
+        "medium": "normal",
+        "critical": "urgent"
+    },
+    "ical": [
+        "normal",
+        "urgent",
+        "high",
+        "high",
+        "high",
+        "normal",
+        "low",
+        "low",
+        "low",
+        "low"
+    ]
+}

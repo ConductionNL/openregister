@@ -20,7 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -79,5 +82,21 @@ class SafeFetchUrlTest extends TestCase {
 		SafeFetchUrl::assert(url: 'http://[2606:2800:220:1:248:1893:25c8:1946]/');
 
 		$this->addToAssertionCount(3);
+	}
+	/**
+	 * The address guard handed out is the Kernel contract and classifies like the guard itself.
+	 *
+	 * @return void
+	 */
+	public function testAddressGuardAnswersThroughTheKernelContract(): void {
+		$guard = SafeFetchUrl::addressGuard();
+
+		$this->assertInstanceOf(OutboundAddressesInterface::class, $guard);
+		$this->assertSame(['10.0.0.1'], $guard->addressesOf('10.0.0.1'));
+		$this->assertSame(['::1'], $guard->addressesOf('[::1]'));
+		$this->assertTrue($guard->isInternal('169.254.169.254'));
+		$this->assertTrue($guard->isInternal('::ffff:127.0.0.1'));
+		$this->assertFalse($guard->isInternal('93.184.216.34'));
+		$this->assertNotSame($guard, SafeFetchUrl::addressGuard());
 	}
 }

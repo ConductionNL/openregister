@@ -170,7 +170,7 @@ final class MagicObsoleteColumns {
 		$change = new MagicNullabilityChange(sync: $sync, nullable: true);
 
 		return $this->ddl->attempt(
-			sql: $change->statement(columnName: $colName, sqlType: $sqlType),
+			sql: $change->statement(columnName: $colName, restated: ['type' => $sqlType]),
 			failure: new MagicDdlFailure(message: '[MagicMapper] Failed to make obsolete column nullable', context: ['columnName' => $colName])
 		);
 	}//end releaseColumn()

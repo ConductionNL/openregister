@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -37,6 +36,11 @@ class Version1Date20261114103700 extends TargetedMigrationStep {
 	public const TASKS = 'openregister_tasks';
 
 	public const AUDIT = 'openregister_task_audit';
+
+	/**
+	 * The JSON file beside this migration that holds the columns it adds, per table.
+	 */
+	private const DATA_FILE = __DIR__ . '/task-mandate-columns.json';
 
 	/**
 	 * Add the nullable columns when their tables and columns are not already there.
@@ -52,22 +56,16 @@ class Version1Date20261114103700 extends TargetedMigrationStep {
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		$schema = $schemaClosure();
-
-		if ($schema->hasTable(self::TASKS) === true) {
-			$tasks = $schema->getTable(self::TASKS);
-			if ($tasks->hasColumn('required_mandate') === false) {
-				$tasks->addColumn('required_mandate', Types::STRING, ['notnull' => false, 'length' => 128]);
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['added_columns'] as $tableName => $columns) {
+			if ($schema->hasTable($tableName) === false) {
+				continue;
 			}
 
-			if ($tasks->hasColumn('mandate_evidence') === false) {
-				$tasks->addColumn('mandate_evidence', Types::JSON, ['notnull' => false]);
-			}
-		}
-
-		if ($schema->hasTable(self::AUDIT) === true) {
-			$audit = $schema->getTable(self::AUDIT);
-			if ($audit->hasColumn('mandate_evidence') === false) {
-				$audit->addColumn('mandate_evidence', Types::JSON, ['notnull' => false]);
+			$table = $schema->getTable($tableName);
+			foreach ($columns as $column => [$type, $columnOptions]) {
+				if ($table->hasColumn($column) === false) {
+					$table->addColumn($column, $type, $columnOptions);
+				}
 			}
 		}
 

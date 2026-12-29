@@ -79,8 +79,11 @@ class TimeEntryCaptureServiceTest extends TestCase {
 		parent::setUp();
 		$this->links       = $this->createMock(TimeTrackerLinkMapperInterface::class);
 		$this->linkService = $this->createMock(TimeTrackerLinkServiceInterface::class);
-		$this->rows        = $this->createMock(TimeManagerRows::class);
 		$this->db          = $this->createMock(IDBConnection::class);
+		$this->rows        = $this->getMockBuilder(TimeManagerRows::class)
+			->setConstructorArgs([$this->db])
+			->onlyMethods(['isLive', 'projectNamed', 'newCommit', 'insert'])
+			->getMock();
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$user = $this->createMock(IUser::class);
@@ -101,7 +104,7 @@ class TimeEntryCaptureServiceTest extends TestCase {
 	}
 
 	private function service(): TimeEntryCaptureService {
-		return new TimeEntryCaptureService($this->links, $this->linkService, $this->rows, $this->db, $this->userSession);
+		return new TimeEntryCaptureService($this->links, $this->linkService, $this->rows, $this->userSession);
 	}
 
 	private function target(): LinkTarget {

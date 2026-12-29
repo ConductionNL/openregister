@@ -160,6 +160,7 @@ class CredentialControllerTest extends TestCase {
 		bool $clientThrows,
 		array $params,
 		?\OCA\OpenRegister\Service\Credential\BrokerSessionNonce $nonce = null,
+		?\Psr\Log\LoggerInterface $logger = null,
 	): CredentialController {
 		// Shared session — feeds BOTH the controller's currentUid() and the broker's owner guard.
 		$session = $this->createMock(IUserSession::class);
@@ -239,7 +240,7 @@ class CredentialControllerTest extends TestCase {
 			$this->createMock(CredentialAppTokenService::class),
 			$this->createMock(OrganisationService::class),
 			new SharePrincipalDeriver(),
-			$this->createMock(\Psr\Log\LoggerInterface::class),
+			$logger ?? $this->createMock(\Psr\Log\LoggerInterface::class),
 			nonce: $nonce
 		);
 	}//end makeController()
@@ -1107,6 +1108,52 @@ class CredentialControllerTest extends TestCase {
 		$missing = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base, $nonces);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $missing->sessionBrokerRequest('cred-1')->getStatus());
 	}//end testSessionBrokerNonceBindsTheBootedApp()
+
+	/**
+	 * #17231: a session call whose nonce was minted for another app is refused and the refusal is logged.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-nonce-minted-for-another-app-is-refused
+	 */
+	public function testSessionBrokerNonceRefusalIsAudited(): void {
+		$nonces = $this->hermiqNonce(required: true);
+		$other = (string)$nonces->mint(appId: 'dossiq');
+		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
+		$params = ['id' => 'cred-1', 'appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister', 'appNonce' => $other];
+
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('session request refused'),
+			$this->callback(static fn (array $context): bool => $context['credential'] === 'cred-1'
+				&& $context['app'] === 'hermiq'
+				&& $context['user'] === 'alice'
+				&& in_array($other, $context, true) === false)
+		);
+
+		$controller = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $params, $nonces, $logger);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->sessionBrokerRequest('cred-1')->getStatus());
+	}//end testSessionBrokerNonceRefusalIsAudited()
+
+	/**
+	 * #17231: a session call without a nonce, while one is required, is refused and the refusal is logged.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-nonce-minted-for-another-app-is-refused
+	 */
+	public function testSessionBrokerMissingNonceRefusalIsAudited(): void {
+		$nonces = $this->hermiqNonce(required: true);
+		$cred = ['provider' => 'github', 'allowedApps' => ['hermiq']];
+		$params = ['id' => 'cred-1', 'appId' => 'hermiq', 'method' => 'GET', 'path' => '/repos/Conduction/openregister'];
+
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('session request refused'),
+			$this->callback(static fn (array $context): bool => $context['credential'] === 'cred-1'
+				&& $context['app'] === 'hermiq'
+				&& $context['user'] === 'alice')
+		);
+
+		$controller = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $params, $nonces, $logger);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->sessionBrokerRequest('cred-1')->getStatus());
+	}//end testSessionBrokerMissingNonceRefusalIsAudited()
 
 	/**
 	 * #2718: while the nonce is not required, a call without one keeps working; a wrong one is still refused.

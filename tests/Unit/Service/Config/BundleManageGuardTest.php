@@ -23,7 +23,9 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Config\BundleManageCaller;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
+use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -76,7 +78,7 @@ class BundleManageGuardTest extends TestCase {
 		$this->groups = $this->createMock(IGroupManager::class);
 		$this->groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->admin);
 		$this->groups->method('getUserGroupIds')->willReturnCallback(fn (): array => $this->userGroups);
-		$this->guard = new BundleManageGuard($this->registers, $this->schemas, $this->session, $this->groups);
+		$this->guard = new BundleManageGuard(new RegisterSchemaMappers($this->registers, $this->schemas), new BundleManageCaller($this->session, $this->groups));
 	}
 
 	/**
@@ -245,9 +247,14 @@ class BundleManageGuardTest extends TestCase {
 	}
 
 	public function testEveryImporterSeedBucketIsListed(): void {
-		$importer = (string)file_get_contents(__DIR__ . '/../../../../lib/Service/Configuration/ImportHandler.php');
+		// The import reads its seed buckets in ImportHandler and in the ListedObjectsPass it hands the bundle to.
+		$importer = '';
+		foreach (['ImportHandler.php', 'ListedObjectsPass.php'] as $file) {
+			$importer .= (string)file_get_contents(__DIR__ . '/../../../../lib/Service/Configuration/' . $file);
+		}
+
 		foreach (["['components']['objects']", "['objects']", "['x-openregister']['seedData']"] as $read) {
-			$this->assertStringContainsString($read, $importer, 'ImportHandler reads ' . $read);
+			$this->assertStringContainsString($read, $importer, 'The import reads ' . $read);
 		}
 
 		$this->assertSame(
@@ -302,7 +309,7 @@ class BundleManageGuardTest extends TestCase {
 	public function testWithoutASessionAnExistingDefinitionIsRefused(): void {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$guard = new BundleManageGuard($this->registers, $this->schemas, $session, $this->groups);
+		$guard = new BundleManageGuard(new RegisterSchemaMappers($this->registers, $this->schemas), new BundleManageCaller($session, $this->groups));
 		$this->schemas->method('findAllByIdentifier')->willReturn([self::schema(['editors'])]);
 
 		$this->expectException(NotAuthorizedException::class);

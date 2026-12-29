@@ -166,6 +166,18 @@ function addGridRow(grid, row) {
 }
 
 /**
+ * The actions a grid cell grants, in the grid's action order.
+ *
+ * @param {object} grid The grid.
+ * @param {string} key The cell key.
+ * @return {Array<string>} The granted actions.
+ */
+function grantedActions(grid, key) {
+	const cell = grid.cells[key] ?? []
+	return grid.actions.filter((action) => cell.includes(action))
+}
+
+/**
  * The rows a grid writes: the kept rows first, as declared, then one row per
  * cell that grants anything, in value then group order.
  *
@@ -179,9 +191,7 @@ export function rowsFromGrid(grid) {
 	for (const value of grid.values) {
 		for (const group of grid.groups) {
 			const key = cellKey(value, group)
-			const granted = grid.actions.filter((action) =>
-				(grid.cells[key] ?? []).includes(action),
-			)
+			const granted = grantedActions(grid, key)
 			if (granted.length > 0) {
 				rows.push({ value, group, actions: granted })
 				cellsByRow.push(key)

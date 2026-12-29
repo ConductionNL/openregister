@@ -32,7 +32,9 @@ use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -151,14 +153,7 @@ class ShippedBaselineResetServiceTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$guard = new ShippedConfigurationGuard(
-			baselines: $store,
-			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $audit,
-			session: $session,
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$resets = new ShippedPartReset(baselines: $store, comparator: $comparator, trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class)));
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturnCallback(
@@ -177,7 +172,7 @@ class ShippedBaselineResetServiceTest extends TestCase {
 			}
 		);
 
-		return new ShippedBaselineResetService(schemas: $schemas, guard: $guard);
+		return new ShippedBaselineResetService(schemas: $schemas, resets: $resets);
 	}//end service()
 
 	/**

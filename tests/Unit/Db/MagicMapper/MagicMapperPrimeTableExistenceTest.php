@@ -105,13 +105,14 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 			'logger'          => $this->createMock(LoggerInterface::class),
 			'config'          => $config,
 			'tableHandler'    => $tableHandler,
-			'tableExistsMemo' => $known,
 		];
 		foreach ($values as $name => $value) {
 			$prop = $reflection->getProperty($name);
 			$prop->setAccessible(true);
 			$prop->setValue($mapper, $value);
 		}
+
+		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;
 
 		return $mapper;
 	}//end makeMapper()
@@ -146,10 +147,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 		$method->setAccessible(true);
 		$method->invoke($mapper, $pairs);
 
-		$memo = new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo');
-		$memo->setAccessible(true);
-
-		return $memo->getValue($mapper);
+		return (new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 	}//end prime()
 
 	/**

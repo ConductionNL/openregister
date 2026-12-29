@@ -283,7 +283,7 @@ class CaseTokenServiceGoldenTest extends TestCase {
 				return ['rendered' => true, 'rbac' => $args['_rbac'], 'tenancy' => $args['_multitenancy']];
 			}//end renderEntity()
 		};
-		$this->services['OCA\\OpenRegister\\Service\\ObjectService'] = $objects;
+		$this->services['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface'] = $objects;
 		$service = $this->service();
 
 		$this->assertNull($service->resolve('GOOD'));
@@ -319,7 +319,7 @@ class CaseTokenServiceGoldenTest extends TestCase {
 				return null;
 			}//end find()
 		};
-		$this->services['OCA\\OpenRegister\\Service\\ObjectService'] = $objects;
+		$this->services['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface'] = $objects;
 
 		$this->assertNull($this->service()->resolve('GOOD'));
 		$this->assertSame(0, $objects->calls);

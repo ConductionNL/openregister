@@ -83,6 +83,15 @@ class EvaluateDetectorCommand extends Command {
 				description: 'Measure precision and recall of a detection backend over an annotated corpus '
 					. 'and store them with the detector version'
 			);
+		$this->addOptions();
+	}//end configure()
+
+	/**
+	 * The corpus, method and json options.
+	 *
+	 * @return void
+	 */
+	private function addOptions(): void {
 		$this->addValueOption(
 			name: 'corpus',
 			description: 'The corpus directory (holding corpus.json); defaults to the shipped nl-woo-synthetic corpus'
@@ -92,7 +101,7 @@ class EvaluateDetectorCommand extends Command {
 			description: 'The backend to measure (regex, presidio, openanonymiser, llm, hybrid); defaults to the effective one'
 		);
 		$this->addOption(name: 'json', shortcut: null, mode: InputOption::VALUE_NONE, description: 'Print the result as JSON');
-	}//end configure()
+	}//end addOptions()
 
 	/**
 	 * Add an option that takes a value.
@@ -173,17 +182,27 @@ class EvaluateDetectorCommand extends Command {
 			sprintf('%s over %s version %s, measured %s:', $evaluation->method, $evaluation->corpus, $evaluation->corpusVersion, $evaluation->measuredAt)
 		);
 		foreach ($evaluation->types as $type => $figures) {
-			$output->writeln(
-				sprintf(
-					'  %-13s precision %s  recall %s  support %d',
-					$type,
-					self::share(value: $figures['precision']),
-					self::share(value: $figures['recall']),
-					$figures['support']
-				)
-			);
+			$output->writeln(self::figureLine(type: (string)$type, figures: $figures));
 		}
 	}//end printFigures()
+
+	/**
+	 * One entity type's line: precision, recall and support.
+	 *
+	 * @param string               $type    The entity type.
+	 * @param array<string, mixed> $figures Its precision, recall and support.
+	 *
+	 * @return string
+	 */
+	private static function figureLine(string $type, array $figures): string {
+		return sprintf(
+			'  %-13s precision %s  recall %s  support %d',
+			$type,
+			self::share(value: $figures['precision']),
+			self::share(value: $figures['recall']),
+			$figures['support']
+		);
+	}//end figureLine()
 
 	/**
 	 * The corpus directory: the option, else the shipped corpus.
