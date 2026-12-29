@@ -9,6 +9,6 @@
 - [x] Engine: a data source's `register` and `schema` may be `{"$param": ...}` markers. `ReportParameters::bind()` replaces markers only inside `filters`, and the stats route renders one template for any register and schema
 - [x] Register: add `histogram` to the section `type` enum of the `report-templates` schema in `report_templates_register.json` (the engine renders it; the schema refuses a stored template with it), and its `field`, `buckets` and `dates` properties
 - [x] Define the template `quality-statistics` in openregister's register configuration
-- [ ] Parity test: old quality statistics code against the template on a fixture
+- [x] Parity test: old quality statistics code against the template on a fixture
 - [ ] Point the screen, route, exports and schedules at the engine
 - [ ] Remove the old classes, routes and tests
