@@ -305,3 +305,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T10:38:28Z cc-4 run-end 37m reason:other: 45-minute window reached; the review queue was held by siblings for most of the run; one refactoring slice, four coverage slices and one review done stories:ConductionNL/opencatalogi#4037,ConductionNL/buildiq#2605,ConductionNL/portaliq#5827
 - 2026-12-29T11:03:31Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:40:00Z cc-4 end reviews: openregister#21510, shillinq#4961, integriq#5838, openregister#21517, keepiq#2937, keepiq#2936, openregister#21516 approved
+- 2026-12-29T11:40:00Z cc-4 run-end 40m reason:other: review queue emptied for what siblings had not claimed; learniq has no untested class with logic left for a coverage slice stories:ConductionNL/openregister#21510,ConductionNL/shillinq#4961,ConductionNL/integriq#5838,ConductionNL/openregister#21517,ConductionNL/keepiq#2937,ConductionNL/keepiq#2936,ConductionNL/openregister#21516
