@@ -1981,3 +1981,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T16:40:00Z rc-6 run-end 38m reason:other: ten refactoring slice PRs on stackiq#3028 done, tool-limit/time budget used stories:ConductionNL/stackiq#3028
 - 2026-12-29T16:50:24Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:30:40Z rc-4 end reviews: shillinq#4513, keepiq#2987, openregister#21707, decidiq#3549, pipelinq#6521, openregister#21716 approved; openregister#20162 gate 122 already fixed by a sibling; re-ran cancelled checks on openregister#17318
+- 2026-12-29T17:30:40Z rc-4 run-end 43m reason:other: review ladder worked until siblings took every remaining review (lost claims) and the 45 minutes were nearly used stories:ConductionNL/shillinq#4513,ConductionNL/keepiq#2987,ConductionNL/openregister#21707,ConductionNL/decidiq#3549,ConductionNL/pipelinq#6521,ConductionNL/openregister#21716
