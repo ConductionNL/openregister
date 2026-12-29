@@ -1567,3 +1567,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T16:01:51Z rn-8 run-end 41m reason:other: 45-minute window nearly used, review in progress stories:ConductionNL/hydra#971
 2026-12-29T16:09:35Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:45:42Z rn-6 end ConductionNL/buildiq#2605 slice PR buildiq#2882 opened; 7 reviews posted (buildiq#2879, learniq#4167, openregister#21675, humaniq#2078, decidiq#3546 FIXED, buildiq#2881, keepiq#2982); portaliq#5676 conflict resolved on its branch but my review post was refused, claim released
+- 2026-12-29T16:45:42Z rn-6 run-end 37m reason:other: review queue empty after sibling claims; portaliq#5676 review post refused by safety check stories:ConductionNL/buildiq#2605
