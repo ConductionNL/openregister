@@ -1104,4 +1104,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-29T13:26:10Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:44:14Z jc-7 end ConductionNL/shillinq#4283 parity golden for the old balance sheet pushed (dac1e74e), sign still waits on openregister#21480; reviews: planninq#1970 APPROVE, dossiq#10976 APPROVE, portaliq#5779 FIXED (three specs not run by check:specs); dossiq#10949 review refused by auto mode, unclaimed with a progress comment; reran openregister#17246 gates (green)
-- 2026-12-29T13:44:14Z jc-7 run-end 36m reason:other: review queue contested and the run's time used stories:ConductionNL/shillinq#4283,ConductionNL/launchpad#5117
+- 2026-12-29T13:44:14Z jc-7 run-end 38m reason:other: every review claim in the last three lists lost to sibling workers, assigned stories blocked or too big for the minutes left stories:ConductionNL/shillinq#4283,ConductionNL/launchpad#5117
