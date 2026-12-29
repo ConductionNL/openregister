@@ -2036,3 +2036,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T11:34:46Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:48:43Z rc-7 end reviews: approved keepiq#2929 decidiq#3535 openregister#21517 larpinq#1654 buildiq#2855; fixed and handed back learniq#4097 (added BulkEnrolControllerTest); openregister#21476 review post refused by the safety check, unclaimed
 - 2026-12-29T11:48:43Z rc-7 run-end 39m reason:other: review queue drained by siblings (claims lost on 6 PRs), too little time to start a story slice stories:ConductionNL/learniq#4097,ConductionNL/larpinq#1654
+2026-12-29T11:42:06Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
