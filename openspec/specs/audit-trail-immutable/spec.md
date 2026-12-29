@@ -133,6 +133,7 @@ Read operations on schemas marked as containing sensitive data MUST also produce
 - WHEN user `medewerker-1` reads object `inwoner-123`
 - THEN an audit entry MUST be created with action `read`
 - AND the entry MUST NOT include the full object data (only the object UUID)
+- @e2e exclude {the entry is built on the server and no page shows what it leaves out; asserted by tests/Unit/Db/AuditTrailMapperReadEntryTest.php (phpunit) and the 'read with differing data' case of AuditTrailMapperBuildGoldenTest; the read itself is written as in "opening a record writes a read entry"}
 
 ### Requirement: Audit-Trail Access, Export, and Administrative Deletion Surface
 The service MUST expose audit-trail retrieval scoped to a single object with register/schema membership validation that still succeeds when the register or schema has been soft-deleted, MUST count and list entries with the same filters/pagination, and MUST export entries in CSV, JSON, XML, and TXT formats. Deletion of audit entries, single or in bulk, MUST be refused: `DELETE /api/audit-trails/{id}`, the bulk deletion and clearing the trail answer 405, for administrators too, as the requirement "Audit trail entries MUST NOT be deletable or modifiable" asks.
