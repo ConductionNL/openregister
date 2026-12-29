@@ -24,16 +24,16 @@ use Exception;
 use OCA\OpenRegister\Files\Service\File\InternalTagHider;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An internal `object:` tag users can still see or assign is hidden; any
  * other tag is left alone, and a refused update is logged, not thrown.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\InternalTagHider
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
 class InternalTagHiderTest extends TestCase {
 
 	/**
