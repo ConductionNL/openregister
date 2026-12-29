@@ -1653,3 +1653,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T05:50:24Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T05:52:26Z bb-6 end ConductionNL/humaniq#1749,ConductionNL/hermiq#2605 six refactoring slices as PRs (humaniq 2013-2015, hermiq 2979-2983 minus one) and one approval of openregister#21350
 - 2026-12-29T05:55:43Z bb-6 run-end 36m reason:other: six hermiq and three humaniq refactoring slices (PRs humaniq 2013-2015, hermiq 2979-2984), one review approved; sibling workers held most other slices and reviews stories:ConductionNL/humaniq#1749,ConductionNL/hermiq#2605
+- 2026-12-29T05:56:39Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:05:03Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T06:05:04Z bb-7 end ConductionNL/openregister#17324 approved; openregister#21338 FIXED (ratchet: Sparql Planner component pattern); openregister#21344 FIXED (phpmd CBO suppression with reason); stackiq#3549, stackiq#3548, openregister#21352 approved; launchpad#4673 slices PRs #5105 #5107 #5108 #5109
+- 2026-12-29T06:05:04Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/launchpad#4673
+- 2026-12-29T06:05:48Z bb-3 run-end 20m reason:other: auto mode refused a push to pipelinq#6371 and a review post on dossiq#10915 stories:none
