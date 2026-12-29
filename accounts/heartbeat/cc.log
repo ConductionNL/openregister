@@ -1134,3 +1134,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T04:54:15Z cc-7 end ConductionNL/.github#1175 tables#149 (3470): one row-name rule shared with the card layout, field widget setting on listFields, data widget titleField with server field type; progress comment posted, claim kept
 - 2026-12-29T04:54:15Z cc-7 run-end 37m reason:other: time used, story continues stories:ConductionNL/.github#1175
 2026-12-29T04:55:19Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:07:53Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T05:08:53Z cc-8 end ConductionNL/learniq#3614 4 coverage slices (PRs #4049, #4050, #4051, #4052); .github#1175 left to cc-7, who pushed the same objectName change first; review claims all lost to siblings
+- 2026-12-29T05:08:53Z cc-8 run-end 41m reason:other: review queue held by siblings, four coverage slices done stories:ConductionNL/learniq#3614,ConductionNL/.github#1175
+2026-12-29T05:09:16Z cc-3 end ConductionNL/learniq#3614 two coverage slices (PRs 4053 and a second), one review posted on humaniq#2012
+- 2026-12-29T05:09:16Z cc-3 run-end 40m reason:other: tool-limit reached on shared reviews (claims lost to siblings), then two coverage slices stories:ConductionNL/learniq#3614
+2026-12-29T05:15:09Z cc-1 end review-round approved openregister#21322,#21325,#21324,#21311, versioniq#1463; FIXED+handed back openregister#20719 (nl Target chosen by)
+- 2026-12-29T05:15:09Z cc-1 run-end 36m reason:other: review claims lost to sibling workers on 6 PRs, remaining items were DTO-only coverage candidates or a 3,000-line stacked PR (openregister#17553, unclaimed for a fresh reviewer) stories:none
+2026-12-29T05:13:10Z cc-2 end openregister#17285,integriq#5794,integriq#5796 approved; openregister#17345 review blocked by auto mode, unclaimed
+- 2026-12-29T05:13:10Z cc-2 run-end 30m reason:other: auto mode refused review post on openregister#17345 twice stories:none
+2026-12-29T05:16:09Z cc-6 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
