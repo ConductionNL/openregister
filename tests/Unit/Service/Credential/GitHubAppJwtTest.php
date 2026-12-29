@@ -15,12 +15,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
+use OCA\OpenRegister\Service\Credential\GitHubAppCredentialDocument;
 use OCA\OpenRegister\Service\Credential\GitHubAppJwt;
 use OpenSSLAsymmetricKey;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 #[CoversClass(GitHubAppJwt::class)]
+#[UsesClass(GitHubAppCredentialDocument::class)]
 final class GitHubAppJwtTest extends TestCase {
 
 	/**
@@ -78,7 +82,7 @@ final class GitHubAppJwtTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJwtCarriesTheAppIdAndANineMinuteLifetime(): void {
-		$jwt   = (new GitHubAppJwt())->sign(appId: '12345', privateKey: self::pem(), now: self::NOW);
+		$jwt   = $this->signer()->sign(appId: '12345', privateKey: self::pem(), now: self::NOW, credentialId: 'cred-1');
 		$parts = explode('.', $jwt);
 
 		$this->assertCount(3, $parts);
@@ -96,7 +100,7 @@ final class GitHubAppJwtTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSignatureVerifiesWithThePublicKey(): void {
-		$jwt   = (new GitHubAppJwt())->sign(appId: '12345', privateKey: self::pem(), now: self::NOW);
+		$jwt   = $this->signer()->sign(appId: '12345', privateKey: self::pem(), now: self::NOW, credentialId: 'cred-1');
 		$parts = explode('.', $jwt);
 		$public = openssl_pkey_get_details(self::key())['key'];
 
@@ -107,19 +111,38 @@ final class GitHubAppJwtTest extends TestCase {
 	}//end testTheSignatureVerifiesWithThePublicKey()
 
 	/**
-	 * A key that cannot be read is refused, and the refusal never quotes the key.
+	 * A key that cannot be read is refused: the log names the reason and the
+	 * credential, never the key, and the caller only hears "Request not permitted".
 	 *
 	 * @return void
 	 */
 	public function testAnUnreadableKeyIsRefusedWithoutQuotingIt(): void {
 		$broken = "-----BEGIN PRIVATE KEY-----\nbroken-secret\n-----END PRIVATE KEY-----";
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[GitHubAppInstallationTokens] refused: privateKey cannot be read',
+			['credential' => 'cred-1']
+		);
 
 		try {
-			(new GitHubAppJwt())->sign(appId: '12345', privateKey: $broken, now: self::NOW);
+			$this->signer(logger: $logger)->sign(appId: '12345', privateKey: $broken, now: self::NOW, credentialId: 'cred-1');
 			$this->fail('An unreadable key must be refused.');
 		} catch (CredentialAccessDeniedException $exception) {
-			$this->assertSame('privateKey cannot be read', $exception->getMessage());
+			$this->assertSame('Request not permitted', $exception->getMessage());
 			$this->assertStringNotContainsString('broken-secret', $exception->getMessage());
 		}
 	}//end testAnUnreadableKeyIsRefusedWithoutQuotingIt()
+
+	/**
+	 * The signer, refusing through a credential document over the given logger.
+	 *
+	 * @param LoggerInterface|null $logger The logger; a silent double when null.
+	 *
+	 * @return GitHubAppJwt
+	 */
+	private function signer(?LoggerInterface $logger=null): GitHubAppJwt {
+		$document = new GitHubAppCredentialDocument(logger: ($logger ?? $this->createMock(LoggerInterface::class)));
+
+		return new GitHubAppJwt(document: $document);
+	}//end signer()
 }//end class

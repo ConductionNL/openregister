@@ -41,29 +41,40 @@ final class GitHubAppJwt {
 	public const SKEW = 60;
 
 	/**
+	 * Constructor.
+	 *
+	 * @param GitHubAppCredentialDocument $document Refuses the credential, with the reason in the log.
+	 */
+	public function __construct(
+		private readonly GitHubAppCredentialDocument $document,
+	) {
+	}//end __construct()
+
+	/**
 	 * Sign the App's compact RS256 JWT.
 	 *
-	 * @param string $appId      The GitHub App id, the JWT's issuer.
-	 * @param string $privateKey The App's PEM private key.
-	 * @param int    $now        The current time.
+	 * @param string $appId        The GitHub App id, the JWT's issuer.
+	 * @param string $privateKey   The App's PEM private key.
+	 * @param int    $now          The current time.
+	 * @param string $credentialId The credential uuid, for the refusal's log line.
 	 *
 	 * @return string The compact JWT.
 	 *
 	 * @throws CredentialAccessDeniedException When the private key cannot be read or cannot sign;
-	 *                                         the message says which, never the key.
+	 *                                         the log line says which, never the key.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-github-app-credential-resolves-to-a-short-lived-installation-token
 	 */
-	public function sign(string $appId, string $privateKey, int $now): string {
+	public function sign(string $appId, string $privateKey, int $now, string $credentialId): string {
 		$input = $this->signingInput(appId: $appId, now: $now);
 		$key   = openssl_pkey_get_private($privateKey);
 		if ($key === false) {
-			throw new CredentialAccessDeniedException(message: 'privateKey cannot be read');
+			$this->document->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);
 		}
 
 		$signature = '';
 		if (openssl_sign($input, $signature, $key, OPENSSL_ALGO_SHA256) === false) {
-			throw new CredentialAccessDeniedException(message: 'privateKey cannot sign');
+			$this->document->refuse(reason: 'privateKey cannot sign', credentialId: $credentialId);
 		}
 
 		return $input . '.' . self::base64Url(value: $signature);

@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -63,11 +62,9 @@ final class GitHubAppInstallationTokens {
 	private const REUSE_MARGIN = 300;
 
 	/**
-	 * The local cache, created on first use.
-	 *
-	 * @var ICache|null
+	 * Prefix of the local cache that holds minted tokens.
 	 */
-	private ?ICache $cache = null;
+	private const CACHE_PREFIX = 'openregister-github-app';
 
 	/**
 	 * Reads and checks the stored document, and refuses it.
@@ -110,7 +107,8 @@ final class GitHubAppInstallationTokens {
 		$config   = $this->parse(document: $document, credentialId: $credentialId);
 		$cacheKey = 'gh-app-' . hash('sha256', $credentialId . "\0" . $document);
 		$now      = $this->timeFactory->getTime();
-		$cached   = $this->cachedToken(cacheKey: $cacheKey, now: $now);
+		$cache    = $this->cacheFactory->createLocal(self::CACHE_PREFIX);
+		$cached   = $this->reusableToken(cached: $cache->get($cacheKey), now: $now);
 		if ($cached !== null) {
 			return $cached;
 		}
@@ -118,7 +116,7 @@ final class GitHubAppInstallationTokens {
 		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId);
 		$ttl = $expires - self::REUSE_MARGIN - $now;
 		if ($ttl > 0) {
-			$this->cache()->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
+			$cache->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
 		}
 
 		return $token;
@@ -141,15 +139,14 @@ final class GitHubAppInstallationTokens {
 	}//end parse()
 
 	/**
-	 * A cached token that still has more than the reuse margin left, or null.
+	 * The cached token when it still has more than the reuse margin left, or null.
 	 *
-	 * @param string $cacheKey The cache key of the credential and document.
-	 * @param int    $now      The current time.
+	 * @param mixed $cached What the cache holds for the credential and document.
+	 * @param int   $now    The current time.
 	 *
 	 * @return string|null The token.
 	 */
-	private function cachedToken(string $cacheKey, int $now): ?string {
-		$cached = $this->cache()->get($cacheKey);
+	private function reusableToken(mixed $cached, int $now): ?string {
 		if (is_array($cached) === false || is_string($cached['token'] ?? null) === false) {
 			return null;
 		}
@@ -159,7 +156,7 @@ final class GitHubAppInstallationTokens {
 		}
 
 		return null;
-	}//end cachedToken()
+	}//end reusableToken()
 
 	/**
 	 * Sign the App JWT and exchange it for an installation token.
@@ -267,24 +264,12 @@ final class GitHubAppInstallationTokens {
 	 * @throws CredentialAccessDeniedException When the private key cannot sign.
 	 */
 	private function appJwt(array $config, string $credentialId): string {
-		try {
-			return (new GitHubAppJwt())->sign(appId: (string)$config['appId'], privateKey: $config['privateKey'], now: $this->timeFactory->getTime());
-		} catch (CredentialAccessDeniedException $exception) {
-			$this->document->refuse(reason: $exception->getMessage(), credentialId: $credentialId);
-		}
+		return (new GitHubAppJwt(document: $this->document))->sign(
+			appId: (string)$config['appId'],
+			privateKey: $config['privateKey'],
+			now: $this->timeFactory->getTime(),
+			credentialId: $credentialId
+		);
 	}//end appJwt()
-
-	/**
-	 * The local cache for minted tokens.
-	 *
-	 * @return ICache
-	 */
-	private function cache(): ICache {
-		if ($this->cache === null) {
-			$this->cache = $this->cacheFactory->createLocal('openregister-github-app');
-		}
-
-		return $this->cache;
-	}//end cache()
 
 }//end class
