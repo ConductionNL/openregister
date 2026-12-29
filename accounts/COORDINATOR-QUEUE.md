@@ -1,1 +1,0 @@
-- 2026-12-29T22:22:55Z cc-3 (pool cc-3) WITHDRAWN openregister#21675 superseded: main already carries #21677's EntityRelationLinkGuard + EntityRelationMentions (60c7b195, 374bce1e) and EntityRelationMapper is phpmd-clean on main (0 findings). Merging mine would add a second helper set.

@@ -1194,8 +1194,19 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T22:01:01Z cb-8 end ConductionNL/launchpad#4672 slice Version001008 migration test, PR launchpad#5214
 - 2026-12-29T22:01:01Z cb-8 run-end 35m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3788,ConductionNL/launchpad#4672,ConductionNL/portaliq#5790,ConductionNL/nextcloud-vue#3792
 2026-12-29T21:51:06Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:28:19Z cb-3 end ConductionNL/launchpad#4672 five coverage slice PRs (#5215 to #5219); learniq#4154 released with a finding (role subtitle gap)
+- 2026-12-29T22:28:19Z cb-3 run-end 40m reason:other: no untested class with logic left in launchpad or integriq by name search; Dashboard pages wait on an nc-vue gap stories:ConductionNL/launchpad#4672,ConductionNL/learniq#4154
 2026-12-29T21:58:06Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:04:33Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T22:35:36Z cb-5 end ConductionNL/nextcloud-vue#3817 role-line gap built in nextcloud-vue#3818 (tests, docs, jsdoc pass); school token split into nextcloud-vue#3819; learniq#4154 released
+- 2026-12-29T22:35:36Z cb-5 end reviews openregister#20277 CHANGES (superseded), openregister#20279 CHANGES (superseded), pipelinq#6349 FIXED (baseline merge), openregister#21767 APPROVE (promotion); openregister#20193 conflict too large for the time left, unclaimed
+- 2026-12-29T22:35:36Z cb-5 run-end 41m reason:other: time used, last conflict (openregister#20193) needs the author's class restructure stories:ConductionNL/nextcloud-vue#3817,ConductionNL/learniq#4154
 2026-12-29T22:14:28Z cb-4 end openregister#21839,#21846 approved; #21841 and opencatalogi#4105 reviews refused by the safety check and unclaimed
 - 2026-12-29T22:14:28Z cb-4 run-end 16m reason:other: safety check refused two review posts, stopped after the second stories:ConductionNL/openregister#21839,ConductionNL/openregister#21846
 2026-12-29T22:19:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:58:09Z cb-7 end ConductionNL/openregister#19384 reviews: FIXED #19384 #20526 #20534 #20537 #20549 #20585; CHANGES (superseded) #20512 #20580 #20593; hold on #20933 (duplicate of #19556); new story openregister#21869, memory hydra#989
+- 2026-12-29T22:58:09Z cb-7 run-end 38m reason:other: review queue worked until the time was used stories:ConductionNL/openregister#21869
+2026-12-29T22:27:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:36:43Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:44:53Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
