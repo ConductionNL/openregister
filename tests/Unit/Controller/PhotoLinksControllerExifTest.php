@@ -20,6 +20,7 @@ use OCA\OpenRegister\Controller\PhotoLinksController;
 use OCA\OpenRegister\Controller\Support\PhotoLinksControllerServices;
 use OCA\OpenRegister\Service\PhotoLinkServiceInterface;
 use OCA\OpenRegister\Service\Photos\AlbumPhotoFile;
+use OCA\OpenRegister\Service\Photos\AlbumPhotoRef;
 use OCA\OpenRegister\Service\Photos\PhotoExifCache;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -50,7 +51,7 @@ class PhotoLinksControllerExifTest extends LinkedSourceGoldenTestCase {
 	public function testAPhotoOfALinkedAlbumAnswersItsExif(): void {
 		$this->givenObject();
 		$file = $this->createMock(File::class);
-		$this->photoFiles->expects($this->once())->method('find')->with('abc-123', 7, 42)->willReturn($file);
+		$this->photoFiles->expects($this->once())->method('find')->with(new AlbumPhotoRef(objectUuid: 'abc-123', albumId: 7, fileId: 42))->willReturn($file);
 		$this->exifCache->method('exifOf')->with($file)->willReturn(['Make' => 'Canon']);
 		$this->exifCache->method('stripsGps')->willReturn(true);
 

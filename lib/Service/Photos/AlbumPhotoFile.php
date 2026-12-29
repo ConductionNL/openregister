@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Photos;
 
-use OCA\OpenRegister\Db\PhotoLinkMapperInterface;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
-use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -48,36 +45,54 @@ class AlbumPhotoFile {
 	/**
 	 * Constructor.
 	 *
-	 * @param PhotoLinkMapperInterface $links      The object-album links.
-	 * @param ContainerInterface       $container  Resolves NC Photos' album mapper.
-	 * @param IRootFolder              $rootFolder The file tree.
+	 * @param AlbumPhotoFileServices $services The links, the album mapper's container and the file tree.
 	 */
 	public function __construct(
-		private readonly PhotoLinkMapperInterface $links,
-		private readonly ContainerInterface $container,
-		private readonly IRootFolder $rootFolder,
+		private readonly AlbumPhotoFileServices $services,
 	) {
 	}//end __construct()
 
 	/**
 	 * The photo, or null when the album is not linked to the object, the file is not in it, or it cannot be read.
 	 *
-	 * @param string $objectUuid The object the album is linked to.
-	 * @param int    $albumId    The album.
-	 * @param int    $fileId     The photo's file id.
+	 * @param AlbumPhotoRef $ref The object, album and file id.
 	 *
 	 * @return File|null
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
 	 */
-	public function find(string $objectUuid, int $albumId, int $fileId): ?File {
-		$owner = (string) ($this->links->findByObjectAndAlbum(objectUuid: $objectUuid, albumId: $albumId)?->getLinkedBy() ?? '');
-		if ($owner === '' || $this->inAlbum(albumId: $albumId, owner: $owner, fileId: $fileId) === false) {
+	public function find(AlbumPhotoRef $ref): ?File {
+		$owner = $this->linkOwner(ref: $ref);
+		if ($owner === '' || $this->inAlbum(ref: $ref, owner: $owner) === false) {
 			return null;
 		}
 
+		return $this->ownerFile(owner: $owner, fileId: $ref->fileId);
+	}//end find()
+
+	/**
+	 * The user who linked the album to the object; empty when it is not linked.
+	 *
+	 * @param AlbumPhotoRef $ref The object, album and file id.
+	 *
+	 * @return string
+	 */
+	private function linkOwner(AlbumPhotoRef $ref): string {
+		$link = $this->services->links->findByObjectAndAlbum(objectUuid: $ref->objectUuid, albumId: $ref->albumId);
+		return (string) ($link?->getLinkedBy() ?? '');
+	}//end linkOwner()
+
+	/**
+	 * The file under the id in the owner's folder, or null when it is not a readable file.
+	 *
+	 * @param string $owner  The album's owner.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return File|null
+	 */
+	private function ownerFile(string $owner, int $fileId): ?File {
 		try {
-			$node = $this->rootFolder->getUserFolder($owner)->getFirstNodeById($fileId);
+			$node = $this->services->rootFolder->getUserFolder($owner)->getFirstNodeById($fileId);
 		} catch (Throwable) {
 			return null;
 		}
@@ -87,30 +102,44 @@ class AlbumPhotoFile {
 		}
 
 		return null;
-	}//end find()
+	}//end ownerFile()
 
 	/**
 	 * Whether the album holds the file; false when Photos cannot say.
 	 *
-	 * @param int    $albumId The album.
-	 * @param string $owner   The album's owner.
-	 * @param int    $fileId  The file id.
+	 * @param AlbumPhotoRef $ref   The object, album and file id.
+	 * @param string        $owner The album's owner.
 	 *
 	 * @return bool
 	 */
-	private function inAlbum(int $albumId, string $owner, int $fileId): bool {
+	private function inAlbum(AlbumPhotoRef $ref, string $owner): bool {
 		try {
-			$files = $this->container->get(self::ALBUM_MAPPER)->getForAlbumIdAndUserWithFiles($albumId, $owner, []);
+			$files = $this->services->container->get(self::ALBUM_MAPPER)->getForAlbumIdAndUserWithFiles($ref->albumId, $owner, []);
 		} catch (Throwable) {
 			return false;
 		}
 
 		foreach ($files as $file) {
-			if (is_object($file) === true && method_exists($file, 'getFileId') === true && (int) $file->getFileId() === $fileId) {
+			if (self::fileIdOf(file: $file) === $ref->fileId) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end inAlbum()
+
+	/**
+	 * The file id of an album entry, or null when the entry has none.
+	 *
+	 * @param mixed $file An entry NC Photos returned for the album.
+	 *
+	 * @return int|null
+	 */
+	private static function fileIdOf(mixed $file): ?int {
+		if (is_object($file) === false || method_exists($file, 'getFileId') === false) {
+			return null;
+		}
+
+		return (int) $file->getFileId();
+	}//end fileIdOf()
 }//end class

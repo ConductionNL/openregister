@@ -44,6 +44,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Photos\AlbumPhotoRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -159,7 +160,7 @@ class PhotoLinksController extends Controller {
 			return new JSONResponse(data: ['error' => 'Photo EXIF is not available'], statusCode: 503);
 		}
 
-		$file = $photoFiles->find(objectUuid: (string) $object->getUuid(), albumId: $albumId, fileId: $fileId);
+		$file = $photoFiles->find(ref: new AlbumPhotoRef(objectUuid: (string) $object->getUuid(), albumId: $albumId, fileId: $fileId));
 		if ($file === null) {
 			return new JSONResponse(data: ['error' => 'Photo not found'], statusCode: 404);
 		}
