@@ -64,23 +64,12 @@ class PhotoExifCache {
 	 * @return array<string, mixed> The EXIF.
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-lazy-exif
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
 	 */
 	public function exifOf(File $file): array {
-		$fileId   = (int) $file->getId();
-		$etag     = (string) $file->getEtag();
 		$stripGps = $this->stripsGps();
-
-		$cached = $this->store->find(fileId: $fileId);
-		if ($cached !== null && $cached['etag'] === $etag) {
-			$exif = $cached['exif'];
-		} else {
-			$exif = $this->reader->read(file: $file);
-			if ($stripGps === true) {
-				$exif = ExifGpsStripper::strip(exif: $exif);
-			}
-
-			$this->store->save(fileId: $fileId, etag: $etag, exif: $exif);
-		}
+		$exif     = $this->cachedOrRead(file: $file, stripGps: $stripGps);
 
 		if ($stripGps === true) {
 			return ExifGpsStripper::strip(exif: $exif);
@@ -88,6 +77,35 @@ class PhotoExifCache {
 
 		return $exif;
 	}//end exifOf()
+
+	/**
+	 * The cached EXIF when it was read at the file's current etag, else the EXIF read now and stored.
+	 *
+	 * @param File $file     The photo.
+	 * @param bool $stripGps Whether GPS is dropped before the row is written.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
+	 */
+	private function cachedOrRead(File $file, bool $stripGps): array {
+		$fileId = (int) $file->getId();
+		$etag   = (string) $file->getEtag();
+
+		$cached = $this->store->find(fileId: $fileId);
+		if ($cached !== null && $cached['etag'] === $etag) {
+			return $cached['exif'];
+		}
+
+		$exif = $this->reader->read(file: $file);
+		if ($stripGps === true) {
+			$exif = ExifGpsStripper::strip(exif: $exif);
+		}
+
+		$this->store->save(fileId: $fileId, etag: $etag, exif: $exif);
+
+		return $exif;
+	}//end cachedOrRead()
 
 	/**
 	 * Whether the admin switched GPS stripping on.

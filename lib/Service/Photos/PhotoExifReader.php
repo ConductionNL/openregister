@@ -56,9 +56,12 @@ class PhotoExifReader {
 			return [];
 		}
 
+		// A damaged EXIF block makes exif_read_data warn; a photo without readable EXIF simply has none.
+		set_error_handler(static fn (): bool => true);
 		try {
-			$exif = @exif_read_data($stream);
+			$exif = exif_read_data($stream);
 		} finally {
+			restore_error_handler();
 			fclose($stream);
 		}
 
