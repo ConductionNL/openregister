@@ -65,7 +65,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE, 'classify', 'rows'];
 
 	/**
 	 * The most years one section may show side by side.
@@ -84,7 +84,7 @@ class ReportTemplateGenerator {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportSectionQuery $sectionQuery Counts each section with the caller's rights.
+	 * @param ReportRowSections $sectionQuery Counts each section with the caller's rights, conditions, classify and rows sections included.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
 	 *                                         a template that names an audience is refused, without a renderer a package format is.
@@ -95,7 +95,7 @@ class ReportTemplateGenerator {
 	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
 	 */
 	public function __construct(
-		private readonly ReportSectionQuery $sectionQuery,
+		private readonly ReportRowSections $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
@@ -257,11 +257,8 @@ class ReportTemplateGenerator {
 			$this->assertGroupedSection(section: (array) $section, index: $index);
 		}
 
-		if ($type === 'metric') {
-			// Parsed before anything is read, so a typo is a 400 rather than half a report.
-			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
-			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		}
+		// Parsed before anything is read, so a typo is a 400 rather than half a report.
+		$this->sectionQuery->assertConfig(section: $section);
 	}//end assertSection()
 
 	/**
@@ -394,7 +391,8 @@ class ReportTemplateGenerator {
 	 * @return array<string, mixed>
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
-		$data = $this->sectionQuery->data(source: $run->source, section: $run->section, period: $run->period, sets: $sets);
+		$scope = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
+		$data  = $this->sectionQuery->data(scope: $scope, section: $run->section);
 		$shaping = new ReportGroupShaping(grouped: $this->grouped);
 
 		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);

@@ -56,7 +56,7 @@ class LogServiceObjectRefTest extends TestCase
         $schemas = $this->createStub(SchemaMapper::class);
         $schemas->method('find')->willReturn($schema);
         $objects = $this->createStub(MagicMapper::class);
-        $objects->method('findInRegisterSchemaTable')->willReturn($object);
+        $objects->method('findInTable')->willReturn($object);
         $trail = $this->createStub(AuditTrailMapper::class);
         $trail->method('findTrail')->willReturnCallback(
             function (ListQuery $query): array {

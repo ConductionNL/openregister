@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Collaboration;
 
+use OCA\OpenRegister\Collaboration\ObjectResourceCard;
 use OCA\OpenRegister\Collaboration\ObjectResourceProvider;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -46,6 +47,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Collaboration\ObjectResourceProvider
+ * @covers \OCA\OpenRegister\Collaboration\ObjectResourceCard
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
@@ -117,8 +119,7 @@ class ObjectResourceProviderTest extends TestCase {
 		return new ObjectResourceProvider(
 			objects: $this->objects,
 			schemas: $this->schemas,
-			formatter: $this->formatter,
-			urls: $urls,
+			cards: new ObjectResourceCard(formatter: $this->formatter, urls: $urls),
 			userSession: $this->session,
 		);
 	}//end provider()

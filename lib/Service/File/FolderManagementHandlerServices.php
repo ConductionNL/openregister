@@ -19,18 +19,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Files\Config\IUserMountCache;
-use OCP\Files\IRootFolder;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-
 /**
  * The required collaborators of FolderManagementHandler, as one readonly bundle.
+ *
+ * It holds them as four smaller bundles (the file tree, the record mappers, the caller and the
+ * signals); the handler and its helpers read a collaborator through its bundle, for example
+ * `$services->signals->logger`, so this class names only the four bundles.
  *
  * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
@@ -38,28 +32,16 @@ final readonly class FolderManagementHandlerServices {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param IRootFolder                    $rootFolder         Root folder for file operations.
-	 * @param MagicMapperInterface           $objectEntityMapper Mapper for object entities.
-	 * @param RegisterMapperInterface        $registerMapper     Mapper for registers.
-	 * @param IUserSession                   $userSession        User session for user context.
-	 * @param IGroupManager                  $groupManager       Group manager for group operations.
-	 * @param LoggerInterface                $logger             Logger for logging operations.
-	 * @param IEventDispatcher               $eventDispatcher    Announces a refused folder bind (FolderAccessDeniedEvent).
-	 * @param IUserMountCache                $mountCache         Mount cache, to recognise a folder OpenRegister manages.
-	 * @param RegisterFolderRecordsInterface $folderRecorder     Records a register's folder id as bookkeeping.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A parameter bundle: one argument per collaborator.
+	 * @param FolderTree          $tree    The root folder and the mount cache.
+	 * @param FolderRecordMappers $records The object and register mappers and the folder recorder.
+	 * @param FolderCaller        $caller  The user session and the group manager.
+	 * @param FolderSignals       $signals The logger and the event dispatcher.
 	 */
 	public function __construct(
-		public IRootFolder $rootFolder,
-		public MagicMapperInterface $objectEntityMapper,
-		public RegisterMapperInterface $registerMapper,
-		public IUserSession $userSession,
-		public IGroupManager $groupManager,
-		public LoggerInterface $logger,
-		public IEventDispatcher $eventDispatcher,
-		public IUserMountCache $mountCache,
-		public RegisterFolderRecordsInterface $folderRecorder,
+		public FolderTree $tree,
+		public FolderRecordMappers $records,
+		public FolderCaller $caller,
+		public FolderSignals $signals,
 	) {
 	}//end __construct()
 }//end class

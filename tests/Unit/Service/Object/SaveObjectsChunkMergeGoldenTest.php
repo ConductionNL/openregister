@@ -92,7 +92,7 @@ class SaveObjectsChunkMergeGoldenTest extends TestCase {
 
 	public function testTwoChunksAreMergedAndCountedInOrder(): void {
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('ultraFastBulkSave')->willReturnOnConsecutiveCalls(
+		$mapper->method('ultraFastBulkSaveGroup')->willReturnOnConsecutiveCalls(
 			[self::row('c1-a', 'created'), self::row('c1-b', 'updated')],
 			[self::row('c2-a', 'created'), self::row('c2-b', 'unchanged'), self::row('c2-c', 'created')]
 		);

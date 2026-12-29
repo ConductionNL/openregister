@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Command\Support\RematerialiseEvaluation;
+use OCA\OpenRegister\Command\Support\RematerialisePreResolvers;
 use OCA\OpenRegister\Command\Support\RematerialiseStorage;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -58,6 +59,13 @@ final class RecomputeFixture {
 	 * @var array<int, string>
 	 */
 	public array $saved = [];
+
+	/**
+	 * The title whose calculation fails to evaluate, if any.
+	 *
+	 * @var string|null
+	 */
+	public ?string $failOn = null;
 
 	/**
 	 * The register.
@@ -131,7 +139,13 @@ final class RecomputeFixture {
 		$evaluator = $test->getMockBuilder(CalculationEvaluator::class)->disableOriginalConstructor()->getMock();
 		$evaluator->method('expressionUsesSequence')->willReturn(false);
 		$evaluator->method('evaluate')->willReturnCallback(
-			static fn (array $payload, $expression) => strtoupper((string) ($payload['title'] ?? ''))
+			function (array $payload, $expression) {
+				if ($this->failOn !== null && ($payload['title'] ?? null) === $this->failOn) {
+					throw new \RuntimeException('cannot evaluate '.$this->failOn);
+				}
+
+				return strtoupper((string) ($payload['title'] ?? ''));
+			}
 		);
 
 		$objects = $test->getMockBuilder(ObjectService::class)->disableOriginalConstructor()->getMock();
@@ -149,8 +163,10 @@ final class RecomputeFixture {
 			new RematerialiseStorage($registers, $schemas, $magic, $objects),
 			new RematerialiseEvaluation(
 				$evaluator,
-				$test->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
-				$test->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+				new RematerialisePreResolvers(
+					$test->getMockBuilder(ReferenceResolver::class)->disableOriginalConstructor()->getMock(),
+					$test->getMockBuilder(AggregateReferenceResolver::class)->disableOriginalConstructor()->getMock()
+				)
 			),
 			new SchemaTypeConverter(),
 		];

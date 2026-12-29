@@ -33,17 +33,19 @@ class Version1Date20261024120000Test extends TestCase {
 	 * @param bool $hasIndex Whether the index exists already.
 	 * @param int $expectIndex How often addUniqueIndex is expected.
 	 * @param int $expectWarning How often a warning is expected.
+	 * @param bool $hasTable Whether the tasks table exists.
+	 * @param bool $hasColumn Whether the task_key column exists.
 	 *
 	 * @return void
 	 */
-	private function migrate(int $shared, bool $hasIndex, int $expectIndex, int $expectWarning): void {
+	private function migrate(int $shared, bool $hasIndex, int $expectIndex, int $expectWarning, bool $hasTable=true, bool $hasColumn=true): void {
 		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturn(true);
+		$table->method('hasColumn')->with('task_key')->willReturn($hasColumn);
 		$table->method('hasIndex')->willReturn($hasIndex);
 		$table->expects($this->exactly($expectIndex))->method('addUniqueIndex')->with(['task_key'], Version1Date20261024120000::INDEX);
 
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturn(true);
+		$schema->method('hasTable')->willReturn($hasTable);
 		$schema->method('getTable')->willReturn($table);
 
 		$output = $this->createMock(IOutput::class);
@@ -84,4 +86,18 @@ class Version1Date20261024120000Test extends TestCase {
 	public function testAnExistingIndexIsLeftAlone(): void {
 		$this->migrate(shared: 0, hasIndex: true, expectIndex: 0, expectWarning: 0);
 	}//end testAnExistingIndexIsLeftAlone()
+
+	/**
+	 * @return void
+	 */
+	public function testWithoutTheTableNothingIsAdded(): void {
+		$this->migrate(shared: 0, hasIndex: false, expectIndex: 0, expectWarning: 0, hasTable: false);
+	}//end testWithoutTheTableNothingIsAdded()
+
+	/**
+	 * @return void
+	 */
+	public function testWithoutTheTaskKeyColumnNothingIsAdded(): void {
+		$this->migrate(shared: 0, hasIndex: false, expectIndex: 0, expectWarning: 0, hasColumn: false);
+	}//end testWithoutTheTaskKeyColumnNothingIsAdded()
 }//end class

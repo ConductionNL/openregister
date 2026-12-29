@@ -1,0 +1,21 @@
+{
+    "uuid": "string",
+    "name": "string",
+    "description": "string",
+    "version": "string",
+    "organisation": "string",
+    "configurations": "json",
+    "registers": "json",
+    "schemas": "json",
+    "owner": "string",
+    "active": "boolean",
+    "storageQuota": "integer",
+    "bandwidthQuota": "integer",
+    "requestQuota": "integer",
+    "userQuota": "integer",
+    "groupQuota": "integer",
+    "groups": "json",
+    "authorization": "json",
+    "created": "datetime",
+    "updated": "datetime"
+}

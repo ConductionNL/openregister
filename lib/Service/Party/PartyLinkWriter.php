@@ -29,9 +29,9 @@ namespace OCA\OpenRegister\Service\Party;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
 use OCA\OpenRegister\Service\PersonLinkRef;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -40,10 +40,6 @@ use OCP\IUserSession;
  * Writes one party link row.
  *
  * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
- *
- * @SuppressWarnings(PHPMD.StaticAccess) `ContactLink::partyUid()` is the entity's
- *   named constructor for a party link's uid, the same idiom as the
- *   `USER_UID_PREFIX` the account writer beside this one uses.
  */
 class PartyLinkWriter {
 
@@ -70,39 +66,65 @@ class PartyLinkWriter {
 	 * without RBAC, as PartyRoleService accepted it; a signed-in caller finds
 	 * it with their own rights.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return PartyLinkRecordInterface&\OCP\AppFramework\Db\Entity The link as stored.
 	 *
 	 * @throws Exception 404 when no party has that uuid, 400 when the object is not a party, 401 when nobody is signed in and no linker is named.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
 	 */
-	public function write(PartyLinkRequest $request): ContactLink {
-		$partyUuid = $request->partyUuid;
-		$signedIn = $this->session->getUser();
-		$party    = $this->readParty(partyUuid: $partyUuid, trusted: ($signedIn === null && $request->namesLinker() === true));
-		$definition = $this->definitionOf(party: $party, partyUuid: $partyUuid);
-
+	public function write(PartyLinkRequest $request): PartyLinkRecordInterface {
+		$signedIn   = $this->session->getUser();
+		$party      = $this->readParty(partyUuid: $request->partyUuid, trusted: ($signedIn === null && $request->namesLinker() === true));
+		$definition = $this->definitionOf(party: $party, partyUuid: $request->partyUuid);
 		$linker     = $this->linkerOf(signedIn: $signedIn, linkedBy: $request->linkedBy);
 
-		$target     = $request->target;
-		$contactUid = ContactLink::partyUid(partyUuid: $partyUuid);
-		$linkRef    = new PersonLinkRef(objectUuid: $target->objectUuid, contactUid: $contactUid, role: $request->role);
-		$existing   = $this->links->findByObjectContactAndRole(ref: $linkRef);
-		$link       = ($existing ?? $this->newLink(objectUuid: $target->objectUuid, contactUid: $contactUid));
-
-		$link->setRegisterId($target->registerId);
-		$link->setSchemaId($target->schemaId);
-		$link->setPartyUuid($partyUuid);
+		[$link, $isNew] = $this->linkFor(request: $request);
+		$this->placeLink(link: $link, request: $request);
 		$link->setPartyKind($definition->kind());
 		$link->setDisplayName($this->displayNameOf(party: $party, definition: $definition));
 		$link->setEmail($this->primaryEmailOf(party: $party, definition: $definition));
-		$link->setRole($request->role);
 		$link->setLinkedBy($linker);
-		$link->setLinkedAt(new DateTime());
 
-		return $this->store(link: $link, isNew: ($existing === null));
+		return $this->store(link: $link, isNew: $isNew);
 	}//end write()
+
+	/**
+	 * The link the party already holds on the object in this role, or a fresh one.
+	 *
+	 * @param PartyLinkRequest $request The object, party and role.
+	 *
+	 * @return array{0: PartyLinkRecordInterface&\OCP\AppFramework\Db\Entity, 1: bool} The link, and whether it is new.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	private function linkFor(PartyLinkRequest $request): array {
+		$objectUuid = $request->target->objectUuid;
+		$contactUid = PartyLinkRecordInterface::PARTY_UID_PREFIX . $request->partyUuid;
+		$existing   = $this->links->findByObjectContactAndRole(
+			ref: new PersonLinkRef(objectUuid: $objectUuid, contactUid: $contactUid, role: $request->role)
+		);
+
+		return [($existing ?? $this->newLink(objectUuid: $objectUuid, contactUid: $contactUid)), ($existing === null)];
+	}//end linkFor()
+
+	/**
+	 * Put the link on the request's register, schema, party and role, linked now.
+	 *
+	 * @param PartyLinkRecordInterface&\OCP\AppFramework\Db\Entity      $link    The link to fill.
+	 * @param PartyLinkRequest $request The object, party and role.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	private function placeLink(PartyLinkRecordInterface $link, PartyLinkRequest $request): void {
+		$link->setRegisterId($request->target->registerId);
+		$link->setSchemaId($request->target->schemaId);
+		$link->setPartyUuid($request->partyUuid);
+		$link->setRole($request->role);
+		$link->setLinkedAt(new DateTime());
+	}//end placeLink()
 
 	/**
 	 * The party to link: a trusted import reads it without RBAC, anyone else
@@ -168,12 +190,12 @@ class PartyLinkWriter {
 	/**
 	 * Insert a new row, or update the one the party already held.
 	 *
-	 * @param ContactLink $link The row.
+	 * @param PartyLinkRecordInterface&\OCP\AppFramework\Db\Entity $link The row.
 	 * @param bool $isNew Whether the row is new.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return PartyLinkRecordInterface&\OCP\AppFramework\Db\Entity The link as stored.
 	 */
-	private function store(ContactLink $link, bool $isNew): ContactLink {
+	private function store(PartyLinkRecordInterface $link, bool $isNew): PartyLinkRecordInterface {
 		if ($isNew === true) {
 			return $this->links->insert($link);
 		}
@@ -187,10 +209,10 @@ class PartyLinkWriter {
 	 * @param string $objectUuid The object uuid.
 	 * @param string $contactUid The party's contact uid.
 	 *
-	 * @return ContactLink The unsaved row.
+	 * @return PartyLinkRecordInterface&\OCP\AppFramework\Db\Entity The unsaved row.
 	 */
-	private function newLink(string $objectUuid, string $contactUid): ContactLink {
-		$link = new ContactLink();
+	private function newLink(string $objectUuid, string $contactUid): PartyLinkRecordInterface {
+		$link = $this->links->newPartyLink();
 		$link->setObjectUuid($objectUuid);
 		$link->setContactUid($contactUid);
 		$link->setPrimaryParty(false);

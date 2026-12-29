@@ -38,11 +38,12 @@ final class ExpiredSweepOutcomes {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExpiredObjectStoreInterface $store Where the objects live.
+	 * @param ExpiredObjectStoreInterface $store Where the objects live; the sweeper reads its
+	 *                                           opted-in tables and expired batches from it too.
 	 * @param ObjectTrailRedaction        $trail Takes removed values out of the audit trail.
 	 */
 	public function __construct(
-		private readonly ExpiredObjectStoreInterface $store,
+		public readonly ExpiredObjectStoreInterface $store,
 		private readonly ObjectTrailRedaction $trail,
 	) {
 	}//end __construct()

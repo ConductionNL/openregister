@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -71,7 +71,7 @@ final class CredentialListing {
 	 */
 	public function listCredentialObjects(): array|JSONResponse {
 		try {
-			$this->services->vault->objectService->setRegister(CredentialBrokerService::REGISTER)->setSchema(CredentialBrokerService::SCHEMA);
+			$this->services->vault->objectService->setRegister(CredentialBrokerStoreInterface::REGISTER)->setSchema(CredentialBrokerStoreInterface::SCHEMA);
 			return $this->services->vault->objectService->findAll();
 		} catch (Throwable $e) {
 			return new JSONResponse(['message' => 'Unable to list credentials'], Http::STATUS_INTERNAL_SERVER_ERROR);

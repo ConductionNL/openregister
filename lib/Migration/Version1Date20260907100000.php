@@ -49,6 +49,16 @@ class Version1Date20260907100000 extends TargetedMigrationStep {
 	private const VERSIONS = 'openregister_flow_versions';
 
 	/**
+	 * The columns both tables get, in order: name => length.
+	 *
+	 * @var array<string, int>
+	 */
+	private const SEMVER_COLUMNS = [
+		'semver' => 32,
+		'semver_source' => 16,
+	];
+
+	/**
 	 * Add the columns.
 	 *
 	 * @param IOutput $output Migration output.
@@ -65,43 +75,9 @@ class Version1Date20260907100000 extends TargetedMigrationStep {
 		 * @var ISchemaWrapper $schema
 		 */
 
-		$schema = $schemaClosure();
-		$changed = false;
-
-		if ($schema->hasTable(self::VERSIONS) === true) {
-			$versions = $schema->getTable(self::VERSIONS);
-
-			if ($versions->hasColumn('semver') === false) {
-				$versions->addColumn('semver', Types::STRING, ['notnull' => false, 'length' => 32, 'default' => null]);
-				$changed = true;
-			}
-
-			// WHERE IT CAME FROM, beside the value. The back-fill cannot know
-			// whether a historical publish was breaking, so it must be able to
-			// say that it guessed the ordering rather than derived it.
-			if ($versions->hasColumn('semver_source') === false) {
-				$versions->addColumn('semver_source', Types::STRING, ['notnull' => false, 'length' => 16, 'default' => null]);
-				$changed = true;
-			}
-		}
-
-		if ($schema->hasTable(self::FLOWS) === true) {
-			$flows = $schema->getTable(self::FLOWS);
-
-			if ($flows->hasColumn('semver') === false) {
-				$flows->addColumn('semver', Types::STRING, ['notnull' => false, 'length' => 32, 'default' => null]);
-				$changed = true;
-			}
-
-			// The SOURCE travels with the mirrored value. A flow list showing
-			// "1.3.0" with no way to tell a derived number from a back-filled
-			// guess presents the guess as evidence, which is the failure this
-			// column exists to prevent.
-			if ($flows->hasColumn('semver_source') === false) {
-				$flows->addColumn('semver_source', Types::STRING, ['notnull' => false, 'length' => 16, 'default' => null]);
-				$changed = true;
-			}
-		}
+		$schema  = $schemaClosure();
+		$changed = $this->addSemverColumns(schema: $schema, tableName: self::VERSIONS);
+		$changed = $this->addSemverColumns(schema: $schema, tableName: self::FLOWS) || $changed;
 
 		if ($changed === false) {
 			return $schema;
@@ -111,4 +87,36 @@ class Version1Date20260907100000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add semver and semver_source to the table, when it exists, where they are missing.
+	 *
+	 * The semver_source column says WHERE the value came from. The back-fill cannot know
+	 * whether a historical publish was breaking, so it must be able to say that
+	 * it guessed the ordering rather than derived it. On the flows table the
+	 * source travels with the mirrored value: a flow list showing "1.3.0" with
+	 * no way to tell a derived number from a back-filled guess presents the
+	 * guess as evidence, which is the failure this column exists to prevent.
+	 *
+	 * @param ISchemaWrapper $schema    The schema being changed.
+	 * @param string         $tableName The flow versions or the flows table.
+	 *
+	 * @return bool Whether a column was added.
+	 */
+	private function addSemverColumns(ISchemaWrapper $schema, string $tableName): bool {
+		if ($schema->hasTable($tableName) === false) {
+			return false;
+		}
+
+		$table   = $schema->getTable($tableName);
+		$changed = false;
+		foreach (self::SEMVER_COLUMNS as $name => $length) {
+			if ($table->hasColumn($name) === false) {
+				$table->addColumn($name, Types::STRING, ['notnull' => false, 'length' => $length, 'default' => null]);
+				$changed = true;
+			}
+		}
+
+		return $changed;
+	}//end addSemverColumns()
 }//end class

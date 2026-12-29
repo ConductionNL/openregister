@@ -30,7 +30,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder
- * @uses \OCA\OpenRegister\Support\AppConfigValue
+ * @uses \OCA\OpenRegister\Service\Outbound\AppConfigValue
  */
 class SecurityTxtBuilderReadTest extends TestCase {
 

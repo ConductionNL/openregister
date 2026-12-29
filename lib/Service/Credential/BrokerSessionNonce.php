@@ -79,7 +79,7 @@ final class BrokerSessionNonce {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	public function mint(string $appId): ?string {
+	public function mint(string $appId): string|null {
 		$appId  = trim($appId);
 		$user   = $this->userSession->getUser();
 		$secret = $this->config->getSystemValueString('secret', '');
@@ -87,12 +87,7 @@ final class BrokerSessionNonce {
 			return null;
 		}
 
-		try {
-			$sessionId = $this->session->getId();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
+		$sessionId = $this->sessionId();
 		if ($sessionId === '') {
 			return null;
 		}
@@ -101,6 +96,19 @@ final class BrokerSessionNonce {
 
 		return hash_hmac('sha256', $material, $secret);
 	}//end mint()
+
+	/**
+	 * The current session's id, or '' when it cannot be read.
+	 *
+	 * @return string The session id, or ''.
+	 */
+	private function sessionId(): string {
+		try {
+			return $this->session->getId();
+		} catch (\Throwable $e) {
+			return '';
+		}
+	}//end sessionId()
 
 	/**
 	 * Whether a nonce was minted for this app in this session.

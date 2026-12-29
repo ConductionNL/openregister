@@ -127,7 +127,7 @@ class OrganisationlessRowAdoption {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
-	private function defaultOrganisation(): ?string {
+	private function defaultOrganisation(): string|null {
 		$direct = $this->appConfig->getValueString('openregister', 'defaultOrganisation', '');
 		if ($direct !== '') {
 			return $direct;

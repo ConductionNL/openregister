@@ -1,0 +1,30 @@
+{
+    "notExtracted": {
+        "extractionStatus": "none",
+        "chunkCount": 0,
+        "entityCount": 0,
+        "riskLevel": "none",
+        "extractedAt": null,
+        "entities": [],
+        "anonymized": false,
+        "anonymizedAt": null,
+        "anonymizedFileId": null,
+        "textSearched": false
+    },
+    "systemColumns": [
+        "id",
+        "uuid",
+        "register",
+        "schema",
+        "object",
+        "created",
+        "updated",
+        "owner",
+        "organisation",
+        "authorization",
+        "version",
+        "status",
+        "folder",
+        "textContent"
+    ]
+}

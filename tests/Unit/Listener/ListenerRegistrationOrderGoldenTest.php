@@ -92,12 +92,18 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the second FlowTimerSubjectTerminalListener registrations on TaskTerminalEvent and
 	 * FlowRunTerminalEvent were removed: they duplicated the first pair, so the listener ran twice
 	 * per event (#17885; 299 -> 297). Every other registration is unchanged and in the same order.
+	 * Then the UniqueConstraintListenerInterface alias moved from ListenerRegistrar's bindings into
+	 * CoreListenerRegistrar's unique-constraints slot, right before that listener's two registrations
+	 * (#16986: only Core names the listener class; count unchanged).
+	 * Then the schema declaration check listeners register on the Kernel port's name
+	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
+	 * the same listeners, in the same order (count unchanged).
 	 * Then GeoFenceCreateListener on ObjectCreatedEvent, right after the threshold evaluator
 	 * (geo-fence-create-events, #17334: a new object fires an event per geo-fence; 297 -> 298),
 	 * and webhook delivery on ObjectCreatedInGeoFenceEvent, right after its ObjectRevertedEvent
 	 * registration (298 -> 299).
 	 */
-	private const SEQUENCE_SHA256 = 'd2f08fe59b3576edd9393c8305480647fdc10fec2ea1d38d6dc557800148bc19';
+	private const SEQUENCE_SHA256 = '1b62b6c201e1ff5be3a8e1cb045b6a57c6405f457acd3d837d82d54814b5c3aa';
 
 	/**
 	 * The registration calls, in call order, with every argument.
