@@ -2138,4 +2138,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T20:12:52Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:15:43Z bb-7 end launchpad#5190 closed and launchpad#5191 closed not_planned as duplicates of launchpad#5189 (cc-1); buildiq#2896 has two approvals
+2026-12-29T20:19:32Z bb-12 end ConductionNL/pipelinq#5603 also PR #6552, OrdersConsentRecords test
+- 2026-12-29T20:19:32Z bb-12 run-end 46m reason:other: run time used (account API quota was exhausted until 19:52, worked locally meanwhile) stories:ConductionNL/pipelinq#5603,ConductionNL/opencatalogi#3895
 2026-12-29T20:18:09Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
