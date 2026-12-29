@@ -95,7 +95,7 @@ class TaskOutcomeFields {
 	 *
 	 * @return string|null The stream id, or null when none stands there.
 	 */
-	public function liveStreamOn(array $streams, string $nodeId): ?string {
+	public function liveStreamOn(array $streams, string $nodeId): string|null {
 		$joinPrefix = $nodeId . FlowGraph::PLACE_JOIN;
 		foreach ($streams as $stream) {
 			if ($stream->isTerminal() === true) {

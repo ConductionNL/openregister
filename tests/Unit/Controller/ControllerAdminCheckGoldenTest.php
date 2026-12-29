@@ -7,6 +7,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
+use OCA\OpenRegister\Files\Controller\Support\FileTextMappers;
+use OCA\OpenRegister\Files\Controller\Support\FileTextPlatform;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -105,6 +109,23 @@ class ControllerAdminCheckGoldenTest extends TestCase {
 			if ($reflection->hasProperty($property) === true) {
 				$reflection->getProperty($property)->setValue($controller, $value);
 			}
+		}
+
+		// A controller that keeps its services bundle (FileTextController) reads the
+		// session through it, so the bundle carries the same session.
+		if ($reflection->hasProperty('services') === true
+			&& (string) $reflection->getProperty('services')->getType() === FileTextControllerServices::class
+		) {
+			$blank = static fn (string $part): object => (new ReflectionClass($part))->newInstanceWithoutConstructor();
+			$reflection->getProperty('services')->setValue(
+				$controller,
+				new FileTextControllerServices(
+					session: $values['session'],
+					mappers: $blank(FileTextMappers::class),
+					domain: $blank(FileTextDomain::class),
+					platform: $blank(FileTextPlatform::class)
+				)
+			);
 		}
 
 		$answer = $reflection->getMethod('isCurrentUserAdmin')->invoke($controller);

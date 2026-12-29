@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -102,7 +101,7 @@ class LifecycleEdgeResolverTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($store);
 
-		return new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $logger ?? $this->createMock(LoggerInterface::class));
+		return new LifecycleEdgeResolver(container: $container, logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	/**

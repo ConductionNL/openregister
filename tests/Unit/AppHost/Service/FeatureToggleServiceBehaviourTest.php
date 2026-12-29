@@ -119,6 +119,44 @@ class FeatureToggleServiceBehaviourTest extends TestCase {
 	}//end testAnAuditorWithoutRecordUpdateIsSkipped()
 
 	/**
+	 * An auditor that cannot be reached does not fail the save: the toggle is
+	 * written and one "not audited" warning names the app.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableAuditorIsLoggedNotThrown(): void {
+		$stored = [];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+		$config->expects($this->once())->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->once())->method('get')->willThrowException(new \RuntimeException('no auditor'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[AppHost:dossiq] feature toggle changed but not audited: no auditor'
+		);
+
+		$after = $this->service($config, $container, $logger)->update(
+			'dossiq',
+			[['key' => 'ai-summary', 'default' => true]],
+			['ai-summary' => false]
+		);
+
+		$this->assertSame(['ai-summary' => false], $after);
+	}//end testAnUnreachableAuditorIsLoggedNotThrown()
+
+	/**
 	 * The refusal names the app and the undeclared key through its accessors,
 	 * and nothing is written.
 	 *

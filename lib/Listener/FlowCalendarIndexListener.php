@@ -66,19 +66,7 @@ class FlowCalendarIndexListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		try {
-			if ($event instanceof ObjectDeletedEvent) {
-				$this->index->remove(objectUuid: (string)$event->getObject()->getUuid());
-				return;
-			}
-
-			if ($event instanceof ObjectUpdatedEvent) {
-				$this->index->index(object: $event->getNewObject());
-				return;
-			}
-
-			if ($event instanceof ObjectCreatedEvent) {
-				$this->index->index(object: $event->getObject());
-			}
+			$this->updateIndex(event: $event);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowCalendarIndexListener] Could not update the calendar-trigger index: ' . $e->getMessage(),
@@ -86,4 +74,27 @@ class FlowCalendarIndexListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Remove a deleted object from the calendar-trigger index, or index a created or updated one.
+	 *
+	 * @param Event $event The object event.
+	 *
+	 * @return void
+	 */
+	private function updateIndex(Event $event): void {
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->index->remove(objectUuid: (string)$event->getObject()->getUuid());
+			return;
+		}
+
+		if ($event instanceof ObjectUpdatedEvent) {
+			$this->index->index(object: $event->getNewObject());
+			return;
+		}
+
+		if ($event instanceof ObjectCreatedEvent) {
+			$this->index->index(object: $event->getObject());
+		}
+	}//end updateIndex()
 }//end class

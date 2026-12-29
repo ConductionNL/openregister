@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
@@ -36,14 +37,14 @@ final readonly class ImportPreviewMatching {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param MatchResolver $matchResolver The match lookup.
+	 * @param MatchLookupInterface $matchResolver The match lookup.
 	 * @param MappingEngine $mappingEngine The saved column mapping.
 	 * @param MigrationPackService $packService Saved mappings.
 	 * @param ImportService $importService The row transform the write path uses.
 	 * @param ImportProvenanceLedger|null $provenance Which object a migration record became (#4167).
 	 */
 	public function __construct(
-		public MatchResolver $matchResolver,
+		public MatchLookupInterface $matchResolver,
 		public MappingEngine $mappingEngine,
 		public MigrationPackService $packService,
 		public ImportService $importService,

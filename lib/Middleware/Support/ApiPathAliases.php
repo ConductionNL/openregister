@@ -243,16 +243,7 @@ final class ApiPathAliases {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public static function expanded(array $routes): array {
-		$plain     = [];
-		$resources = [];
-		foreach (($routes['routes'] ?? []) as $route) {
-			if (isset($route[self::RESOURCE_KEY]) === true) {
-				$resources[$route[self::RESOURCE_KEY]] ??= ['url' => ltrim(self::unfoldedUrl(url: (string)$route['url']), '/')];
-				continue;
-			}
-
-			$plain[] = self::unfoldedRoute(route: $route);
-		}
+		[$plain, $resources] = self::unfoldedRoutes(list: ($routes['routes'] ?? []));
 
 		$routes['routes'] = $plain;
 		if ($resources !== []) {
@@ -261,6 +252,30 @@ final class ApiPathAliases {
 
 		return self::withVersionedAliases(routes: $routes);
 	}//end expanded()
+
+	/**
+	 * Split a route list into its plain routes, unfolded, and the resources its marked routes belong to.
+	 *
+	 * @param array<array-key, mixed> $list The declaration's `routes` list.
+	 *
+	 * @return array{0: array<int, mixed>, 1: array<string, array{url: string}>} The plain routes and the resources.
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md
+	 */
+	private static function unfoldedRoutes(array $list): array {
+		$plain     = [];
+		$resources = [];
+		foreach ($list as $route) {
+			if (isset($route[self::RESOURCE_KEY]) === true) {
+				$resources[$route[self::RESOURCE_KEY]] ??= ['url' => ltrim(self::unfoldedUrl(url: (string)$route['url']), '/')];
+				continue;
+			}
+
+			$plain[] = self::unfoldedRoute(route: $route);
+		}
+
+		return [$plain, $resources];
+	}//end unfoldedRoutes()
 
 	/**
 	 * A route folded over its two paths when it is a deprecated, not renamed, API route; else the route itself.

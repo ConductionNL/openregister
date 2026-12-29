@@ -179,7 +179,7 @@ class NotificationGroupPreferencesController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the read may proceed.
 	 */
-	private function refuseRead(?string $groupId): ?JSONResponse {
+	private function refuseRead(string|null $groupId): JSONResponse|null {
 		if ($groupId === null) {
 			return new JSONResponse(data: ['error' => 'A "group" is required'], statusCode: 422);
 		}

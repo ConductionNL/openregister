@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -90,7 +91,7 @@ class FilePropertyDetectionGoldenTest extends TestCase {
 	}//end schemaCases()
 
 	public function testDetectionMatchesGolden(): void {
-		$handler = new FilePropertyHandler($this->createMock(LoggerInterface::class), $this->createMock(FileService::class));
+		$handler = new FilePropertyHandler(new FilePropertyParts($this->createMock(LoggerInterface::class), $this->createMock(FileService::class)));
 		$actual = [];
 		foreach (self::values() as $name => $value) {
 			$actual['value: ' . $name] = $handler->isFileValue($value);

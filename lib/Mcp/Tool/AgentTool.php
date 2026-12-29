@@ -82,38 +82,6 @@ class AgentTool extends AbstractTool implements ToolInterface {
 	}//end getDescription()
 
 	/**
-	 * The function definitions, one row each: [name, subject, action,
-	 * description, [parameter => [type, description]], required], expanded
-	 * by {@see ToolFunctionTable::expand()}.
-	 *
-	 * @var array<int, array<int, mixed>>
-	 */
-	protected const FUNCTIONS = [
-		['list_agents', 'agent', 'list', 'List all agents accessible to current user. Returns name, type, status with privacy settings respected.', [
-			'limit' => ['integer', 'Maximum number of results to return (default: 50)'],
-			'offset' => ['integer', 'Number of results to skip for pagination (default: 0)'],
-		], []],
-		['get_agent', 'agent', 'get', 'Get detailed agent information by UUID. Returns configuration, system prompt, model settings, and tools.', [
-			'uuid' => ['string', 'UUID of the agent to retrieve'],
-		], ['uuid']],
-		['create_agent', 'agent', 'create', 'Create a new AI agent. Requires name and system prompt. Configure model, temperature, tools, and privacy.', [
-			'name' => ['string', 'Name of the agent (required)'],
-			'description' => ['string', 'Description of what the agent does'],
-			'type' => ['string', 'Type of agent (e.g., "assistant", "support", "analyzer")'],
-			'systemPrompt' => ['string', 'System prompt that defines the agent\'s behavior and personality'],
-		], ['name']],
-		['update_agent', 'agent', 'update', 'Update an existing agent. Only the owner can modify agents. Provide the UUID and fields to update.', [
-			'uuid' => ['string', 'UUID of the agent to update'],
-			'name' => ['string', 'New name for the agent'],
-			'description' => ['string', 'New description'],
-			'systemPrompt' => ['string', 'New system prompt'],
-		], ['uuid']],
-		['delete_agent', 'agent', 'delete', 'Permanently delete agent (owner only). Deletes all associated conversations. Cannot be undone.', [
-			'uuid' => ['string', 'UUID of the agent to delete'],
-		], ['uuid']],
-	];
-
-	/**
 	 * List agents
 	 *
 	 * @param int $limit Maximum number of results (default: 50)
