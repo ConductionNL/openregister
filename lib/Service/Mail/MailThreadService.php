@@ -99,27 +99,53 @@ class MailThreadService {
 	 * @return array<int, string> The file names by file id.
 	 */
 	private function readableSiblings(int $fileId, callable $mayRead): array {
-		$nodes = $this->rootFolder->getById($fileId);
-		$node = ($nodes[0] ?? null);
-		if (($node instanceof Node) === false) {
+		$node = $this->nodeById(fileId: $fileId);
+		if ($node === null) {
 			return [];
 		}
 
-		$files = [$fileId => $node->getName()];
-		try {
-			$siblings = $node->getParent()->getDirectoryListing();
-		} catch (\Throwable) {
-			return $files;
-		}
-
 		$readable = array_filter(
-			self::mailSiblings(siblings: $siblings, fileId: $fileId),
+			$this->mailSiblingsOf(node: $node, fileId: $fileId),
 			static fn (int $id): bool => $mayRead($id) === true,
 			ARRAY_FILTER_USE_KEY
 		);
 
-		return ($files + $readable);
+		return ([$fileId => $node->getName()] + $readable);
 	}//end readableSiblings()
+
+	/**
+	 * The node of a file id, or null when there is none.
+	 *
+	 * @param int $fileId The file id.
+	 *
+	 * @return Node|null The first node for the id.
+	 */
+	private function nodeById(int $fileId): ?Node {
+		$node = ($this->rootFolder->getById($fileId)[0] ?? null);
+		if (($node instanceof Node) === false) {
+			return null;
+		}
+
+		return $node;
+	}//end nodeById()
+
+	/**
+	 * The mail files beside a node, by file id; none when its folder cannot be listed.
+	 *
+	 * @param Node $node   The mail file.
+	 * @param int  $fileId The file's id, left out of the result.
+	 *
+	 * @return array<int, string> File names by id.
+	 */
+	private function mailSiblingsOf(Node $node, int $fileId): array {
+		try {
+			$siblings = $node->getParent()->getDirectoryListing();
+		} catch (\Throwable) {
+			return [];
+		}
+
+		return self::mailSiblings(siblings: $siblings, fileId: $fileId);
+	}//end mailSiblingsOf()
 
 	/**
 	 * The mail files beside the given one, by file id, without the file itself.
