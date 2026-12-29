@@ -1383,7 +1383,12 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function applyArrayElementFilters(TableFilterRun $run): void {
 		$elements = new ArrayElementFilter();
-		$paths    = new ObjectFilterRun(table: $run, properties: $run->schema()->getProperties(), isPostgres: $this->isPostgresPlatform());
+		$paths    = new ObjectFilterRun(
+			table: $run,
+			properties: $run->schema()->getProperties(),
+			isPostgres: $this->isPostgresPlatform(),
+			isSqlite: $this->isSqlitePlatform()
+		);
 		foreach ($elements->blocks(query: $run->query) as $block) {
 			$this->applyArrayElementBlock(paths: $paths, block: $block);
 		}
@@ -3198,7 +3203,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		$properties = $run->schema()->getProperties();
 		$this->refuseUnknownLeaves(group: $tree, properties: $properties);
-		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform());
+		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform(), isSqlite: $this->isSqlitePlatform());
 		$run->qb->andWhere($this->conditionGroupExpression(fields: $fields, group: $tree));
 	}//end applyConditionGroup()
 
@@ -3458,7 +3463,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			propertyType: $properties[$key]['type'] ?? 'string',
 			connection: $run->connection,
 			isPostgres: $run->isPostgres,
-			translatable: (($properties[$key]['translatable'] ?? false) === true)
+			translatable: (($properties[$key]['translatable'] ?? false) === true),
+			isSqlite: $this->isSqlitePlatform()
 		);
 	}//end rawObjectFieldFilter()
 
@@ -3602,7 +3608,12 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 				return JsonArrayContainment::NO_MATCH;
 			}
 
-			return JsonArrayContainment::condition(column: $field->quotedCol, json: $field->quote(value: $json), isPostgres: $field->isPostgres);
+			return JsonArrayContainment::condition(
+				column: $field->quotedCol,
+				json: $field->quote(value: $json),
+				isPostgres: $field->isPostgres,
+				isSqlite: $field->isSqlite
+			);
 		}
 
 		return $this->buildArrayPropertyConditionSql(field: $field, value: $value);
@@ -3797,7 +3808,12 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$orParts = [];
 		foreach ($this->arrayFilterValues(value: $value) as $v) {
 			$jsonValue = $field->quote(value: json_encode([$v]));
-			$orParts[] = JsonArrayContainment::condition(column: $field->quotedCol, json: $jsonValue, isPostgres: $field->isPostgres);
+			$orParts[] = JsonArrayContainment::condition(
+				column: $field->quotedCol,
+				json: $jsonValue,
+				isPostgres: $field->isPostgres,
+				isSqlite: $field->isSqlite
+			);
 		}
 
 		if (count($orParts) === 1) {
@@ -4914,7 +4930,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function applyObjectFilters(TableFilterRun $run, array $filters): void {
 		$properties = $run->schema()->getProperties();
 		$this->refuseEncryptedFieldFilters(filters: $filters, properties: $properties);
-		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform());
+		$fields = new ObjectFilterRun(table: $run, properties: $properties, isPostgres: $this->isPostgresPlatform(), isSqlite: $this->isSqlitePlatform());
 
 		[$filters, $nestedFilters] = $this->nestedPaths->split(filters: $filters, properties: $properties);
 		$this->applyNestedPathFilters(run: $run, nestedFilters: $nestedFilters);
@@ -5387,7 +5403,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		}
 
 		$param = (string) $field->qb->createNamedParameter($json);
-		return JsonArrayContainment::condition(column: $field->columnRef(), json: $param, isPostgres: $field->isPostgres);
+		return JsonArrayContainment::condition(column: $field->columnRef(), json: $param, isPostgres: $field->isPostgres, isSqlite: $field->isSqlite);
 	}//end jsonArrayContainment()
 
 	/**
@@ -5450,7 +5466,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return "COALESCE(t.{$field->columnName}, '[]')::jsonb @> " . $param;
 		}
 
-		return JsonArrayContainment::condition(column: "t.{$field->columnName}", json: $param, isPostgres: false);
+		return JsonArrayContainment::condition(column: "t.{$field->columnName}", json: $param, isPostgres: false, isSqlite: $field->isSqlite);
 	}//end jsonArrayContains()
 
 	/**
@@ -5471,7 +5487,12 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function applyNestedPathFilters(TableFilterRun $run, array $nestedFilters): void {
 		$isPostgres = $this->isPostgresPlatform();
-		$paths      = new ObjectFilterRun(table: $run, properties: $run->schema()->getProperties(), isPostgres: $isPostgres);
+		$paths      = new ObjectFilterRun(
+			table: $run,
+			properties: $run->schema()->getProperties(),
+			isPostgres: $isPostgres,
+			isSqlite: $this->isSqlitePlatform()
+		);
 		foreach ($nestedFilters as $filter) {
 			$this->applyNestedPathFilter(paths: $paths, filter: $filter);
 		}
@@ -7911,6 +7932,17 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function isPostgresPlatform(): bool {
 		return stripos($this->core->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 	}//end isPostgresPlatform()
+
+	/**
+	 * Whether the active platform is SQLite.
+	 *
+	 * @return bool
+	 */
+	private function isSqlitePlatform(): bool {
+		$platform = $this->core->db->getDatabasePlatform();
+
+		return is_object($platform) === true && stripos($platform::class, 'Sqlite') !== false;
+	}//end isSqlitePlatform()
 
 	/**
 	 * Whether a JSON-Schema property type maps onto a numeric SQL column.
