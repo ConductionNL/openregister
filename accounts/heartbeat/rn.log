@@ -1469,3 +1469,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T11:19:38Z rn-3 end ConductionNL/opencatalogi#4116,ConductionNL/buildiq#2854 reviewed, both approved
 - 2026-12-29T11:19:38Z rn-3 run-end 37m reason:other: reviewed 4 PRs (openregister#21498, dossiq#10949, opencatalogi#4116, buildiq#2854), all approved; state-branch calls were slow, no time for a build story stories:none
 2026-12-29T11:23:05Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:33:35Z rn-4 end ConductionNL/integriq#5608 six phpmd LongVariable slices (PRs #5836 #5837 #5838 #5839 #5841), thematiq#3757 slice (PR #4087), review dossiq#10947 approved
+- 2026-12-29T11:33:35Z rn-4 run-end 43m reason:other: no further slice fit in the time left; dossiq#10919 waits on nextcloud-vue#3761, hydra#982 red is the hydra billing block (hydra#985) stories:ConductionNL/integriq#5608,ConductionNL/thematiq#3757
+2026-12-29T11:34:22Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:39:24Z rn-5 end ConductionNL/decidiq#3238 slices shared-governance-bodies (PR 3535) and nl-design-theming (PR 3537); reviewed openregister#21508, shillinq#4989, keepiq#2932, keepiq#2937, learniq#4096 (all approved)
+- 2026-12-29T11:39:24Z rn-5 run-end 44m reason:other: time used (review queue contested, dossiq#10919 waits on nextcloud-vue#3761) stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3536
+2026-12-29T11:44:56Z rn-6 end ConductionNL/keepiq#2928,keepiq#2934,keepiq#2936,keepiq#2935,openregister#21513,planninq#1965 six reviews approved; larpinq#1655 reviewed in full but the post was refused by auto mode, unclaimed
+- 2026-12-29T11:44:56Z rn-6 run-end 41m reason:other: ladder steps 1-2 only reviews; last review post refused by auto mode, claim released; queue otherwise held by sibling claims stories:none
+2026-12-29T11:48:18Z rn-3 start

@@ -1290,3 +1290,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T11:26:26Z cc-5 run-end 38m reason:other: review queue empty (siblings claimed the rest), coverage slice found only data-holder classes and already-linked scenarios stories:ConductionNL/learniq#3614
 2026-12-29T11:26:01Z cc-2 end reviews: learniq#4094 shillinq#4983 shillinq#4981 keepiq#2930 openregister#21515 keepiq#2931 approved
 - 2026-12-29T11:26:01Z cc-2 run-end 41m reason:other: review queue emptied for claimable PRs (rest claimed by siblings), git state pushes slow stories:none
+2026-12-29T11:29:49Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:35:25Z cc-3 end reviewed openregister#21503, dossiq#10947, keepiq#2933, integriq#5839, portaliq#5831 (all approved); openregister#21476 post refused by auto mode, unclaimed
+- 2026-12-29T11:35:25Z cc-3 run-end 42m reason:other: review posts approved for 5 PRs, one post refused by the safety check, sibling workers held the remaining queue and a coverage slice duplicated an existing PR (learniq#4079) stories:ConductionNL/learniq#3614
+2026-12-29T11:48:27Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
