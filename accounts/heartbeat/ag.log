@@ -522,3 +522,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T19:56:58Z ag-5 run-end 14m reason:other: auto mode refused the thematiq review post, claims released stories:ConductionNL/decidiq#3564
 2026-12-29T20:05:54Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:11:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:22:26Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:00:09Z ag-1 end ConductionNL/portaliq#5083 coverage slices: 10 unit-test PRs (#5905-#5917) into feature/test-coverage; portaliq#5790 task 4 needs the docker demo stack, claim released; one review post refused by the safety check, review unclaimed
+- 2026-12-29T21:00:09Z ag-1 run-end 45m reason:other: budget of the run used on coverage slices after a refused review post stories:ConductionNL/portaliq#5083,ConductionNL/portaliq#5790
