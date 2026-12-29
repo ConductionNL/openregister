@@ -820,8 +820,7 @@ class SaveObject implements SaveObjectInterface {
 			objects: $this->objectEntityMapper,
 			saver: $this,
 			lookups: $this->lookups(),
-			urls: $this->urlGenerator,
-			guard: $this
+			urls: $this->urlGenerator
 		);
 	}//end inverseWriteBack()
 
