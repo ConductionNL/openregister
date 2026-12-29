@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use DateInterval;
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AuditArchiveAge;
 use OCP\IAppConfig;
 
@@ -36,13 +37,6 @@ use OCP\IAppConfig;
  * Decides which audit rows are old enough to archive and moves them batch by batch.
  */
 class AuditArchiveMover {
-
-	/**
-	 * The setting: an ISO 8601 duration after which a row is archived.
-	 *
-	 * @var string
-	 */
-	public const CONFIG_KEY = 'audit.archiveAfter';
 
 	/**
 	 * Rows moved per batch.
@@ -73,7 +67,7 @@ class AuditArchiveMover {
 	 * @spec openspec/changes/audit-trail-archive/specs/audit-trail-immutable/spec.md
 	 */
 	public function archiveAfter(): ?DateInterval {
-		$period = trim($this->appConfig->getValueString('openregister', self::CONFIG_KEY, ''));
+		$period = trim($this->appConfig->getValueString(AppIdentity::APP_ID, AuditArchiveAge::CONFIG_KEY, ''));
 		if ($period === '') {
 			return null;
 		}
