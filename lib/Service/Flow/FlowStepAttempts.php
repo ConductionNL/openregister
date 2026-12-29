@@ -60,19 +60,21 @@ final class FlowStepAttempts {
 	}//end failed()
 
 	/**
-	 * Record that the step has now failed this many times.
+	 * Count one more failed attempt of the step on this run.
 	 *
-	 * @param FlowResumeState $state  The run's resume state.
-	 * @param string          $step   The step (transition) id.
-	 * @param int             $failed The failed attempts so far.
+	 * @param FlowResumeState $state The run's resume state.
+	 * @param string          $step  The step (transition) id.
 	 *
-	 * @return void
+	 * @return int The failed attempts so far, this one included.
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
 	 */
-	public static function record(FlowResumeState $state, string $step, int $failed): void {
+	public static function recordFailure(FlowResumeState $state, string $step): int {
+		$failed = (self::failed(state: $state, step: $step) + 1);
 		$state->forNode(nodeId: self::SLOT_PREFIX.$step)->set(key: self::KEY, value: $failed);
-	}//end record()
+
+		return $failed;
+	}//end recordFailure()
 
 	/**
 	 * Forget the count once the step has succeeded or given up, so a later pass over it starts afresh.

@@ -103,11 +103,23 @@ final class AuthorizationBlockCheck {
 			)
 		);
 
+		$this->assertDenyStorable(authorization: $authorization, subject: $subject);
+	}//end assertGrantsAndDeny()
+
+	/**
+	 * Refuse a deny list that cannot be stored.
+	 *
+	 * @param array<string, mixed> $authorization The block as written.
+	 * @param string               $subject       What the block belongs to, for the refusal.
+	 *
+	 * @return void
+	 */
+	private function assertDenyStorable(array $authorization, string $subject): void {
 		AccessDeclarationValidators::denyValidator()->assertStorable(
 			authorization: $authorization,
 			subject: $subject
 		);
-	}//end assertGrantsAndDeny()
+	}//end assertDenyStorable()
 
 	/**
 	 * The block without the actions the schema declares itself, at its top level and in its deny.

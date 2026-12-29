@@ -41,6 +41,15 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260712130000 extends SimpleMigrationStep {
 	/**
+	 * The tool columns added to the audit trails table where missing: name => [type, options].
+	 */
+	private const COLUMNS = [
+		'tool_id'        => [Types::STRING, ['notnull' => false, 'length' => 190]],
+		'params_digest'  => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'result_summary' => [Types::JSON, ['notnull' => false]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -61,51 +70,9 @@ class Version1Date20260712130000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(tableName: 'openregister_audit_trails');
-		$changed = false;
-
-		if ($table->hasColumn(name: 'tool_id') === false) {
-			$table->addColumn(
-				name: 'tool_id',
-				typeName: Types::STRING,
-				options: [
-					'notnull' => false,
-					'length' => 190,
-				]
-			);
-			$changed = true;
-		}
-
-		if ($table->hasColumn(name: 'params_digest') === false) {
-			$table->addColumn(
-				name: 'params_digest',
-				typeName: Types::STRING,
-				options: [
-					'notnull' => false,
-					'length' => 64,
-				]
-			);
-			$changed = true;
-		}
-
-		if ($table->hasColumn(name: 'result_summary') === false) {
-			$table->addColumn(
-				name: 'result_summary',
-				typeName: Types::JSON,
-				options: ['notnull' => false]
-			);
-			$changed = true;
-		}
-
-		if ($table->hasIndex(name: 'idx_audit_trails_tool_id') === false) {
-			$table->addIndex(
-				columnNames: ['tool_id'],
-				indexName: 'idx_audit_trails_tool_id'
-			);
-			$changed = true;
-		}
-
-		if ($changed === false) {
+		$added   = $this->addMissingColumns(schema: $schema);
+		$indexed = $this->addToolIndex(schema: $schema);
+		if ($added === false && $indexed === false) {
 			return $schema;
 		}
 
@@ -113,4 +80,44 @@ class Version1Date20260712130000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the tool columns the audit trails table does not have yet, in order.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool Whether a column was added.
+	 */
+	private function addMissingColumns(ISchemaWrapper $schema): bool {
+		$table   = $schema->getTable(tableName: 'openregister_audit_trails');
+		$changed = false;
+		foreach (self::COLUMNS as $name => [$type, $options]) {
+			if ($table->hasColumn(name: $name) === false) {
+				$table->addColumn(name: $name, typeName: $type, options: $options);
+				$changed = true;
+			}
+		}
+
+		return $changed;
+	}//end addMissingColumns()
+
+	/**
+	 * Add the index on the tool column unless it is there.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 *
+	 * @return bool Whether the index was added.
+	 */
+	private function addToolIndex(ISchemaWrapper $schema): bool {
+		$table = $schema->getTable(tableName: 'openregister_audit_trails');
+		if ($table->hasIndex(name: 'idx_audit_trails_tool_id') === true) {
+			return false;
+		}
+
+		$table->addIndex(
+			columnNames: ['tool_id'],
+			indexName: 'idx_audit_trails_tool_id'
+		);
+		return true;
+	}//end addToolIndex()
 }//end class

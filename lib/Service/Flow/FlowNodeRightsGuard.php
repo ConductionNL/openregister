@@ -333,7 +333,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			}
 
 			foreach ($node->declaredRights() as $right => $description) {
-				$rights = self::withRight(rights: $rights, right: (string) $right, description: (string) $description, type: $type);
+				$rights = self::withRight(rights: $rights, requirement: ['right' => (string) $right, 'description' => (string) $description, 'type' => $type]);
 			}
 		}
 
@@ -373,7 +373,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 		foreach ($map as $type => $right) {
 			if ($right !== null) {
 				$description = sprintf('Use the step "%s" in a flow (set by an administrator).', $type);
-				$rights      = self::withRight(rights: $rights, right: $right, description: $description, type: (string) $type);
+				$rights      = self::withRight(rights: $rights, requirement: ['right' => $right, 'description' => $description, 'type' => (string) $type]);
 			}
 		}
 
@@ -399,13 +399,12 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * The rights list with one more node type requiring a right.
 	 *
 	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $rights      The list so far.
-	 * @param string                                                                   $right       The right.
-	 * @param string                                                                   $description Its description.
-	 * @param string                                                                   $type        The node type.
+	 * @param array{right: string, description: string, type: string}                  $requirement The right, its description, the node type.
 	 *
 	 * @return array<string, array{description: string, nodeTypes: array<int, string>}>
 	 */
-	private static function withRight(array $rights, string $right, string $description, string $type): array {
+	private static function withRight(array $rights, array $requirement): array {
+		['right' => $right, 'description' => $description, 'type' => $type] = $requirement;
 		$rights[$right] ??= ['description' => $description, 'nodeTypes' => []];
 		if (in_array($type, $rights[$right]['nodeTypes'], true) === false) {
 			$rights[$right]['nodeTypes'][] = $type;

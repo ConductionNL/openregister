@@ -324,6 +324,23 @@ class FormsControllerTest extends TestCase {
 	}//end testAnUploadAnswersAToken()
 
 	/**
+	 * A request without a multipart `file` hands the upload store an empty file, which it then refuses.
+	 */
+	public function testAnUploadWithoutAFileHandsTheStoreAnEmptyFile(): void {
+		$schema = new Schema();
+		$schema->setProperties(['bijlage' => ['type' => 'file']]);
+		$this->params = ['property' => 'bijlage'];
+		$this->request->method('getUploadedFile')->with('file')->willReturn(null);
+		$this->resolver->method('resolve')->willReturn($this->form());
+		$this->schemas->method('find')->willReturn($schema);
+		$this->uploads->expects($this->once())->method('issue')
+			->with('form-1', 'bijlage', ['type' => 'file'], [])
+			->willThrowException(new FormSubmitRefusedException(message: 'No file was uploaded.', status: 422));
+
+		$this->assertSame(422, $this->controller->upload(formId: 'form-1')->getStatus());
+	}//end testAnUploadWithoutAFileHandsTheStoreAnEmptyFile()
+
+	/**
 	 * An anonymous visitor of a sign-in-only form gets a 401 and no token; a signed-in one gets through.
 	 */
 	public function testAnAnonymousUploadToASignInOnlyFormIs401(): void {

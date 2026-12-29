@@ -59,7 +59,23 @@ final class LifecycleLabelText {
 		$default = ($value['defaultLocale'] ?? null);
 		unset($value['defaultLocale']);
 
-		$candidates = [$language, explode('_', $language)[0], $default, 'en'];
+		$text = $this->firstCandidate(value: $value, candidates: [$language, explode('_', $language)[0], $default, 'en']);
+		if ($text !== '') {
+			return $text;
+		}
+
+		return $this->firstUsable(texts: $value);
+	}//end resolve()
+
+	/**
+	 * The first usable text under one of the candidate locales.
+	 *
+	 * @param array $value      The locale map.
+	 * @param array $candidates The locales to try, in order.
+	 *
+	 * @return string The text, or an empty string.
+	 */
+	private function firstCandidate(array $value, array $candidates): string {
 		foreach ($candidates as $candidate) {
 			if (is_string($candidate) === false || $candidate === '') {
 				continue;
@@ -71,7 +87,18 @@ final class LifecycleLabelText {
 			}
 		}
 
-		foreach ($value as $text) {
+		return '';
+	}//end firstCandidate()
+
+	/**
+	 * The first usable text of a map, in order.
+	 *
+	 * @param array $texts The map.
+	 *
+	 * @return string The text, or an empty string.
+	 */
+	private function firstUsable(array $texts): string {
+		foreach ($texts as $text) {
 			$text = $this->usable(text: $text);
 			if ($text !== '') {
 				return $text;
@@ -79,7 +106,7 @@ final class LifecycleLabelText {
 		}
 
 		return '';
-	}//end resolve()
+	}//end firstUsable()
 
 	/**
 	 * A trimmed string, or '' for anything that is not a non-empty string.

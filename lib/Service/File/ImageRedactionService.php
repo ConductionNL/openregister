@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
@@ -225,7 +225,7 @@ class ImageRedactionService {
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
 		$words = $this->ocrWordsOf(fileId: $fileId)['words'];
-		if ($words === [] && $this->tools->textLayer !== null && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
+		if ($words === [] && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
 			// A scan with an OCR text layer was read as text, so no OCR words were stored; its text layer places the words.
 			$words = $this->tools->textLayer->words(bytes: (string)$file->getContent());
 		}
@@ -593,7 +593,7 @@ class ImageRedactionService {
 	 *
 	 * @return array<string>|null
 	 */
-	private function sharedClasses(?array $known, ?array $offered): ?array {
+	private function sharedClasses(array|null $known, array|null $offered): array|null {
 		if ($offered === null) {
 			return $known;
 		}

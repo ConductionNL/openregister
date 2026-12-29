@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
-use OCA\OpenRegister\Service\LogService;
+use OCA\OpenRegister\Service\LogServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -37,7 +37,7 @@ final class AuditTrailLog {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param LogService               $logService       The log service
+	 * @param LogServiceInterface               $logService       The log service
 	 * @param AuditHashServiceInterface         $auditHashService The audit hash chain service
 	 * @param ReadableAuditTrailListerInterface $readableLister   Lists the trail within one caller's read scope.
 	 * @param AuditTrailPageServiceInterface    $auditPage        The audit page's keyset list and export.
@@ -46,7 +46,7 @@ final class AuditTrailLog {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 */
 	public function __construct(
-		public readonly LogService $logService,
+		public readonly LogServiceInterface $logService,
 		public readonly AuditHashServiceInterface $auditHashService,
 		public readonly ReadableAuditTrailListerInterface $readableLister,
 		public readonly AuditTrailPageServiceInterface $auditPage,

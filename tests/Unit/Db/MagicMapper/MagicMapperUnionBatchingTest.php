@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConditionMatcher;
@@ -252,7 +253,7 @@ class MagicMapperUnionBatchingTest extends TestCase {
 			'mergeUnionBatchRows',
 			[
 				'rows' => $rows,
-				'query' => ['_search' => 'x', '_offset' => 1, '_limit' => 2],
+				'search' => new MagicUnionBatch(query: ['_search' => 'x', '_offset' => 1, '_limit' => 2], registerSchemaPairs: []),
 			]
 		);
 
@@ -274,7 +275,7 @@ class MagicMapperUnionBatchingTest extends TestCase {
 
 		$page = $this->call(
 			'mergeUnionBatchRows',
-			['rows' => $rows, 'query' => ['_search' => 'x']]
+			['rows' => $rows, 'search' => new MagicUnionBatch(query: ['_search' => 'x'], registerSchemaPairs: [])]
 		);
 
 		$this->assertSame(['aa', 'mm', 'zz'], array_column($page, '_uuid'));
@@ -295,11 +296,38 @@ class MagicMapperUnionBatchingTest extends TestCase {
 
 		$page = $this->call(
 			'mergeUnionBatchRows',
-			['rows' => $rows, 'query' => ['_order' => ['title' => 'ASC']]]
+			['rows' => $rows, 'search' => new MagicUnionBatch(query: ['_order' => ['title' => 'ASC']], registerSchemaPairs: [])]
 		);
 
 		$this->assertSame(['a', 'c', 'b'], array_column($page, '_uuid'));
 	}//end testMergeToleratesRowsMissingTheOrderedColumn()
+
+	/**
+	 * A property column that is text in every schema merges on its lower-cased
+	 * value, as the SQL's LOWER() orders it; without it, upper case sorts first.
+	 *
+	 * @return void
+	 */
+	public function testMergeOrdersATextColumnIgnoringLetterCase(): void {
+		$rows  = [
+			['_uuid' => 'b', 'colour' => 'Blue'],
+			['_uuid' => 'c', 'colour' => 'Cyan'],
+			['_uuid' => 'a', 'colour' => 'amber'],
+		];
+		$query = ['_order' => ['colour' => 'ASC']];
+
+		$folded = $this->call(
+			'mergeUnionBatchRows',
+			['rows' => $rows, 'search' => new MagicUnionBatch(query: $query, registerSchemaPairs: [], textColumns: ['colour'])]
+		);
+		$raw    = $this->call(
+			'mergeUnionBatchRows',
+			['rows' => $rows, 'search' => new MagicUnionBatch(query: $query, registerSchemaPairs: [])]
+		);
+
+		$this->assertSame(['a', 'b', 'c'], array_column($folded, '_uuid'));
+		$this->assertSame(['b', 'c', 'a'], array_column($raw, '_uuid'));
+	}//end testMergeOrdersATextColumnIgnoringLetterCase()
 
 	/**
 	 * An unlimited merge returns everything from the offset on.
@@ -309,7 +337,8 @@ class MagicMapperUnionBatchingTest extends TestCase {
 	public function testMergeClampsANumericLimitToTheMaximumPage(): void {
 		$rows = array_map(static fn (int $index): array => ['_uuid' => sprintf('%05d', $index)], range(1, 1001));
 
-		$merged = $this->call('mergeUnionBatchRows', ['rows' => $rows, 'query' => ['_limit' => 5000]]);
+		$search = new MagicUnionBatch(query: ['_limit' => 5000], registerSchemaPairs: []);
+		$merged = $this->call('mergeUnionBatchRows', ['rows' => $rows, 'search' => $search]);
 
 		$this->assertCount(1000, $merged);
 	}//end testMergeClampsANumericLimitToTheMaximumPage()
@@ -323,7 +352,7 @@ class MagicMapperUnionBatchingTest extends TestCase {
 
 		$page = $this->call(
 			'mergeUnionBatchRows',
-			['rows' => $rows, 'query' => ['_offset' => 1, '_limit' => false]]
+			['rows' => $rows, 'search' => new MagicUnionBatch(query: ['_offset' => 1, '_limit' => false], registerSchemaPairs: [])]
 		);
 
 		$this->assertSame(['b', 'c'], array_column($page, '_uuid'));

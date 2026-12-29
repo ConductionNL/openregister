@@ -261,10 +261,11 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 * @return array<int, array{lines: array<int, string>, years: array<int, int>}> The object's events.
 	 */
 	private function objectEvents(ObjectEntity $object, DateTimeZone $timeZone): array {
-		$events = [];
+		$events   = [];
+		$schemaId = (string)$object->getSchema();
 		foreach ($this->declarationsFor(object: $object) as $declaration) {
 			$event = $this->rendering->eventBuilder()->build(
-				occurrence: self::occurrenceOf(object: $object, declaration: $declaration, timeZone: $timeZone)
+				occurrence: new ObjectDateOccurrence(object: $object, schemaId: $schemaId, declaration: $declaration, timeZone: $timeZone)
 			);
 			if ($event !== null) {
 				$events[] = $event;
@@ -273,24 +274,6 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 
 		return $events;
 	}//end objectEvents()
-
-	/**
-	 * One declared date of an object, in the feed's time zone.
-	 *
-	 * @param ObjectEntity          $object      The object.
-	 * @param ObjectDateDeclaration $declaration The date declaration.
-	 * @param DateTimeZone          $timeZone    The feed's time zone.
-	 *
-	 * @return ObjectDateOccurrence The occurrence.
-	 */
-	private static function occurrenceOf(ObjectEntity $object, ObjectDateDeclaration $declaration, DateTimeZone $timeZone): ObjectDateOccurrence {
-		return new ObjectDateOccurrence(
-			object: $object,
-			schemaId: (string)$object->getSchema(),
-			declaration: $declaration,
-			timeZone: $timeZone
-		);
-	}//end occurrenceOf()
 
 	/**
 	 * Resolve what a token covers: one schema, or one saved view.

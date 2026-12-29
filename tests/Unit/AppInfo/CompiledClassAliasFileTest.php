@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 use OCA\OpenRegister\AppInfo\CompiledClassAliasFile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppInfo\CompiledClassAliasFile
- */
+#[CoversClass(\OCA\OpenRegister\AppInfo\CompiledClassAliasFile::class)]
 final class CompiledClassAliasFileTest extends TestCase {
 
 	private string $dir;

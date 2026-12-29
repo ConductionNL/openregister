@@ -30,6 +30,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\ChatReply;
  */
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\MessageHistoryHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]

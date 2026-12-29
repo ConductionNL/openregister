@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
 class ToolManagementHandlerBehaviourTest extends TestCase {
 

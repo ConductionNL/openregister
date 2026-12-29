@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -108,7 +109,7 @@ class McpProviderDiscoveryBehaviourTest extends TestCase {
 			SchemaMapperInterface::class => $this->schemaMapper,
 			RegisterMapperInterface::class => $this->registerMapper,
 			ObjectOperationsInterface::class => $this->createMock(ObjectOperationsInterface::class),
-			AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapperInterface::class),
+			ToolCallAuditInterface::class => $this->createMock(AuditTrailMapperInterface::class),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(

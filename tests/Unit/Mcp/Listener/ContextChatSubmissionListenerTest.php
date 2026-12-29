@@ -51,6 +51,7 @@ use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatCandidate::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\ContextChatTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class ContextChatSubmissionListenerTest extends TestCase {
@@ -85,9 +86,8 @@ class ContextChatSubmissionListenerTest extends TestCase {
 
 		$this->listener = new ContextChatSubmissionListener(
 			new ContextChatSubmissionServices(
-				$container,
+				new \OCA\OpenRegister\Mcp\Listener\ContextChatTargets($container, $this->userManager),
 				$this->schemaMapper,
-				$this->userManager,
 				$this->createMock(LoggerInterface::class),
 			),
 			$this->permissionHandler,
