@@ -9,13 +9,17 @@
 import { emit } from '@nextcloud/event-bus'
 import { setActivePinia } from 'pinia'
 import handlers, {
+	finishRestoreWithRelated,
 	PURGE_DIALOG,
 	purgeDeletedObject,
 	purgeSelectedDeleted,
 	refreshDeletedPageAfterChanges,
 	RESTORE_DIALOG,
+	RESTORE_WITH_RELATED_DIALOG,
 	restoreDeletedObject,
+	restoreDeletedWithRelated,
 	restoreSelectedDeleted,
+	restoreWithRelatedId,
 	selectedDeletedRows,
 } from './deletedRowActions.js'
 import eventBus from './eventBus.js'
@@ -34,6 +38,7 @@ describe('deletedRowActions', () => {
 		setActivePinia(pinia)
 		useDeletedStore(pinia).setSelectedForBulkAction([])
 		useNavigationStore(pinia).setDialog(false)
+		useNavigationStore(pinia).setTransferData(null)
 		emit.mockClear()
 	})
 
@@ -55,6 +60,31 @@ describe('deletedRowActions', () => {
 		expect(restoreDeletedObject(null)).toBe(false)
 		expect(purgeDeletedObject(undefined)).toBe(false)
 		expect(useNavigationStore(pinia).dialog).toBeFalsy()
+	})
+
+	it('opens the restore-with-related preview for a row, by its id', () => {
+		expect(restoreDeletedWithRelated({ '@self': { id: 'd4' } })).toBe(true)
+		expect(useNavigationStore(pinia).dialog).toBe(RESTORE_WITH_RELATED_DIALOG)
+		expect(restoreWithRelatedId()).toBe('d4')
+		expect(restoreDeletedWithRelated({ id: 'e5' })).toBe(true)
+		expect(restoreWithRelatedId()).toBe('e5')
+	})
+
+	it('opens no preview for a row without an id', () => {
+		expect(restoreDeletedWithRelated({})).toBe(false)
+		expect(useNavigationStore(pinia).dialog).toBeFalsy()
+		expect(restoreWithRelatedId()).toBeNull()
+	})
+
+	it('closes the preview after a restore and announces the restored id', () => {
+		const heard = jest.fn()
+		eventBus.on('deleted-objects-restored', heard)
+		restoreDeletedWithRelated({ id: 'f6' })
+		finishRestoreWithRelated()
+		eventBus.off('deleted-objects-restored', heard)
+		expect(useNavigationStore(pinia).dialog).toBe(false)
+		expect(restoreWithRelatedId()).toBeNull()
+		expect(heard).toHaveBeenCalledWith(['f6'])
 	})
 
 	it('restores a selection given as ids', () => {

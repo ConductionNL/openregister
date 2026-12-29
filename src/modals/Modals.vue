@@ -1,4 +1,5 @@
 <script setup>
+import { finishRestoreWithRelated, restoreWithRelatedId } from '../deletedRowActions.js'
 import { navigationStore } from '../store/store.js'
 </script>
 
@@ -53,6 +54,12 @@ import { navigationStore } from '../store/store.js'
 	<MassValidateObjects v-if="navigationStore.dialog === 'massValidateObjects'" />
 	<RestoreMultiple v-if="navigationStore.dialog === 'restoreMultiple'" />
 	<PurgeMultiple v-if="navigationStore.dialog === 'permanentlyDeleteMultiple'" />
+	<RestoreWithRelatedDialog
+		v-if="navigationStore.dialog === 'restoreWithRelated'"
+		:show="true"
+		:objectId="restoreWithRelatedId()"
+		@close="navigationStore.setDialog(false)"
+		@restored="finishRestoreWithRelated()" />
 	<UploadFiles v-if="navigationStore.modal === 'uploadFiles'" />
 	<ViewSource v-if="navigationStore.modal === 'viewSource'" />
 	<ViewConfiguration v-if="navigationStore.modal === 'viewConfiguration'" />
@@ -136,6 +143,9 @@ const PurgeMultiple = defineAsyncComponent(
 )
 const RestoreMultiple = defineAsyncComponent(
 	() => import('./deleted/RestoreMultiple.vue'),
+)
+const RestoreWithRelatedDialog = defineAsyncComponent(
+	() => import('../dialogs/deleted/RestoreWithRelatedDialog.vue'),
 )
 const DeleteEndpoint = defineAsyncComponent(
 	() => import('./endpoint/DeleteEndpoint.vue'),
@@ -261,6 +271,7 @@ export default {
 		ViewWebhookLog,
 		EditEndpoint,
 		DeleteEndpoint,
+		RestoreWithRelatedDialog,
 	},
 }
 </script>

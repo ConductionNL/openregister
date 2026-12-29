@@ -69,6 +69,10 @@ jest.mock('./deleted/RestoreMultiple.vue', () => ({
 	__esModule: true,
 	default: { name: 'RestoreMultiple', template: '<i class="RestoreMultiple" />' },
 }))
+jest.mock('../dialogs/deleted/RestoreWithRelatedDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'RestoreWithRelatedDialog', template: '<i class="RestoreWithRelatedDialog" />' },
+}))
 jest.mock('./endpoint/DeleteEndpoint.vue', () => ({
 	__esModule: true,
 	default: { name: 'DeleteEndpoint', template: '<i class="DeleteEndpoint" />' },
@@ -294,6 +298,7 @@ const GATED = [
 	['MassValidateObjects', 'dialog', 'massValidateObjects'],
 	['RestoreMultiple', 'dialog', 'restoreMultiple'],
 	['PurgeMultiple', 'dialog', 'permanentlyDeleteMultiple'],
+	['RestoreWithRelatedDialog', 'dialog', 'restoreWithRelated'],
 	['JoinOrganisation', 'modal', 'joinOrganisation'],
 	['EditOrganisation', 'modal', 'editOrganisation'],
 	['DeleteOrganisation', 'modal', 'deleteOrganisation'],

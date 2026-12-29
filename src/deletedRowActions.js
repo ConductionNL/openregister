@@ -27,6 +27,9 @@ export const RESTORE_DIALOG = 'restoreMultiple'
 /** The dialog that reviews and permanently deletes a selection. */
 export const PURGE_DIALOG = 'permanentlyDeleteMultiple'
 
+/** The dialog that previews and restores an object with its related records. */
+export const RESTORE_WITH_RELATED_DIALOG = 'restoreWithRelated'
+
 /** The app events the two dialogs emit when they are done. */
 export const DELETED_CHANGE_EVENTS = [
 	'deleted-objects-restored',
@@ -86,6 +89,47 @@ export function purgeDeletedObject(row) {
 }
 
 /**
+ * Row action Restore with related records: open the preview of what comes
+ * back with this object, which restores it once confirmed.
+ *
+ * @param {object} row The deleted object.
+ * @return {boolean} True when the dialog was opened.
+ */
+export function restoreDeletedWithRelated(row) {
+	const id = row?.id ?? row?.['@self']?.id ?? null
+	if (id === null) {
+		return false
+	}
+	const navigation = useNavigationStore(pinia)
+	navigation.setTransferData({ deletedId: id })
+	navigation.setDialog(RESTORE_WITH_RELATED_DIALOG)
+	return true
+}
+
+/**
+ * The id the restore-with-related dialog previews.
+ *
+ * @return {string|number|null} The deleted object's id.
+ */
+export function restoreWithRelatedId() {
+	return useNavigationStore(pinia).transferData?.deletedId ?? null
+}
+
+/**
+ * Close the restore-with-related dialog after a restore and let the page
+ * re-read its rows, which the restore shortened by more than one.
+ *
+ * @return {void}
+ */
+export function finishRestoreWithRelated() {
+	const id = restoreWithRelatedId()
+	const navigation = useNavigationStore(pinia)
+	navigation.setDialog(false)
+	navigation.setTransferData(null)
+	eventBus.emit('deleted-objects-restored', id === null ? [] : [id])
+}
+
+/**
  * Bulk action Restore: review and restore the selected deleted objects.
  *
  * @param {{selectedRows?: Array<object>, selectedIds?: Array<string>}} scope The selection.
@@ -119,6 +163,7 @@ export function refreshDeletedPageAfterChanges() {
 
 export default {
 	restoreDeletedObject,
+	restoreDeletedWithRelated,
 	purgeDeletedObject,
 	restoreSelectedDeleted,
 	purgeSelectedDeleted,

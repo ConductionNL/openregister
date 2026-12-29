@@ -247,6 +247,12 @@
             "handler": "restoreDeletedObject"
           },
           {
+            "id": "restore-with-related",
+            "label": "Restore with related records",
+            "icon": "Restore",
+            "handler": "restoreDeletedWithRelated"
+          },
+          {
             "id": "purge",
             "label": "Permanently delete",
             "icon": "Delete",
