@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\TranslationProjectionService
+ * @covers \OCA\OpenRegister\Service\TranslationRows
+ * @covers \OCA\OpenRegister\Service\TranslationTargets
  * @uses \OCA\OpenRegister\Service\Object\PropertySourceLanguage
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register

@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
+use OCA\OpenRegister\Service\Task\TaskCarryOver;
 use OCA\OpenRegister\Service\Task\TaskCommit;
 use OCA\OpenRegister\Service\Task\TaskForm;
 use OCA\OpenRegister\Service\Task\TaskFormFields;
@@ -397,7 +398,7 @@ class TaskServiceTest extends TestCase {
 		$this->setUpAuditRecorder(audited: $audited);
 		$at = new DateTime('2026-10-05T14:20:00+00:00');
 
-		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', createdAt: $at));
+		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', carryOver: new TaskCarryOver(createdAt: $at)));
 
 		$this->assertSame($at, $created->getCreated());
 		$this->assertCount(1, $audited);
@@ -1565,6 +1566,33 @@ class TaskServiceTest extends TestCase {
 		$this->assertSame([$task], $service->findByKey('  dossiq:once:rule:t:r:case-1 '));
 		$this->assertSame([], $service->findByKey('   '), 'a blank key finds nothing and never reaches the mapper');
 	}//end testATaskAddedOncePerCaseIsFoundByItsKey()
+
+	/**
+	 * The open tasks of one kind: the kind is trimmed, the limit clamped to 1..500, a blank kind asks nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function testFindOpenByKindTrimsClampsAndSkipsABlankKind(): void {
+		$task  = $this->openTask();
+		$asked = [];
+		$this->tasks->expects($this->exactly(3))->method('findOpenByKind')
+			->willReturnCallback(
+				function (string $kind, int $limit) use ($task, &$asked): array {
+					$asked[] = $kind.':'.$limit;
+					return [$task];
+				}
+			);
+
+		$service = $this->service();
+
+		$this->assertSame([$task], $service->findOpenByKind(kind: ' mandate-decision '));
+		$this->assertSame([$task], $service->findOpenByKind(kind: 'mandate-decision', limit: 9000));
+		$this->assertSame([$task], $service->findOpenByKind(kind: 'mandate-decision', limit: -3));
+		$this->assertSame([], $service->findOpenByKind(kind: '   '), 'a blank kind finds nothing and never reaches the mapper');
+		$this->assertSame(['mandate-decision:100', 'mandate-decision:500', 'mandate-decision:1'], $asked);
+	}//end testFindOpenByKindTrimsClampsAndSkipsABlankKind()
 
 	/**
 	 * The template freeze: id, version and snapshot land at creation.

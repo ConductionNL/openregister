@@ -95,28 +95,28 @@ class ManualEntityService {
 	 *
 	 * @var GdprEntityMapperInterface
 	 */
-	private readonly GdprEntityMapperInterface $gdprEntityMapper;
+	private GdprEntityMapperInterface $gdprEntityMapper;
 
 	/**
 	 * Relation mapper.
 	 *
 	 * @var EntityRelationMapperInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private EntityRelationMapperInterface $entityRelationMapper;
 
 	/**
 	 * Chunk reader for the target file.
 	 *
 	 * @var ChunkSourceReaderInterface
 	 */
-	private readonly ChunkSourceReaderInterface $chunkMapper;
+	private ChunkSourceReaderInterface $chunkMapper;
 
 	/**
 	 * Chunk-aware string-match utility.
 	 *
 	 * @var ChunkTextMatcher
 	 */
-	private readonly ChunkTextMatcher $matcher;
+	private ChunkTextMatcher $matcher;
 
 	/**
 	 * Audit-trail persistence.
@@ -132,13 +132,6 @@ class ManualEntityService {
 	 * @var IDBConnection
 	 */
 	private readonly IDBConnection $db;
-
-	/**
-	 * The object an object's file belongs to, and that object's file rules.
-	 *
-	 * @var ManualEntityRecording
-	 */
-	private readonly ManualEntityRecording $recording;
 
 	/**
 	 * Structured log sink for write-access failures and forensic context on rollback paths.
@@ -183,7 +176,6 @@ class ManualEntityService {
 		$this->assignCatalogue(catalogue: $catalogue);
 		$this->auditTrailMapper = $recording->auditTrailMapper;
 		$this->db = $recording->db;
-		$this->recording = $recording;
 		$this->logger = $context->logger;
 		$this->entityOrganisation = $context->entityOrganisation;
 		$this->personCapacity = $context->personCapacity;

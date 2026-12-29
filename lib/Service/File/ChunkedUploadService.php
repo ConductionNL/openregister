@@ -81,7 +81,7 @@ class ChunkedUploadService {
 	private ?IAppData $appData = null;
 
 	/**
-	 * Checks what an upload declares about its file.
+	 * Checks what an upload declares about its file. It holds no state, so the service builds it itself.
 	 *
 	 * @var UploadDeclarationReader
 	 */
@@ -93,15 +93,13 @@ class ChunkedUploadService {
 	 * @param ChunkedUploadStorage $storage The sessions table, the app data store, the part size and lifetime, and the clock.
 	 * @param ChunkedUploadOutput  $output  The malware check and the file writer the assembled file goes through.
 	 * @param LoggerInterface      $logger  Logger.
-	 * @param UploadDeclarationReader|null $declarations Checks the declared name, size and SHA-256.
 	 */
 	public function __construct(
 		private readonly ChunkedUploadStorage $storage,
 		private readonly ChunkedUploadOutput $output,
 		private readonly LoggerInterface $logger,
-		?UploadDeclarationReader $declarations = null,
 	) {
-		$this->declarations = ($declarations ?? new UploadDeclarationReader());
+		$this->declarations = new UploadDeclarationReader();
 	}//end __construct()
 
 	/**

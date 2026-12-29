@@ -291,6 +291,10 @@ class EmailSender implements EmailSenderInterface {
 	 * @return bool False, logged, when the mail object refused the header.
 	 */
 	private function setMessageId(IMessage $message, string $id): bool {
+		if (method_exists($message, 'getSymfonyEmail') === false) {
+			return false;
+		}
+
 		try {
 			$headers = $message->getSymfonyEmail()->getHeaders();
 			if ($headers->has('Message-ID') === true) {

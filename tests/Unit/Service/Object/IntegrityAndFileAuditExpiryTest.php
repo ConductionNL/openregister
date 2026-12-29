@@ -85,6 +85,8 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Files\Service\File\BulkDownloadArchive
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
+ * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
  * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
  * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
  * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage

@@ -79,7 +79,7 @@ class RelationWriter {
 	 *
 	 * @return void
 	 *
-	 * @throws Exception When the relation cannot be stored.
+	 * @throws \Exception When the relation cannot be stored.
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
@@ -119,7 +119,7 @@ class RelationWriter {
 	 *
 	 * @return void
 	 *
-	 * @throws Exception When the relation cannot be stored.
+	 * @throws \Exception When the relation cannot be stored.
 	 */
 	private function insertUnlessStored(EntityRelation $relation): void {
 		if ($this->alreadyStored(relation: $relation) === false) {

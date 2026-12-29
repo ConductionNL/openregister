@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-scopes/tasks.md
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-custom-non-canonical-action-verbs-must-be-resolvable-via-a-voting-event-pair
  */
 
 declare(strict_types=1);

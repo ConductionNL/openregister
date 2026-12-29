@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDraftTextIndex;
+use OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCA\OpenRegister\Service\Object\DraftListLens;
 use PHPUnit\Framework\TestCase;
@@ -110,7 +111,7 @@ class SubjectDraftTextIndexTest extends TestCase {
 				'1/7' => [$this->draft('d-1', ['note' => 'Bel JAN@example.nl terug', 'contact' => ['email' => 'jan@example.nl'], 'other' => 'x'])],
 				'3/8' => [$this->draft('d-2', ['note' => 'niets'])],
 			]
-		)->discover(query: new SubjectQuery(subjectId: ' jan@example.nl '), rbac: false, multitenancy: true);
+		)->discover(query: new SubjectQuery(subjectId: ' jan@example.nl '), scope: new SubjectReadScope(rbac: false, multitenancy: true));
 
 		$this->assertSame(['uuid:d-1'], array_keys($found));
 		$this->assertSame(['Bel JAN@example.nl terug', 'jan@example.nl'], array_column($found['uuid:d-1']['gdprEntities'], 'value'));
@@ -168,4 +169,19 @@ class SubjectDraftTextIndexTest extends TestCase {
 			$this->assertSame(DraftListLens::ONLY, (new DraftListLens())->modeFor(query: $query));
 		}
 	}//end testTheSearchAsksTheLensForDraftsAlone()
+
+	/**
+	 * Without a scope the drafts are searched RBAC and tenant scoped.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAScopeTheSearchIsFullyScoped(): void {
+		$this->index([])->discover(query: new SubjectQuery(subjectId: 'jan@example.nl'));
+
+		$this->assertNotSame([], $this->searches);
+		foreach ($this->searches as [, $rbac, $multitenancy]) {
+			$this->assertTrue($rbac);
+			$this->assertTrue($multitenancy);
+		}
+	}//end testWithoutAScopeTheSearchIsFullyScoped()
 }//end class

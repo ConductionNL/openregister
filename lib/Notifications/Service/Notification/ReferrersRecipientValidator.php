@@ -139,7 +139,8 @@ final class ReferrersRecipientValidator {
 
 		$errors = [];
 		foreach ($recipients as $index => $recipient) {
-			$errors = array_merge($errors, $this->recipientErrors(entry: $entry, nested: $nested, inner: new RecipientEntry(rule: $entry->rule, index: $index, recipient: $recipient)));
+			$inner  = new RecipientEntry(rule: $entry->rule, index: $index, recipient: $recipient);
+			$errors = array_merge($errors, $this->recipientErrors(entry: $entry, nested: $nested, inner: $inner));
 		}
 
 		return $errors;

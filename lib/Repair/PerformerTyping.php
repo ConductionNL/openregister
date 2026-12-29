@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Migration\IOutput;
 /**
  * Types the performer strings of one flow at a time, and reports at the end.
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
  */
 final class PerformerTyping {
 
@@ -104,7 +104,7 @@ final class PerformerTyping {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	public function typeFlow(Flow $flow): void {
 		$this->pending = 0;
@@ -124,7 +124,7 @@ final class PerformerTyping {
 	 *
 	 * @return integer The count.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	public function rewritten(): int {
 		return $this->rewritten;
@@ -141,7 +141,7 @@ final class PerformerTyping {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	public function report(IOutput $output): void {
 		foreach ($this->warnings() as $warning) {
@@ -199,7 +199,7 @@ final class PerformerTyping {
 	 *
 	 * @return array|null The typed nodes.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typedEachNode(array $nodes, string $flowUuid): ?array {
 		$typedNodes = $nodes;
@@ -256,7 +256,7 @@ final class PerformerTyping {
 	 *
 	 * @return array|null The typed config.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typedFields(array $config, string $step): ?array {
 		$typedConfig = $config;
@@ -280,7 +280,7 @@ final class PerformerTyping {
 	 *
 	 * @return mixed The replacement, or null when nothing should change.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typeValue(mixed $value, PerformerField $field): mixed {
 		$entries = $this->entriesOf(value: $value);
@@ -323,7 +323,7 @@ final class PerformerTyping {
 	 *
 	 * @return array The typed entries, without the empty ones: an empty string is not a performer and is not kept.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typeEntries(array $entries, PerformerField $field): array {
 		$out = [];
@@ -412,7 +412,7 @@ final class PerformerTyping {
 	 *
 	 * @return mixed The typed entry, the entry unchanged, or null when it is not one.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	private function typeOneEntry(mixed $entry, PerformerField $field): mixed {
 		if (is_array($entry) === true || str_contains((string)$entry, '{{') === true) {

@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ResourceWrite;
-use OCA\OpenRegister\Controller\Support\WriteAttempt;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -29,10 +28,9 @@ use RuntimeException;
 use Throwable;
 
 /**
- * The answers for a failed resource write, and the messages of a failed archival write.
+ * The answers for a failed resource write.
  *
  * @covers \OCA\OpenRegister\Controller\Support\ResourceWrite
- * @covers \OCA\OpenRegister\Controller\Support\WriteAttempt
  * @covers \OCA\OpenRegister\Controller\Trait\AnswersResourceWrites
  */
 final class ResourceWriteTest extends TestCase {
@@ -81,19 +79,6 @@ final class ResourceWriteTest extends TestCase {
 		$plain = $this->answer(method: 'writeFailedWithoutDetail', error: $error, write: $write);
 		$this->assertSame(['error' => 'Failed to create application'], $plain->getData());
 	}//end testAnotherFailureIsA400AndOnlyTheDetailedAnswerAddsTheMessage()
-
-	/**
-	 * An archival write attempt names its action and keeps its log context.
-	 *
-	 * @return void
-	 */
-	public function testAWriteAttemptNamesItsActionAndKeepsItsContext(): void {
-		$attempt = new WriteAttempt(action: 'release legal hold', context: ['id' => 4]);
-
-		$this->assertSame('Failed to release legal hold', $attempt->failure());
-		$this->assertSame(['id' => 4], $attempt->context);
-		$this->assertSame([], (new WriteAttempt(action: 'create legal hold'))->context);
-	}//end testAWriteAttemptNamesItsActionAndKeepsItsContext()
 
 	/**
 	 * The trait's answer for a failure.

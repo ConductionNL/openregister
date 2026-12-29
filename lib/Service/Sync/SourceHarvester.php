@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Sync;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused;
+use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
 use Throwable;
@@ -37,7 +38,7 @@ use Throwable;
  * Looks the source up, checks it can run, holds its lock, runs the pipeline and records the
  * last sync status and date on the source.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceHarvester implements SourceHarvesterInterface {
 
@@ -64,7 +65,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function lockKey(string $sourceUuid): string {
 		return 'openregister/harvest/'.$sourceUuid;
@@ -80,7 +81,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @throws SourceHarvestRefused When the source cannot run now.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function harvest(string $sourceId, string $executionId): array {
@@ -104,16 +105,16 @@ class SourceHarvester implements SourceHarvesterInterface {
 	/**
 	 * The fetcher of a source that can run, or the refusal.
 	 *
-	 * @param Source|null $source The source.
+	 * @param SourceInterface|null $source The source.
 	 *
 	 * @return SourceFetcherInterface
 	 *
-	 * @throws SourceHarvestRefused When the source is missing or disabled, or has no fetcher or mapping.
+	 * @throws SourceHarvestRefused When the source is missing, not a stored source or disabled, or has no fetcher or mapping.
 	 *
 	 * @psalm-assert Source $source
 	 */
-	private function runnable(Source|null $source): SourceFetcherInterface {
-		if ($source === null || $source->getSyncEnabled() === false) {
+	private function runnable(SourceInterface|null $source): SourceFetcherInterface {
+		if ($source instanceof Source === false || $source->getSyncEnabled() === false) {
 			throw new SourceHarvestRefused(reason: SourceHarvestRefused::DISABLED, isError: true);
 		}
 

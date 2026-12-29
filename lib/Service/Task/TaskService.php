@@ -350,7 +350,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 */
 	#[\Override]
 	public function import(array $data, ?string $actor): Task {
-		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, completion: $data));
+		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, carryOver: new TaskCarryOver(completion: $data)));
 	}//end import()
 
 	/**
@@ -648,7 +648,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	#[\Override]
 	public function edit(TaskActorRef $ref, array $changes): Task {
 		$task = $this->openTaskFor(act: new TaskAct(verb: 'edit', actor: $ref->actor), uuid: $ref->uuid);
-		$changed = ($this->services->intake->editor ?? new TaskEdit())->apply(task: $task, changes: $changes);
+		$changed = $this->services->intake->editor->apply(task: $task, changes: $changes);
 
 		return $this->saveEdit(task: $task, act: new TaskAct(verb: 'edit', actor: $ref->actor, reason: $this->editReason(changed: $changed)));
 	}//end edit()
@@ -811,7 +811,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                                     task's mandate; nothing is changed.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
 	#[\Override]
 	public function delegate(TaskActorRef $ref, TaskDelegation $delegation): Task {
@@ -1589,6 +1589,26 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end findByKey()
 
 	/**
+	 * The open tasks of one kind, oldest first, at most `$limit` of them.
+	 *
+	 * @param string $kind  The kind, as the creator named it.
+	 * @param int    $limit The most tasks to return, clamped to 1..500.
+	 *
+	 * @return array<int, Task> The open tasks; empty for a blank kind.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	#[\Override]
+	public function findOpenByKind(string $kind, int $limit=100): array {
+		$kind = trim($kind);
+		if ($kind === '') {
+			return [];
+		}
+
+		return $this->services->tables->tasks->findOpenByKind(kind: $kind, limit: min(500, max(1, $limit)));
+	}//end findOpenByKind()
+
+	/**
 	 * Resolve, authorize and audit a verb's task WITHOUT running the verb.
 	 *
 	 * For a caller that must do work between the authorization and the
@@ -1732,7 +1752,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task The persisted task.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function assignedAndSubstituted(Task $task, TaskAct $act): Task {
 		$substitution = $this->substituted(task: $task);
@@ -1747,7 +1767,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return TaskAct|null The substitution to audit, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function substituted(Task $task): ?TaskAct {
 		if ($this->substitution === null || trim((string)$task->getAssignee()) === '') {
@@ -1781,7 +1801,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task|null The task when a substitution was decided (or refused), null when nothing happened.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function substituteForAbsence(string $uuid): ?Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
@@ -1828,7 +1848,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return Task|null The returned task, or null when it stays.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function returnFromStandIn(string $uuid, string $absenceId): ?Task {
 		$task  = $this->services->tables->tasks->findByUuid(uuid: $uuid);
