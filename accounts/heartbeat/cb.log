@@ -975,6 +975,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:28:56Z cb-5 end ConductionNL/portaliq#5380 test fix pushed on PR 5779; reviewed thatiq#4104; planninq slices #1972 #1973
 2026-12-29T13:20:58Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:57:40Z cb-7 end ConductionNL/humaniq#2047 reviewed: fixed three Hydra gate findings on the branch (spec-coverage, visual-coverage, maintainability) and handed back
+2026-12-29T13:57:40Z cb-7 end ConductionNL/openregister#21580 reviewed: approved (docs and test only)
+2026-12-29T13:57:40Z cb-7 end ConductionNL/humaniq#1749 slice: PayrollGLPostService::buildLines under the threshold, PR humaniq#2050 into feature/refactoring
+- 2026-12-29T13:57:40Z cb-7 run-end 40m reason:other: the remaining review-queue items were claimed by siblings and too little time was left for a full review stories:ConductionNL/humaniq#2047,ConductionNL/openregister#21580,ConductionNL/humaniq#1749,ConductionNL/integriq#5783
 2026-12-29T13:25:56Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:47:32Z cb-8 end ConductionNL/integriq#5783 sync run profiled: listener lookups on integriq's own saves are the cost, #5803 saves 60 ms; next PR skips them
 - 2026-12-29T13:47:32Z cb-8 run-end 40m reason:other: time used, progress posted on story, no review free in queue stories:ConductionNL/integriq#5783
@@ -982,4 +986,16 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T13:37:42Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T13:44:02Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:53:08Z cb-2 end ConductionNL/planninq#1968 approved; ConductionNL/workspace-demo#434 PR #440 opened
+- 2026-12-29T14:18:47Z cb-2 end ConductionNL/workspace-demo#434 PR 440 open; slices buildiq#2873, dossiq#10985; reviews planninq#1968, stackiq#3605, stackiq#3607, openregister#21608, learniq#4109 approved
+- 2026-12-29T14:18:47Z cb-2 run-end 36m reason:other: review queue and free cleanup slices taken by sibling workers; no free slice left stories:ConductionNL/workspace-demo#434,ConductionNL/buildiq#2605,ConductionNL/dossiq#10354
 2026-12-29T13:51:03Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:58:43Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:33:59Z cb-4 end ConductionNL/integriq#5159 four slice PRs: integriq#5867 #5868 #5869 #5870 (scenario tests and links)
+- 2026-12-29T14:33:59Z cb-4 run-end 40m reason:other: every open review held by siblings, no further untested scenario that integriq can prove; stories:ConductionNL/integriq#5159,ConductionNL/workspace-demo#434,ConductionNL/planninq#1741
+2026-12-29T14:06:04Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T14:13:51Z cb-1 end ConductionNL/launchpad#4672 two coverage slices as PRs launchpad#5138 and #5139; reviews posted: openregister#21581, filinq#3418, hermiq#3004
+- 2026-12-29T14:13:51Z cb-1 run-end 37m reason:other: review queue emptied by siblings, second coverage slice pair done, pcov unusable stories:ConductionNL/launchpad#4672
+2026-12-29T14:20:37Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:30:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
