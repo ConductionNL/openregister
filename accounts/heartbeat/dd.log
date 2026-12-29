@@ -2539,3 +2539,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T09:43:36Z dd-8 end ConductionNL/openregister#16986 progress comment (slice WorkingCalendarStore already open as #21337; RbacRuleChecks route written up); approved #21453 #21458 #21457 #21446 #21450
 - 2026-12-29T09:43:36Z dd-8 run-end 40m reason:other: reviewed queue until only multi-run SPARQL PRs into main remained stories:ConductionNL/openregister#16986
 2026-12-29T09:49:26Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:52:21Z dd-1 end ConductionNL/openregister#20360 lib/Exception spec-tag slice PR #21462; reviewed openregister#21460 (approved); #18065 CredentialBrokerService measured (coupling 38, plan on the story, lock kept); SharedSchema slice left for a hand mapping
+- 2026-12-29T09:52:21Z dd-1 run-end 39m reason:other: time used stories:ConductionNL/openregister#18065,ConductionNL/openregister#20360
