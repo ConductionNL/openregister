@@ -23,11 +23,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing The subject is the ABSENCE of the retired surface.
+ * Covers nothing: The subject is the ABSENCE of the retired surface.
  */
+#[CoversNothing]
 class ApprovalRetirementSurfaceTest extends TestCase {
 
 	private const ROOT = __DIR__ . '/../../..';

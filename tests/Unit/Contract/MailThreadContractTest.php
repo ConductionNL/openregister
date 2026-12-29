@@ -31,16 +31,18 @@ use OCA\OpenRegister\Service\Mail\MailThreadService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Service\Mail\MailThreadService
- * @uses   \OCA\OpenRegister\Service\Mail\MailThreadAssembler
- * @uses   \OCA\OpenRegister\Files\Db\MailHeader
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 final class MailThreadContractTest extends TestCase {
 
 	public function testTheRouteIsFixed(): void {
