@@ -200,10 +200,74 @@
     {
       "id": "deleted",
       "route": "/deleted",
-      "type": "custom",
+      "type": "index",
       "title": "Deleted",
-      "component": "DeletedIndex",
-      "_note": "Recycle-bin view over soft-deleted objects with bespoke restore actions."
+      "_note": "Index over the app's own GET /api/deleted through the `endpoint` named source (story #21667), which replaces the hand-written DeletedIndex view. The endpoint applies the rights check, so the page passes no scope. Restore and Delete permanently, per row and for a selection, are named handlers in src/deletedRowActions.js that open the same review dialogs the old page opened (RestoreMultiple, PurgeMultiple); when a dialog is done, the app event it emits becomes cn:page:refresh and the list is read again.",
+      "config": {
+        "entitySource": "endpoint",
+        "sourceConfig": {
+          "url": "/apps/openregister/api/deleted",
+          "rowsPath": "results"
+        },
+        "showAdd": false,
+        "description": "Soft deleted items",
+        "columns": [
+          {
+            "key": "@self.name",
+            "label": "Title"
+          },
+          {
+            "key": "@self.register",
+            "label": "Register"
+          },
+          {
+            "key": "@self.schema",
+            "label": "Schema"
+          },
+          {
+            "key": "@self.deleted.deleted",
+            "label": "Deleted date",
+            "type": "datetime"
+          },
+          {
+            "key": "@self.deleted.deletedBy",
+            "label": "Deleted by"
+          },
+          {
+            "key": "@self.deleted.destroyableFrom",
+            "label": "Destroyable from",
+            "type": "datetime"
+          }
+        ],
+        "actions": [
+          {
+            "id": "restore",
+            "label": "Restore",
+            "icon": "Restore",
+            "handler": "restoreDeletedObject"
+          },
+          {
+            "id": "purge",
+            "label": "Permanently delete",
+            "icon": "Delete",
+            "handler": "purgeDeletedObject"
+          }
+        ],
+        "bulkActions": [
+          {
+            "id": "restore-selected",
+            "label": "Restore",
+            "icon": "Restore",
+            "handler": "restoreSelectedDeleted"
+          },
+          {
+            "id": "purge-selected",
+            "label": "Purge",
+            "icon": "Delete",
+            "handler": "purgeSelectedDeleted"
+          }
+        ]
+      }
     },
     {
       "id": "audit-trails",

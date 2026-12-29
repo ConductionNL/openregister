@@ -53,6 +53,11 @@ jest.mock('./customComponents.js', () => ({
 	__esModule: true,
 	default: { AddIntegration: 'x' },
 }))
+jest.mock('./deletedRowActions.js', () => ({
+	__esModule: true,
+	default: { restoreDeletedObject: 'r' },
+	refreshDeletedPageAfterChanges: jest.fn(),
+}))
 jest.mock('./icons.js', () => ({ __esModule: true, default: { Database: 'icon' } }))
 jest.mock('./integrations/bootstrap.js', () => ({
 	__esModule: true,
@@ -218,6 +223,7 @@ describe('main entry', () => {
 			expect(rendered.props.registry).toEqual({
 				Dashboard: { kind: 'page' },
 				AddIntegration: { kind: 'handler', handler: 'x' },
+				restoreDeletedObject: { kind: 'handler', handler: 'r' },
 			})
 			expect(rendered.props).not.toHaveProperty('customComponents')
 			expect(rendered.props.pageTypes).toEqual({ index: 'IndexType' })
