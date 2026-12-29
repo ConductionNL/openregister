@@ -29,21 +29,32 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
  */
 final class ReportSectionRows {
 	/**
+	 * The metrics of which a group without objects has no figure: there is nothing to average or rank.
+	 */
+	private const VALUELESS_METRICS = ['avg', 'min', 'max'];
+
+	/**
 	 * The groups with every listed row present, in the listed order; keys
 	 * the data has but the list does not follow after it.
 	 *
 	 * @param array<int, mixed> $groups The runner's groups (`key`, `value`).
 	 * @param mixed             $rows   The section's listed row keys.
+	 * @param string|null       $metric The section's metric; a listed row nothing matched has no value (null) for avg, min and max, else 0.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function withListedRows(array $groups, mixed $rows): array {
+	public function withListedRows(array $groups, mixed $rows, ?string $metric=null): array {
 		$byKey  = self::byKey(groups: $groups);
+		$empty  = 0;
+		if (in_array(strtolower((string)$metric), self::VALUELESS_METRICS, true) === true) {
+			$empty = null;
+		}
+
 		$result = [];
 		foreach (self::listedKeys(rows: $rows) as $key) {
-			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => 0]);
+			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => $empty]);
 			unset($byKey[$key]);
 		}
 
@@ -94,7 +105,9 @@ final class ReportSectionRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function shaped(array $groups, array $section): array {
-		return $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
+		$listed = $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? []), metric: (string)($section['metric'] ?? ''));
+
+		return $this->ranked(groups: $listed, section: $section);
 	}//end shaped()
 
 	/**
