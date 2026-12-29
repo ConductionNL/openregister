@@ -42,13 +42,20 @@ def helper(cmd, ref):
     return (r.stdout or r.stderr).strip().splitlines()[-1:] or [""]
 
 
-def in_shard(repo):
+# Repo and base pairs only shard 0 (Ruben's login) can merge: mergingmary's fine-grained token is refused there with
+# "Resource not accessible by personal access token" (29 Dec 2026: 15 of 15 openregister refactoring PRs).
+SHARD0_ONLY = {("openregister", "feature/refactoring")}
+
+
+def in_shard(repo, base=""):
     """MERGE_SHARD=i/n keeps the repos whose place in rq.REPOS is i modulo n, so n workers with their own API budgets
     merge side by side without racing on one PR (29 Dec 2026: one login's 5,000 calls an hour capped merging)."""
     shard = os.environ.get("MERGE_SHARD", "")
     if not shard:
         return True
     i, n = (int(x) for x in shard.split("/"))
+    if (repo, base) in SHARD0_ONLY:
+        return i == 0
     return sorted(rq.REPOS).index(repo) % n == i
 
 
@@ -64,7 +71,7 @@ def approved_prs():
                 break
             for i in res.get("items", []):
                 r = i["repository_url"].rsplit("/", 1)[-1]
-                if r in rq.REPOS and r not in rq.NEVER and (r, i["number"]) not in NEVER_LAND and in_shard(r):
+                if r in rq.REPOS and r not in rq.NEVER and (r, i["number"]) not in NEVER_LAND and in_shard(r, base):
                     seen.append((r, i["number"]))
             if len(res.get("items", [])) < 100:
                 break
