@@ -2050,3 +2050,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T12:06:09Z rc-5 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:10:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T12:28:14Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T13:03:46Z rc-1 run-end 35m reason:other: review queue held by sibling workers; 9 reviews posted (keepiq#2945 #2947 #2948, learniq#4100 #4104, thematiq#4092 #4096, versioniq#1495, openregister#21554, pipelinq#6476), one coverage slice examined and released stories:ConductionNL/dossiq#10353
