@@ -1994,6 +1994,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T17:13:59Z bb-15 end ConductionNL/keepiq#2458 two coverage slices as PRs (GroupShareRequest, TeamFolder)
 - 2026-12-29T17:13:59Z bb-15 run-end 30m reason:other: review queue fully claimed by siblings, review-queue list slow (timeouts); two coverage slices done, tool slowness stories:ConductionNL/keepiq#2458
 - 2026-12-29T17:04:22Z bb-16 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:27:41Z bb-16 end reviews approved: openregister#21701, planninq#1990, openregister#21709
+- 2026-12-29T17:27:41Z bb-16 run-end 31m reason:tool-limit (GitHub API rate limit exhausted, reset 17:52 UTC) stories:none
 2026-12-29T17:10:43Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:12:20Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:14:03Z bb-7 end ConductionNL/versioniq#1207 three coverage PRs (#1519 #1520 #1521); approved openregister#21687; closed duplicate PRs keepiq#2855 versioniq#1396 versioniq#1408; ReportAuditUser test pushed unrun for openregister#21587
@@ -2002,3 +2004,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T17:26:02Z bb-14 run-end 45m reason:other: GitHub API rate limit of account bb exhausted (resets 17:52Z); the 'review-queue.py mine' and 'list' calls cost about 1100 calls each stories:ConductionNL/planninq#1986,ConductionNL/planninq#1993,ConductionNL/learniq#4177
 2026-12-29T17:19:35Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:19:31Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:26:18Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
