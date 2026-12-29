@@ -2340,3 +2340,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T01:24:12Z dd-6 end ConductionNL/openregister#19943 first part pushed on feature/19943/fast-non-admin-object-reads (per-table catalogue read); claim kept, measurement on the stack next
 - 2026-12-29T01:24:12Z dd-6 run-end 38m reason:other: 45-minute budget used stories:ConductionNL/openregister#17481,ConductionNL/openregister#19943
 2026-12-29T01:21:16Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T01:24:26Z dd-7 end ConductionNL/openregister#16986 PR #21210 (HeldGrantChangeLog onto the change-log ports, AuthorizationAuditService unexposed, -76 exposed LOC); reviewed #20270 (APPROVE)
+- 2026-12-29T01:24:26Z dd-7 run-end 45m reason:other: 45-minute budget used after one review and one slice stories:ConductionNL/openregister#16986,ConductionNL/openregister#17167
