@@ -4616,7 +4616,7 @@ OC.L10N.register(
     "Take upstream" : "Bron overnemen",
     "Takes" : "Neemt",
     "Target" : "Doel",
-    "Target chosen by" : "Doel gekozen op",
+    "Target chosen by" : "Doel gekozen door",
     "Target field" : "Doelveld",
     "Target field of row {number}" : "Doelveld van rij {number}",
     "Target ID" : "Doel-ID",
