@@ -426,8 +426,28 @@ def queue_file(repos, seed=""):
     return gen()
 
 
+def queue_age():
+    """How old accounts/review-queue.tsv is (a timedelta), or None when it cannot be read."""
+    try:
+        first = open(os.path.join(ST, "accounts", "review-queue.tsv")).readline()
+        return datetime.now(timezone.utc) - ts(re.search(r"at (\S+Z):", first).group(1))
+    except (OSError, AttributeError):
+        return None
+
+
+def stale_queue_notice(age):
+    """One line for a queue file older than two hours, so an empty list is not read as nothing to review."""
+    if age is None or age <= timedelta(hours=2):
+        return ""
+    return (f"NOTE: accounts/review-queue.tsv is {age.total_seconds() / 3600:.0f} hours old; PRs opened since are not in it. "
+            "This list comes from the priority list and a search; run with --live for a full scan.")
+
+
 def cmd_list(a):
     """The merge round's queue file when fresh (its checks are already read), else every candidate PR checked live."""
+    notice = stale_queue_notice(queue_age())
+    if notice and not a.live:
+        print(notice, file=sys.stderr)
     found, fast = 0, None if a.live else queue_file(a.repos, f"{a.worker or a.login or ''}{time.time() // 120:.0f}")
     if fast is None and not a.live:
         # No fresh queue file: nothing has written it since the laptop merge round stopped (28 Dec 2026), and the live
