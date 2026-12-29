@@ -987,3 +987,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T13:44:02Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T13:51:03Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:58:43Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T14:33:59Z cb-4 end ConductionNL/integriq#5159 four slice PRs: integriq#5867 #5868 #5869 #5870 (scenario tests and links)
+- 2026-12-29T14:33:59Z cb-4 run-end 40m reason:other: every open review held by siblings, no further untested scenario that integriq can prove; stories:ConductionNL/integriq#5159,ConductionNL/workspace-demo#434,ConductionNL/planninq#1741
