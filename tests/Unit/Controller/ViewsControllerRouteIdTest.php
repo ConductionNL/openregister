@@ -47,23 +47,6 @@ use Psr\Log\LoggerInterface;
  * names. The request double merges in Nextcloud's order, and each action is
  * called with the merged value, as the dispatcher calls it.
  *
-#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
-#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake::class)]
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
  */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
@@ -83,6 +66,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
 #[UsesClass(\OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
 class ViewsControllerRouteIdTest extends TestCase {
 
 	/**

@@ -35,18 +35,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Who gets what from a survey's results and export routes.
-#[CoversClass(\OCA\OpenRegister\Controller\SurveyResultsController::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerCsv::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\SurveyResultsController::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerCsv::class)]
 class SurveyResultsControllerTest extends TestCase {
 
 	/**

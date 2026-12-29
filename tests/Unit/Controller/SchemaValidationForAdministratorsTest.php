@@ -42,24 +42,6 @@ use RuntimeException;
 
 /**
  * `mallory` manages the schema through the `planners` group; only `root` is an administrator.
-#[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
-#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ValidationWindow::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
  */
 #[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
@@ -76,6 +58,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
 class SchemaValidationForAdministratorsTest extends TestCase {
 
 	/**
