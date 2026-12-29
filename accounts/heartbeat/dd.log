@@ -2568,3 +2568,21 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T11:03:17Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T11:08:41Z dd-3 end ConductionNL/openregister#16986 two independence slices up (#21497, #21498), progress comment; #21505 claimed and reproduced, progress comment
 - 2026-12-29T11:08:41Z dd-3 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#16986,ConductionNL/openregister#21505
+2026-12-29T11:14:19Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:21:14Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:20:36Z dd-4 end ConductionNL/openregister#16986 three component slices into feature/refactoring: #21503 (CalendarProviders contract), #21510 (AggregateVisibilities contract unexposes RbacRuleChecks), #21514 (StatisticsScope mapped to Kernel); review queue empty, #21502 held by another worker
+- 2026-12-29T11:20:36Z dd-4 run-end 46m reason:other: time used; three refactoring slices after an empty review queue stories:ConductionNL/openregister#16986
+- 2026-12-29T11:28:08Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:29:59Z dd-6 end ConductionNL/openregister#17037 coverage slices #21511 NotificationChannelPolicy, #21518 TimerCalendarSwitch; review queue empty; phpmd and psalm baseline entries all taken
+- 2026-12-29T11:29:59Z dd-6 run-end 43m reason:other: time used stories:ConductionNL/openregister#17037
+2026-12-29T11:30:37Z dd-5 end ConductionNL/openregister#21466 PR #21501 translates the six schema strings behind red check:schema-l10n (closes the story with #21476); reviewed #21499 (approve); phpmd slice #21508 (WebhookInterceptionMatcher, #18065); coverage slices #21515 (PromotionRemap) and #21517 (LifecycleGuardRegistry) for #17037
+- 2026-12-29T11:30:37Z dd-5 run-end 47m reason:other: 45-minute budget used after the review queue emptied stories:ConductionNL/openregister#21466,ConductionNL/openregister#18065,ConductionNL/openregister#17037
+2026-12-29T11:35:24Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:33:55Z dd-7 end ConductionNL/.github#1181 tables#124 api/2 column update keeps left-out fields (99ad7b5, live-checked); openregister#21507 reviewed APPROVE; openregister#16982 AdoptLeafOrganisationsCommand slice started (dc2441d4, StaticAccess and own test left)
+- 2026-12-29T11:33:55Z dd-7 run-end 41m reason:other: time used after one review, a tables#3467 slice and a started phpmd slice stories:ConductionNL/.github#1181,ConductionNL/openregister#21507,ConductionNL/openregister#16982
+2026-12-29T11:40:55Z dd-1 end ConductionNL/openregister#17037 party-model scenario linked in PR #21519; #16986 note: single-file remaps exhausted
+- 2026-12-29T11:40:55Z dd-1 run-end 40m reason:other: review queue empty for dd, phpmd baseline entries all held, untested-class pool exhausted; one coverage slice up stories:ConductionNL/openregister#17037,ConductionNL/openregister#16986
+2026-12-29T11:43:25Z dd-8 end ConductionNL/openregister#17037 coverage slice RelatedRowNarrowing as PR #21520 into feature/test-coverage
+- 2026-12-29T11:43:25Z dd-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#17037
+2026-12-29T11:42:30Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:49:16Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

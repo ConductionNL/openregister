@@ -923,3 +923,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T06:15:35Z rc-3 run-end 33m reason:other: review queue listing timed out twice and the remaining queued reviews were held by siblings stories:ConductionNL/stackiq#3284,ConductionNL/stackiq#3028
 2026-12-29T10:41:38Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:02:59Z rc-3 end ConductionNL/stackiq#3028 slice MaintenanceRecipientService coupling, PR #3598
+- 2026-12-29T11:24:31Z rc-3 run-end 43m reason:other: slice and reviews done, state-branch pushes slow stories:ConductionNL/stackiq#3028

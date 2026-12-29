@@ -2030,3 +2030,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T10:57:46Z rc-8 end ConductionNL/openregister#21409 merged main into #21468 (conflicts resolved, tests pass); dossiq#10947 red frontend specs fixed (9edead2e); reviewed portaliq#5828 and learniq#4095 (approved); keepiq#2723 review in progress (claim kept)
 - 2026-12-29T10:57:46Z rc-8 run-end 41m reason:other: progress comment refused near the end, run closed with the remaining minutes too short for another review stories:ConductionNL/openregister#21409,ConductionNL/dossiq#10945
 2026-12-29T11:10:29Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:17:35Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:18:06Z rc-2 end ConductionNL/integriq#5834 PR integriq#5835 opened (mapping test stub implements JsonSerializable, import interface served); reviews approved: openregister#21494, shillinq#4982, shillinq#4981, thematiq#4086, nextcloud-vue#3748/#3749/#3750/#3751, keepiq#2923
+- 2026-12-29T11:18:06Z rc-2 run-end 43m reason:other: review queue emptied by siblings, claims lost on the last items stories:ConductionNL/integriq#5834,ConductionNL/nextcloud-vue#3746
+2026-12-29T11:34:46Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:48:43Z rc-7 end reviews: approved keepiq#2929 decidiq#3535 openregister#21517 larpinq#1654 buildiq#2855; fixed and handed back learniq#4097 (added BulkEnrolControllerTest); openregister#21476 review post refused by the safety check, unclaimed
+- 2026-12-29T11:48:43Z rc-7 run-end 39m reason:other: review queue drained by siblings (claims lost on 6 PRs), too little time to start a story slice stories:ConductionNL/learniq#4097,ConductionNL/larpinq#1654
+2026-12-29T11:42:06Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

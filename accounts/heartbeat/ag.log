@@ -339,3 +339,16 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T10:55:30Z ag-8 end ConductionNL/pipelinq#5945 also PR #6474 (ExportDestinationService coupling), slice released
 - 2026-12-29T10:55:30Z ag-8 run-end 41m reason:other: time used stories:ConductionNL/pipelinq#5945
 2026-12-29T11:05:03Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:09:42Z ag-5 end ConductionNL/buildiq#2605 slice PR #2854 (links 3 scenarios); reviewed openregister#21502 (APPROVE)
+- 2026-12-29T11:09:42Z ag-5 run-end 28m reason:other: review queue held by siblings or same-login authors, one coverage slice done stories:ConductionNL/buildiq#2605
+2026-12-29T11:13:38Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:16:34Z ag-4 end ConductionNL/buildiq#2605 two coverage slices (slugify, dialogWriteState) as PRs buildiq#2852 and #2853; reviews approved: thematiq#4085, dossiq#10947, portaliq#5819, openregister#21501, keepiq#2924, openregister#21512
+- 2026-12-29T11:16:34Z ag-4 run-end 40m reason:other: review queue emptied for what siblings had not claimed; stackiq#3598 review post was refused by the safety check and unclaimed stories:ConductionNL/buildiq#2605
+2026-12-29T11:20:13Z ag-6 end ConductionNL/openregister#21508,stackiq#3598,keepiq#2927 approved; openregister#21513 review post refused by auto mode, unclaimed
+- 2026-12-29T11:20:13Z ag-6 run-end 29m reason:other: state-branch fetch hung ~15m in the first clone, auto mode refused one review post; no story built stories:openregister#21508,stackiq#3598,keepiq#2927
+- 2026-12-29T11:21:39Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:37:07Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:43:23Z ag-7 end ConductionNL/.github#1350 approved (contract parity fix for gate 67); keepiq#2924 approved; planninq#1965 approved (duplicate of a sibling approval)
+- 2026-12-29T11:43:23Z ag-7 run-end 41m reason:other: review queue empty for this worker, own red PRs already answered by ag-8 and waiting on .github#1350 stories:ConductionNL/.github#1350,ConductionNL/keepiq#2924,ConductionNL/planninq#1965

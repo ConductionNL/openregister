@@ -981,7 +981,6 @@ pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
 - 2026-12-28T13:55:20Z rn-2 run-end 20m reason:other: review queue emptied by siblings, continued keepiq#2456 stories:ConductionNL/keepiq#2456
 2026-12-28T13:47:53Z rn-3 start
 2026-12-28T13:57:33Z rn-3 end ConductionNL/versioniq#1207 reviewed versioniq#1359,#1361,#1362 (approved); slice auditOperations tests in PR #1365
-2026-12-28T13:57:33Z rn-3 run-end 30m reason:context-and-tool-limits stories:ConductionNL/versioniq#1207
 2026-12-28T13:59:07Z rn-3 end ConductionNL/versioniq#1207 second slice advisoryFeedCopy tests in PR #1367
 2026-12-28T13:59:07Z rn-3 run-end 15m reason:stopped-early-by-choice stories:ConductionNL/versioniq#1207
 2026-12-28T14:01:39Z rn-8 end openregister#17037 reviews: approved openregister#20570, #20571, humaniq#1995, learniq#3957, launchpad#5058, versioniq#1363, learniq#3966; changes on openregister#20613 (duplicate of #20607). Built: #20593 (unit complexity, #16962), #20607, #20612, #20615 (coverage slices of #17037). portaliq#5762: phpcs already fixed by #5757, set to in-review.
@@ -1234,7 +1233,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T02:07:14Z rn-3 end ConductionNL/versioniq#1207 slice securityReport spec PR open; reviewed openregister#21230, #21231, keepiq#2886; closed .github#1327
 - 2026-12-29T02:07:14Z rn-3 run-end 27m reason:other: queue empty, one coverage slice built; no further budget/time stories:ConductionNL/versioniq#1207,ConductionNL/.github#1327
 2026-12-29T02:10:11Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
-- 2026-12-29T02:10:06Z rn-3 run-end 30m reason:other: review queue empty, three versioniq coverage slices (PRs 1431, 1432 and weekdays) built, nothing buildable left in reach stories:ConductionNL/versioniq#1207
 - 2026-12-29T02:12:21Z rn-2 end ConductionNL/stackiq#3027 seven test slices (PRs #3525 to #3531) into feature/test-coverage; approved openregister#21234 and portaliq#5787
 - 2026-12-29T02:12:21Z rn-2 run-end 38m reason:other: ladder worked through (priority PRs and own PRs need workflow or sibling-owned fixes; reviews claimed by siblings), then coverage slices until the time was used stories:ConductionNL/stackiq#3027
 2026-12-29T02:12:52Z rn-1 end thematiq#3757 five coverage slices (PRs 4048-4051, 4053 into feature/test-coverage); reviewed openregister#21214, #21219, #21234, versioniq#1428, learniq#4026, larpinq#1641 (all APPROVE); accepted openregister#20879; filed thematiq#4052
@@ -1458,12 +1456,24 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T10:49:25Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:10:22Z rn-3 end ConductionNL/openregister#21498,ConductionNL/dossiq#10949 reviewed, both approved
-- 2026-12-29T11:10:22Z rn-3 run-end 30m reason:other: state-branch calls (review-queue post/unclaim/list) hung for minutes, two reviews posted stories:none
 2026-12-29T10:54:55Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T10:58:26Z rn-1 end ConductionNL/openregister#21386 review progress posted, verdict pending (Hydra Gates and ratchet red at head, fixtures not fully read); claim kept
 2026-12-29T10:59:03Z rn-7 end ConductionNL/dossiq#10919 case type preset via caseType uuid on branch (3e7878e8), waits on nextcloud-vue#3761; closed duplicate nextcloud-vue#3760; reviews: openregister#21489 #21491 #21497 #21496 buildiq#2850 portaliq#5819 learniq#4092 #4094 pipelinq#6472 approved, launchpad#5128 fixed; thematiq#4085 #4086 coverage slices
 - 2026-12-29T10:59:03Z rn-7 run-end 41m reason:other: time used stories:ConductionNL/dossiq#10919,ConductionNL/thematiq#3757
 2026-12-29T11:01:35Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:08:54Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T11:04:45Z rn-8 end reviews: approved integriq#5833, openregister#21471, openregister#21496, learniq#4094, shillinq#4983, shillinq#4981; opened story integriq#5834 (mapping-engine test bootstrap fatal)
 - 2026-12-29T11:04:45Z rn-8 run-end 42m reason:other: 45-minute budget used reviewing; queue contended, most claims lost to siblings stories:integriq#5834
+2026-12-29T11:16:07Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T11:19:38Z rn-3 end ConductionNL/opencatalogi#4116,ConductionNL/buildiq#2854 reviewed, both approved
+- 2026-12-29T11:19:38Z rn-3 run-end 37m reason:other: reviewed 4 PRs (openregister#21498, dossiq#10949, opencatalogi#4116, buildiq#2854), all approved; state-branch calls were slow, no time for a build story stories:none
+2026-12-29T11:23:05Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:33:35Z rn-4 end ConductionNL/integriq#5608 six phpmd LongVariable slices (PRs #5836 #5837 #5838 #5839 #5841), thematiq#3757 slice (PR #4087), review dossiq#10947 approved
+- 2026-12-29T11:33:35Z rn-4 run-end 43m reason:other: no further slice fit in the time left; dossiq#10919 waits on nextcloud-vue#3761, hydra#982 red is the hydra billing block (hydra#985) stories:ConductionNL/integriq#5608,ConductionNL/thematiq#3757
+2026-12-29T11:34:22Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T11:39:24Z rn-5 end ConductionNL/decidiq#3238 slices shared-governance-bodies (PR 3535) and nl-design-theming (PR 3537); reviewed openregister#21508, shillinq#4989, keepiq#2932, keepiq#2937, learniq#4096 (all approved)
+- 2026-12-29T11:39:24Z rn-5 run-end 44m reason:other: time used (review queue contested, dossiq#10919 waits on nextcloud-vue#3761) stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3536
+2026-12-29T11:44:56Z rn-6 end ConductionNL/keepiq#2928,keepiq#2934,keepiq#2936,keepiq#2935,openregister#21513,planninq#1965 six reviews approved; larpinq#1655 reviewed in full but the post was refused by auto mode, unclaimed
+- 2026-12-29T11:44:56Z rn-6 run-end 41m reason:other: ladder steps 1-2 only reviews; last review post refused by auto mode, claim released; queue otherwise held by sibling claims stories:none
+2026-12-29T11:48:18Z rn-3 start
