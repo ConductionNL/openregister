@@ -338,6 +338,8 @@ final class OdtHouseStyle {
 	 * The logo in the page header, or null for none.
 	 *
 	 * @return OdtLogo|null
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function logo(): ?OdtLogo {
 		return $this->logo;
@@ -347,6 +349,8 @@ final class OdtHouseStyle {
 	 * The embedded heading font, or null for the default font.
 	 *
 	 * @return OdtFont|null
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function headingFont(): ?OdtFont {
 		return $this->headingFont;
@@ -356,9 +360,10 @@ final class OdtHouseStyle {
 	 * The embedded body font, or null for the default font.
 	 *
 	 * @return OdtFont|null
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function bodyFont(): ?OdtFont {
 		return $this->bodyFont;
 	}//end bodyFont()
-
 }//end class
