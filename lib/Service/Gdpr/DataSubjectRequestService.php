@@ -174,6 +174,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function findSubjectObjects(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
 		$subjectId = trim($query->subjectId);
 		if ($subjectId === '') {
@@ -253,6 +254,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function pseudonymiseObject(SubjectMatch $match, string $subjectId): ?array {
 		$this->pseudonymise(match: $match, subjectId: $subjectId);
 		$this->records->writer->attribute(object: $match->object);
