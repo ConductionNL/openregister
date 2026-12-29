@@ -953,3 +953,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T12:27:25Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T12:52:57Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:07:16Z cb-3 end ConductionNL/keepiq#2952 read the code, no build; posted plan, released claim
+- 2026-12-29T13:07:16Z cb-3 run-end 25m reason:other: 3 queued reviews all claimed by siblings; keepiq#2952 needs 36 locale strings, released with a plan; launchpad coverage sample found no untested classes stories:ConductionNL/keepiq#2952
