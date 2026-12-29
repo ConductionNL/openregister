@@ -7280,6 +7280,9 @@ Db/ObjectEntity/ObjectTransientFields.php,,Db,,,,,Kernel
 Db/Organisation/OrganisationJson.php,,Db,,,,,Core
 Service/UserMigration/ExportValues.php,,Service,,,,,Platform
 Service/UserMigration/PersonalStateRestore.php,,Service,,,,,Platform
+Mcp/Listener/ContextChatAudience.php,,Mcp,,,,,Integrations
+Mcp/Listener/ContextChatContentWriter.php,,Mcp,,,,,Integrations
+Mcp/Listener/ContextChatEvents.php,,Mcp,,,,,Integrations
 Db/Schema/SchemaJson.php,,Db,,,,,Kernel
 Db/Schema/TopLevelConfigurationFold.php,,Db,,,,,Kernel
 Db/Tenancy/OrganisationFilterOptions.php,,Db,,,,,Kernel
