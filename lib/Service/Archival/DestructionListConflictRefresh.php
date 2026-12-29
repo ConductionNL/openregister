@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * reported with no conflicts and `linkConflictsTruncated: true`: the flag
  * that tells a reviewer the list of conflicts is partial, never "none".
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
  */
 class DestructionListConflictRefresh {
 
@@ -73,7 +73,7 @@ class DestructionListConflictRefresh {
 	 *
 	 * @return array{entries: array<int, array<string, mixed>>, checkedAt: string, count: int}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	public function refresh(array $entries): array {
 		$checkedAt = $this->now()->format(DateTimeInterface::ATOM);
@@ -113,7 +113,7 @@ class DestructionListConflictRefresh {
 	 *
 	 * @return array{conflicts: array<int, array<string, mixed>>, truncated: bool}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function forEntry(string $entryUuid): array {
 		return ($this->current(uuids: [$entryUuid])[$entryUuid] ?? self::partial());

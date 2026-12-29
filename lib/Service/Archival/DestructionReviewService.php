@@ -244,7 +244,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @throws InvalidArgumentException When the answer, the entry, the reviewer or the reason is wrong.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
 	public function recordAnswer(
@@ -273,19 +273,19 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * established (`truncated`) needs the acknowledgement too: a check that
 	 * could not run must not read as "nothing to override".
 	 *
-	 * @param string $entryUuid    The uuid of the record the entry is about.
-	 * @param string $answer       The answer given.
-	 * @param bool   $acknowledged Whether the request carries `acknowledgeConflicts: true`.
+	 * @param string                                   $entryUuid The uuid of the record the entry is about.
+	 * @param array{answer: string, acknowledged: bool} $asked     The answer given, and whether the request carries
+	 *                                                             `acknowledgeConflicts: true`.
 	 *
 	 * @return array<int, array<string, mixed>> The conflicts an acknowledged destroy overrides; empty when none.
 	 *
 	 * @throws LinkConflictsNotAcknowledgedException When the entry has conflicts and they were not acknowledged.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
-	public function assertConflictsAcknowledged(string $entryUuid, string $answer, bool $acknowledged): array {
-		if ($answer !== self::ANSWER_DESTROY || $this->conflicts === null) {
+	public function assertConflictsAcknowledged(string $entryUuid, array $asked): array {
+		if ($asked['answer'] !== self::ANSWER_DESTROY || $this->conflicts === null) {
 			return [];
 		}
 
@@ -294,7 +294,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 			return [];
 		}
 
-		if ($acknowledged === false) {
+		if ($asked['acknowledged'] === false) {
 			throw new LinkConflictsNotAcknowledgedException(conflicts: $found['conflicts'], truncated: $found['truncated']);
 		}
 
@@ -438,9 +438,8 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	#[\Override]
 	public function pendingEntries(array $listData, PendingReviewQuery $query): array {
 		return $this->pendingReviews->select(
-			entries: $this->entries(listData: $listData),
-			query: $query,
-			listStatus: ($listData['status'] ?? null)
+			list: new PendingReviewEntries(entries: $this->entries(listData: $listData), status: ($listData['status'] ?? null)),
+			query: $query
 		);
 	}//end pendingEntries()
 

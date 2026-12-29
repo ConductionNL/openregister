@@ -4834,7 +4834,9 @@ class ImportHandler {
 		$seedData = $seed->configData['x-openregister']['seedData'] ?? null;
 		$this->seedObjectUuids = [];
 		$this->startSeedImport(seed: $seed);
-		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
+		if ($this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration) === false) {
+			return;
+		}
 
 		$this->seedImportLog()->logSeedDataImportStart(seed: $seed, seedData: $seedData);
 
@@ -4884,28 +4886,76 @@ class ImportHandler {
 	 * returns, so reading it here gave "register 0" and every seed object
 	 * failed. The configuration's recorded registers are the fallback, for the
 	 * re-import where the map is empty but the configuration is populated.
+	 * Each recorded id is tried in order, so a stale id (a register deleted
+	 * since the configuration was recorded) is skipped with a warning instead
+	 * of dropping every seed object.
 	 *
 	 * @param SeedImport    $seed          The seed pass.
 	 * @param Configuration $configuration The configuration entity.
 	 *
-	 * @return void
+	 * @return boolean False when recorded registers exist but none still resolves, so no seed object is written.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): void {
+	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): bool {
 		$freshRegisters = array_values($this->registersMap);
 		$seed->targetRegister = ($freshRegisters[0] ?? null);
 		$registerIds = [];
 		if ($seed->targetRegister === null) {
 			$registerIds = $configuration->getRegisters();
+			$seed->targetRegister = $this->firstExistingRegister(seed: $seed, registerIds: $registerIds);
 		}
 
-		if (empty($registerIds) === false) {
-			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
+		if ($seed->targetRegister === null && empty($registerIds) === false) {
+			$this->warnNoSeedRegister(seed: $seed);
+			return false;
 		}
 
 		$this->seedImportLog()->logSeedTargetRegister(seed: $seed);
+		return true;
 	}//end resolveSeedTargetRegister()
+
+	/**
+	 * The first recorded register that still exists; a stale id is skipped with a warning.
+	 *
+	 * @param SeedImport            $seed        The seed pass.
+	 * @param array<int,int|string> $registerIds The register ids the configuration records.
+	 *
+	 * @return Register|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function firstExistingRegister(SeedImport $seed, array $registerIds): ?Register {
+		foreach ($registerIds as $registerId) {
+			try {
+				return $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->logger->warning(
+					message: '[ImportHandler] Recorded register no longer exists, skipped for seedData',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'register_id' => $registerId]
+				);
+			}
+		}
+
+		return null;
+	}//end firstExistingRegister()
+
+	/**
+	 * Warn that none of the recorded registers resolves, so no seed object is written.
+	 *
+	 * @param SeedImport $seed The seed pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnNoSeedRegister(SeedImport $seed): void {
+		$seed->targetRegisterId = 0;
+		$this->logger->warning(
+			message: '[ImportHandler] No register found for seedData - no seed object is written',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
+		);
+	}//end warnNoSeedRegister()
 
 	/**
 	 * Import the seed objects of one schema.
@@ -5319,7 +5369,7 @@ class ImportHandler {
 			logger: $this->logger
 		);
 
-		return $resolver->resolve(data: $data, properties: ($object->schema?->getProperties() ?? []), schemaSlug: (string)$object->schema?->getSlug());
+		return $resolver->resolve(data: $data, schema: $object->schema);
 	}//end withSeedReferencesResolved()
 
 	/**

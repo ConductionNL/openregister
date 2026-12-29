@@ -42,7 +42,7 @@ interface ArchivalAnnotationValidatorInterface {
 	 *         (empty = valid). A finding carrying `severity: warning` does NOT refuse the schema;
 	 *         see {@see partition()} and {@see SEVERITY_WARNING}.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
 	 */
 	public function validate(array $schema): array;
 

@@ -156,7 +156,7 @@ class DestructionReviewConflictTest extends TestCase {
 		$this->caseHas(conflicts: [self::CONFLICT]);
 
 		try {
-			$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false);
+			$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]);
 			$this->fail('An unacknowledged destroy over a conflict was let through');
 		} catch (LinkConflictsNotAcknowledgedException $refusal) {
 			$this->assertSame([self::CONFLICT], $refusal->getConflicts());
@@ -168,28 +168,28 @@ class DestructionReviewConflictTest extends TestCase {
 	public function testAnAcknowledgedDestroyReturnsTheConflictsItOverrides(): void {
 		$this->caseHas(conflicts: [self::CONFLICT]);
 
-		$this->assertSame([self::CONFLICT], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: true));
+		$this->assertSame([self::CONFLICT], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => true]));
 	}
 
 	public function testADestroyWithoutConflictsNeedsNoAcknowledgement(): void {
 		$this->caseHas(conflicts: []);
 
-		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false));
+		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]));
 	}
 
 	public function testRetainingNeedsNoAcknowledgementAndRunsNoCheck(): void {
 		$this->finder->expects($this->never())->method('forList');
 		$this->records->expects($this->never())->method('findMultiple');
 
-		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'retain', acknowledged: false));
-		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'transfer', acknowledged: false));
+		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'retain', 'acknowledged' => false]));
+		$this->assertSame([], $this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'transfer', 'acknowledged' => false]));
 	}
 
 	public function testConflictsThatCouldNotAllBeEstablishedNeedTheAcknowledgementToo(): void {
 		$this->caseHas(conflicts: [], truncated: true);
 
 		$this->expectException(LinkConflictsNotAcknowledgedException::class);
-		$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false);
+		$this->reviews->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]);
 	}
 
 	public function testARecordThatCannotBeReadCountsAsPartial(): void {
@@ -204,7 +204,7 @@ class DestructionReviewConflictTest extends TestCase {
 		);
 
 		try {
-			(new DestructionReviewService(conflicts: $refresh))->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, answer: 'destroy', acknowledged: false);
+			(new DestructionReviewService(conflicts: $refresh))->assertConflictsAcknowledged(entryUuid: self::CASE_UUID, asked: ['answer' => 'destroy', 'acknowledged' => false]);
 			$this->fail('A check that could not run read as "no conflicts"');
 		} catch (LinkConflictsNotAcknowledgedException $refusal) {
 			$this->assertSame([], $refusal->getConflicts());

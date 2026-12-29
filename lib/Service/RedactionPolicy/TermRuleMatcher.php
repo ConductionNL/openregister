@@ -78,12 +78,11 @@ class TermRuleMatcher {
 	 * @return array<int, TermRule>
 	 */
 	private function matchedRules(PolicyIndex $index, TermDetection $detection): array {
-		$folded  = $this->folder->fold(value: $detection->text);
 		$matched = [];
 		foreach ([TermRule::LIST_ALWAYS, TermRule::LIST_NEVER] as $list) {
 			foreach ($index->rules(list: $list, requestRef: $detection->requestRef) as $rule) {
 				if ($rule->covers(entityType: $detection->entityType) === true
-					&& $this->ruleMatches(rule: $rule, detection: $detection, folded: $folded) === true
+					&& $this->ruleMatches(rule: $rule, detection: $detection) === true
 				) {
 					$matched[] = $rule;
 				}
@@ -149,18 +148,19 @@ class TermRuleMatcher {
 	/**
 	 * Whether one of a rule's match rules matches the detection.
 	 *
+	 * A normalized match rule compares the folded detected text with its folded value.
+	 *
 	 * @param TermRule      $rule      The rule.
 	 * @param TermDetection $detection The detection, with its resolved numbers.
-	 * @param string        $folded    The detected text, folded.
 	 *
 	 * @return bool
 	 */
-	private function ruleMatches(TermRule $rule, TermDetection $detection, string $folded): bool {
+	private function ruleMatches(TermRule $rule, TermDetection $detection): bool {
 		foreach ($rule->matchRules as $matchRule) {
 			$value   = $matchRule['value'];
 			$matches = match ($matchRule['type']) {
 				'exact' => $detection->text === $value,
-				'normalized' => $folded === $this->folder->fold(value: $value),
+				'normalized' => $this->folder->fold(value: $detection->text) === $this->folder->fold(value: $value),
 				default => $this->identifierMatches(resolved: (string) ($detection->identifiers[$matchRule['type']] ?? ''), value: $value),
 			};
 			if ($matches === true) {
