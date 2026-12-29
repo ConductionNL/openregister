@@ -12,14 +12,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\SearchTrail;
 
 use DateTime;
+use OCA\OpenRegister\Db\ComplianceMapperBindings;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrail\CountableSearchTrail;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionNamedType;
 
 /**
  * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
@@ -58,5 +62,16 @@ final class CountableSearchTrailTest extends TestCase {
 		$this->assertCount(1, $rows);
 		$this->assertSame(2, $rows[0]['register']);
 		$this->assertSame('ada', $rows[0]['user']);
+	}
+
+	public function testEveryDependencyIsBoundSoTheContainerCanBuildIt(): void {
+		$this->assertSame(CountableSearchTrail::class, ComplianceMapperBindings::BINDINGS[CountableSearchTrailInterface::class] ?? null);
+		foreach ((new ReflectionClass(CountableSearchTrail::class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+			$type = $parameter->getType();
+			$this->assertInstanceOf(ReflectionNamedType::class, $type);
+			$bound = ComplianceMapperBindings::BINDINGS[$type->getName()] ?? null;
+			$this->assertNotNull($bound, $type->getName() . ' is bound');
+			$this->assertTrue(is_subclass_of($bound, $type->getName()), $bound . ' implements ' . $type->getName());
+		}
 	}
 }
