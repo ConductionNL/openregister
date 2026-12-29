@@ -89,18 +89,16 @@ final class JourneyRepeatingWriteCheck {
 	/**
 	 * Every problem with the repeating keys of one step's writes.
 	 *
-	 * @param list<array<string, mixed>> $writes  The step's writes, in declared order.
-	 * @param string                     $stepId  The step id.
-	 * @param JourneyDefinition          $journey The journey, for the fields in scope.
+	 * @param list<array<string, mixed>> $writes The step's writes, in declared order.
+	 * @param JourneyStepContext         $step   The step id, and the journey for the fields in scope.
 	 *
 	 * @return list<array<string, mixed>> The findings (step, write, property, code, message, product?); empty when well-formed.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
-	public function findings(array $writes, string $stepId, JourneyDefinition $journey): array {
+	public function findings(array $writes, JourneyStepContext $step): array {
 		$findings = [];
 		$bundles  = 0;
-		$step     = new JourneyStepContext(stepId: $stepId, journey: $journey);
 		foreach (array_values($writes) as $index => $write) {
 			if (($write['bundle'] ?? false) === true) {
 				$bundles++;
@@ -109,7 +107,7 @@ final class JourneyRepeatingWriteCheck {
 			$name  = $this->nameOf(write: $write, index: $index);
 			$found = array_merge($this->writeFindings(write: $write, step: $step), $this->bundleFindings(write: $write, bundles: $bundles));
 			foreach ($found as $finding) {
-				$findings[] = array_merge(['step' => $stepId, 'write' => $name, 'property' => ''], $finding);
+				$findings[] = array_merge(['step' => $step->stepId, 'write' => $name, 'property' => ''], $finding);
 			}
 		}
 

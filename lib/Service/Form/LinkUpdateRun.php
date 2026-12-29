@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\IL10N;
 
@@ -99,8 +100,7 @@ class LinkUpdateRun {
 	 * the object keeps every value. The change goes through the ordinary
 	 * object save, with its validation and audit, as an update of that object.
 	 *
-	 * @param AccessLink           $link    The admitted link.
-	 * @param ObjectEntity         $object  The link's subject object.
+	 * @param LinkAct              $act     The admitted link and its subject object.
 	 * @param array<string, mixed> $answers The answers, keyed by field name.
 	 *
 	 * @return array<string, mixed> The outcome: journey, object, changed, answers and the saved object.
@@ -109,8 +109,9 @@ class LinkUpdateRun {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-2
 	 */
-	public function submit(AccessLink $link, ObjectEntity $object, array $answers): array {
-		$journey  = $this->linkJourney(link: $link, object: $object);
+	public function submit(LinkAct $act, array $answers): array {
+		$object   = $act->object;
+		$journey  = $this->linkJourney(link: $act->link, object: $object);
 		$declared = $this->declaredFields(journey: $journey);
 		$this->assertDeclared(declared: $declared, answers: $answers);
 

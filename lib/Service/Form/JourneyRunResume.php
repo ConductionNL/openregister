@@ -177,9 +177,10 @@ class JourneyRunResume {
 		$given   = array_keys(array_filter($answers, static fn (mixed $value): bool => $value !== null));
 		$current = $journey->stepIds()[0];
 		$visited = [];
+		$holds   = fn (array $when): bool => $this->conditions->holds(condition: $when, values: $answers);
 		while (isset($visited[$current]) === false && array_diff($journey->fieldsOf(stepId: $current), $given) === []) {
 			$visited[$current] = true;
-			$next = $journey->nextAfter(stepId: $current, answers: $answers, conditions: $this->conditions);
+			$next = $journey->nextAfter(stepId: $current, holds: $holds);
 			if ($next === null) {
 				return $current;
 			}

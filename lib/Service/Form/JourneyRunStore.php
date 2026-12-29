@@ -156,63 +156,42 @@ final class JourneyRunStore
 	/**
 	 * Commit a step's writes all or none.
 	 *
-	 * @param array<int, array<string, mixed>> $writes         The step's writes.
-	 * @param array<string, mixed>             $answers        The answers so far.
-	 * @param FormSubmitter                    $submitter      The submitter scoped to the journey.
-	 * @param string|null                      $idempotencyKey The Idempotency-Key of the step.
+	 * @param FormSubmission $submission     The step's writes, the answers so far and the submitter scoped to the journey.
+	 * @param string|null    $idempotencyKey The Idempotency-Key of the step.
 	 *
 	 * @return array<string, mixed> What the submit committed.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
-	public function commit(array $writes, array $answers, FormSubmitter $submitter, ?string $idempotencyKey): array {
-		return $this->submits->submit(
-			submission: new FormSubmission(writes: $writes, payload: $answers, submitter: $submitter),
-			idempotencyKey: $idempotencyKey
-		);
+	public function commit(FormSubmission $submission, ?string $idempotencyKey): array {
+		return $this->submits->submit(submission: $submission, idempotencyKey: $idempotencyKey);
 	}//end commit()
 
 	/**
 	 * Commit a step with a write repeating per list item: the bundle first, then each item on its own.
 	 *
-	 * @param JourneyStepInput                 $input     The journey, the step and the answers.
-	 * @param array<int, array<string, mixed>> $writes    The step's writes.
-	 * @param FormSubmitter                    $submitter The submitter scoped to the journey, without a draft.
-	 * @param string|null                      $reference The run's resume token, when it has one.
+	 * @param JourneyStepCommit $step The journey, the step, the answers and the run's resume token (when it has one),
+	 *                                the step's writes, and the submitter scoped to the journey, without a draft.
 	 *
 	 * @return array<string, mixed> The bundle and each item's outcome by index.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
-	public function commitRepeating(JourneyStepInput $input, array $writes, FormSubmitter $submitter, ?string $reference): array {
-		return $this->repeating->commit(
-			step: new JourneyStepCommit(
-				input: new JourneyStepInput(
-					journeyId: $input->journeyId,
-					stepId: $input->stepId,
-					answers: $input->answers,
-					reference: $reference
-				),
-				writes: $writes,
-				submitter: $submitter
-			)
-		);
+	public function commitRepeating(JourneyStepCommit $step): array {
+		return $this->repeating->commit(step: $step);
 	}//end commitRepeating()
 
 	/**
 	 * Save a part-way run's answers into the draft of its destination.
 	 *
-	 * @param array<string, mixed> $destination The journey's first write.
-	 * @param array<string, mixed> $answers     The answers so far.
-	 * @param FormSubmitter        $submitter   The submitter scoped to the journey, owning the draft.
+	 * @param FormSubmission $submission The journey's first write as its only write, the answers so far,
+	 *                                   and the submitter scoped to the journey, owning the draft.
 	 *
 	 * @return array<string, mixed> The saved draft.
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
-	public function saveDraft(array $destination, array $answers, FormSubmitter $submitter): array {
-		return $this->submits->saveDraft(
-			submission: new FormSubmission(writes: [$destination], payload: $answers, submitter: $submitter)
-		);
+	public function saveDraft(FormSubmission $submission): array {
+		return $this->submits->saveDraft(submission: $submission);
 	}//end saveDraft()
 }//end class
