@@ -15,6 +15,7 @@
 		:aiCompanion="true"
 		:manifest="manifest"
 		:registry="registry"
+		:cellWidgets="cellWidgets"
 		:pageTypes="pageTypes"
 		:requiresApps="[]"
 		:translate="translateForApp">
@@ -89,6 +90,7 @@ import Dialogs from './dialogs/Dialogs.vue'
 import Modals from './modals/Modals.vue'
 import MainMenu from './navigation/MainMenu.vue'
 import SideBars from './sidebars/SideBars.vue'
+import cellWidgets from './cellWidgets.js'
 import { initializeAppData } from './services/AppInitializationService.js'
 import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 
@@ -180,6 +182,8 @@ export default {
 
 	data() {
 		return {
+			// OpenRegister's cell widgets, named by manifest columns.
+			cellWidgets,
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
