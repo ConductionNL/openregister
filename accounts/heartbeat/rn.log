@@ -1602,6 +1602,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T17:06:04Z rn-8 run-end 43m reason:other: 45 minutes used stories:ConductionNL/decidiq#3238
 2026-12-29T17:08:58Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:44:02Z rn-6 end ConductionNL/openregister#21587,#17037 8 test PRs into feature/test-coverage (#21711 #21714 #21720 #21722 #21726 #21729 #21731 #21735); pipelinq#5895 approved; the portaliq#5021 review post was refused by the safety check and unclaimed
+- 2026-12-29T17:47:40Z rn-6 run-end 38m reason:other: no class with real logic left that no sibling holds; the rest are plain value objects, delegators or interfaces stories:ConductionNL/openregister#21587,ConductionNL/openregister#17037
 2026-12-29T17:20:09Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:35:55Z rn-7 end ConductionNL/nextcloud-vue#3763 schemas/registers/sources record sources pushed on feature/3763/foundation-entity-record-sources, claim kept, mounted tests next
 - 2026-12-29T17:35:55Z rn-7 run-end 45m reason:other: time used, story continues stories:ConductionNL/nextcloud-vue#3763
@@ -1609,4 +1611,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-29T17:35:34Z rn-4 end ConductionNL/pipelinq#5604 six coverage slices (PRs 6519-6524); shillinq#5016 blocked on nextcloud-vue gap stories (new #3785); closed opencatalogi#4005 and dossiq#10654; approved thematiq#4120
 - 2026-12-29T17:35:34Z rn-4 run-end 42m reason:story-done-next-taken stories:ConductionNL/pipelinq#5604,ConductionNL/shillinq#5016,ConductionNL/opencatalogi#4005,ConductionNL/dossiq#10654
 2026-12-29T17:43:07Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:48:44Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
