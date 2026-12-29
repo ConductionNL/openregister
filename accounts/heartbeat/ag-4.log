@@ -601,3 +601,10 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T13:21:35Z ag-4 run-end 35m reason:other: review claims mostly lost to siblings, queue reads slow; ran coverage slices stories:ConductionNL/dossiq#10354,ConductionNL/shillinq#4223,ConductionNL/pipelinq#6461
 2026-12-29T13:23:52Z ag-4 end ConductionNL/planninq#1968 reviewed: changes requested (busy-disabled test cannot fail)
 - 2026-12-29T13:23:52Z ag-4 run-end 37m reason:other: review claims mostly lost to siblings, queue reads slow; coverage slices and three reviews stories:ConductionNL/dossiq#10354,ConductionNL/shillinq#4223,ConductionNL/pipelinq#6461
+2026-12-29T15:43:31Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:50:20Z ag-4 end openregister#21673 reviewed, FIXED (restored round-trip test)
+2026-12-29T16:04:57Z ag-4 end dossiq#10782 promotion approved (promo-check green)
+2026-12-29T16:07:52Z ag-4 end humaniq#2069,larpinq#1666 approved
+2026-12-29T16:09:18Z ag-4 end integriq#5876 approved
+2026-12-29T16:11:06Z ag-4 end humaniq#2056 approved with findings
+2026-12-29T16:18:02Z ag-4 end launchpad#5150 approved (phpmd verified)
