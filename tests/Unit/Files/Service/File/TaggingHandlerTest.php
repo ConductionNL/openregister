@@ -108,7 +108,7 @@ class TaggingHandlerTest extends TestCase {
 
 	public function testANewTagIsColouredThroughUpdateTag(): void {
 		$created = $this->tag('9', 'Large deal');
-		$this->tagManager->method('getAllTags')->willReturn([]);
+		$this->tagManager->method('getTag')->willThrowException(new \OCP\SystemTag\TagNotFoundException());
 		$this->tagManager->expects($this->once())->method('createTag')->with('Large deal', true, true)->willReturn($created);
 		$this->tagManager->expects($this->once())->method('updateTag')->with('9', 'Large deal', true, true, 'd94c3d');
 		$this->tagMapper->expects($this->once())->method('assignTags')->with(self::LEAD, 'openregister', ['9']);
@@ -117,7 +117,7 @@ class TaggingHandlerTest extends TestCase {
 	}//end testANewTagIsColouredThroughUpdateTag()
 
 	public function testAnExistingUncolouredTagIsColoured(): void {
-		$this->tagManager->method('getAllTags')->willReturn([$this->tag('7', 'Large deal')]);
+		$this->tagManager->method('getTag')->willReturn($this->tag('7', 'Large deal'));
 		$this->tagManager->expects($this->never())->method('createTag');
 		$this->tagManager->expects($this->once())->method('updateTag')->with('7', 'Large deal', true, true, 'd94c3d');
 
@@ -128,7 +128,7 @@ class TaggingHandlerTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-tag-step-changes-nothing-that-is-already-so
 	 */
 	public function testAnAdministratorsColourIsKept(): void {
-		$this->tagManager->method('getAllTags')->willReturn([$this->tag('7', 'Large deal', '2d7b3f')]);
+		$this->tagManager->method('getTag')->willReturn($this->tag('7', 'Large deal', '2d7b3f'));
 		$this->tagManager->expects($this->never())->method('updateTag');
 		$this->tagMapper->expects($this->once())->method('assignTags')->with(self::LEAD, 'openregister', ['7']);
 
@@ -136,14 +136,14 @@ class TaggingHandlerTest extends TestCase {
 	}//end testAnAdministratorsColourIsKept()
 
 	public function testWithoutAColourNoTagIsUpdated(): void {
-		$this->tagManager->method('getAllTags')->willReturn([$this->tag('7', 'Large deal')]);
+		$this->tagManager->method('getTag')->willReturn($this->tag('7', 'Large deal'));
 		$this->tagManager->expects($this->never())->method('updateTag');
 
 		$this->handler->addObjectTag(self::LEAD, 'Large deal');
 	}//end testWithoutAColourNoTagIsUpdated()
 
 	public function testARefusedColourIsLoggedAndTheTagStillAssigned(): void {
-		$this->tagManager->method('getAllTags')->willReturn([$this->tag('7', 'Large deal')]);
+		$this->tagManager->method('getTag')->willReturn($this->tag('7', 'Large deal'));
 		$this->tagManager->method('updateTag')->willThrowException(new RuntimeException('refused'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('[TaggingHandler] Could not colour tag Large deal: refused', $this->anything());
