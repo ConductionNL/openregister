@@ -2043,3 +2043,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T18:16:16Z bb-8 end ConductionNL/humaniq#1748 three scenario tests (humaniq#2088, #2089, #2092); defect stories humaniq#2087, #2091, #2093
 - 2026-12-29T18:16:16Z bb-8 run-end 45m reason:other: the four humaniq scenarios left need dossiq, a seeded host or a defect fix first, recorded on humaniq#1748; review queue fully reviewed stories:ConductionNL/humaniq#1748,ConductionNL/humaniq#2087,ConductionNL/humaniq#2091,ConductionNL/humaniq#2093
 2026-12-29T18:18:38Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T19:04:47Z bb-10 end ConductionNL/buildiq#2605 reviews approved buildiq#2884 learniq#4181 keepiq#2998 launchpad#5161; slices PRs buildiq#2890 #2891 #2892; GitHub REST quota of the account was spent 18:24-18:52, reviews were prepared offline meanwhile
+- 2026-12-29T19:04:47Z bb-10 run-end 50m reason:story-done-next-taken stories:ConductionNL/buildiq#2605
