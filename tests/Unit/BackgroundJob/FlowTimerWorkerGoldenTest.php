@@ -30,6 +30,8 @@ use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -38,10 +40,9 @@ use RuntimeException;
 
 /**
  * Pins the sweep call (clock and batch), and every log line for each result shape.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\FlowTimerWorker
- * @uses \OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\FlowTimerWorker::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime::class)]
 class FlowTimerWorkerGoldenTest extends TestCase {
 
 	/**

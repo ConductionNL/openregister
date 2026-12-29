@@ -21,11 +21,10 @@ use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
 final class SearchListenerRegistrarTest extends TestCase {
 
 	/**

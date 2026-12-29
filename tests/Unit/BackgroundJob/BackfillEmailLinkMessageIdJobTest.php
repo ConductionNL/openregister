@@ -26,15 +26,14 @@ use OCA\OpenRegister\BackgroundJob\BackfillEmailLinkMessageIdJob;
 use OCA\OpenRegister\Notifications\Service\EmailLinkMessageIdBackfill;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\BackfillEmailLinkMessageIdJob
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\BackfillEmailLinkMessageIdJob::class)]
 class BackfillEmailLinkMessageIdJobTest extends TestCase {
 
 	/** @var string[] The log lines, level first. */

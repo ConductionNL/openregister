@@ -30,9 +30,6 @@ namespace OCA\OpenRegister\Tests\Unit\Contract;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Covers nothing: The subject is the checked-in retirement contract itself.
- */
 #[CoversNothing]
 class HitlRetirementInventoryTest extends TestCase {
 

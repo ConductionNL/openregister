@@ -38,7 +38,6 @@ use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
- *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Capabilities\SearchScopesCapability::class)]

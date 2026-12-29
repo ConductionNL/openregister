@@ -35,8 +35,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact read question asked, for an allowed and a refused assignee.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\AssigneeFollowListener
  */
 class AssigneeFollowListenerAccessGoldenTest extends TestCase {
 

@@ -27,8 +27,6 @@ use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 class PlatformIntegrationsTest extends TestCase {
 

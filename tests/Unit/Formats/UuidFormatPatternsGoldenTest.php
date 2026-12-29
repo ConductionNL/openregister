@@ -32,8 +32,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 class UuidFormatPatternsGoldenTest extends TestCase {
 
