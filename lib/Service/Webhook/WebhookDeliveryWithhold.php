@@ -61,7 +61,12 @@ class WebhookDeliveryWithhold {
 			eventName: $delivery->event->name,
 			payload: $delivery->event->payload
 		);
-		$this->events->dispatchTyped($request);
+		try {
+			$this->events->dispatchTyped($request);
+		} catch (\Throwable $exception) {
+			// Fail closed: a listener that breaks may have been about to withhold, so the delivery waits.
+			return '[WebhookService] Delivery withheld because a listener failed, skipping delivery: '.$exception->getMessage();
+		}
 
 		if ($request->isWithheld() === false) {
 			return null;
