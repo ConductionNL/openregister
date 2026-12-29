@@ -132,7 +132,7 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function sweepAll(array $schemas, array &$summary): void {
 		[$first, $offset] = $this->cursor->position(schemas: $schemas);
@@ -172,7 +172,7 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 *
 	 * @return Schema|null The schema whose table the budget ran out in; null when every table was read to its end.
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function sweepUntilBudgetEnds(array $schemas, SweepPass $pass): ?Schema {
 		foreach ($schemas as $schema) {
@@ -192,7 +192,7 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 *
 	 * @return bool False when the page budget ran out before the end of its table.
 	 *
-	 * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function sweepSchema(Schema $schema, SweepPass $pass): bool {
 		$pass->summary['schemasScanned']++;
