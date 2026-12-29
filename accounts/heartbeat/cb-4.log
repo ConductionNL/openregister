@@ -295,3 +295,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-28T09:04:14Z cb-4 run-end 35m reason:other: priority PRs needed nothing from me, own-account stories wait on other PRs, one coverage slice search found nothing, one review posted stories:ConductionNL/versioniq#1207,ConductionNL/buildiq#2804
 2026-12-28T23:59:47Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL
 2026-12-29T00:09:07Z cb-4 run-end 12m reason:other: auto mode refused posting the review verdict on portaliq#5779 stories:ConductionNL/portaliq#5779
+2026-12-29T05:57:32Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
