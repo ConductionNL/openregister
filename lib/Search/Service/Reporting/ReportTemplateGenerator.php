@@ -65,7 +65,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', ReportAuditChainSection::TYPE];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE];
 
 	/**
 	 * The most years one section may show side by side.
@@ -345,7 +345,7 @@ class ReportTemplateGenerator {
 		}
 
 		$years = $section['years'];
-		if (is_int($years) === false || $years < 1 || $years > self::MAX_YEARS) {
+		if (in_array(needle: $years, haystack: range(1, self::MAX_YEARS), strict: true) === false) {
 			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
 		}
 	}//end assertYears()
@@ -380,8 +380,9 @@ class ReportTemplateGenerator {
 	private function isSecondField(array $section): bool {
 		$columnBy = $section['columnBy'];
 		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
+		$taken = ['', ($section['groupBy'] ?? null)];
 
-		return ($grouped === true && is_string($columnBy) === true && $columnBy !== '' && $columnBy !== ($section['groupBy'] ?? null));
+		return ($grouped === true && is_string($columnBy) === true && in_array(needle: $columnBy, haystack: $taken, strict: true) === false);
 	}//end isSecondField()
 
 	/**
@@ -459,55 +460,19 @@ class ReportTemplateGenerator {
 	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}>
 	 */
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
-		$blocks = [];
-		foreach ($this->earlierPeriods(section: $section, period: $period) as $earlier) {
+		$blocks  = [];
+		$periods = new ReportSectionPeriods();
+		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 		}
 
 		$blocks[] = $current;
-		foreach ($this->comparedPeriods(section: $section, period: $period) as $compared) {
+		foreach ($periods->compared(section: $section, period: $period) as $compared) {
 			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
 		}
 
 		return $blocks;
 	}//end periodBlocks()
-
-	/**
-	 * The years before the period a `years` section shows ahead of it, oldest first.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function earlierPeriods(array $section, ReportPeriod $period): array {
-		if (is_int($section['years'] ?? null) === false) {
-			return [];
-		}
-
-		return array_slice($period->years(years: $section['years']), 0, -1);
-	}//end earlierPeriods()
-
-	/**
-	 * The periods a section is compared with after the requested one: the previous period, then the previous year.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod $period The requested period.
-	 *
-	 * @return array<int, ReportPeriod>
-	 */
-	private function comparedPeriods(array $section, ReportPeriod $period): array {
-		$compared = [];
-		if (($section['compareWithPreviousPeriod'] ?? false) === true) {
-			$compared[] = $period->previousPeriod();
-		}
-
-		if (($section['compareWithPreviousYear'] ?? false) === true) {
-			$compared[] = $period->previousYear();
-		}
-
-		return $compared;
-	}//end comparedPeriods()
 
 	/**
 	 * The report's own payload as the writers read it.
