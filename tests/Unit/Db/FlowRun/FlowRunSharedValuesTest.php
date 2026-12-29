@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport;
 use OCA\OpenRegister\Db\FlowRun\FlowRunSharedValues;
+use OCA\OpenRegister\Db\FlowRunStep;
+use OCA\OpenRegister\Service\Flow\FlowStepOutcome;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -134,5 +136,48 @@ class FlowRunSharedValuesTest extends TestCase {
 		];
 
 		self::assertSame($placeItems, (new FlowRunSharedValues())->shared($placeItems));
+	}
+
+	/**
+	 * A repeated array whose JSON is below the floor stays in every item, so packing never enlarges the column.
+	 *
+	 * @return void
+	 */
+	public function testASmallRepeatedArrayIsNotPacked(): void {
+		$items = array_map(static fn (int $i): array => ['json' => ['status' => ['state' => 'open'], 'n' => $i]], range(1, 57));
+		$placeItems = ['notes' => $items];
+
+		self::assertSame($placeItems, (new FlowRunSharedValues())->packed($placeItems));
+		self::assertLessThan(FlowRunSharedValues::MIN_STRING_BYTES, strlen(json_encode(['state' => 'open'], JSON_THROW_ON_ERROR)));
+	}
+
+	/**
+	 * A repeated array at the floor is packed, and reads back the same.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedArrayAtTheFloorIsPacked(): void {
+		$value = ['text' => str_repeat('x', FlowRunSharedValues::MIN_STRING_BYTES)];
+		$placeItems = ['notes' => [['json' => ['rec' => $value]], ['json' => ['rec' => $value]]]];
+
+		$packed = (new FlowRunSharedValues())->packed($placeItems);
+
+		self::assertArrayHasKey(FlowRunSharedValues::STORE_KEY, $packed);
+		self::assertSame($placeItems, (new FlowRunSharedValues())->unpacked($packed));
+	}
+
+	/**
+	 * The step row of a firing keeps counts and key names, never the items, so it has nothing to pack.
+	 *
+	 * @return void
+	 */
+	public function testTheStepRowOfAFiringCarriesNoItems(): void {
+		$record = $this->exploded()['notes'][0]['json'];
+		$step = new FlowRunStep();
+
+		FlowStepOutcome::stamp(step: $step, entry: ['itemsIn' => 1, 'itemsOut' => 57, 'items' => [['json' => $record]], 'produced' => [$record]]);
+
+		self::assertLessThan(1024, strlen(json_encode($step->getOutput(), JSON_THROW_ON_ERROR)));
+		self::assertSame(['itemsIn' => 1, 'itemsOut' => 57, 'produced' => [array_keys($record)]], $step->getOutput());
 	}
 }//end class

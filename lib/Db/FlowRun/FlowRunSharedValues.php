@@ -140,6 +140,10 @@ final class FlowRunSharedValues {
 		$first = [];
 		$store = [];
 		foreach ($this->fields(placeItems: $placeItems) as [, , , $value]) {
+			if ($this->worthPacking(value: $value) === false) {
+				continue;
+			}
+
 			$key = $this->storedKey(store: $first, value: $value);
 			if ($key !== null) {
 				$store[$key] = $value;
@@ -151,6 +155,26 @@ final class FlowRunSharedValues {
 
 		return $store;
 	}//end repeated()
+
+	/**
+	 * Whether packing the value cannot make the stored column larger.
+	 *
+	 * A packed field costs a marker and a store entry of about {@see MIN_STRING_BYTES} bytes together, so an
+	 * array whose JSON is shorter than that stays where it is. A string already has its floor in its key.
+	 *
+	 * @param mixed $value The field value.
+	 *
+	 * @return bool True when the value is large enough to share.
+	 */
+	private function worthPacking(mixed $value): bool {
+		if (is_array($value) === false) {
+			return true;
+		}
+
+		$json = json_encode($value);
+
+		return is_string($json) === true && strlen($json) >= self::MIN_STRING_BYTES;
+	}//end worthPacking()
 
 	/**
 	 * The key a value is kept under in a store, or null when the store holds no equal value.
