@@ -2073,3 +2073,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:04:19Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:11:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T21:52:14Z rc-7 end ConductionNL/openregister#17037 FlowRunActor test pushed on its branch, PR after a PHPUnit run; reviewed 9 PRs, closed opencatalogi#4103 as already covered
+- 2026-12-29T21:52:14Z rc-7 run-end 45m reason:other: time used (reviews, then a coverage slice left on its branch) stories:ConductionNL/openregister#17037
