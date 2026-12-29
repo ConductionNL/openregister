@@ -4,7 +4,8 @@
 # lost 12 to 25 minutes to a hung fetch of the state branch in a shallow clone). Append conflicts keep both sides.
 # The fetch is shallow (--depth 50): an unbounded fetch pulled openregister's whole history (2.7M objects), and the
 # timeout killed git fetch but left its index-pack running at full CPU (26 Dec 2026, jc-7).
-# Exit 0 pushed, 1 gave up after 60 tries, 2 a conflict outside the append-only .log and .tsv files.
+# Exit 0 pushed, 1 gave up after 60 tries, 2 a conflict outside the append-only .log, .tsv and *-log.md files
+# (accounts/coord/round-log.md, .github#1309).
 cd "$(dirname "$0")/.." || exit 1
 for i in $(seq 1 60); do
   if ! timeout 90 git fetch -q --depth 50 --no-tags origin sig-pipeline/state; then sleep 3; continue; fi
@@ -18,7 +19,7 @@ for i in $(seq 1 60); do
   if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
     for f in $(git diff --name-only --diff-filter=U); do
       case "$f" in
-        *.log|*.tsv) sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' "$f"; git add "$f";;
+        *.log|*.tsv|*-log.md) sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' "$f"; git add "$f";;
         *) git merge --abort; echo "st-push: $f conflicts, resolve it by hand" >&2; exit 2;;
       esac
     done
