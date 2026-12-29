@@ -904,31 +904,57 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	public function completeLate(string $uuid, TaskAnswer $answer, ?string $actor): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
 		$this->authorizeOrRecord(task: $task, act: new TaskAct(verb: 'complete', actor: $actor));
+		$this->assertExpired(task: $task);
 
-		if ($task->isInTerminalState() === false || $task->getOutcome() !== 'expired') {
-			throw new TaskConflictException(
-				message: sprintf(
-					"Verb 'complete_late' refused: task '%s' is in state '%s' with outcome '%s', not expired.",
-					$uuid,
-					(string)$task->getState(),
-					(string)$task->getOutcome()
-				)
-			);
+		$received = new TaskAnswer(outcome: 'received', resultText: $answer->resultText, comment: $answer->comment, payload: $answer->payload);
+
+		return $this->reopenedAndCompleted(task: $task, completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $received, actor: $actor));
+	}//end completeLate()
+
+	/**
+	 * Refuse a task that did not end expired.
+	 *
+	 * @param Task $task The task.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the task is open or ended another way.
+	 */
+	private function assertExpired(Task $task): void {
+		if ($task->isInTerminalState() === true && $task->getOutcome() === 'expired') {
+			return;
 		}
 
-		$received   = new TaskAnswer(outcome: 'received', resultText: $answer->resultText, comment: $answer->comment, payload: $answer->payload);
-		$completion = new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $received, actor: $actor);
+		throw new TaskConflictException(
+			message: sprintf(
+				"Verb 'complete_late' refused: task '%s' is in state '%s' with outcome '%s', not expired.",
+				(string)$task->getUuid(),
+				(string)$task->getState(),
+				(string)$task->getOutcome()
+			)
+		);
+	}//end assertExpired()
 
+	/**
+	 * Reopen an expired task and complete it as received, in one transaction.
+	 *
+	 * @param Task           $task       The expired task.
+	 * @param TaskCompletion $completion The late completion.
+	 *
+	 * @return Task The completed task.
+	 */
+	private function reopenedAndCompleted(Task $task, TaskCompletion $completion): Task {
 		return $this->transactional(
-			mutation: function () use ($task, $completion, $actor): Task {
-				$this->reopenExpired(task: $task, actor: $actor);
+			mutation: function () use ($task, $completion): Task {
+				$this->reopenExpired(task: $task, actor: $completion->actor);
 				$task->setOutcome('received');
 				$this->writeCompletion(task: $task, completion: $completion);
+				$act = new TaskAct(verb: 'complete', actor: $completion->actor, reason: $completion->comment, state: Task::STATE_COMPLETED);
 
-				return $this->settle(task: $task, act: new TaskAct(verb: 'complete', actor: $actor, reason: $completion->comment, state: Task::STATE_COMPLETED));
+				return $this->settle(task: $task, act: $act);
 			}
 		);
-	}//end completeLate()
+	}//end reopenedAndCompleted()
 
 	/**
 	 * Move an expired task back to active and audit the reopening.
