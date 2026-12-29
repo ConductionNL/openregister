@@ -50,17 +50,17 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 * possible). When no row matches, returns null so the caller falls back
 	 * to the annotation's `defaultTier`.
 	 *
-	 * @param TrustTuple $tuple The (entityType, attribute, sourceSystem) tuple to match.
+	 * @param TierResolutionRun                $run       The (entityType, attribute, sourceSystem) tuple to match,
+	 *                                                    and the reference instant for effectiveFrom resolution.
 	 * @param array<int, array<string, mixed>> $trustRows Candidate trust-configuration rows.
-	 * @param DateTimeImmutable $asOf Reference instant for effectiveFrom resolution.
 	 *
 	 * @return string|null The effective tier, or null when no row applies.
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
 	 */
 	#[\Override]
-	public function resolveTier(TrustTuple $tuple, array $trustRows, DateTimeImmutable $asOf): ?string {
-		return $this->bestTier(run: new TierResolutionRun(tuple: $tuple, asOf: $asOf), trustRows: $trustRows);
+	public function resolveTier(TierResolutionRun $run, array $trustRows): ?string {
+		return $this->bestTier(run: $run, trustRows: $trustRows);
 	}//end resolveTier()
 
 	/**

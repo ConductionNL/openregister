@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Controller\Support;
  * scheme within one page comes back whole. The parameters follow the concept list on the
  * same controller: `q`, `_limit` and `_offset`.
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 final class CodedOptionPage {
 
@@ -46,7 +46,7 @@ final class CodedOptionPage {
 	 * @param int    $offset The options skipped, 0 or more.
 	 * @param string $query  The search, empty for none.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function __construct(
 		public readonly int $limit,
@@ -64,7 +64,7 @@ final class CodedOptionPage {
 	 *
 	 * @return self The page.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public static function fromParameters(mixed $limit, mixed $offset, mixed $query): self {
 		$size = self::LIMIT;
@@ -92,7 +92,7 @@ final class CodedOptionPage {
 	 *
 	 * @return array{results: list<array<string, mixed>>, total: int, limit: int, offset: int, page: int, pages: int, searchHint: bool}
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function of(array $options): array {
 		$matching = array_values(array_filter($options, fn (array $option): bool => $this->matches(option: $option)));
@@ -117,7 +117,7 @@ final class CodedOptionPage {
 	 *
 	 * @return bool True without a search.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	private function matches(array $option): bool {
 		if ($this->query === '') {

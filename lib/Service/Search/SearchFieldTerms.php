@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Search;
 
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
-use OCA\OpenRegister\Service\Schemas\PropertyTitles;
 
 /**
  * Splits a search term into property filters and the words that remain.
@@ -65,9 +64,8 @@ final class SearchFieldTerms {
 	/**
 	 * Split a search term into the property filters it names and the words left.
 	 *
-	 * @param string      $search     The raw search term.
-	 * @param array       $properties The schema's property definitions, keyed by name.
-	 * @param string|null $language   The active language tag, or null when none is known.
+	 * @param string            $search The raw search term.
+	 * @param SearchFieldSchema $schema The schema's property definitions and the active language.
 	 *
 	 * @throws SearchTermSyntaxException When a name is ambiguous, named twice, or sits in an OR, NOT or group.
 	 *
@@ -75,8 +73,8 @@ final class SearchFieldTerms {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function split(string $search, array $properties, ?string $language): SearchFieldTermsResult {
-		$found = $this->fieldFilters(search: $search, schema: ['properties' => $properties, 'language' => $language]);
+	public function split(string $search, SearchFieldSchema $schema): SearchFieldTermsResult {
+		$found = $this->fieldFilters(search: $search, schema: $schema);
 		if ($found['filters'] === []) {
 			return new SearchFieldTermsResult(filters: [], remaining: $search);
 		}
@@ -90,23 +88,23 @@ final class SearchFieldTerms {
 	/**
 	 * The field terms of the search that name a property, as filters and the spans they cover.
 	 *
-	 * @param string                                          $search The raw search term.
-	 * @param array{properties: array, language: string|null} $schema The schema's property definitions and the active language.
+	 * @param string            $search The raw search term.
+	 * @param SearchFieldSchema $schema The schema's property definitions and the active language.
 	 *
 	 * @throws SearchTermSyntaxException When a name is ambiguous or filtered on twice.
 	 *
 	 * @return array{filters: array<string, string>, spans: array<int, array>} The filters, keyed by property, and the spans in order.
 	 */
-	private function fieldFilters(string $search, array $schema): array {
+	private function fieldFilters(string $search, SearchFieldSchema $schema): array {
 		$filters = [];
 		$spans   = [];
 		foreach ($this->candidates(search: $search) as $candidate) {
-			$property = $this->resolve(candidate: $candidate, properties: $schema['properties'], language: $schema['language']);
+			$property = $this->resolve(candidate: $candidate, schema: $schema);
 			if ($property === null) {
 				continue;
 			}
 
-			self::refuseRepeat(filters: $filters, property: $property, candidate: $candidate);
+			self::refuseRepeat(filters: $filters, candidate: $candidate + ['property' => $property]);
 			$filters[$property] = $candidate['value'];
 			$spans[] = $candidate;
 		}
@@ -117,16 +115,15 @@ final class SearchFieldTerms {
 	/**
 	 * Refuse a property that an earlier field term of the search already filters on.
 	 *
-	 * @param array<string, string>                                                       $filters   The filters so far, by property.
-	 * @param string                                                                      $property  The property the candidate resolves to.
-	 * @param array{name: string, value: string, position: int, offset: int, length: int, term: string} $candidate The field term.
+	 * @param array<string, string>                                                    $filters   The filters so far, by property.
+	 * @param array{name: string, position: int, term: string, property: string} $candidate The field term and its property.
 	 *
 	 * @throws SearchTermSyntaxException When the property is named twice.
 	 *
 	 * @return void
 	 */
-	private static function refuseRepeat(array $filters, string $property, array $candidate): void {
-		if (array_key_exists($property, $filters) === true) {
+	private static function refuseRepeat(array $filters, array $candidate): void {
+		if (array_key_exists($candidate['property'], $filters) === true) {
 			throw new SearchTermSyntaxException(
 				reason: "The field '{$candidate['name']}' is named twice",
 				position: $candidate['position'],
@@ -219,16 +216,15 @@ final class SearchFieldTerms {
 	/**
 	 * The one property a candidate's name resolves to, or null when it names none.
 	 *
-	 * @param array{name: string, value: string, position: int, offset: int, length: int, term: string} $candidate  The field term.
-	 * @param array                                                                       $properties The property definitions.
-	 * @param string|null                                                                 $language   The active language.
+	 * @param array{name: string, value: string, position: int, offset: int, length: int, term: string} $candidate The field term.
+	 * @param SearchFieldSchema $schema The property definitions and the active language.
 	 *
 	 * @throws SearchTermSyntaxException When the name resolves to more than one property, or the value is empty.
 	 *
 	 * @return string|null The property name.
 	 */
-	private function resolve(array $candidate, array $properties, ?string $language): ?string {
-		$matches = $this->propertiesNamed(wanted: mb_strtolower($candidate['name']), properties: $properties, language: $language);
+	private function resolve(array $candidate, SearchFieldSchema $schema): ?string {
+		$matches = $schema->propertiesNamed(wanted: mb_strtolower($candidate['name']));
 		self::refuseUnclear(matches: $matches, candidate: $candidate);
 
 		return ($matches[0] ?? null);
@@ -266,81 +262,6 @@ final class SearchFieldTerms {
 	private static function refusal(string $reason, array $candidate): SearchTermSyntaxException {
 		return new SearchTermSyntaxException(reason: $reason, position: $candidate['position'], term: $candidate['term']);
 	}//end refusal()
-
-	/**
-	 * The properties whose technical name or name in the active language is the wanted name.
-	 *
-	 * @param string      $wanted     The typed name, lower case.
-	 * @param array       $properties The property definitions.
-	 * @param string|null $language   The active language.
-	 *
-	 * @return array<int, string> The property names, in schema order.
-	 */
-	private function propertiesNamed(string $wanted, array $properties, ?string $language): array {
-		$matches = [];
-		foreach ($properties as $name => $property) {
-			$name = (string) $name;
-			if (mb_strtolower($name) === $wanted || $this->labelMatches(property: $property, language: $language, wanted: $wanted) === true) {
-				$matches[] = $name;
-			}
-		}
-
-		return $matches;
-	}//end propertiesNamed()
-
-	/**
-	 * Whether a property's name in the active language is the wanted name.
-	 *
-	 * @param mixed       $property The property definition.
-	 * @param string|null $language The active language.
-	 * @param string      $wanted   The typed name, lower case.
-	 *
-	 * @return bool
-	 */
-	private function labelMatches(mixed $property, ?string $language, string $wanted): bool {
-		$titles = self::titles(property: $property);
-		if ($language === null || $titles === null) {
-			return false;
-		}
-
-		$label = self::label(titles: $titles, language: $language);
-
-		return $label !== null && mb_strtolower($label) === $wanted;
-	}//end labelMatches()
-
-	/**
-	 * A property's names by lower-case language tag, or null when it declares none.
-	 *
-	 * @param mixed $property The property definition.
-	 *
-	 * @return array<string, mixed>|null The names.
-	 */
-	private static function titles(mixed $property): ?array {
-		if (is_array($property) === false || is_array($property[PropertyTitles::KEY] ?? null) === false) {
-			return null;
-		}
-
-		return array_change_key_case($property[PropertyTitles::KEY], CASE_LOWER);
-	}//end titles()
-
-	/**
-	 * A property's name in a language: under the language tag, else under its base language.
-	 *
-	 * @param array<string, mixed> $titles   The property's names, by lower-case language tag.
-	 * @param string               $language The language tag.
-	 *
-	 * @return string|null The name, or null when it has none in that language.
-	 */
-	private static function label(array $titles, string $language): ?string {
-		$tag = strtolower($language);
-		foreach ([$tag, explode('-', $tag)[0]] as $candidateTag) {
-			if (is_string($titles[$candidateTag] ?? null) === true && $titles[$candidateTag] !== '') {
-				return $titles[$candidateTag];
-			}
-		}
-
-		return null;
-	}//end label()
 
 	/**
 	 * The term without the resolved field terms, and without an AND they leave dangling.
