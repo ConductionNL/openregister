@@ -2717,3 +2717,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T16:49:17Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T16:56:30Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:03:28Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:44:07Z dd-8 end ConductionNL/openregister#21587 slices SheetHeading (#21713) and ReportAuditChainObjects (#21725) up; reviews: #17366 FIXED (sealed attributions kept, main merged), #21721 #21729 #21731 approved
+- 2026-12-29T17:44:07Z dd-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21587,ConductionNL/openregister#17173
