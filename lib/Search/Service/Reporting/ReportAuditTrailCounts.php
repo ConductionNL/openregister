@@ -25,9 +25,12 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 use LengthException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReferencedAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCP\IUserSession;
+use RuntimeException;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -56,11 +59,15 @@ class ReportAuditTrailCounts {
 	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
 	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
 	 * @param IUserSession                $userSession Whose rights the count runs with.
+	 * @param ReferencedAuditTrailInterface|null $referenced The trail walked by column filters, for a source with a reference scope.
+	 * @param MagicRbacPredicateInterface|null   $access     Tells which referenced objects the signed-in user may read.
 	 */
 	public function __construct(
 		private readonly ReadableAuditTrailInterface $trail,
 		private readonly ReportAuditTrailScope $scope,
 		private readonly IUserSession $userSession,
+		private readonly ?ReferencedAuditTrailInterface $referenced=null,
+		private readonly ?MagicRbacPredicateInterface $access=null,
 	) {
 	}//end __construct()
 
@@ -111,7 +118,7 @@ class ReportAuditTrailCounts {
 		$field = (string)($run->section['field'] ?? '');
 		try {
 			$recorded = $this->recordedFilters(run: $run);
-			foreach ($this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)) as $entry) {
+			foreach ($this->entries(run: $run) as $entry) {
 				if ($recorded !== [] && (new ReportRecordedFields())->matches(entry: $entry, filters: $recorded) === false) {
 					continue;
 				}
@@ -134,6 +141,37 @@ class ReportAuditTrailCounts {
 
 		return array_map(static fn (array $list): ?float => $numbers->figure(metric: $metric, values: $list), $values);
 	}//end counted()
+
+	/**
+	 * The entries a section counts: those whose own object the reader may read, or, for a source with a
+	 * reference scope, those whose referenced object the reader may read.
+	 *
+	 * @param ReportSectionRun $run The section run.
+	 *
+	 * @return iterable<array<string, mixed>>
+	 *
+	 * @throws RuntimeException When the source has a reference scope and this install cannot check it.
+	 */
+	private function entries(ReportSectionRun $run): iterable {
+		$reference = $run->source->reference;
+		if ($reference === null) {
+			return $this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run));
+		}
+
+		if ($this->referenced === null || $this->access === null) {
+			throw new RuntimeException('A reference scope cannot be checked here.');
+		}
+
+		$this->userId();
+		$ids    = $this->scope->referenceIds(source: $run->source);
+		$access = $this->access;
+
+		return (new ReportReferenceScope())->keep(
+			entries: $this->referenced->referenced(filters: $this->filters(run: $run)),
+			field: $reference['field'],
+			readable: static fn (array $uuids): ?array => $access->readableUuidsOrNull(registerId: $ids['register'], schemaId: $ids['schema'], uuids: $uuids)
+		);
+	}//end entries()
 
 	/**
 	 * The list with the number added, or unchanged when the entry recorded none.

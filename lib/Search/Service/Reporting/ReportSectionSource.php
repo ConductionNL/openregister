@@ -79,6 +79,15 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The reference scope of an audit trail source, or null when entries are scoped by their own object.
+	 *
+	 * It names the recorded field that holds an object reference, and that object's register and schema.
+	 *
+	 * @var array{field: string, register: string, schema: string}|null
+	 */
+	public readonly ?array $reference;
+
+	/**
 	 * The period the section is rendered for, once the section query has set it; read by MONTHS_IN_PERIOD.
 	 *
 	 * @var ReportPeriod|null
@@ -109,7 +118,43 @@ final class ReportSectionSource {
 		$this->filter = self::filterOf(dataSource: $dataSource, section: $section);
 		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$this->reference   = self::referenceOf(type: $this->type, value: ($section['scope'] ?? $dataSource['scope'] ?? null));
 	}//end __construct()
+
+	/**
+	 * The reference scope a source declares, validated; null when it declares none.
+	 *
+	 * @param string $type  The source type.
+	 * @param mixed  $value The raw `scope`.
+	 *
+	 * @return array{field: string, register: string, schema: string}|null
+	 *
+	 * @throws InvalidArgumentException When the scope is not on an audit trail source or is incomplete.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	private static function referenceOf(string $type, mixed $value): ?array {
+		if ($value === null) {
+			return null;
+		}
+
+		$scope = [];
+		if (is_array($value) === true) {
+			$scope = $value;
+		}
+
+		$field    = (string)($scope['field'] ?? '');
+		$register = (string)($scope['register'] ?? '');
+		$schema   = (string)($scope['schema'] ?? '');
+		$recorded = (new ReportRecordedFields())->names(field: $field);
+		if ($type !== 'auditTrail' || $recorded === false || $register === '' || $schema === '') {
+			throw new InvalidArgumentException(
+				'A `scope` MUST be on an audit trail source and name a recorded `field` (changed.<path>), a `register` and a `schema`.'
+			);
+		}
+
+		return ['field' => $field, 'register' => $register, 'schema' => $schema];
+	}//end referenceOf()
 
 	/**
 	 * The same source, rendered for a period.

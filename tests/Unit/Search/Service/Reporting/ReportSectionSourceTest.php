@@ -83,4 +83,48 @@ class ReportSectionSourceTest extends TestCase {
 		$this->expectExceptionMessage('dataSource.type');
 		new ReportSectionSource(template: ['dataSource' => ['type' => 'logins', 'register' => 'zaken', 'schema' => 'meldingen']], section: []);
 	}
+
+	/**
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	public function testAnAuditTrailSourceMayDeclareAReferenceScopeAndOthersHaveNone(): void {
+		$scope = ['field' => 'changed.agentId', 'register' => 'hermiq', 'schema' => 'agent'];
+
+		$scoped = new ReportSectionSource(template: ['dataSource' => ['type' => 'auditTrail']], section: ['scope' => $scope]);
+		$plain  = new ReportSectionSource(template: ['dataSource' => ['type' => 'auditTrail']], section: []);
+
+		$this->assertSame($scope, $scoped->reference);
+		$this->assertNull($plain->reference);
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	public function testAScopeWithoutARecordedFieldOrATargetIsRefused(): void {
+		$bad = [
+			['field' => 'agentId', 'register' => 'hermiq', 'schema' => 'agent'],
+			['field' => 'changed.agentId', 'schema' => 'agent'],
+			['field' => 'changed.agentId', 'register' => 'hermiq'],
+			'changed.agentId',
+		];
+		foreach ($bad as $scope) {
+			try {
+				new ReportSectionSource(template: ['dataSource' => ['type' => 'auditTrail']], section: ['scope' => $scope]);
+				$this->fail('The scope should be refused: ' . json_encode($scope));
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString('`scope`', $e->getMessage());
+			}
+		}
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	public function testAScopeOnAnObjectSourceIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		new ReportSectionSource(
+			template: ['dataSource' => ['type' => 'objects', 'register' => 'zaken', 'schema' => 'meldingen']],
+			section: ['scope' => ['field' => 'changed.agentId', 'register' => 'hermiq', 'schema' => 'agent']]
+		);
+	}
 }

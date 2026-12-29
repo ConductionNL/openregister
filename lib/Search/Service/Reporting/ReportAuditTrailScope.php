@@ -62,6 +62,32 @@ class ReportAuditTrailScope {
 	}//end ids()
 
 	/**
+	 * The register and schema ids of the object a reference scope points at.
+	 *
+	 * @param ReportSectionSource $source The source; it MUST carry a reference scope.
+	 *
+	 * @return array{register: int, schema: int}
+	 *
+	 * @throws RuntimeException When the register or schema is not found.
+	 *
+	 * @spec openspec/changes/report-audit-recorded-fields/specs/rapportage-bi-export/spec.md#requirement-an-audit-trail-section-may-use-the-fields-an-entry-recorded
+	 */
+	public function referenceIds(ReportSectionSource $source): array {
+		$reference = $source->reference;
+		if ($reference === null) {
+			throw new RuntimeException('The source has no reference scope.');
+		}
+
+		try {
+			$pair = $this->lookup->resolvePair(registerRef: $reference['register'], schemaRef: $reference['schema']);
+		} catch (Exception $e) {
+			throw new RuntimeException($e->getMessage(), 0, $e);
+		}
+
+		return ['register' => (int)$pair['register']->getId(), 'schema' => (int)$pair['schema']->getId()];
+	}//end referenceIds()
+
+	/**
 	 * The ids, looked up: a schema within its register when both are named.
 	 *
 	 * @param ReportSectionSource $source The source.
