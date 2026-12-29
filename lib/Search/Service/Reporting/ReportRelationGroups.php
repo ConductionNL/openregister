@@ -133,37 +133,63 @@ class ReportRelationGroups {
 	public function pivot(ReportSectionSource $source, array $call): array {
 		$section = (array)$call['section'];
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
-		$field = self::metricField(metric: $metric, section: $section);
-		$fields = ['row' => (string)$section['groupBy'], 'column' => (string)$section['columnBy']];
-		$values = ['rows' => [], 'columns' => [], 'cells' => []];
-		$read = ['paths' => array_values($fields), 'field' => $field, 'filter' => $call['filter']];
-		foreach ($this->filledRows(source: $source, read: $read) as $row) {
-			$rowKey = self::groupKey(value: ($row[$fields['row']] ?? null));
-			$columnKey = self::groupKey(value: ($row[$fields['column']] ?? null));
-			$own = self::valueOf(row: $row, field: $field);
-			$values['rows'][$rowKey] = array_merge(($values['rows'][$rowKey] ?? []), $own);
-			$values['columns'][$columnKey] = array_merge(($values['columns'][$columnKey] ?? []), $own);
-			$values['cells'][$rowKey][$columnKey] = array_merge(($values['cells'][$rowKey][$columnKey] ?? []), $own);
-		}
-
+		$values = $this->pivotValues(source: $source, call: $call + ['field' => self::metricField(metric: $metric, section: $section)]);
 		$rowGroups = self::sorted(counts: self::aggregated(metric: $metric, values: $values['rows']));
 		$rowTotals = (new ReportSectionRows())->withListedRows(groups: $rowGroups, rows: ($section['rows'] ?? []));
 		$columnTotals = self::sorted(counts: self::aggregated(metric: $metric, values: $values['columns']));
+
+		return [
+			'rows' => array_column($rowTotals, 'key'),
+			'columns' => array_column($columnTotals, 'key'),
+			'cells' => self::cells(metric: $metric, values: $values['cells']),
+			'rowTotals' => $rowTotals,
+			'columnTotals' => $columnTotals,
+		];
+	}//end pivot()
+
+	/**
+	 * The pivot's cells: the metric per row and column value.
+	 *
+	 * @param string                                           $metric The metric.
+	 * @param array<string, array<string, list<int|float>>> $values The values per row and column key.
+	 *
+	 * @return list<array{row: string, column: string, value: int|float|null}>
+	 */
+	private static function cells(string $metric, array $values): array {
 		$cells = [];
-		foreach ($values['cells'] as $rowKey => $byColumn) {
+		foreach ($values as $rowKey => $byColumn) {
 			foreach (self::aggregated(metric: $metric, values: $byColumn) as $columnKey => $value) {
 				$cells[] = ['row' => (string)$rowKey, 'column' => (string)$columnKey, 'value' => $value];
 			}
 		}
 
-		return [
-			'rows' => array_column($rowTotals, 'key'),
-			'columns' => array_column($columnTotals, 'key'),
-			'cells' => $cells,
-			'rowTotals' => $rowTotals,
-			'columnTotals' => $columnTotals,
-		];
-	}//end pivot()
+		return $cells;
+	}//end cells()
+
+	/**
+	 * The values of a relation-path pivot per row, per column and per cell.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter, field}`: the section, the filter and the metric's field.
+	 *
+	 * @return array{rows: array<string, list<int|float>>, columns: array<string, list<int|float>>,
+	 *               cells: array<string, array<string, list<int|float>>>}
+	 */
+	private function pivotValues(ReportSectionSource $source, array $call): array {
+		$fields = ['row' => (string)$call['section']['groupBy'], 'column' => (string)$call['section']['columnBy']];
+		$values = ['rows' => [], 'columns' => [], 'cells' => []];
+		$read = ['paths' => array_values($fields), 'field' => $call['field'], 'filter' => $call['filter']];
+		foreach ($this->filledRows(source: $source, read: $read) as $row) {
+			$rowKey = self::groupKey(value: ($row[$fields['row']] ?? null));
+			$columnKey = self::groupKey(value: ($row[$fields['column']] ?? null));
+			$own = self::valueOf(row: $row, field: $call['field']);
+			$values['rows'][$rowKey] = array_merge(($values['rows'][$rowKey] ?? []), $own);
+			$values['columns'][$columnKey] = array_merge(($values['columns'][$columnKey] ?? []), $own);
+			$values['cells'][$rowKey][$columnKey] = array_merge(($values['cells'][$rowKey][$columnKey] ?? []), $own);
+		}
+
+		return $values;
+	}//end pivotValues()
 
 	/**
 	 * What one object adds to its group: `1` for a count, its field's number, or nothing when the field holds none.
@@ -222,12 +248,27 @@ class ReportRelationGroups {
 		}
 
 		$field = ($section['field'] ?? null);
-		if (is_string($field) === false || $field === '' || ReportRelationPaths::split(field: $field) !== null) {
+		if (self::isPlainField(field: $field) === false) {
 			throw new InvalidArgumentException('A section grouped by a relation path with metric "'.$metric.'" needs a plain "field" of its own objects');
 		}
 
 		return $field;
 	}//end metricField()
+
+	/**
+	 * Whether a section's `field` names a plain, non-empty field of its own objects.
+	 *
+	 * @param mixed $field The section's `field`.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true non-empty-string $field
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::split() is a pure parse of the name, without state.
+	 */
+	private static function isPlainField(mixed $field): bool {
+		return is_string($field) === true && $field !== '' && ReportRelationPaths::split(field: $field) === null;
+	}//end isPlainField()
 
 	/**
 	 * One group's metric over its values: the counted ones (count) or the field's numbers.
@@ -249,7 +290,8 @@ class ReportRelationGroups {
 		return match ($metric) {
 			AggregationQuery::METRIC_AVG => ((float)array_sum($values) / (float)count($values)),
 			AggregationQuery::METRIC_MIN => min($values),
-			default => max($values),
+			AggregationQuery::METRIC_MAX => max($values),
+			default => throw new InvalidArgumentException('A section grouped by a relation path does not support the metric "'.$metric.'"'),
 		};
 	}//end aggregate()
 
