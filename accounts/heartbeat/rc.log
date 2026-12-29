@@ -2116,9 +2116,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T22:55:17Z rc-8 run-end 41m reason:other: 45-minute window nearly used, review queue worked down stories:ConductionNL/openregister#17296,ConductionNL/openregister#20220,ConductionNL/versioniq#1467
 - 2026-12-29T22:30:25Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:08:04Z rc-1 end reviews: accepted pipelinq#6355; FIXED versioniq#1467, openregister#20374, #20387; CHANGES versioniq#1459, integriq#5715, openregister#21351, #20739; APPROVE openregister#20484; two posts refused by auto mode (shillinq#4621 FIXED, openregister#20223 APPROVE), both released unposted
+- 2026-12-29T23:08:04Z rc-1 run-end 37m reason:other: reviews and conflicts only, two review posts refused by auto mode and released; stopped after the queue items I could take in full stories:none
 2026-12-29T22:35:50Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:53:41Z rc-2 end reviews: pipelinq#6527 launchpad#5181 openregister#21530 humaniq#2115 pipelinq#6561 buildiq#2899 pipelinq#6349 approved
 - 2026-12-29T22:53:41Z rc-2 run-end 37m reason:other: late start (5 min); review claims lost on most queue items to siblings stories:none
 2026-12-29T23:04:05Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:13:10Z rc-6 run-end 14m reason:other: auto mode refused an accept of two handed-back PRs and a review post (learniq#4247, unclaimed) stories:none
+2026-12-29T23:10:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
