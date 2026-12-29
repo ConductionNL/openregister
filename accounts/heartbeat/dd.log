@@ -2630,3 +2630,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T13:19:05Z dd-5 end ConductionNL/openregister#21506 four PRs (#21559 helper exceptions, #21566 pure predicates, #21568 sync job and consent gate, #21561 rollback flag); claim kept
 - 2026-12-29T13:19:05Z dd-5 run-end 37m reason:other: story continued, next run continues it; review queue empty stories:ConductionNL/openregister#21506
 2026-12-29T13:21:30Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T13:28:09Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
