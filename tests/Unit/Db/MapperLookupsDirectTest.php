@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -118,15 +118,13 @@ class MapperLookupsDirectTest extends TestCase {
 	 * @return FederatedShareMapper
 	 */
 	private function shareMapper(): FederatedShareMapper {
-		return new FederatedShareMapper(
-			$this->database(),
-			new TenancyServices(
+		$db = $this->database();
+		return new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, new MapperTenancy(
+				$db,
 				$this->createMock(OrganisationMapper::class),
 				$this->createMock(IUserSession::class),
 				$this->createMock(IGroupManager::class)
-			),
-			$this->createMock(IAppConfig::class)
-		);
+			)), $this->createMock(IAppConfig::class));
 	}//end shareMapper()
 
 	/**

@@ -89,6 +89,8 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\EndNode
@@ -336,7 +338,7 @@ class FlowNodeFormSweepTest extends TestCase {
 
 			$type = $parameter->getType();
 			$this->assertTrue(
-				$type instanceof ReflectionNamedType && $type->isBuiltin() === false && $depth < 8,
+				$type instanceof ReflectionNamedType && $type->isBuiltin() === false && $depth < 10,
 				"{$class}: cannot build parameter \${$parameter->getName()}"
 			);
 			$args[] = $this->dependency(type: $type->getName(), depth: $depth);

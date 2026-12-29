@@ -119,12 +119,29 @@ class TypePerformerReferences implements IRepairStep {
 
 		$typing = new PerformerTyping(flows: $flows, kinds: $kinds);
 
+		$this->typeEveryFlow(flows: $flows, typing: $typing);
+
+		$output->info(sprintf('Typed %d stored performer(s).', $typing->rewritten()));
+		$typing->report(output: $output);
+
+	}//end run()
+
+	/**
+	 * Type the performers of every stored flow; a flow that cannot be typed is
+	 * logged and skipped, so it neither stops the rest nor fails the upgrade.
+	 *
+	 * @param FlowMapperInterface $flows  The flows.
+	 * @param PerformerTyping     $typing The typing that counts and reports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 */
+	private function typeEveryFlow(FlowMapperInterface $flows, PerformerTyping $typing): void {
 		foreach ((new EveryFlow(flows: $flows))->read() as $flow) {
 			try {
 				$typing->typeFlow(flow: $flow);
 			} catch (Throwable $e) {
-				// One unreadable flow must not stop the rest, and must not
-				// fail the upgrade.
 				$this->logger->warning(
 					message: '[TypePerformerReferences] Could not type flow "'
 						. (string)$flow->getUuid() . '": ' . $e->getMessage(),
@@ -132,9 +149,5 @@ class TypePerformerReferences implements IRepairStep {
 				);
 			}
 		}
-
-		$output->info(sprintf('Typed %d stored performer(s).', $typing->rewritten()));
-		$typing->report(output: $output);
-
-	}//end run()
+	}//end typeEveryFlow()
 }//end class

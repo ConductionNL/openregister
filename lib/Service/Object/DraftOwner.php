@@ -140,7 +140,7 @@ final class DraftOwner {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
-	public static function resolve(?IUser $subject, ?self $owner): ?self {
+	public static function resolve(IUser|null $subject, self|null $owner): self|null {
 		if ($owner !== null || $subject === null) {
 			return $owner;
 		}

@@ -132,7 +132,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	#[\Override]
-	public function enforce(?Register $register, ?Schema $schema): ?string {
+	public function enforce(Register|null $register, Schema|null $schema): string|null {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return null;
 		}
@@ -224,7 +224,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function annotated(?Register $register, ?Schema $schema): bool {
+	private function annotated(Register|null $register, Schema|null $schema): bool {
 		if ($schema !== null && $this->readsTrue(configuration: $schema->getConfiguration()) === true) {
 			return true;
 		}

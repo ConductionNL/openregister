@@ -44,10 +44,10 @@ use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
 use OCA\OpenRegister\Controller\Support\GdprRequestParams;
 use OCA\OpenRegister\Controller\Support\ProcessingLogAccess;
 use OCA\OpenRegister\Controller\Support\ProcessingLogPolicy;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ProcessingLogReadScope;
 use OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
@@ -97,13 +97,13 @@ class ProcessingLogController extends Controller {
 	 * @param IRequest                     $request             Active request.
 	 * @param ProcessingLogControllerServices $services Processing log store and the app config the policy reads.
 	 * @param ControllerSession            $session             Session, group manager and logger.
-	 * @param OrganisationServiceInterface $organisationService Org-scoping helper.
+	 * @param TenancyUserOrganisationsInterface $organisationService Org-scoping helper.
 	 */
 	public function __construct(
 		IRequest $request,
 		ProcessingLogControllerServices $services,
 		private readonly ControllerSession $session,
-		OrganisationServiceInterface $organisationService,
+		TenancyUserOrganisationsInterface $organisationService,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -255,16 +255,32 @@ class ProcessingLogController extends Controller {
 			return $rangeError;
 		}
 
-		$entries = $this->services->logMapper->findForSubject(
+		$period = ['from' => $from, 'to' => $to];
+		$entries = $this->subjectEntries(subject: $subject, scope: $scope + $period);
+
+		return new JSONResponse(data: $this->extractBody(subject: $subject, read: $period + ['entries' => $entries]));
+	}//end extract()
+
+	/**
+	 * The subject's reads within the period and organisation scope.
+	 *
+	 * @param array{idType: string, idValue: string}                                                       $subject The subject identifiers.
+	 * @param array{organisationId: ?string, includeConfidential: bool, from: ?DateTime, to: ?DateTime} $scope   The organisation scope,
+	 *                                                                                                           confidentiality and period.
+	 *
+	 * @return array<int, mixed> The reads.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function subjectEntries(array $subject, array $scope): array {
+		return $this->services->logMapper->findForSubject(
 			subject: new ProcessingLogSubject(type: $subject['idType'], value: $subject['idValue']),
 			scope: new ProcessingLogReadScope(
-				from: $from, to: $to,
+				from: $scope['from'], to: $scope['to'],
 				organisationId: $scope['organisationId'], includeConfidential: $scope['includeConfidential']
 			)
 		);
-
-		return new JSONResponse(data: $this->extractBody(subject: $subject, read: ['from' => $from, 'to' => $to, 'entries' => $entries]));
-	}//end extract()
+	}//end subjectEntries()
 
 	/**
 	 * The extract envelope.

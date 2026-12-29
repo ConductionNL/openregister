@@ -134,12 +134,17 @@ class UrnServiceMoveTest extends TestCase {
 			}
 		);
 
+		$logger = $this->createMock(LoggerInterface::class);
+		$urls   = $urls;
+
 		return new UrnService(
-			new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
-			$urls,
-			$config,
-			$this->createMock(LoggerInterface::class),
-			$trail
+			lookup: new \OCA\OpenRegister\Service\Urn\UrnCatalogLookup(
+				catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
+				logger: $logger
+			),
+			urlGenerator: $urls,
+			moves: new \OCA\OpenRegister\Service\Urn\UrnMoveTrail(trail: $trail, logger: $logger),
+			instance: new \OCA\OpenRegister\Service\Urn\UrnInstanceSlug(appConfig: $config, urlGenerator: $urls)
 		);
 	}
 

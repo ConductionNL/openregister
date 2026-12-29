@@ -18,6 +18,7 @@ use Exception;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -101,8 +102,8 @@ class MergeHandlerReportGoldenTest extends TestCase {
 
 		$byId = [self::SOURCE => $source, self::TARGET => $target, 'ref-1' => $referrer, 'ref-2' => $bystander];
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturnCallback(fn ($identifier): array => [
-			'object' => $byId[$identifier] ?? throw new Exception('not found'),
+		$magic->method('findAcross')->willReturnCallback(fn (MagicIdentifierFind $find): array => [
+			'object' => $byId[$find->identifier] ?? throw new Exception('not found'),
 			'register' => new Register(),
 			'schema' => new Schema(),
 		]);

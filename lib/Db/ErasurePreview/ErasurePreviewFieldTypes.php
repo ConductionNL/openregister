@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\ErasurePreview;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of an erasure preview, in registration order.
  *
@@ -30,25 +32,13 @@ namespace OCA\OpenRegister\Db\ErasurePreview;
 final class ErasurePreviewFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from erasure-preview-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'subject' => 'string',
-		'subjectType' => 'string',
-		'eraseMode' => 'string',
-		'requestId' => 'string',
-		'digest' => 'string',
-		'report' => 'json',
-		'outcome' => 'json',
-		'status' => 'string',
-		'createdBy' => 'string',
-		'approvedBy' => 'string',
-		'approvedAt' => 'datetime',
-		'consumedAt' => 'datetime',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/erasure-preview-field-types.json');
+	}//end types()
 }//end class

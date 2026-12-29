@@ -26,26 +26,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Exception\OfficeServerRequiredException;
-use OCA\OpenRegister\Exception\RegisterNotFoundException;
-use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Controller\Support\RecordPdfRefusals;
+use OCA\OpenRegister\Controller\Support\RecordPdfServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Export\ExportGateInterface;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportGateInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDownloadResponse;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -68,24 +62,53 @@ class RecordPdfController extends Controller {
 	public const PROFILE = 'record-pdf';
 
 	/**
+	 * The signed-in user.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Reads the record with the user's rights.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objectService;
+
+	/**
+	 * Renders the PDF.
+	 *
+	 * @var ExportService
+	 */
+	private readonly ExportService $exportService;
+
+	/**
+	 * Checks the export right.
+	 *
+	 * @var ExportGateInterface
+	 */
+	private readonly ExportGateInterface $exportGate;
+
+	/**
+	 * The refusals and the download of this export.
+	 *
+	 * @var RecordPdfRefusals
+	 */
+	private readonly RecordPdfRefusals $refusals;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request        The request.
-	 * @param IUserSession              $userSession    The signed-in user.
-	 * @param ObjectOperationsInterface $objectService  Reads the record with the user's rights.
-	 * @param ExportService             $exportService  Renders the PDF.
-	 * @param ExportGateInterface       $exportGate     Checks the export right.
-	 * @param LoggerInterface           $logger         Logs a failed export.
+	 * @param IRequest          $request  The HTTP request.
+	 * @param RecordPdfServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly IUserSession $userSession,
-		private readonly ObjectOperationsInterface $objectService,
-		private readonly ExportService $exportService,
-		private readonly ExportGateInterface $exportGate,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(IRequest $request, RecordPdfServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->userSession   = $services->userSession;
+		$this->objectService = $services->objectService;
+		$this->exportService = $services->exportService;
+		$this->exportGate    = $services->exportGate;
+		$this->refusals      = $services->refusals;
 	}//end __construct()
 
 	/**
@@ -107,14 +130,14 @@ class RecordPdfController extends Controller {
 	public function show(string $register, string $schema, string $id): Response {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
+			return $this->refusals()->notAuthenticated();
 		}
 
 		try {
 			$pair = $this->resolvePair(register: $register, schema: $schema);
 			return $this->exportTarget(target: self::withUser(pair: $pair, user: $user), id: $id);
 		} catch (Throwable $e) {
-			return $this->failureResponse(error: $e);
+			return $this->refusals()->forFailure(error: $e);
 		}
 	}//end show()
 
@@ -135,6 +158,15 @@ class RecordPdfController extends Controller {
 	}//end withUser()
 
 	/**
+	 * The refusals and download of this export.
+	 *
+	 * @return RecordPdfRefusals The helper.
+	 */
+	private function refusals(): RecordPdfRefusals {
+		return $this->refusals;
+	}//end refusals()
+
+	/**
 	 * The 404 or export refusal for the target, else its PDF download.
 	 *
 	 * @param array{register: mixed, schema: mixed, user: IUser}|null $target The register, schema and user, or null when not found.
@@ -145,7 +177,7 @@ class RecordPdfController extends Controller {
 	private function exportTarget(?array $target, string $id): Response {
 		$refusal = $this->exportRefusal(pair: $target);
 		if ($refusal !== null || $target === null) {
-			return $refusal ?? self::notFound();
+			return $refusal ?? $this->refusals()->notFound();
 		}
 
 		return $this->pdfDownload(target: $target, id: $id);
@@ -185,7 +217,7 @@ class RecordPdfController extends Controller {
 	 */
 	private function exportRefusal(?array $pair): ?Response {
 		if ($pair === null) {
-			return self::notFound();
+			return $this->refusals()->notFound();
 		}
 
 		return $this->exportGate->refusalFor(schema: $pair['schema'], profile: self::PROFILE, registerId: $pair['register']->getId());
@@ -207,57 +239,10 @@ class RecordPdfController extends Controller {
 			options: new ObjectFindOptions(register: $target['register']->getId(), schema: $target['schema']->getId())
 		);
 		if ($object === null) {
-			return self::notFound();
+			return $this->refusals()->notFound();
 		}
 
 		$pdf = $this->exportService->recordToPdf(object: $object, schema: $target['schema'], currentUser: $target['user']);
-		return new DataDownloadResponse($pdf, self::filename(name: $object->getName(), id: $id), 'application/pdf');
+		return $this->refusals()->download(pdf: $pdf, name: $object->getName(), id: $id);
 	}//end pdfDownload()
-
-	/**
-	 * The response for a failed export: 404 for an unreachable register, schema
-	 * or record, the office-server notice, else a logged 500.
-	 *
-	 * @param Throwable $error The failure.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private function failureResponse(Throwable $error): JSONResponse {
-		if ($error instanceof RegisterNotFoundException || $error instanceof SchemaNotInRegisterException || $error instanceof DoesNotExistException) {
-			return self::notFound();
-		}
-
-		if ($error instanceof OfficeServerRequiredException) {
-			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
-		}
-
-		$this->logger->error(message: '[RecordPdfController] Record PDF export failed', context: ['exception' => $error]);
-		return new JSONResponse(data: ['error' => 'The record could not be exported.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end failureResponse()
-
-	/**
-	 * The 404 for a register, schema or record the user cannot reach.
-	 *
-	 * @return JSONResponse
-	 */
-	private static function notFound(): JSONResponse {
-		return new JSONResponse(data: ['error' => 'Record not found'], statusCode: Http::STATUS_NOT_FOUND);
-	}//end notFound()
-
-	/**
-	 * The download's file name: the record's name, else its id, as safe characters.
-	 *
-	 * @param string|null $name The record's name.
-	 * @param string      $id   The record's id.
-	 *
-	 * @return string The file name, ending in .pdf.
-	 */
-	private static function filename(?string $name, string $id): string {
-		$base = trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) ($name ?? '')), '-.');
-		if ($base === '') {
-			$base = (string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $id);
-		}
-
-		return substr($base, 0, 120) . '.pdf';
-	}//end filename()
 }//end class

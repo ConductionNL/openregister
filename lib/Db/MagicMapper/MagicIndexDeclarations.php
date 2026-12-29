@@ -59,15 +59,15 @@ final class MagicIndexDeclarations {
 	 * and without an index each such filter reads the whole table. A property
 	 * opts out with `indexed: false`.
 	 *
-	 * @param Schema $schema         The schema.
-	 * @param string $propertyName   The property.
-	 * @param array  $propertyConfig The property definition.
+	 * @param Schema                     $schema   The schema.
+	 * @param array{0: string, 1: array} $property Pair of property name and property definition.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function wantsEqualityIndex(Schema $schema, string $propertyName, array $propertyConfig): bool {
+	public function wantsEqualityIndex(Schema $schema, array $property): bool {
+		[$propertyName, $propertyConfig] = $property;
 		if (in_array($propertyName, $schema->getRequired(), true) === false
 			&& ($propertyConfig['required'] ?? false) !== true
 		) {

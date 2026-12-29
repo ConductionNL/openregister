@@ -100,12 +100,7 @@ class ObjectCleanupListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectDeletedEvent) === false || (string)$event->getObject()->getUuid() === '') {
-			return;
-		}
-
-		// A soft-deleted object can be restored with its notes, tasks and links; they go with the permanent delete.
-		if ($event->isSoft() === true) {
+		if (self::isPermanentDelete(event: $event) === false) {
 			return;
 		}
 
@@ -121,6 +116,24 @@ class ObjectCleanupListener implements IEventListener {
 			$this->logCleanupFailure(objectUuid: (string)$object->getUuid(), failure: $failure);
 		}
 	}//end handle()
+
+	/**
+	 * Whether an event is the permanent delete of an object with a uuid. A soft-deleted object can be
+	 * restored with its notes, tasks and links, so they go with the permanent delete.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true ObjectDeletedEvent $event
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	private static function isPermanentDelete(Event $event): bool {
+		return $event instanceof ObjectDeletedEvent
+			&& (string) $event->getObject()->getUuid() !== ''
+			&& $event->isSoft() === false;
+	}//end isPermanentDelete()
 
 	/**
 	 * Log a cleanup that failed, without undoing the committed deletion.
