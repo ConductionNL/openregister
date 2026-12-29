@@ -64,7 +64,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScheduleService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidator::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowUnattributed::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]

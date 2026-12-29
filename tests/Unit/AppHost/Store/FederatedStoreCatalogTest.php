@@ -48,7 +48,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearch::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearchCache::class)]
-#[UsesClass(\OCA\OpenRegister\AppHost\Store\DeclaredShareableType::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\ShareableConfigCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
