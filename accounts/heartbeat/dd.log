@@ -2524,3 +2524,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T09:15:17Z dd-4 end ConductionNL/openregister#18065 two phpmd-baseline slices up for review: #21435 (ImportHandler magic tables) and #21443 (EntityRelationMapper guarded link)
 - 2026-12-29T09:15:17Z dd-4 run-end 40m reason:other: 45-minute window used; review queue empty, two cleanup slices opened stories:ConductionNL/openregister#18065,ConductionNL/openregister#21396
 2026-12-29T09:14:15Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:21:30Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
