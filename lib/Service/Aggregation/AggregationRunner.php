@@ -3082,7 +3082,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		$this->addNativeFilterPredicates(query: $query, filter: $request->spec['filter']);
+		$this->addNativeFilterPredicates(query: $query, filter: $request->spec['filter'], schema: $request->schema);
 		return $query;
 	}//end nativeQueryFor()
 
@@ -3381,6 +3381,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @param NativeAggregationQuery $query  The query being built
 	 * @param array                  $filter The filter map, already checked by nativeFilterSupported()
+	 * @param Schema                 $schema The schema, whose declared properties decide what `id` and `uuid` name
 	 *
 	 * @return void
 	 *
@@ -3388,12 +3389,35 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function addNativeFilterPredicates(NativeAggregationQuery $query, array $filter): void {
+	private function addNativeFilterPredicates(NativeAggregationQuery $query, array $filter, Schema $schema): void {
+		$declared = $schema->getProperties();
 		foreach ($filter as $name => $value) {
-			$column = $query->quoted(column: $this->sanitizeColumnName(name: (string) $name));
+			$column = $query->quoted(column: $this->nativeFilterColumn(name: (string) $name, declared: $declared));
 			$this->addNativeFilterPredicate(target: new NativeFilterColumn(query: $query, column: $column), value: $value);
 		}
 	}//end addNativeFilterPredicates()
+
+	/**
+	 * The table column a filter key names.
+	 *
+	 * An `id` or `uuid` key the schema does not declare names the object's identifier, which the
+	 * table keeps in `_uuid` (the list path lifts it the same way, see IdentifierFilterLift). Left
+	 * as `id` it named no column, the statement failed and the figure came from the PHP path.
+	 *
+	 * @param string               $name     The filter key.
+	 * @param array<string, mixed> $declared The schema's declared properties.
+	 *
+	 * @return string The sanitised column name.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function nativeFilterColumn(string $name, array $declared): string {
+		if (in_array($name, ['id', 'uuid'], true) === true && isset($declared[$name]) === false) {
+			return '_uuid';
+		}
+
+		return $this->sanitizeColumnName(name: $name);
+	}//end nativeFilterColumn()
 
 	/**
 	 * Add the predicate of one filter entry: a null check, a scalar
