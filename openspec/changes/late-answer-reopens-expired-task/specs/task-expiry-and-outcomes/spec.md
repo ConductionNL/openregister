@@ -4,6 +4,8 @@
 
 A task whose outcome is `expired` SHALL be reopened and completed as `received` when its assignee answers through `completeLate`, so the task stays the only record. Any other terminal task SHALL stay closed.
 
+@e2e exclude a task-service verb with no route or screen yet (this story adds none); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskServiceLateAnswerTest
+
 #### Scenario: A late answer completes an expired task
 
 - **GIVEN** a task whose outcome is `expired`
