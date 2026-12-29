@@ -1993,5 +1993,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T17:10:30Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:17:40Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:36:16Z rc-2 start
+2026-12-29T17:42:39Z rc-3 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T17:53:36Z rc-3 run-end 12m reason:other: auto mode refused a git fetch in a clone whose remote carried the PAT in its URL; review of openregister#21683 unclaimed (conflict with main unresolved) stories:none
+2026-12-29T17:50:18Z rc-7 end ConductionNL/keepiq#2962 existing-team-folder move, per-vault summary, merge confirm, docs and all 36 locales pushed (head ec10b7f); Playwright test and PR next, claim kept
+- 2026-12-29T17:50:18Z rc-7 run-end 41m reason:other: next item would not fit, story continued with claim kept; reviews posted openregister#17318 planninq#1992 versioniq#1529 versioniq#1528 versioniq#1527 stories:ConductionNL/keepiq#2962
 2026-12-29T17:49:20Z rc-8 end ConductionNL/launchpad#4672 15 PR reviews approved; slice PR launchpad#5160 (kvk-kcc-board-flags spec names its tests)
 - 2026-12-29T17:49:20Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/launchpad#4672
+2026-12-29T17:56:43Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
