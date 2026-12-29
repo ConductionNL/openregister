@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use DateTimeImmutable;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportMoment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins ReportMoment::of and that ReportDateDifference::moment delegates.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportMoment
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMoment::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class)]
 final class ReportMomentTest extends TestCase {
 
 	/**

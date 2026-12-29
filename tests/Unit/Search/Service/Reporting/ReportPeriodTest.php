@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportPeriod
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
 final class ReportPeriodTest extends TestCase {
 
 	public function testThePreviousYearOfALeapFebruaryStaysInFebruary(): void {
