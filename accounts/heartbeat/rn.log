@@ -1681,3 +1681,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T20:33:47Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:46:58Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T21:24:33Z rn-3 end ConductionNL/thematiq#3757 slices baarn-people-rows (#4148) and zuiddrecht-warning-text (#4150); accepted stackiq#3527; reviewed pipelinq#6555, larpinq#1671, versioniq#1535, launchpad#5204, launchpad#5202, portaliq#5918, openregister#21812 (approve), opencatalogi#4103 (fixed)
+- 2026-12-29T21:24:33Z rn-3 run-end 42m reason:other: review queue contended, time used stories:ConductionNL/thematiq#3757
