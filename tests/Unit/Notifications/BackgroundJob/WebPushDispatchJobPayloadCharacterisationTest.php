@@ -14,15 +14,15 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\BackgroundJob;
 use OCA\OpenRegister\Notifications\BackgroundJob\WebPushDispatchJob;
 use OCA\OpenRegister\Notifications\Service\WebPush\WebPushService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact Service-Worker payload built from a job argument.
- *
- * @covers \OCA\OpenRegister\Notifications\BackgroundJob\WebPushDispatchJob
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\WebPushDispatchJob::class)]
 class WebPushDispatchJobPayloadCharacterisationTest extends TestCase
 {
 

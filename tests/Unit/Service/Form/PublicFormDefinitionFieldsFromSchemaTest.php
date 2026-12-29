@@ -22,11 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\PublicFormDefinition;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\Form\PublicFormDefinition::class)]
+#[CoversMethod(\OCA\OpenRegister\Service\Form\PublicFormDefinition::class, 'fieldsFromSchema')]
 #[UsesClass(\OCA\OpenRegister\Service\Form\PublicFormDefinition::class)]
 final class PublicFormDefinitionFieldsFromSchemaTest extends TestCase {
 
