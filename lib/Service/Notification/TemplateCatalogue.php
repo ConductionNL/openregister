@@ -41,4 +41,24 @@ final class TemplateCatalogue {
 		public readonly ?array $shipped = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The platform's own inventory and shipped texts, read once per process from notification-templates.json.
+	 *
+	 * Every event the platform raises and what it can put in a message (the inventory, not the texts), and
+	 * the shipped Dutch and English subject and body per event. An event with no shipped text is a gap.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
+	 */
+	public static function platform(): self {
+		static $platform = null;
+		if ($platform === null) {
+			$data     = json_decode((string) file_get_contents(__DIR__ . '/notification-templates.json'), true, 16, JSON_THROW_ON_ERROR);
+			$platform = new self(events: $data['events'], shipped: $data['shipped']);
+		}
+
+		return $platform;
+	}//end platform()
 }//end class

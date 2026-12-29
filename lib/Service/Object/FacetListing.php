@@ -39,62 +39,6 @@ final class FacetListing {
 	use MagicColumnNameTrait;
 
 	/**
-	 * The metadata fields a facet can be built on, with their index field and type.
-	 *
-	 * @var array<string, array{title: string, description: string, data_type: string, index_field: string, index_type: string, enabled: bool}>
-	 */
-	private const METADATA_DEFINITIONS = [
-		'register' => [
-			'title' => 'Register',
-			'description' => 'metadata field: Register',
-			'data_type' => 'integer',
-			'index_field' => 'self_register',
-			'index_type' => 'pint',
-			'enabled' => false,
-		],
-		'schema' => [
-			'title' => 'Type',
-			'description' => 'metadata field: Schema',
-			'data_type' => 'integer',
-			'index_field' => 'self_schema',
-			'index_type' => 'pint',
-			'enabled' => true,
-		],
-		'organisation' => [
-			'title' => 'Leverancier',
-			'description' => 'metadata field: Organisation',
-			'data_type' => 'string',
-			'index_field' => 'self_organisation',
-			'index_type' => 'string',
-			'enabled' => true,
-		],
-		'owner' => [
-			'title' => 'Owner',
-			'description' => 'metadata field: Owner',
-			'data_type' => 'string',
-			'index_field' => 'self_owner',
-			'index_type' => 'string',
-			'enabled' => true,
-		],
-		'created' => [
-			'title' => 'Created',
-			'description' => 'metadata field: Created',
-			'data_type' => 'datetime',
-			'index_field' => 'self_created',
-			'index_type' => 'pdate',
-			'enabled' => false,
-		],
-		'updated' => [
-			'title' => 'Updated',
-			'description' => 'metadata field: Updated',
-			'data_type' => 'datetime',
-			'index_field' => 'self_updated',
-			'index_type' => 'pdate',
-			'enabled' => false,
-		],
-	];
-
-	/**
 	 * The entries so far, by response key.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -163,6 +107,23 @@ final class FacetListing {
 	}//end addMetadataFacets()
 
 	/**
+	 * The metadata fields a facet can be built on, with their index field and type, read once
+	 * per process from facet-metadata-definitions.json beside this class.
+	 *
+	 * @return array<string, array{title: string, description: string, data_type: string, index_field: string, index_type: string, enabled: bool}>
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-metadata-facets-via-self-namespace
+	 */
+	public static function definitions(): array {
+		static $definitions = null;
+		if ($definitions === null) {
+			$definitions = json_decode((string) file_get_contents(__DIR__ . '/facet-metadata-definitions.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $definitions;
+	}//end definitions()
+
+	/**
 	 * The definition of a metadata field; a field without one is an enabled string facet.
 	 *
 	 * @param int|string $field The metadata field.
@@ -172,7 +133,7 @@ final class FacetListing {
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-metadata-facets-via-self-namespace
 	 */
 	private function metadataDefinition(int|string $field): array {
-		return self::METADATA_DEFINITIONS[$field] ?? [
+		return self::definitions()[$field] ?? [
 			'title' => ucfirst($field),
 			'description' => 'metadata field: ' . ucfirst($field),
 			'data_type' => 'string',

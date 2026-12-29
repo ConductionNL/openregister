@@ -22,9 +22,11 @@
 
 namespace OCA\OpenRegister\Mcp\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Event\AgentCreatedEvent;
 use OCA\OpenRegister\Event\AgentDeletedEvent;
 use OCA\OpenRegister\Event\AgentUpdatedEvent;
@@ -34,13 +36,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
-use OCA\OpenRegister\Db\MultiTenancyTrait;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\QueryPage;
 use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
 
@@ -64,21 +60,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class AgentMapper extends QBMapper implements AgentMapperInterface {
-	use MultiTenancyTrait;
-
 	/**
-	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 * Multi-tenancy and RBAC checks, bound to this table (Core's port).
 	 *
-	 * @var LoggerInterface|null
+	 * @var MapperTenancyInterface
 	 */
-	protected ?LoggerInterface $logger = null;
-
-	/**
-	 * App configuration the tenancy traits read when the host has one; this mapper injects none, so it stays null.
-	 *
-	 * @var IAppConfig|null
-	 */
-	protected ?IAppConfig $appConfig = null;
+	private MapperTenancyInterface $tenancy;
 
 	/**
 	 * Event dispatcher for dispatching agent events
@@ -90,23 +77,17 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	/**
 	 * Constructor
 	 *
-	 * The organisation mapper, user session and group manager are the
-	 * multi-tenancy and RBAC inputs MultiTenancyTrait reads; they stay direct
-	 * parameters (access guards are never bundled) and are promoted.
-	 *
-	 * @param AgentMapperPlatform         $platform           Database connection and event dispatcher
-	 * @param OrganisationMapperInterface $organisationMapper Organisation mapper, for multi-tenancy
-	 * @param IUserSession                $userSession        User session, for the current user
-	 * @param IGroupManager               $groupManager       Group manager, for RBAC
+	 * @param AgentMapperPlatform    $platform Database connection and event dispatcher
+	 * @param MapperTenancyInterface $tenancy  Multi-tenancy and RBAC checks (Core's port)
 	 */
 	public function __construct(
 		AgentMapperPlatform $platform,
-		protected OrganisationMapperInterface $organisationMapper,
-		private IUserSession $userSession,
-		private IGroupManager $groupManager,
+		MapperTenancyInterface $tenancy,
 	) {
 		parent::__construct(db: $platform->db, tableName: 'openregister_agents', entityClass: Agent::class);
 		$this->eventDispatcher = $platform->eventDispatcher;
+		// No app config and no logger: this mapper never handed the trait either, so the port gets none.
+		$this->tenancy = $tenancy->forTable(tableName: 'openregister_agents');
 	}//end __construct()
 
 	/**
@@ -158,7 +139,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @throws \Exception If user doesn't have read permission
 	 */
 	private function findOneBy(string $column, int|string $value): Agent {
-		$this->verifyRbacPermission(action: 'read', entityType: 'agent');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'agent');
 
 		$type = IQueryBuilder::PARAM_STR;
 		if (is_int($value) === true) {
@@ -170,7 +151,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 			->from($this->tableName)
 			->where($qb->expr()->eq($column, $qb->createNamedParameter($value, $type)));
 
-		$this->applyOrganisationFilter(qb: $qb, columnName: 'organisation', allowNullOrg: true);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(columnName: 'organisation', allowNullOrg: true));
 
 		return $this->findEntity(query: $qb);
 	}//end findOneBy()
@@ -195,7 +176,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 */
 	#[\Override]
 	public function findByOrganisation(AgentAudience $audience, ListQuery $page): array {
-		$this->verifyRbacPermission(action: 'read', entityType: 'agent');
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'agent');
 		$query = $this->organisationPage(
 			organisationUuid: $audience->organisationUuid,
 			page: new QueryPage(limit: $page->limitOrNull(), offset: $page->offset)
@@ -325,22 +306,35 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		array|null $order = [],
 		int|null $limit = null,
 	): array {
-		if (is_int($query) === true) {
-			$limit = $query;
-			$query = null;
-		}
-
-		$query ??= new ListQuery(
-			limit: ($limit ?? ListQuery::UNBOUNDED),
-			offset: $offset,
-			filters: ($filters ?? []),
-			sort: ($order ?? [])
-		);
-		$this->verifyRbacPermission(action: 'read', entityType: 'agent');
+		$query = self::listQueryOf(query: $query, positional: ['offset' => $offset, 'filters' => $filters, 'order' => $order, 'limit' => $limit]);
+		$this->tenancy->verifyRbacPermission(action: 'read', entityType: 'agent');
 		$qb = $this->filteredQuery(filters: $query->filters, order: $query->sort);
 		(new QueryPage(limit: $query->limitOrNull(), offset: $query->offset))->applyTo(qb: $qb);
 		return $this->findInOrganisation(qb: $qb);
 	}//end findAll()
+
+	/**
+	 * The ListQuery findAll() reads: the one given, else one from the release's
+	 * positional arguments. An int in the first slot is the positional `$limit`
+	 * and wins over a `$limit` passed by name.
+	 *
+	 * @param ListQuery|int|null   $query      The ListQuery, the positional limit, or null.
+	 * @param array<string, mixed> $positional The offset, filters, order and limit arguments.
+	 *
+	 * @return ListQuery The query.
+	 */
+	private static function listQueryOf(ListQuery|int|null $query, array $positional): ListQuery {
+		if ($query instanceof ListQuery) {
+			return $query;
+		}
+
+		return new ListQuery(
+			limit: ($query ?? $positional['limit'] ?? ListQuery::UNBOUNDED),
+			offset: $positional['offset'],
+			filters: ($positional['filters'] ?? []),
+			sort: ($positional['order'] ?? [])
+		);
+	}//end listQueryOf()
 
 	/**
 	 * An agent query with the filters and order applied.
@@ -374,11 +368,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Agent>
 	 */
 	private function findInOrganisation(IQueryBuilder $qb): array {
-		$this->applyOrganisationFilter(
-			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true
-		);
+		$this->tenancy->applyOrganisationScope(qb: $qb, options: new OrganisationFilterOptions(columnName: 'organisation', allowNullOrg: true));
 
 		return $this->findEntities(query: $qb);
 	}//end findInOrganisation()
@@ -417,7 +407,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	#[\Override]
 	public function insert(Entity $entity): Agent {
 		// Verify RBAC permission to create.
-		$this->verifyRbacPermission(
+		$this->tenancy->verifyRbacPermission(
 			action: 'create',
 			entityType: 'agent'
 		);
@@ -431,7 +421,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		}
 
 		// Auto-set organisation from active session.
-		$this->setOrganisationOnCreate(entity: $entity);
+		$this->tenancy->setOrganisationOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
 
@@ -474,13 +464,13 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	#[\Override]
 	public function update(Entity $entity): Agent {
 		// Verify RBAC permission to update.
-		$this->verifyRbacPermission(
+		$this->tenancy->verifyRbacPermission(
 			action: 'update',
 			entityType: 'agent'
 		);
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		// Get old state before update.
 		$oldEntity = $this->find(id: $entity->getId());
@@ -508,13 +498,13 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
-		$this->verifyRbacPermission(
+		$this->tenancy->verifyRbacPermission(
 			action: 'delete',
 			entityType: 'agent'
 		);
 
 		// Verify user has access to this organisation.
-		$this->verifyOrganisationAccess(entity: $entity);
+		$this->tenancy->verifyOrganisationAccess(entity: $entity);
 
 		$entity = parent::delete(entity: $entity);
 
@@ -550,7 +540,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	#[\Override]
 	public function count(?array $filters = []): int {
 		// Verify RBAC permission to read.
-		$this->verifyRbacPermission(
+		$this->tenancy->verifyRbacPermission(
 			action: 'read',
 			entityType: 'agent'
 		);
@@ -563,7 +553,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 		$this->applyAgentFilters(qb: $qb, filters: $filters);
 
 		// Apply organisation filter (all users including admins must have active org).
-		$this->applyOrganisationFilter(qb: $qb);
+		$this->tenancy->applyOrganisationScope(qb: $qb);
 
 		return (int)$qb->executeQuery()->fetchOne();
 	}//end count()
@@ -578,7 +568,7 @@ class AgentMapper extends QBMapper implements AgentMapperInterface {
 	 *
 	 * @return void
 	 */
-	private function applyAgentFilters(IQueryBuilder $qb, ?array $filters): void {
+	private function applyAgentFilters(IQueryBuilder $qb, array|null $filters): void {
 		foreach ($filters ?? [] as $field => $value) {
 			if ($value === null || $field === '_route') {
 				continue;

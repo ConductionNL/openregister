@@ -53,7 +53,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @var SharedMasterDataServiceInterface|null
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	private ?SharedMasterDataServiceInterface $sharedMasterData = null;
 
@@ -101,7 +101,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return array<int, int> Row ids readable through a share.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function sharedMasterDataIds(array $activeOrgUuids): array {
 		if ($activeOrgUuids === []) {
@@ -121,7 +121,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return TenantLogRedactorInterface The redactor, with the app config when there is one.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function tenantLogRedactor(): TenantLogRedactorInterface {
 		return TenancyCollaborators::tenantLogRedactor(appConfig: $this->tenancyAppConfig());
@@ -140,7 +140,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function warnRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
@@ -158,7 +158,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function infoRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
@@ -175,7 +175,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return array|null The line's context, or null to write nothing.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function redactedLine(array $context): ?array {
 		if ($this->tenancyLogger() === null) {
@@ -199,7 +199,7 @@ trait TenancyIdentityTrait {
 	 *
 	 * @return IAppConfig|null The app config, or null.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function tenancyAppConfig(): ?IAppConfig {
 		// Dynamic name on purpose: the property is declared by only some hosts.

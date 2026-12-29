@@ -80,13 +80,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		parent::setUp();
 		$this->sequences = $this->createMock(SequenceService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$this->createMock(LoggerInterface::class),
-			// The real gate: it decides what a draft is held from, here as after a write.
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$this->listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $this->createMock(LoggerInterface::class)), new RunningNumbers($this->sequences), $this->createMock(LoggerInterface::class)), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 	}//end setUp()
 
@@ -206,12 +200,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 			->with('[GeneratedIdentifierListener] schema 777 not readable: schema gone');
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema gone'));
 		$this->sequences->expects($this->never())->method('reserveNext');
-		$listener = new GeneratedIdentifierListener(
-			$this->schemaMapper,
-			new RunningNumbers($this->sequences),
-			$logger,
-			new ObjectEventGate($this->createMock(IEventDispatcher::class))
-		);
+		$listener = new GeneratedIdentifierListener(new \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer(new \OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations($this->schemaMapper, $logger), new RunningNumbers($this->sequences), $logger), new ObjectEventGate($this->createMock(IEventDispatcher::class)));
 
 		$unreadable = $this->objectWith(body: ['title' => 'A case']);
 		$listener->handle(new ObjectCreatingEvent($unreadable));

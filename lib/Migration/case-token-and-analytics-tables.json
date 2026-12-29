@@ -1,0 +1,192 @@
+{
+    "tables": {
+        "openregister_case_tokens": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "token": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "label": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "expires_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "revoked_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_casetok_token": [
+                    [
+                        "token"
+                    ],
+                    true
+                ],
+                "idx_or_casetok_object": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_analytics_series": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "series_key": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "chart_type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 32,
+                        "default": "line"
+                    }
+                ],
+                "labels": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "datasets": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "visibility": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "private"
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_anaser_key": [
+                    [
+                        "series_key"
+                    ],
+                    true
+                ],
+                "idx_or_anaser_scope": [
+                    [
+                        "register_id",
+                        "schema_id"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

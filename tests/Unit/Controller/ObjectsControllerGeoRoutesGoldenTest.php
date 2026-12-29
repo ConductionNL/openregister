@@ -271,6 +271,10 @@ class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 			$this->calls[] = ['applyAll' => [$rows, $filters]];
 			return array_slice($rows, 0, 1);
 		});
+		$applier->method('nearestFirst')->willReturnCallback(function (array $rows, array $filters): array {
+			$this->calls[] = ['nearestFirst' => [$rows, $filters]];
+			return $rows;
+		});
 		return $applier;
 	}
 

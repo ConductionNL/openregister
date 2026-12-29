@@ -21,13 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Listener;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule;
-use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Search\Service\SearchAnnotationValidators;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -40,7 +37,7 @@ use Psr\Log\LoggerInterface;
  * The annotation is advisory: the schema still stores objects, the aggregation
  * simply won't be runnable, so a fault is logged and recorded, never refused.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec exclude schema save plumbing moved out of SchemaMapper, not a capability of its own
  */
@@ -67,20 +64,11 @@ final class AggregationDeclarationCheckListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
-		$logger = $this->logger;
-		$event->add(
-			check: new PositionedDeclarationCheck(
-				position: SchemaDeclarationOrder::AGGREGATIONS,
-				check: static fn (Schema $schema, DiscardedAnnotations $discarded) => (new AdvisoryAnnotationChecks(
-					logger: $logger,
-					discarded: $discarded
-				))->checkContributed(schema: $schema, rule: self::rule())
-			)
-		);
+		$event->addContributedAt(position: SchemaDeclarationOrder::AGGREGATIONS, rule: self::rule(), logger: $this->logger);
 	}//end handle()
 
 	/**

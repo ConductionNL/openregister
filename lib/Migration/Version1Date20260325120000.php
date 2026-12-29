@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -40,6 +39,12 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20260325120000 extends SimpleMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the file action columns it adds (name => [type, options]).
+	 */
+	private const DATA_FILE = __DIR__ . '/file-action-columns.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -48,9 +53,6 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	 * @param array $options Migration options
 	 *
 	 * @return ISchemaWrapper|null The updated schema or null if no changes
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -62,106 +64,34 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable($tableName);
-		$changed = false;
-
-		// Add description column for metadata enrichment.
-		if ($table->hasColumn('description') === false) {
-			$table->addColumn(
-				'description',
-				Types::TEXT,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'File description for metadata enrichment',
-				]
-			);
-			$output->info("Added 'description' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add category column for file classification.
-		if ($table->hasColumn('category') === false) {
-			$table->addColumn(
-				'category',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 255,
-					'default' => null,
-					'comment' => 'File category for classification and filtering',
-				]
-			);
-			$output->info("Added 'category' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add locked_by column for file locking.
-		if ($table->hasColumn('locked_by') === false) {
-			$table->addColumn(
-				'locked_by',
-				Types::STRING,
-				[
-					'notnull' => false,
-					'length' => 64,
-					'default' => null,
-					'comment' => 'User ID who locked the file',
-				]
-			);
-			$output->info("Added 'locked_by' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add locked_at column for lock timestamp.
-		if ($table->hasColumn('locked_at') === false) {
-			$table->addColumn(
-				'locked_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when the file lock was acquired',
-				]
-			);
-			$output->info("Added 'locked_at' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add lock_expires column for TTL-based lock expiry.
-		if ($table->hasColumn('lock_expires') === false) {
-			$table->addColumn(
-				'lock_expires',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-					'default' => null,
-					'comment' => 'Timestamp when the file lock expires (TTL)',
-				]
-			);
-			$output->info("Added 'lock_expires' column to {$tableName}");
-			$changed = true;
-		}
-
-		// Add download_count column for download tracking.
-		if ($table->hasColumn('download_count') === false) {
-			$table->addColumn(
-				'download_count',
-				Types::INTEGER,
-				[
-					'notnull' => true,
-					'default' => 0,
-					'comment' => 'Cached download count for audit and analytics',
-				]
-			);
-			$output->info("Added 'download_count' column to {$tableName}");
-			$changed = true;
-		}
-
-		if ($changed === false) {
+		if ($this->addMissingColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output) === false) {
 			$output->info("All file action columns already exist on {$tableName}, skipping");
-			return $schema;
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each file action column the table lacks.
+	 *
+	 * @param mixed   $table     The files table.
+	 * @param string  $tableName The table name, for the output.
+	 * @param IOutput $output    Migration output
+	 *
+	 * @return bool True when at least one column was added.
+	 */
+	private function addMissingColumns($table, string $tableName, IOutput $output): bool {
+		$changed = false;
+		foreach ((new MigrationData())->read(file: self::DATA_FILE)['file_action_columns'] as $name => [$type, $spec]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $spec);
+			$output->info("Added '{$name}' column to {$tableName}");
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

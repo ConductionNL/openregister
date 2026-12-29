@@ -29,15 +29,15 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\QualityAuditActions;
+use OCA\OpenRegister\Controller\Support\QualityAuditControllerServices;
+use OCA\OpenRegister\Controller\Support\QualityAuditLookup;
 use OCA\OpenRegister\Db\QualityAudit;
-use OCA\OpenRegister\Db\QualityAuditRun;
+use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
-use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,22 +65,53 @@ class QualityAuditController extends Controller {
 	private const MAX_PAGE = 500;
 
 	/**
+	 * The administrator check.
+	 *
+	 * @var AdministratorOnlyGate
+	 */
+	private readonly AdministratorOnlyGate $gate;
+
+	/**
+	 * The audits.
+	 *
+	 * @var QualityAuditService
+	 */
+	private readonly QualityAuditService $service;
+
+	/**
+	 * The audit and run lookups.
+	 *
+	 * @var QualityAuditStores
+	 */
+	private readonly QualityAuditStores $stores;
+
+	/**
+	 * The actions done as the acting user.
+	 *
+	 * @var QualityAuditActions
+	 */
+	private readonly QualityAuditActions $actions;
+
+	/**
+	 * Finds the audit or run an id names, for an administrator.
+	 *
+	 * @var QualityAuditLookup
+	 */
+	private readonly QualityAuditLookup $lookup;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest              $request     The request.
-	 * @param AdministratorOnlyGate $gate        The administrator check.
-	 * @param QualityAuditService   $service     The audits.
-	 * @param QualityAuditStores    $stores      The audit and run lookups.
-	 * @param QualityAuditActions    $actions     The actions done as the acting user.
+	 * @param IRequest                       $request  The HTTP request.
+	 * @param QualityAuditControllerServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly AdministratorOnlyGate $gate,
-		private readonly QualityAuditService $service,
-		private readonly QualityAuditStores $stores,
-		private readonly QualityAuditActions $actions,
-	) {
+	public function __construct(IRequest $request, QualityAuditControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->gate    = $services->gate;
+		$this->service = $services->service;
+		$this->stores  = $services->stores;
+		$this->actions = $services->actions;
+		$this->lookup  = new QualityAuditLookup(gate: $services->gate, stores: $services->stores, forbidden: self::ADMIN_ONLY);
 	}//end __construct()
 
 	/**
@@ -128,7 +159,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function show(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -149,7 +180,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -168,7 +199,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function destroy(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -189,7 +220,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function run(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -208,7 +239,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function runs(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -227,7 +258,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failures(int $id): JSONResponse {
-		$run = $this->auditRun(id: $id);
+		$run = $this->lookup->run(id: $id);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
@@ -251,7 +282,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failuresCsv(int $id): DataDownloadResponse|JSONResponse {
-		$run = $this->auditRun(id: $id);
+		$run = $this->lookup->run(id: $id);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
@@ -281,46 +312,6 @@ class QualityAuditController extends Controller {
 
 		return $this->actions->save(input: $input, existing: $existing);
 	}//end saved()
-
-	/**
-	 * The audit an id names, for an administrator.
-	 *
-	 * @param int $id The audit id.
-	 *
-	 * @return QualityAudit|JSONResponse The audit, or the refusal.
-	 */
-	private function audit(int $id): QualityAudit|JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->stores->audits->find(id: $id);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Quality audit not found'], statusCode: 404);
-		}
-	}//end audit()
-
-	/**
-	 * The run an id names, for an administrator.
-	 *
-	 * @param int $id The run id.
-	 *
-	 * @return QualityAuditRun|JSONResponse The run, or the refusal.
-	 */
-	private function auditRun(int $id): QualityAuditRun|JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->stores->runs->find(id: $id);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Quality audit run not found'], statusCode: 404);
-		}
-	}//end auditRun()
 
 	/**
 	 * The page the request asks for, capped.

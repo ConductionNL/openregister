@@ -338,7 +338,7 @@ class FlowNodeFormSweepTest extends TestCase {
 
 			$type = $parameter->getType();
 			$this->assertTrue(
-				$type instanceof ReflectionNamedType && $type->isBuiltin() === false && $depth < 8,
+				$type instanceof ReflectionNamedType && $type->isBuiltin() === false && $depth < 10,
 				"{$class}: cannot build parameter \${$parameter->getName()}"
 			);
 			$args[] = $this->dependency(type: $type->getName(), depth: $depth);

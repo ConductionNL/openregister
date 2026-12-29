@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -50,23 +49,7 @@ use Throwable;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class ObjectFileAccess implements ObjectFileRightsInterface {
-
-	/**
-	 * The file verbs; a block naming any of them opts its schema in.
-	 *
-	 * @var array<int, string>
-	 */
-	public const FILE_VERBS = [self::READ_FILES, self::ADD_FILES, self::DELETE_FILES];
-
-	/**
-	 * The matrix key that declares whether a schema is in the file-verb regime
-	 * through its matrix. A `rowsFrom` matrix is in it unless this is false,
-	 * so a provider that fails cannot take the regime away with its rows.
-	 *
-	 * @var string
-	 */
-	public const MATRIX_FILE_VERBS = 'fileVerbs';
+class ObjectFileAccess implements ObjectFileAccessInterface {
 
 	/**
 	 * Constructor.
@@ -95,28 +78,38 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function readable(ObjectRef $ref): ObjectEntity {
-		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
-				_rbac: true,
-				_multitenancy: true
-			));
-		} catch (Throwable $e) {
-			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
-		}
-
-		if ($object instanceof ObjectEntity === false) {
-			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
-		}
-
-		if ($this->mayUseFiles(object: $object, verb: self::READ_FILES) === false) {
+		$object = $this->findForRead(ref: $ref);
+		if ($object instanceof ObjectEntity === false
+			|| $this->mayUseFiles(object: $object, verb: self::READ_FILES) === false
+		) {
 			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE);
 		}
 
 		return $object;
 	}//end readable()
+
+	/**
+	 * The object an ObjectRef names, found under RBAC and multitenancy; any failure reads as not readable.
+	 *
+	 * @param ObjectRef $ref The register, schema and object references from the route.
+	 *
+	 * @return mixed What the finder returned; the caller checks that it is an ObjectEntity.
+	 *
+	 * @throws ObjectFileAccessDeniedException With 404 when the lookup fails.
+	 */
+	private function findForRead(ObjectRef $ref) {
+		try {
+			return $this->findUnderRbac(
+				id: $ref->id,
+				where: new ObjectFindOptions(register: $ref->register, schema: $ref->schema),
+				multitenancy: true
+			);
+		} catch (Throwable $e) {
+			throw new ObjectFileAccessDeniedException(httpStatus: ObjectFileAccessDeniedException::NOT_READABLE, previous: $e);
+		}
+	}//end findForRead()
 
 	/**
 	 * The object an ObjectRef names, when the caller may change it.
@@ -131,6 +124,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function changeable(ObjectRef $ref, string $verb = self::ADD_FILES): ObjectEntity {
 		$object = $this->readable(ref: $ref);
 
@@ -169,20 +163,56 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 			return false;
 		}
 
-		try {
-			$readable = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $identifier,
-				options: new ObjectFindOptions(register: $object->getRegister(), schema: $object->getSchema()),
-				_rbac: true,
-				_multitenancy: $multitenancy
-			));
-		} catch (Throwable $e) {
-			return false;
-		}
-
+		$readable = $this->rereadOrNull(object: $object, identifier: $identifier, multitenancy: $multitenancy);
 		return $readable instanceof ObjectEntity
 			&& $this->mayUseFiles(object: $readable, verb: self::READ_FILES) === true;
 	}//end mayRead()
+
+	/**
+	 * An object already in hand, read again under the caller's RBAC; null when that read fails.
+	 *
+	 * @param ObjectEntity $object       The object.
+	 * @param string       $identifier   Its uuid, or its id when it has no uuid.
+	 * @param bool         $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return mixed What the object service finds, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
+	 */
+	private function rereadOrNull(ObjectEntity $object, string $identifier, bool $multitenancy) {
+		try {
+			return $this->findUnderRbac(
+				id: $identifier,
+				where: new ObjectFindOptions(register: $object->getRegister(), schema: $object->getSchema()),
+				multitenancy: $multitenancy
+			);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end rereadOrNull()
+
+	/**
+	 * Find an object under the caller's RBAC, inside the lookup audit-cause frame.
+	 *
+	 * @param string            $id           The object's uuid or id.
+	 * @param ObjectFindOptions $where        The register and schema to find it in.
+	 * @param bool              $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return mixed What the object service finds.
+	 *
+	 * @throws Throwable When the object service cannot find or read it.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
+	 */
+	private function findUnderRbac(string $id, ObjectFindOptions $where, bool $multitenancy) {
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			id: $id,
+			options: $where,
+			_rbac: true,
+			_multitenancy: $multitenancy
+		));
+	}//end findUnderRbac()
 
 	/**
 	 * Whether the caller may update an object.
@@ -193,6 +223,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function mayUpdate(ObjectEntity $object): bool {
 		$schemaId = $object->getSchema();
 		if ($schemaId === null || $schemaId === '') {
@@ -202,15 +233,25 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 		try {
 			$schema = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
 
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
+			return $this->permissionHandler->hasPermission(ask: self::updateAsk(schema: $schema, object: $object));
 		} catch (Throwable $e) {
 			return false;
 		}
 	}//end mayUpdate()
+
+	/**
+	 * The question whether the caller may update an object under its schema.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return PermissionAsk The update ask, about this object and its owner.
+	 */
+	private static function updateAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
+		return (new PermissionAsk(schema: $schema, action: 'update'))
+			->askedBy(userId: null, objectOwner: $object->getOwner())
+			->about(object: $object, register: null);
+	}//end updateAsk()
 
 	/**
 	 * Whether the caller may change an object's files with this verb.

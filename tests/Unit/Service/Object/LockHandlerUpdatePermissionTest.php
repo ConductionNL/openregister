@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -107,7 +109,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		$this->object->setUuid(self::OBJ);
 		$this->object->setOwner('owner-uid');
 
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $this->object,
 				'register' => new Register(),
@@ -154,7 +156,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 				true
 			)
 			->willThrowException(new NotAuthorizedException(message: 'No update permission'));
-		$this->magic->expects($this->never())->method('lockObjectEntity');
+		$this->magic->expects($this->never())->method('lockIn');
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->handler()->lock(
@@ -171,8 +173,11 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		$this->permissions->expects($this->once())->method('checkPermission');
 		// No duration asked: the lock is taken without one, so it holds until unlocked.
 		$this->magic->expects($this->once())
-			->method('lockObjectEntity')
-			->with($this->identicalTo($this->object), $this->anything(), $this->anything(), $this->isNull())
+			->method('lockIn')
+			->with(
+				$this->isInstanceOf(RegisterSchema::class),
+				$this->callback(fn (MagicObjectLock $lock): bool => $lock->entity === $this->object && $lock->duration === null)
+			)
 			->willReturn($this->object);
 
 		$result = $this->handler()->lock(
@@ -191,7 +196,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	public function testShippedConfigurationOfAnotherOrganisationIsNotLocked(): void {
 		$this->permissions->expects($this->once())->method('checkPermission');
 		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->object)->willReturn(true);
-		$this->magic->expects($this->never())->method('lockObjectEntity');
+		$this->magic->expects($this->never())->method('lockIn');
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->expectExceptionMessage('You may not lock this object.');
@@ -215,7 +220,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 				true
 			)
 			->willThrowException(new NotAuthorizedException(message: 'No update permission'));
-		$this->magic->expects($this->never())->method('lockObjectEntity');
+		$this->magic->expects($this->never())->method('lockIn');
 
 		$this->expectException(NotAuthorizedException::class);
 		$this->handler()->lock(

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\ObjectService;
@@ -161,7 +162,7 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$this->parts = [
 			'registers' => $registers,
 			'schemas' => $schemas,
-			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, ownership: new RecordOwnerAssignment($this->ownership)),
+			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, checks: new ObjectWriteChecks(ownership: new RecordOwnerAssignment($this->ownership))),
 			'presentation' => new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class)),
 		];
 		$this->node = new ObjectWriteNode(

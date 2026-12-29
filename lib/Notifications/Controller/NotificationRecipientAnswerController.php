@@ -76,33 +76,73 @@ class NotificationRecipientAnswerController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function show(): JSONResponse {
-		$userId = $this->param(name: 'user');
-		$schema = $this->param(name: 'schema');
-		$notification = $this->param(name: 'notification');
-		if ($userId === '' || $schema === '' || $notification === '') {
-			return new JSONResponse(
-				data: ['error' => '"user", "schema" and "notification" are all required'],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+		$query = $this->requiredParams();
+		if ($query === null) {
+			return self::missingParams();
 		}
 
-		if ($this->users->userExists($userId) === false) {
+		if ($this->users->userExists($query['user']) === false) {
 			return new JSONResponse(data: ['error' => 'Unknown user'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$scopes = [];
-		$scope = $this->param(name: 'scope');
-		if ($scope !== '') {
-			$scopes[] = $scope;
-		}
-
-		$answer = $this->answers->answer(userId: $userId, schemaSlug: $schema, notificationKey: $notification, scopes: $scopes);
+		$answer = $this->answerFor(query: $query);
 		if ($answer === null) {
 			return new JSONResponse(data: ['error' => 'No schema declares this notification'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $answer);
 	}//end show()
+
+	/**
+	 * The `user`, `schema` and `notification` params, or null when one of them is empty.
+	 *
+	 * @return array{user:string,schema:string,notification:string}|null
+	 */
+	private function requiredParams(): ?array {
+		$query = ['user' => $this->param(name: 'user'), 'schema' => $this->param(name: 'schema'), 'notification' => $this->param(name: 'notification')];
+		if (in_array('', $query, true) === true) {
+			return null;
+		}
+
+		return $query;
+	}//end requiredParams()
+
+	/**
+	 * The recipient answer for the required params and the optional scope; null when no schema declares the notification.
+	 *
+	 * @param array{user:string,schema:string,notification:string} $query The required params.
+	 *
+	 * @return array|null
+	 */
+	private function answerFor(array $query): ?array {
+		return $this->answers->answer(question: $query, scopes: $this->scopes());
+	}//end answerFor()
+
+	/**
+	 * The 422 answer for a request without all three required params.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function missingParams(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => '"user", "schema" and "notification" are all required'],
+			statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
+		);
+	}//end missingParams()
+
+	/**
+	 * The scopes the `scope` param names: none, or that one.
+	 *
+	 * @return list<string>
+	 */
+	private function scopes(): array {
+		$scope = $this->param(name: 'scope');
+		if ($scope === '') {
+			return [];
+		}
+
+		return [$scope];
+	}//end scopes()
 
 	/**
 	 * One query parameter as a trimmed string, empty when absent.

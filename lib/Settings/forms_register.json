@@ -29,6 +29,7 @@
         },
         "schemas": {
             "form": {
+                "x-openregister-demo-data": "A form is a live intake that writes objects into real registers; a generated form would accept real submissions, and its config has to pass the manifest validator, which generated values do not.",
                 "slug": "form",
                 "title": "Form",
                 "version": "1.1.0",
@@ -118,6 +119,7 @@
                 }
             },
             "journey": {
+                "x-openregister-demo-data": "A journey is a live intake that writes objects and can start flows; a generated journey would accept real submissions.",
                 "slug": "journey",
                 "title": "Journey",
                 "version": "1.3.0",

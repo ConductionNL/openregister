@@ -62,4 +62,22 @@ final class MigrateRegisterFlowsRun {
 	 * @var integer
 	 */
 	public int $failed = 0;
+
+	/**
+	 * Count one refresh of a flow the table already held: already when it was refreshed, failed when not.
+	 *
+	 * @param bool $refreshed Whether the refresh succeeded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	public function recordRefresh(bool $refreshed): void {
+		if ($refreshed === true) {
+			$this->already++;
+			return;
+		}
+
+		$this->failed++;
+	}//end recordRefresh()
 }//end class

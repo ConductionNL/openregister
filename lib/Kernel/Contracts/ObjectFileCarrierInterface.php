@@ -26,7 +26,7 @@ use OCP\Files\File;
  *
  * Bound to \OCA\OpenRegister\Service\File\ObjectFileCarrier.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
  */
 interface ObjectFileCarrierInterface {
 

@@ -74,13 +74,7 @@ class RegistrySubscriptionNotifier {
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function requested(ObjectEntity $object, RegistryIdentity $identity): void {
-		$this->eventDispatcher->dispatchTyped(new RegistrySubscriptionRequestedEvent(
-			objectUuid: (string)$object->getUuid(),
-			register: (string)$object->getRegister(),
-			schema: (string)$object->getSchema(),
-			registry: $identity->registry,
-			identityValue: $identity->identityValue,
-		));
+		$this->eventDispatcher->dispatchTyped(self::requestedEvent(object: $object, identity: $identity));
 
 		$this->auditTrailMapper->recordObjectEvent(
 			event: new ObjectAuditEvent(
@@ -90,6 +84,24 @@ class RegistrySubscriptionNotifier {
 			)
 		);
 	}//end requested()
+
+	/**
+	 * The event announcing that an object asked to be subscribed in a registry.
+	 *
+	 * @param ObjectEntity     $object   The object.
+	 * @param RegistryIdentity $identity The registry and the object's identity there.
+	 *
+	 * @return RegistrySubscriptionRequestedEvent
+	 */
+	private static function requestedEvent(ObjectEntity $object, RegistryIdentity $identity): RegistrySubscriptionRequestedEvent {
+		return new RegistrySubscriptionRequestedEvent(
+			objectUuid: (string)$object->getUuid(),
+			register: (string)$object->getRegister(),
+			schema: (string)$object->getSchema(),
+			registry: $identity->registry,
+			identityValue: $identity->identityValue,
+		);
+	}//end requestedEvent()
 
 	/**
 	 * Announce a subscription end: dispatch the connector event and audit

@@ -178,14 +178,25 @@ class TaskAudit extends Entity implements JsonSerializable {
 			'taskId' => $this->taskId,
 			'action' => $this->action,
 			'stateAfter' => $this->stateAfter,
-			'actor' => $this->actor,
-			'performerType' => $this->performerType,
-			'onBehalfOf' => $this->onBehalfOf,
-			'mandate' => $this->mandate,
-			'mandateEvidence' => $this->mandateEvidence,
+		] + $this->performerFields() + [
 			'reason' => $this->reason,
 			'authorized' => $this->authorized,
 			'created' => $this->created?->format('c'),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * Who performed the action: the actor, the kind of performer, on whose behalf and under which mandate.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function performerFields(): array {
+		return [
+			'actor' => $this->actor,
+			'performerType' => $this->performerType,
+			'onBehalfOf' => $this->onBehalfOf,
+			'mandate' => $this->mandate,
+			'mandateEvidence' => $this->mandateEvidence,
+		];
+	}//end performerFields()
 }//end class

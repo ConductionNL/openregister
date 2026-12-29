@@ -39,8 +39,8 @@ use ReflectionProperty;
 final class ObjectCalendarLinkBindingTest extends TestCase {
 
 	public function testIntegrationsBindsThePortToTheCalendarEventService(): void {
-		$this->assertSame(CalendarEventService::class, IntegrationWiring::BINDINGS[ObjectCalendarLinkInterface::class]);
-		$this->assertArrayNotHasKey(ObjectCalendarLinkInterface::class, FlowWiring::BINDINGS);
+		$this->assertSame(CalendarEventService::class, IntegrationWiring::bindings()[ObjectCalendarLinkInterface::class]);
+		$this->assertArrayNotHasKey(ObjectCalendarLinkInterface::class, FlowWiring::bindings());
 	}
 
 	public function testTheCalendarEventServiceAnswersBothContracts(): void {

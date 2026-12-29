@@ -1,0 +1,36 @@
+{
+    "emailProperties": [
+        "email",
+        "e-mail",
+        "mail",
+        "emailadres",
+        "emailaddress"
+    ],
+    "nameProperties": [
+        "naam",
+        "name",
+        "voornaam",
+        "achternaam",
+        "firstname",
+        "lastname",
+        "first_name",
+        "last_name",
+        "fullname",
+        "full_name",
+        "volledigenaam"
+    ],
+    "organisationProperties": [
+        "organisation",
+        "organization",
+        "organisation",
+        "bedrijf",
+        "company"
+    ],
+    "organisationSchemas": [
+        "organisat",
+        "company",
+        "bedrijf",
+        "organization",
+        "organisation"
+    ]
+}
