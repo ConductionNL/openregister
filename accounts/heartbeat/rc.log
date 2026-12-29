@@ -2034,3 +2034,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T11:18:06Z rc-2 end ConductionNL/integriq#5834 PR integriq#5835 opened (mapping test stub implements JsonSerializable, import interface served); reviews approved: openregister#21494, shillinq#4982, shillinq#4981, thematiq#4086, nextcloud-vue#3748/#3749/#3750/#3751, keepiq#2923
 - 2026-12-29T11:18:06Z rc-2 run-end 43m reason:other: review queue emptied by siblings, claims lost on the last items stories:ConductionNL/integriq#5834,ConductionNL/nextcloud-vue#3746
 2026-12-29T11:34:46Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T12:15:22Z rc-2 end ConductionNL/dossiq#10353 four coverage slices (PRs 10952, 10956, 10959, 10960), PR 10955 phpmd fix, six reviews approved
+- 2026-12-29T12:15:22Z rc-2 run-end 45m reason:story-done-next-taken stories:ConductionNL/dossiq#10353,ConductionNL/nextcloud-vue#3746
