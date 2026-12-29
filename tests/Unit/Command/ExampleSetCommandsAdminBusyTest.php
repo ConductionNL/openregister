@@ -15,7 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetAdminBusy;
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallExtras;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Command\ExampleSetListCommand;
+use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Command\ExampleSetRemoveCommand;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
@@ -60,7 +63,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 		$this->installer->expects($this->never())->method('install');
 		$this->installer->expects($this->never())->method('check');
 
-		$tester = new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer), extras: new ExampleSetInstallExtras(admin: $this->admin)));
 		$code   = $tester->execute(['set' => 'zuiddrecht']);
 
 		$this->assertSame(1, $code);
@@ -71,7 +74,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 		$this->admin->method('activeRun')->willReturn(['action' => 'remove', 'state' => 'running']);
 		$this->installer->expects($this->never())->method('check');
 
-		$tester = new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer), extras: new ExampleSetInstallExtras(admin: $this->admin)));
 
 		$this->assertSame(1, $tester->execute(['set' => 'zuiddrecht', '--check' => true]));
 	}
@@ -104,7 +107,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 			static fn (string $set): ?array => $set === 'kvk' ? ['action' => 'remove', 'state' => 'running'] : null
 		);
 
-		$tester = new CommandTester(new ExampleSetListCommand(catalogue: $this->catalogue, record: $record, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $this->catalogue, record: $record), admin: $this->admin));
 		$tester->execute([]);
 		$display = $tester->getDisplay();
 

@@ -19,20 +19,20 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
-use OCA\OpenRegister\Service\Consent\ConsentPropertyWrite;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\Object\ObjectSlugChangeSet;
 use OCA\OpenRegister\Service\Object\RelationLoadRun;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\RelationLoadRun::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSlugChangeSet::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Consent\ConsentPropertyWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

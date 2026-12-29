@@ -22,25 +22,25 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\WriteConstraintCheck::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Object\IntegrityAuditEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\RelationLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

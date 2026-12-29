@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\DecisionMetadataEdit;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Db\SourceMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
@@ -99,7 +101,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}//end setUp()
 
 	public function testApplicationMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new ApplicationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
+		$mapper = new ApplicationMapper($this->connection(), new \OCA\OpenRegister\Db\ApplicationMapperServices($this->mapperTenancy(), $this->entityEvents()));
 
 		$mapper->insert($this->given(new Application(), ['uuid' => 'a-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 5, 'uuid' => 'a-1', 'organisation' => 'org-1', 'name' => 'Old']]];
@@ -117,8 +119,8 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testAnApplicationOrSourceInsertedWithoutAUuidGetsOneAndOneWithAUuidKeepsIt(): void {
-		$applications = new ApplicationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
-		$sources = new SourceMapper($this->connection(), $this->tenancy(), $this->entityEvents(), $this->createMock(IAppConfig::class));
+		$applications = new ApplicationMapper($this->connection(), new \OCA\OpenRegister\Db\ApplicationMapperServices($this->mapperTenancy(), $this->entityEvents()));
+		$sources = new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), $this->mapperTenancy()), new \OCA\OpenRegister\Db\SourceMapperServices($this->entityEvents(), $this->createMock(IAppConfig::class)));
 		$v4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';
 
 		$application = $this->given(new Application(), ['organisation' => 'org-1']);
@@ -136,7 +138,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testConfigurationMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new ConfigurationMapper($this->connection(), $this->tenancy(), $this->entityEvents());
+		$mapper = new ConfigurationMapper($this->connection(), $this->mapperTenancy(), $this->caller()[0], $this->entityEvents());
 
 		$mapper->insert($this->given(new Configuration(), ['uuid' => 'c-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 6, 'uuid' => 'c-1', 'organisation' => 'org-1', 'title' => 'Old']]];
@@ -154,7 +156,7 @@ final class MapperEntityEventsTest extends TestCase {
 	}
 
 	public function testSourceMapperAnnouncesInsertUpdateAndDelete(): void {
-		$mapper = new SourceMapper($this->connection(), $this->tenancy(), $this->entityEvents(), $this->createMock(IAppConfig::class));
+		$mapper = new SourceMapper(new \OCA\OpenRegister\Db\TenantedTable($this->connection(), $this->mapperTenancy()), new \OCA\OpenRegister\Db\SourceMapperServices($this->entityEvents(), $this->createMock(IAppConfig::class)));
 
 		$mapper->insert($this->given(new Source(), ['uuid' => 's-1', 'organisation' => 'org-1']));
 		$this->queuedRows = [[['id' => 7, 'uuid' => 's-1', 'organisation' => 'org-1', 'title' => 'Old']]];
@@ -235,9 +237,8 @@ final class MapperEntityEventsTest extends TestCase {
 		$db = $this->connection();
 		$mapper = new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->entityEvents()),
 			$this->createMock(IUserSession::class),
-			$this->entityEvents(),
 			new NullLogger()
 		);
 
@@ -432,6 +433,16 @@ final class MapperEntityEventsTest extends TestCase {
 		[$session, $groups, $organisations] = $this->caller();
 		return new TenancyServices($organisations, $session, $groups);
 	}//end tenancy()
+
+	/**
+	 * Core's tenancy port over the same caller, for mappers that take the port.
+	 *
+	 * @return MapperTenancy
+	 */
+	private function mapperTenancy(): MapperTenancy {
+		[$session, $groups, $organisations] = $this->caller();
+		return new MapperTenancy($this->connection(), $organisations, $session, $groups);
+	}//end mapperTenancy()
 
 	/**
 	 * Session, groups and organisations for an admin caller in org-1.

@@ -45,6 +45,17 @@ class Version1Date20261114100100 extends TargetedMigrationStep {
 	private const TABLE = 'openregister_entity_relations';
 
 	/**
+	 * The columns this step adds when the table lacks them, in order: type and options.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const ADDED_COLUMNS = [
+		'redaction_decision' => [Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'undecided']],
+		'decided_by' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'decided_at' => [Types::DATETIME, ['notnull' => false]],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $connection The database connection, for the backfill.
@@ -75,20 +86,13 @@ class Version1Date20261114100100 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::TABLE);
-		if ($table->hasColumn('redaction_decision') === false) {
-			$table->addColumn('redaction_decision', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'undecided']);
-		}
-
-		if ($table->hasColumn('decided_by') === false) {
-			$table->addColumn('decided_by', Types::STRING, ['notnull' => false, 'length' => 64]);
-		}
-
-		if ($table->hasColumn('decided_at') === false) {
-			$table->addColumn('decided_at', Types::DATETIME, ['notnull' => false]);
+		foreach (self::ADDED_COLUMNS as $column => [$type, $columnOptions]) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, $type, $columnOptions);
+			}
 		}
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 
 	/**

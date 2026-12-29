@@ -69,14 +69,7 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 		private readonly IAppConfig $config,
 		private readonly TextExtractionServiceInterface $textExtractor,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time, actor: $actor);
 	}//end __construct()
 
 	/**
@@ -173,7 +166,7 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 		}
 
 		try {
-			$this->textExtractor->extractObject(objectId: $identifier, forceReExtract: false);
+			$this->textExtractor->extractObject(objectId: $identifier);
 			return true;
 		} catch (\Throwable $e) {
 			$this->logFailure(entry: $entry, error: $e);

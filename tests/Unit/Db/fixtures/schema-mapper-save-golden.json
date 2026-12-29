@@ -10775,7 +10775,7 @@
         "logs": [
             [
                 "warning",
-                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.",
+                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See AnnotationVocabulary::keys() for the declared keys.",
                 []
             ]
         ],
@@ -10827,7 +10827,7 @@
         "logs": [
             [
                 "warning",
-                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.",
+                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See AnnotationVocabulary::keys() for the declared keys.",
                 []
             ]
         ],
@@ -10879,7 +10879,7 @@
         "logs": [
             [
                 "warning",
-                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.",
+                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See AnnotationVocabulary::keys() for the declared keys.",
                 []
             ]
         ],
@@ -10931,7 +10931,7 @@
         "logs": [
             [
                 "warning",
-                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.",
+                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See AnnotationVocabulary::keys() for the declared keys.",
                 []
             ]
         ],
@@ -10983,7 +10983,7 @@
         "logs": [
             [
                 "warning",
-                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.",
+                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See AnnotationVocabulary::keys() for the declared keys.",
                 []
             ]
         ],
@@ -11035,7 +11035,7 @@
         "logs": [
             [
                 "warning",
-                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.",
+                "[OpenRegister.SchemaMapper] Dropped 1 unknown x-openregister-* key(s) on schema \"golden-schema\": x-openregister-no-such-key. Typo? See AnnotationVocabulary::keys() for the declared keys.",
                 []
             ]
         ],
