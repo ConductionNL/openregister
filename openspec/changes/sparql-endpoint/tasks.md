@@ -8,7 +8,7 @@ Total: 85 points over 13 lanes.
 
 Depends on: nothing.
 
-- [ ] A.1 Tokeniser for the SPARQL 1.1 terminals (IRIs, prefixed names, literals with language and datatype, numerics, variables, blank node labels, comments). 2 pt
+- [x] A.1 Tokeniser for the SPARQL 1.1 terminals (IRIs, prefixed names, literals with language and datatype, numerics, variables, blank node labels, comments). 2 pt
 - [ ] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
 - [ ] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
 - [ ] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
@@ -17,16 +17,16 @@ Depends on: nothing.
 
 Unlocks: bound-predicate patterns, `rdf:type`, typed literals, language tags, skolem IRIs. Depends on: nothing (uses the `json-ld-output` `@id` rule until `rdf-serialisation` lands).
 
-- [ ] B.1 `PredicateMap::forSchema()` from `JsonLdContextService`: predicate IRI to column or JSON pointer and back, metadata allowlist, exclusions (encrypted, write-only, `x-openregister-sparql: false`), filtered per caller by `PropertyRbacHandler::couldReadProperty`, cached with the context (REQ-SEA-001, REQ-SAC-002). 3 pt
-- [ ] B.2 Typed term rendering from column type and JSON Schema format; `i18n` properties as `rdf:langString` (REQ-SEA-001). 1 pt
-- [ ] B.3 `IriResolver`: thing IRI to (register, schema, uuid) and back; skolem IRI to JSON pointer; register IRI `/api/ld/{register}` (REQ-SEA-002). 1 pt
+- [x] B.1 `PredicateMap::forSchema()` from `JsonLdContextService`: predicate IRI to column or JSON pointer and back, metadata allowlist, exclusions (encrypted, write-only, `x-openregister-sparql: false`), filtered per caller by `PropertyRbacHandler::couldReadProperty`, cached with the context (REQ-SEA-001, REQ-SAC-002). 3 pt
+- [x] B.2 Typed term rendering from column type and JSON Schema format; `i18n` properties as `rdf:langString` (REQ-SEA-001). 1 pt
+- [x] B.3 `IriResolver`: thing IRI to (register, schema, uuid) and back; skolem IRI to JSON pointer; register IRI `/api/ld/{register}` (REQ-SEA-002). 1 pt
 - [ ] B.4 Unit tests per JSON Schema type and format, per RBAC case. 1 pt
 
 ## Lane C: engine extension X3, query plan with join steps (8 points)
 
 Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cross-register queries, projection, ordering, paging. Depends on: B.
 
-- [ ] C.1 `MagicQueryPlan` nodes (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Extend`, `Values`, `Project`, `Sort`, `Slice`, `Distinct`) and `MagicMapper::executePlan()` compiling a plan to one SQL statement; every `Scan` carries `rbacRowPredicateSql`, the organisation boundary, `_deleted` and the caller's visible columns (REQ-SEA-003, REQ-SAC-001). 4 pt
+- [x] C.1 `MagicQueryPlan` nodes (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Extend`, `Values`, `Project`, `Sort`, `Slice`, `Distinct`) and `MagicMapper::executePlan()` compiling a plan to one SQL statement; every `Scan` carries `rbacRowPredicateSql`, the organisation boundary, `_deleted` and the caller's visible columns (REQ-SEA-003, REQ-SAC-001). 4 pt
 - [ ] C.2 `searchObjects` compiles its flat query into a one-`Scan` plan and runs through the same executor; existing list tests stay green (REQ-SEA-003). 2 pt
 - [ ] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
 - [ ] C.4 1M-object fixture and timing harness; freeze pattern cap and timeout defaults from measurements. 1 pt

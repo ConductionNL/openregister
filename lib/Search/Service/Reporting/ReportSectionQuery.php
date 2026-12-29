@@ -27,25 +27,42 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The dispatcher over every section type; each type brings
+ *   its own collaborator (dates, current-value match, relation groups) and its work lives in that class.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 class ReportSectionQuery {
+	/**
+	 * The calculated-metric calls answered per object rather than by the aggregation runner.
+	 *
+	 * @var array<int, string>
+	 */
+	private const OBJECT_METRICS = [
+		ReportMetricExpression::DATEDIFF,
+		ReportMetricExpression::SUMPRODUCT,
+		ReportMetricExpression::SUMEXPR,
+		ReportMetricExpression::PERCENTILE,
+	];
+
 	/**
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
-	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF and SUMPRODUCT in a calculated metric; without it both are refused.
-	 * @param ReportStatusHistory|null      $history  Answers a section over a status history; without it such a section is refused.
+	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT, SUMEXPR and status history sections; without it they are refused.
+	 * @param ReportRelatedReaders|null     $related  Counts sections through a related object (`currentValue`, a relation path);
+	 *                                                without it those sections are refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
 		private readonly ?ReportObjectMetrics $objects = null,
-		private readonly ?ReportStatusHistory $history = null,
+		private readonly ?ReportRelatedReaders $related = null,
 	) {
 	}//end __construct()
 
@@ -74,6 +91,10 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$source = $source->inPeriod(period: $period);
+		if (($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR) {
+			return $this->objectSection(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
+		}
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
@@ -98,6 +119,11 @@ class ReportSectionQuery {
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
+		$grouped = new ReportGroupedSection(run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query));
+		if ($grouped->applies(section: $section) === true) {
+			return $grouped->data(section: $section, filter: $filter);
+		}
+
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end periodData()
 
@@ -115,15 +141,39 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function statusHistoryGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
-		if ($this->history === null) {
+		if ($this->objects === null) {
 			throw new InvalidArgumentException('A status history section is not available here');
 		}
 
-		return $this->history->groups(source: $source, section: $section, filter: $period->narrow(filter: $source->filter, field: $source->dateField));
+		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+
+		return $this->objects->statusHistory(source: $source, call: ['section' => $section, 'filter' => $filter]);
 	}//end statusHistoryGroups()
 
 	/**
-	 * A total or grouped section: one total row, or a row per group with the listed rows kept.
+	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int|string           $index   Its position, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the grouping, the metrics or an ordering option is malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function assertGrouped(array $section, int|string $index): void {
+		$grouped = new ReportGroupedSection(run: static fn (): array => []);
+		if ($grouped->applies(section: $section) === true) {
+			$grouped->assertValid(section: $section);
+		}
+
+		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
+	}//end assertGrouped()
+
+	/**
+	 * A total, grouped or histogram section: one total row, a row per group with the listed rows kept
+	 * and then ordered and cut after `limit` as the section asks, or a row per bucket.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -132,18 +182,119 @@ class ReportSectionQuery {
 	 * @return array<int, array<string, mixed>> The groups.
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
+		if ((string)($section['type'] ?? 'grouped') === 'histogram') {
+			return $this->rowReader()->histogram(source: $source, read: ['filter' => $filter, 'value' => $section]);
+		}
+
+		if (isset($section['currentValue']) === true) {
+			$rule = new ReportCurrentValueRule(declaration: $section['currentValue'], context: ['section' => $section, 'filter' => $filter]);
+			return $this->currentValueGroups(source: $source, rule: $rule);
+		}
+
+		return $this->runnerGroups(source: $source, read: ['section' => $section, 'filter' => $filter]);
+	}//end aggregateGroups()
+
+	/**
+	 * A total or grouped section from the aggregation runner: one total row, or a row per group with the listed rows kept,
+	 * then ordered and cut after `limit` as the section asks.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{section, filter}`: the section, and the source filter narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 */
+	private function runnerGroups(ReportSectionSource $source, array $read): array {
+		$section = (array)($read['section'] ?? []);
+		$filter = (array)($read['filter'] ?? []);
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
 		if ((string)($section['type'] ?? 'grouped') === 'total') {
-			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: null));
+			$result = $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, groupBy: null));
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => $this->scalar(result: $result)]];
 		}
 
-		$layout = new AggregationLayout(groupBy: ['field' => (string)$section['groupBy']]);
-		$groups = ($this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $filter, layout: $layout))['groups'] ?? []);
+		$groups = $this->groupedBy(source: $source, call: ['section' => $section, 'metric' => $metric, 'field' => $field, 'filter' => $filter]);
+
+		return (new ReportSectionRows())->shaped(groups: $groups, section: $section);
+	}//end runnerGroups()
+
+	/**
+	 * The groups of a grouped section: per value of its field, or of its relation path.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, metric, field, filter}`, the filter narrowed to the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When the section groups by a relation path and no relation reader is wired.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function groupedBy(ReportSectionSource $source, array $call): array {
+		$groupBy = (string)$call['section']['groupBy'];
+		if (ReportRelationGroups::groupsBy(groupBy: $groupBy) === true) {
+			$related = ($this->related ?? new ReportRelatedReaders());
+			return $related->groups()->groups(source: $source, call: ['section' => $call['section'], 'filter' => $call['filter']]);
+		}
+
+		$query = $this->query(metric: $call['metric'], field: $call['field'], filter: $call['filter'], groupBy: ['field' => $groupBy]);
+
+		return ($this->run(source: $source, query: $query)['groups'] ?? []);
+	}//end groupedBy()
+
+	/**
+	 * A total or grouped count over the rows that meet a related object's current value.
+	 *
+	 * Always a count of rows: a `metric` or `field` on the section is not read.
+	 *
+	 * @param ReportSectionSource    $source Where the section counts.
+	 * @param ReportCurrentValueRule $rule   The section's `currentValue`, with the section and its filter.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When no reader is wired.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private function currentValueGroups(ReportSectionSource $source, ReportCurrentValueRule $rule): array {
+		$related = ($this->related ?? new ReportRelatedReaders());
+		$rows = $related->current()->rows(source: $source, rule: $rule);
+		$section = $rule->section();
+		if ((string)($section['type'] ?? 'grouped') === 'total') {
+			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => count($rows)]];
+		}
+
+		$groups = self::counted(rows: $rows, groupBy: (string)$section['groupBy']);
 
 		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
-	}//end aggregateGroups()
+	}//end currentValueGroups()
+
+	/**
+	 * The rows counted per value of the group field, as groups.
+	 *
+	 * @param list<array<string, mixed>> $rows    The rows that count.
+	 * @param string                     $groupBy The group field.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/changes/report-current-value-match/specs/rapportage-bi-export/spec.md
+	 */
+	private static function counted(array $rows, string $groupBy): array {
+		$counts = [];
+		foreach ($rows as $row) {
+			$key = (string)ReportRowFields::valueOf(row: $row, field: $groupBy);
+			$counts[$key] = (($counts[$key] ?? 0) + 1);
+		}
+
+		$groups = [];
+		foreach ($counts as $key => $count) {
+			$groups[] = ['key' => (string)$key, 'value' => $count];
+		}
+
+		return $groups;
+	}//end counted()
 
 	/**
 	 * A calculated metric: the expression's value over the period, rounded, with its level.
@@ -167,7 +318,7 @@ class ReportSectionQuery {
 			$value = round($value, $decimals);
 		}
 
-		$metric = self::metricBlock(section: $section, value: $value, decimals: $decimals);
+		$metric = (new ReportSectionRows())->metricBlock(section: $section, value: $value, decimals: $decimals);
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
@@ -185,44 +336,37 @@ class ReportSectionQuery {
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter, $sets): int|float|null {
-				if ($metric === ReportMetricExpression::WITHIN || $metric === ReportMetricExpression::GROUPS) {
-					return ($sets[(string)$field][$metric] ?? null);
-				}
-
-				if ($metric === ReportMetricExpression::DATEDIFF || $metric === ReportMetricExpression::SUMPRODUCT) {
-					return $this->objectMetric(source: $source, call: ['metric' => $metric, 'filter' => $filter, 'args' => $dates]);
-				}
-
-				return $this->scalar(
-					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
-				);
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
+				$value = ['field' => $field, 'dates' => $dates];
+				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => $value, 'rank' => $rank, 'period' => $source->period];
+				return match (true) {
+					in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
+					in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(source: $source, call: $call),
+					default => $this->scalar(
+						result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), groupBy: null))
+					),
+				};
 			}
 		);
 	}//end metricValue()
 
 	/**
-	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
+	 * The per-object reader for histograms.
 	 *
-	 * @param array<string, mixed> $section  The section, for its unit and thresholds.
-	 * @param int|float|null       $value    The rounded value.
-	 * @param int                  $decimals The decimals it was rounded to.
+	 * @return ReportObjectMetrics
 	 *
-	 * @return array<string, mixed> The block.
+	 * @throws InvalidArgumentException When no per-object reader is wired.
 	 */
-	private static function metricBlock(array $section, int|float|null $value, int $decimals): array {
-		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		return [
-			'value' => $value,
-			'decimals' => $decimals,
-			'unit' => (string)($section['unit'] ?? ''),
-			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
-			'thresholds' => $thresholds,
-		];
-	}//end metricBlock()
+	private function rowReader(): ReportObjectMetrics {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException('Per-object values are not available here');
+		}
+
+		return $this->objects;
+	}//end rowReader()
 
 	/**
-	 * The DATEDIFF or SUMPRODUCT of a calculated metric, with the caller's rights.
+	 * The DATEDIFF, SUMPRODUCT or SUMEXPR of a calculated metric, with the caller's rights.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
 	 * @param array<string, mixed> $call   `{metric, filter, args}`: the call, the source filter narrowed to the period, and its arguments.
@@ -240,6 +384,25 @@ class ReportSectionQuery {
 
 		return $this->objects->answer(source: $source, call: $call);
 	}//end objectMetric()
+
+	/**
+	 * A total, grouped or pivot section whose metric is SUMEXPR, with the caller's rights.
+	 *
+	 * @param array<string, mixed> $request `{source, section, filter}`: the source in its period, the section and the period filter.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws \InvalidArgumentException When no per-object reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function objectSection(array $request): array {
+		if ($this->objects === null) {
+			throw new InvalidArgumentException('SUMEXPR is not available here');
+		}
+
+		return $this->objects->section(request: $request);
+	}//end objectSection()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
@@ -289,15 +452,15 @@ class ReportSectionQuery {
 	 * @param string                 $metric The metric.
 	 * @param string|null            $field  The field it reads, null for count.
 	 * @param array<string, mixed>   $filter The filter map.
-	 * @param AggregationLayout|null $layout The grouping, null for one number.
+	 * @param array<string, mixed>|null $groupBy The grouping, null for one number.
 	 *
 	 * @return AggregationQuery
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::create() is the engine's fail-fast static
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::grouped() is the engine's fail-fast static
 	 *   factory (mirrors AggregationRunner's own usage); no instance alternative exists.
 	 */
-	private function query(string $metric, ?string $field, array $filter, ?AggregationLayout $layout): AggregationQuery {
-		return AggregationQuery::create(metric: $metric, field: $field, filter: $filter, layout: $layout);
+	private function query(string $metric, ?string $field, array $filter, ?array $groupBy): AggregationQuery {
+		return AggregationQuery::grouped(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy);
 	}//end query()
 
 	/**

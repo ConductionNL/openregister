@@ -57,6 +57,28 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	public const XSD_NAMESPACE = 'http://www.w3.org/2001/XMLSchema#';
 
 	/**
+	 * The FOAF namespace: an object's document node is a `foaf:Document`
+	 * whose `foaf:primaryTopic` is the object itself.
+	 *
+	 * @var string
+	 */
+	public const FOAF_NAMESPACE = 'http://xmlns.com/foaf/0.1/';
+
+	/**
+	 * The prefixes and terms every schema and register context starts with.
+	 * `or:sameAs` holds the instance's own IRI for a foreign subject it
+	 * imported, so it is coerced to an IRI, never a string.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BASE_TERMS = [
+		'or' => self::OR_NAMESPACE,
+		'xsd' => self::XSD_NAMESPACE,
+		'foaf' => self::FOAF_NAMESPACE,
+		'or:sameAs' => ['@type' => '@id'],
+	];
+
+	/**
 	 * Request-scoped cache of derived schema contexts, keyed by
 	 * `{schemaId}:{updatedTimestamp}` so a schema edit busts the entry.
 	 *
@@ -369,6 +391,8 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 * @param JsonLdContextSource $source The schema, its JSON-LD configuration and context URL.
 	 *
 	 * @return array<string, mixed> The property terms, in property order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
 	private function propertyTerms(JsonLdContextSource $source): array {
 		$propMap = $this->mappedIris(jsonld: $source->jsonld);
@@ -381,27 +405,12 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 
 			$terms[$name] = $this->buildPropertyTerm(
 				id: $this->termId(mappedIri: ($propMap[$name] ?? null), fallback: $source->contextUrl . '#' . $name),
-				definition: self::definitionArray(definition: $definition)
+				definition: JsonLdRelationProperties::definition(definition: $definition)
 			);
 		}
 
 		return $terms;
 	}//end propertyTerms()
-
-	/**
-	 * A property definition as an array; anything else counts as an empty definition.
-	 *
-	 * @param mixed $definition The property definition from the schema.
-	 *
-	 * @return array<string, mixed> The definition, or [] when it is not an array.
-	 */
-	private static function definitionArray(mixed $definition): array {
-		if (is_array($definition) === false) {
-			return [];
-		}
-
-		return $definition;
-	}//end definitionArray()
 
 	/**
 	 * The explicit property => vocabulary IRI map of a JSON-LD configuration.
@@ -430,11 +439,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	private function schemaContextHead(JsonLdContextSource $source): array {
 		$jsonld = $source->jsonld;
-		// Base prefixes always present.
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		// Vocabulary base, when declared.
 		$vocab = ($jsonld['@vocab'] ?? null);
@@ -480,10 +485,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
-		$context = [
-			'or' => self::OR_NAMESPACE,
-			'xsd' => self::XSD_NAMESPACE,
-		];
+		$context = self::BASE_TERMS;
 
 		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
 			$context = $this->mergeSchemaTerms(
@@ -496,7 +498,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	}//end buildRegisterContext()
 
 	/**
-	 * Merge a schema context into the register context; the shared `or`/`xsd`
+	 * Merge a schema context into the register context; the shared `or`/`xsd`/`foaf`
 	 * prefixes of the base are kept, every other term overwrites.
 	 *
 	 * @param array<string, mixed> $context       The register context so far.
@@ -507,7 +509,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	private function mergeSchemaTerms(array $context, array $schemaContext): array {
 		foreach ($schemaContext as $term => $value) {
 			// Keep the shared prefixes from the base; merge the rest.
-			if ($term === 'or' || $term === 'xsd') {
+			if (in_array($term, ['or', 'xsd', 'foaf'], true) === true) {
 				continue;
 			}
 
@@ -669,11 +671,13 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 * @param array<string, mixed> $definition The JSON-Schema property definition.
 	 *
 	 * @return string|null The coercion value, or null when none applies.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
 	private function coercionForDefinition(array $definition): ?string {
 		$format = ($definition['format'] ?? null);
 
-		if ($this->isRelationDefinition(definition: $definition) === true) {
+		if (JsonLdRelationProperties::isRelation(definition: $definition) === true) {
 			return '@id';
 		}
 
@@ -684,35 +688,6 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 			default => null,
 		};
 	}//end coercionForDefinition()
-
-	/**
-	 * Determine whether a JSON-Schema property definition is a relation to
-	 * another register object (carries a `$ref`, an `objectConfiguration`,
-	 * or items with a `$ref`).
-	 *
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return bool True when the property references another object.
-	 */
-	private function isRelationDefinition(array $definition): bool {
-		if ($this->carriesReference(definition: $definition) === true) {
-			return true;
-		}
-
-		$items = ($definition['items'] ?? null);
-		return is_array($items) === true && $this->carriesReference(definition: $items) === true;
-	}//end isRelationDefinition()
-
-	/**
-	 * Whether a definition carries a `$ref` or an `objectConfiguration`.
-	 *
-	 * @param array<mixed> $definition The definition (or its `items`).
-	 *
-	 * @return bool True when it references another object.
-	 */
-	private function carriesReference(array $definition): bool {
-		return isset($definition['$ref']) === true || isset($definition['objectConfiguration']) === true;
-	}//end carriesReference()
 
 	/**
 	 * Read the optional `jsonld` block from a schema's configuration.

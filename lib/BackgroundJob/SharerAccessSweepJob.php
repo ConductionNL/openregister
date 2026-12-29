@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
-use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -42,7 +42,7 @@ use Throwable;
  * the admin group or an organisation withdrawing the right to manage grants.
  * This sweep ends those views.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 class SharerAccessSweepJob extends TimedJob {
 
@@ -57,14 +57,14 @@ class SharerAccessSweepJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory            $time         Time factory for TimedJob.
-	 * @param SharerFolderAccess      $sharerAccess Reads and ends the sharer views.
+	 * @param SharerViewsEndingInterface      $sharerAccess Reads and ends the sharer views.
 	 * @param FolderManagementHandler $folders      The openregister account, which gives the views.
 	 * @param ObjectReaderInterface   $objects      Finds the object a view's folder belongs to.
 	 * @param LoggerInterface         $logger       Diagnostics.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly SharerFolderAccess $sharerAccess,
+		private readonly SharerViewsEndingInterface $sharerAccess,
 		private readonly FolderManagementHandler $folders,
 		private readonly ObjectReaderInterface $objects,
 		private readonly LoggerInterface $logger,
@@ -98,7 +98,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function sweep(): int {
 		$owner = $this->folders->getOpenRegisterUserFolder()->getOwner()?->getUID();

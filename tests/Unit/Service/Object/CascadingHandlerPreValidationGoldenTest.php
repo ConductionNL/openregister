@@ -33,6 +33,7 @@ use ReflectionClass;
  * Which nested objects the pre-validation cascade creates, and what it puts in their place.
  *
  * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
+ * @covers \OCA\OpenRegister\Service\Object\CascadeCreator
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Object\CascadeTarget
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument

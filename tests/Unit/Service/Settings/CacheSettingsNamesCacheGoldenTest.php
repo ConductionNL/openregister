@@ -89,6 +89,27 @@ class CacheSettingsNamesCacheGoldenTest extends TestCase {
 		);
 	}//end testClearingTheNamesCacheReportsBeforeAndAfter()
 
+	public function testAManualWarmupClearsTheNamesCacheBeforeWarmingIt(): void {
+		$cache = $this->cacheAnswering([['name_cache_size' => 3], ['name_cache_size' => 2]]);
+		$calls = [];
+		$cache->expects($this->once())->method('clearNameCache')->willReturnCallback(
+			static function () use (&$calls): void {
+				$calls[] = 'clear';
+			}
+		);
+		$cache->expects($this->once())->method('warmupNameCache')->willReturnCallback(
+			static function () use (&$calls): int {
+				$calls[] = 'warm';
+				return 2;
+			}
+		);
+
+		$result = $this->handler($cache)->warmupNamesCache();
+
+		$this->assertSame(['clear', 'warm'], $calls);
+		$this->assertSame(2, $result['loaded_names']);
+	}
+
 	public function testWarmingTheNamesCacheReportsBeforeAndAfter(): void {
 		$cache = $this->cacheAnswering(
 			[
