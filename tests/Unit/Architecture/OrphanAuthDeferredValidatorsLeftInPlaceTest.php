@@ -74,7 +74,7 @@ final class OrphanAuthDeferredValidatorsLeftInPlaceTest extends TestCase {
 
 		// Still DI-registered, so wiring it later is one call away.
 		$lib    = dirname(__DIR__, 3).'/lib';
-		$wiring = (string) file_get_contents($lib.'/Service/Integration/IntegrationServiceWiring.php');
+		$wiring = (string) file_get_contents($lib.'/Service/Integration/IntegrationRegistryFactories.php');
 		$this->assertStringContainsString($short.'::class', $wiring, $short.' stays registered in the DI container.');
 
 		// Not force-wired: no class in lib/ besides the validator itself and its registration names it.
@@ -87,7 +87,7 @@ final class OrphanAuthDeferredValidatorsLeftInPlaceTest extends TestCase {
 
 			$source = (string) file_get_contents($file->getPathname());
 			$code   = (string) preg_replace('#/\*.*?\*/|//[^\n]*#s', '', $source);
-			if (str_ends_with($file->getPathname(), 'IntegrationServiceWiring.php') === false && preg_match('/\b'.$short.'\b/', $code) === 1) {
+			if (str_ends_with($file->getPathname(), 'IntegrationRegistryFactories.php') === false && preg_match('/\b'.$short.'\b/', $code) === 1) {
 				$users[] = substr($file->getPathname(), strlen($lib) + 1);
 			}
 		}
