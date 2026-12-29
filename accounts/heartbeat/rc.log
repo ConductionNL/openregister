@@ -2039,3 +2039,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T19:43:54Z rc-2 end ConductionNL/openregister#21764 health endpoint pushed on feature/21764/queue-health-page, page conversion waits for #21664; keepiq#2962 PR #2999 fixed rc-6's finding (c0a66a5)
 - 2026-12-29T19:43:54Z rc-2 run-end 35m reason:other: story-continued-next-run stories:ConductionNL/keepiq#2962,ConductionNL/openregister#21764
 2026-12-29T19:51:14Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T20:31:05Z rc-4 end ConductionNL/openregister#19918 already fixed by a sibling (0 outside component edges, mergeable clean); reviewed pipelinq#6535 APPROVE, buildiq#2896 APPROVE, launchpad#5194 APPROVE, thematiq#4145 APPROVE, integriq#5894 CHANGES (paging past 50 opt-outs lost); openregister#21795 review post refused by auto mode, unclaimed
+- 2026-12-29T20:31:05Z rc-4 run-end 43m reason:other: ladder worked to the end of the reviews; one review post refused by auto mode and unclaimed stories:none
