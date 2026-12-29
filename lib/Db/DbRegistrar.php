@@ -71,6 +71,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Db\MagicMapper\RelatedRowRbacInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface;
 
 /**
  * Binds the interfaces other components type against to the Db classes

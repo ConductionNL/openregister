@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface TranslationSourceLanguageBackfillInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}

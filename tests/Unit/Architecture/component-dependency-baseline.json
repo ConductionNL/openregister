@@ -243,7 +243,7 @@
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableSelection.php",
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Command/MagicTableTarget.php",
   "lib/Command/BackfillSystemOwnerCommand.php -> lib/Service/OrganisationService.php",
-  "lib/Command/BackfillTranslationSourceLanguageCommand.php -> lib/Db/TranslationSourceLanguageBackfillInterface.php",
+  "lib/Command/BackfillTranslationSourceLanguageCommand.php -> lib/Kernel/Contracts/Core/TranslationSourceLanguageBackfillInterface.php",
   "lib/Command/DedupeSharedSchemasCommand.php -> lib/Command/RegisterRepairOptions.php",
   "lib/Command/DescriptorListCommand.php -> lib/Service/RegisterDescriptorServiceInterface.php",
   "lib/Command/DescriptorListCommand.php -> lib/Service/ShippedRegister.php",

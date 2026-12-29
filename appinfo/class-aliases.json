@@ -1855,6 +1855,11 @@
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
