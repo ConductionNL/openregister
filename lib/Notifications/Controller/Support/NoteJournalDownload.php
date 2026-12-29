@@ -193,20 +193,35 @@ final class NoteJournalDownload {
 		// The visibility filter runs after the page is read, so a short page
 		// is not the last one: the stored count bounds the walk instead.
 		$total = min($this->services->noteService->countNotesForObject(objectUuid: $uuid), self::JOURNAL_MAX_NOTES);
+		return $this->pagedNotes(
+			first: new ObjectNotesQuery(objectUuid: $uuid, page: new ListQuery(limit: self::JOURNAL_PAGE, offset: 0), visibility: $filter),
+			total: $total
+		);
+	}//end everyVisibleNote()
+
+	/**
+	 * Read the notes page by page, from the first page until the total is reached.
+	 *
+	 * @param ObjectNotesQuery $first The first page: the object, the page size and the visibility filter.
+	 * @param int              $total How many notes to walk over.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private function pagedNotes(ObjectNotesQuery $first, int $total): array {
 		$notes = [];
-		for ($offset = 0; $offset < $total; $offset += self::JOURNAL_PAGE) {
+		for ($offset = 0; $offset < $total; $offset += $first->page->limit) {
 			$page = $this->services->noteService->listNotes(
 				query: new ObjectNotesQuery(
-					objectUuid: $uuid,
-					page: new ListQuery(limit: self::JOURNAL_PAGE, offset: $offset),
-					visibility: $filter
+					objectUuid: $first->objectUuid,
+					page: new ListQuery(limit: $first->page->limit, offset: $offset),
+					visibility: $first->visibility
 				)
 			);
 			array_push($notes, ...$page);
 		}
 
 		return $notes;
-	}//end everyVisibleNote()
+	}//end pagedNotes()
 
 	/**
 	 * The heading of an object's journal: its name, else its uuid.

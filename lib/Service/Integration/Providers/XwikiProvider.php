@@ -350,16 +350,34 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 * @return array<string,string>
 	 */
 	private function pageIdentity(array $row): array {
-		$reference = (string)($row['reference'] ?? $row['pageReference'] ?? $row['id'] ?? '');
-		$page = (string)($row['page'] ?? $row['pageName'] ?? $row['name'] ?? '');
+		$reference = $this->firstPresent(row: $row, keys: ['reference', 'pageReference', 'id']);
+		$page      = $this->firstPresent(row: $row, keys: ['page', 'pageName', 'name']);
 		return [
-			'id' => $reference,
+			'id'        => $reference,
 			'reference' => $reference,
-			'title' => $this->firstNonEmpty(candidates: [$row['title'] ?? '', $page, $reference]),
-			'space' => (string)($row['space'] ?? $row['spaceName'] ?? ''),
-			'page' => $page,
+			'title'     => $this->firstNonEmpty(candidates: [$row['title'] ?? '', $page, $reference]),
+			'space'     => $this->firstPresent(row: $row, keys: ['space', 'spaceName']),
+			'page'      => $page,
 		];
 	}//end pageIdentity()
+
+	/**
+	 * The first of the keys the row holds a value for, as a string, or '' when none.
+	 *
+	 * @param array<string,mixed> $row  One source row.
+	 * @param array<int,string>   $keys The keys in order of preference.
+	 *
+	 * @return string
+	 */
+	private function firstPresent(array $row, array $keys): string {
+		foreach ($keys as $key) {
+			if (($row[$key] ?? null) !== null) {
+				return (string)$row[$key];
+			}
+		}
+
+		return '';
+	}//end firstPresent()
 
 	/**
 	 * The first candidate that is not an empty string, or '' when none is.

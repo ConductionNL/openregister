@@ -27,7 +27,7 @@ use InvalidArgumentException;
  * The search settings API (Search) reads and changes them; Configuration keeps the
  * settings and binds its handler in its own registrar.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  */
 interface SearchBackendSettingsInterface {
 
@@ -47,7 +47,7 @@ interface SearchBackendSettingsInterface {
 	 *
 	 * @throws InvalidArgumentException When it is unavailable, or without app config.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function enableAccentInsensitive(): array;
 

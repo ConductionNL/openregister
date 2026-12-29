@@ -147,7 +147,7 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 			$this->assertSame(explode('\\', $class)[2], explode('\\', (string) $registrar)[2], 'Bound in its own component');
 		}
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

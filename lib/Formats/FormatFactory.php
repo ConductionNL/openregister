@@ -48,20 +48,38 @@ final class FormatFactory {
 	 * @return array<string, object> The resolvers by format.
 	 */
 	public static function customStringFormats(IUserManager $userManager, Closure $planned): array {
+		// The Dutch and web formats are built by their own groups; the order of the keys is unchanged.
+		$dutch = DutchStringFormats::all();
+		$web   = WebStringFormats::all();
+
 		return [
-			'bsn'       => new BsnFormat(),
-			'license-plate-nl' => new LicensePlateNlFormat(),
-			'iban'      => new IbanFormat(),
+			'bsn'              => $dutch['bsn'],
+			'license-plate-nl' => $dutch['license-plate-nl'],
+			'iban'             => $dutch['iban'],
+			...self::generalStringFormats(userManager: $userManager, planned: $planned),
+			'website'          => $web['website'],
+			'nl-phone'         => $dutch['nl-phone'],
+			'email'            => $web['email'],
+		];
+	}//end customStringFormats()
+
+	/**
+	 * The string formats that are neither Dutch nor web formats, in their registration order.
+	 *
+	 * @param IUserManager $userManager Resolves the `user` format's uids.
+	 * @param Closure      $planned     Whether a uid is planned in the same save (fn (string $uid): bool).
+	 *
+	 * @return array<string, object> The resolvers by format.
+	 */
+	private static function generalStringFormats(IUserManager $userManager, Closure $planned): array {
+		return [
 			'semver'    => new SemVerFormat(),
 			'cron'      => new CronFormat(),
 			'time-zone' => new TimeZoneFormat(),
 			'user'      => new UserFormat(userManager: $userManager, planned: $planned),
 			'date-time' => new Iso8601DateTimeFormat(),
-			'website'   => new WebsiteFormat(),
-			'nl-phone'  => new NlPhoneFormat(),
-			'email'     => new EmailFormat(),
 		];
-	}//end customStringFormats()
+	}//end generalStringFormats()
 
 	/**
 	 * A new extended field type validator.

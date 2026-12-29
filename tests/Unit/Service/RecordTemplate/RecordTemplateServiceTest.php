@@ -348,7 +348,8 @@ class RecordTemplateServiceTest extends TestCase {
 		return new RecordTemplateService(
 			store: new RecordTemplateCollaborators(mapper: $mapper, schemas: $schemas, logger: new NullLogger()),
 			permissions: $permissions,
-			viewers: $viewers
+			viewers: $viewers,
+			shares: new \OCA\OpenRegister\Service\Rbac\ViewShareResolver()
 		);
 	}//end service()
 }//end class

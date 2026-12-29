@@ -123,12 +123,8 @@ final class PdfEmbeddedFileStripper {
 			return null;
 		}
 
-		return [
-			'name' => $this->values->text(value: $fileSpec['UF'] ?? ($fileSpec['F'] ?? $key)),
-			'key' => (string) $key,
-			'reference' => (string) $specOid . ' 0 R',
-			'relationship' => $relationship,
-		];
+		$name = $this->values->text(value: $fileSpec['UF'] ?? ($fileSpec['F'] ?? $key));
+		return ['name' => $name, 'key' => (string) $key, 'reference' => (string) $specOid . ' 0 R', 'relationship' => $relationship];
 	}//end archivalAttachment()
 
 	/**

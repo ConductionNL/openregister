@@ -14,10 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
 use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
@@ -45,6 +46,12 @@ final class IntegrationsAccessPortsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(PermissionHandler::class, ObjectAccessInterface::class));
 	}
 
+	public function testTheHandoffReachesRawRowsThroughTheRowStorePort(): void {
+		$this->assertSame(ObjectRowStoreInterface::class, $this->parameterType(HandoffObjectAccess::class, 'objectMapper'));
+		// MagicMapper is what the container binds to the port, so the handoff keeps the mapper's own find, update and delete.
+		$this->assertTrue(is_subclass_of(MagicMapper::class, ObjectRowStoreInterface::class));
+	}
+
 	public function testTheHandoffPermissionCheckGoesThroughThePort(): void {
 		$schema = new Schema();
 		$access = $this->createMock(ObjectAccessInterface::class);
@@ -53,7 +60,7 @@ final class IntegrationsAccessPortsTest extends TestCase {
 		$bundle = new HandoffObjectAccess(
 			objectService: $this->createMock(ObjectOperationsInterface::class),
 			schemaMapper: $this->createMock(SchemaMapperInterface::class),
-			objectMapper: $this->createMock(MagicMapperInterface::class),
+			objectMapper: $this->createMock(ObjectRowStoreInterface::class),
 			permissionHandler: $access,
 		);
 		$bundle->permissionHandler->checkPermission(schema: $schema, action: 'create');

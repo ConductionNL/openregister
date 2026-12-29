@@ -780,9 +780,9 @@ class ToolGrantResolver {
 			}
 		}
 
-		$parts = explode('.', $id);
-		if (count($parts) === 3) {
-			return in_array(end($parts), self::WRITE_VERBS, true);
+		$action = (new ToolGrantCodec())->derivedActionOf(id: $id);
+		if ($action !== null) {
+			return in_array($action, self::WRITE_VERBS, true);
 		}
 
 		// Hint-less, non-3-segment id: unclassifiable by any positive signal —

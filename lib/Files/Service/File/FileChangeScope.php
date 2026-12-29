@@ -39,11 +39,11 @@ final class FileChangeScope {
 	 * Constructor.
 	 *
 	 * @param ReviewPolicyFileOwners $fileOwners       The object an object's file belongs to.
-	 * @param ObjectFileAccess       $objectFileAccess The object's rules for its files.
+	 * @param ObjectFileAccessInterface       $objectFileAccess The object's rules for its files.
 	 */
 	public function __construct(
 		private readonly ReviewPolicyFileOwners $fileOwners,
-		private readonly ObjectFileAccess $objectFileAccess,
+		private readonly ObjectFileAccessInterface $objectFileAccess,
 	) {
 	}//end __construct()
 
@@ -68,6 +68,6 @@ final class FileChangeScope {
 		}
 
 		return $this->objectFileAccess->mayRead(object: $object) === true
-			&& $this->objectFileAccess->mayChangeFiles(object: $object, verb: ObjectFileAccess::ADD_FILES) === true;
+			&& $this->objectFileAccess->mayChangeFiles(object: $object, verb: ObjectFileAccessInterface::ADD_FILES) === true;
 	}//end mayAddBeside()
 }//end class

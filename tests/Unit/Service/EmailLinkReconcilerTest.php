@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Service\EmailLinkReconciler;
+use OCA\OpenRegister\Service\MailTableQueries;
 use OCA\OpenRegister\Service\EntityLink;
 use OCA\OpenRegister\Service\LinkedEntityServiceInterface;
 use OCP\AppFramework\Db\Entity;
@@ -99,13 +99,12 @@ class EmailLinkReconcilerTest extends TestCase {
 		$accountLinks = $this->createMock(EmailLinkAccountQueries::class);
 		$accountLinks->method('findByMailAccount')->with(3)->willReturn($links);
 		$accountLinks->method('repointToMessage')->willReturnCallback(
-			function (int $linkId, int $mailMessageId, string $mailMessageUid): int {
-				$this->repointed[$linkId] = [$mailMessageId, $mailMessageUid];
+			function (int $linkId, array $copy): int {
+				$this->repointed[$linkId] = [$copy['id'], $copy['uid']];
 				return 1;
 			}
 		);
-		$mapper = $this->createMock(EmailLinkMapperInterface::class);
-		$mapper->method('delete')->willReturnCallback(
+		$accountLinks->method('delete')->willReturnCallback(
 			function (Entity $link): Entity {
 				$this->removed[] = $link->getId();
 				return $link;
@@ -131,7 +130,7 @@ class EmailLinkReconcilerTest extends TestCase {
 
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		return new EmailLinkReconciler(accountLinks: $accountLinks, links: $mapper, objectLinks: $objectLinks, db: $db, logger: $this->logger);
+		return new EmailLinkReconciler(accountLinks: $accountLinks, objectLinks: $objectLinks, mail: new MailTableQueries(db: $db), logger: $this->logger);
 	}
 
 	/**

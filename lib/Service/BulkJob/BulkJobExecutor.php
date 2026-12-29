@@ -480,7 +480,7 @@ class BulkJobExecutor {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
-	private function reversalPlanOf(BulkJobPass $pass, ?ObjectEntity $object): ?array {
+	private function reversalPlanOf(BulkJobPass $pass, ObjectEntity|null $object): array|null {
 		$action = $pass->action;
 		if ($object === null || ($action instanceof ReversibleBulkActionInterface) === false) {
 			return null;

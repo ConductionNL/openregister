@@ -76,7 +76,7 @@ final class ObjectReaderRolesTest extends TestCase {
 
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToTheMapper(string $role): void {
-		self::assertSame(MagicMapper::class, DbRegistrar::BINDINGS[$role] ?? null);
+		self::assertSame(MagicMapper::class, DbRegistrar::bindings()[$role] ?? null);
 	}//end testTheRoleIsBoundToTheMapper()
 
 	public function testTheRolesPartitionTheReader(): void {

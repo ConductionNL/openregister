@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -33,12 +33,12 @@ final class UserTaskHooks {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param PrincipalResolverRegistry|null $principals Resolves typed candidate principals.
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves typed candidate principals.
 	 * @param IEventDispatcher|null          $events     Where an agent performer's turn is asked for.
 	 * @param FlowRunSubjectRecorder|null    $subjects   Records the task as a run subject.
 	 */
 	public function __construct(
-		public readonly ?PrincipalResolverRegistry $principals = null,
+		public readonly ?PrincipalResolverRegistryInterface $principals = null,
 		public readonly ?IEventDispatcher $events = null,
 		public readonly ?FlowRunSubjectRecorder $subjects = null,
 	) {

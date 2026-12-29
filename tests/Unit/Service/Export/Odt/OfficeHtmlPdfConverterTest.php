@@ -84,7 +84,7 @@ class OfficeHtmlPdfConverterTest extends TestCase {
 	 * @return void
 	 */
 	public function testItAnswersTheReportWritersPort(): void {
-		$this->assertSame(OfficeHtmlPdfConverter::class, ContractBindings::BINDINGS[HtmlPdfConverterInterface::class]);
+		$this->assertSame(OfficeHtmlPdfConverter::class, ContractBindings::bindings()[HtmlPdfConverterInterface::class]);
 		$this->assertTrue(is_subclass_of(OfficeHtmlPdfConverter::class, HtmlPdfConverterInterface::class));
 	}//end testItAnswersTheReportWritersPort()
 }//end class

@@ -460,13 +460,8 @@ class ProvenanceResolver {
 	 *
 	 * @return array{rule: array, principal: string, role: string}|null The grant, or null.
 	 */
-	private function roleGrantIn(array $block, array $carrying): ?array {
-		$assignments = ($block[self::ROLES_KEY] ?? null);
-		if (is_array($assignments) === false) {
-			return null;
-		}
-
-		foreach ($assignments as $roleName => $holders) {
+	private function roleGrantIn(array $block, array $carrying): array|null {
+		foreach (self::roleAssignmentsIn(block: $block) as $roleName => $holders) {
 			if (is_array($holders) === false || $this->carries(roleName: $roleName, carrying: $carrying) === false) {
 				continue;
 			}
@@ -479,6 +474,22 @@ class ProvenanceResolver {
 
 		return null;
 	}//end roleGrantIn()
+
+	/**
+	 * The role assignments of a block, role name to holders; none when the block has no readable list.
+	 *
+	 * @param array $block The block at one level.
+	 *
+	 * @return array<int|string, mixed> The assignments, or an empty array.
+	 */
+	private static function roleAssignmentsIn(array $block): array {
+		$assignments = ($block[self::ROLES_KEY] ?? null);
+		if (is_array($assignments) === false) {
+			return [];
+		}
+
+		return $assignments;
+	}//end roleAssignmentsIn()
 
 	/**
 	 * A grant to a slot on the object that the caller occupies.
@@ -495,7 +506,7 @@ class ProvenanceResolver {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
-	private function slotGrantIn(string $level, mixed $entries, array $heldSlots): ?array {
+	private function slotGrantIn(string $level, mixed $entries, array $heldSlots): array|null {
 		if ($level !== self::SOURCE_OBJECT || $heldSlots === []) {
 			return null;
 		}
