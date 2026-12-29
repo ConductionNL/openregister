@@ -310,3 +310,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T08:51:40Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T09:25:13Z cb-3 end ConductionNL/pipelinq#5895,openregister#21440,stackiq#3596 three PRs reviewed and approved
 - 2026-12-29T09:25:13Z cb-3 run-end 34m reason:other: review queue and story claims all lost to sibling workers (state-branch lock races) stories:ConductionNL/pipelinq#5895,ConductionNL/openregister#21440,ConductionNL/stackiq#3596
+2026-12-29T09:53:11Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
