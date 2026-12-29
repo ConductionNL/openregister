@@ -7389,6 +7389,7 @@ Db/MappingMapperServices.php,,Db,,,,,Integrations
 Db/ObjectIndexMapperServices.php,,Db,,,,,Core
 Db/ApplicationMapperServices.php,,Db,,,,,Configuration
 Kernel/Contracts/Core/ConsentEvidenceSource.php,,Kernel,,,,,Core
+Service/Observability/RequestWindow.php,,Service,,,,,Integrations
 Search/Service/ViewEditApplier.php,,Search,,,,,Search
 Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Search/SearchProviderClaim.php,,Search,,,,,Search
