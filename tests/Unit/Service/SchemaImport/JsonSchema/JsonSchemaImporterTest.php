@@ -61,6 +61,9 @@ class JsonSchemaImporterTest extends TestCase {
 	/** @var array<string, string> */
 	private array $bodies = [];
 
+	/** @var array<int, string> URLs the published site answers 404 for. */
+	private array $missing = [];
+
 	private function fixture(string $name): string {
 		return (string) file_get_contents(__DIR__ . '/../../../../fixtures/schema-import/' . $name);
 	}
@@ -78,6 +81,10 @@ class JsonSchemaImporterTest extends TestCase {
 			self::STATIC . 'don/api.json' => $this->fixture('don/api.json'),
 		];
 		$serve   = function (string $url): FetchedDocument {
+			if (in_array($url, $this->missing, true) === true) {
+				throw new SchemaFetchException(['errorCode' => 'reference_not_found', 'httpStatus' => 404, 'message' => 'not found', 'detail' => ['url' => $url]]);
+			}
+
 			if (isset($this->bodies[$url]) === false) {
 				throw new SchemaFetchException(['errorCode' => 'provider_auth_failed', 'httpStatus' => 502, 'message' => 'rate limit', 'detail' => ['url' => $url]]);
 			}
@@ -231,6 +238,34 @@ class JsonSchemaImporterTest extends TestCase {
 
 		$this->assertSame(['own'], array_keys($result->properties));
 		$this->assertNotEmpty(array_filter($result->warnings, static fn (array $w): bool => str_contains((string) ($w['message'] ?? ''), 'allOf member')));
+	}
+
+	public function testAFileTheSiteLacksIsReadFromTheRepositoryAtTheListedCommit(): void {
+		$importer = $this->importer();
+		$raw      = 'https://raw.githubusercontent.com/developer-overheid-nl/don-static/abcdef0123456789abcdef0123456789abcdef01/assets/schemas/don/agenda.json';
+		$this->missing[] = self::STATIC . 'don/agenda.json';
+		$this->bodies[$raw] = (string) json_encode([
+			'$id'        => self::STATIC . 'don/agenda',
+			'title'      => 'Agenda',
+			'type'       => 'object',
+			'properties' => ['name' => ['type' => 'string']],
+		]);
+
+		$result = $importer->import(new SourceReference($this->don(), 'don/agenda.json'), ImportOptions::fromArray([]));
+
+		$this->assertSame(['name'], array_keys($result->properties));
+		$this->assertSame(self::STATIC . 'don/agenda', $result->importSource['upstream']['url']);
+		$notices = array_column(array_filter($result->warnings, static fn (array $w): bool => ($w['code'] ?? '') === 'served_from_repository'), 'message');
+		$this->assertSame(['served from the repository, not yet published on the static site'], $notices);
+	}
+
+	public function testAFileMissingEverywhereStillSurfacesTheNotFoundError(): void {
+		$importer = $this->importer();
+		$this->missing[] = self::STATIC . 'don/gone.json';
+		$this->missing[] = 'https://raw.githubusercontent.com/developer-overheid-nl/don-static/abcdef0123456789abcdef0123456789abcdef01/assets/schemas/don/gone.json';
+
+		$this->expectException(SchemaFetchException::class);
+		$importer->import(new SourceReference($this->don(), 'don/gone.json'), ImportOptions::fromArray([]));
 	}
 
 	public function testOrganisationIsBoundWhenALocalSchemaExists(): void {
