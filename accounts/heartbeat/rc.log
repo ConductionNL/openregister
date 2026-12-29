@@ -1803,3 +1803,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T02:11:16Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:18:25Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T02:17:30Z rc-6 end ConductionNL/thematiq#4052 PR 4054 up
+2026-12-29T02:27:03Z rc-5 end ConductionNL/stackiq#3284 PR #3532 clears the remaining CMDB reader maintainability findings; reviewed stackiq#3527, thematiq#4051, openregister#21252
+- 2026-12-29T02:27:03Z rc-5 run-end 30m reason:other: no further ready work found that a worker could take within the time left (queue claims lost to siblings, coverage slices only DTOs/migrations) stories:ConductionNL/stackiq#3284
