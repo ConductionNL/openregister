@@ -1107,3 +1107,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T18:45:06Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T18:51:57Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T19:32:19Z cb-3 end ConductionNL/learniq#4154 PR #4200 timetable conflict queue slice; ConductionNL/openregister#21762 nextcloud-vue#3790 cardSource; humaniq#2097 approved
+- 2026-12-29T19:32:19Z cb-3 run-end 41m reason:other: auto mode refused one review post (openregister#21775, unclaimed, nothing posted); then context of the 45 minutes used stories:ConductionNL/learniq#4154,ConductionNL/openregister#21762
