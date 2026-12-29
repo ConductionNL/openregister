@@ -34,8 +34,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope::class)]

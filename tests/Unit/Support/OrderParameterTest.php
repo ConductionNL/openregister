@@ -13,7 +13,6 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

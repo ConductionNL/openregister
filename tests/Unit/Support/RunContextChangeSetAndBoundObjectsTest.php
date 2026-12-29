@@ -28,8 +28,6 @@ use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\Object\ObjectSlugChangeSet;
 use OCA\OpenRegister\Service\Object\RelationLoadRun;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\RelationLoadRun::class)]
