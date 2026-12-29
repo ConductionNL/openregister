@@ -38,7 +38,7 @@ use ReflectionMethod;
 final class ObjectHandoffAndAgentPortsTest extends TestCase {
 
 	public function testTheHandoffServiceIsTheObjectHandoff(): void {
-		$this->assertSame(['execute'], get_class_methods(ObjectHandoffInterface::class));
+		$this->assertSame(['execute', 'handoff'], get_class_methods(ObjectHandoffInterface::class));
 		$this->assertTrue(is_subclass_of(HandoffServiceInterface::class, ObjectHandoffInterface::class));
 		$this->assertTrue(is_subclass_of(HandoffService::class, ObjectHandoffInterface::class));
 		$this->assertSame(HandoffService::class, IntegrationWiring::bindings()[ObjectHandoffInterface::class]);
