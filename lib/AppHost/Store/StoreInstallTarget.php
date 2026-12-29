@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
  * then writes that id into `setting` on every installed skill, condition
  * and effect. Without a declaration a `target` is refused, never ignored.
  *
- * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
  */
 final class StoreInstallTarget {
 
@@ -61,7 +61,7 @@ final class StoreInstallTarget {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function isDeclared(): bool {
 		return $this->property !== '' && $this->schemas !== [];
@@ -74,7 +74,7 @@ final class StoreInstallTarget {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function isWellFormed(string $target): bool {
 		return preg_match(self::ID_PATTERN, $target) === 1;
@@ -87,7 +87,7 @@ final class StoreInstallTarget {
 	 *
 	 * @return BundleObjectStamp
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function stampFor(string $target): BundleObjectStamp {
 		if ($this->isDeclared() === false) {
