@@ -41,7 +41,6 @@ use OCA\OpenRegister\Service\Authorization\GroupProvisioner;
 use OCA\OpenRegister\Service\Authorization\GroupReconciler;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
-use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -103,8 +102,7 @@ class GroupReconcilerJobRightsTest extends TestCase {
 				$sources,
 				$rights,
 				$this->createMock(IEventDispatcher::class),
-				new NullLogger(),
-				new RuntimeGroupRights($config, $rights)
+				new NullLogger()
 			)
 		);
 		$job = new GroupReconcilerJob(new JobRuntime($this->createMock(ITimeFactory::class), new NullLogger()), $reconciler);

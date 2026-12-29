@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Rules\AdministeredValidations;
  * declaration saves with a 200 and the check it describes is never enforced
  * the way its author read it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class AdministeredValidationCheck {
 
@@ -46,7 +46,7 @@ final class AdministeredValidationCheck {
 	 *
 	 * @throws \Exception When a validation cannot be saved, naming it.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function check(Schema $schema): void {
 		$annotation = (($schema->getConfiguration() ?? [])[AdministeredValidations::ANNOTATION] ?? null);

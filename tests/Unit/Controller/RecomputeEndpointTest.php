@@ -168,6 +168,29 @@ class RecomputeEndpointTest extends TestCase {
 	}//end testAboveFiveHundredARunIsQueued()
 
 	/**
+	 * A queued run carries the request's dry-run flag into the job.
+	 *
+	 * @return void
+	 */
+	public function testAQueuedRunCarriesTheDryRunFlag(): void {
+		$rows = [];
+		for ($i = 0; $i <= CalculationRematerialiser::SYNC_LIMIT; $i++) {
+			$rows['r' . $i] = ['type' => 'x', 'title' => 't' . $i, 'label' => 'old'];
+		}
+
+		$fixture    = new RecomputeFixture(rows: $rows);
+		$controller = $this->controller(fixture: $fixture, body: ['filters' => ['type' => 'x'], 'dryRun' => true]);
+		$this->queue->expects($this->once())->method('queue')->with(
+			$this->callback(static fn (array $argument): bool => $argument['dryRun'] === true)
+		);
+
+		$response = $controller->recompute('cases', 'case');
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		$this->assertSame([], $fixture->saved);
+	}//end testAQueuedRunCarriesTheDryRunFlag()
+
+	/**
 	 * Ids and filters together are not one selection.
 	 *
 	 * @return void
