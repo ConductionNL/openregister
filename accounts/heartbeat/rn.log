@@ -1561,3 +1561,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T15:19:23Z rn-5 run-end 25m reason:other: no further ready item fitted; two slices (thematiq PRs 4110, 4111) and one review (learniq#4140) done stories:ConductionNL/thematiq#3757
 2026-12-29T15:18:45Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T15:24:14Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:42:01Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:14:33Z rn-2 end openregister#21393,openregister#21675,humaniq#2066,launchpad#5150,launchpad#5151,learniq#4166,buildiq#2879 approved (7 reviews)
+- 2026-12-29T16:14:33Z rn-2 run-end 35m reason:other: auto mode refused one review post (humaniq#2056, read in full, unclaimed) and a git fetch/merge for a conflict (pipelinq#6213, unclaimed) stories:none
