@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailEntries;
+use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
@@ -145,9 +146,8 @@ class AuditReportEngineParityTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$counts = new ReportAuditTrailCounts(
-			$readable,
+			new ReportAuditTrailReader($readable, $session),
 			new ReportAuditTrailScope($this->createMock(SchemaLookupInterface::class)),
-			$session,
 			new ReportAuditTrailEntries($this->names())
 		);
 
