@@ -847,3 +847,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T07:26:08Z cb-3 end ConductionNL/openregister#17324,#19310,#21391,#21392,stackiq#3564,#3566,#3569,humaniq#2021,dossiq#10917,learniq#4066 approved; opencatalogi#4052 FIXED (psalm), decidiq#3529 phpcs fixed, keepiq#2908 phpmd fixed, launchpad#5115 phpmd+phpunit fixed; stackiq#3094 phpmd fix not pushed (auto mode refused the push twice)
 - 2026-12-29T07:26:08Z cb-3 run-end 37m reason:other: used the review ladder; a stackiq promotion fix push was refused by auto mode after one retry stories:ConductionNL/stackiq#3094
 2026-12-29T07:27:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T07:29:34Z cb-6 end ConductionNL/keepiq#2909 server half in review as keepiq#2912; UI field and simulator test remain
+- 2026-12-29T07:29:34Z cb-6 run-end 38m reason:other: review queue held by siblings, one story built and handed to review; context ok stories:ConductionNL/keepiq#2909
