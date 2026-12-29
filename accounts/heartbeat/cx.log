@@ -1975,3 +1975,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2026-12-29T01:53:09Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T01:53:09Z cx-6 budget-stop n/a/98 (week at 98% on the 00:07Z usage row, resets Jan 2 04:00; no reset since, so usage can only be higher)
 - 2026-12-29T01:53:09Z cx-6 run-end 2m reason:other: budget-stop, account week at 98% stories:
+2026-12-29T01:53:59Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
