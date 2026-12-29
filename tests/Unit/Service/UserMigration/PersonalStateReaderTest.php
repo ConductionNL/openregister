@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
- * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
  */
@@ -87,18 +86,6 @@ final class PersonalStateReaderTest extends TestCase {
 
 		return new PersonalStateReader(db: $db);
 	}//end reader()
-
-	/**
-	 * The views the user owns, as entities, read by the owner column.
-	 */
-	public function testOwnedViewsAreReadByOwner(): void {
-		$views = $this->reader(rows: [['id' => 1, 'name' => 'Mijn zaken', 'owner' => 'alice', 'query' => '{"registers":[3]}']])->ownedViews(userId: 'alice');
-
-		$this->assertSame(['table' => 'openregister_views', 'column' => 'owner', 'value' => 'alice', 'order' => 'id ASC'], $this->sorted());
-		$this->assertCount(1, $views);
-		$this->assertSame('Mijn zaken', $views[0]->getName());
-		$this->assertSame(['registers' => [3]], $views[0]->getQuery());
-	}//end testOwnedViewsAreReadByOwner()
 
 	/**
 	 * The calendar feed tokens of the user, read by the user column.
@@ -196,7 +183,7 @@ final class PersonalStateReaderTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
 
-		$this->assertSame([], (new PersonalStateReader(db: $db))->ownedViews(userId: ''));
+		$this->assertSame([], (new PersonalStateReader(db: $db))->feedTokens(userId: ''));
 	}//end testNoUserReadsNothing()
 
 	/**
