@@ -846,8 +846,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	private function storeCreated(ExampleSetResolvedObject $declared): array {
 		return $this->objects->store->create(
-			register: $declared->object['register'],
-			schema: $declared->object['schema'],
+			table: new RegisterSchemaRef(register: $declared->object['register'], schema: $declared->object['schema']),
 			data: $declared->resolved['sent'],
 			owner: $declared->resolved['owner']
 		);

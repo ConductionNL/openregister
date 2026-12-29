@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Rules\ConditionEvaluation;
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RelativeTimeSweep::class)]
 #[UsesClass(RelativeTimeSweepTarget::class)]
 #[UsesClass(RelativeTimeEvaluation::class)]
+#[UsesClass(ConditionEvaluation::class)]
 #[UsesClass(RelativeTimeCondition::class)]
 #[UsesClass(SlaCalculator::class)]
 #[UsesClass(WorkingCalendar::class)]
@@ -215,8 +217,8 @@ class RelativeTimeSweepTest extends TestCase {
 			clock: $this->fixedClock()
 		);
 
-		$this->assertTrue($evaluation->holds(node: self::threeWorkingHoursOld(), document: ['createdAt' => $threshold->format(DATE_ATOM)], organisation: 'org-1'));
-		$this->assertFalse($evaluation->holds(node: self::threeWorkingHoursOld(), document: ['createdAt' => $threshold->modify('+1 minute')->format(DATE_ATOM)], organisation: 'org-1'));
+		$this->assertTrue($evaluation->holds(node: self::threeWorkingHoursOld(), evaluation: new ConditionEvaluation(document: ['createdAt' => $threshold->format(DATE_ATOM)], library: [], depth: 0, organisation: 'org-1')));
+		$this->assertFalse($evaluation->holds(node: self::threeWorkingHoursOld(), evaluation: new ConditionEvaluation(document: ['createdAt' => $threshold->modify('+1 minute')->format(DATE_ATOM)], library: [], depth: 0, organisation: 'org-1')));
 	}//end testTheQueryAgreesWithThePhpVerdict()
 
 	/**
