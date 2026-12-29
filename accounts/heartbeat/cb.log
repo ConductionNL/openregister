@@ -1013,3 +1013,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T15:07:23Z cb-8 run-end 37m reason:other: run window used (the earlier run-end line at 15:02 was written too early; after it: humaniq#2046 Depends on #2027, openregister#16603 found superseded by TalkInviter on main) stories:ConductionNL/humaniq#2046,ConductionNL/planninq#1874,ConductionNL/shillinq#4284
 2026-12-29T15:06:22Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:14:36Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:53:04Z cb-6 end ConductionNL/shillinq#4435,portaliq#5458 conflicts resolved and handed back; portaliq#5502 CHANGES; portaliq#5373 released with notes; approved humaniq#2059,#2064, keepiq#2974,#2973, thematiq#4102,#4097
+- 2026-12-29T15:53:04Z cb-6 run-end 47m reason:other: review ladder worked until the 45 minutes were used, queue still held conflicts too deep for the time left stories:none
