@@ -211,7 +211,7 @@ final class SearchTrailQueryParams {
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
 	public function optionalDate(mixed $value): ?DateTime {
-		if ($value === null || (is_string($value) === true && trim($value) === '')) {
+		if (self::isBlank(value: $value) === true) {
 			return null;
 		}
 
@@ -222,4 +222,17 @@ final class SearchTrailQueryParams {
 
 		return DateTime::createFromImmutable($date);
 	}//end optionalDate()
+
+	/**
+	 * Whether a request value names no date: null, or a blank string.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return bool True when the value is absent.
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || (is_string($value) === true && trim($value) === '');
+	}//end isBlank()
 }//end class
