@@ -2046,3 +2046,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T18:19:37Z bb-12 end ConductionNL/shillinq#4223 PR shillinq#5031 (two N-Z scenario tests and the Cbcr probe fix); ConductionNL/nextcloud-vue#3766 started (spec and row api-call confirm, branch pushed, claim kept)
 - 2026-12-29T18:19:37Z bb-12 run-end 48m reason:other: time used (55-minute run), story in progress stories:ConductionNL/shillinq#4223,ConductionNL/nextcloud-vue#3766
 2026-12-29T18:18:38Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T18:20:22Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
