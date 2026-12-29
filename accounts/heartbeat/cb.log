@@ -1184,3 +1184,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-29T21:44:42Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T21:51:06Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T22:28:19Z cb-3 end ConductionNL/launchpad#4672 five coverage slice PRs (#5215 to #5219); learniq#4154 released with a finding (role subtitle gap)
+- 2026-12-29T22:28:19Z cb-3 run-end 40m reason:other: no untested class with logic left in launchpad or integriq by name search; Dashboard pages wait on an nc-vue gap stories:ConductionNL/launchpad#4672,ConductionNL/learniq#4154
