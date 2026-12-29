@@ -1643,3 +1643,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:14:35Z rn-3 end ConductionNL/thematiq#3757 PRs #4134 and #4135 link six scenarios to existing tests; review of openregister#19938 posted FIXED
 - 2026-12-29T19:14:35Z rn-3 run-end 27m reason:other: auto mode refused the FIXED review post on shillinq#4753 (merge of main, register to 0.7.11, not pushed), then slices done; stories:ConductionNL/thematiq#3757,ConductionNL/openregister#19938
+2026-12-29T19:16:25Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
