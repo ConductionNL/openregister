@@ -63,7 +63,8 @@ final class DeletedListing {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function listFilter(bool $scoped): DeletedFilter|JSONResponse {
-		$filter = (new DeletedListFilter(services: $this->services, request: $this->request, dates: $this->services->dates))->deletedFilter(scoped: $scoped);
+		$reader = new DeletedListFilter(services: $this->services, request: $this->request, dates: $this->services->dates);
+		$filter = $reader->deletedFilter(scoped: $scoped);
 		if ($filter instanceof JSONResponse) {
 			return $filter;
 		}
