@@ -58,7 +58,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 						return true;
 					}
 				),
-				$this->equalTo('1.3.1'),
+				$this->equalTo('1.4.0'),
 				$this->equalTo(false)
 			));
 		$output->expects($this->once())->method('info')->with($this->stringContains('Report-templates register imported'));
@@ -74,7 +74,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 
 		$schema = $seen['components']['schemas']['report-templates'];
 		$this->assertSame(['name', 'sections'], $schema['required']);
-		$this->assertSame(['total', 'grouped', 'series', 'metric', 'audit-chain'], $schema['properties']['sections']['items']['properties']['type']['enum']);
+		$this->assertSame(['total', 'grouped', 'series', 'metric', 'audit-chain', 'entries'], $schema['properties']['sections']['items']['properties']['type']['enum']);
 		$this->assertSame(['report-templates'], $seen['components']['registers']['report-templates']['schemas']);
 		$this->assertStringContainsString('report-templates', $step->getName());
 	}//end testTheShippedDescriptorDeclaresTheReportTemplatesSchema()
