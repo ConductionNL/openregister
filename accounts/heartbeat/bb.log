@@ -2008,3 +2008,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T17:26:16Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T17:28:31Z bb-12 end ConductionNL/keepiq#2458 PR keepiq#2986 (HandoverRetention, JudgedShareRows unit tests); approved launchpad#5001; 15 versioniq#1207 tests were duplicates of open PRs, not opened (hydra#983)
 - 2026-12-29T17:28:31Z bb-12 run-end 57m reason:other: account API rate limit exhausted twice (16:32-16:52, again at 17:28) stories:ConductionNL/keepiq#2458,ConductionNL/versioniq#1207
+2026-12-29T17:33:37Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:34:43Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T17:41:09Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
