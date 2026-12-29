@@ -20,11 +20,10 @@ use OCA\OpenRegister\Middleware\Support\LeanListenerManifest;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanListenerManifest
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanListenerManifest::class)]
 class LeanListenerManifestTest extends TestCase {
 
 	/**

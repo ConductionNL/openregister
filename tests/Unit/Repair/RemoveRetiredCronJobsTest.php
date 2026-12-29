@@ -33,18 +33,18 @@ use OCA\OpenRegister\Repair\RemoveRetiredCronJobs;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Repair\RemoveRetiredCronJobs
- *
  * @spec exclude No canonical spec covers the OCA\OpenRegister\Cron ->
  *  OCA\OpenRegister\BackgroundJob move; ADR-100 Decision 3 is an architecture record,
  *  not a capability spec. Pointing this at an existing spec would report
  *  conformance to a requirement that says nothing about it.
  */
+#[CoversClass(\OCA\OpenRegister\Repair\RemoveRetiredCronJobs::class)]
 final class RemoveRetiredCronJobsTest extends TestCase {
 
 	/**

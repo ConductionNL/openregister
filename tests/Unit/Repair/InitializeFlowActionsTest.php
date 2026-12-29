@@ -26,13 +26,13 @@ use OCA\OpenRegister\Repair\InitializeFlowActions;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Repair\InitializeFlowActions
- * @uses \OCA\OpenRegister\AppHost\Repair\GenericInitializeActions
- */
+#[CoversClass(\OCA\OpenRegister\Repair\InitializeFlowActions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Repair\GenericInitializeActions::class)]
 final class InitializeFlowActionsTest extends TestCase {
 
 	public function testItIsTheGenericStepForOpenregister(): void {
