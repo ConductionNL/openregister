@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\TaskListsServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
@@ -42,24 +43,45 @@ use OCP\IUserSession;
 class TaskListsController extends Controller {
 
 	/**
+	 * The object task store.
+	 *
+	 * @var ObjectCalendarTasksInterface
+	 */
+	private readonly ObjectCalendarTasksInterface $tasks;
+
+	/**
+	 * Finds or makes the session user's task list.
+	 *
+	 * @var VtodoCalendarLocator|null
+	 */
+	private readonly ?VtodoCalendarLocator $locator;
+
+	/**
+	 * The session user.
+	 *
+	 * @var IUserSession|null
+	 */
+	private readonly ?IUserSession $userSession;
+
+	/**
+	 * Names a new list in the user's language.
+	 *
+	 * @var IL10N|null
+	 */
+	private readonly ?IL10N $l10n;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                     $request     The request.
-	 * @param ObjectCalendarTasksInterface $tasks       The object task store.
-	 * @param VtodoCalendarLocator|null    $locator     Finds or makes the session user's task list.
-	 * @param IUserSession|null            $userSession The session user.
-	 * @param IL10N|null                   $l10n        Names a new list in the user's language.
-	 *
-	 * @return void
+	 * @param IRequest          $request  The HTTP request.
+	 * @param TaskListsServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly ObjectCalendarTasksInterface $tasks,
-		private readonly ?VtodoCalendarLocator $locator = null,
-		private readonly ?IUserSession $userSession = null,
-		private readonly ?IL10N $l10n = null,
-	) {
+	public function __construct(IRequest $request, TaskListsServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->tasks       = $services->tasks;
+		$this->locator     = $services->locator;
+		$this->userSession = $services->userSession;
+		$this->l10n        = $services->l10n;
 	}//end __construct()
 
 	/**

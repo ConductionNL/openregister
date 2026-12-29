@@ -85,8 +85,29 @@ class CopyFiles implements ObjectFileCopierInterface {
 			return [];
 		}
 
+		$pair     = new ObjectCopyPair(source: $source, copy: $copy);
+		$outcomes = [];
+		foreach ($this->sourceFiles(source: $source) as $node) {
+			if ($node instanceof File === false) {
+				continue;
+			}
+
+			$outcomes[] = $this->copyOne(pair: $pair, file: $node);
+		}
+
+		return $outcomes;
+	}//end copy()
+
+	/**
+	 * The nodes in the source's folder, or none when it never had a folder.
+	 *
+	 * @param ObjectEntity $source The object copied.
+	 *
+	 * @return array<int, mixed> The nodes, files and others.
+	 */
+	private function sourceFiles(ObjectEntity $source): array {
 		try {
-			$nodes = $this->files->getFiles(object: $source);
+			return $this->files->getFiles(object: $source);
 		} catch (Throwable $e) {
 			// An object that never had a file has no folder to list.
 			$this->logger->info(
@@ -95,41 +116,29 @@ class CopyFiles implements ObjectFileCopierInterface {
 			);
 			return [];
 		}
-
-		$outcomes = [];
-		foreach ($nodes as $node) {
-			if ($node instanceof File === false) {
-				continue;
-			}
-
-			$outcomes[] = $this->copyOne(source: $source, copy: $copy, file: $node);
-		}
-
-		return $outcomes;
-	}//end copy()
+	}//end sourceFiles()
 
 	/**
 	 * Copy one file and report how it went.
 	 *
-	 * @param ObjectEntity $source The object copied.
-	 * @param ObjectEntity $copy   The new object.
-	 * @param File         $file   The source's file.
+	 * @param ObjectCopyPair $pair The object copied and the new object.
+	 * @param File           $file The source's file.
 	 *
 	 * @return array{id: string, title: string, outcome: string, reason: string|null}
 	 */
-	private function copyOne(ObjectEntity $source, ObjectEntity $copy, File $file): array {
+	private function copyOne(ObjectCopyPair $pair, File $file): array {
 		$id    = (string) $file->getId();
 		$title = $file->getName();
 		try {
-			$this->files->copyFile(sourceObject: $source, fileId: (int) $file->getId(), targetObject: $copy);
+			$this->files->copyFile(sourceObject: $pair->source, fileId: (int) $file->getId(), targetObject: $pair->copy);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[CopyFiles] A file was not copied onto the copy',
 				context: [
 					'file'      => __FILE__,
 					'line'      => __LINE__,
-					'source'    => $source->getUuid(),
-					'copy'      => $copy->getUuid(),
+					'source'    => $pair->source->getUuid(),
+					'copy'      => $pair->copy->getUuid(),
 					'fileId'    => $id,
 					'exception' => $e->getMessage(),
 				]

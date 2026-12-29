@@ -185,6 +185,14 @@ class LinkUpdateRunTest extends TestCase {
 		$this->assertSame(self::OBJECT, $outcome['saved']->getUuid());
 	}
 
+	/**
+	 * An answer for a field the journey does not declare is refused with 422 naming the field, and nothing is saved,
+	 * so the object's own value stays as it was.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#scenario-a-field-outside-the-journey-is-untouched
+	 *
+	 * @return void
+	 */
 	public function testAFieldOutsideTheJourneyIsRefusedAndNothingIsSaved(): void {
 		$this->objects->expects($this->never())->method('saveObject');
 

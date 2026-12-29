@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Repair\Support;
 
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
 use OCA\OpenRegister\Db\TaskCandidateMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskSequenceMapperInterface;
 
 /**
@@ -36,7 +36,7 @@ final readonly class ApprovalTaskStores {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TaskMapper                   $tasks      Task store.
+	 * @param TaskMapperInterface          $tasks      Task store.
 	 * @param TaskCandidateMapperInterface $candidates Candidate store.
 	 * @param TaskAuditMapperInterface     $audits     Task audit store.
 	 * @param TaskSequenceMapperInterface  $sequences  Sequence store.
@@ -44,7 +44,7 @@ final readonly class ApprovalTaskStores {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-every-in-flight-approval-survives-the-migration-at-the-same-position
 	 */
 	public function __construct(
-		public TaskMapper $tasks,
+		public TaskMapperInterface $tasks,
 		public TaskCandidateMapperInterface $candidates,
 		public TaskAuditMapperInterface $audits,
 		public TaskSequenceMapperInterface $sequences,

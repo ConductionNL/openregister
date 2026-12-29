@@ -264,6 +264,7 @@ A journey MAY declare `mode: update` with a target schema. It SHALL then be star
 - **GIVEN** the same link and journey, and an object field `status` the journey does not declare
 - **WHEN** a client submits `status: afgehandeld` through the run
 - **THEN** the answer is refused and `status` keeps its value
+- @e2e exclude a client posting a field the form never shows cannot be staged from the form screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Form\LinkUpdateRunTest::testAFieldOutsideTheJourneyIsRefusedAndNothingIsSaved (`status: afgehandeld` is refused with 422 and the finding `out-of-journey` for `status`, and the object is never saved)
 
 ### Requirement: A journey write MAY repeat per list item, each item to its own target (REQ-FJR-009)
 

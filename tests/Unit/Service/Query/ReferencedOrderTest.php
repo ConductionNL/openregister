@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ReferencedOrderTest
+ * ReferencedOrder: one ordering on a field of a referenced object and its join alias.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Query
@@ -10,15 +10,20 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @link https://conduction.nl
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Query;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Error;
 use OCA\OpenRegister\Db\Schema;
@@ -27,48 +32,40 @@ use OCA\OpenRegister\Service\Query\ReferencedOrder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * An order on a referenced field bundles the field with the alias its join is read under.
+ * @covers \OCA\OpenRegister\Service\Query\ReferencedOrder
  */
 class ReferencedOrderTest extends TestCase {
 
-	/**
-	 * The order hands back the referenced field and the alias it was built with.
-	 *
-	 * @return void
-	 */
-	public function testItKeepsTheReferenceAndTheAlias(): void {
+	public function testTheOrderKeepsTheReferenceAndTheAliasItWasGiven(): void {
 		$schema    = new Schema();
-		$reference = new ReferencedField(schema: $schema, property: 'zaak', field: 'title');
-		$order     = new ReferencedOrder(reference: $reference, alias: 'ref0');
+		$reference = new ReferencedField(schema: $schema, property: 'organisation', field: 'name');
 
-		$this->assertSame($reference, $order->reference);
-		$this->assertSame($schema, $order->reference->schema);
-		$this->assertSame('zaak', $order->reference->property);
-		$this->assertSame('title', $order->reference->field);
-		$this->assertSame('ref0', $order->alias);
-	}//end testItKeepsTheReferenceAndTheAlias()
+		$order = new ReferencedOrder(reference: $reference, alias: 'ref_organisation_0');
 
-	/**
-	 * The alias cannot be swapped once the order is built, so the ORDER BY names the join it was planned with.
-	 *
-	 * @return void
-	 */
-	public function testTheAliasCannotChangeAfterwards(): void {
-		$order = new ReferencedOrder(reference: new ReferencedField(schema: new Schema(), property: 'zaak', field: 'title'), alias: 'ref0');
+		self::assertSame($reference, $order->reference);
+		self::assertSame('ref_organisation_0', $order->alias);
+		self::assertSame($schema, $order->reference->schema);
+		self::assertSame('organisation', $order->reference->property);
+		self::assertSame('name', $order->reference->field);
+	}
 
-		$this->expectException(Error::class);
-		$order->alias = 'ref1';
-	}//end testTheAliasCannotChangeAfterwards()
+	public function testTwoOrdersOnTheSameReferenceCarryTheirOwnAlias(): void {
+		$reference = new ReferencedField(schema: new Schema(), property: 'organisation', field: 'name');
 
-	/**
-	 * The referenced field cannot be swapped once the order is built.
-	 *
-	 * @return void
-	 */
-	public function testTheReferenceCannotChangeAfterwards(): void {
-		$order = new ReferencedOrder(reference: new ReferencedField(schema: new Schema(), property: 'zaak', field: 'title'), alias: 'ref0');
+		$first  = new ReferencedOrder(reference: $reference, alias: 'ref_organisation_0');
+		$second = new ReferencedOrder(reference: $reference, alias: 'ref_organisation_1');
+
+		self::assertSame($first->reference, $second->reference);
+		self::assertNotSame($first->alias, $second->alias);
+	}
+
+	public function testTheOrderIsReadOnly(): void {
+		$order = new ReferencedOrder(
+			reference: new ReferencedField(schema: new Schema(), property: 'organisation', field: 'name'),
+			alias: 'ref_organisation_0'
+		);
 
 		$this->expectException(Error::class);
-		$order->reference = new ReferencedField(schema: new Schema(), property: 'besluit', field: 'code');
-	}//end testTheReferenceCannotChangeAfterwards()
-}//end class
+		$order->alias = 'other';
+	}
+}

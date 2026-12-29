@@ -44,7 +44,6 @@ use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
-use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -82,7 +81,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\PdfScanPage
  * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\Service\File\TiffLzwDecoder
  * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
  * @uses \OCA\OpenRegister\Service\File\PdfImageUnreadableException
@@ -136,7 +135,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner()
 			)
 		);
@@ -345,9 +343,7 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
-				burner: new ImageBurner(),
-				textLayer: new PdfTextLayerWords()
+				burner: new ImageBurner()
 			)
 		);
 		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'BSN 123456782');
@@ -566,7 +562,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				pdfImages: new PdfImageBurner(new ImageBurner())
 			)
@@ -1030,7 +1025,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner()
 			)
 		);
@@ -1057,7 +1051,6 @@ final class ImageRedactionServiceTest extends TestCase {
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
-				locator: new OcrWordLocator(),
 				burner: new ImageBurner(),
 				pdfImages: $pages
 			)

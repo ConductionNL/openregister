@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\FormPayloadFindingsInterface;
+
 /**
  * What a submit keeps beside the object: the per-property findings of a refusal, the idempotency keys and the upload tokens.
  *
@@ -32,12 +34,12 @@ final readonly class FormSubmitKeeping {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param FormPayloadFindings $findings Turns a refusal into per-property findings.
-	 * @param FormIdempotencyStore $keys Repeats the first answer for a retried key.
-	 * @param FormUploadStore $uploads Holds and releases upload tokens.
+	 * @param FormPayloadFindingsInterface $findings Turns a refusal into per-property findings.
+	 * @param FormIdempotencyStore         $keys     Repeats the first answer for a retried key.
+	 * @param FormUploadStore              $uploads  Holds and releases upload tokens.
 	 */
 	public function __construct(
-		public FormPayloadFindings $findings,
+		public FormPayloadFindingsInterface $findings,
 		public FormIdempotencyStore $keys,
 		public FormUploadStore $uploads,
 	) {

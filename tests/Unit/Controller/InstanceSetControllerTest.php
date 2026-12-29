@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
 use OCA\OpenRegister\Controller\InstanceSetController;
+use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -211,7 +212,7 @@ final class InstanceSetControllerTest extends TestCase {
 	}
 
 	private function runJob(IUserManager $users, IUserSession $session, array $argument): void {
-		$runner = new InstanceSetRunner($this->createMock(ITimeFactory::class), $this->jobs, $users, $session, $this->createMock(LoggerInterface::class));
+		$runner = new InstanceSetRunner($this->createMock(ITimeFactory::class), $this->jobs, new InstanceSetActor($users, $session), $this->createMock(LoggerInterface::class));
 		(new ReflectionMethod(InstanceSetRunner::class, 'run'))->invoke($runner, $argument);
 	}
 }

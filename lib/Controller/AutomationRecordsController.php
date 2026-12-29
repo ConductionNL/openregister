@@ -77,14 +77,14 @@ class AutomationRecordsController extends Controller {
 	 *
 	 * @return JSONResponse `results`, `limit` and `offset`; 401 when nobody is signed in; 500 when the store fails.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
 		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
+			return $this->signInRequired();
 		}
 
 		$filter = AutomationRecordFilter::fromParams(params: $this->request->getParams());
@@ -95,13 +95,7 @@ class AutomationRecordsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Automation records could not be read'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(
-			data: [
-				'results' => $results,
-				'limit'   => $filter->limit,
-				'offset'  => $filter->offset,
-			]
-		);
+		return $this->page(results: $results, filter: $filter);
 	}//end index()
 
 	/**
@@ -114,13 +108,13 @@ class AutomationRecordsController extends Controller {
 	 *
 	 * @return JSONResponse `results`, `limit` and `offset`; 401 when nobody is signed in; 500 when the store fails.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function outcomes(): JSONResponse {
 		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
+			return $this->signInRequired();
 		}
 
 		$filter = AutomationRecordFilter::fromOutcomeParams(params: $this->request->getParams());
@@ -131,11 +125,27 @@ class AutomationRecordsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Automation outcomes could not be read'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$results = array_map(
-			static fn (AutomationRecord $record): array => AutomationOutcome::fromRecord(record: $record),
-			$records
-		);
+		return $this->page(results: self::outcomesOf(records: $records), filter: $filter);
+	}//end outcomes()
 
+	/**
+	 * The 401 for a call without a signed-in user.
+	 *
+	 * @return JSONResponse
+	 */
+	private function signInRequired(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
+	}//end signInRequired()
+
+	/**
+	 * One page of results, with the limit and offset that selected it.
+	 *
+	 * @param array                  $results The page's results.
+	 * @param AutomationRecordFilter $filter  The filter that selected them.
+	 *
+	 * @return JSONResponse
+	 */
+	private function page(array $results, AutomationRecordFilter $filter): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'results' => $results,
@@ -143,5 +153,19 @@ class AutomationRecordsController extends Controller {
 				'offset'  => $filter->offset,
 			]
 		);
-	}//end outcomes()
+	}//end page()
+
+	/**
+	 * The records in the consuming-app shape.
+	 *
+	 * @param list<AutomationRecord> $records The records read.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function outcomesOf(array $records): array {
+		return array_map(
+			static fn (AutomationRecord $record): array => AutomationOutcome::fromRecord(record: $record),
+			$records
+		);
+	}//end outcomesOf()
 }//end class

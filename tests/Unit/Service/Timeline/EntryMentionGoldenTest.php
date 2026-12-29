@@ -229,8 +229,7 @@ class EntryMentionGoldenTest extends TestCase {
 				$entry,
 				'@handler asks @anna, @bob, @"carl" and @dora\'s team; @o\'brien, @nobody and info@anna.nl, @anna again'
 			),
-			'zaken',
-			'zaak'
+			['register' => 'zaken', 'schema' => 'zaak']
 		);
 
 		$this->assertSame(['anna', 'dora', "o'brien"], $pulled);
