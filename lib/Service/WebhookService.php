@@ -697,17 +697,29 @@ class WebhookService {
 		if ($delivery === null) {
 			return false;
 		}
-
 		$webhookPayload = $this->payloadBuilder()->build(delivery: $delivery);
 		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $webhookPayload);
-		$recorder = $this->deliveryRecorder();
-
 		$breakerKey = $this->receiverBreakerKey(webhook: $delivery->webhook);
 		$refusal = $this->breakerRefusal(key: $breakerKey);
 		if ($refusal !== null) {
 			return $this->deferDelivery(delivery: $attempt, refusal: $refusal);
 		}
 
+		return $this->sendAndRecord(delivery: $delivery, attempt: $attempt, webhookPayload: $webhookPayload, breakerKey: $breakerKey);
+	}//end deliverWebhook()
+
+	/**
+	 * Send one attempt, count the receiver's outcome on its breaker and record the result.
+	 *
+	 * @param WebhookDelivery      $delivery       The sendable delivery.
+	 * @param WebhookDeliveryAttempt $attempt      The delivery after its attempt was started.
+	 * @param array<string, mixed> $webhookPayload The payload to send.
+	 * @param string|null          $breakerKey     The receiver's breaker key, null when it has none.
+	 *
+	 * @return bool Success status
+	 */
+	private function sendAndRecord(WebhookDelivery $delivery, WebhookDeliveryAttempt $attempt, array $webhookPayload, ?string $breakerKey): bool {
+		$recorder = $this->deliveryRecorder();
 		try {
 			$response = $this->timedRequest(delivery: $delivery, payload: $webhookPayload, log: $attempt->log);
 			$this->countReceiverOutcome(key: $breakerKey, statusCode: (int) $response['status_code']);
@@ -720,7 +732,7 @@ class WebhookService {
 		} catch (\Exception $e) {
 			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
 		}
-	}//end deliverWebhook()
+	}//end sendAndRecord()
 
 	/**
 	 * The status a failed request answered with: 0 for a connection error or no response.
@@ -1220,27 +1232,13 @@ class WebhookService {
 	 *   and continues past per-webhook failures, returning the request data)
 	 */
 	public function interceptRequest(IRequest $request, string $eventType): array {
-		// Fast path: a cached (or freshly computed) tenant-agnostic flag tells
-		// us whether ANY interception webhook exists for this event type. On
-		// installs without interception webhooks — the common case — this
-		// avoids the webhook table scan on every object write.
-		if ($this->hasInterceptionWebhooks(eventType: $eventType) === false) {
-			return $request->getParams();
-		}
-
-		// Find webhooks configured for this event type (organisation-filtered).
-		$webhooks = $this->findWebhooksForInterception(eventType: $eventType);
-
+		$webhooks = $this->interceptionWebhooks(eventType: $eventType);
 		if (empty($webhooks) === true) {
-			// No webhooks configured for this organisation, return original request data.
 			return $request->getParams();
 		}
 
-		$event = $this->interceptionEvent(request: $request, eventType: $eventType);
-
-		// Get original request data.
+		$event       = $this->interceptionEvent(request: $request, eventType: $eventType);
 		$requestData = $request->getParams();
-
 		// Process each webhook; one failing does not stop the others.
 		foreach ($webhooks as $webhook) {
 			$this->interceptWith(webhook: $webhook, event: $event);
@@ -1248,6 +1246,24 @@ class WebhookService {
 
 		return $requestData;
 	}//end interceptRequest()
+
+	/**
+	 * The webhooks that intercept a request for an event type, for the current organisation.
+	 *
+	 * Fast path: the cached tenant-agnostic flag says whether ANY interception webhook exists for
+	 * the event type, which skips the webhook table scan on every object write on installs without one.
+	 *
+	 * @param string $eventType The event type (e.g., 'object.creating')
+	 *
+	 * @return array The webhooks, empty when none applies.
+	 */
+	private function interceptionWebhooks(string $eventType): array {
+		if ($this->hasInterceptionWebhooks(eventType: $eventType) === false) {
+			return [];
+		}
+
+		return $this->findWebhooksForInterception(eventType: $eventType);
+	}//end interceptionWebhooks()
 
 	/**
 	 * The event an interception webhook receives: the request as a CloudEvent, in the standard webhook payload.
@@ -1391,24 +1407,18 @@ class WebhookService {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
 	private function matchesInterception(Webhook $webhook, string $eventType): bool {
+		// An owned webhook never intercepts: blocking writes stays an administrator's.
 		$config = $webhook->getConfigurationArray();
-
-		// Check if webhook is configured for request interception. An owned
-		// webhook never intercepts: blocking writes stays an administrator's.
 		if (($config['interceptRequests'] ?? false) !== true || trim((string)$webhook->getOwner()) !== '') {
 			return false;
 		}
 
-		// Check if webhook listens to this event type (empty events = all events).
-		$events = $webhook->getEventsArray();
-		if (empty($events) === false) {
-			$eventClass = $this->eventTypeToEventClass(eventType: $eventType);
-			if ($webhook->matchesEvent($eventClass) === false) {
-				return false;
-			}
+		// Empty events = all events.
+		if (empty($webhook->getEventsArray()) === true) {
+			return true;
 		}
 
-		return true;
+		return $webhook->matchesEvent($this->eventTypeToEventClass(eventType: $eventType));
 	}//end matchesInterception()
 
 	/**
@@ -1435,21 +1445,29 @@ class WebhookService {
 			return $cached;
 		}
 
-		// Cache miss (or no cache backend): compute the flag from a
-		// tenant-agnostic scan so the cached answer is valid for every
-		// organisation.
-		$hasWebhooks = false;
-		foreach ($this->stores->webhookMapper->findEnabledForInterceptionScan() as $webhook) {
-			if ($this->matchesInterception(webhook: $webhook, eventType: $eventType) === true) {
-				$hasWebhooks = true;
-				break;
-			}
-		}
-
+		// Cache miss (or no cache backend): a tenant-agnostic scan, valid for every organisation.
+		$hasWebhooks = $this->scanForInterception(eventType: $eventType);
 		$this->dispatch->interceptionCache?->set(eventType: $eventType, hasWebhooks: $hasWebhooks);
 
 		return $hasWebhooks;
 	}//end hasInterceptionWebhooks()
+
+	/**
+	 * Whether any enabled webhook intercepts requests for the event type, whatever its organisation.
+	 *
+	 * @param string $eventType Event type (e.g., 'object.creating')
+	 *
+	 * @return bool True when one does
+	 */
+	private function scanForInterception(string $eventType): bool {
+		foreach ($this->stores->webhookMapper->findEnabledForInterceptionScan() as $webhook) {
+			if ($this->matchesInterception(webhook: $webhook, eventType: $eventType) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end scanForInterception()
 
 	/**
 	 * Check if webhook response should be processed
