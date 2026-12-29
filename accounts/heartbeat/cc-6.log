@@ -205,3 +205,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T01:16:41Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T01:21:09Z cc-6 run-end 15m reason:other: auto mode blocked posting a PR review (dossiq#10906), review claim released stories:hermiq#2968 reviewed
+2026-12-29T06:16:24Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T06:49:59Z cc-6 end reviews: thematiq#3939, openregister#21376, launchpad#5111, dossiq#10915, dossiq#10916 approved; dossiq#10908 conflict not resolved (auto mode blocked the merge), claim released
+- 2026-12-29T06:49:59Z cc-6 run-end 34m reason:other: review queue empty after 5 approvals; auto mode blocked the dossiq#10908 conflict merge; keepiq has no untested logic class stories:thematiq#3939,openregister#21376,launchpad#5111,dossiq#10915,dossiq#10916
