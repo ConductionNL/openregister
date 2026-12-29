@@ -297,3 +297,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T09:18:00Z cc-4 end ConductionNL/opencatalogi#4037 SettingsService slice pushed (c0cc544), no PR yet; progress comment posted
 - 2026-12-29T09:18:00Z cc-4 run-end 55m reason:other: all reviews held by siblings; one refactoring slice built and pushed, not yet a PR stories:ConductionNL/opencatalogi#4037
+2026-12-29T10:03:17Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
