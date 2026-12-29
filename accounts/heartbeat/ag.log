@@ -439,6 +439,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T16:04:22Z ag-3 end ConductionNL/pipelinq#6506 approved; openregister#21652 review (read in full, approve) refused by the safety check, claim released
 - 2026-12-29T16:04:22Z ag-3 run-end 30m reason:other: review queue claimed by siblings, one review post refused by auto mode, no buildable story without a signed-in stack or tools stories:ConductionNL/pipelinq#6506
 2026-12-29T15:49:59Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T15:57:06Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T16:34:12Z ag-6 end ConductionNL/portaliq#5790 claim kept, progress comment posted (no code this run)
+- 2026-12-29T16:34:12Z ag-6 run-end 43m reason:other: review queue emptied by siblings after 8 reviews (approved portaliq#5021, stackiq#3628, pipelinq#6518; fixed openregister#16939, shillinq#4724, openregister#16211; changes openregister#16595); openregister#20247 review refused by safety check and unclaimed; story portaliq#5790 continued as comment only stories:ConductionNL/portaliq#5790
 2026-12-29T16:15:22Z ag-5 end reviews: approved larpinq#1666, integriq#5876, openregister#21678, hermiq#2989, thematiq#4114; auto mode refused the posts for openregister#20247 and humaniq#2074 (both unclaimed)
 - 2026-12-29T16:15:22Z ag-5 run-end 25m reason:other: auto mode refused two review posts (openregister#20247, humaniq#2074), so the review ladder was stopped stories:none
 2026-12-29T16:04:07Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
