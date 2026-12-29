@@ -82,20 +82,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationRows $rows;
 
 	/**
-	 * Guards the compare-and-swap of a decision link.
-	 *
-	 * @var EntityRelationLinkGuard
-	 */
-	private readonly EntityRelationLinkGuard $linkGuard;
-
-	/**
-	 * Looks up a relation row by its file, entity, chunk and span.
-	 *
-	 * @var EntityRelationMentions
-	 */
-	private readonly EntityRelationMentions $mentions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection                 $db          Database connection.
@@ -113,8 +99,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
-		$this->linkGuard      = new EntityRelationLinkGuard(db: $db, table: $this->getTableName());
-		$this->mentions       = new EntityRelationMentions(db: $db, table: $this->getTableName());
 		$this->decisionWriter = new EntityRelationDecisionWriter(
 			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
 			notices: $notices,
@@ -467,7 +451,9 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	#[\Override]
 	public function existsForFileAtPosition(int $fileId, EntityMention $mention): bool {
-		return $this->mentions->existsForFileAtPosition(fileId: $fileId, mention: $mention);
+		$mentions = new EntityRelationMentions(db: $this->db, table: $this->getTableName());
+
+		return $mentions->existsForFileAtPosition(fileId: $fileId, mention: $mention);
 	}//end existsForFileAtPosition()
 
 	/**
@@ -764,8 +750,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$update = $this->linkGuard->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid);
-			$this->linkGuard->swapStoredLink(qb: $update, expectedUuid: $expectedUuid);
+			$guard = new EntityRelationLinkGuard(db: $this->db, table: $this->getTableName());
+			$guard->swapStoredLink(qb: $guard->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
