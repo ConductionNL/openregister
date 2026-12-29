@@ -2516,3 +2516,14 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T08:50:00Z dd-1 end ConductionNL/openregister#16986 slice PR #21421 (TaskSubstitutionPages, ContextChatEntrySync to their jobs' components; exposed 19,584 -> 19,287); reviewed #21424 APPROVE; HeldGrantChangeLog and ProtectStoredSecrets slices dropped as duplicates of open PRs
 - 2026-12-29T08:50:00Z dd-1 run-end 37m reason:other: free #16986 single-file moves all in flight, review queue drained (3 lost claims) stories:ConductionNL/openregister#16986
 2026-12-29T08:56:11Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:23:14Z dd-5 end ConductionNL/openregister#18065 WebhookService slice: interception and filters extracted on feature/18065/webhook-service-length (fa5ba3f6), class still above the length limit, next run continues
+- 2026-12-29T09:23:14Z dd-5 run-end 43m reason:other: 45-minute budget used, slice continues on its branch stories:ConductionNL/openregister#18065
+- 2026-12-29T09:04:08Z dd-2 end ConductionNL/openregister#16986 PR #21426 maps TextSignature, its store, row and mapper to Search (exposed 19,584 to 19,503); DocumentProcessingHandlerInterface slice dropped (root Kernel files are frozen for moves)
+- 2026-12-29T09:04:08Z dd-2 run-end 44m reason:other: 45-minute run used; review queue empty or taken, state-branch lock pushes kept losing the race stories:ConductionNL/openregister#16986
+2026-12-29T09:03:23Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:08:35Z dd-3 end ConductionNL/openregister#17037 slice DelegationMappers test, PR #21442; reviewed openregister#21425 #21428 #21430 (approved); .github#1181 Actions proof blocked (push events start no Actions on ConductionNL/tables)
+- 2026-12-29T09:08:35Z dd-3 run-end 43m reason:other: time used stories:ConductionNL/.github#1181,ConductionNL/openregister#17037
+- 2026-12-29T09:15:17Z dd-4 end ConductionNL/openregister#18065 two phpmd-baseline slices up for review: #21435 (ImportHandler magic tables) and #21443 (EntityRelationMapper guarded link)
+- 2026-12-29T09:15:17Z dd-4 run-end 40m reason:other: 45-minute window used; review queue empty, two cleanup slices opened stories:ConductionNL/openregister#18065,ConductionNL/openregister#21396
+2026-12-29T09:14:15Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T09:21:30Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
