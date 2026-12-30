@@ -1759,3 +1759,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:00:48Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:26:17Z cc-4 end ConductionNL/portaliq#5380 render check done, gaps listed; learniq#4314 #4315 coverage PRs
+- 2026-12-30T08:26:17Z cc-4 run-end 33m reason:other: ladder worked, review queue held by others stories:ConductionNL/portaliq#5380,ConductionNL/learniq#3614
