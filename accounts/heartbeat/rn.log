@@ -1856,3 +1856,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:02:38Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:30:32Z rn-5 end review-run approved planninq#2015 openregister#22043 integriq#5932 openregister#22049 hermiq#3039; auto mode refused posts on opencatalogi#4168, openregister#22057, integriq#5933 (claims released)
+- 2026-12-30T04:30:32Z rn-5 run-end 28m reason:other: auto mode refused 3 review posts stories:none
