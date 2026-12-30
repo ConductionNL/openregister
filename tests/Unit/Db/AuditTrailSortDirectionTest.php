@@ -81,7 +81,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 		$query->method('executeQuery')->willReturn($result);
 		$query->method('createFunction')->willReturnCallback(
 			function (string $call): IQueryFunction {
-				$function = $this->createMock(originalClassName: IQueryFunction::class);
+				$function = $this->createMock(IQueryFunction::class);
 				$function->method('__toString')->willReturn($call);
 				return $function;
 			}
