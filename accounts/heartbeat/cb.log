@@ -1512,6 +1512,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T11:32:44Z cb-4 run-end 31m reason:other: no further buildable item in reach (launchpad phpmd and decidiq psalm entries taken or false positives, remaining coverage scenarios need spec updates or unbuilt code) stories:ConductionNL/dossiq#10771,ConductionNL/launchpad#4810,ConductionNL/pipelinq#6588,ConductionNL/decidiq#3477
 - 2026-12-30T11:38:54Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:05:18Z cb-8 end ConductionNL/launchpad#4810 slice AdminSettingsService coupling, PR launchpad#5302
+2026-12-30T12:05:18Z cb-8 end ConductionNL/integriq#5608 slices AtomicCache callers (PR integriq#5957) and DigitalPostService (PR integriq#5962)
+2026-12-30T12:05:18Z cb-8 reviews approved keepiq#3101 hermiq#3104 humaniq#2158; openregister#22340 approval refused by auto mode, unclaimed
+- 2026-12-30T12:05:18Z cb-8 run-end 39m reason:other: review post refused, too little time for a further slice stories:ConductionNL/launchpad#4810,ConductionNL/integriq#5608
 2026-12-30T11:45:09Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:53:15Z cb-3 start
@@ -1520,3 +1524,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T11:53:14Z cb-2 run-end 30m reason:other: gate fixes pushed, CI result pending (late start) stories:ConductionNL/openregister#22142
 2026-12-30T11:58:13Z cb-1 end ConductionNL/launchpad#4749 PR launchpad#5304 opened; approved 4 snapshot promotions (opencatalogi#4192, integriq#5954, thematiq#4291, launchpad#5300)
 - 2026-12-30T11:58:13Z cb-1 run-end 36m reason:other: review queue empty, own report-engine PR waits on CI, no further slice started stories:ConductionNL/launchpad#4749
+2026-12-30T12:12:23Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
