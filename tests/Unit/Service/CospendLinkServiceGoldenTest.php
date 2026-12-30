@@ -51,6 +51,7 @@ if (class_exists('OCA\\Cospend\\Service\\ProjectService') === false) {
 #[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CospendProjectDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]

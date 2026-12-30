@@ -180,13 +180,13 @@ class AggregationCacheEvictionBySlugTest extends TestCase {
 	 */
 	public function testInsertingARowEvictsTheAdhocCacheForTheSchema(): void {
 		$envelope = ['groups' => [['key' => '2026-05-01T00:00:00Z', 'value' => 3]], 'backend' => 'postgres', 'cached' => false];
-		$this->cache->setAdhoc('pipelinq', 'leadProduct', $this->adhocQuery(), $envelope);
-		$this->assertSame($envelope, $this->cache->getAdhoc('pipelinq', 'leadProduct', $this->adhocQuery()));
+		$this->cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('pipelinq', 'leadProduct'), $this->adhocQuery()), $envelope);
+		$this->assertSame($envelope, $this->cache->get(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('pipelinq', 'leadProduct'), $this->adhocQuery())));
 
 		(new AggregationCacheInvalidationListener($this->cache, $this->container()))
 			->handle(new ObjectCreatedEvent($this->leadProduct()));
 
-		$this->assertNull($this->cache->getAdhoc('pipelinq', 'leadProduct', $this->adhocQuery()));
+		$this->assertNull($this->cache->get(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('pipelinq', 'leadProduct'), $this->adhocQuery())));
 	}//end testInsertingARowEvictsTheAdhocCacheForTheSchema()
 
 	/**
@@ -194,7 +194,7 @@ class AggregationCacheEvictionBySlugTest extends TestCase {
 	 */
 	public function testTransitioningAnObjectEvictsTheAdhocCache(): void {
 		$envelope = ['value' => 9, 'backend' => 'postgres', 'cached' => false];
-		$this->cache->setAdhoc('pipelinq', 'leadProduct', $this->adhocQuery(), $envelope);
+		$this->cache->set(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('pipelinq', 'leadProduct'), $this->adhocQuery()), $envelope);
 
 		$object = $this->leadProduct();
 		$event  = new ObjectTransitionedEvent(
@@ -204,7 +204,7 @@ class AggregationCacheEvictionBySlugTest extends TestCase {
 		);
 		(new AggregationCacheInvalidationListener($this->cache, $this->container()))->handle($event);
 
-		$this->assertNull($this->cache->getAdhoc('pipelinq', 'leadProduct', $this->adhocQuery()));
+		$this->assertNull($this->cache->get(AggregationSlot::fromAdhocQuery(new RegisterSchemaRef('pipelinq', 'leadProduct'), $this->adhocQuery())));
 	}//end testTransitioningAnObjectEvictsTheAdhocCache()
 
 	public function testAnUpdateEvictsToo(): void {

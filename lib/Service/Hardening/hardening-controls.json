@@ -1,0 +1,100 @@
+{
+    "password.minimumLength": {
+        "title": "A password is at least this many characters",
+        "category": "password",
+        "source": "platform",
+        "unit": "characters",
+        "note": "Nextcloud owns this control. It reads as unknown when the policy app is not running, and an unknown control fails its floor."
+    },
+    "password.blocksCommonPasswords": {
+        "title": "A password from the common list is refused",
+        "category": "password",
+        "source": "platform",
+        "unit": "switch",
+        "note": ""
+    },
+    "password.checksBreachDatabase": {
+        "title": "A password found in a known breach is refused",
+        "category": "password",
+        "source": "platform",
+        "unit": "switch",
+        "note": ""
+    },
+    "session.lifetimeSeconds": {
+        "title": "A session lasts no longer than this",
+        "category": "session",
+        "source": "platform",
+        "unit": "seconds",
+        "note": ""
+    },
+    "session.rememberLoginSeconds": {
+        "title": "A remembered login lasts no longer than this",
+        "category": "session",
+        "source": "platform",
+        "unit": "seconds",
+        "note": ""
+    },
+    "session.secondFactorEnforced": {
+        "title": "Everybody signs in with a second factor",
+        "category": "session",
+        "source": "platform",
+        "unit": "switch",
+        "note": "Nextcloud enforces the factor instance-wide. Declaring it per register is REQ-IHC-003 and is not built yet."
+    },
+    "auth.rateLimit.attemptsPerIdentity": {
+        "title": "One identity may fail this many times before it is locked out",
+        "category": "rateLimit",
+        "source": "administered",
+        "unit": "attempts",
+        "note": ""
+    },
+    "auth.rateLimit.attemptsPerAddress": {
+        "title": "One address may fail this many times before it is locked out",
+        "category": "rateLimit",
+        "source": "administered",
+        "unit": "attempts",
+        "note": ""
+    },
+    "auth.rateLimit.windowSeconds": {
+        "title": "Failures are counted over this window",
+        "category": "rateLimit",
+        "source": "administered",
+        "unit": "seconds",
+        "note": ""
+    },
+    "auth.rateLimit.lockoutSeconds": {
+        "title": "A lockout lasts this long",
+        "category": "rateLimit",
+        "source": "administered",
+        "unit": "seconds",
+        "note": ""
+    },
+    "bruteForce.platformThrottlerEnabled": {
+        "title": "Nextcloud delays a client that keeps guessing",
+        "category": "bruteForce",
+        "source": "platform",
+        "unit": "switch",
+        "note": ""
+    },
+    "bruteForce.throttledSurfaces": {
+        "title": "Anonymous surfaces that register a failed attempt",
+        "category": "bruteForce",
+        "source": "code",
+        "unit": "surfaces",
+        "note": ""
+    },
+    "origins.allowlistEntries": {
+        "title": "Websites that may read a public answer from a browser",
+        "category": "origins",
+        "source": "administered",
+        "unit": "entries",
+        "note": "An empty allowlist reflects whichever origin asks, which is how this instance behaved before the control existed. Declare a floor of 1 to require a list."
+    },
+    "upload.ceilingBytes": {
+        "title": "The largest file somebody may push in",
+        "category": "upload",
+        "source": "platform",
+        "unit": "bytes",
+        "note": "The smaller of upload_max_filesize and post_max_size, read from the running PHP configuration. Raise the floor, or lower the directive."
+    }
+}

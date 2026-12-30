@@ -32,7 +32,8 @@ use ReflectionMethod;
  * definitions and register defaults.
  */
 #[CoversClass(\OCA\OpenRegister\Service\TranslationProjectionService::class)]
-#[CoversClass(\OCA\OpenRegister\Service\TranslationRowWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationTargets::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]

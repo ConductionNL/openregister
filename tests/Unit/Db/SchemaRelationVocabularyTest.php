@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Db\Schema
@@ -42,7 +42,7 @@ class SchemaRelationVocabularyTest extends TestCase {
 	 * naming the string itself would still pass if the two drifted apart.
 	 */
 	public function testTheVocabularyDeclaresTheKeyTheValidatorReads(): void {
-		$vocabulary = (new ReflectionClass(Schema::class))->getConstant('ANNOTATION_VOCABULARY');
+		$vocabulary = AnnotationVocabulary::keys();
 
 		$this->assertIsArray($vocabulary);
 		$this->assertContains(RelationAnnotationValidator::VOCABULARY_ANNOTATION, $vocabulary);

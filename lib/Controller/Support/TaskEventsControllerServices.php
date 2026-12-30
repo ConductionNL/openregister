@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskAuthorizationServiceInterface;
 
 /**
  * The services of the task events API.
@@ -37,7 +37,7 @@ final class TaskEventsControllerServices {
 	 * Bundle the services.
 	 *
 	 * @param TaskManagerInterface          $tasks         Resolves a task by uuid.
-	 * @param TaskAuthorizationService      $authorization Read-visibility decisions.
+	 * @param TaskAuthorizationServiceInterface      $authorization Read-visibility decisions.
 	 * @param ObjectCalendarEventLinksInterface $links     The link-table layer, uuid-anchored.
 	 * @param ObjectCalendarEventsInterface $events        The VEVENT layer, for the legacy
 	 *
@@ -45,7 +45,7 @@ final class TaskEventsControllerServices {
 	 */
 	public function __construct(
 		public readonly TaskManagerInterface $tasks,
-		public readonly TaskAuthorizationService $authorization,
+		public readonly TaskAuthorizationServiceInterface $authorization,
 		public readonly ObjectCalendarEventLinksInterface $links,
 		public readonly ObjectCalendarEventsInterface $events,
 	) {

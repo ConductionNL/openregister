@@ -92,23 +92,36 @@ final class DmnDecisionChoice {
 	private function decisionsOf(DOMElement $root, DmnMappingReport $report): array {
 		$decisions = [];
 		foreach ($this->dom->children(parent: $root) as $child) {
-			if ($child->namespaceURI === self::NS_DMNDI) {
-				$report->note(element: 'DMNDI', note: 'The diagram layout is not imported.');
-				continue;
-			}
-
 			if ($this->dom->isDmn(element: $child, names: ['decision']) === true) {
 				$decisions[] = $child;
 				continue;
 			}
 
-			if ($this->dom->isDmn(element: $child, names: ['description', 'extensionElements']) === false) {
-				$report->refuse(element: $this->dom->named(element: $child), reason: 'Only a decision with a decision table is imported.');
-			}
+			$this->reportSkipped(child: $child, report: $report);
 		}
 
 		return $decisions;
 	}//end decisionsOf()
+
+	/**
+	 * Report a child of the definitions that is not a decision: a note for the
+	 * diagram layout, a refusal for anything but a description or extension elements.
+	 *
+	 * @param DOMElement       $child  The child that is not imported.
+	 * @param DmnMappingReport $report The mapping report.
+	 *
+	 * @return void
+	 */
+	private function reportSkipped(DOMElement $child, DmnMappingReport $report): void {
+		if ($child->namespaceURI === self::NS_DMNDI) {
+			$report->note(element: 'DMNDI', note: 'The diagram layout is not imported.');
+			return;
+		}
+
+		if ($this->dom->isDmn(element: $child, names: ['description', 'extensionElements']) === false) {
+			$report->refuse(element: $this->dom->named(element: $child), reason: 'Only a decision with a decision table is imported.');
+		}
+	}//end reportSkipped()
 
 	/**
 	 * Why no decision can be chosen: none was named while the file holds several; else null.

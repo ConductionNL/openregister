@@ -87,7 +87,8 @@ class ExportServiceTsvTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->propertyRbacHandler
+				$this->propertyRbacHandler,
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			)
 		);
 	}//end setUp()

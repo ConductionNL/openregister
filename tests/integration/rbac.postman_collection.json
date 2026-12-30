@@ -2019,7 +2019,7 @@
                 "exec": [
                   "// ====================================================================",
                   "// FIXED (openregister#2137, security) — commit 71c6b7e47 closed the",
-                  "// DIRECT scoped path (MagicMapper::findInRegisterSchemaTable delegates",
+                  "// DIRECT scoped path (MagicMapper::findInTable delegates",
                   "// to MagicSearchHandler::applyAccessControlToQuery), but the SEPARATE",
                   "// MagicMapper::findAcrossAllMagicTables() cross-schema fallback (added",
                   "// in ab0da0133 to resolve relation UUIDs when the URL's register/schema",

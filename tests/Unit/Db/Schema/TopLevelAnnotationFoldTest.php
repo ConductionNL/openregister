@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
 use PHPUnit\Framework\TestCase;
 
@@ -84,5 +85,35 @@ class TopLevelAnnotationFoldTest extends TestCase
             ['configuration' => ['x-ooapi' => ['resource' => 'program']]],
             $fold->folded(['x-ooapi' => ['resource' => 'course'], 'configuration' => ['x-ooapi' => ['resource' => 'program']]])
         );
+    }
+
+    public function testBothMarkersFoldInMarkerOrderAndOnlyTheUnnamedOneMoves(): void
+    {
+        $fold = new TopLevelAnnotationFold();
+
+        self::assertSame(
+            ['configuration' => ['x-schema-org' => 'Person', 'x-ooapi' => ['resource' => 'course']]],
+            $fold->folded(['x-ooapi' => ['resource' => 'course'], 'x-schema-org' => 'Person'])
+        );
+        self::assertSame(
+            ['configuration' => ['x-ooapi' => ['resource' => 'program'], 'x-schema-org' => 'Person']],
+            $fold->folded(['x-schema-org' => 'Person', 'x-ooapi' => ['resource' => 'course'], 'configuration' => ['x-ooapi' => ['resource' => 'program']]])
+        );
+    }
+
+    public function testTheSchemaEntityFoldsExactlyAsTheFoldDoes(): void
+    {
+        $document = [
+            'title'                    => 'Zaak',
+            'x-openregister-retention' => 'P5Y',
+            'x-schema-org'             => 'Case',
+            'configuration'            => ['objectNameField' => 'naam'],
+        ];
+
+        $folded = Schema::foldTopLevelAnnotations($document);
+
+        self::assertSame((new TopLevelAnnotationFold())->folded($document), $folded);
+        self::assertSame('P5Y', $folded['configuration']['x-openregister-retention']);
+        self::assertArrayNotHasKey('x-openregister-retention', $folded);
     }
 }

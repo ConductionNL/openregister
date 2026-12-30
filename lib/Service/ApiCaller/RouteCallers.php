@@ -66,7 +66,7 @@ final class RouteCallers implements RouteCallersInterface {
 	 */
 	#[\Override]
 	public function callersOf(RouteCallWindow $window, int $limit): array {
-		return $this->records->findCallersOfRoutes(prefixes: $window->prefixes, from: $window->from, limit: $limit);
+		return $this->records->findCallersOfRoutes(window: $window, limit: $limit);
 	}//end callersOf()
 
 	/**
@@ -80,6 +80,6 @@ final class RouteCallers implements RouteCallersInterface {
 	 */
 	#[\Override]
 	public function countCallersOf(RouteCallWindow $window): int {
-		return $this->records->countCallersOfRoutes(prefixes: $window->prefixes, from: $window->from);
+		return $this->records->countCallersOfRoutes(window: $window);
 	}//end countCallersOf()
 }//end class

@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\CollectiveLink;
 use OCA\OpenRegister\Db\CollectiveLinkMapperInterface;
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\AnalyticsLinkService;
 use OCA\OpenRegister\Service\CollectiveLinkService;
 use OCA\OpenRegister\Service\EmailLinkService;
@@ -256,8 +257,10 @@ class AppLinkServicesGoldenTest extends TestCase {
 
 	private function emailService(int $rows): EmailLinkService {
 		$mapper = $this->createMock(EmailLinkMapperInterface::class);
-		$mapper->method('findByObjectUuid')->willReturnCallback(
-			function (string $uuid, int $limit, int $offset) use ($rows) {
+		$mapper->method('findByObject')->willReturnCallback(
+			function (string $uuid, ListQuery $query) use ($rows) {
+				$limit  = $query->limit;
+				$offset = ($query->offset ?? 0);
 				$this->record('findByObjectUuid(' . $uuid . ', ' . $limit . ', ' . $offset . ')');
 				$links = [];
 				for ($i = $offset; $i < min($rows, $offset + $limit); $i++) {

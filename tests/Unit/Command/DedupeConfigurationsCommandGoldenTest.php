@@ -28,14 +28,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Pins the console output, the exit code and every query-builder call the command makes.
- *
- * @covers \OCA\OpenRegister\Command\DedupeConfigurationsCommand
  */
+#[CoversClass(\OCA\OpenRegister\Command\DedupeConfigurationsCommand::class)]
 class DedupeConfigurationsCommandGoldenTest extends TestCase {
 
 	/**

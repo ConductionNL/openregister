@@ -36,7 +36,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
@@ -64,6 +64,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
@@ -104,7 +108,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ObjectFolderOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ShareLinkRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Support\ContentDisposition::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ContentDisposition::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileOverwrite::class)]
@@ -452,15 +456,20 @@ final class FileServiceFacadeTest extends TestCase {
 			name: 'folderManagementHandler',
 			value: new FolderManagementHandler(
 				services: new FolderManagementHandlerServices(
-					rootFolder: $this->createMock(IRootFolder::class),
-					objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-					registerMapper: $this->createMock(RegisterMapperInterface::class),
-					userSession: $this->createMock(IUserSession::class),
-					groupManager: $this->createMock(IGroupManager::class),
-					logger: $this->createMock(LoggerInterface::class),
-					eventDispatcher: $this->createMock(IEventDispatcher::class),
-					mountCache: $mountCache,
-					folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+					tree: new FolderTree($this->createMock(IRootFolder::class), $mountCache),
+					records: new FolderRecordMappers(
+						$this->createMock(MagicMapperInterface::class),
+						$this->createMock(RegisterMapperInterface::class),
+						$this->createMock(RegisterFolderRecordsInterface::class)
+					),
+					caller: new FolderCaller(
+						$this->createMock(IUserSession::class),
+						$this->createMock(IGroupManager::class)
+					),
+					signals: new FolderSignals(
+						$this->createMock(LoggerInterface::class),
+						$this->createMock(IEventDispatcher::class)
+					)
 				)
 			)
 		);

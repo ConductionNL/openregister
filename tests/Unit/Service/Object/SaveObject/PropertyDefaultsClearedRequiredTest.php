@@ -59,6 +59,17 @@ final class PropertyDefaultsClearedRequiredTest extends TestCase {
 		$this->assertSame(['status'], $defaults->clearedRequired($schema, ['status' => null, 'note' => '']));
 	}
 
+	public function testAPropertyThatIsRequiredByItsOwnFlagIsNamed(): void {
+		$schema = $this->createMock(Schema::class);
+		$schema->method('getSchemaArray')->willReturn(
+			['type' => 'object', 'properties' => ['status' => ['type' => 'string', 'default' => 'pending', 'required' => true]]]
+		);
+		$schema->method('getRequired')->willReturn([]);
+		$defaults = new PropertyDefaults($this->createMock(MetadataHydrationHandler::class), $this->createMock(IURLGenerator::class));
+
+		$this->assertSame(['status'], $defaults->clearedRequired($schema, ['status' => '']));
+	}
+
 	public function testAPropertyLeftOutIsNotNamed(): void {
 		[$defaults, $schema] = $this->defaults(required: ['status']);
 

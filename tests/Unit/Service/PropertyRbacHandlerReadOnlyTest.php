@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]

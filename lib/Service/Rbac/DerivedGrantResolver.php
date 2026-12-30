@@ -174,7 +174,7 @@ class DerivedGrantResolver {
 	 *
 	 * @return string|null The reason, or null when the rule is readable.
 	 */
-	private function reasonToSkip(mixed $rule, string $index): ?string {
+	private function reasonToSkip(mixed $rule, string $index): string|null {
 		if (is_array($rule) === false) {
 			return sprintf('Rule %s is not an object and was skipped.', $index);
 		}
@@ -184,12 +184,23 @@ class DerivedGrantResolver {
 			return sprintf('Rule %s names no claim and was skipped.', $index);
 		}
 
-		if ($this->stringsIn(value: ($rule['groups'] ?? [])) === [] && $this->roleNameIn(rule: $rule) === null) {
+		if ($this->grantsNothing(rule: $rule) === true) {
 			return sprintf('Rule %s grants neither a group nor a role and was skipped.', $index);
 		}
 
 		return null;
 	}//end reasonToSkip()
+
+	/**
+	 * Whether a rule names neither a group nor a role to grant.
+	 *
+	 * @param array $rule The rule as written.
+	 *
+	 * @return bool True when the rule grants nothing.
+	 */
+	private function grantsNothing(array $rule): bool {
+		return $this->stringsIn(value: ($rule['groups'] ?? [])) === [] && $this->roleNameIn(rule: $rule) === null;
+	}//end grantsNothing()
 
 	/**
 	 * The groups a set of derived grants hands this caller, in one area.

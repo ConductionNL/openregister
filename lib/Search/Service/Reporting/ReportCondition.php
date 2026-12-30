@@ -31,11 +31,14 @@ use InvalidArgumentException;
  * A condition over one object, such as `doneAt IS NULL AND deadline < TODAY`.
  *
  * Accepts the comparisons `<`, `<=`, `>`, `>=`, `=` and `!=` between two operands
- * (a field, `TODAY`, a number or a quoted string), `IS NULL` and `IS NOT NULL`
+ * (a field, `TODAY`, `NOW` with an optional hour offset such as `NOW - 6h`, `PERIOD_START`, `PERIOD_END`, a number
+ * or a quoted string), `IS NULL` and `IS NOT NULL`
  * on a field, and `AND` and `OR` with brackets; `AND` binds tighter than `OR`.
  * A comparison with an empty side is false, as in SQL: only `IS NULL` matches an
  * empty field. A comparison against `TODAY` compares calendar days in the time
- * zone of the render date. The condition is parsed once and evaluated per row.
+ * zone of the render date. `PERIOD_START` and `PERIOD_END` are the first and last
+ * day of the report period, compared as calendar days too; without a period a
+ * comparison with them is false. The condition is parsed once and evaluated per row.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
@@ -45,11 +48,12 @@ use InvalidArgumentException;
 final class ReportCondition {
 
 	/**
-	 * One token: a number, a quoted string, a name or an operator.
+	 * One token: an hour offset (`- 6h`), a number, a quoted string, a name or an operator.
 	 *
 	 * @var string
 	 */
-	private const TOKEN_PATTERN = '/\s*(?:(-?\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"|(@?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
+	private const TOKEN_PATTERN = '/\s*(?:([+-]\s*\d+h)(?![A-Za-z0-9_.])|(-?\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"'
+		.'|(@?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
 
 	/**
 	 * The comparison operators.
@@ -57,6 +61,24 @@ final class ReportCondition {
 	 * @var array<int, string>
 	 */
 	private const COMPARISONS = ['<', '<=', '>', '>=', '=', '!='];
+
+	/**
+	 * The names that stand for a value of the render rather than a field.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const NAMED_OPERANDS = [
+		'TODAY'        => ['today' => true],
+		'PERIOD_START' => ['period' => 'from'],
+		'PERIOD_END'   => ['period' => 'to'],
+	];
+
+	/**
+	 * The report period `PERIOD_START` and `PERIOD_END` name; without one a comparison with them is false.
+	 *
+	 * @var ReportPeriod|null
+	 */
+	private ?ReportPeriod $period = null;
 
 	/**
 	 * The parsed tree.
@@ -134,8 +156,24 @@ final class ReportCondition {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function matches(array $row, DateTimeImmutable $today): bool {
-		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today));
+		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period));
 	}//end matches()
+
+	/**
+	 * The same condition for a report period: `PERIOD_START` and `PERIOD_END` become its first and last day.
+	 *
+	 * @param ReportPeriod $period The report period.
+	 *
+	 * @return self A copy; this condition is left as it is.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function forPeriod(ReportPeriod $period): self {
+		$copy = clone $this;
+		$copy->period = $period;
+
+		return $copy;
+	}//end forPeriod()
 
 	/**
 	 * Evaluate one node.
@@ -164,37 +202,17 @@ final class ReportCondition {
 	 * @return boolean
 	 */
 	private function test(array $node, ReportConditionSubject $subject): bool {
-		$left = self::operandValue(operand: $node['left'], subject: $subject);
+		$left = $subject->valueOf(operand: $node['left']);
 		if ($node['op'] === 'IS NULL' || $node['op'] === 'IS NOT NULL') {
 			return $this->values->isEmptyValue(value: $left) === ($node['op'] === 'IS NULL');
 		}
 
 		$pair = new ReportValuePair(
-			values: [$left, self::operandValue(operand: $node['right'], subject: $subject)],
+			values: [$left, $subject->valueOf(operand: $node['right'])],
 			byDay: $this->values->comparesDays(node: $node)
 		);
 		return $this->values->compareValues(pair: $pair, operator: $node['op']);
 	}//end test()
-
-	/**
-	 * The value of an operand for one object.
-	 *
-	 * @param array<string, mixed>   $operand The operand.
-	 * @param ReportConditionSubject $subject The object and the render date.
-	 *
-	 * @return mixed
-	 */
-	private static function operandValue(array $operand, ReportConditionSubject $subject): mixed {
-		if (array_key_exists('field', $operand) === true) {
-			return ReportRowFields::valueOf(row: $subject->row, field: $operand['field']);
-		}
-
-		if (array_key_exists('today', $operand) === true) {
-			return $subject->today;
-		}
-
-		return $operand['value'];
-	}//end operandValue()
 
 	/**
 	 * Split a condition into tokens.
@@ -232,14 +250,14 @@ final class ReportCondition {
 	 * @return array{0: string, 1: string}
 	 */
 	private static function token(array $match): array {
-		$kinds = [1 => 'number', 2 => 'string', 3 => 'string', 4 => 'name'];
+		$kinds = [1 => 'offset', 2 => 'number', 3 => 'string', 4 => 'string', 5 => 'name'];
 		foreach ($kinds as $group => $kind) {
 			if ($match[$group] !== null) {
 				return [$kind, $match[$group]];
 			}
 		}
 
-		$operator = (string) $match[5];
+		$operator = (string) $match[6];
 		if ($operator === '<>') {
 			$operator = '!=';
 		}
@@ -388,7 +406,7 @@ final class ReportCondition {
 	}//end parseNullTest()
 
 	/**
-	 * A field, `TODAY`, a number or a quoted string.
+	 * A field, `TODAY`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string.
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -398,6 +416,10 @@ final class ReportCondition {
 		$next = ($this->tokens[$this->position] ?? null);
 		if ($next === null || $next[0] === 'op') {
 			throw new InvalidArgumentException('The condition ends where a value was expected');
+		}
+
+		if ($next[0] === 'offset') {
+			throw new InvalidArgumentException('The condition has an hour offset `'.$next[1].'` that does not follow NOW');
 		}
 
 		$this->position++;
@@ -410,18 +432,25 @@ final class ReportCondition {
 	}//end parseOperand()
 
 	/**
-	 * A bare name as an operand: `TODAY`, or a field the condition reads.
+	 * A bare name as an operand: `NOW` with its hour offset, `TODAY`, `PERIOD_START`, `PERIOD_END`, or a field the condition reads.
 	 *
 	 * @param string $name The name as written.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws InvalidArgumentException When the name is a keyword.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportHourOffset is a stateless reader of the tokens.
 	 */
 	private function nameOperand(string $name): array {
 		$upper = strtoupper($name);
-		if ($upper === 'TODAY') {
-			return ['today' => true];
+		if ($upper === 'NOW') {
+			[$hours, $this->position] = ReportHourOffset::read(tokens: $this->tokens, position: $this->position);
+			return ['now' => $hours];
+		}
+
+		if (array_key_exists($upper, self::NAMED_OPERANDS) === true) {
+			return self::NAMED_OPERANDS[$upper];
 		}
 
 		if (in_array($upper, ['AND', 'OR', 'IS', 'NOT', 'NULL'], true) === true) {

@@ -26,9 +26,9 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\CodedValueException;
 use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Listener\CodedValueValidationListener;
 use OCA\OpenRegister\Listener\DependentValueListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\FileService;
@@ -138,7 +138,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\CodedValueValidationListener::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\DependentValueListener::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Support\EventSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CodedValueException::class)]
 class ObjectServiceValidateTest extends TestCase {

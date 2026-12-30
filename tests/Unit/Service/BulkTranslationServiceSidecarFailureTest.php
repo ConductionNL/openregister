@@ -29,9 +29,10 @@ use Psr\Log\LoggerInterface;
  * the failure is logged with the object, property and target language.
  */
 #[CoversClass(\OCA\OpenRegister\Service\BulkTranslationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyTranslator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectTranslationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyTranslation::class)]

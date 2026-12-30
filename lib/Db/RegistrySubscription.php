@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getUpdatedAt()
  * @method void setUpdatedAt(?DateTime $updatedAt)
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 class RegistrySubscription extends Entity implements JsonSerializable {
 	use TypedFieldsJsonTrait;
@@ -191,7 +191,7 @@ class RegistrySubscription extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The shape `registry-subscriptions` REQ 2 names.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function toSelfMirror(): array {
 		return [

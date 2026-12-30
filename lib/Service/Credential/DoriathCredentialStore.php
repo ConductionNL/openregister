@@ -109,6 +109,13 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	private const SCOPE_ORGANISATION = 'organisation';
 
 	/**
+	 * Decrypts the fields of a row this store has found.
+	 *
+	 * @var DoriathRowDecryptor
+	 */
+	private readonly DoriathRowDecryptor $decryptor;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NextcloudVaultCredentialStore $vaultStore Composed vault leaf (lazy-migration fallback).
@@ -124,6 +131,11 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->decryptor = new DoriathRowDecryptor(
+			keyMaterial: $keyMaterial,
+			logger: $logger,
+			decryptService: fn (): object => $this->requireDoriathService(relativeClass: self::DECRYPT_SERVICE)
+		);
 	}//end __construct()
 
 	/**
@@ -159,11 +171,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	#[\Override]
 	public function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope = 'personal'): void {
 		$applicationId = $this->requireApplicationId();
-
-		$publicPem = $this->keyMaterial->appConfig->getValueString('openregister', self::APP_CONFIG_PUBLIC_KEY_PEM, '');
-		if ($publicPem === '') {
-			throw new RuntimeException('Credential store is not provisioned');
-		}
+		$publicPem     = $this->requirePublicPem();
 
 		$encryptService = $this->requireDoriathService(relativeClass: self::ENCRYPT_SERVICE);
 		$ciphertext = (string)$encryptService->rsaEncrypt($secret, $publicPem);
@@ -203,20 +211,8 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 */
 	#[\Override]
 	public function get(string $uuid, string $scope = 'personal'): ?string {
-		$applicationId = $this->applicationId();
-		if ($applicationId === '') {
-			return null;
-		}
-
-		try {
-			$row = $this->lookupRow(uuid: $uuid, applicationId: $applicationId);
-		} catch (Throwable $e) {
-			// A failed lookup is NOT a miss: do not fall through to migration,
-			// which could redundantly re-encrypt. Fail closed instead.
-			$this->logger->warning(
-				'[DoriathCredentialStore] secret lookup failed',
-				['credential' => $uuid, 'error' => $e->getMessage()]
-			);
+		$row = $this->findRow(uuid: $uuid);
+		if ($row === false) {
 			return null;
 		}
 
@@ -248,32 +244,34 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 */
 	#[\Override]
 	public function getFields(string $uuid, string $scope = 'personal'): ?array {
-		$applicationId = $this->applicationId();
-		if ($applicationId === '') {
-			return null;
-		}
-
-		try {
-			$row = $this->lookupRow(uuid: $uuid, applicationId: $applicationId);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[DoriathCredentialStore] secret lookup failed',
-				['credential' => $uuid, 'error' => $e->getMessage()]
-			);
+		$row = $this->findRow(uuid: $uuid);
+		if ($row === false) {
 			return null;
 		}
 
 		if ($row === null) {
-			$migrated = $this->migrateFromVault(uuid: $uuid, scope: $scope);
-			if ($migrated === null) {
-				return null;
-			}
-
-			return [self::FIELD_KEY => ['value' => $migrated, 'secret' => true]];
+			return $this->migratedFields(uuid: $uuid, scope: $scope);
 		}
 
-		return $this->rowFields(row: $row, uuid: $uuid);
+		return $this->decryptor->rowFields(row: $row, uuid: $uuid);
 	}//end getFields()
+
+	/**
+	 * The fields of a secret moved over from the vault: only the key, which is all the vault knows.
+	 *
+	 * @param string $uuid  The owning `credential` object's UUID.
+	 * @param string $scope The credential scope; selects the vault owner.
+	 *
+	 * @return array<string, array{value: string, secret: bool}>|null The key field, or null when there is nothing to migrate.
+	 */
+	private function migratedFields(string $uuid, string $scope): ?array {
+		$migrated = $this->migrateFromVault(uuid: $uuid, scope: $scope);
+		if ($migrated === null) {
+			return null;
+		}
+
+		return [self::FIELD_KEY => ['value' => $migrated, 'secret' => true]];
+	}//end migratedFields()
 
 	/**
 	 * Whether Doriath already holds a readable secret for a credential, without migrating.
@@ -290,18 +288,8 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-lazy-migration-of-vault-secrets-to-doriath
 	 */
 	public function holds(string $uuid): ?bool {
-		$applicationId = $this->applicationId();
-		if ($applicationId === '') {
-			return null;
-		}
-
-		try {
-			$row = $this->lookupRow(uuid: $uuid, applicationId: $applicationId);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[DoriathCredentialStore] secret lookup failed',
-				['credential' => $uuid, 'error' => $e->getMessage()]
-			);
+		$row = $this->findRow(uuid: $uuid);
+		if ($row === false) {
 			return null;
 		}
 
@@ -315,57 +303,6 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 
 		return true;
 	}//end holds()
-
-	/**
-	 * Read the named fields of one Doriath row; null when any encrypted part fails to decrypt.
-	 *
-	 * @param object $row  The Doriath secret entity (`getKey()`, `getLogin()`, `getUrl()`, `getAdditionalFields()`).
-	 * @param string $uuid The credential UUID (secret-free logging only).
-	 *
-	 * @return array<string, array{value: string, secret: bool}>|null The fields by name, or null (fail closed).
-	 */
-	private function rowFields(object $row, string $uuid): ?array {
-		$fields = [];
-
-		$url = DoriathRowFields::stringOf(row: $row, getter: 'getUrl');
-		if ($url !== '') {
-			$fields[self::FIELD_URL] = ['value' => $url, 'secret' => false];
-		}
-
-		$encrypted = [
-			self::FIELD_LOGIN => ['getter' => 'getLogin', 'secret' => false],
-			self::FIELD_KEY   => ['getter' => 'getKey', 'secret' => true],
-		];
-		foreach ($encrypted as $name => $spec) {
-			$ciphertext = DoriathRowFields::stringOf(row: $row, getter: $spec['getter']);
-			if ($ciphertext === '') {
-				continue;
-			}
-
-			$plain = $this->decryptCiphertext(ciphertext: $ciphertext, uuid: $uuid);
-			if ($plain === null) {
-				return null;
-			}
-
-			$fields[$name] = ['value' => $plain, 'secret' => $spec['secret']];
-		}
-
-		$additional = DoriathRowFields::stringOf(row: $row, getter: 'getAdditionalFields');
-		if ($additional !== '') {
-			$plain = $this->decryptCiphertext(ciphertext: $additional, uuid: $uuid);
-			if ($plain === null) {
-				return null;
-			}
-
-			$fields = $fields + DoriathRowFields::additionalMembers(json: $plain);
-		}
-
-		if ($fields === []) {
-			return null;
-		}
-
-		return $fields;
-	}//end rowFields()
 
 	/**
 	 * Delete the secret from Doriath and clear any residual vault row (idempotent).
@@ -419,40 +356,8 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function decryptRow(object $row, string $uuid): ?string {
-		return $this->decryptCiphertext(ciphertext: (string)$row->getKey(), uuid: $uuid);
+		return $this->decryptor->decrypt(ciphertext: (string)$row->getKey(), uuid: $uuid);
 	}//end decryptRow()
-
-	/**
-	 * Decrypt one ciphertext blob of a Doriath row with OR's system-scoped private key.
-	 *
-	 * @param string $ciphertext The base64 RSA-OAEP blob (`key`, `login` or `additionalFields`).
-	 * @param string $uuid       The credential UUID (secret-free logging only).
-	 *
-	 * @return string|null The plaintext, or null on any failure (fail closed).
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
-	 */
-	private function decryptCiphertext(string $ciphertext, string $uuid): ?string {
-		$privatePem = $this->keyMaterial->credentialsManager->retrieve('', self::PRIVATE_KEY_ID);
-		if (is_string($privatePem) === false || $privatePem === '') {
-			$this->logger->warning(
-				'[DoriathCredentialStore] private key unavailable — failing closed',
-				['credential' => $uuid]
-			);
-			return null;
-		}
-
-		try {
-			$decryptService = $this->requireDoriathService(relativeClass: self::DECRYPT_SERVICE);
-			return (string)$decryptService->rsaDecrypt($ciphertext, $privatePem);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[DoriathCredentialStore] decryption failed — failing closed',
-				['credential' => $uuid, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end decryptCiphertext()
 
 	/**
 	 * Lazily migrate a legacy per-user vault secret into Doriath (design D-A).
@@ -472,7 +377,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function migrateFromVault(string $uuid, string $scope = 'personal'): ?string {
-		if ($scope !== self::SCOPE_ORGANISATION && $this->userSession->getUser() === null) {
+		if ($this->mayMigrate(scope: $scope) === false) {
 			return null;
 		}
 
@@ -481,22 +386,80 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 			return null;
 		}
 
+		// The vault row is deleted only after a successful re-put; on failure it stays so the next read can retry.
+		if ($this->movedIntoDoriath(uuid: $uuid, secret: $legacy, scope: $scope) === true) {
+			$this->vaultStore->delete($uuid, $scope);
+		}
+
+		return $legacy;
+	}//end migrateFromVault()
+
+	/**
+	 * Whether a vault secret of this scope may be migrated now.
+	 *
+	 * An organisation secret sits under the reserved system identity and needs no
+	 * session; a personal secret sits in the session user's vault and needs one.
+	 *
+	 * @param string $scope The credential scope (`personal`|`organisation`).
+	 *
+	 * @return bool True when the vault may be read for this scope.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function mayMigrate(string $scope): bool {
+		return $scope === self::SCOPE_ORGANISATION || $this->userSession->getUser() !== null;
+	}//end mayMigrate()
+
+	/**
+	 * Put a vault secret into Doriath; false (logged) when the put fails.
+	 *
+	 * @param string $uuid   The owning `credential` object's UUID.
+	 * @param string $secret The secret read from the vault. Never logged.
+	 * @param string $scope  The credential scope.
+	 *
+	 * @return bool True when Doriath now holds the secret.
+	 */
+	private function movedIntoDoriath(string $uuid, #[\SensitiveParameter] string $secret, string $scope): bool {
 		try {
-			$this->put(uuid: $uuid, secret: $legacy, scope: $scope);
+			$this->put(uuid: $uuid, secret: $secret, scope: $scope);
 		} catch (Throwable $e) {
-			// Migration failed — keep the vault row so the next session read
-			// can retry; the caller still gets the secret it owns.
 			$this->logger->warning(
 				'[DoriathCredentialStore] lazy migration failed — vault row kept',
 				['credential' => $uuid, 'error' => $e->getMessage()]
 			);
-			return $legacy;
+			return false;
 		}
 
-		$this->vaultStore->delete($uuid, $scope);
+		return true;
+	}//end movedIntoDoriath()
 
-		return $legacy;
-	}//end migrateFromVault()
+	/**
+	 * Find the Doriath row of a credential: the row, null when there is none, false when unknown.
+	 *
+	 * Unknown means OpenRegister is not registered with Doriath, or the lookup threw.
+	 * A failed lookup is NOT a miss: callers must not fall through to migration on
+	 * false, which could redundantly re-encrypt. They fail closed instead.
+	 *
+	 * @param string $uuid The credential UUID (the Doriath secret name).
+	 *
+	 * @return object|false|null The secret entity, null when absent or ambiguous, false when unknown.
+	 */
+	private function findRow(string $uuid): object|false|null {
+		$applicationId = $this->applicationId();
+		if ($applicationId === '') {
+			return false;
+		}
+
+		try {
+			return $this->lookupRow(uuid: $uuid, applicationId: $applicationId);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[DoriathCredentialStore] secret lookup failed',
+				['credential' => $uuid, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end findRow()
 
 	/**
 	 * Look up the application-owned Doriath row named by a credential UUID.
@@ -559,6 +522,22 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 
 		return $applicationId;
 	}//end requireApplicationId()
+
+	/**
+	 * Read OR's own public key PEM, throwing when it is not provisioned.
+	 *
+	 * @return string The public key PEM.
+	 *
+	 * @throws RuntimeException When the store is not provisioned.
+	 */
+	private function requirePublicPem(): string {
+		$publicPem = $this->keyMaterial->appConfig->getValueString('openregister', self::APP_CONFIG_PUBLIC_KEY_PEM, '');
+		if ($publicPem === '') {
+			throw new RuntimeException('Credential store is not provisioned');
+		}
+
+		return $publicPem;
+	}//end requirePublicPem()
 
 	/**
 	 * Resolve a credential-app service by RELATIVE class name, or null.

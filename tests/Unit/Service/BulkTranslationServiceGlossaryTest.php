@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationMapper;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Service\BulkTranslationService;
@@ -49,9 +49,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\BulkTranslationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyTranslator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectTranslationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyTranslation::class)]

@@ -47,4 +47,17 @@ final class DraftAccess {
 		public readonly ?string $caller,
 	) {
 	}//end __construct()
+
+	/**
+	 * The question whether a user may update the live object.
+	 *
+	 * @param string $caller The user asking.
+	 *
+	 * @return PermissionAsk
+	 */
+	public function updateAsk(string $caller): PermissionAsk {
+		return (new PermissionAsk(schema: $this->schema, action: 'update'))
+			->askedBy(userId: $caller, objectOwner: $this->object->getOwner())
+			->about(object: $this->object, register: null);
+	}//end updateAsk()
 }//end class

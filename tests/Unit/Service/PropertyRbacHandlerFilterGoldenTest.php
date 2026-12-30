@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]

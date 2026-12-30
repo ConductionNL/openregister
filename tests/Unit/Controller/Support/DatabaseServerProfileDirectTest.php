@@ -30,14 +30,14 @@ use OCA\OpenRegister\Controller\Support\DatabaseServerProfile;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * MySQL is told apart from MariaDB, PostgreSQL reports its version and whether pgvector is installed, SQLite and others are named.
- *
- * @covers \OCA\OpenRegister\Controller\Support\DatabaseServerProfile
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DatabaseServerProfile::class)]
 class DatabaseServerProfileDirectTest extends TestCase {
 	private function platform(?string $name): object {
 		if ($name === null) {

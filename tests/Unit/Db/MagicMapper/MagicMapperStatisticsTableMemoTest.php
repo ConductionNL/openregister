@@ -100,7 +100,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 			// The count itself needs a database; only the memo is under test.
 		}
 
-		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 		$this->assertSame(array_fill_keys($listed, true), array_intersect_key($memo, array_flip($listed)));
 		$this->assertTrue($mapper->checkTableExistsInDatabase('openregister_table_2_10'), 'a listed table is known to exist without a query');
 	}
@@ -120,7 +120,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 			// The count itself needs a database; only the memo is under test.
 		}
 
-		$memo = (new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->getValue($mapper);
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 		$this->assertArrayNotHasKey('openregister_table_2_10', $memo);
 	}
 
@@ -135,7 +135,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 		$tables = new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache');
 		$tables->setValue($handler, ['openregister_table_1_10']);
 		$callback = (new \ReflectionProperty(MagicStatisticsHandler::class, 'countCallback'))->getValue($handler);
-		$memo = new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo');
+		$memo = (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper);
 		$register = new Register();
 		$register->setId(1);
 		$schema = new Schema();
@@ -149,17 +149,17 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 		};
 
 		$count();
-		$memo->setValue($mapper, []);
+		$memo->tableExists = [];
 		$count();
 		$this->assertSame(
 			[],
-			array_intersect_key($memo->getValue($mapper), ['openregister_table_1_10' => true]),
+			array_intersect_key($memo->tableExists, ['openregister_table_1_10' => true]),
 			'the same list is not copied again for the next count'
 		);
 
 		$tables->setValue($handler, ['openregister_table_1_10', 'openregister_table_2_10']);
 		$count();
-		$this->assertTrue($memo->getValue($mapper)['openregister_table_2_10'] ?? false, 'a changed list is copied');
+		$this->assertTrue($memo->tableExists['openregister_table_2_10'] ?? false, 'a changed list is copied');
 	}
 
 	/**
@@ -170,7 +170,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	public function testABatchCountsATableWithoutATableOrMagicMappingAsZero(): void {
 		MagicMapper::clearAllStaticCaches();
 		$mapper = $this->makeMapper();
-		(new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->setValue($mapper, ['openregister_table_1_10' => false]);
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = (['openregister_table_1_10' => false]);
 		$register = new Register();
 		$register->setId(1);
 		$schema = new Schema();
@@ -191,9 +191,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	public function testABatchSendsTheBuiltCountsTogetherAndLeavesOutAFailedOne(): void {
 		MagicMapper::clearAllStaticCaches();
 		$mapper = $this->makeMapper();
-		(new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->setValue(
-			$mapper,
-			['openregister_table_1_10' => true, 'openregister_table_1_11' => true, 'openregister_table_1_12' => false]
+		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = (['openregister_table_1_10' => true, 'openregister_table_1_11' => true, 'openregister_table_1_12' => false]
 		);
 		$built = [];
 		$handler = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class);

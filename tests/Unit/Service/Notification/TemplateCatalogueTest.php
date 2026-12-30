@@ -21,14 +21,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
 use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A catalogue declares the inventory and texts; null for either keeps the platform's own.
- *
- * @covers \OCA\OpenRegister\Service\Notification\TemplateCatalogue
- * @covers \OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry
  */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\TemplateCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry::class)]
 class TemplateCatalogueTest extends TestCase {
 
 	/**
@@ -65,4 +65,19 @@ class TemplateCatalogueTest extends TestCase {
 
 		$this->assertSame(['nobody_wrote_this'], $registry->gaps());
 	}
+
+	/**
+	 * The platform catalogue is read from its file once: every shipped event is in the inventory, in Dutch and English.
+	 *
+	 * @return void
+	 */
+	public function testPlatformCatalogueIsReadFromItsFile(): void {
+		$platform = TemplateCatalogue::platform();
+
+		$this->assertSame($platform, TemplateCatalogue::platform());
+		$this->assertSame('object', $platform->events['object_created']['group']);
+		$this->assertSame('{{title}} was created', $platform->shipped['object_created']['en']['subject']);
+		$this->assertSame('{{title}} is aangemaakt', $platform->shipped['object_created']['nl']['subject']);
+		$this->assertSame([], array_diff(array_keys($platform->shipped), array_keys($platform->events)));
+	}//end testPlatformCatalogueIsReadFromItsFile()
 }//end class

@@ -55,6 +55,8 @@ if (class_exists('OCA\\Bookmarks\\QueryParameters') === false) {
  * Run with UPDATE_GOLDEN=1 to re-record.
  */
 #[CoversClass(\OCA\OpenRegister\Service\BookmarkLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkPeerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkRows::class)]
 #[UsesClass(\OCA\OpenRegister\Db\BookmarkLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\BookmarkDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]

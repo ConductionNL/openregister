@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\ProcessingLogService;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,13 +48,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Service\ProcessingLogService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingConfigResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ProcessingRead::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]

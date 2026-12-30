@@ -316,6 +316,9 @@ export function relationQuery(filter) {
  * Read the objects a relation field may point at.
  *
  * @param {object} args `{ vm, schema, filter }`.
+ * @param {object} args.vm The dialog, for its register.
+ * @param {string|number} args.schema The schema to read.
+ * @param {object} args.filter The property's `x-relation-filter`.
  * @return {Promise<Array<object>>} The objects, empty when the answer has none.
  */
 async function fetchRelationObjects({ vm, schema, filter }) {
@@ -533,6 +536,50 @@ function fieldOptions(vm, key) {
 		: relationFieldOptions(vm, key)
 }
 
+/**
+ * Whether any prefilled field of the template is a group field.
+ *
+ * @param {object|null} schema The template's schema.
+ * @param {object} initialData The prefilled values, by property.
+ * @return {boolean} True when one of them is a group field.
+ * @spec openspec/specs/integration-email/spec.md
+ */
+function hasGroupField(schema, initialData) {
+	const props = schema?.properties || {}
+	return Object.keys(initialData).some((key) => isGroup(props[key] || {}))
+}
+
+/**
+ * The autocomplete query that lists every group, up to 200.
+ *
+ * @type {object}
+ */
+const GROUP_SEARCH = {
+	search: '',
+	itemType: ' ',
+	itemId: ' ',
+	'shareTypes[]': 1,
+	limit: 200,
+}
+
+/**
+ * The groups this instance offers, from the core autocomplete endpoint.
+ *
+ * @return {Promise<Array<object>>} The group entries; empty when the answer holds none.
+ * @spec openspec/specs/integration-email/spec.md
+ */
+async function fetchGroups() {
+	const response = await axios.get(generateOcsUrl('core/autocomplete/get'), {
+		params: GROUP_SEARCH,
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	const data = response.data?.ocs?.data
+	if (!Array.isArray(data)) return []
+	return data.filter(
+		(entry) => entry.source === 'groups' || entry.source === undefined,
+	)
+}
+
 export default {
 	name: 'CreateConnectedObjectDialog',
 	components: {
@@ -693,35 +740,9 @@ export default {
 		 * @spec openspec/specs/integration-email/spec.md
 		 */
 		async loadGroups() {
-			const props = this.schema?.properties || {}
-			if (
-				!Object.keys(this.initialData).some((key) =>
-					isGroup(props[key] || {}),
-				)
-			)
-				return
+			if (!hasGroupField(this.schema, this.initialData)) return
 			try {
-				const response = await axios.get(
-					generateOcsUrl('core/autocomplete/get'),
-					{
-						params: {
-							search: '',
-							itemType: ' ',
-							itemId: ' ',
-							'shareTypes[]': 1,
-							limit: 200,
-						},
-						headers: { 'OCS-APIRequest': 'true' },
-					},
-				)
-				const data = response.data?.ocs?.data
-				this.groups = Array.isArray(data)
-					? data.filter(
-							(entry) =>
-								entry.source === 'groups'
-								|| entry.source === undefined,
-						)
-					: []
+				this.groups = await fetchGroups()
 			} catch {
 				// The current id stays the only choice.
 			} finally {

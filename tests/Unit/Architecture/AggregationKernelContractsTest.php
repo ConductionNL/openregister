@@ -64,14 +64,7 @@ final class AggregationKernelContractsTest extends TestCase {
 	public function testSearchImplementsAndBindsTheContract(string $contract, string $implementation): void {
 		$this->assertTrue(is_subclass_of($implementation, $contract), "$implementation implements $contract");
 
-		$map = (new ReflectionClass(SearchWiring::class))->getReflectionConstants();
-		$bound = false;
-		foreach ($map as $constant) {
-			$value = $constant->getValue();
-			if (is_array($value) === true && ($value[$contract] ?? null) === $implementation) {
-				$bound = true;
-			}
-		}
+		$bound = ((SearchWiring::bindings()[$contract] ?? null) === $implementation);
 
 		$this->assertTrue($bound, "SearchWiring binds $contract to $implementation");
 	}//end testSearchImplementsAndBindsTheContract()

@@ -63,8 +63,8 @@ final class ManagedFolderCheck {
 		FolderManagementHandlerServices $services,
 		private readonly ManagedFolderPaths $paths,
 	) {
-		$this->mountCache = $services->mountCache;
-		$this->logger     = $services->logger;
+		$this->mountCache = $services->tree->mountCache;
+		$this->logger     = $services->signals->logger;
 	}//end __construct()
 
 	/**

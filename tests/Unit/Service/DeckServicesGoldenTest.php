@@ -56,6 +56,8 @@ foreach (['OCA\\Deck\\Service\\CardService', 'OCA\\Deck\\Db\\CardMapper', 'OCA\\
 #[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CardDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DeckRowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckPickerRows::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DeckCardRun::class)]

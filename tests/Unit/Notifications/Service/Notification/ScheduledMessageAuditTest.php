@@ -28,14 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAudit;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAudit
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAudit::class)]
 class ScheduledMessageAuditTest extends TestCase {
 
 	private const MESSAGE = ['id' => '7', 'channel' => 'email', 'objectUuid' => 'case-1', 'attempts' => 2, 'messageId' => '<a@b>'];

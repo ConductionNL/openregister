@@ -1,0 +1,20 @@
+{
+    "import-job": {
+        "mode": [
+            "required"
+        ],
+        "description": "Also purge every object this import job created, such as an app's example set"
+    },
+    "force": {
+        "mode": [
+            "none"
+        ],
+        "description": "Also purge records on archival schemas, and records that are still live"
+    },
+    "apply": {
+        "mode": [
+            "none"
+        ],
+        "description": "Actually destroy the rows. Without it the command reports what it would do"
+    }
+}

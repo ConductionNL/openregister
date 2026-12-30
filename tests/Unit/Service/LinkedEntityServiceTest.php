@@ -46,7 +46,6 @@ use OCA\OpenRegister\Service\EntityLink;
  */
 #[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\EntityLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
@@ -84,7 +83,9 @@ class LinkedEntityServiceTest extends TestCase {
 
 		$this->service = new LinkedEntityService(
 			new LinkedEntityMappers(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
+				$this->magicMapper,
+				$this->schemaMapper,
+				$this->registerMapper,
 				$this->organisationMapper
 			),
 			new LinkedEntityIntegrations(

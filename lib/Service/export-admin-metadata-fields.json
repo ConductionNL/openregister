@@ -1,0 +1,23 @@
+[
+    "created",
+    "updated",
+    "deleted",
+    "locked",
+    "owner",
+    "organisation",
+    "application",
+    "folder",
+    "size",
+    "version",
+    "schemaVersion",
+    "uri",
+    "register",
+    "schema",
+    "name",
+    "description",
+    "validation",
+    "geo",
+    "retention",
+    "authorization",
+    "groups"
+]

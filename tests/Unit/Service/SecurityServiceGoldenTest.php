@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\FailedAttempt;
+use OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\ICache;
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\SecurityService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AuthFailureRun::class)]
-#[UsesClass(\OCA\OpenRegister\Service\FailedAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 final class SecurityServiceGoldenTest extends TestCase {

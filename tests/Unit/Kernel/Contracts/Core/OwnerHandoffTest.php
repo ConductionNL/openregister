@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use Error;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ final class OwnerHandoffTest extends TestCase {
 		$handoff = OwnerHandoff::toOwner(newOwner: 'alice');
 
 		self::assertSame(expected: 'alice', actual: $handoff->newOwner);
-		self::assertFalse(condition: $handoff->quietForCaller);
+		self::assertSame(expected: CallerNotice::Send, actual: $handoff->callerNotice);
 	}//end testToOwnerIsNotQuiet()
 
 	/**
@@ -53,11 +54,11 @@ final class OwnerHandoffTest extends TestCase {
 		$handoff = OwnerHandoff::quietlyTo(newOwner: 'bob');
 
 		self::assertSame(expected: 'bob', actual: $handoff->newOwner);
-		self::assertTrue(condition: $handoff->quietForCaller);
+		self::assertSame(expected: CallerNotice::Skip, actual: $handoff->callerNotice);
 	}//end testQuietlyToIsQuiet()
 
 	/**
-	 * Both fields are readonly and the constructor is private, so a handoff cannot change once made.
+	 * Both fields are readonly, so a handoff cannot change once made.
 	 *
 	 * @return void
 	 */
@@ -65,11 +66,10 @@ final class OwnerHandoffTest extends TestCase {
 		$class = new ReflectionClass(objectOrClass: OwnerHandoff::class);
 
 		self::assertTrue(condition: $class->getProperty(name: 'newOwner')->isReadOnly());
-		self::assertTrue(condition: $class->getProperty(name: 'quietForCaller')->isReadOnly());
-		self::assertTrue(condition: $class->getConstructor()->isPrivate());
+		self::assertTrue(condition: $class->getProperty(name: 'callerNotice')->isReadOnly());
 
 		$handoff = OwnerHandoff::quietlyTo(newOwner: 'carol');
 		$this->expectException(exception: Error::class);
-		$handoff->quietForCaller = false;
+		$handoff->callerNotice = CallerNotice::Send;
 	}//end testHandoffIsImmutable()
 }//end class

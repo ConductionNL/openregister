@@ -152,9 +152,23 @@ class ViewShareListValidator {
 			return ['finding' => ['code' => 'share.not-an-object', 'message' => 'Share '.$index.' is not an object.']];
 		}
 
-		$group = trim((string)($share['group'] ?? ''));
-		$user = trim((string)($share['user'] ?? ''));
+		return $this->namedTarget(
+			user: trim((string)($share['user'] ?? '')),
+			group: trim((string)($share['group'] ?? '')),
+			index: $index
+		);
+	}//end targetOf()
 
+	/**
+	 * The one user or group a share names, or the finding that it names both or neither.
+	 *
+	 * @param string $user  The trimmed user id, or ''.
+	 * @param string $group The trimmed group id, or ''.
+	 * @param string $index Which share it is.
+	 *
+	 * @return array{kind?: string, id?: string, finding?: array{code: string, message: string}}
+	 */
+	private function namedTarget(string $user, string $group, string $index): array {
 		if ($group !== '' && $user !== '') {
 			return ['finding' => ['code' => 'share.user-and-group', 'message' => 'Share '.$index.' names both a user and a group.']];
 		}
@@ -168,5 +182,5 @@ class ViewShareListValidator {
 		}
 
 		return ['finding' => ['code' => 'share.no-group', 'message' => 'Share '.$index.' names no user or group.']];
-	}//end targetOf()
+	}//end namedTarget()
 }//end class

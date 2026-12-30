@@ -76,7 +76,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
 final class FileServiceImageRouteTest extends TestCase {
 	use PdfAnonymiseHarness;

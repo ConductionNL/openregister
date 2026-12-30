@@ -35,16 +35,16 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RequestAlertEvaluator
- * @uses \OCA\OpenRegister\Service\Observability\AdministratorAlerter
- * @uses \OCA\OpenRegister\Service\Observability\RequestAlert
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestAlertEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\AdministratorAlerter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RequestAlert::class)]
 final class RequestAlertEvaluatorTest extends TestCase {
 
 	/**

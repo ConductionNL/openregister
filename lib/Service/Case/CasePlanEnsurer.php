@@ -37,8 +37,6 @@ use OCA\OpenRegister\Exception\CaseValidationException;
 /**
  * Ensures plan items with recorded states, idempotently.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One verb whose steps are each a small check (states, history, anchor,
- * insert, post-commit arming); the total sums them, no single method is complex.
  *
  * @spec openspec/specs/flow-cases/spec.md#requirement-plan-items-can-be-ensured-convergently-with-their-recorded-states
  */

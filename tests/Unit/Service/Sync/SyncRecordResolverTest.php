@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Sync\QueueAudience;
 use OCA\OpenRegister\Service\Sync\ResolutionAsk;
 use OCA\OpenRegister\Service\Sync\ResolutionRefused;
 use OCA\OpenRegister\Service\Sync\ResolutionScope;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncLocalObjects;
 use OCA\OpenRegister\Service\Sync\SyncMappedItem;
@@ -128,7 +129,7 @@ class SyncRecordResolverTest extends TestCase {
 			mappingMapper: $this->mappings,
 			mappingService: $this->createMock(MappingService::class),
 			objectService: $this->objects,
-			conflictResolver: new SyncConflictResolver()
+			conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 		);
 		$locals = new SyncLocalObjects(import: $import, rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas));
 		$mapped = new SyncMappedItem(import: $import, pipeline: $this->pipeline);

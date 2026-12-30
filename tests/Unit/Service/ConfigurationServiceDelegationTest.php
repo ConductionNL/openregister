@@ -34,6 +34,8 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -192,13 +194,12 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * A loadable connector the container resolves is handed to export and to an import with connector parts.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAResolvedConnectorIsHandedToExportAndImport(): void {
 		eval('namespace OCA\\Integriq\\Service; class ConfigurationService {}');
 		$connector = new \OCA\Integriq\Service\ConfigurationService();
@@ -220,11 +221,10 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * A loadable connector the container cannot build counts as absent.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAConnectorTheContainerCannotBuildIsAbsent(): void {
 		eval('namespace OCA\\Integriq\\Service; class ConfigurationService {}');
 		$this->connectorInstalled();

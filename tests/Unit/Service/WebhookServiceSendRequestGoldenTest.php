@@ -44,6 +44,7 @@ use Throwable;
 #[CoversClass(\OCA\OpenRegister\Service\WebhookRequestOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WebhookDispatchServices::class)]

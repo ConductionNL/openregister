@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  */
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DeckRowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckPickerRows::class)]
 class DeckLinkServiceTest extends TestCase {
 	private DeckLinkMapper&MockObject $mapper;
 	private IAppManager&MockObject $appManager;
@@ -207,7 +209,7 @@ class DeckLinkServiceTest extends TestCase {
 			}
 		};
 
-		$fields = (new \ReflectionMethod(DeckLinkService::class, 'extractCardFields'))->invoke($this->service, $card);
+		$fields = (new \ReflectionMethod(DeckLinkService::class, 'getCardFields'))->invoke($this->service)->extractCardFields($card);
 
 		$this->assertSame('Woo en informatie', $fields['boardTitle']);
 		$this->assertSame('Deze week', $fields['stackTitle']);
@@ -219,7 +221,7 @@ class DeckLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACardWithoutBoardOrListReadsEmptyTitles(): void {
-		$fields = (new \ReflectionMethod(DeckLinkService::class, 'extractCardFields'))->invoke($this->service, new \stdClass());
+		$fields = (new \ReflectionMethod(DeckLinkService::class, 'getCardFields'))->invoke($this->service)->extractCardFields(new \stdClass());
 
 		$this->assertSame('', $fields['boardTitle']);
 		$this->assertSame('', $fields['stackTitle']);

@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Rules\ExpressionValueSources;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
+use OCA\OpenRegister\Service\Rules\RuleVocabularyTable;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -54,7 +55,7 @@ class RulesValueGoldenTest extends TestCase {
 	public function testVocabulary(): void {
 		$vocabulary = new RuleVocabulary();
 		$orders = [];
-		foreach (array_merge(array_keys(RuleVocabulary::KINDS), ['unknown']) as $kind) {
+		foreach (array_merge(array_keys(RuleVocabularyTable::kinds()), ['unknown']) as $kind) {
 			$orders[$kind] = $vocabulary->orderOf($kind);
 		}
 
@@ -69,9 +70,9 @@ class RulesValueGoldenTest extends TestCase {
 				'all' => $vocabulary->all(),
 				'orders' => $orders,
 				'verdicts' => $verdicts,
-				'KINDS' => RuleVocabulary::KINDS,
-				'VERDICTS' => RuleVocabulary::VERDICTS,
-				'ACTIONS' => RuleVocabulary::ACTIONS,
+				'KINDS' => RuleVocabularyTable::kinds(),
+				'VERDICTS' => RuleVocabularyTable::verdicts(),
+				'ACTIONS' => RuleVocabularyTable::actions(),
 			]
 		);
 	}//end testVocabulary()

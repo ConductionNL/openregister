@@ -23,6 +23,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Db\View;
@@ -32,6 +35,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -184,7 +188,7 @@ class ViewPresentationServiceGoldenTest extends TestCase {
 			$this->log[] = ['error' => [(string) $message, $context]];
 		});
 
-		return new ViewPresentationService($schemaMapper, new \OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService), $logger, new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $logger));
+		return new ViewPresentationService($this->catalog(schemas: $schemaMapper), new \OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService), $logger, new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $logger));
 	}
 
 	/**
@@ -262,4 +266,18 @@ class ViewPresentationServiceGoldenTest extends TestCase {
 		$this->assertArrayHasKey($case, $golden, 'No golden entry; record with UPDATE_GOLDEN=1.');
 		$this->assertSame($golden[$case], $actual);
 	}
+
+	/**
+	 * The catalog the service reads schemas from; no register can be read, so a schema slug resolves globally.
+	 *
+	 * @param SchemaMapper $schemas The schema mapper under test.
+	 *
+	 * @return SchemaCatalog The catalog.
+	 */
+	private function catalog(SchemaMapper $schemas): SchemaCatalog {
+		$registers = $this->createStub(RegisterMapperInterface::class);
+		$registers->method('find')->willThrowException(new DoesNotExistException('No register in this test.'));
+
+		return new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createStub(MagicMapperInterface::class));
+	}//end catalog()
 }

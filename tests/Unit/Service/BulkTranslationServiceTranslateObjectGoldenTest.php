@@ -9,7 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\Schema;
@@ -32,11 +32,12 @@ use OCA\OpenRegister\Service\ObjectTranslationRequest;
  * against fixtures/bulk-translation-object-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  */
 #[CoversClass(\OCA\OpenRegister\Service\BulkTranslationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyTranslator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectTranslationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TranslationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TranslationSlot::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyTranslation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TranslationStores::class)]

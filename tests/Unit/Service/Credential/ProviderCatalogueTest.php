@@ -22,13 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
 class ProviderCatalogueTest extends TestCase {
 	private ProviderCatalogue $catalogue;
 

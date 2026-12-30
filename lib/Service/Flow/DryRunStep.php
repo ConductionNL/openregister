@@ -29,18 +29,17 @@ final class DryRunStep {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $nodeId  The step's node id, the key its preview is kept under.
-	 * @param array  $config  The step configuration.
-	 * @param array  $items   The input items.
-	 * @param array  $context Run-level metadata.
+	 * @param string       $nodeId The step's node id, the key its preview is kept under.
+	 * @param FlowNodeCall $call   The input items, the step configuration and the run-level metadata.
+	 * @param array        $step   The step as the engine hands it, for a dispatcher that performs it; empty when not needed.
 	 */
 	public function __construct(
 		public readonly string $nodeId,
-		public readonly array $config,
-		public readonly array $items,
-		public readonly array $context,
+		public readonly FlowNodeCall $call,
+		public readonly array $step=[],
 	) {
 	}//end __construct()
+
 	/**
 	 * What the step's node is called with.
 	 *
@@ -49,7 +48,7 @@ final class DryRunStep {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	public function nodeCall(): FlowNodeCall {
-		return new FlowNodeCall(items: $this->items, config: $this->config, context: $this->context);
+		return $this->call;
 	}//end nodeCall()
 
 	/**
@@ -62,7 +61,7 @@ final class DryRunStep {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-is-a-stored-inspectable-run-req-fesr-003
 	 */
 	public function markNotPerformed(): void {
-		$report = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);
+		$report = ($this->call->context[FlowStepReport::CONTEXT_KEY] ?? null);
 		if ($report instanceof FlowStepReport) {
 			$report->put(key: 'performed', value: false);
 		}
