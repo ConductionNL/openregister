@@ -224,6 +224,24 @@ When an app's upgrade imports a schema, a property the app ships that the instan
 - **THEN** `toelichting` keeps no `maxLength` and the part is reported as preserved
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testALeafRemovedLocallyStaysRemoved
 
+### Requirement: An untyped property stays untyped on import
+
+A schema property that an imported descriptor declares without a `type` SHALL be stored without one. The import SHALL NOT narrow it to `string`, so a property whose values come in several shapes (a boolean or a date) keeps accepting all of them. A property with a `type` SHALL keep exactly the type it declares, a list of types included. A null `type` declares nothing and is dropped. A property that declares only a `format` is typed `string`, the type every format belongs to. A schema already stored with a `type: string` an earlier import wrote by default is not changed by this: a stored `string` cannot be told apart from a declared one.
+
+#### Scenario: an untyped property keeps no type on import
+
+- **GIVEN** an app register fragment whose schema declares `"lts": {"title": "LTS", "description": "Long-term support"}` with no `type`
+- **WHEN** the fragment is imported
+- **THEN** the stored schema's `lts` has no `type` key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\ImportHandlerTest::testImportSchemaKeepsAnUntypedPropertyUntyped
+
+#### Scenario: a typed property keeps its declared type
+
+- **GIVEN** a fragment property with `type: integer` or `type: ["string", "null"]`
+- **WHEN** it is imported
+- **THEN** its type is kept exactly as declared
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\ImportedSchemaShapeTest::testAPropertyLeavesInItsExpectedShape
+
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 
 Removing a schema from an app's register descriptor does not remove it from the
