@@ -1732,3 +1732,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T15:14:29Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:26:16Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T15:32:22Z jc-2 start
+- 2026-12-30T15:38:31Z jc-2 end openregister#22270 slice credential-schema PR #22645
+- 2026-12-30T15:44:26Z jc-2 end shillinq#5107 slice slots-cache PR #5201; dossiq#11017 milestone-tracking none buildable
+- 2026-12-30T15:52:12Z jc-2 run-end 20m reason:other: ladder walked, review queue empty, most remaining coverage scenarios not built; slices released with comments stories:openregister#22270,dossiq#11017,shillinq#5107,pipelinq#6585 (PRs openregister#22645, shillinq#5201, pipelinq#6679)
