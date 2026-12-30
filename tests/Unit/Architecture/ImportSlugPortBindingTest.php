@@ -44,8 +44,8 @@ final class ImportSlugPortBindingTest extends TestCase {
 	public function testTheFactoryResolvesTheSlugHandlerByItsSeedInterface(): void {
 		$services = (new ReflectionClassConstant(ConfigurationServiceFactories::class, 'OPTIONAL_IMPORT_SERVICES'))->getValue();
 
-		$this->assertArrayHasKey('setSlugHandler', $services);
-		$this->assertSame(ObjectSlugSeedInterface::class, $services['setSlugHandler'][0]);
+		$this->assertArrayHasKey(key: 'setSlugHandler', array: $services);
+		$this->assertSame(expected: ObjectSlugSeedInterface::class, actual: $services['setSlugHandler'][0]);
 	}//end testTheFactoryResolvesTheSlugHandlerByItsSeedInterface()
 
 	/**
@@ -54,7 +54,7 @@ final class ImportSlugPortBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSeedInterfaceIsBoundToTheSlugHandler(): void {
-		$this->assertContains(ObjectSlugSeedInterface::class, class_implements(ObjectSlugHandler::class));
-		$this->assertSame(ObjectSlugHandler::class, (BindingMapOf::of(CoreServiceBindings::class)[ObjectSlugSeedInterface::class] ?? null));
+		$this->assertContains(needle: ObjectSlugSeedInterface::class, haystack: class_implements(ObjectSlugHandler::class));
+		$this->assertSame(expected: ObjectSlugHandler::class, actual: (BindingMapOf::of(class: CoreServiceBindings::class)[ObjectSlugSeedInterface::class] ?? null));
 	}//end testTheSeedInterfaceIsBoundToTheSlugHandler()
 }//end class

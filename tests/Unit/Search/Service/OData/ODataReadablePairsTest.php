@@ -67,17 +67,17 @@ class ODataReadablePairsTest extends TestCase {
 	 * @return ODataReadablePairs The pairs.
 	 */
 	private function pairs(?ReadPurposeCheckInterface $purpose = null): ODataReadablePairs {
-		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
 		$registers->method('findAll')->willReturn([$this->register]);
 		$registers->method('find')->willReturnCallback(
 			fn (string|int $id): Register => (string)$id === '4' ? $this->register : throw new RuntimeException('no')
 		);
 		$byId    = [12 => $this->open, 13 => $this->closed];
-		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(fn (string|int $id): Schema => $byId[(int)$id] ?? throw new RuntimeException('no'));
 		$schemas->method('findBySlugInIds')->willReturnCallback(fn (string $slug): ?Schema => ['open' => $this->open, 'closed' => $this->closed][$slug] ?? null);
 
-		$permissions = $this->createMock(SchemaPermissionCheckInterface::class);
+		$permissions = $this->createMock(originalClassName: SchemaPermissionCheckInterface::class);
 		$permissions->method('checkPermission')->willReturnCallback(
 			static function (Schema $schema): void {
 				if ($schema->getSlug() === 'closed') {
@@ -87,8 +87,8 @@ class ODataReadablePairsTest extends TestCase {
 		);
 		$rules = new ODataReadRules(
 			permissions: $permissions,
-			propertyRbac: $this->createMock(PropertyReadRulesInterface::class),
-			masks: $this->createMock(ExplicitRevealMaskerInterface::class),
+			propertyRbac: $this->createMock(originalClassName: PropertyReadRulesInterface::class),
+			masks: $this->createMock(originalClassName: ExplicitRevealMaskerInterface::class),
 			purposeGuard: $purpose
 		);
 
@@ -96,31 +96,31 @@ class ODataReadablePairsTest extends TestCase {
 	}
 
 	public function testOnlyTheSchemasTheCallerMayReadAreListed(): void {
-		$this->assertSame([[$this->register, $this->open]], $this->pairs()->readablePairs());
+		$this->assertSame(expected: [[$this->register, $this->open]], actual: $this->pairs()->readablePairs());
 	}
 
 	public function testAPurposeGuardThatRefusesHidesThePair(): void {
-		$purpose = $this->createMock(ReadPurposeCheckInterface::class);
+		$purpose = $this->createMock(originalClassName: ReadPurposeCheckInterface::class);
 		$purpose->method('allows')->willReturn(false);
 
-		$this->assertSame([], $this->pairs(purpose: $purpose)->readablePairs());
+		$this->assertSame(expected: [], actual: $this->pairs(purpose: $purpose)->readablePairs());
 	}
 
 	public function testAReadablePairResolvesByRegisterIdAndSchemaSlug(): void {
-		$this->assertSame([$this->register, $this->open], $this->pairs()->readablePair(registerRef: '4', schemaRef: 'open'));
+		$this->assertSame(expected: [$this->register, $this->open], actual: $this->pairs()->readablePair(registerRef: '4', schemaRef: 'open'));
 	}
 
 	public function testAnUnreadableSchemaIsNotFoundRatherThanForbidden(): void {
 		try {
 			$this->pairs()->readablePair(registerRef: '4', schemaRef: 'closed');
-			$this->fail('expected a refusal');
+			$this->fail(message: 'expected a refusal');
 		} catch (ODataRefusal $refusal) {
-			$this->assertSame(404, $refusal->status);
+			$this->assertSame(expected: 404, actual: $refusal->status);
 		}
 	}
 
 	public function testAnUnknownRegisterIsNotFound(): void {
-		$this->expectException(ODataRefusal::class);
+		$this->expectException(exception: ODataRefusal::class);
 		$this->pairs()->readablePair(registerRef: '99', schemaRef: 'open');
 	}
 }

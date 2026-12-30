@@ -407,22 +407,17 @@ class ObjectsController extends Controller implements
 	 * The caller's own flags are passed in rather than assumed, so an admin -
 	 * who reads exempt on the primary path - still gets the helpful answer.
 	 *
-	 * @param ObjectShow        $show The identifier the caller asked for, and the register named in the
-	 *                               URL (when numeric), so the lookup cannot wander.
-	 * @param ObjectReadOptions $read The caller's own RBAC and tenancy posture, as used by the read.
+	 * @param ObjectShow           $show    The identifier the caller asked for, and the register named in the
+	 *                                      URL (when numeric), so the answer cannot wander.
+	 * @param array<string, mixed> $context The lookup of {@see self::trashedContext()}, read once per miss.
 	 *
 	 * @return array<string, mixed>|null The refusal body, or null when the object does not exist.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	private function deletedRefusal(ObjectShow $show, ObjectReadOptions $read): ?array {
-		if ($this->governance->windowService === null) {
-			return null;
-		}
-
-		$context = $this->trashedContext(show: $show, read: $read);
-		$deleted = ($context['object'] ?? null);
-		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
+	private function deletedRefusal(ObjectShow $show, array $context): ?array {
+		$deleted = $this->trashedInUrlRegister(show: $show, context: $context);
+		if ($this->governance->windowService === null || $deleted === null) {
 			return null;
 		}
 
@@ -434,9 +429,11 @@ class ObjectsController extends Controller implements
 
 	/**
 	 * The object asked for, looked up across every source with deleted rows
-	 * included, under the caller's own posture and the register in the URL.
+	 * included, under the caller's own posture. One search answers the whole
+	 * miss path: it is empty when the object exists nowhere for this caller, so
+	 * neither the moved lookup nor the trash refusal needs a search of its own.
 	 *
-	 * @param ObjectShow        $show The identifier and the register named in the URL.
+	 * @param ObjectShow        $show The identifier.
 	 * @param ObjectReadOptions $read The caller's own RBAC and tenancy posture.
 	 *
 	 * @return array<string, mixed> The lookup context, or an empty array when it cannot be read.
@@ -445,7 +442,7 @@ class ObjectsController extends Controller implements
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
 			return $magicMapper->findAcross(
-				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: self::numericRegisterScope(show: $show)),
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);
@@ -453,6 +450,43 @@ class ObjectsController extends Controller implements
 			return [];
 		}
 	}//end trashedContext()
+
+	/**
+	 * The soft-deleted object of the lookup, when it lives in the register named in the URL.
+	 *
+	 * A trashed object of another register stays a plain miss: the URL register bounds the answer.
+	 *
+	 * @param ObjectShow           $show    The identifier and the register named in the URL.
+	 * @param array<string, mixed> $context The lookup of {@see self::trashedContext()}.
+	 *
+	 * @return ObjectEntity|null The trashed object, or null.
+	 */
+	private function trashedInUrlRegister(ObjectShow $show, array $context): ?ObjectEntity {
+		$deleted = ($context['object'] ?? null);
+		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
+			return null;
+		}
+
+		if (self::outsideUrlRegister(show: $show, object: $deleted) === true) {
+			return null;
+		}
+
+		return $deleted;
+	}//end trashedInUrlRegister()
+
+	/**
+	 * Whether the object lives in another register than the numeric one named in the URL.
+	 *
+	 * @param ObjectShow   $show   The identifier and the register named in the URL.
+	 * @param ObjectEntity $object The object found.
+	 *
+	 * @return bool True when the URL names a register the object is not in.
+	 */
+	private static function outsideUrlRegister(ObjectShow $show, ObjectEntity $object): bool {
+		$scope = self::numericRegisterScope(show: $show);
+
+		return $scope !== null && (int)$object->getRegister() !== $scope;
+	}//end outsideUrlRegister()
 
 	/**
 	 * The register named in the URL as an id scope, or null when it is not numeric.
@@ -4025,7 +4059,7 @@ class ObjectsController extends Controller implements
 		} catch (DoesNotExistException $exception) {
 			// A soft-deleted object surfaces here too: the refusal names the trash
 			// and its window rather than a bare "Not Found".
-			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
+			return $this->missedShow(show: $show, read: $read);
 		} catch (NotAuthorizedException $exception) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		} catch (MultipleObjectsReturnedException $exception) {
@@ -4050,7 +4084,7 @@ class ObjectsController extends Controller implements
 	private function shownOrAbsent(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
 		$objectEntity = $this->foundForShow(show: $show, read: $read);
 		if ($objectEntity === null) {
-			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
+			return $this->missedShow(show: $show, read: $read);
 		}
 
 		return $this->shownFound(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
@@ -4550,21 +4584,44 @@ class ObjectsController extends Controller implements
 	}//end withMovedTo()
 
 	/**
+	 * The answer for an object find() did not return: moved, in the trash, or absent.
+	 *
+	 * One cross-table search (deleted rows included) decides. An object that exists
+	 * nowhere for this caller answers the plain 404 at once, so a miss costs no
+	 * more searches than the one that proved it (a miss used to run three).
+	 *
+	 * @param ObjectShow        $show The object asked for and its resolved scope.
+	 * @param ObjectReadOptions $read The caller's scope.
+	 *
+	 * @return JSONResponse The moved object, or the 404.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	private function missedShow(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
+		$context = $this->trashedContext(show: $show, read: $read);
+		if ((($context['object'] ?? null) instanceof ObjectEntity) === false) {
+			return $this->absentObject(show: $show, context: []);
+		}
+
+		return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, context: $context));
+	}//end missedShow()
+
+	/**
 	 * The 404 for an object find() did not return.
 	 *
 	 * The refusal says where the object went: a flat "not found" on a
 	 * soft-deleted object makes a caseworker think their work is gone, when it
 	 * is in the trash with a stated window still open.
 	 *
-	 * @param ObjectShow $show The object asked for and its resolved scope.
-	 * @param ObjectReadOptions $read The caller's scope.
+	 * @param ObjectShow           $show    The object asked for and its resolved scope.
+	 * @param array<string, mixed> $context The one lookup of the miss, see trashedContext().
 	 *
 	 * @return JSONResponse The 404.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	private function absentObject(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
-		$deleted = $this->deletedRefusal(show: $show, read: $read);
+	private function absentObject(ObjectShow $show, array $context): JSONResponse {
+		$deleted = $this->deletedRefusal(show: $show, context: $context);
 		if ($deleted !== null) {
 			return new JSONResponse(data: $deleted, statusCode: Http::STATUS_NOT_FOUND);
 		}

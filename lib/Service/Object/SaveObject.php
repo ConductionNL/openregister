@@ -142,6 +142,7 @@ use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\ICache;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use InvalidArgumentException;
@@ -157,6 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Support\RouteTemplateSource;
 use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
 use LogicException;
 
@@ -350,6 +352,20 @@ class SaveObject implements SaveObjectInterface {
 	private readonly IURLGenerator $urlGenerator;
 
 	/**
+	 * Cache shared between processes for the object URL template, or null.
+	 *
+	 * @var ICache|null
+	 */
+	private readonly ?ICache $routeTemplates;
+
+	/**
+	 * Gives the scope of the object URL template's key (OpenRegister's version), or null.
+	 *
+	 * @var RouteTemplateSource|null
+	 */
+	private readonly ?RouteTemplateSource $routeTemplateSource;
+
+	/**
 	 * Tenancy collaborators (organisations, groups, app config), the services bundle's own group.
 	 *
 	 * @var SaveObjectTenancy
@@ -403,6 +419,8 @@ class SaveObject implements SaveObjectInterface {
 		$this->userSession = $platform->userSession;
 		$this->urlGenerator = $platform->urlGenerator;
 		$this->logger = $platform->logger;
+		$this->routeTemplates      = $platform->routeTemplates?->cache();
+		$this->routeTemplateSource = $platform->routeTemplates;
 
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
 		$this->slugHandler = new ObjectSlugHandler(
@@ -885,7 +903,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @return PropertyDefaults
 	 */
 	private function propertyDefaults(): PropertyDefaults {
-		return $this->memo()->propertyDefaults ??= new PropertyDefaults(hydration: $this->handlers->properties->metaHydrationHandler, urls: $this->urlGenerator);
+		return $this->memo()->propertyDefaults ??= new PropertyDefaults(
+			hydration: $this->handlers->properties->metaHydrationHandler,
+			urls: $this->urlGenerator
+		);
 	}//end propertyDefaults()
 
 	/**
@@ -4274,7 +4295,9 @@ class SaveObject implements SaveObjectInterface {
 						'register' => $objectEntity->getRegister(),
 						'schema' => $objectEntity->getSchema(),
 						'id' => $objectEntity->getUuid(),
-					]
+					],
+					templates: $this->routeTemplates,
+					scope: ($this->routeTemplateSource?->scope() ?? '')
 				)
 			)
 		);

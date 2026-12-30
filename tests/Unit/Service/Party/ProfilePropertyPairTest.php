@@ -27,8 +27,8 @@ class ProfilePropertyPairTest extends TestCase {
 	 * @return void
 	 */
 	public function testExpectedTypeIsTheProfilesType(): void {
-		$this->assertSame('object', (new ProfilePropertyPair(expected: ['type' => 'object'], declared: ['type' => 'string']))->expectedType());
-		$this->assertNull((new ProfilePropertyPair(expected: [], declared: ['type' => 'string']))->expectedType());
+		$this->assertSame(expected: 'object', actual: (new ProfilePropertyPair(expected: ['type' => 'object'], declared: ['type' => 'string']))->expectedType());
+		$this->assertNull(actual: (new ProfilePropertyPair(expected: [], declared: ['type' => 'string']))->expectedType());
 	}
 
 	/**
@@ -43,11 +43,11 @@ class ProfilePropertyPairTest extends TestCase {
 		);
 
 		$below = $pair->below(key: 'items');
-		$this->assertSame(['type' => 'string'], $below->expected);
-		$this->assertSame(['type' => 'integer'], $below->declared);
+		$this->assertSame(expected: ['type' => 'string'], actual: $below->expected);
+		$this->assertSame(expected: ['type' => 'integer'], actual: $below->declared);
 
 		$missing = (new ProfilePropertyPair(expected: ['properties' => ['a' => []]], declared: []))->below(key: 'properties');
-		$this->assertSame(['a' => []], $missing->expected);
-		$this->assertSame([], $missing->declared);
+		$this->assertSame(expected: ['a' => []], actual: $missing->expected);
+		$this->assertSame(expected: [], actual: $missing->declared);
 	}
 }

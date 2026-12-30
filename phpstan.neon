@@ -91,9 +91,12 @@ parameters:
         # answers it as it answers core's refusal. The class is server-internal
         # (not in nextcloud/ocp) and present in every Nextcloud the app supports;
         # AuthorizationServiceTest pins the refusal against tests/stubs.
+        # CorsOriginReflection holds the same refusal for the consumer API.
         -
             message: '#OC\\AppFramework\\Middleware\\Security\\Exceptions\\SecurityException#'
-            path: lib/Service/AuthorizationService.php
+            paths:
+                - lib/Service/AuthorizationService.php
+                - lib/Service/Consumer/CorsOriginReflection.php
         # LeanBoot is the bootstrap of the lean objects entry point (ADR-015 step
         # 2): it runs the parts of `OC::init()` a stateless consumer read needs,
         # so it works on Nextcloud's server-internal classes (`OC`, `OC\Server`,

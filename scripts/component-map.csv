@@ -2691,6 +2691,7 @@ Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/D
 Service/Decision/ReviewPolicy.php,53,Service,Flows,Flows/Service/Decision/ReviewPolicy.php,13,381,Processes
 Service/Decision/ReviewPolicyResolver.php,89,Service,Flows,Flows/Service/Decision/ReviewPolicyResolver.php,0,,Processes
 Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCardService.php,3,,Integrations
+Service/DeckCardBackLink.php,60,Service,Integrations,Integrations/Service/DeckCardBackLink.php,0,,Integrations
 Service/DeckCardFieldReader.php,100,Service,Integrations,Integrations/Service/DeckCardFieldReader.php,0,,Integrations
 Service/DeckLinkService.php,331,Service,Integrations,Integrations/Service/DeckLinkService.php,0,,Integrations
 Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMapper.php,0,,Integrations
@@ -7532,6 +7533,7 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/MagicMapper/PlanRecursion.php,,Db,,,,,Core
 Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
@@ -7564,6 +7566,7 @@ Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Files/Service/NoteObjectSweep.php,,Files,,,,,Files
 Service/File/PdfTextLineWidths.php,,Service,,,,,Files
+Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
 Controller/SupportLogController.php,,Controller,,,,,Platform
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform

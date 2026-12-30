@@ -41,8 +41,8 @@ final class ScheduledReportMailTextTest extends TestCase {
 	public function testALineWithoutATranslatorIsTheEnglishSource(): void {
 		$text = new ScheduledReportMailText(l10n: null);
 
-		$this->assertSame('Source: Zaken / all schemas.', $text->line(text: 'Source: %1$s / %2$s.', parameters: ['Zaken', 'all schemas']));
-		$this->assertSame('all schemas', $text->line(text: 'all schemas', parameters: []));
+		$this->assertSame(expected: 'Source: Zaken / all schemas.', actual: $text->line(text: 'Source: %1$s / %2$s.', parameters: ['Zaken', 'all schemas']));
+		$this->assertSame(expected: 'all schemas', actual: $text->line(text: 'all schemas', parameters: []));
 	}//end testALineWithoutATranslatorIsTheEnglishSource()
 
 	/**
@@ -51,12 +51,12 @@ final class ScheduledReportMailTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testALineWithATranslatorIsTranslated(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->expects($this->once())->method('t')
 			->with('Schedule: %s.', ['weekly'])
 			->willReturn('Planning: wekelijks.');
 
-		$this->assertSame('Planning: wekelijks.', (new ScheduledReportMailText(l10n: $l10n))->line(text: 'Schedule: %s.', parameters: ['weekly']));
+		$this->assertSame(expected: 'Planning: wekelijks.', actual: (new ScheduledReportMailText(l10n: $l10n))->line(text: 'Schedule: %s.', parameters: ['weekly']));
 	}//end testALineWithATranslatorIsTranslated()
 
 	/**
@@ -67,9 +67,9 @@ final class ScheduledReportMailTextTest extends TestCase {
 	public function testTheDeliveredLineInEnglishPicksSingularOrPlural(): void {
 		$text = new ScheduledReportMailText(l10n: null);
 
-		$this->assertSame('Your scheduled report "Zaken" ran and delivered 1 row.', $text->delivered(rowCount: 1, reportName: 'Zaken'));
-		$this->assertSame('Your scheduled report "Zaken" ran and delivered 0 rows.', $text->delivered(rowCount: 0, reportName: 'Zaken'));
-		$this->assertSame('Your scheduled report "Zaken" ran and delivered 12 rows.', $text->delivered(rowCount: 12, reportName: 'Zaken'));
+		$this->assertSame(expected: 'Your scheduled report "Zaken" ran and delivered 1 row.', actual: $text->delivered(rowCount: 1, reportName: 'Zaken'));
+		$this->assertSame(expected: 'Your scheduled report "Zaken" ran and delivered 0 rows.', actual: $text->delivered(rowCount: 0, reportName: 'Zaken'));
+		$this->assertSame(expected: 'Your scheduled report "Zaken" ran and delivered 12 rows.', actual: $text->delivered(rowCount: 12, reportName: 'Zaken'));
 	}//end testTheDeliveredLineInEnglishPicksSingularOrPlural()
 
 	/**
@@ -78,7 +78,7 @@ final class ScheduledReportMailTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeliveredLineWithATranslatorUsesItsPlural(): void {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->expects($this->once())->method('n')
 			->with(
 				'Your scheduled report "%s" ran and delivered %n row.',
@@ -88,6 +88,6 @@ final class ScheduledReportMailTextTest extends TestCase {
 			)
 			->willReturn('Je rapport "Zaken" leverde 3 rijen.');
 
-		$this->assertSame('Je rapport "Zaken" leverde 3 rijen.', (new ScheduledReportMailText(l10n: $l10n))->delivered(rowCount: 3, reportName: 'Zaken'));
+		$this->assertSame(expected: 'Je rapport "Zaken" leverde 3 rijen.', actual: (new ScheduledReportMailText(l10n: $l10n))->delivered(rowCount: 3, reportName: 'Zaken'));
 	}//end testTheDeliveredLineWithATranslatorUsesItsPlural()
 }//end class

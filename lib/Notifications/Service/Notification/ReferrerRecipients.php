@@ -127,7 +127,7 @@ class ReferrerRecipients {
 
 		$against = static fn (ObjectEntity $referrer): array => $nested(
 			(array)($entry['recipients'] ?? []),
-			new RecipientSource(data: ($referrer->getObject() ?? []), object: $referrer, context: $source->context, roleGroups: [])
+			new RecipientSource(data: $referrer->getObject(), object: $referrer, context: $source->context, roleGroups: [])
 		);
 		$found   = $this->referrers(uuids: $this->referredUuids(entry: $entry, source: $source), location: $location);
 		$reached = $this->reachedThrough(found: $found, against: $against);

@@ -73,6 +73,20 @@ final class BatchRun {
 	public array $root = [];
 
 	/**
+	 * The schemas the root extends (its allOf): slugs of imported or bound parents.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $parents = [];
+
+	/**
+	 * The property names the root inherits from a linked parent, so it does not repeat them.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $inherited = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BatchRequest $request The request.

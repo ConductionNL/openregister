@@ -42,28 +42,28 @@ use ReflectionProperty;
 final class TransitionEnginePartsTest extends TestCase {
 	private function services(ObjectService $objects): TransitionEngineServices {
 		return new TransitionEngineServices(
-			new TransitionSubjects($objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class))),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->createMock(PermissionHandler::class)
+			subjects: new TransitionSubjects(objectService: $objects, catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->createMock(originalClassName: PermissionHandler::class)
 		);
 	}
 
 	public function testTheModesShareOneInputsAndOneSave(): void {
-		$parts = new TransitionEngineParts(services: $this->services($this->createMock(ObjectService::class)), loadSchema: static fn (ObjectEntity $object): mixed => null);
+		$parts = new TransitionEngineParts(services: $this->services(objects: $this->createMock(originalClassName: ObjectService::class)), loadSchema: static fn (ObjectEntity $object): mixed => null);
 
-		self::assertSame($parts->inputs, (new ReflectionProperty($parts->providerMode, 'inputs'))->getValue($parts->providerMode));
-		self::assertSame($parts->inputs, (new ReflectionProperty($parts->graphMode, 'inputs'))->getValue($parts->graphMode));
-		self::assertSame($parts->save, (new ReflectionProperty($parts->graphMode, 'save'))->getValue($parts->graphMode));
+		self::assertSame(expected: $parts->inputs, actual: (new ReflectionProperty($parts->providerMode, 'inputs'))->getValue($parts->providerMode));
+		self::assertSame(expected: $parts->inputs, actual: (new ReflectionProperty($parts->graphMode, 'inputs'))->getValue($parts->graphMode));
+		self::assertSame(expected: $parts->save, actual: (new ReflectionProperty($parts->graphMode, 'save'))->getValue($parts->graphMode));
 	}
 
 	public function testTheSubjectLookupReadsThroughTheEnginesObjectService(): void {
 		$found = new ObjectEntity();
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->expects($this->once())->method('find')->willReturn($found);
 
-		$parts = new TransitionEngineParts(services: $this->services($objects), loadSchema: static fn (ObjectEntity $object): mixed => null);
+		$parts = new TransitionEngineParts(services: $this->services(objects: $objects), loadSchema: static fn (ObjectEntity $object): mixed => null);
 
-		self::assertSame($found, $parts->subjects->find(objectId: 'o-1'));
+		self::assertSame(expected: $found, actual: $parts->subjects->find(objectId: 'o-1'));
 	}
 }
