@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\FlowMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Db\FlowStateMapper;
@@ -35,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionStore;
 use OCA\OpenRegister\Service\Flow\FlowDeletionSweep;
+use OCA\OpenRegister\Service\Flow\FlowLookupSource;
+use OCA\OpenRegister\Service\Flow\FlowObjectReader;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunAuthorization;
 use OCA\OpenRegister\Service\Flow\FlowRunDispatch;
@@ -44,6 +48,7 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -99,10 +104,18 @@ final class FlowServiceSharingTest extends TestCase {
 	 * @param string $uid          The caller.
 	 * @param bool   $isAdmin      Whether they administer the instance.
 	 * @param string $organisation The caller's active organisation.
+	 * @param FlowRunService|null   $runs   The run service, a mock when null.
+	 * @param FlowLookupSource|null $source The store switch, table only when null.
 	 *
 	 * @return FlowService
 	 */
-	private function service(string $uid, bool $isAdmin = false, string $organisation = 'org-a', ?FlowRunService $runs = null): FlowService {
+	private function service(
+		string $uid,
+		bool $isAdmin = false,
+		string $organisation = 'org-a',
+		?FlowRunService $runs = null,
+		?FlowLookupSource $source = null
+	): FlowService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
@@ -115,7 +128,7 @@ final class FlowServiceSharingTest extends TestCase {
 		$access->method('groupIdsOf')->willReturn([]);
 
 		return new FlowService(
-			new FlowDefinitionStore($this->mapper, $this->createMock(FlowTriggerIndex::class)),
+			new FlowDefinitionStore($this->mapper, $this->createMock(FlowTriggerIndex::class), $source),
 			new FlowRunDispatch(($runs ?? $this->createMock(FlowRunService::class)), $this->createMock(FlowRunAdvancer::class), new FlowRunAuthorization(access: $access)),
 			new FlowDeletionSweep($this->createMock(FlowRunMapper::class), $this->createMock(FlowRunStepMapper::class), $this->createMock(FlowStateMapper::class)),
 			new FlowServicePlatform($session, $this->createMock(LoggerInterface::class), $this->organisation($organisation))
@@ -344,4 +357,52 @@ final class FlowServiceSharingTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service(uid: 'anja')->save(data: ['credentialIdentity' => 'admin'], uuid: 'flow-1');
 	}//end testAnUnknownCredentialIdentityIsRefused()
+	/**
+	 * A store switch that reads the `flow` objects through this object store.
+	 *
+	 * @param ObjectOperationsInterface $objects The object store.
+	 *
+	 * @return FlowLookupSource
+	 */
+	private function objectSource(ObjectOperationsInterface $objects): FlowLookupSource {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueBool')->willReturn(true);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new FlowObjectReader(objects: $objects));
+
+		return new FlowLookupSource($this->mapper, $config, $container);
+	}//end objectSource()
+
+	/**
+	 * Read from the objects, the owner opens the flow and the table is not asked.
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerOpensAFlowReadFromItsObject(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('flow-9');
+		$object->setOwner('anja');
+		$object->setOrganisation('org-a');
+		$object->setObject(['name' => 'From the object']);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects(self::once())->method('find')->with('flow-9', self::anything(), true, true)->willReturn($object);
+		$this->mapper->expects(self::never())->method('findByUuid');
+
+		$flow = $this->service(uid: 'anja', source: $this->objectSource($objects))->find('flow-9');
+
+		$this->assertSame('From the object', $flow->getName());
+	}//end testTheOwnerOpensAFlowReadFromItsObject()
+
+	/**
+	 * Read from the objects, a flow object of another organisation answers "no such flow".
+	 *
+	 * @return void
+	 */
+	public function testAFlowObjectOfAnotherOrganisationDoesNotExist(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willThrowException(new \RuntimeException('Object not found in your organisation'));
+
+		$this->expectException(DoesNotExistException::class);
+		$this->service(uid: 'dirk', organisation: 'org-b', source: $this->objectSource($objects))->find('flow-1');
+	}//end testAFlowObjectOfAnotherOrganisationDoesNotExist()
 }//end class

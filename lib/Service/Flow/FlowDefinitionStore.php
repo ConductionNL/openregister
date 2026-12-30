@@ -36,10 +36,12 @@ final readonly class FlowDefinitionStore {
 	 *
 	 * @param FlowMapperInterface $mapper Reads and writes flow definitions.
 	 * @param FlowTriggerIndex $triggerIndex Keeps the trigger index derived from the nodes.
+	 * @param FlowLookupSource|null $source Says whether flows are read from the `flow` objects, null for the table only.
 	 */
 	public function __construct(
 		public FlowMapperInterface $mapper,
 		public FlowTriggerIndex $triggerIndex,
+		public ?FlowLookupSource $source = null,
 	) {
 	}//end __construct()
 }//end class

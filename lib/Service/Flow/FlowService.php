@@ -229,11 +229,7 @@ class FlowService implements FlowServiceInterface {
 	 */
 	#[\Override]
 	public function find(string $uuid): Flow {
-		$flow = $this->definitions->mapper->findByUuid($uuid);
-
-		if ($flow->belongsTo($this->caller()->activeOrganisation()) === false) {
-			throw new DoesNotExistException('No such flow');
-		}
+		$flow = $this->loadInOrganisation(uuid: $uuid);
 
 		// Owner, a share, or an administrator (shared-credentials-and-flows,
 		// group 6). Same exception again: an unshared flow is not an oracle.
@@ -244,6 +240,33 @@ class FlowService implements FlowServiceInterface {
 
 		return $flow;
 	}//end find()
+
+	/**
+	 * The flow with this uuid in the caller's organisation, from the store the setting chooses.
+	 *
+	 * Read from the `flow` objects, the object's RBAC and multitenancy decide;
+	 * read from the table, the flow must belong to the active organisation.
+	 * Either way an unreadable flow answers as one that does not exist.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return Flow The flow.
+	 *
+	 * @throws DoesNotExistException When no such flow exists, or it is not the caller's.
+	 */
+	private function loadInOrganisation(string $uuid): Flow {
+		$source = $this->definitions->source;
+		if ($source !== null && $source->readsObjects() === true) {
+			return $source->findReadable(uuid: $uuid);
+		}
+
+		$flow = $this->definitions->mapper->findByUuid($uuid);
+		if ($flow->belongsTo($this->caller()->activeOrganisation()) === false) {
+			throw new DoesNotExistException('No such flow');
+		}
+
+		return $flow;
+	}//end loadInOrganisation()
 
 	/**
 	 * Replace who a flow is shared with. Owner or administrator only (design D8).

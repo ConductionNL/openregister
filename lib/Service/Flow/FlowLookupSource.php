@@ -117,6 +117,21 @@ final class FlowLookupSource implements FlowLookupInterface {
 	}//end findByTrigger()
 
 	/**
+	 * The flow a user opens, read with the `flow` object's access rules.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return Flow The flow.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such flow or the user may not read it.
+	 *
+	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
+	 */
+	public function findReadable(string $uuid): Flow {
+		return $this->container->get(FlowObjectReader::class)->find($uuid);
+	}//end findReadable()
+
+	/**
 	 * Whether the engine reads flows from the `flow` objects.
 	 *
 	 * @return bool True when the setting is on.
