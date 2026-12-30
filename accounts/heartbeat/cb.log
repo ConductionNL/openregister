@@ -1554,3 +1554,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T13:33:20Z cb-7 end ConductionNL/integriq#5582 PR integriq#5973 opened: OpenBesluitvorming votes import as a flow
 - 2026-12-30T13:27:21Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:08:59Z cb-1 end ConductionNL/openregister#22534 PR #22537; ConductionNL/openregister#22538 PR #22540; ConductionNL/openregister#21505 slices PR #22547 #22548 #22549 #22550
+2026-12-30T14:08:59Z cb-1 run-end 33m reason:other: ran out of buildable slices that fit the time; 6 PRs opened stories:ConductionNL/openregister#22534,ConductionNL/openregister#22538,ConductionNL/openregister#21505
