@@ -22,8 +22,8 @@ use PHPUnit\Framework\TestCase;
 final class PlaceholderTextTest extends TestCase {
 
 	public function testAPlaceholderNamesItsLabelNumberAndGrounds(): void {
-		$this->assertSame('[Person: 3]', PlaceholderText::placeholder(label: 'Person', number: '3', grounds: []));
-		$this->assertSame('[Person: 3; 5.1.2e, 5.2]', PlaceholderText::placeholder(label: 'Person', number: '3', grounds: ['5.1.2e', '5.2']));
+		$this->assertSame('[Person: 3]', PlaceholderText::placeholder(entity: 'Person: 3', grounds: []));
+		$this->assertSame('[Person: 3; 5.1.2e, 5.2]', PlaceholderText::placeholder(entity: 'Person: 3', grounds: ['5.1.2e', '5.2']));
 	}
 
 	public function testAMaskedValueGetsItsGroundsAfterIt(): void {
@@ -32,7 +32,7 @@ final class PlaceholderTextTest extends TestCase {
 	}
 
 	public function testAWrittenPlaceholderIsReadBackAsWritten(): void {
-		$written = PlaceholderText::placeholder(label: 'Address', number: '12', grounds: ['5.1.2e', '5.2']);
+		$written = PlaceholderText::placeholder(entity: 'Address: 12', grounds: ['5.1.2e', '5.2']);
 
 		$this->assertSame(['type' => 'Address', 'id' => '12', 'grounds' => ['5.1.2e', '5.2']], PlaceholderText::parse(placeholder: $written));
 		$this->assertSame(['type' => 'Address', 'id' => '12', 'grounds' => []], PlaceholderText::parse(placeholder: '[Address: 12]'));
@@ -55,7 +55,7 @@ final class PlaceholderTextTest extends TestCase {
 		$grounds = PlaceholderText::groundsOf(bases: ['5.1]; injected', "a,b\nc", ' [x] ']);
 
 		$this->assertSame(['5.1   injected', 'a b c', 'x'], $grounds);
-		$placeholder = PlaceholderText::placeholder(label: 'Person', number: '1', grounds: $grounds);
+		$placeholder = PlaceholderText::placeholder(entity: 'Person: 1', grounds: $grounds);
 		$this->assertSame($grounds, PlaceholderText::parse(placeholder: $placeholder)['grounds']);
 	}
 

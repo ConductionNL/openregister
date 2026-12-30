@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\SubjectRunsMigration;
+use OCA\OpenRegister\Service\Flow\VersionRunsMigration;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
@@ -595,6 +596,47 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		self::assertCount(1, $outcome['runs']);
 		self::assertSame(3, $run->getFlowVersion());
 	}
+
+	/**
+	 * 🔴 Forty runs move and the one parked on a removed, unmapped node is skipped and named.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-forty-runs-move-one-is-named
+	 *
+	 * @return void
+	 */
+	public function testFortyRunsMoveAndTheOneOnARemovedNodeIsNamed(): void {
+		$byUuid = [];
+		for ($i = 1; $i <= 40; $i++) {
+			$run = $this->aRun();
+			$run->setUuid('run-' . $i);
+			$byUuid['run-' . $i] = $run;
+		}
+
+		$stuck = $this->aRun(marking: ['legacy' => 1]);
+		$stuck->setUuid('run-stuck');
+		$byUuid['run-stuck'] = $stuck;
+		$this->runs->method('findByUuid')->willReturnCallback(static fn (string $uuid): FlowRun => $byUuid[$uuid]);
+		$this->runs->method('findAllRuns')->willReturn(array_values($byUuid));
+
+		$report = $this->service()->migrateRunsOfVersion(
+			request: new VersionRunsMigration(
+				flowId: self::FLOW,
+				sourceVersion: 2,
+				target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess']),
+				limit: 100
+			)
+		);
+
+		self::assertSame(40, $report['migrated']);
+		self::assertSame(1, $report['skipped']);
+		self::assertCount(41, $report['results']);
+		$skipped = array_values(array_filter($report['results'], static fn (array $outcome): bool => $outcome['migrated'] === false));
+		self::assertSame('run-stuck', $skipped[0]['run']);
+		self::assertSame(['legacy'], $skipped[0]['unmapped']);
+		self::assertSame(2, $stuck->getFlowVersion());
+		self::assertSame(3, $byUuid['run-7']->getFlowVersion());
+		self::assertSame(['assess' => 1], $byUuid['run-40']->getMarking());
+	}//end testFortyRunsMoveAndTheOneOnARemovedNodeIsNamed()
 
 	/**
 	 * An unreadable run store is not "no runs".
