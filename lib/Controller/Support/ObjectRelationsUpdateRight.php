@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -56,14 +57,23 @@ final class ObjectRelationsUpdateRight {
 	 */
 	public function allows(ObjectEntity $object): bool {
 		$schema = $this->access->schemaOf(object: $object);
-		if ($schema === null) {
-			return false;
-		}
 
-		return $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: null, objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		);
+		return $schema !== null && $this->permissions->hasPermission(ask: self::updateAsk(schema: $schema, object: $object));
 	}//end allows()
+
+	/**
+	 * The update-right question for an object, asked for the current user.
+	 *
+	 * @param Schema       $schema The schema the object lives in.
+	 * @param ObjectEntity $object The object a relation row hangs off.
+	 *
+	 * @return PermissionAsk
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private static function updateAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
+		$ask = new PermissionAsk(schema: $schema, action: 'update');
+
+		return $ask->askedBy(userId: null, objectOwner: $object->getOwner())->about(object: $object, register: null);
+	}//end updateAsk()
 }//end class
