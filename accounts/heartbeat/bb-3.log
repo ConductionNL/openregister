@@ -65,3 +65,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:11:03Z bb-3 end ConductionNL/larpinq#1453 slice PR larpinq#1680 (3 rpg-system effect scenarios tested); released stackiq#3432 (waits on nextcloud-vue#3744), held learniq#3997 (l10n 4 peer, nextcloud-vue#3710)
 - 2026-12-30T08:11:57Z bb-3 run-end 20m reason:other: slices of larpinq#1453 done, other work waited on nextcloud-vue#3744 / #3710 stories:ConductionNL/larpinq#1453,ConductionNL/stackiq#3432
+- 2026-12-30T08:13:32Z bb-3 run-end 25m reason:other: no further buildable slice without a stack; PRs larpinq#1680, #1681 and the game-mechanics markers PR open stories:ConductionNL/larpinq#1453
