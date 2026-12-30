@@ -840,6 +840,30 @@ final class FileServiceFacadeTest extends TestCase {
 	}//end testAnonymizeDocumentFromThePublishedArguments()
 
 	/**
+	 * Entity entries that carry a `bases` field are handed on untouched, so the replacement is the same.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-existing-anonymise-call-ignores-extra-fields-on-payload-entries
+	 *
+	 * @return void
+	 */
+	public function testAnonymizeDocumentIgnoresTheBasesFieldOfPayloadEntries(): void {
+		$node = $this->createMock(File::class);
+		$out = $this->createMock(File::class);
+		$withBases = [['text' => 'Jan', 'key' => 'PERSOON', 'bases' => ['art-6-1-e']]];
+		$seen = null;
+		$this->double('documentProcessingHandler')->expects($this->once())->method('anonymize')
+			->willReturnCallback(
+				function (DocumentAnonymisationRequest $r) use (&$seen, $out): File {
+					$seen = $r->entities;
+					return $out;
+				}
+			);
+
+		$this->assertSame($out, $this->service->anonymizeDocument($node, $withBases));
+		$this->assertSame($withBases, $seen);
+	}//end testAnonymizeDocumentIgnoresTheBasesFieldOfPayloadEntries()
+
+	/**
 	 * A mask profile hands its mask forms on; another profile leaves the instance's own.
 	 *
 	 * @return void
