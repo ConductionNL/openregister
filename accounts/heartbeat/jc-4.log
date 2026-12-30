@@ -503,3 +503,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T05:24:29Z jc-4 run-end 46m reason:other: review ladder only, queue still had items; opencatalogi#4172 post was refused by the safety check and unclaimed stories:ConductionNL/openregister#22072,ConductionNL/openregister#22076,ConductionNL/openregister#22075,ConductionNL/openregister#22091,ConductionNL/filinq#3463,ConductionNL/hermiq#3041,ConductionNL/humaniq#2124,ConductionNL/portaliq#5021,ConductionNL/portaliq#4972,ConductionNL/humaniq#2117
 - 2026-12-30T05:47:52Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:54:05Z jc-4 end ConductionNL/shillinq#5067 PR 5068 opened
+- 2026-12-30T05:54:05Z jc-4 run-end 20m reason:other: rate limits and context; shillinq#5067 PR opened stories:ConductionNL/shillinq#5067

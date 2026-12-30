@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T05:21:11Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/opencatalogi#4173	ca4bd73b5ba84e3ccb24bed46822c9edf4198162	-	2026-12-30	feature/test-coverage<-feature/3895/search-window-test	test(portal): SearchWindow holds its start out, its end in, and searches in UTC	review
-ConductionNL/openregister#22097	4758147e3e866c1e1e211df99ea1c6bbe9a3fdd7	-	2026-12-30	feature/test-coverage<-feature/17037/document-column-rewriter-test	test(file): DocumentColumnRewriter (slice of #17037)	review
-ConductionNL/openregister#22098	b55120664b5e20f9ae18df5ecb31312f455bb694	-	2026-12-30	feature/test-coverage<-feature/17037/bookmark-draft-test	test(bookmark): BookmarkDraft (slice of #17037)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T06:22:13Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/decidiq#3577	e86847a27970623b2e77386f0d6e41c7fee65c43	-	2026-12-30	feature/test-coverage<-feature/3238/room-system-refusal-test	test(room-system): RoomSystemRefusal carries the reason and the resolved member 	review
+ConductionNL/humaniq#2126	d8bdc3c7ad68cbc1cb199e144ae95f208ebff0ce	-	2026-12-30	feature/test-coverage<-feature/1748/handoff-compilation-test	test(payroll): HandoffCompilation has unit tests (slice of #1748)	review
+ConductionNL/versioniq#1548	d91e6c17d7bc6c14ecfc45e72e1fa99a20470239	-	2026-12-30	feature/test-coverage<-feature/1207/install-request-lifecycle-card-tests	test(installer): InstallRequest and LifecycleCard have unit tests (slice of #120	review
