@@ -2664,3 +2664,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T18:03:21Z bb-3 run-end 20m reason:other: tool refusals and slow queue stages:ConductionNL/openregister#22271
 2026-12-30T18:14:35Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:51:31Z bb-5 end reviews: integriq#5998 dossiq#11106 opencatalogi#4194 launchpad#5311 approved (promotions by parts), shillinq#5208 portaliq#5950 openregister#22184 approved, shillinq#5082 changes requested (no test of generate())
+- 2026-12-30T18:51:31Z bb-5 run-end 37m reason:other: a push of a conflict resolution to openregister#18714 was refused by the safety check and not retried; review released stories:none
