@@ -44,12 +44,12 @@ final class WebhookMappingRunnerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mappingMapper = $this->createMock(MappingMapperInterface::class);
-		$this->mappingService = $this->createMock(MappingService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->mappingMapper = $this->createMock(originalClassName: MappingMapperInterface::class);
+		$this->mappingService = $this->createMock(originalClassName: MappingService::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$stores = new WebhookStores(
-			webhookMapper: $this->createMock(WebhookMapperInterface::class),
-			webhookLogMapper: $this->createMock(WebhookLogMapperInterface::class),
+			webhookMapper: $this->createMock(originalClassName: WebhookMapperInterface::class),
+			webhookLogMapper: $this->createMock(originalClassName: WebhookLogMapperInterface::class),
 			mappingMapper: $this->mappingMapper,
 			mappingService: $this->mappingService
 		);
@@ -77,7 +77,7 @@ final class WebhookMappingRunnerTest extends TestCase {
 		$seen = [];
 		$this->mappingService->expects($this->once())->method('executeMapping')->willReturnCallback(
 			function (Mapping $given, array $input) use (&$seen, $mapping): array {
-				$this->assertSame($mapping, $given);
+				$this->assertSame(expected: $mapping, actual: $given);
 				$seen = $input;
 
 				return ['mapped' => true];
@@ -86,41 +86,41 @@ final class WebhookMappingRunnerTest extends TestCase {
 
 		$result = $this->runner->apply(delivery: $this->delivery(), mappingId: 5);
 
-		$this->assertSame(['mapped' => true], $result);
-		$this->assertSame(7, $seen['id']);
-		$this->assertSame('ObjectCreatedEvent', $seen['event']);
-		$this->assertNotFalse(strtotime($seen['timestamp']));
+		$this->assertSame(expected: ['mapped' => true], actual: $result);
+		$this->assertSame(expected: 7, actual: $seen['id']);
+		$this->assertSame(expected: 'ObjectCreatedEvent', actual: $seen['event']);
+		$this->assertNotFalse(condition: strtotime($seen['timestamp']));
 	}
 
 	public function testAMissingMappingFallsBackToTheRawPayloadAndSaysSo(): void {
 		$this->mappingMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
 		$this->mappingService->expects($this->never())->method('executeMapping');
 		$this->logger->expects($this->once())->method('warning')->with(
-			$this->stringContains('missing mapping'),
-			$this->callback(static fn (array $context): bool => $context['webhook_id'] === 11 && $context['mapping_id'] === 9)
+			$this->stringContains(string: 'missing mapping'),
+			$this->callback(callback: static fn (array $context): bool => $context['webhook_id'] === 11 && $context['mapping_id'] === 9)
 		);
 
-		$this->assertNull($this->runner->apply(delivery: $this->delivery(), mappingId: 9));
+		$this->assertNull(actual: $this->runner->apply(delivery: $this->delivery(), mappingId: 9));
 	}
 
 	public function testAMappingThatCannotBeLoadedFallsBackAndLogsTheError(): void {
 		$this->mappingMapper->method('find')->willThrowException(new \RuntimeException('database down'));
 		$this->logger->expects($this->once())->method('warning')->with(
-			$this->stringContains('Failed to load mapping'),
-			$this->callback(static fn (array $context): bool => $context['error'] === 'database down')
+			$this->stringContains(string: 'Failed to load mapping'),
+			$this->callback(callback: static fn (array $context): bool => $context['error'] === 'database down')
 		);
 
-		$this->assertNull($this->runner->apply(delivery: $this->delivery(), mappingId: 5));
+		$this->assertNull(actual: $this->runner->apply(delivery: $this->delivery(), mappingId: 5));
 	}
 
 	public function testAMappingThatFailsToRunFallsBackAndNamesTheMapping(): void {
 		$this->mappingMapper->method('find')->willReturn($this->mapping());
 		$this->mappingService->method('executeMapping')->willThrowException(new \RuntimeException('bad twig'));
 		$this->logger->expects($this->once())->method('warning')->with(
-			$this->stringContains('transformation failed'),
-			$this->callback(static fn (array $context): bool => $context['mapping_name'] === 'Orders to CRM' && $context['error'] === 'bad twig' && $context['mapping_id'] === 5)
+			$this->stringContains(string: 'transformation failed'),
+			$this->callback(callback: static fn (array $context): bool => $context['mapping_name'] === 'Orders to CRM' && $context['error'] === 'bad twig' && $context['mapping_id'] === 5)
 		);
 
-		$this->assertNull($this->runner->apply(delivery: $this->delivery(), mappingId: 5));
+		$this->assertNull(actual: $this->runner->apply(delivery: $this->delivery(), mappingId: 5));
 	}
 }
