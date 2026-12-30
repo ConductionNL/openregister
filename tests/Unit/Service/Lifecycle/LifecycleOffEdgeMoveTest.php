@@ -59,7 +59,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @spec openspec/changes/lifecycle-move-off-the-edges/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class LifecycleOffEdgeMoveTest extends TestCase {
 

@@ -269,7 +269,7 @@ final class TaskFormSubjectWriter {
 	 */
 	private function transition(TaskSubjectTransition $target, array $data): void {
 		try {
-			TaskSubjectTransitionRun::run(engine: $this->engine, target: $target, data: $data);
+			(new TaskSubjectTransitionRun(engine: $this->engine))->run(target: $target, data: $data);
 		} catch (InvalidTransitionInputException $refused) {
 			// The engine's kind is not recoverable from its declaration here,
 			// so read it off the message the same method wrote.

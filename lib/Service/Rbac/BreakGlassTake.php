@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -116,7 +116,7 @@ final class BreakGlassTake {
 	 *
 	 * @return array<string, mixed> The context.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function toContext(string $reason): array {
 		return [
@@ -231,7 +231,7 @@ final class BreakGlassTake {
 	 *
 	 * @return string The moment.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public static function moment(int $timestamp): string {
 		return (new DateTimeImmutable('@' . $timestamp))->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);

@@ -112,7 +112,7 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	/**
 	 * One huge item (a fetched page) is traced as a marker on both sides, while the counts stay exact.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#scenario-a-fetched-page-is-traced-as-a-marker
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap-req-frls-006
 	 *
 	 * @return void
 	 */

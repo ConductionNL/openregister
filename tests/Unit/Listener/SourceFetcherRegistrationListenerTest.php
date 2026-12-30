@@ -31,15 +31,15 @@ use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\SourceFetcherRegistrationListener
- * @uses \OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent
- * @uses \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry
- * @uses \OCA\OpenRegister\Service\Sync\RestApiSourceFetcher
- */
+#[CoversClass(\OCA\OpenRegister\Listener\SourceFetcherRegistrationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\RestApiSourceFetcher::class)]
 class SourceFetcherRegistrationListenerTest extends TestCase {
 
 	private function restApi(): RestApiSourceFetcher {

@@ -342,7 +342,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string The stored assignee, or ''.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assignee(array $config): string {
 		return PrincipalReference::storedString(value: ($config['assignee'] ?? ''));
@@ -355,7 +355,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string|array<mixed> The configured assignee.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assigneeValue(array $config): string|array {
 		$value = ($config['assignee'] ?? '');
@@ -399,7 +399,7 @@ final class UserTaskConfig {
 	 * canonical PHP idiom and indistinguishable to this rule from a static call
 	 * into a service.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function performers(array $config): array {
 		return array_merge(

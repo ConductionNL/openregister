@@ -28,16 +28,17 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
 use OCA\OpenRegister\Service\Import\InstanceSetObjectReaders;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The private stages are driven directly with a real secret filter.
- *
- * @covers \OCA\OpenRegister\Service\Import\InstanceSetSerialiser
- * @uses   \OCA\OpenRegister\Service\Import\InstanceSecretFilter
- * @uses   \OCA\OpenRegister\Service\Import\InstanceSetObjectReaders
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\InstanceSetSerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\InstanceSecretFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetObjectReaders::class)]
 class InstanceSetSerialiserShapeTest extends TestCase {
 
 	/**
@@ -77,12 +78,33 @@ class InstanceSetSerialiserShapeTest extends TestCase {
 	public function testNonObjectRowsArePassedOver(): void {
 		[$export, $omitted] = $this->call(
 			'withFieldValues',
-			[['components' => ['objects' => ['not a row', ['@self' => ['schema' => 'person'], 'bsn' => 'env:abc', 'name' => 'Anna']]]], 'zaken', 'omitted']
+			[['components' => ['objects' => ['not a row', ['@self' => ['schema' => 'person'], 'bsn' => 'env:abc', 'name' => 'Anna']]]], 'omitted']
 		);
 
 		$this->assertSame(['not a row', ['@self' => ['schema' => 'person'], 'name' => 'Anna']], $export['components']['objects']);
-		$this->assertSame([['register' => 'zaken', 'schema' => 'person', 'property' => 'bsn']], $omitted);
+		$this->assertSame([['schema' => 'person', 'property' => 'bsn']], $omitted);
 	}//end testNonObjectRowsArePassedOver()
+
+	/**
+	 * Every left-out field row is named by its register, first, and keeps its schema and property.
+	 *
+	 * @return void
+	 */
+	public function testLeftOutRowsAreNamedByTheirRegister(): void {
+		$rows = $this->call(
+			'inRegister',
+			['zaken', [['schema' => 'person', 'property' => 'bsn'], ['schema' => 'case', 'property' => 'note']]]
+		);
+
+		$this->assertSame(
+			[
+				['register' => 'zaken', 'schema' => 'person', 'property' => 'bsn'],
+				['register' => 'zaken', 'schema' => 'case', 'property' => 'note'],
+			],
+			$rows
+		);
+		$this->assertSame([], $this->call('inRegister', ['zaken', []]));
+	}//end testLeftOutRowsAreNamedByTheirRegister()
 
 	/**
 	 * Components that are no list are dropped by the secret filter's pass, the rest is kept.

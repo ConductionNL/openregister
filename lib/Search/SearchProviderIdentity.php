@@ -45,23 +45,48 @@ final class SearchProviderIdentity implements JsonSerializable {
 	public const OPENREGISTER = 'openregister';
 
 	/**
+	 * The identity id: the claiming app's id in lower case, or `openregister`.
+	 *
+	 * @var string
+	 */
+	public readonly string $id;
+
+	/**
+	 * What the search bar calls it.
+	 *
+	 * @var string
+	 */
+	public readonly string $name;
+
+	/**
+	 * Where it sorts among the providers; lower first.
+	 *
+	 * @var integer
+	 */
+	public readonly int $order;
+
+	/**
+	 * The claimed pairs as lower-case `register::schema` keys; empty for OpenRegister.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $pairs;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string             $id    The identity id: the claiming app's id in lower case, or `openregister`.
-	 * @param string             $name  What the search bar calls it.
-	 * @param int                $order Where it sorts among the providers; lower first.
-	 * @param array<int, string> $pairs The claimed pairs as lower-case `register::schema` keys; empty for OpenRegister.
+	 * @param SearchProviderClaim   $claim   The identity id and the pairs it claimed.
+	 * @param SearchProviderDisplay $display What the search bar calls it and where it sorts.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
-	public function __construct(
-		public readonly string $id,
-		public readonly string $name,
-		public readonly int $order,
-		public readonly array $pairs = [],
-	) {
+	public function __construct(SearchProviderClaim $claim, SearchProviderDisplay $display) {
+		$this->id    = $claim->id;
+		$this->pairs = $claim->pairs;
+		$this->name  = $display->name;
+		$this->order = $display->order;
 	}//end __construct()
 
 	/**

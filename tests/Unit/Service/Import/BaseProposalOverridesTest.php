@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\BaseProposalOverrides;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseProposalOverrides
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseProposalOverrides::class)]
 final class BaseProposalOverridesTest extends TestCase {
 
 	private function proposal(): array {

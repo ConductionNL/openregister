@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Push;
 
 use OCA\OpenRegister\Push\PushEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PushEvents constants.
- *
- * @coversDefaultClass \OCA\OpenRegister\Push\PushEvents
  */
+#[CoversClass(PushEvents::class)]
 class PushEventsTest extends TestCase {
 	/**
 	 * Test that OR_OBJECT equals the expected event string.

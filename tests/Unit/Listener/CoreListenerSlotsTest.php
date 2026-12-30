@@ -14,10 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use InvalidArgumentException;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Listener\CoreListenerRegistrar;
 use OCA\OpenRegister\Listener\CoreListenerSlots;
 use OCA\OpenRegister\Listener\PlatformShareRoutingListener;
 use OCA\OpenRegister\Listener\ObjectFolderReshareGuard;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use PHPUnit\Framework\TestCase;
 
@@ -67,4 +69,21 @@ final class CoreListenerSlotsTest extends TestCase {
 
 		(new CoreListenerSlots())->linesOf(slot: 'noSuchSlot');
 	}//end testAnUndeclaredSlotIsRefused()
+
+	/**
+	 * The registrar registers exactly the table's lines for a slot, in their order.
+	 *
+	 * @return void
+	 */
+	public function testTheRegistrarRegistersTheTablesLines(): void {
+		foreach (['platformShareRouting', 'uniqueConstraints'] as $slot) {
+			$context = new RecordingRegistrationContext();
+			CoreListenerRegistrar::slot(context: $context, slot: $slot);
+			$expected = array_map(
+				static fn (array $line): array => ['event' => $line[0], 'listener' => $line[1]],
+				(new CoreListenerSlots())->linesOf(slot: $slot)
+			);
+			$this->assertSame(expected: $expected, actual: $context->listeners, message: $slot);
+		}
+	}//end testTheRegistrarRegistersTheTablesLines()
 }//end class

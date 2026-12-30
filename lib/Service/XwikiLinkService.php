@@ -98,13 +98,13 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @param XwikiLinkMapperInterface $xwikiLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound provider/router.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param ICacheFactory|null $cacheFactory Distributed cache for page search answers; none disables it.
 	 */
 	public function __construct(
 		private readonly XwikiLinkMapperInterface $xwikiLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly ?ICacheFactory $cacheFactory=null,
 	) {
 	}//end __construct()

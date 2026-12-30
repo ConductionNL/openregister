@@ -96,13 +96,13 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @param CospendLinkMapperInterface $cospendLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Cospend classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param IDBConnection $db DB connection for direct Cospend table queries.
 	 */
 	public function __construct(
 		private readonly CospendLinkMapperInterface $cospendLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IDBConnection $db,
 	) {
 	}//end __construct()

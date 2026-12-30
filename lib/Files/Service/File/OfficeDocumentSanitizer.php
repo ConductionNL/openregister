@@ -149,7 +149,7 @@ class OfficeDocumentSanitizer {
 		$tempPath = $this->allocateTemp(mimeType: $mimeType);
 
 		$this->copyToTemp(stream: $file->fopen('r'), tempPath: $tempPath);
-		$report = $this->runGuarded(strategy: $strategy, tempPath: $tempPath, mask: $mask);
+		$report = $this->runGuarded(strategy: $strategy, copy: ['path' => $tempPath, 'mask' => $mask]);
 
 		$this->logger->info(
 			message: '[OfficeDocumentSanitizer] Document sanitised',
@@ -208,9 +208,8 @@ class OfficeDocumentSanitizer {
 	 * run brings a mask and the strategy can mask, and wrap any failure that
 	 * is not already a SanitizationException as an internal one.
 	 *
-	 * @param SanitizerInterface $strategy The resolved strategy.
-	 * @param string             $tempPath The temp copy.
-	 * @param MetadataMask|null  $mask     The run's substitution map, or null.
+	 * @param SanitizerInterface                          $strategy The resolved strategy.
+	 * @param array{path: string, mask: MetadataMask|null} $copy     The temp copy, and the run's substitution map or null.
 	 *
 	 * @throws SanitizationException On any strategy failure.
 	 *
@@ -219,7 +218,8 @@ class OfficeDocumentSanitizer {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
-	private function runGuarded(SanitizerInterface $strategy, string $tempPath, MetadataMask|null $mask): SanitizationReport {
+	private function runGuarded(SanitizerInterface $strategy, array $copy): SanitizationReport {
+		['path' => $tempPath, 'mask' => $mask] = $copy;
 		try {
 			if ($mask !== null && $strategy instanceof MetadataMaskingSanitizerInterface) {
 				return $strategy->sanitizeMasked(paths: SanitizationPaths::inPlace(path: $tempPath), mask: $mask);

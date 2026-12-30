@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * A step that declares no policy, or one this engine does not know (a typo),
  * reads as `stop`, so a mistake fails safe instead of silently carrying on.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowErrorPolicy {
 
@@ -76,7 +76,7 @@ final class FlowErrorPolicy {
 	 *
 	 * @return string One of {@see self::KNOWN}.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function for(?array $step): string {
 		$declared = ($step['onError'] ?? self::STOP);
@@ -94,7 +94,7 @@ final class FlowErrorPolicy {
 	 *
 	 * @return string The declared policy, or `stop` when none is declared.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function declared(?array $step): string {
 		$declared = ($step['onError'] ?? self::STOP);
@@ -112,7 +112,7 @@ final class FlowErrorPolicy {
 	 *
 	 * @return bool True under `branch`.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function branches(?array $step): bool {
 		return self::for(step: $step) === self::BRANCH;
@@ -125,7 +125,7 @@ final class FlowErrorPolicy {
 	 *
 	 * @return bool True under `continue`.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function continues(?array $step): bool {
 		return self::for(step: $step) === self::CONTINUE;

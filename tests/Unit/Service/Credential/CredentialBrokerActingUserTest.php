@@ -33,6 +33,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -141,6 +143,59 @@ class CredentialBrokerActingUserTest extends TestCase {
 			method: 'GET',
 			path: '/notices',
 			actingUserId: ''
+		);
+	}
+
+	/**
+	 * The typed form honours a sessionless acting user, as request() does.
+	 */
+	public function testTypedFormHonoursASessionlessActingUser(): void {
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getHeaders')->willReturn([]);
+		$response->method('getBody')->willReturn('ok');
+		$client = $this->createMock(IClient::class);
+		$client->method('request')->willReturn($response);
+
+		$broker = $this->makeBroker(sessionUid: null, client: $client);
+
+		$result = $broker->send(
+			caller: new BrokerCaller(credentialId: self::UUID, appId: 'spectr', actingUserId: 'alice'),
+			call: new BrokerOutboundCall(method: 'GET', path: '/notices')
+		);
+
+		$this->assertSame(200, $result['status']);
+	}
+
+	/**
+	 * The typed form refuses a sessionless call without an acting user, and contacts nobody.
+	 */
+	public function testTypedFormRefusesASessionlessCallWithoutActingUser(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->never())->method('request');
+
+		$broker = $this->makeBroker(sessionUid: null, client: $client);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$broker->send(
+			caller: new BrokerCaller(credentialId: self::UUID, appId: 'spectr'),
+			call: new BrokerOutboundCall(method: 'GET', path: '/notices')
+		);
+	}
+
+	/**
+	 * The typed form refuses an empty acting user, and contacts nobody.
+	 */
+	public function testTypedFormRefusesAnEmptyActingUser(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->never())->method('request');
+
+		$broker = $this->makeBroker(sessionUid: null, client: $client);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$broker->send(
+			caller: new BrokerCaller(credentialId: self::UUID, appId: 'spectr', actingUserId: ''),
+			call: new BrokerOutboundCall(method: 'GET', path: '/notices')
 		);
 	}
 

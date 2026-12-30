@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use InvalidArgumentException;
  *
  * Stateless.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 final class RetentionClock {
 
@@ -54,7 +54,7 @@ final class RetentionClock {
 	 *
 	 * @throws InvalidArgumentException When the duration cannot be parsed.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
 	public function expiresAt(DateTimeInterface $start, string $duration): string {
 		return $this->addDuration(createdAt: $start, duration: $duration)->format(DateTimeInterface::ATOM);

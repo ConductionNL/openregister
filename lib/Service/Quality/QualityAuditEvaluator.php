@@ -28,7 +28,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Quality;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 
@@ -239,8 +238,7 @@ class QualityAuditEvaluator {
 	 */
 	private function failureOf(mixed $member, QualityAuditPass $pass): ?array {
 		$object = $this->dataOf(member: $member);
-		$rules = array_values((array)($pass->audit['rules'] ?? []));
-		$failedRules = $this->failedRules(object: $object, rules: $rules, now: $pass->now);
+		$failedRules = $this->failedRules(object: $object, pass: $pass);
 		if ($failedRules === []) {
 			return null;
 		}
@@ -268,20 +266,19 @@ class QualityAuditEvaluator {
 	/**
 	 * The labels of the rules an object fails: those the scorer scores below 1 on their own.
 	 *
-	 * @param array<string, mixed>             $object The object's data.
-	 * @param array<int, array<string, mixed>> $rules  The rules.
-	 * @param DateTimeImmutable                $now    The moment of the run.
+	 * @param array<string, mixed> $object The object's data.
+	 * @param QualityAuditPass     $pass   The pass with the audit's rules and the moment of the run.
 	 *
 	 * @return array<int, string> The labels, in rule order.
 	 */
-	private function failedRules(array $object, array $rules, DateTimeImmutable $now): array {
+	private function failedRules(array $object, QualityAuditPass $pass): array {
 		$failed = [];
-		foreach ($rules as $rule) {
+		foreach (array_values((array)($pass->audit['rules'] ?? [])) as $rule) {
 			if (is_array($rule) === false) {
 				continue;
 			}
 
-			if ($this->scorer->score(object: $object, rules: [$rule], now: $now) < 1.0) {
+			if ($this->scorer->score(object: $object, rules: [$rule], now: $pass->now) < 1.0) {
 				$failed[] = self::ruleLabel(rule: $rule);
 			}
 		}

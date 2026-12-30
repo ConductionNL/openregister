@@ -46,14 +46,14 @@ final class PhotoAlbumReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container    Container for late-bound Photos classes.
-	 * @param IURLGenerator      $urlGenerator URL generator for deep links.
-	 * @param LinkServiceRuntime $runtime      Whether the app is enabled, the current user, and the logger.
+	 * @param ContainerInterface            $container    Container for late-bound Photos classes.
+	 * @param IURLGenerator                 $urlGenerator URL generator for deep links.
+	 * @param LinkServiceRuntimeInterface   $runtime      Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

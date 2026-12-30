@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSettings;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -95,8 +96,10 @@ class PersonDetectionLookups implements EntityVocabulary {
 		}
 
 		return $this->personRegisters->run(
-			personRegister: $this->fileSettings->personRegister(),
-			boost: $this->fileSettings->personRegisterBoost(),
+			persons: new PersonRegisterSettings(
+				personRegister: $this->fileSettings->personRegister(),
+				boost: $this->fileSettings->personRegisterBoost()
+			),
 			placeRegister: $this->fileSettings->placeRegister()
 		);
 	}//end registerRun()

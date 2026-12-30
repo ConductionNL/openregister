@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\Notification\IManager;
 /**
  * Bundles where a notice is queued, sent and recorded.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 final class SchemaNoticeDelivery {
 
@@ -40,7 +40,7 @@ final class SchemaNoticeDelivery {
 	 * @param IJobList                       $jobs          The job queue.
 	 * @param IManager                       $notifications The notification channel.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function __construct(
 		public readonly SchemaChangelogMapperInterface $changelog,

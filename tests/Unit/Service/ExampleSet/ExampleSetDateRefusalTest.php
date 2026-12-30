@@ -18,14 +18,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDate;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusal;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A date field's refusal: none for a date on or after the install day, otherwise why.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusal
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusal::class)]
 class ExampleSetDateRefusalTest extends TestCase {
 
 	private static function installDay(): DateTimeImmutable {

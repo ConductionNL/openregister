@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
 use OCA\OpenRegister\Service\Flow\FlowQueuedRow;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
+use OCA\OpenRegister\Service\Flow\FlowRunStamp;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -61,11 +62,10 @@ class FlowQueuedRowTest extends TestCase {
 		$flow->setOwner('alice');
 		$flow->setLimits([FlowRunTerminalPlaceItems::DEBUG_KEY => 5]);
 
-		$run = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow)))->build(
+		$stamp = new FlowRunStamp(attribution: self::ATTRIBUTION, version: 3);
+		$run   = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow), stamp: $stamp))->build(
 			flowId: 'flow-1',
-			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1]),
-			attribution: self::ATTRIBUTION,
-			version: 3
+			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1])
 		);
 
 		$this->assertInstanceOf(FlowRun::class, $run);
@@ -85,14 +85,13 @@ class FlowQueuedRowTest extends TestCase {
 				static function (): never {
 					throw new DoesNotExistException('gone');
 				}
-			)
+			),
+			stamp: new FlowRunStamp(attribution: self::ATTRIBUTION, version: null)
 		);
 
 		$run = $queued->build(
 			flowId: 'flow-2',
-			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1]),
-			attribution: self::ATTRIBUTION,
-			version: null
+			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1])
 		);
 
 		$this->assertSame('bob', $run->getCredentialIdentity());
@@ -103,11 +102,10 @@ class FlowQueuedRowTest extends TestCase {
 		$flow = new Flow();
 		$flow->setOwner('alice');
 
-		$run = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow)))->build(
+		$stamp = new FlowRunStamp(attribution: self::ATTRIBUTION, version: 1);
+		$run   = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow), stamp: $stamp))->build(
 			flowId: 'flow-3',
-			options: new FlowRunQueueOptions(),
-			attribution: self::ATTRIBUTION,
-			version: 1
+			options: new FlowRunQueueOptions()
 		);
 
 		$this->assertSame('bob', $run->getCredentialIdentity());

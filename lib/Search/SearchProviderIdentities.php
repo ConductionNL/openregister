@@ -139,9 +139,8 @@ class SearchProviderIdentities {
 	 */
 	private function openRegisterIdentity(): SearchProviderIdentity {
 		return new SearchProviderIdentity(
-			id: SearchProviderIdentity::OPENREGISTER,
-			name: $this->l10n->t('Open Register Objects'),
-			order: self::BASE_ORDER
+			claim: new SearchProviderClaim(id: SearchProviderIdentity::OPENREGISTER),
+			display: new SearchProviderDisplay(name: $this->l10n->t('Open Register Objects'), order: self::BASE_ORDER)
 		);
 	}//end openRegisterIdentity()
 
@@ -156,10 +155,8 @@ class SearchProviderIdentities {
 		foreach ($this->claimsByApp() as $appId => $claim) {
 			$order++;
 			$identities[$appId] = new SearchProviderIdentity(
-				id: $appId,
-				name: $claim['name'],
-				order: $order,
-				pairs: $claim['pairs']
+				claim: new SearchProviderClaim(id: $appId, pairs: $claim['pairs']),
+				display: new SearchProviderDisplay(name: $claim['name'], order: $order)
 			);
 		}
 

@@ -16,12 +16,11 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 use Error;
 use OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey;
 use OCA\OpenRegister\Notifications\Db\HistorySubject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey
- * @covers \OCA\OpenRegister\Notifications\Db\HistorySubject
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\HistorySubject::class)]
 final class NotificationDbKeysTest extends TestCase {
 
 	/**

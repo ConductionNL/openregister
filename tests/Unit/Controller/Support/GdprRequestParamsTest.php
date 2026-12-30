@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use DateTime;
 use OCA\OpenRegister\Controller\Support\GdprRequestParams;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Optional string, date and bounded integer parameters of the AVG register endpoints.
- *
- * @covers \OCA\OpenRegister\Controller\Support\GdprRequestParams
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GdprRequestParams::class)]
 class GdprRequestParamsTest extends TestCase {
 	/**
 	 * A reader over a request that answers from the given parameters.

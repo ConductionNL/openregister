@@ -179,6 +179,7 @@ final class MandateEvidenceProvenanceTest extends TestCase {
 				$this->assertFalse($_rbac, 'the subject is read without the caller\'s rights');
 				$this->assertFalse($_multitenancy);
 				$this->assertSame(4, $options?->register);
+				$this->assertSame(99, $options?->schema);
 				return self::subject();
 			}
 		);

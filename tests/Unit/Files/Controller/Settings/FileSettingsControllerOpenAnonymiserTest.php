@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -37,11 +39,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The two answers of testOpenAnonymiserConnection the not-installed case leaves.
- *
- * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
- * @uses   \OCA\OpenRegister\Service\Anonymisation\ProbeResult
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Settings\FileSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
 class FileSettingsControllerOpenAnonymiserTest extends TestCase {
 
 	/**

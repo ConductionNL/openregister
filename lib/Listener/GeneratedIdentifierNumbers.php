@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Listener;
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCP\IConfig;
 use RuntimeException;
 
@@ -100,11 +101,8 @@ final class GeneratedIdentifierNumbers {
 		$declaration = $counter->declaration;
 		$scope       = $counter->scopeKey(period: $declaration->periodAt(moment: $moment));
 		for ($tried = 0; $tried <= GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS; $tried++) {
-			$value = $declaration->render(
-				sequenceValue: $this->sequences->reserveNext($scope),
-				moment: $moment,
-				randomKey: $this->randomKey(declaration: $declaration)
-			);
+			$draw  = new SequenceDraw(value: $this->sequences->reserveNext($scope), randomKey: $this->randomKey(declaration: $declaration));
+			$value = $declaration->render(draw: $draw, moment: $moment);
 			if ($declaration->isReserved(value: $value) === false) {
 				return $value;
 			}

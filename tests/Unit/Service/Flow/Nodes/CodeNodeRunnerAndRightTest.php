@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\CodeRun;
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
@@ -59,6 +60,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
+ * @uses \OCA\OpenRegister\Service\Flow\FlowDocumentEdit
  * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
@@ -226,7 +228,7 @@ final class CodeNodeRunnerAndRightTest extends TestCase {
 			$this->expectExceptionMessageMatches('/flow\.code/');
 		}
 
-		$guard->assertMayAuthor(user: $this->createMock(IUser::class), document: self::codeFlow());
+		$guard->assertMayAuthor(user: $this->createMock(IUser::class), edit: new FlowDocumentEdit(document: self::codeFlow()));
 		$this->addToAssertionCount(1);
 	}
 

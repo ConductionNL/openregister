@@ -84,7 +84,7 @@ class ForeignIdentifierRegistry {
 	 * @throws ForeignIdentifierConflictException When the issuer's value already identifies another object.
 	 * @throws DbException When the store fails for another reason.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function record(string $objectUuid, string $issuer, string $value): ForeignIdentifier {
 		$identifier = new ForeignIdentifier();
@@ -189,7 +189,7 @@ class ForeignIdentifierRegistry {
 	 *
 	 * @return string|null The object's UUID.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function resolve(string $issuer, string $value): ?string {
 		$issuer = trim($issuer);
@@ -208,7 +208,7 @@ class ForeignIdentifierRegistry {
 	 *
 	 * @return array<int, array{issuer: string|null, value: string|null, object: string|null, created: string|null}>
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
 	public function forObject(string $objectUuid): array {
 		return array_map(

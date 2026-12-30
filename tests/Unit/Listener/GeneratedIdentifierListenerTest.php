@@ -45,8 +45,6 @@ use Psr\Log\LoggerInterface;
  * take none either. Both return the same object to the caller whether a number
  * was burnt or not, so the call count is the only thing that separates a
  * working guard from a counter quietly running away.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
 class GeneratedIdentifierListenerTest extends TestCase {
 

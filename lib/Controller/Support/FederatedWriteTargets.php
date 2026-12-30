@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Federation\PlainQueryMatch;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
@@ -133,7 +134,7 @@ final class FederatedWriteTargets {
 		}
 
 		// The recipient is a principal: a deny on the write verb refuses it, as it would refuse a local caller.
-		if ($this->services->remoteRecipients->refuses(share: $share, object: $target, verb: $verb) === true) {
+		if ($this->services->remoteRecipients->refuses(share: $share, act: new RecipientAct(object: $target, verb: $verb)) === true) {
 			return new JSONResponse(data: ['error' => 'Not permitted for this recipient'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 

@@ -178,11 +178,7 @@ class CommentsEntityListener implements IEventListener {
 			return false;
 		}
 
-		return $this->collections->accepts(
-			collection: $collection,
-			registerId: (int)$object->getRegister(),
-			schemaId: (int)$object->getSchema()
-		);
+		return $this->collections->accepts(collection: $collection, object: $object);
 
 	}//end claimedObjectExists()
 

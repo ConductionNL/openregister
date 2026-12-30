@@ -146,7 +146,7 @@ final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 	/**
 	 * An administrator's API base takes the anonymous search off GitHub; a broken one is ignored.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function testAnAnonymousSearchGoesToTheConfiguredApiBase(): void {
 		$answer = $this->service(anonymous: [200, self::ITEMS], apiBase: 'http://store-fixtures.test:8089/api/')->discoverOutcome(topic: 'hermiq-skill');
@@ -161,7 +161,7 @@ final class FederatedConfigDiscoveryOutcomeTest extends TestCase {
 	/**
 	 * A brokered search stays on the broker's path whatever API base is configured.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function testABrokeredSearchIgnoresTheConfiguredApiBase(): void {
 		$this->service(broker: [200, self::ITEMS], apiBase: 'http://store-fixtures.test')->discoverOutcome(topic: 'hermiq-skill', credentialId: 'cred-1');

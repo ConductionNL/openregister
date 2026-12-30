@@ -92,6 +92,41 @@ final class FederatedConfigBrokerIdentityTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The typed publishBundle() makes the same calls, under the same identity, as the deprecated publish().
+	 *
+	 * @return void
+	 */
+	public function testTheTypedPublishMakesTheSameCallsAsTheWrapper(): void {
+		$target = new ConfigPublishTarget(repo: 'acme/demo', path: 'bundle.json');
+		$this->service()->publish(
+			typeId: 'demo.type',
+			selection: ['x' => 1],
+			target: $target,
+			credentialId: 'cred-1',
+			appId: 'hermiq',
+			actingUserId: 'alice'
+		);
+		$wrapped = $this->calls;
+
+		$this->calls = [];
+		$result = $this->service()->publishBundle(
+			request: new ConfigPublishRequest(
+				typeId: 'demo.type',
+				selection: ['x' => 1],
+				destination: new BrokeredPublishTarget(
+					target: $target,
+					credentialId: 'cred-1',
+					identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice')
+				)
+			)
+		);
+
+		self::assertNotSame(expected: [], actual: $wrapped);
+		self::assertSame(expected: $wrapped, actual: $this->calls);
+		self::assertTrue(condition: $result['published']);
+	}//end testTheTypedPublishMakesTheSameCallsAsTheWrapper()
+
 	public function testABrokeredSearchNamesTheCallingApp(): void {
 		$this->service()->discover(topic: 'demo-topic', access: GitHubReadAccess::of(credentialId: 'cred-1', identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice')));
 

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 
 use Composer\Autoload\ClassLoader;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Capabilities\PlatformIntegrations
- */
+#[CoversClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 class PlatformIntegrationsTest extends TestCase {
 
 	/**

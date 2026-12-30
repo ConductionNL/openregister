@@ -27,13 +27,13 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileWriter;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileWriter
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
 class ObjectFileWriterTest extends TestCase {
 
 	public function testAStoredObjectGetsTheFileInItsFolder(): void {
