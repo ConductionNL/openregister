@@ -42,6 +42,8 @@ use Symfony\Component\Uid\Uuid;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  * @version  1.0.0
+ *
+ * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
  */
 class FileAuditHandler implements FileAuditHandlerInterface {
 	/**
@@ -153,6 +155,9 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 * timeline as object updates -- this matches how the existing
 	 * `createAuditTrail` flow stamps rows.
 	 *
+	 * Without a signed-in user, a web caller is recorded as `anonymous` with
+	 * its address and user-agent, and anything else as `System`.
+	 *
 	 * Failures are swallowed and logged: audit logging must never break
 	 * the underlying file operation.
 	 *
@@ -169,8 +174,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);
-			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $data]);
-			$this->stampUserOrSystem(auditTrail: $auditTrail);
+			$auditTrail->setChanged(['fileId' => $fileId, 'data' => $this->attribute(auditTrail: $auditTrail, data: $data)]);
 
 			return $this->persistRow(auditTrail: $auditTrail, object: $object);
 		} catch (Exception $e) {
@@ -183,6 +187,58 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 		}//end try
 
 	}//end logFileAction()
+
+	/**
+	 * Attribute the row to the signed-in user, or else to the caller without a session.
+	 *
+	 * @param AuditTrail           $auditTrail The row to attribute.
+	 * @param array<string, mixed> $data       The action's metadata.
+	 *
+	 * @return array<string, mixed> The metadata, with an anonymous caller's address and user-agent added.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	private function attribute(AuditTrail $auditTrail, array $data): array {
+		if ($this->stampSessionUser(auditTrail: $auditTrail) === true) {
+			return $data;
+		}
+
+		return $this->stampWithoutSession(auditTrail: $auditTrail, data: $data);
+	}//end attribute()
+
+	/**
+	 * Attribute a row that has no signed-in user.
+	 *
+	 * A web request without a session is an anonymous caller: the row says
+	 * `anonymous` and its data gains the caller's address and user-agent, so
+	 * the trail can say who saw a public file. Without a remote address there
+	 * is no web caller (a background job or the command line), and the row
+	 * says `System` as before.
+	 *
+	 * @param AuditTrail           $auditTrail The row to attribute.
+	 * @param array<string, mixed> $data       The action's metadata.
+	 *
+	 * @return array<string, mixed> The metadata, with the caller's address and user-agent for an anonymous caller.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	private function stampWithoutSession(AuditTrail $auditTrail, array $data): array {
+		$remote = $this->request->getRemoteAddress();
+		if ($remote === '') {
+			$auditTrail->setUser('System');
+			$auditTrail->setUserName('System');
+
+			return $data;
+		}
+
+		$auditTrail->setUser('anonymous');
+		$auditTrail->setUserName('anonymous');
+		$auditTrail->setIpAddress($remote);
+		$data['remoteAddress'] = $remote;
+		$data['userAgent'] = $this->request->getHeader('User-Agent');
+
+		return $data;
+	}//end stampWithoutSession()
 
 	/**
 	 * A new audit row keyed off the parent object, carrying the action.
@@ -223,20 +279,6 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 
 		return true;
 	}//end stampSessionUser()
-
-	/**
-	 * Attribute the row to the signed-in user, or to `System` when nobody is signed in.
-	 *
-	 * @param AuditTrail $auditTrail The row to attribute.
-	 *
-	 * @return void
-	 */
-	private function stampUserOrSystem(AuditTrail $auditTrail): void {
-		if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
-			$auditTrail->setUser('System');
-			$auditTrail->setUserName('System');
-		}
-	}//end stampUserOrSystem()
 
 	/**
 	 * Stamp the creation time, retention expiry and size, and insert the row.

@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Flow\Oversight;
 /**
  * Which organisation, app and, optionally, node type a halt is looked up for.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class HaltLookup {
 	/**
@@ -36,7 +36,7 @@ final class HaltLookup {
 	 * @param string      $app          The app.
 	 * @param string|null $nodeType     The node type about to run, to match the prefix; null matches any halt of the app.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		public readonly string $organisation,

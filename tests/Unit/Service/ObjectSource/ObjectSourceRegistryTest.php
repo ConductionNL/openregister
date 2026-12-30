@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-6.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
  */
 
 declare(strict_types=1);
