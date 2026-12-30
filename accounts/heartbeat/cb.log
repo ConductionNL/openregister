@@ -1365,8 +1365,18 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T05:20:45Z cb-1 end stackiq#3676 (priority promotion, 15 commits without PR read in full) and planninq#2017, filinq#3465 approved; run-end already logged above, 49m total
 2026-12-30T05:19:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:25:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:06:37Z cb-8 end ConductionNL/shillinq#4373 Voorziening split in PR #5066; Reserve and Paragraaf built on stacked branches; story #5067 opened (built by #5068, approved); reviews: learniq#4289, learniq#4288, openregister#22113, shillinq#5068; coverage slice learniq#4298
+- 2026-12-30T06:06:37Z cb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/shillinq#4373,ConductionNL/shillinq#5067,ConductionNL/learniq#3614
 2026-12-30T05:37:28Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:45:20Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:15:12Z cb-2 end ConductionNL/openregister#20131 merged main in, added the map-argument test; approved openregister#22112, #22114, #22097, #22098, #22118 and hermiq#3049
+- 2026-12-30T06:15:12Z cb-2 run-end 30m reason:other: auto mode refused one review post (launchpad#5261, released); other review claims lost to siblings stories:ConductionNL/openregister#18115
+2026-12-30T06:13:36Z cb-1 end ConductionNL/launchpad#4672 slices ReadsPlacementContent #5254, ReadsJsonCache #5255, DemoSeedFolder #5256, TextPaths #5258, FileOptionCheck #5260, SeedTileBrands #5262; reviews posted hermiq#3045, thematiq#4201 (APPROVE)
+- 2026-12-30T06:13:36Z cb-1 run-end 40m reason:context-full-or-review-queue-contended (every other review claim lost to siblings) stories:ConductionNL/launchpad#4672
 2026-12-30T05:59:59Z cb-7 end ConductionNL/openregister#21663 merged main into #21761 after #22028; reviewed learniq#4290 #4293 #4294 #4297, openregister#22105, hermiq#3048 (APPROVE); shillinq#4934 conflict resolved plus two main-red tests fixed (FIXED); openregister#20131 reds traced to main
 - 2026-12-30T05:59:59Z cb-7 run-end 41m reason:other: review queue empty for this worker and under 5 minutes left stories:ConductionNL/openregister#21663,ConductionNL/shillinq#4929
 2026-12-30T05:59:21Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:10:43Z cb-4 end ConductionNL/pipelinq#5659 top-customers trend answers from the engine (7b47dcd2)
+- 2026-12-30T06:10:43Z cb-4 run-end 35m reason:other: review queue held by siblings, continued pipelinq#5659 stories:ConductionNL/pipelinq#5659
+2026-12-30T06:07:18Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
