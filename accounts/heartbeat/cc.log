@@ -1947,3 +1947,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T15:51:52Z cc-2 run-end 44m reason:context-full stories:ConductionNL/buildiq#2746,ConductionNL/openregister#22340
 2026-12-30T15:42:42Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:52:05Z cc-2 run-end 45m reason:other: the earlier run-end line said context-full, which was wrong; I stopped at about 45 minutes used stories:ConductionNL/buildiq#2746,ConductionNL/openregister#22340
