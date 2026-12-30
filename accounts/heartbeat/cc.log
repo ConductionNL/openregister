@@ -1718,3 +1718,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T05:45:32Z cc-7 run-end 45m reason:other: run time used; corrects the early run-end line above stories:ConductionNL/.github#1332
 2026-12-30T05:48:23Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:06:43Z cc-2 end ConductionNL/planninq#2019 PR planninq#2020 opened; pipelinq#6508 investigated, released with notes; filinq#3464 promotion fixed (eslint header) and handed back
+- 2026-12-30T06:06:43Z cc-2 run-end 19m reason:other: next stories needed nc-vue gap/decision or were held by sibling/bb; stories:ConductionNL/planninq#2019,ConductionNL/pipelinq#6508
