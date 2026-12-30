@@ -734,6 +734,7 @@ components:
       - ".*/lib/Db/MagicMapper/PlanInlineRows[.]php"
       - ".*/lib/Db/MagicMapper/PlanJoins[.]php"
       - ".*/lib/Db/MagicMapper/PlanLayers[.]php"
+      - ".*/lib/Db/MagicMapper/PlanRecursion[.]php"
       - ".*/lib/Db/MagicMapper/PlanScanResolver[.]php"
       - ".*/lib/Db/MagicMapper/PlanSetSources[.]php"
       - ".*/lib/Db/MagicMapper/PlanSources[.]php"
