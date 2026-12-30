@@ -1612,3 +1612,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T10:47:14Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:56:38Z jc-5 start
 pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+2026-12-30T11:00:47Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:34:53Z jc-6 end ConductionNL/openregister#22366 PR 22385 (format fix) open; slices: shillinq#5108 PR 5142, openregister#22270 PR 22392, dossiq#11017 PR 11041, openregister#22272 PR 22430
+- 2026-12-30T11:34:53Z jc-6 run-end 34m reason:other: coverage slices ran out of provable scenarios (list stale, siblings hold the rest), review queue empty stories:ConductionNL/openregister#22366,ConductionNL/shillinq#5108,ConductionNL/openregister#22270,ConductionNL/dossiq#11017,ConductionNL/openregister#22272
