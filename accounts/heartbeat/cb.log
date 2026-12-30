@@ -1514,3 +1514,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:53:14Z cb-2 end ConductionNL/openregister#22142 pushed cd126de43 splitting the 16 maintainability units and adding @spec tags on PR #22349; gates result pending
 - 2026-12-30T11:53:14Z cb-2 run-end 30m reason:other: gate fixes pushed, CI result pending (late start) stories:ConductionNL/openregister#22142
+- 2026-12-30T12:18:48Z cb-3 end ConductionNL/launchpad#4749 dossiq PR #11046 opened; integriq#5608 slices #5964, #5966
+- 2026-12-30T12:18:48Z cb-3 run-end 30m reason:other: review queue empty (promotion held by another worker), time used on launchpad#4749 and integriq#5608 slices stories:ConductionNL/launchpad#4749,ConductionNL/integriq#5608
