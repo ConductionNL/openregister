@@ -115,6 +115,21 @@ final class CalculationMomentMapperTest extends TestCase {
 		$this->assertCount(1, $this->mapper->findDue($now->modify('+2 days'), 10));
 	}//end testAMomentReArmedAfterItWasReadIsNotClaimed()
 
+	public function testAFailedMomentIsArmedAgainAtTheRetryTime(): void {
+		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
+		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now, $now);
+		$claimed = $this->mapper->findDue($now, 10)[0];
+		$this->mapper->claim($claimed);
+
+		$this->mapper->retry($claimed, $now->modify('+1 hour'), $now);
+
+		$this->assertSame([], $this->mapper->findDue($now, 10));
+		$again = $this->mapper->findDue($now->modify('+1 hour'), 10);
+		$this->assertCount(1, $again);
+		$this->assertSame('calc:isOverdue', $again[0]->getSubject());
+		$this->assertSame(12, $again[0]->getSchemaId());
+	}//end testAFailedMomentIsArmedAgainAtTheRetryTime()
+
 	public function testAClosedObjectLosesEveryMoment(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
 		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now, $now);

@@ -79,6 +79,31 @@ class CalculationMomentMapper extends QBMapper {
 	}//end arm()
 
 	/**
+	 * Arm a claimed moment again at another time, for a firing that failed.
+	 *
+	 * @param CalculationMoment $moment The claimed moment.
+	 * @param DateTimeInterface $dueAt  When to try again.
+	 * @param DateTimeInterface $now    The clock.
+	 *
+	 * @return CalculationMoment The stored moment.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	public function retry(CalculationMoment $moment, DateTimeInterface $dueAt, DateTimeInterface $now): CalculationMoment {
+		$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
+
+		$again = new CalculationMoment();
+		$again->setObjectUuid($moment->getObjectUuid());
+		$again->setRegisterId($moment->getRegisterId());
+		$again->setSchemaId($moment->getSchemaId());
+		$again->setSubject($moment->getSubject());
+		$again->setDueAt(self::utc(clock: $dueAt));
+		$again->setArmedAt(self::utc(clock: $now));
+
+		return $this->insert(entity: $again);
+	}//end retry()
+
+	/**
 	 * Remove the moment of one subject of one object, if armed.
 	 *
 	 * @param string $objectUuid The object.
