@@ -1960,3 +1960,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T09:13:38Z bb-4 run-end 20m reason:other: queue empty for my account; remaining stories need the demo docker stack or are covered stories:ConductionNL/openregister#20419,ConductionNL/launchpad#5277
 - 2026-12-30T10:15:36Z bb-4 end ConductionNL/larpinq#1453,ConductionNL/humaniq#1748 slices: larpinq#1687, humaniq#2148, humaniq#2149
 - 2026-12-30T10:15:36Z bb-4 run-end 17m reason:other: tool refusals and clock; three coverage slices opened stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
+- 2026-12-30T10:17:55Z bb-4 end ConductionNL/humaniq#1748 slice ReserveLines: humaniq#2150
+- 2026-12-30T10:17:55Z bb-4 run-end 19m reason:other: three humaniq/larpinq coverage slices opened (larpinq#1687, humaniq#2148, #2149, #2150); stopped here, tool refusals interrupted the run stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
