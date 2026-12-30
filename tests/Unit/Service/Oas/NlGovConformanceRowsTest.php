@@ -40,7 +40,7 @@ class NlGovConformanceRowsTest extends TestCase {
 
 		$rows = (new NlGovConformanceRows($service))->rows(register: '7');
 
-		$this->assertSame([['id' => 'r1', 'title' => 'One', 'level' => 'must', 'result' => 'fail', 'findingCount' => 1, 'registerId' => '7']], $rows);
+		$this->assertSame([['id' => 'r1', 'title' => 'One', 'level' => 'must', 'result' => 'fail', 'findingCount' => 1, 'findings' => '/a: m', 'registerId' => '7']], $rows);
 	}
 
 	public function testWithoutARegisterTheCombinedDocumentIsJudged(): void {

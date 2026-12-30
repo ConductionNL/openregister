@@ -469,7 +469,7 @@
         "sections": [
           { "key": "rules", "title": "Rules judged", "type": "total" },
           { "key": "results", "title": "Rules per result", "type": "grouped", "groupBy": "result" },
-          { "key": "rule-list", "title": "Rules", "type": "entries", "columns": ["id", "title", "level", "result", "findingCount"] }
+          { "key": "rule-list", "title": "Rules", "type": "entries", "columns": ["id", "title", "level", "result", "findingCount", "findings"] }
         ]
       }
     ]

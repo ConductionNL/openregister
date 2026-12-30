@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  */
 interface ApiConformanceRowsInterface {
 	/**
-	 * One row per rule: `id`, `title`, `level`, `result`, `findingCount` and `registerId`.
+	 * One row per rule: `id`, `title`, `level`, `result`, `findingCount`, `findings` (one `path: message` line each) and `registerId`.
 	 *
 	 * Only registers the signed-in user may read are judged. Without a register the combined document is judged.
 	 *

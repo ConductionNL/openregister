@@ -44,7 +44,7 @@ class ReportApiConformanceCounts {
 	/**
 	 * The columns an entries section may list.
 	 */
-	public const COLUMNS = ['id', 'title', 'level', 'result', 'findingCount', 'registerId'];
+	public const COLUMNS = ['id', 'title', 'level', 'result', 'findingCount', 'findings', 'registerId'];
 
 	/**
 	 * Constructor.

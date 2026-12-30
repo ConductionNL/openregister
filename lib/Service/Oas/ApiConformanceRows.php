@@ -47,10 +47,24 @@ final class ApiConformanceRows {
 				'level'        => $rule['kind'],
 				'result'       => $rule['result'],
 				'findingCount' => count($rule['findings'] ?? []),
+				'findings'     => self::findingsText(findings: ($rule['findings'] ?? [])),
 				'registerId'   => $registerId,
 			];
 		}
 
 		return $rows;
 	}//end fromReport()
+
+	/**
+	 * The findings of a rule as lines of `path: message`, for a report column.
+	 *
+	 * @param list<array{path: string, message: string}> $findings The findings.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
+	 */
+	private static function findingsText(array $findings): string {
+		return implode("\n", array_map(static fn (array $finding): string => $finding['path'].': '.$finding['message'], $findings));
+	}//end findingsText()
 }//end class
