@@ -61,6 +61,7 @@ final class B15SettingsRegistryControllersGoldenTest extends TestCase {
 			ContextsController::class => [
 				'register' => ['UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
 				'schema' => ['UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'shapesGraphActions' => ['Override'],
 			],
 		];
 		$actual = [];
