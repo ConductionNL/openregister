@@ -185,3 +185,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:13:03Z rn-3 end ConductionNL/openregister#16962 two coverage slices, PRs #22508 #22512; review queue empty, hydra#982 red only from the Actions billing block (hydra#985)
 - 2026-12-30T13:13:03Z rn-3 run-end 43m reason:other: review queue empty, priority PRs already reviewed; two unit-test slices built stories:ConductionNL/openregister#16962
+2026-12-30T16:49:15Z rn-3 start
+2026-12-30T16:49:15Z rn-3 budget-stop n/a/99
+- 2026-12-30T16:49:15Z rn-3 run-end 0m reason:other: budget-stop week 99% stories:none
