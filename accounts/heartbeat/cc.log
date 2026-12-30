@@ -1564,6 +1564,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T23:40:18Z cc-5 end ConductionNL/nextcloud-vue#3776 duplicate of a sibling's push, dropped; decidiq#3565 review approved in reading but post refused by auto mode, unclaimed
 - 2026-12-29T23:40:18Z cc-5 run-end 32m reason:other: review post refused by auto mode, siblings held the rest of the queue, no class left untested in learniq/planninq/openregister reports stories:ConductionNL/nextcloud-vue#3776
 2026-12-29T23:22:13Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:04:44Z cc-7 end reviews: accepted pipelinq#6406 integriq#5747 (for cc-1); APPROVE versioniq#1545; FIXED versioniq#1492 #1493 #1494 #1495 #1512, thematiq#4091, portaliq#5614 #5608 #5610, openregister#20216; CHANGES portaliq#5809 openregister#21452 (duplicate slices)
+- 2026-12-30T00:04:44Z cc-7 run-end 43m reason:other: 45-minute window used, review queue worked throughout stories:none
 - 2026-12-29T23:27:26Z cc-3 run-end 35m reason:other: review queue empty for me (rest claimed by siblings); 9 reviews posted, filinq#3431 slice pushed stories:ConductionNL/filinq#3431
 2026-12-29T23:29:57Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:48:44Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
