@@ -19,9 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(ReportRowFields::class)]
 final class ReportRowFieldsTest extends TestCase {
 	/**
 	 * @return array<string, array{0: string, 1: string|null}>
@@ -89,6 +91,13 @@ final class ReportRowFieldsTest extends TestCase {
 
 	public function testAnEmptyFilterGivesNoParams(): void {
 		$this->assertSame([], ReportRowFields::searchParams([]));
+	}
+
+	public function testARangeAndANumericMetadataValueAreKeptAsGiven(): void {
+		$this->assertSame(
+			['amount' => ['gte' => 10, 'lte' => 20], '@self' => ['schema' => 7]],
+			ReportRowFields::searchParams(['amount' => ['gte' => 10, 'lte' => 20], '@self.schema' => 7])
+		);
 	}
 
 	public function testAnExactValueTogetherWithARangeIsRefusedAndNamesTheField(): void {

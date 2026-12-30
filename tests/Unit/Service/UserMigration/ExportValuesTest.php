@@ -136,4 +136,46 @@ class ExportValuesTest extends TestCase
         $this->assertSame(expected: '', actual: $this->helpers()->ref(value: ['x']));
         $this->assertSame(expected: '', actual: $this->helpers()->ref(value: null));
     }//end testReferenceIsTheScalarAsAStringOrEmpty()
+
+    /**
+     * A file only at another path is no list, and so are a number and empty content.
+     *
+     * @return void
+     */
+    public function testAFileElsewhereANumberAndEmptyContentAreEmptyLists(): void
+    {
+        $source = $this->source(files: ['other.json' => '[{"id":1}]', 'n.json' => '7', 'e.json' => '']);
+
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'a.json'));
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'n.json'));
+        $this->assertSame(expected: [], actual: $this->helpers()->list(source: $source, path: 'e.json'));
+    }//end testAFileElsewhereANumberAndEmptyContentAreEmptyLists()
+
+    /**
+     * A keyed object is read as its values, with the keys dropped.
+     *
+     * @return void
+     */
+    public function testAKeyedObjectIsReadAsItsValues(): void
+    {
+        $source = $this->source(files: ['a.json' => '{"x":{"id":1},"y":{"id":2}}']);
+
+        $this->assertSame(
+            expected: [['id' => 1], ['id' => 2]],
+            actual: $this->helpers()->list(source: $source, path: 'a.json')
+        );
+    }//end testAKeyedObjectIsReadAsItsValues()
+
+    /**
+     * Floats and booleans are scalars too; an object is no reference.
+     *
+     * @return void
+     */
+    public function testFloatsAndBooleansAreReferencesAndAnObjectIsNot(): void
+    {
+        $this->assertSame(expected: '1.5', actual: $this->helpers()->ref(value: 1.5));
+        $this->assertSame(expected: '1', actual: $this->helpers()->ref(value: true));
+        $this->assertSame(expected: '', actual: $this->helpers()->ref(value: false));
+        $this->assertSame(expected: '', actual: $this->helpers()->ref(value: new \stdClass()));
+    }//end testFloatsAndBooleansAreReferencesAndAnObjectIsNot()
 }//end class

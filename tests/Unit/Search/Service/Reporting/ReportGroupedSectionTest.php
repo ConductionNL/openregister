@@ -18,10 +18,20 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable PEAR.Commenting.FunctionComment.MissingReturn -- PHPUnit fixtures and tests; the signature IS the contract.
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(ReportGroupedSection::class)]
+#[UsesClass(ReportGroupedTable::class)]
+#[UsesClass(AggregationQuery::class)]
+#[UsesClass(AggregationLayout::class)]
+#[UsesClass(AggregationQueryRules::class)]
 final class ReportGroupedSectionTest extends TestCase {
 	/**
 	 * The queries the section sent, in order.
@@ -142,6 +152,24 @@ final class ReportGroupedSectionTest extends TestCase {
 
 		$this->assertSame(['Cases', 'Amount'], array_slice($table['columns'], 1));
 		$this->assertSame([['post', 7, 90], ['web', 3, 10]], $table['rows']);
+	}
+
+	public function testASingleMetricSendsItsFieldAndNoMetricList(): void {
+		$this->section(['groups' => []])->data(['groupBy' => 'reserve', 'metrics' => [['metric' => 'sum', 'field' => 'amount']]], []);
+
+		$this->assertNull($this->sent[0]->metrics);
+		$this->assertSame('sum', $this->sent[0]->metric);
+		$this->assertSame('amount', $this->sent[0]->field);
+	}
+
+	public function testTheRowLabelHeadsTheTablesFirstColumn(): void {
+		$table = $this->section(['groups' => [['key' => 'A', 'value' => 2]]])->data(
+			['groupBy' => 'reserve', 'rowLabel' => 'Reserve', 'metrics' => [['metric' => 'count', 'label' => 'Mutations']]],
+			[]
+		)['table'];
+
+		$this->assertSame(['Reserve', 'Mutations'], $table['columns']);
+		$this->assertSame([['A', 2]], $table['rows']);
 	}
 
 	public function testAnAnswerWithoutGroupsGivesEmptyGroupsAndNoRows(): void {

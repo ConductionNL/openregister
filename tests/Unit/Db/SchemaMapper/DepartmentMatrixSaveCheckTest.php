@@ -115,4 +115,15 @@ final class DepartmentMatrixSaveCheckTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}
+
+	public function testAMatrixThatIsNotAnObjectIsRefused(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('authorization.matrix: authorization.matrix must be an object.');
+
+		$schema = new Schema();
+		$schema->setProperties([]);
+		$schema->setAuthorization(['matrix' => 'staff']);
+
+		(new DepartmentMatrixSaveCheck())->check($schema);
+	}
 }

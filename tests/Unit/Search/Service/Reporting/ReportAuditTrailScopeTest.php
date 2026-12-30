@@ -98,10 +98,15 @@ class ReportAuditTrailScopeTest extends TestCase {
 
 	public function testAnUnknownRegisterIsReportedAsNotFound(): void {
 		$lookup = $this->createMock(SchemaLookupInterface::class);
-		$lookup->method('resolveRegister')->willThrowException(new DoesNotExistException('Register cases not found'));
+		$missing = new DoesNotExistException('Register cases not found');
+		$lookup->method('resolveRegister')->willThrowException($missing);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Register cases not found');
-		(new ReportAuditTrailScope($lookup))->ids($this->source(['register' => 'cases']));
+		try {
+			(new ReportAuditTrailScope($lookup))->ids($this->source(['register' => 'cases']));
+			$this->fail('A register that does not exist must be refused.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('Register cases not found', $e->getMessage());
+			$this->assertSame($missing, $e->getPrevious());
+		}
 	}//end testAnUnknownRegisterIsReportedAsNotFound()
 }//end class
