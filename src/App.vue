@@ -17,6 +17,7 @@
 		:registry="registry"
 		:pageTypes="pageTypes"
 		:requiresApps="[]"
+		:formatters="formatters"
 		:translate="translateForApp">
 		<!--
 			Keep OpenRegister's own MainMenu as the #menu override. It wraps
@@ -175,6 +176,15 @@ export default {
 		pageTypes: {
 			type: Object,
 			default: null,
+		},
+
+		/**
+		 * Column formatters the declared pages name
+		 * (`pages[].config.columns[].formatter`), passed from main.js.
+		 */
+		formatters: {
+			type: Object,
+			default: () => ({}),
 		},
 	},
 

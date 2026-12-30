@@ -7,10 +7,9 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import DeletedIndex from './deleted/DeletedIndex.vue'
 import AuditTrailIndex from './logs/AuditTrailIndex.vue'
 import SearchTrailIndex from './logs/SearchTrailIndex.vue'
-import { auditTrailStore, deletedStore, searchTrailStore } from '../store/store.js'
+import { auditTrailStore, searchTrailStore } from '../store/store.js'
 
 jest.mock('../store/store.js', () => ({
 	auditTrailStore: {},
@@ -55,13 +54,6 @@ jest.mock('vue-material-design-icons/Restore.vue', () => ({}))
 jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({}))
 
 const LISTS = {
-	deleted: {
-		component: DeletedIndex,
-		store: deletedStore,
-		fetch: 'fetchDeleted',
-		pagination: 'deletedPagination',
-		selection: 'selectedItems',
-	},
 	auditTrails: {
 		component: AuditTrailIndex,
 		store: auditTrailStore,
@@ -125,16 +117,5 @@ describe('list paging golden', () => {
 				})
 			}
 		}
-	}
-
-	for (const handler of ['handleObjectsDeleted', 'handleObjectsRestored']) {
-		it(`deleted ${handler}`, async () => {
-			const ctx = context(DeletedIndex)
-			ctx.selectedItems = ['a', 'b', 'c']
-			ctx.loadItems = async () =>
-				log.push(['loadItems', [...ctx.selectedItems]])
-			await ctx[handler](['c', 'x', 'a'])
-			expect({ log, selection: ctx.selectedItems }).toMatchSnapshot()
-		})
 	}
 })

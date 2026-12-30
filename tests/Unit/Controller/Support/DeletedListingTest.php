@@ -227,6 +227,23 @@ class DeletedListingTest extends TestCase {
 	}
 
 	/**
+	 * The register and schema buckets of the walk reach the answer, empty when the mapper has none.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterAndSchemaBucketsReachTheAnswer(): void {
+		$facets = ['register' => [['value' => '5', 'count' => 2]], 'schema' => [['value' => '9', 'count' => 2]]];
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnOnConsecutiveCalls(
+			['objects' => [], 'total' => 2, 'facets' => $facets],
+			['objects' => [], 'total' => 0]
+		);
+		$this->authorizer->method('isCurrentUserAdmin')->willReturn(true);
+
+		$this->assertSame($facets, $this->listing()->listing(['limit' => 10, 'offset' => 0], new DeletedFilter())['facets']);
+		$this->assertSame(['register' => [], 'schema' => [], 'deletedBy' => []], $this->listing()->listing(['limit' => 10, 'offset' => 0], new DeletedFilter())['facets']);
+	}
+
+	/**
 	 * With destroyed rows, the tombstone count is added and their coverage reported, scoped to the user.
 	 *
 	 * @return void

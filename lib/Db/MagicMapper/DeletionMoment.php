@@ -61,6 +61,25 @@ final class DeletionMoment {
 	}//end of()
 
 	/**
+	 * Who a marker records as the deleter, or null when it records none.
+	 *
+	 * @param mixed $marker The JSON marker, or a bare timestamp (which names no deleter).
+	 *
+	 * @return string|null The deleter's user id.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	public static function deleter(mixed $marker): ?string {
+		$decoded = self::decode(marker: $marker);
+		$deleter = $decoded['deletedBy'] ?? null;
+		if (is_scalar($deleter) === false || (string) $deleter === '') {
+			return null;
+		}
+
+		return (string) $deleter;
+	}//end deleter()
+
+	/**
 	 * The marker as a map: a JSON string is decoded, a plain string is taken as the deletion date.
 	 *
 	 * @param mixed $marker The stored deleted marker.

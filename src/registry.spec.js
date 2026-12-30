@@ -73,10 +73,6 @@ jest.mock('./views/configuration/ConfigurationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ConfigurationsIndex' },
 }))
-jest.mock('./views/deleted/DeletedIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'DeletedIndex' },
-}))
 jest.mock('./views/logs/AuditTrailIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'AuditTrailIndex' },
@@ -183,7 +179,6 @@ const EXPECTED = [
 	['SearchIndex', 'SearchIndex'],
 	['FilesIndex', 'FilesIndex'],
 	['ConfigurationsIndex', 'ConfigurationsIndex'],
-	['DeletedIndex', 'DeletedIndex'],
 	['AuditTrailIndex', 'AuditTrailIndex'],
 	['SearchTrailIndex', 'SearchTrailIndex'],
 	['WebhooksIndex', 'WebhooksIndex'],

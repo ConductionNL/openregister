@@ -10883,7 +10883,6 @@
   "src/sidebars/dashboard/StatisticsTotalsTable.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 15, "s": [0, 0, 0], "sha": "8d1636750cc7"},
   "src/sidebars/dashboard/scopeCounts.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 16, "s": [0, 0, 0], "sha": "275e8ae09435"},
   "src/sidebars/dashboardScope.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 25, "s": [0, 0, 0], "sha": "17413147e25f"},
-  "src/sidebars/deleted/DeletedSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 109, "s": [0, 0, 0], "sha": "79abe1a0b1fe"},
   "src/sidebars/entities/EntitiesSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 42, "s": [0, 0, 0], "sha": "9a30cba1b1a5"},
   "src/sidebars/logs/AuditTrailSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 174, "s": [0, 0, 0], "sha": "ebd560a30ebf"},
   "src/sidebars/logs/SearchTrailSideBar.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 355, "s": [0, 0, 0], "sha": "b7e33902e8fa"},

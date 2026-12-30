@@ -1,10 +1,9 @@
 /**
- * Golden record of the route query the audit trail, search trail and
- * deleted-objects sidebars build from their filter state: the keys, their
+ * Golden record of the route query the audit trail and search trail
+ * sidebars build from their filter state: the keys, their
  * order and their values, over register and schema selections, picked
  * filters, valid and invalid dates and the remaining filters.
  */
-import DeletedSideBar from './deleted/DeletedSideBar.vue'
 import AuditTrailSideBar from './logs/AuditTrailSideBar.vue'
 import SearchTrailSideBar from './logs/SearchTrailSideBar.vue'
 
@@ -47,7 +46,7 @@ jest.mock('vue-material-design-icons/Pencil.vue', () => ({}))
 jest.mock('vue-material-design-icons/Plus.vue', () => ({}))
 jest.mock('vue-material-design-icons/TrendingUp.vue', () => ({}))
 
-const COMPONENTS = { AuditTrailSideBar, SearchTrailSideBar, DeletedSideBar }
+const COMPONENTS = { AuditTrailSideBar, SearchTrailSideBar }
 
 const SCOPES = {
 	none: [null, null],

@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
+use OCA\OpenRegister\Db\MagicMapper\DeletedFacetTally;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
@@ -8830,6 +8831,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		return [
 			'objects' => $this->newestFirstPage(items: $items, page: $page),
 			'total'   => count($items),
+			'facets'  => (new DeletedFacetTally())->of(objects: array_column($items, 'entity')),
 		];
 	}//end findDeletedPageAcrossAllMagicTables()
 

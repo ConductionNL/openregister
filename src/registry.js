@@ -85,7 +85,6 @@ export default {
 	ConfigurationsIndex: page(
 		() => import('./views/configuration/ConfigurationsIndex.vue'),
 	),
-	DeletedIndex: page(() => import('./views/deleted/DeletedIndex.vue')),
 	AuditTrailIndex: page(() => import('./views/logs/AuditTrailIndex.vue')),
 	SearchTrailIndex: page(() => import('./views/logs/SearchTrailIndex.vue')),
 	WebhooksIndex: page(() => import('./views/webhooks/WebhooksIndex.vue')),

@@ -203,10 +203,225 @@
     {
       "id": "deleted",
       "route": "/deleted",
-      "type": "custom",
+      "type": "index",
       "title": "Deleted",
-      "component": "DeletedIndex",
-      "_note": "Recycle-bin view over soft-deleted objects with bespoke restore actions."
+      "_note": "Index over the app's own GET /api/deleted through the `endpoint` named source (story #21667), which replaces the hand-written DeletedIndex view. The endpoint applies the rights check, so the page passes no scope. Restore and Delete permanently, per row and for a selection, are named handlers in src/deletedRowActions.js that open the same review dialogs the old page opened (RestoreMultiple, PurgeMultiple); when a dialog is done, the app event it emits becomes cn:page:refresh and the list is read again.",
+      "widgets": [
+        {
+          "id": "deleted-statistics-total",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 0,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
+              {
+                "title": "Total deleted items",
+                "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
+                "valueField": "totalDeleted"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-statistics-today",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 3,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
+              {
+                "title": "Deleted today",
+                "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
+                "valueField": "deletedToday"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-statistics-week",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 6,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
+              {
+                "title": "Deleted this week",
+                "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
+                "valueField": "deletedThisWeek"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-statistics-oldest",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 9,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
+              {
+                "title": "Oldest item (days)",
+                "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
+                "valueField": "oldestDays"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-top-deleters",
+          "widgetKey": "object-table",
+          "slot": "footer",
+          "gridX": 0,
+          "gridY": 2,
+          "gridWidth": 12,
+          "gridHeight": 3,
+          "props": {
+            "title": "Top deleters",
+            "endpointSource": { "url": "/apps/openregister/api/v1/deleted/top-deleters" },
+            "columns": [
+              { "key": "user", "label": "User" },
+              { "key": "count", "label": "Count" }
+            ]
+          }
+        }
+      ],
+      "config": {
+        "entitySource": "endpoint",
+        "sourceConfig": {
+          "url": "/apps/openregister/api/deleted",
+          "rowsPath": "results",
+          "totalPath": "total",
+          "searchParam": "_search",
+          "searchFields": {
+            "register": {
+              "param": "register",
+              "single": true
+            },
+            "schema": {
+              "param": "schema",
+              "single": true
+            },
+            "deleted": {
+              "range": ["deletedSince", "deletedUntil"]
+            },
+            "deletedBy": {
+              "param": "deletedBy",
+              "single": true
+            }
+          },
+          "facets": [
+            {
+              "field": "register",
+              "path": "facets.register",
+              "label": "Register",
+              "allLabel": "All registers"
+            },
+            {
+              "field": "schema",
+              "path": "facets.schema",
+              "label": "Schema",
+              "allLabel": "All schemas"
+            },
+            {
+              "field": "deletedBy",
+              "path": "facets.deletedBy",
+              "label": "Deleted by",
+              "allLabel": "Any user"
+            }
+          ]
+        },
+        "sidebar": {
+          "enabled": true,
+          "fields": {
+            "deleted": {
+              "type": "string",
+              "format": "date",
+              "title": "Deletion date range",
+              "facetable": true,
+              "inputControl": "date-range"
+            }
+          }
+        },
+        "showAdd": false,
+        "description": "Soft deleted items",
+        "columns": [
+          {
+            "key": "@self.name",
+            "label": "Title",
+            "formatter": "deletedTitle"
+          },
+          {
+            "key": "@self.register",
+            "label": "Register",
+            "formatter": "deletedRegisterName"
+          },
+          {
+            "key": "@self.schema",
+            "label": "Schema",
+            "formatter": "deletedSchemaName"
+          },
+          {
+            "key": "@self.deleted.deletedAt",
+            "label": "Deleted date",
+            "formatter": "datetime"
+          },
+          {
+            "key": "@self.deleted.deletedBy",
+            "label": "Deleted by"
+          },
+          {
+            "key": "@self.deleted.destroyableFrom",
+            "label": "Destroyable from",
+            "formatter": "datetime"
+          }
+        ],
+        "actions": [
+          {
+            "id": "restore",
+            "label": "Restore",
+            "icon": "Restore",
+            "handler": "restoreDeletedObject"
+          },
+          {
+            "id": "restore-with-related",
+            "label": "Restore with related records",
+            "icon": "Restore",
+            "handler": "restoreDeletedWithRelated"
+          },
+          {
+            "id": "purge",
+            "label": "Permanently delete",
+            "icon": "Delete",
+            "handler": "purgeDeletedObject"
+          }
+        ],
+        "bulkActions": [
+          {
+            "id": "restore-selected",
+            "label": "Restore",
+            "icon": "Restore",
+            "handler": "restoreSelectedDeleted"
+          },
+          {
+            "id": "purge-selected",
+            "label": "Purge",
+            "icon": "Delete",
+            "handler": "purgeSelectedDeleted"
+          }
+        ]
+      }
     },
     {
       "id": "audit-trails",

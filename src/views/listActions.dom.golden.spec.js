@@ -10,7 +10,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ConfigurationCard from '../components/cards/ConfigurationCard.vue'
 import ApplicationsIndex from './application/ApplicationsIndex.vue'
 import ConfigurationsIndex from './configuration/ConfigurationsIndex.vue'
-import DeletedIndex from './deleted/DeletedIndex.vue'
 import AuditTrailIndex from './logs/AuditTrailIndex.vue'
 import SearchTrailIndex from './logs/SearchTrailIndex.vue'
 import OrganisationsIndex from './organisation/OrganisationsIndex.vue'
@@ -307,14 +306,6 @@ const PAGES = {
 			{ id: 1, action: 'update', changed: { a: 1 } },
 			{ id: 2, action: 'read' },
 		],
-	},
-	deleted: {
-		component: DeletedIndex,
-		lists: {
-			deletedList: [{ id: 1, uuid: 'd1', '@self': { id: 'd1', deleted: {} } }],
-			deletedLoading: false,
-			deletedPagination: { total: 1, page: 1, pages: 1, limit: 20 },
-		},
 	},
 	searchTrails: {
 		component: SearchTrailIndex,

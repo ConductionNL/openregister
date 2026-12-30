@@ -229,4 +229,60 @@ class DeletedListFilterTest extends TestCase {
 			$this->assertSame('deletedSince', $response->getData()['parameter']);
 		}
 	}
+	/**
+	 * deletedUntil ends the window; a bare date means the end of that day.
+	 *
+	 * @return void
+	 */
+	public function testDeletedUntilEndsTheWindow(): void {
+		$filter = $this->filter(['deletedSince' => '2026-10-01', 'deletedUntil' => '2026-10-05T12:00:00+00:00'])->deletedFilter(scoped: true);
+		$this->assertSame('2026-10-05T12:00:00+00:00', $filter->deletedUntil()->format(DATE_ATOM));
+		$this->assertSame('2026-10-01', $filter->deletedSince->format('Y-m-d'));
+
+		$day = $this->filter(['deletedUntil' => '2026-10-05'])->deletedFilter(scoped: true);
+		$this->assertSame('2026-10-05 23:59:59.999999', $day->deletedUntil()->format('Y-m-d H:i:s.u'));
+		$this->assertNull($this->filter(['deletedUntil' => ''])->deletedFilter(scoped: true)->deletedUntil());
+	}
+
+	/**
+	 * A deletedUntil that is not an ISO 8601 moment is a 400 naming it.
+	 *
+	 * @return void
+	 */
+	public function testABadDeletedUntilIs400(): void {
+		foreach (['tomorrow', '2026-02-30', ['2026-10-05']] as $bad) {
+			$response = $this->filter(['deletedUntil' => $bad])->deletedFilter(scoped: true);
+			$this->assertInstanceOf(JSONResponse::class, $response, 'deletedUntil ' . json_encode($bad));
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame('deletedUntil', $response->getData()['parameter']);
+		}
+	}
+
+	/**
+	 * deletedBy keeps only that user's deletions; empty leaves the list unfiltered.
+	 *
+	 * @return void
+	 */
+	public function testDeletedByKeepsOnlyThatUsersDeletions(): void {
+		$filter = $this->filter(['deletedBy' => ' anna '])->deletedFilter(scoped: true);
+		$this->assertTrue($filter->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00","deletedBy":"anna"}'));
+		$this->assertFalse($filter->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00","deletedBy":"bert"}'));
+
+		$open = $this->filter(['deletedBy' => ''])->deletedFilter(scoped: true);
+		$this->assertFalse($open->readsMarkers());
+	}
+
+	/**
+	 * A deletedBy that is not one user id is a 400 naming it.
+	 *
+	 * @return void
+	 */
+	public function testABadDeletedByIs400(): void {
+		foreach ([['anna', 'bert'], '   '] as $bad) {
+			$response = $this->filter(['deletedBy' => $bad])->deletedFilter(scoped: true);
+			$this->assertInstanceOf(JSONResponse::class, $response, 'deletedBy ' . json_encode($bad));
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame('deletedBy', $response->getData()['parameter']);
+		}
+	}
 }

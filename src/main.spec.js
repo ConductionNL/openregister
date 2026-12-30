@@ -53,6 +53,17 @@ jest.mock('./customComponents.js', () => ({
 	__esModule: true,
 	default: { AddIntegration: 'x' },
 }))
+// The deleted page's column formatters read the register and schema stores;
+// main.js only passes the map on, so the stores need not load here.
+jest.mock('./deletedCellFormatters.js', () => ({
+	__esModule: true,
+	default: { deletedTitle: 'title' },
+}))
+jest.mock('./deletedRowActions.js', () => ({
+	__esModule: true,
+	default: { restoreDeletedObject: 'r' },
+	refreshDeletedPageAfterChanges: jest.fn(),
+}))
 jest.mock('./icons.js', () => ({ __esModule: true, default: { Database: 'icon' } }))
 jest.mock('./integrations/bootstrap.js', () => ({
 	__esModule: true,
@@ -218,6 +229,7 @@ describe('main entry', () => {
 			expect(rendered.props.registry).toEqual({
 				Dashboard: { kind: 'page' },
 				AddIntegration: { kind: 'handler', handler: 'x' },
+				restoreDeletedObject: { kind: 'handler', handler: 'r' },
 			})
 			expect(rendered.props).not.toHaveProperty('customComponents')
 			expect(rendered.props.pageTypes).toEqual({ index: 'IndexType' })

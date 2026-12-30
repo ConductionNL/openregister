@@ -48,7 +48,7 @@ final class DeletedListFilter {
 	}//end __construct()
 
 	/**
-	 * The `register`, `schema` and `deletedSince` filters of the deleted list, or the refusal.
+	 * The `register`, `schema`, `deletedSince`, `deletedUntil` and `deletedBy` filters of the deleted list, or the refusal.
 	 *
 	 * A register or schema is named by id or slug and must exist for the caller
 	 * (404 otherwise). `deletedSince` must be an ISO 8601 date-time (400 naming
@@ -66,18 +66,61 @@ final class DeletedListFilter {
 			return self::badDeletedSince();
 		}
 
-		$registerId = $this->filterId(parameter: 'register', scoped: $scoped);
-		if ($registerId instanceof JSONResponse) {
-			return $registerId;
+		$ids = $this->scopeIds(scoped: $scoped);
+		if ($ids instanceof JSONResponse) {
+			return $ids;
 		}
 
-		$schemaId = $this->filterId(parameter: 'schema', scoped: $scoped);
-		if ($schemaId instanceof JSONResponse) {
-			return $schemaId;
+		$filter = $this->withUntil(filter: new DeletedFilter(registerId: $ids['register'], schemaId: $ids['schema'], deletedSince: $since));
+		if ($filter instanceof JSONResponse) {
+			return $filter;
 		}
 
-		return new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since);
+		return $this->withDeletedBy(filter: $filter);
 	}//end deletedFilter()
+
+	/**
+	 * The register and schema ids the list is narrowed to, or the 400 for the first one that is not valid.
+	 *
+	 * @param bool $scoped Whether the caller is read-scoped (not an administrator).
+	 *
+	 * @return array{register: int|null, schema: int|null}|JSONResponse The ids, or the refusal.
+	 */
+	private function scopeIds(bool $scoped): array|JSONResponse {
+		$ids = [];
+		foreach (['register', 'schema'] as $parameter) {
+			$id = $this->filterId(parameter: $parameter, scoped: $scoped);
+			if ($id instanceof JSONResponse) {
+				return $id;
+			}
+
+			$ids[$parameter] = $id;
+		}
+
+		return $ids;
+	}//end scopeIds()
+
+	/**
+	 * The filter narrowed to one deleter when `deletedBy` was sent, or the 400 for a `deletedBy` that is not one user id.
+	 *
+	 * @param DeletedFilter $filter The filter so far.
+	 *
+	 * @return DeletedFilter|JSONResponse The filter, narrowed when `deletedBy` was sent, or the refusal.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	private function withDeletedBy(DeletedFilter $filter): DeletedFilter|JSONResponse {
+		$raw = $this->request->getParam('deletedBy');
+		if (self::isAbsent(raw: $raw) === true) {
+			return $filter;
+		}
+
+		if (is_string($raw) === false || trim($raw) === '') {
+			return new JSONResponse(data: ['error' => 'deletedBy must be one user id', 'parameter' => 'deletedBy'], statusCode: 400);
+		}
+
+		return $filter->by(user: trim($raw));
+	}//end withDeletedBy()
 
 	/**
 	 * The 400 refusal of a `deletedSince` that is not an ISO 8601 date-time.
@@ -90,6 +133,50 @@ final class DeletedListFilter {
 			statusCode: 400
 		);
 	}//end badDeletedSince()
+
+	/**
+	 * The filter with its window ended at `deletedUntil`, or the 400 for a `deletedUntil` that is not ISO 8601.
+	 *
+	 * @param DeletedFilter $filter The filter without an end.
+	 *
+	 * @return DeletedFilter|JSONResponse The filter, bounded when `deletedUntil` was sent, or the refusal.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	private function withUntil(DeletedFilter $filter): DeletedFilter|JSONResponse {
+		$raw = $this->request->getParam('deletedUntil');
+		if (self::isAbsent(raw: $raw) === true) {
+			return $filter;
+		}
+
+		$moment = false;
+		if (self::isIsoDateTime(raw: $raw) === true) {
+			$moment = self::strictMoment(raw: $raw);
+		}
+
+		if ($moment === false) {
+			$error = 'deletedUntil must be an ISO 8601 date-time, such as 2026-10-05T00:00:00+00:00';
+			return new JSONResponse(data: ['error' => $error, 'parameter' => 'deletedUntil'], statusCode: 400);
+		}
+
+		return $filter->until(moment: self::dayEnd(raw: (string) $raw, moment: $moment));
+	}//end withUntil()
+
+	/**
+	 * A bare date as an end bound means the end of that day, so its deletions are admitted.
+	 *
+	 * @param string            $raw    The sent value.
+	 * @param DateTimeImmutable $moment The value read as a moment (midnight for a bare date).
+	 *
+	 * @return DateTimeImmutable The moment, moved to the last microsecond of the day for a bare date.
+	 */
+	private static function dayEnd(string $raw, DateTimeImmutable $moment): DateTimeImmutable {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw) === 1) {
+			return $moment->setTime(23, 59, 59, 999999);
+		}
+
+		return $moment;
+	}//end dayEnd()
 
 	/**
 	 * The `deletedSince` moment: null when absent, false when it is not ISO 8601.

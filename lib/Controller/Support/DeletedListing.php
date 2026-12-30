@@ -89,7 +89,7 @@ final class DeletedListing {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function listing(array $params, DeletedFilter $filter): array {
-		['results' => $results, 'total' => $total] = $this->trashPage(params: $params, filter: $filter);
+		['results' => $results, 'total' => $total, 'facets' => $facets] = $this->trashPage(params: $params, filter: $filter);
 		$coverage = [];
 		if ($this->includeDestroyed() === true) {
 			$destroyed = $this->destroyedListing(filter: $filter, page: ['scoped' => $this->scoped(), 'deletedTotal' => $total, 'params' => $params]);
@@ -98,7 +98,7 @@ final class DeletedListing {
 			$coverage  = ['destroyedCoverageFrom' => $destroyed['destroyedCoverageFrom']];
 		}
 
-		return ['results' => $results, 'total' => $total] + self::pagination(total: $total, params: $params) + $coverage;
+		return ['results' => $results, 'total' => $total] + self::pagination(total: $total, params: $params) + $coverage + ['facets' => $facets];
 	}//end listing()
 
 	/**
@@ -112,7 +112,8 @@ final class DeletedListing {
 	 * @param array<string, mixed> $params The page parameters.
 	 * @param DeletedFilter        $filter The deleted list's filters.
 	 *
-	 * @return array{results: array<int, array<string, mixed>>, total: int} The page.
+	 * @return array{results: array<int, array<string, mixed>>, total: int, facets: array<string, mixed>} The page, and the
+	 *         register and schema buckets of every object the filter matches.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
@@ -124,7 +125,11 @@ final class DeletedListing {
 			filter: $filter
 		);
 
-		return ['results' => $this->renderedRows(objects: $deleted['objects'], scoped: $scoped), 'total' => $deleted['total']];
+		return [
+			'results' => $this->renderedRows(objects: $deleted['objects'], scoped: $scoped),
+			'total'   => $deleted['total'],
+			'facets'  => ($deleted['facets'] ?? ['register' => [], 'schema' => [], 'deletedBy' => []]),
+		];
 	}//end trashPage()
 
 	/**

@@ -13,6 +13,8 @@ import { createApp, h } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import customComponents from './customComponents.js'
+import deletedCellFormatters from './deletedCellFormatters.js'
+import deletedRowActions, { refreshDeletedPageAfterChanges } from './deletedRowActions.js'
 import appIcons from './icons.js'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import bundledManifest from './manifest.json'
@@ -404,7 +406,14 @@ const router = createRouter({
 // report by e-mail) join the registry as `kind: 'handler'` entries: CnIndexPage
 // resolves a handler name there first, and the legacy `customComponents` prop
 // is deprecated for v2 manifests (ADR-036, a console warning on every load).
-const registryProp = { ...registry, ...handlerEntries(customComponents) }
+const registryProp = {
+	...registry,
+	...handlerEntries(customComponents),
+	...handlerEntries(deletedRowActions),
+}
+// The deleted page's review dialogs announce on the app's own bus; the
+// declared index re-reads its rows on `cn:page:refresh`.
+refreshDeletedPageAfterChanges()
 const pageTypesProp = { ...defaultPageTypes }
 
 const app = createApp({
@@ -413,6 +422,7 @@ const app = createApp({
 			manifest: mergedManifest,
 			registry: registryProp,
 			pageTypes: pageTypesProp,
+			formatters: { ...deletedCellFormatters },
 		}),
 })
 

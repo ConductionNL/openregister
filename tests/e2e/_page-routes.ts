@@ -100,7 +100,7 @@ export const FeaturesRoadmapIndex = '/features-roadmap'
 /** `src/views/flows/FlowsIndex.vue` — flow list. */
 export const FlowsIndex = '/flows'
 
-/** `src/views/deleted/DeletedIndex.vue` — soft-deleted object list. */
+/** The declared `deleted` index page (src/manifest.json) — soft-deleted object list. */
 export const DeletedIndex = '/deleted'
 
 /** `src/views/entities/EntitiesIndex.vue` — detected-entity list. */

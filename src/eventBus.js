@@ -45,10 +45,7 @@ export function on(event, handler) {
 		// Vue 2's `$on` accepted a non-function and only blew up later, at emit
 		// time, in whichever component happened to publish. Silently ignoring it
 		// here would be worse — it converts a latent throw into a permanently
-		// dead channel with no signal at all. `DeletedIndex.vue` already
-		// subscribes `deleted-export-filtered` to `this.exportFiltered`, which
-		// does not exist (the method is `exportFilteredItems`); that is a
-		// pre-existing bug this warning is meant to surface rather than hide.
+		// dead channel with no signal at all.
 		console.warn(
 			`[openregister/eventBus] refusing to subscribe "${event}": handler is `
 				+ `${typeof handler}, not a function. The channel will never fire.`,
