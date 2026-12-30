@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/tmlo-metadata/spec.md
+ * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
  */
 
 declare(strict_types=1);
