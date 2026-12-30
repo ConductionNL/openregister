@@ -52,8 +52,8 @@ use Psr\Log\LoggerInterface;
  * (which no longer accepts a `bases` field), so the coverage lives here.
  *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-4.2
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-4.3
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 
