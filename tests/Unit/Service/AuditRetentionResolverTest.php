@@ -113,6 +113,8 @@ class AuditRetentionResolverTest extends TestCase {
 	 * The clock is not waited on; the resolved expiry is compared against the
 	 * 30-day horizon directly, which is the same comparison
 	 * `clearLogs()` makes (`expires < NOW()`).
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function testLongRetentionRowSurvivesFarPastThirtyDays(): void {
 		$createdAt = new DateTimeImmutable('2026-01-01T00:00:00+00:00');
