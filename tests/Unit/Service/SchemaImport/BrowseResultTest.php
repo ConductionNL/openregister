@@ -38,7 +38,7 @@ final class BrowseResultTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[
+			expected: [
 				'items' => [['name' => 'Persoon'], ['name' => 'Adres']],
 				'upstreamVersion' => ['version' => '2026.1', 'url' => 'https://example.org/catalogue', 'etag' => 'abc'],
 				'q' => 'persoon',
@@ -46,7 +46,7 @@ final class BrowseResultTest extends TestCase {
 				'page' => 3,
 				'hasMore' => true,
 			],
-			$result->toArray()
+			actual: $result->toArray()
 		);
 	}
 
@@ -55,8 +55,8 @@ final class BrowseResultTest extends TestCase {
 			record: ['items' => [], 'upstreamVersion' => $this->version(), 'query' => BrowseQuery::fromArray(params: [])]
 		);
 
-		$this->assertFalse($result->hasMore);
-		$this->assertFalse($result->toArray()['hasMore']);
-		$this->assertSame(1, $result->toArray()['page']);
+		$this->assertFalse(condition: $result->hasMore);
+		$this->assertFalse(condition: $result->toArray()['hasMore']);
+		$this->assertSame(expected: 1, actual: $result->toArray()['page']);
 	}
 }
