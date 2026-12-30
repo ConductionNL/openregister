@@ -31,10 +31,10 @@ final class PhotoGpsSweepJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheJobRunsTheSweep(): void {
-		$sweep = $this->createMock(PhotoGpsSweep::class);
+		$sweep = $this->createMock(originalClassName: PhotoGpsSweep::class);
 		$sweep->expects($this->once())->method('run')->willReturn(3);
 
-		$job = new PhotoGpsSweepJob(time: $this->createMock(ITimeFactory::class), sweep: $sweep);
+		$job = new PhotoGpsSweepJob(time: $this->createMock(originalClassName: ITimeFactory::class), sweep: $sweep);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end testTheJobRunsTheSweep()
 }//end class
