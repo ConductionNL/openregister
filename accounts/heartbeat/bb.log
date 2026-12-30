@@ -2496,3 +2496,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T10:04:42Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:18:48Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:47:05Z bb-6 end ConductionNL/hermiq#2604 8 coverage slices as PRs #3077 #3078 #3079 #3081 #3084 #3086 #3088 #3089 #3091 #3094 into feature/test-coverage
+- 2026-12-30T10:47:05Z bb-6 run-end 29m reason:other: context long after 10 slices, no review or own-PR work was waiting stories:ConductionNL/hermiq#2604
+2026-12-30T10:27:14Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:37:33Z bb-7 end ConductionNL/.github#1335 proto/base merge into proto/integration mostly resolved on work branch proto/integration-merge-base (3641d11b); ApiColumns, RowOCS, openapi and lock files left
+- 2026-12-30T10:37:33Z bb-7 run-end 45m reason:other: time used; story claim kept with progress comment stories:ConductionNL/.github#1335
+2026-12-30T10:32:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
