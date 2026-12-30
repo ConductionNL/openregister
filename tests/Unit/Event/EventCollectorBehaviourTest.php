@@ -29,8 +29,8 @@ use OCA\OpenRegister\Event\IdentityClaimsCollectingEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Form\FormDependent;
 use OCA\OpenRegister\Service\Form\PublishedForm;
-use OCA\OpenRegister\Service\Handoff\HandoffRequest;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -47,8 +47,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffSourceRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class EventCollectorBehaviourTest extends TestCase {
 
