@@ -95,19 +95,19 @@ class SchemaImportFixturesTest extends TestCase {
 			throw new RuntimeException('The HTTP transport must not be built in a fixture run.');
 		});
 
-		$cache = $this->createMock(ICache::class);
+		$cache = $this->createMock(originalClassName: ICache::class);
 		$cache->method('get')->willReturn(null);
-		$factory = $this->createMock(ICacheFactory::class);
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
-		$store = $this->createMock(SchemaProviderStore::class);
+		$store = $this->createMock(originalClassName: SchemaProviderStore::class);
 		$store->method('secretFor')->willReturn(null);
 
 		return new SchemaDocumentFetcher(
-			new RedirectFollower(
-				new GuardedFetchTransport($transport, SchemaFetchBinding::guard($manifest)),
-				new CredentialHeaders($store)
+			follower: new RedirectFollower(
+				transport: new GuardedFetchTransport(transport: $transport, urlGuard: SchemaFetchBinding::guard($manifest)),
+				credentials: new CredentialHeaders(providers: $store)
 			),
-			$factory
+			cacheFactory: $factory
 		);
 	}//end fetcher()
 
@@ -118,7 +118,7 @@ class SchemaImportFixturesTest extends TestCase {
 	 */
 	private function provider(): SchemaProvider {
 		return new SchemaProvider(
-			[
+			record: [
 				'id' => 'fixture',
 				'preset' => null,
 				'kind' => 'json-schema-url',
@@ -147,7 +147,7 @@ class SchemaImportFixturesTest extends TestCase {
 			return $e;
 		}
 
-		self::fail('The fetch of ' . $url . ' was not refused.');
+		self::fail(message: 'The fetch of ' . $url . ' was not refused.');
 	}//end refusalOf()
 
 	/**
@@ -157,13 +157,13 @@ class SchemaImportFixturesTest extends TestCase {
 	 */
 	public function testWithoutTheEnvironmentVariableTheHttpTransportIsBound(): void {
 		putenv(SchemaFetchBinding::FIXTURES_ENV);
-		$this->assertNull(SchemaFetchBinding::manifest());
+		$this->assertNull(actual: SchemaFetchBinding::manifest());
 
-		$http = $this->createMock(SchemaFetchTransport::class);
-		$this->assertSame($http, SchemaFetchBinding::transport(SchemaFetchBinding::manifest(), static fn (): SchemaFetchTransport => $http));
+		$http = $this->createMock(originalClassName: SchemaFetchTransport::class);
+		$this->assertSame(expected: $http, actual: SchemaFetchBinding::transport(SchemaFetchBinding::manifest(), static fn (): SchemaFetchTransport => $http));
 
 		putenv(SchemaFetchBinding::FIXTURES_ENV . '=');
-		$this->assertNull(SchemaFetchBinding::manifest(), 'An empty value is unset, not the current directory.');
+		$this->assertNull(actual: SchemaFetchBinding::manifest(), message: 'An empty value is unset, not the current directory.');
 	}//end testWithoutTheEnvironmentVariableTheHttpTransportIsBound()
 
 	/**
@@ -174,9 +174,9 @@ class SchemaImportFixturesTest extends TestCase {
 	public function testWithoutTheEnvironmentVariableTheGuardIsSafeFetchUrl(): void {
 		try {
 			SchemaFetchBinding::guard(null)->assertSafe('http://10.0.0.1/schema.json');
-			$this->fail('A private address must be refused.');
+			$this->fail(message: 'A private address must be refused.');
 		} catch (SchemaFetchException $e) {
-			$this->assertSame('unsafe_url', $e->errorCode);
+			$this->assertSame(expected: 'unsafe_url', actual: $e->errorCode);
 		}
 	}//end testWithoutTheEnvironmentVariableTheGuardIsSafeFetchUrl()
 
@@ -188,12 +188,12 @@ class SchemaImportFixturesTest extends TestCase {
 	public function testWithTheEnvironmentVariableTheFixtureTransportIsBound(): void {
 		putenv(SchemaFetchBinding::FIXTURES_ENV . '=' . self::FIXTURES);
 		$manifest = SchemaFetchBinding::manifest();
-		$this->assertInstanceOf(FixtureManifest::class, $manifest);
+		$this->assertInstanceOf(expected: FixtureManifest::class, actual: $manifest);
 
 		$transport = SchemaFetchBinding::transport($manifest, static function (): SchemaFetchTransport {
 			throw new RuntimeException('The HTTP transport must not be built.');
 		});
-		$this->assertInstanceOf(FixtureFetchTransport::class, $transport);
+		$this->assertInstanceOf(expected: FixtureFetchTransport::class, actual: $transport);
 	}//end testWithTheEnvironmentVariableTheFixtureTransportIsBound()
 
 	/**
@@ -202,7 +202,7 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADirectoryWithoutAManifestIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 		FixtureManifest::load(sys_get_temp_dir() . '/no-such-fixture-dir-' . bin2hex(random_bytes(4)));
 	}//end testADirectoryWithoutAManifestIsRefused()
 
@@ -212,13 +212,13 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryAnswersWithItsStatusHeadersAndFile(): void {
-		$response = (new FixtureFetchTransport(FixtureManifest::load(self::FIXTURES)))->send(
-			new FetchRequest(['url' => 'https://schemas.example.org/person.json', 'headers' => [], 'maxBytes' => 1048576])
+		$response = (new FixtureFetchTransport(manifest: FixtureManifest::load(self::FIXTURES)))->send(
+			new FetchRequest(record: ['url' => 'https://schemas.example.org/person.json', 'headers' => [], 'maxBytes' => 1048576])
 		);
 
-		$this->assertSame(200, $response->status);
-		$this->assertSame('application/schema+json', $response->headers['content-type']);
-		$this->assertSame('Person', json_decode($response->body, true)['title']);
+		$this->assertSame(expected: 200, actual: $response->status);
+		$this->assertSame(expected: 'application/schema+json', actual: $response->headers['content-type']);
+		$this->assertSame(expected: 'Person', actual: json_decode($response->body, true)['title']);
 	}//end testAnEntryAnswersWithItsStatusHeadersAndFile()
 
 	/**
@@ -227,11 +227,11 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBodyIsCutOneBytePastTheCap(): void {
-		$response = (new FixtureFetchTransport(FixtureManifest::load(self::FIXTURES)))->send(
-			new FetchRequest(['url' => 'https://schemas.example.org/person.json', 'headers' => [], 'maxBytes' => 10])
+		$response = (new FixtureFetchTransport(manifest: FixtureManifest::load(self::FIXTURES)))->send(
+			new FetchRequest(record: ['url' => 'https://schemas.example.org/person.json', 'headers' => [], 'maxBytes' => 10])
 		);
 
-		$this->assertSame(11, strlen($response->body));
+		$this->assertSame(expected: 11, actual: strlen($response->body));
 	}//end testTheBodyIsCutOneBytePastTheCap()
 
 	/**
@@ -240,13 +240,13 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testA304EntryPassesThrough(): void {
-		$response = (new FixtureFetchTransport(FixtureManifest::load(self::FIXTURES)))->send(
-			new FetchRequest(['url' => 'https://schemas.example.org/unchanged.json', 'headers' => [], 'maxBytes' => 1024])
+		$response = (new FixtureFetchTransport(manifest: FixtureManifest::load(self::FIXTURES)))->send(
+			new FetchRequest(record: ['url' => 'https://schemas.example.org/unchanged.json', 'headers' => [], 'maxBytes' => 1024])
 		);
 
-		$this->assertSame(304, $response->status);
-		$this->assertSame('', $response->body);
-		$this->assertSame('"person-v1"', $response->headers['etag']);
+		$this->assertSame(expected: 304, actual: $response->status);
+		$this->assertSame(expected: '', actual: $response->body);
+		$this->assertSame(expected: '"person-v1"', actual: $response->headers['etag']);
 	}//end testA304EntryPassesThrough()
 
 	/**
@@ -255,9 +255,9 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUrlWithoutAnEntryIsATransportFailure(): void {
-		$this->expectException(RuntimeException::class);
-		(new FixtureFetchTransport(FixtureManifest::load(self::FIXTURES)))->send(
-			new FetchRequest(['url' => 'https://schemas.example.org/missing.json', 'headers' => [], 'maxBytes' => 1024])
+		$this->expectException(exception: RuntimeException::class);
+		(new FixtureFetchTransport(manifest: FixtureManifest::load(self::FIXTURES)))->send(
+			new FetchRequest(record: ['url' => 'https://schemas.example.org/missing.json', 'headers' => [], 'maxBytes' => 1024])
 		);
 	}//end testAUrlWithoutAnEntryIsATransportFailure()
 
@@ -272,7 +272,7 @@ class SchemaImportFixturesTest extends TestCase {
 		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => '../etc/passwd']]]));
 
 		try {
-			$this->expectException(InvalidArgumentException::class);
+			$this->expectException(exception: InvalidArgumentException::class);
 			FixtureManifest::load($dir)->response('https://a.example.org/x');
 		} finally {
 			unlink($dir . '/manifest.json');
@@ -286,12 +286,12 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLookupComesFromTheManifest(): void {
-		$guard = new FixtureAddressGuard(FixtureManifest::load(self::FIXTURES));
+		$guard = new FixtureAddressGuard(manifest: FixtureManifest::load(self::FIXTURES));
 
-		$this->assertSame(['93.184.215.14'], $guard->addressesOf('Schemas.Example.org'));
-		$this->assertSame([], $guard->addressesOf('unknown-host.example.org'));
-		$this->assertSame(['8.8.8.8'], $guard->addressesOf('8.8.8.8'), 'A literal address is not looked up.');
-		$this->assertTrue($guard->isInternal('10.20.30.40'), 'Classifying an address stays the real guard\'s.');
+		$this->assertSame(expected: ['93.184.215.14'], actual: $guard->addressesOf('Schemas.Example.org'));
+		$this->assertSame(expected: [], actual: $guard->addressesOf('unknown-host.example.org'));
+		$this->assertSame(expected: ['8.8.8.8'], actual: $guard->addressesOf('8.8.8.8'), message: 'A literal address is not looked up.');
+		$this->assertTrue(condition: $guard->isInternal('10.20.30.40'), message: 'Classifying an address stays the real guard\'s.');
 	}//end testTheLookupComesFromTheManifest()
 
 	/**
@@ -302,8 +302,8 @@ class SchemaImportFixturesTest extends TestCase {
 	public function testAPublicDocumentIsFetched(): void {
 		$document = $this->fetcher()->get($this->provider(), 'https://schemas.example.org/person.json');
 
-		$this->assertSame('live', $document->source);
-		$this->assertSame('Person', json_decode($document->body, true)['title']);
+		$this->assertSame(expected: 'live', actual: $document->source);
+		$this->assertSame(expected: 'Person', actual: json_decode($document->body, true)['title']);
 	}//end testAPublicDocumentIsFetched()
 
 	/**
@@ -314,7 +314,7 @@ class SchemaImportFixturesTest extends TestCase {
 	public function testARedirectToAPublicAddressIsFollowed(): void {
 		$document = $this->fetcher()->get($this->provider(), 'https://schemas.example.org/moved.json');
 
-		$this->assertSame('Person', json_decode($document->body, true)['title']);
+		$this->assertSame(expected: 'Person', actual: json_decode($document->body, true)['title']);
 	}//end testARedirectToAPublicAddressIsFollowed()
 
 	/**
@@ -324,22 +324,22 @@ class SchemaImportFixturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRealGuardAndFetcherRefuseAsOnTheNetwork(): void {
-		$this->assertSame('unsafe_url', $this->refusalOf('https://intranet.example.org/secret.json')->errorCode);
-		$this->assertSame('unsafe_url', $this->refusalOf('https://schemas.example.org/to-intranet.json')->errorCode);
-		$this->assertSame('unsafe_url', $this->refusalOf('https://schemas.example.org/to-metadata.json')->errorCode);
-		$this->assertSame('unsafe_url', $this->refusalOf('https://mixed.example.org/schema.json')->errorCode);
+		$this->assertSame(expected: 'unsafe_url', actual: $this->refusalOf(url: 'https://intranet.example.org/secret.json')->errorCode);
+		$this->assertSame(expected: 'unsafe_url', actual: $this->refusalOf(url: 'https://schemas.example.org/to-intranet.json')->errorCode);
+		$this->assertSame(expected: 'unsafe_url', actual: $this->refusalOf(url: 'https://schemas.example.org/to-metadata.json')->errorCode);
+		$this->assertSame(expected: 'unsafe_url', actual: $this->refusalOf(url: 'https://mixed.example.org/schema.json')->errorCode);
 
-		$unresolved = $this->refusalOf('https://unknown-host.example.org/schema.json');
-		$this->assertSame('host_unresolved', $unresolved->errorCode);
-		$this->assertSame(502, $unresolved->httpStatus);
+		$unresolved = $this->refusalOf(url: 'https://unknown-host.example.org/schema.json');
+		$this->assertSame(expected: 'host_unresolved', actual: $unresolved->errorCode);
+		$this->assertSame(expected: 502, actual: $unresolved->httpStatus);
 
-		$this->assertSame('reference_not_found', $this->refusalOf('https://schemas.example.org/gone.json')->errorCode);
+		$this->assertSame(expected: 'reference_not_found', actual: $this->refusalOf(url: 'https://schemas.example.org/gone.json')->errorCode);
 
-		$limited = $this->refusalOf('https://schemas.example.org/rate-limited.json');
-		$this->assertSame('provider_unreachable', $limited->errorCode);
-		$this->assertStringContainsString('GitHub token', $limited->getMessage());
+		$limited = $this->refusalOf(url: 'https://schemas.example.org/rate-limited.json');
+		$this->assertSame(expected: 'provider_unreachable', actual: $limited->errorCode);
+		$this->assertStringContainsString(needle: 'GitHub token', haystack: $limited->getMessage());
 
-		$this->assertSame('provider_unreachable', $this->refusalOf('https://schemas.example.org/missing.json')->errorCode);
+		$this->assertSame(expected: 'provider_unreachable', actual: $this->refusalOf(url: 'https://schemas.example.org/missing.json')->errorCode);
 	}//end testTheRealGuardAndFetcherRefuseAsOnTheNetwork()
 
 	/**
@@ -349,16 +349,16 @@ class SchemaImportFixturesTest extends TestCase {
 	 */
 	public function testTheDonPresetReadsItsFixtures(): void {
 		$presets  = json_decode((string) file_get_contents(__DIR__ . '/../../../../../lib/Service/SchemaImport/Provider/schema-provider-presets.json'), true);
-		$don      = new SchemaProvider($presets['don'] + ['hasSecret' => false]);
-		$listing  = new GithubTreeListing($this->fetcher());
+		$don      = new SchemaProvider(record: $presets['don'] + ['hasSecret' => false]);
+		$listing  = new GithubTreeListing(fetcher: $this->fetcher());
 
 		$files = $listing->files($don);
-		$this->assertSame(['don/api.json', 'don/apilifecycle.json', 'don/contact.json', 'don/link.json', 'don/organisation.json', 'don/problem.json', 'don/repository.json'], $files);
-		$this->assertSame('9b2c4e1f0a6d3b8c7e5f4a2d1c0b9e8f7a6d5c4b', $listing->version($don)->commit);
+		$this->assertSame(expected: ['don/api.json', 'don/apilifecycle.json', 'don/contact.json', 'don/link.json', 'don/organisation.json', 'don/problem.json', 'don/repository.json'], actual: $files);
+		$this->assertSame(expected: '9b2c4e1f0a6d3b8c7e5f4a2d1c0b9e8f7a6d5c4b', actual: $listing->version($don)->commit);
 
 		foreach ($files as $file) {
 			$document = $this->fetcher()->get($don, $listing->urlOf($don, $file));
-			$this->assertSame('object', json_decode($document->body, true)['type'], $file);
+			$this->assertSame(expected: 'object', actual: json_decode($document->body, true)['type'], message: $file);
 		}
 	}//end testTheDonPresetReadsItsFixtures()
 
