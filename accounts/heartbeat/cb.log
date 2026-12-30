@@ -1437,3 +1437,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T08:20:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:27:16Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:44:18Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:58:50Z cb-2 end ConductionNL/portaliq#5794 code already merged; screenshots and archive left, claim released
+2026-12-30T08:58:50Z cb-2 run-end 30m reason:other: promotion PR openregister#21767 not approvable (ratchet red, checks running); only story left needed a signed-in stack stories:ConductionNL/portaliq#5794
