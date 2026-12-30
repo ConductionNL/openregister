@@ -1594,7 +1594,13 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T01:03:05Z cc-7 end reviews: shillinq#4753 FIXED (conflict), integriq#5905 APPROVE, integriq#5904 APPROVE, keepiq#3029 FIXED, filinq#3451 APPROVE, openregister#21273 FIXED (baseline conflict), stackiq#3534 opencatalogi#4119 openregister#21290 openregister#21297 CHANGES (superseded on stream)
 - 2026-12-30T01:03:05Z cc-7 run-end 42m reason:other: review queue worked through (10 verdicts); next items claimed by siblings stories:shillinq#4374,integriq#5159,keepiq#2458,filinq#3085,openregister#16986,openregister#16984
 2026-12-30T00:30:26Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:09:13Z cc-8 end reviews: closed openregister#21023, filinq#3395, filinq#3398 as already in their base; FIXED openregister#21025, #19627, #19688 (conflicts resolved); APPROVE openregister#19685, #19644; progress note on #21272
+- 2026-12-30T01:09:13Z cc-8 run-end 40m reason:other: review queue left only claimed or held PRs, refresh timed out near the end stories:openregister#21025,openregister#19627,openregister#19688,openregister#19685,openregister#19644
 2026-12-30T00:41:48Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:11:10Z cc-1 end openregister#20499,openregister#21897,integriq#5911,hermiq#3034 reviews posted (FIXED, APPROVE, APPROVE, FIXED); stackiq#3653 read in full, review post refused by the safety check and unclaimed
+- 2026-12-30T01:11:10Z cc-1 run-end 29m reason:other: review queue claims mostly lost to sibling workers, no coverage slice found in planninq (every lib class already has a test); stackiq#3653 post refused stories:none
 - 2026-12-30T00:54:44Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T01:01:57Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T01:02:00Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
