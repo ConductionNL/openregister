@@ -1477,3 +1477,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T10:26:51Z cb-4 end ConductionNL/pipelinq#6595 PR 6596 opened; #6591 slice PR 6597; openregister#20167 phpcs fixed (3f7e5752)
 - 2026-12-30T10:26:51Z cb-4 run-end 45m reason:other: time used stories:ConductionNL/pipelinq#6595,ConductionNL/pipelinq#6591,ConductionNL/openregister#20167
 2026-12-30T10:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:30:15Z cb-4 end ConductionNL/pipelinq#6588 PR 6598 slice; #6589 released, nothing buildable
+- 2026-12-30T10:30:15Z cb-4 run-end 33m reason:other: remaining checked stories need code changes first, no review in queue stories:ConductionNL/pipelinq#6595,ConductionNL/pipelinq#6591,ConductionNL/pipelinq#6588,ConductionNL/openregister#20167
