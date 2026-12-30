@@ -2226,9 +2226,21 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T04:27:55Z rc-5 run-end 32m reason:other: reviewed and built through the ladder; the next run continues learniq#4257 and dossiq#10431 stories:ConductionNL/learniq#3849,ConductionNL/dossiq#10431,ConductionNL/dossiq#10898,ConductionNL/portaliq#5746
 - 2026-12-30T04:03:16Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:22:35Z rc-6 approved launchpad#5235 decidiq#3575 openregister#22044 design-system#1622; post on openregister#22050 refused by auto mode, unclaimed
+- 2026-12-30T04:30:36Z rc-6 approved integriq#5932 openregister#22058; post on openregister#22057 refused by auto mode (unclaimed)
+- 2026-12-30T04:30:36Z rc-6 run-end 27m reason:other: two review posts refused by auto mode, 6 approvals posted stories:none
 2026-12-30T04:10:31Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:10:31Z rc-7 budget-stop n/a/99
 - 2026-12-30T04:10:31Z rc-7 run-end 2m reason:other: budget-stop week 99% stories:
 2026-12-30T04:16:38Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:16:38Z rc-8 budget-stop n/a/99
 - 2026-12-30T04:16:38Z rc-8 run-end 1m reason:other: budget-stop week 99% (>=98%) stories:
+2026-12-30T04:35:22Z rc-2 start
+2026-12-30T04:35:22Z rc-2 budget-stop n/a/99
+- 2026-12-30T04:35:22Z rc-2 run-end 1m reason:budget-stop week 99% (>=98%) stories:
+2026-12-30T04:42:14Z rc-3 start
+2026-12-30T04:42:14Z rc-3 budget-stop n/a/99
+- 2026-12-30T04:42:14Z rc-3 run-end 1m reason:other: budget-stop week 99% (>=98%) stories:
+- 2026-12-30T04:50:30Z rc-4 budget-stop n/a/99%
+2026-12-30T04:56:06Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

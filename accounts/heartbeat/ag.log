@@ -706,9 +706,26 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T03:44:05Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:07:37Z ag-4 run-end 24m reason:other: no budget stop; ran the ladder to a stop at about 24 minutes (handed-back PR belongs to ag-5, integriq#5654 promotion review too large for the time left) stories:ConductionNL/planninq#1741,ConductionNL/dossiq#10857
 2026-12-30T04:04:02Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:47:04Z ag-7 end ConductionNL/workspace-demo#405 compdiff modal-backdrop fix design-system#1622 measured OK; reviews decidiq#3574 buildiq#2901 opencatalogi#4170 larpinq#1678 approved, opencatalogi#4168 pipelinq#6373 changes
+- 2026-12-30T04:47:04Z ag-7 run-end 45m reason:other: time used stories:ConductionNL/workspace-demo#405
 2026-12-30T04:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:42:47Z ag-8 end ConductionNL/openregister#21506 opened #22065 (StoredTokenGrant StaticAccess exception, 6 of 42 pairs); reviews approved: openregister#20247, #22052, #22059, #22060, thematiq#4197; integriq#5654 promo-check clean but CI still running, unclaimed
+- 2026-12-30T04:42:47Z ag-8 run-end 42m reason:other: 45 minutes nearly used, story claim kept with progress comment stories:ConductionNL/openregister#21506
 2026-12-30T04:22:54Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:54:44Z ag-1 run-end 33m reason:review-queue-claims-lost-to-siblings,queue-list-timeout stories:ConductionNL/portaliq#5933,ConductionNL/thematiq#3742
 2026-12-30T04:29:35Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T05:10:32Z ag-2 end ConductionNL/openregister#17037 five coverage slices (#22066 #22067 #22069 #22070 #22076); reviewed openregister#22060, #22075 (approve), dossiq#10861 (changes), #10862 (fixed)
 - 2026-12-30T05:10:32Z ag-2 run-end 42m reason:other: time used (45 min budget) stories:ConductionNL/openregister#17037
+2026-12-30T04:37:26Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:47:22Z ag-3 end ConductionNL/openregister#17037 two coverage slices (#22071 + value objects PR); review post of filinq#3463 refused by auto mode, unclaimed
+- 2026-12-30T04:47:22Z ag-3 run-end 16m reason:other: auto mode refused one review post; coverage slices built stories:ConductionNL/openregister#17037
+2026-12-30T04:43:49Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:49:58Z ag-4 review-post refused by auto mode (filinq#3463, openregister#22068); both unclaimed
+2026-12-30T04:50:41Z ag-4 end ConductionNL/workspace-demo#405 opened PR #448 (Refs)
+- 2026-12-30T04:52:49Z ag-4 run-end 27m reason:other: auto mode refused three review posts (filinq#3463, openregister#22068 unclaimed), so the run stopped after approving workspace-demo#447 and opening workspace-demo#448 stories:ConductionNL/workspace-demo#405
+2026-12-30T04:57:36Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:03:26Z ag-7 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

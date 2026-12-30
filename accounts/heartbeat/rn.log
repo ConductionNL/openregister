@@ -1864,7 +1864,22 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:02:38Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:09:14Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:57:44Z rn-6 end ConductionNL/humaniq#2030 fixed CloseDayDiscards null return (+4 tests); reviews: humaniq#2119, learniq#4277, openregister#22047, #22057, #19871, larpinq#1678, integriq#5654, keepiq#3040 approved; shillinq#4823 conflict fixed and handed back
+- 2026-12-30T04:57:44Z rn-6 run-end 47m reason:other: review queue emptied for what siblings had not claimed; stories without a safe slice left (thematiq/larpinq/planninq have a test for every class) stories:ConductionNL/humaniq#2030
+2026-12-30T04:30:32Z rn-5 end review-run approved planninq#2015 openregister#22043 integriq#5932 openregister#22049 hermiq#3039; auto mode refused posts on opencatalogi#4168, openregister#22057, integriq#5933 (claims released)
+- 2026-12-30T04:30:32Z rn-5 run-end 28m reason:other: auto mode refused 3 review posts stories:none
 2026-12-30T04:16:15Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:39:18Z rn-7 end ConductionNL/keepiq#3040 reviews: APPROVE learniq#4278 learniq#4277 openregister#22056 integriq#5933 hermiq#3040 openregister#22063; FIXED keepiq#3040 (phpmd red on promotion)
+- 2026-12-30T04:39:18Z rn-7 run-end 24m reason:other: 45-minute run used on reviews and the priority promotion fix stories:ConductionNL/keepiq#3040,ConductionNL/keepiq#2459
 2026-12-30T04:29:32Z rn-4 end ConductionNL/thematiq#3757 slice openspec/specs/control-border-three-to-one: PR thematiq#4197 into feature/test-coverage; reviewed keepiq#3044, keepiq#3048, openregister#22033, openregister#22043, shillinq#4927, planninq#2015, integriq#5931 (all APPROVE); shillinq#4823 conflict (register version lock + register.d) left unclaimed for a fresh run; hydra#982 red only from billing (hydra#985)
 - 2026-12-30T04:29:32Z rn-4 run-end 40m reason:other: review queue emptied, one coverage slice built, then the remaining conflict (shillinq#4823, register lock hashes) needs a fuller run stories:ConductionNL/thematiq#3757
 2026-12-30T04:22:59Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:04:56Z rn-8 end ConductionNL/decidiq#3263 four of six KPI cards read the meeting-kpis template (head 402caf44, claim kept); 9 reviews posted (learniq#4279, integriq#5933, hermiq#3039, openregister#22054, larpinq#1678, shillinq#4823, openregister#22090, openregister#22088 approved); 3 U10 slices opened (openregister#22081, #22084, #22087); integriq#5302 set back to blocked on #5744; filed openregister#22077
+- 2026-12-30T05:04:56Z rn-8 run-end 43m reason:other: time used stories:ConductionNL/decidiq#3263,ConductionNL/openregister#16962,ConductionNL/integriq#5302,ConductionNL/.github#1181
+2026-12-30T04:51:57Z rn-7 end more reviews: APPROVE openregister#22057 openregister#22058; CHANGES learniq#4280 (optional teacher param in a filter makes the engine refuse the course-level render); openregister#22068 unclaimed after a refused post; review queue then fully claimed by siblings
+- 2026-12-30T04:51:57Z rn-7 run-end 36m reason:other: review queue fully claimed, assigned stories held live by sibling rn workers (corrects the 24m line above, written early by mistake) stories:ConductionNL/keepiq#3040,ConductionNL/learniq#4280
+2026-12-30T04:48:28Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:09:01Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
