@@ -474,7 +474,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
 	 */
 	public function personalCredentialFor(string $uid, string $provider): ?string {
-		return $this->records()->personalCredentialFor(uid: $uid, provider: $provider);
+		return $this->guards()->parts()->records()->personalCredentialFor(uid: $uid, provider: $provider);
 	}//end personalCredentialFor()
 
 	/**
