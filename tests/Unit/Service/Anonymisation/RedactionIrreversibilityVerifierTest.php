@@ -30,19 +30,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier;
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
 use OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * A written copy is clean only when every route was examined and nothing was found.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RedactionIrreversibilityVerifierTest extends TestCase {
 
 	private const NAME = 'Jan Jansen';

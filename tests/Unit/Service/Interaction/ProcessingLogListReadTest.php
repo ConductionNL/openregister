@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
@@ -57,6 +58,13 @@ class ProcessingLogListReadTest extends TestCase {
 
 	/** @var array<int, \OCA\OpenRegister\Db\ProcessingLogEntry> The entries written. */
 	private array $written = [];
+
+	/**
+	 * The read history of the last objectService(), whose end-of-request flush the tests run.
+	 *
+	 * @var ReadHistoryService|null
+	 */
+	private ?ReadHistoryService $history = null;
 
 	/**
 	 * The schema configuration by schema id.
@@ -109,8 +117,7 @@ class ProcessingLogListReadTest extends TestCase {
 
 		return new ProcessingLogService(
 			logMapper: $logMapper,
-			vrwMapper: $vrwMapper,
-			catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(MagicMapperInterface::class)), activities: $vrwMapper),
 			userSession: $session,
 			logger: new NullLogger()
 		);
@@ -138,6 +145,7 @@ class ProcessingLogListReadTest extends TestCase {
 			$container,
 			$historyLogger
 		);
+		$this->history = $history;
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				ProcessingReadsInterface::class => $history,
@@ -185,6 +193,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$this->schemaConfig = ['5' => ['x-openregister-processing' => ['logReads' => true, 'attribution' => ['default' => 'act']]]];
 
 		$this->objectService([$this->object('5'), $this->object('5'), $this->object('5')])->searchObjectsPaginated(query: []);
+		$this->history->flushProcessingLog();
 
 		$this->assertCount(1, $this->written, 'one entry for the list, not one per object');
 		$this->assertSame('read', $this->written[0]->getAction());
@@ -203,6 +212,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$this->objectService(
 			[$this->object('6'), $this->object('5'), $this->object('7'), $this->object('5')]
 		)->searchObjectsPaginated(query: []);
+		$this->history->flushProcessingLog();
 
 		$counts = [];
 		foreach ($this->written as $entry) {
@@ -216,6 +226,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$this->schemaConfig = ['6' => []];
 
 		$this->objectService([$this->object('6')])->searchObjectsPaginated(query: []);
+		$this->history->flushProcessingLog();
 
 		$this->assertSame([], $this->written);
 	}
@@ -230,6 +241,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$query = ['_search' => 'jansen', 'status' => 'open', '_limit' => 20];
 
 		$this->objectService($objects)->searchObjectsPaginated(query: $query);
+		$this->history->flushProcessingLog();
 
 		$this->assertCount(1, $this->written);
 		$this->assertSame([$objects[0]->getUuid(), $objects[1]->getUuid()], $this->written[0]->getObjectUuids());
@@ -249,6 +261,7 @@ class ProcessingLogListReadTest extends TestCase {
 		}
 
 		$this->objectService($objects)->searchObjectsPaginated(query: ['status' => 'open']);
+		$this->history->flushProcessingLog();
 
 		$this->assertSame(ProcessingLogService::LIST_IDENTIFIER_LIMIT + 1, $this->written[0]->getObjectCount());
 		$this->assertNull($this->written[0]->getObjectUuids());
@@ -263,6 +276,7 @@ class ProcessingLogListReadTest extends TestCase {
 		];
 
 		$this->objectService($rows)->searchObjectsPaginated(query: []);
+		$this->history->flushProcessingLog();
 
 		$this->assertCount(1, $this->written);
 		$this->assertSame(2, $this->written[0]->getObjectCount());
@@ -273,6 +287,7 @@ class ProcessingLogListReadTest extends TestCase {
 		$this->schemaConfig = ['5' => ['x-openregister-processing' => ['logReads' => true, 'attribution' => ['default' => 'act']]]];
 
 		$this->objectService([['naam' => 'no self block'], $this->object('5')])->searchObjectsPaginated(query: []);
+		$this->history->flushProcessingLog();
 
 		$this->assertCount(1, $this->written, 'the attributable row is still logged');
 		$this->assertCount(1, $this->warnings);

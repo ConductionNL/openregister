@@ -16,12 +16,27 @@ Count registrations per department of the person they belong to:
 
 Here `person` is a property of `registration` with a `$ref` to the person schema, and `department` is a field of the person.
 
+Sum ledger line amounts per task field of the line's account:
+
+```json
+{ "key": "perTaskField", "type": "grouped", "title": "Per task field", "groupBy": "accountRef.taskField", "metric": "sum", "field": "amount" }
+```
+
+`amount` is read from the line itself; only the group key comes through the relation. Lines whose account is empty, gone or hidden from the reader are summed under `unknown`.
+
+Add `"columnBy": "side"` to split each task field into a debit and a credit sum. The section then returns a pivot like any section with `columnBy`: a cell per task field and side, a total per task field and a total per side. `columnBy` may be a plain field or a relation path itself, and listed `rows` come first, as elsewhere.
+
 How it works:
 
 - The related objects are read once per section, for all objects of the section together. A render never reads them one object at a time.
 - They are read with the rights of the person who renders the report.
-- An object whose relation is empty, points to an object that no longer exists, or points to an object the reader may not see counts under the group `unknown`. Nothing of that related object appears in the report.
-- A section grouped by a relation path counts objects; other metrics are refused.
+- An object whose relation is empty, points to an object that no longer exists, or points to an object the reader may not see counts under the group `unknown`. Nothing of that related object appears in the report. The same holds when the reader may not see the related schema at all: the report still renders.
+- A path reads one field of one related object in the same register:
+  - `person.address.city` is refused, because the related field is itself a path.
+  - A relation that holds a list of objects (one-to-many) is refused.
+  - A relation whose schema lives in another register is refused.
+  Each refusal names the path or relation, so the template can be corrected. Metadata of the related object, such as `person.@self.created`, is allowed.
+- A section grouped by a relation path counts objects, or sums, averages, or takes the minimum or maximum of a field of its own objects (`metric` `sum`, `avg`, `min` or `max` with a `field`). Values of that field that are not a number are left out; a group without a number has `0` as its sum and no value for the others. Any other metric, a missing `field`, or a `field` that is itself a relation path is refused before anything is read.
 - A name without a dot, and metadata such as `@self.created`, keep their usual meaning.
 
 A calculated metric can use a related date in `DATEDIFF`, for example `DATEDIFF(caseType.deadline, closedAt)`; an object without that related value is left out of the average, as an object without one of its own dates is.

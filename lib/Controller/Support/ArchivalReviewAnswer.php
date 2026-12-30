@@ -21,6 +21,7 @@
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
+use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 
 /**
  * A reviewer's answer to one destruction-list entry, as the request gave it.
@@ -65,4 +66,24 @@ final readonly class ArchivalReviewAnswer {
 
 		return $context;
 	}//end decisionContext()
+
+	/**
+	 * The review service's validated form of this answer.
+	 *
+	 * @param DestructionReviewServiceInterface $reviews The review service that validates it.
+	 *
+	 * @return ReviewerAnswer The validated answer.
+	 *
+	 * @throws \InvalidArgumentException When the answer is not valid.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	public function validatedBy(DestructionReviewServiceInterface $reviews): ReviewerAnswer {
+		return $reviews->reviewerAnswer(
+			answer: $this->answer,
+			reason: $this->reason,
+			newDate: $this->newDate,
+			reviewer: $this->reviewer
+		);
+	}//end validatedBy()
 }//end class

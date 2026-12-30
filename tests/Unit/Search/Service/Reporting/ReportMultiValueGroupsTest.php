@@ -31,6 +31,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportMultiValueGroups;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportPeriod::class)]
 #[UsesClass(ReportSectionQuery::class)]
 #[UsesClass(ReportSectionSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportMultiValueGroupsTest extends TestCase {
 
 	private function runner(): AggregationRunnerInterface {
@@ -81,7 +83,7 @@ final class ReportMultiValueGroupsTest extends TestCase {
 			return ['bytes' => '', 'mime' => 'text/html', 'filename' => 'report.html'];
 		});
 		$generator = new ReportTemplateGenerator(
-			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$render,
 			new ReportTemplateServices(),
 			new ReportGroupedExtras(multiValue: new ReportMultiValueGroups(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))))

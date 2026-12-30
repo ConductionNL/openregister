@@ -1,4 +1,4 @@
-/**
+/*!
  * The loading and error state the quality and reports stores keep around
  * their requests.
  *

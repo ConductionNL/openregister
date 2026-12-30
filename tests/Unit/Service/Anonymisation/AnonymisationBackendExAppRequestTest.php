@@ -35,6 +35,8 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionProperty;
@@ -81,16 +83,15 @@ class FakeAnonymiserPublicFunctions {
 	}//end exAppRequest()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
- * @uses \OCA\OpenRegister\Exception\AnalyzeRequestRejectedException
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
- * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AnalyzeRequestRejectedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymiserCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResultCache::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
 class AnonymisationBackendExAppRequestTest extends TestCase {
 
 	/**

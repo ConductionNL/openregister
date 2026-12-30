@@ -11,21 +11,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
 final class SearchListenerRegistrarTest extends TestCase {
 
 	/**
@@ -68,6 +68,21 @@ final class SearchListenerRegistrarTest extends TestCase {
 	}//end testTheThresholdsSlotRegistersItsLines()
 
 	/**
+	 * The geo-fences slot registers the geo-fence listener on create only.
+	 *
+	 * @return void
+	 */
+	public function testTheGeoFencesSlotRegistersItsLine(): void {
+		$context = new RecordingRegistrationContext();
+		SearchListenerRegistrar::geoFences(context: $context);
+
+		$this->assertSame(
+			[['event' => ObjectCreatedEvent::class, 'listener' => GeoFenceCreateListener::class]],
+			$context->listeners
+		);
+	}//end testTheGeoFencesSlotRegistersItsLine()
+
+	/**
 	 * The declaration-checks slot registers Search's schema-save checks, once.
 	 *
 	 * @return void
@@ -77,7 +92,7 @@ final class SearchListenerRegistrarTest extends TestCase {
 		SearchListenerRegistrar::declarationChecks(context: $context);
 
 		$this->assertSame(
-			expected: [['event' => SchemaDeclarationChecksEvent::class, 'listener' => SearchDeclarationChecksListener::class]],
+			expected: [['event' => SchemaDeclarationChecksInterface::class, 'listener' => SearchDeclarationChecksListener::class]],
 			actual: $context->listeners
 		);
 	}//end testTheDeclarationChecksSlotRegistersSearchsSchemaSaveChecks()

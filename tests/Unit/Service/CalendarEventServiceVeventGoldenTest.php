@@ -8,28 +8,24 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\DAV\CalDAV\CalDavBackend;
-use OCA\OpenRegister\Service\CalendarEventService;
-use OCA\OpenRegister\Service\LinkSessionRuntime;
+use OCA\OpenRegister\Service\CalendarEvent\CalendarVevents;
 use OCA\OpenRegister\Service\StoredEvent;
-use OCP\IConfig;
-use OCP\IURLGenerator;
-use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * Records what veventToArray() makes of iCalendar data, per scenario, against
  * fixtures/calendar-vevent-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\CalendarEventService
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
- * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\StoredEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEventService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\StoredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarVevents::class)]
 class CalendarEventServiceVeventGoldenTest extends TestCase {
 
 	/**
@@ -56,13 +52,7 @@ class CalendarEventServiceVeventGoldenTest extends TestCase {
 
 	#[DataProvider('scenarios')]
 	public function testVeventGolden(string $ics): void {
-		$service = new CalendarEventService(
-			$this->createMock(CalDavBackend::class),
-			new LinkSessionRuntime($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class)),
-			$this->createMock(IConfig::class),
-			$this->createMock(IURLGenerator::class)
-		);
-		$actual = (new ReflectionMethod(CalendarEventService::class, 'veventToArray'))->invoke($service, new StoredEvent(calendarId: '7', uri: 'ev.ics', calendarData: $ics));
+		$actual = (new CalendarVevents($this->createMock(CalDavBackend::class)))->toArray(new StoredEvent(calendarId: '7', uri: 'ev.ics', calendarData: $ics));
 
 		$file = __DIR__ . '/fixtures/calendar-vevent-golden.json';
 		$name = $this->dataName();

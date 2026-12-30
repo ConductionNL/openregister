@@ -35,19 +35,20 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Who may read the processing log, and over which organisation.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ProcessingLogAccess
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
- * @uses   \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
- * @uses   \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingLogAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ProcessingLogAccessTest extends TestCase {
 	use AdminFollowsGroups;
 

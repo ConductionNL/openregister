@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use Closure;
 use DateTime;
 use Exception;
@@ -46,16 +47,19 @@ use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -178,39 +182,18 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	// We assign it in the constructor to make it available to the trait methods.
 
 	/**
-	 * Whether a notification url action that cannot be linked to only warns on save.
+	 * What the declaration checks of a save read: the ignored annotations, the stored row and the warn flag.
 	 *
-	 * @var bool
+	 * @var SchemaSaveCheckState|null
 	 */
-	private bool $warnUnlinkable = false;
-
-	/**
-	 * The advisory annotations the last schema save ignored.
-	 *
-	 * @var DiscardedAnnotations|null
-	 */
-	private ?DiscardedAnnotations $discarded = null;
-
-	/**
-	 * The stored row of the schema an update is checking, or null outside an update.
-	 *
-	 * @var Schema|null
-	 */
-	private ?Schema $storedForChecks = null;
-
-	/**
-	 * The checks other areas contribute, once collected.
-	 *
-	 * @var array<int, SchemaDeclarationCheckInterface>|null
-	 */
-	private ?array $declarationChecks = null;
+	private ?SchemaSaveCheckState $saveChecks = null;
 
 	/**
 	 * Cross-request cache of stored rows, keyed on id and `updated` stamp.
 	 *
 	 * @var SchemaRowCache
 	 */
-	private readonly SchemaRowCache $rowCache;
+	private SchemaRowCache $rowCache;
 
 	/**
 	 * Probe answers kept across requests, under the shared catalogue generation.
@@ -224,35 +207,35 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @var ICacheFactory|null
 	 */
-	private readonly ?ICacheFactory $cacheFactory;
+	private ?ICacheFactory $cacheFactory;
 
 	/**
 	 * The encoded parameterless list a signed-in reader gets, across requests.
 	 *
 	 * @var SchemaListAnswerCache
 	 */
-	private readonly SchemaListAnswerCache $listAnswers;
+	private SchemaListAnswerCache $listAnswers;
 
 	/**
 	 * Event dispatcher for schema events.
 	 *
 	 * @var IEventDispatcher
 	 */
-	private readonly IEventDispatcher $eventDispatcher;
+	private IEventDispatcher $eventDispatcher;
 
 	/**
 	 * Validates the configuration a schema write carries, with the calendar date check Processes contributes.
 	 *
 	 * @var ConfigurationCheck
 	 */
-	private readonly ConfigurationCheck $configurationCheck;
+	private ConfigurationCheck $configurationCheck;
 
 	/**
 	 * Schema property validator for validation.
 	 *
 	 * @var PropertyValidatorHandlerInterface
 	 */
-	private readonly PropertyValidatorHandlerInterface $validator;
+	private PropertyValidatorHandlerInterface $validator;
 
 	/**
 	 * Organisation mapper for multi-tenancy.
@@ -280,7 +263,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * Constructor
@@ -307,19 +290,33 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->organisationMapper = $tenancy->organisationMapper;
 		$this->userSession        = $tenancy->userSession;
 		$this->groupManager       = $tenancy->groupManager;
-		$this->eventDispatcher    = $services->eventDispatcher;
-		$this->validator          = $services->validator;
-		$this->logger             = $services->logger;
-		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
-		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
-		$this->cacheFactory       = $services->cacheFactory;
-		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
+		$this->assignServices(services: $services);
 
 		// Assign appConfig to trait's protected property.
 		$this->appConfig = $appConfig;
 		$this->findCache = new RequestIdentityMap();
 		$this->memo      = new SchemaRequestMemo();
 	}//end __construct()
+
+	/**
+	 * Take the event dispatcher, validator and logger, and build the checks and caches they feed.
+	 *
+	 * @param SchemaMapperServices $services The event dispatcher, property validator and logger.
+	 *
+	 * @return void
+	 */
+	private function assignServices(SchemaMapperServices $services): void {
+		$this->eventDispatcher    = $services->eventDispatcher;
+		$this->validator          = $services->validator;
+		$this->logger             = $services->logger;
+		$this->configurationCheck = new ConfigurationCheck(
+			calendarDates: $services->checks?->calendarDates(),
+			shapesBodies: $services->checks?->shapesBodies()
+		);
+		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
+		$this->cacheFactory       = $services->cacheFactory;
+		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
+	}//end assignServices()
 
 	/**
 	 * The attribution of schema reads.
@@ -329,6 +326,17 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function readTrace(): SchemaReadTrace {
 		return new SchemaReadTrace(appConfig: $this->appConfig);
 	}//end readTrace()
+
+	/**
+	 * What the declaration checks of a save read, made on first use.
+	 *
+	 * @return SchemaSaveCheckState
+	 */
+	private function saveChecks(): SchemaSaveCheckState {
+		$this->saveChecks ??= new SchemaSaveCheckState();
+
+		return $this->saveChecks;
+	}//end saveChecks()
 
 	/**
 	 * Finds a schema by id, with optional extension for statistics
@@ -605,7 +613,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// One column per query, so an index can serve each; the next arm is
 		// asked only when this one finds nothing (IdentifierArms).
 		foreach (IdentifierArms::of(id: $lookup->id) as $arm) {
-			$qb = $this->buildFindByIdentifierQuery(id: $lookup->id, arm: $arm, columns: $columns);
+			$qb = $this->buildFindByIdentifierQuery(id: $lookup->id, arm: $arm);
 			$this->filterByOrganisation(qb: $qb, multitenancy: $lookup->multitenancy);
 			$qb->setMaxResults(2);
 
@@ -701,11 +709,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function filterByOrganisation(IQueryBuilder $qb, bool $multitenancy): void {
-		$this->applyOrganisationFilter(
+		$this->applyOrganisationScope(
 			qb: $qb,
-			columnName: 'organisation',
-			allowNullOrg: true,
-			multiTenancyEnabled: $multitenancy
+			options: new OrganisationFilterOptions(
+				columnName: 'organisation',
+				allowNullOrg: true,
+				multiTenancyEnabled: $multitenancy
+			)
 		);
 	}//end filterByOrganisation()
 
@@ -718,16 +728,15 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @param int|string         $id      The identifier.
 	 * @param string             $arm     The column to match, one of the IdentifierArms constants.
-	 * @param array<int, string> $columns The columns to read, `*` for the whole row.
 	 *
-	 * @return IQueryBuilder The query, without the organisation filter.
+	 * @return IQueryBuilder The query, without the organisation filter, reading the scoped columns (scopedReadColumns()).
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-schema-and-register-resolution-is-read-once-per-request
 	 */
-	private function buildFindByIdentifierQuery(string|int $id, string $arm, array $columns = ['*']): IQueryBuilder {
+	private function buildFindByIdentifierQuery(string|int $id, string $arm): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(...$columns)
+		$qb->select(...$this->scopedReadColumns())
 			->from('openregister_schemas')
 			->where(IdentifierArms::condition(qb: $qb, arm: $arm, id: $id));
 
@@ -1052,7 +1061,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	#[\Override]
-	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema {
+	public function findByFormerSlugInIds(string $slug, array $schemaIds): Schema|null {
 		$ids = self::positiveIds(candidates: $schemaIds);
 		if ($ids === [] || trim($slug) === '') {
 			return null;
@@ -1318,7 +1327,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function firstInIdsByArms(string|int $id, array $ids): ?Schema {
 		foreach (IdentifierArms::of(id: $id) as $arm) {
-			$qb = $this->buildFindByIdentifierQuery(id: $id, arm: $arm, columns: $this->scopedReadColumns());
+			$qb = $this->buildFindByIdentifierQuery(id: $id, arm: $arm);
 			$qb->andWhere($this->idIn(qb: $qb, ids: $ids));
 			$qb->setMaxResults(1);
 
@@ -1348,7 +1357,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
-	private function heldByPrimaryKey(string|int $id, array $ids): ?Schema {
+	private function heldByPrimaryKey(string|int $id, array $ids): Schema|null {
 		$primaryKey = self::primaryKeyOf(id: $id);
 		if ($primaryKey === null || in_array($primaryKey, $ids, true) === false) {
 			return null;
@@ -1710,7 +1719,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$result = [];
 		foreach ($ids as $id) {
-			$schema = $this->findOrSkip(id: $id, rbac: $_rbac, multitenancy: $_multitenancy);
+			$schema = $this->findOrSkip(lookup: new SchemaLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy));
 			if ($schema !== null) {
 				$result[] = $schema;
 			}
@@ -1741,23 +1750,21 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	/**
 	 * One find() for findMultiple(): an id that cannot be loaded is logged and answered with null.
 	 *
-	 * @param int|string $id           The schema id.
-	 * @param bool       $rbac         Whether to apply RBAC filtering.
-	 * @param bool       $multitenancy Whether to apply multi-tenancy filtering.
+	 * @param SchemaLookup $lookup The schema id and whether RBAC and multi-tenancy filtering apply.
 	 *
 	 * @return Schema|null
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
 	 */
-	private function findOrSkip(int|string $id, bool $rbac, bool $multitenancy): ?Schema {
+	private function findOrSkip(SchemaLookup $lookup): ?Schema {
 		try {
-			return $this->find(id: $id, _extend: [], _rbac: $rbac, _multitenancy: $multitenancy);
+			return $this->find(id: $lookup->id, _extend: [], _rbac: $lookup->rbac, _multitenancy: $lookup->multitenancy);
 		} catch (DoesNotExistException|MultipleObjectsReturnedException|DBException $e) {
 			// Ids that cannot be loaded are left out of the result.
 			$this->logger->debug(
 				message: '[SchemaMapper] findMultiple skips a schema id that could not be loaded',
 				context: [
-					'id' => $id,
+					'id' => $lookup->id,
 					'exception' => $e->getMessage(),
 				]
 			);
@@ -1957,23 +1964,40 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function schemasInProbeOrder(array $probes, array $found): array {
-		[$entities, $rows] = $found;
 		$schemas = [];
 		foreach ($probes as $probe) {
-			$id = $probe['id'];
-			if (isset($entities[$id]) === true) {
-				$schemas[$id] = $entities[$id];
-				continue;
-			}
-
-			if (($rows[$id] ?? null) !== null) {
-				$schemas[$id] = Schema::fromRow($rows[$id]);
-				$this->rowCache->keepEntity(row: $rows[$id], entity: $schemas[$id]);
+			$schema = $this->probedSchema(found: $found, id: $probe['id']);
+			if ($schema !== null) {
+				$schemas[$probe['id']] = $schema;
 			}
 		}
 
 		return $schemas;
 	}//end schemasInProbeOrder()
+
+	/**
+	 * The schema found for one probed id: the cached entity, else one built from the
+	 * fetched row (and kept in the row cache), else null when neither has it.
+	 *
+	 * @param array{0: array, 1: array} $found The cached entities and the fetched rows, by id.
+	 * @param int|string                $id    The probed id.
+	 *
+	 * @return Schema|null The schema, or null when the id was not found.
+	 */
+	private function probedSchema(array $found, int|string $id): ?Schema {
+		[$entities, $rows] = $found;
+		if (isset($entities[$id]) === true) {
+			return $entities[$id];
+		}
+
+		if (($rows[$id] ?? null) === null) {
+			return null;
+		}
+
+		$schema = Schema::fromRow($rows[$id]);
+		$this->rowCache->keepEntity(row: $rows[$id], entity: $schema);
+		return $schema;
+	}//end probedSchema()
 
 	/**
 	 * The whole stored rows with the given ids, keyed by id, each stored in the row cache.
@@ -2045,6 +2069,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 *
+	 * @deprecated Since this release; removed in the next major. Call slugMatches() with a ListQuery and the tenancy flag instead.
 	 */
 	#[\Override]
 	public function findBySlug(
@@ -2057,14 +2083,30 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		int $offset = 0,
 	): array {
 		if (is_int($query) === true) {
-			if (is_int($_rbac) === true) {
-				$offset = $_rbac;
-			}
-			return $this->slugMatches(slug: $slug, query: new ListQuery(limit: $query, offset: $offset), multitenancy: $positionalTenancy);
+			$page = new ListQuery(limit: $query, offset: self::positionalOffset(rbac: $_rbac, offset: $offset));
+			return $this->slugMatches(slug: $slug, query: $page, multitenancy: $positionalTenancy);
 		}
 
 		return $this->slugMatches(slug: $slug, query: ($query ?? new ListQuery(limit: $limit, offset: $offset)), multitenancy: $_multitenancy);
 	}//end findBySlug()
+
+	/**
+	 * The offset of a positional findBySlug call: the release passed it in the third slot.
+	 *
+	 * @param bool|int $rbac   The third argument: an int is the release's positional `$offset`.
+	 * @param int      $offset The offset given by name.
+	 *
+	 * @return int The offset to read from.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	private static function positionalOffset(bool|int $rbac, int $offset): int {
+		if (is_int($rbac) === true) {
+			return $rbac;
+		}
+
+		return $offset;
+	}//end positionalOffset()
 
 	/**
 	 * The schemas with this slug on the query's page; on an empty first page, the ones renamed away from it.
@@ -2077,20 +2119,22 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
-	private function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
+	#[\Override]
+	public function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array {
 		$this->readTrace()->record(method: 'findBySlug');
+		$page = new SchemaPage(query: $query, multitenancy: $multitenancy);
 
 		$qb = $this->exactSlugQuery(slug: $slug);
-		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
-		$qb->setMaxResults($query->limit)
-			->setFirstResult($query->offset ?? 0);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $page->multitenancy);
+		$qb->setMaxResults($page->query->limit)
+			->setFirstResult($page->offset());
 
 		$schemas = array_values($this->fetchSchemas(qb: $qb));
-		if ($schemas !== [] || ($query->offset ?? 0) > 0) {
+		if ($schemas !== [] || $page->offset() > 0) {
 			return $schemas;
 		}
 
-		return $this->findByFormerSlug(slug: $slug, query: $query, multitenancy: $multitenancy);
+		return $this->findByFormerSlug(slug: $slug, page: $page);
 	}//end slugMatches()
 
 	/**
@@ -2100,28 +2144,27 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * wins over a former one. The LIKE narrows the rows; the exact match is made
 	 * on the decoded list.
 	 *
-	 * @param string    $slug         The slug.
-	 * @param ListQuery $query        The limit.
-	 * @param bool      $multitenancy Whether the organisation filter applies.
+	 * @param string     $slug The slug.
+	 * @param SchemaPage $page The limit, and whether the organisation filter applies.
 	 *
 	 * @return array<int, Schema> The renamed schemas.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
-	private function findByFormerSlug(string $slug, ListQuery $query, bool $multitenancy): array {
+	private function findByFormerSlug(string $slug, SchemaPage $page): array {
 		if ($slug === '') {
 			return [];
 		}
 
 		$qb = $this->formerSlugQuery(slug: $slug);
-		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $page->multitenancy);
 
 		$schemas = array_filter(
 			$this->fetchSchemas(qb: $qb),
 			static fn (Schema $schema): bool => in_array($slug, ($schema->getFormerSlugs() ?? []), true)
 		);
 
-		return array_slice(array_values($schemas), 0, $query->limit);
+		return array_slice(array_values($schemas), 0, $page->query->limit);
 	}//end findByFormerSlug()
 
 	/**
@@ -2182,6 +2225,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)   Flags control security filtering behavior
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call SchemaMapper::listSchemas() with SchemaSearchConditions and a SchemaPage instead.
 	 */
 	#[\Override]
 	public function findAll(
@@ -2194,46 +2239,62 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): array {
-		return $this->listSchemas(
-			query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? [])),
-			search: new SchemaSearchConditions(conditions: ($searchConditions ?? []), params: ($searchParams ?? [])),
-			multitenancy: $_multitenancy
-		);
+		$query  = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
+		$search = new SchemaSearchConditions(conditions: ($searchConditions ?? []), params: ($searchParams ?? []));
+
+		return $this->listSchemas(search: $search, page: new SchemaPage(query: $query, multitenancy: $_multitenancy));
 	}//end findAll()
 
 	/**
 	 * The schemas of a listing; an unfiltered read of every row is answered once per request.
 	 *
-	 * @param ListQuery              $query        The limit, offset and column filters.
-	 * @param SchemaSearchConditions $search       The search conditions, ORed together, and their parameters.
-	 * @param bool                   $multitenancy Whether the organisation filter applies.
+	 * @param SchemaSearchConditions $search The search conditions, ORed together, and their parameters.
+	 * @param SchemaPage             $page   The limit, offset and column filters, and whether the organisation filter applies.
 	 *
 	 * @return list<Schema>
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	private function listSchemas(ListQuery $query, SchemaSearchConditions $search, bool $multitenancy): array {
+	#[\Override]
+	public function listSchemas(SchemaSearchConditions $search, SchemaPage $page): array {
 		// Every row, unfiltered, is read once per request: the save path asks it per object.
-		$everyRow = self::asksEveryRow(query: $query, search: $search);
-		$remembered = null;
-		if ($everyRow === true) {
-			$remembered = $this->findCache->all(multitenancy: $multitenancy);
-		}
-
+		$everyRow = self::asksEveryRow(query: $page->query, search: $search);
+		$remembered = $this->rememberedSchemas(everyRow: $everyRow, multitenancy: $page->multitenancy);
 		if ($remembered !== null) {
-			return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
+			return $remembered;
 		}
 
-		$qb = $this->searchedListQuery(query: $query, search: $search);
-		$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
+		$qb = $this->searchedListQuery(query: $page->query, search: $search);
+		$this->filterByOrganisation(qb: $qb, multitenancy: $page->multitenancy);
 
 		$schemas = $this->findEntities(query: $qb);
 		if ($everyRow === true) {
-			$this->findCache->rememberAll(multitenancy: $multitenancy, entities: $schemas);
+			$this->findCache->rememberAll(multitenancy: $page->multitenancy, entities: $schemas);
 		}
 
 		return $schemas;
 	}//end listSchemas()
+
+	/**
+	 * The schemas this request already read in full, when the list asks for every row.
+	 *
+	 * @param bool $everyRow     Whether the list asks for every row, unfiltered.
+	 * @param bool $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return Schema[]|null The remembered schemas, or null when none apply.
+	 */
+	private function rememberedSchemas(bool $everyRow, bool $multitenancy): ?array {
+		if ($everyRow === false) {
+			return null;
+		}
+
+		$remembered = $this->findCache->all(multitenancy: $multitenancy);
+		if ($remembered === null) {
+			return null;
+		}
+
+		return array_values(array_filter($remembered, static fn ($entity): bool => $entity instanceof Schema));
+	}//end rememberedSchemas()
 
 	/**
 	 * The list query for a page of schemas, narrowed by the search conditions when there are any.
@@ -2273,7 +2334,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	#[\Override]
 	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array {
 		$withKey = [];
-		foreach ($this->findAllMentioning(column: 'configuration', key: $key, multitenancy: $_multitenancy) as $schema) {
+		foreach ($this->findAllMentioning(mention: ['configuration', $key], multitenancy: $_multitenancy) as $schema) {
 			if (array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
 				$withKey[] = $schema;
 			}
@@ -2301,7 +2362,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	#[\Override]
 	public function findAllWithArchiveKey(string $key, bool $_multitenancy = true): array {
 		$withKey = [];
-		foreach ($this->findAllMentioning(column: 'archive', key: $key, multitenancy: $_multitenancy) as $schema) {
+		foreach ($this->findAllMentioning(mention: ['archive', $key], multitenancy: $_multitenancy) as $schema) {
 			if (array_key_exists($key, $schema->getArchive()) === true) {
 				$withKey[] = $schema;
 			}
@@ -2314,9 +2375,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * The schemas whose JSON column mentions a key's quoted name: the full list
 	 * this request already read, or one narrowed read (not remembered as the list).
 	 *
-	 * @param string $column       The JSON column: 'configuration' or 'archive'.
-	 * @param string $key          The key.
-	 * @param bool   $multitenancy Whether to apply multi-tenancy filtering.
+	 * @param array{0: string, 1: string} $mention      The JSON column ('configuration' or 'archive') and the key.
+	 * @param bool                        $multitenancy Whether to apply multi-tenancy filtering.
 	 *
 	 * @return array<int, Schema> Candidates; the caller checks the decoded column.
 	 *
@@ -2324,23 +2384,37 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
-	private function findAllMentioning(string $column, string $key, bool $multitenancy): array {
+	private function findAllMentioning(array $mention, bool $multitenancy): array {
 		$remembered = $this->findCache->all(multitenancy: $multitenancy);
 		if ($remembered === null) {
-			$this->readTrace()->record(method: 'findAllWith'.ucfirst($column).'Key');
-			$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
-			$qb->andWhere(
-				$qb->expr()->like(
-					$qb->expr()->castColumn(column: $column, type: IQueryBuilder::PARAM_STR),
-					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
-				)
-			);
+			$this->readTrace()->record(method: 'findAllWith'.ucfirst($mention[0]).'Key');
+			$qb = $this->mentioningQuery(mention: $mention);
 			$this->filterByOrganisation(qb: $qb, multitenancy: $multitenancy);
 			$remembered = $this->findEntities(query: $qb);
 		}
 
 		return array_values(array_filter($remembered, static fn ($schema): bool => $schema instanceof Schema));
 	}//end findAllMentioning()
+
+	/**
+	 * The listing query for schemas whose JSON column mentions a key.
+	 *
+	 * @param array{0: string, 1: string} $mention The column and the key it must mention.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function mentioningQuery(array $mention): IQueryBuilder {
+		[$column, $key] = $mention;
+		$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
+		$qb->andWhere(
+			$qb->expr()->like(
+				$qb->expr()->castColumn(column: $column, type: IQueryBuilder::PARAM_STR),
+				$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
+			)
+		);
+
+		return $qb;
+	}//end mentioningQuery()
 
 	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.
@@ -2503,7 +2577,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function cleanObject(Schema $schema): void {
 		// Each save starts its own list, so the response names this schema's faults only.
-		$this->discarded = new DiscardedAnnotations();
+		$this->saveChecks()->startSave();
 		$this->prepareForSave(schema: $schema);
 		$this->checkBehaviourDeclarations(schema: $schema);
 		$this->checkDataDeclarations(schema: $schema);
@@ -2606,7 +2680,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function withContributedSteps(array $steps, Schema $schema): array {
 		$section   = SchemaDeclarationOrder::sectionOf(position: (int) array_key_first($steps));
-		$discarded = $this->discarded ?? new DiscardedAnnotations();
+		$discarded = $this->saveChecks()->discarded ?? new DiscardedAnnotations();
 		foreach ($this->contributedDeclarationChecks() as $check) {
 			$slot = $check->position();
 			if ($slot < $section[0] || $slot > $section[1]) {
@@ -2631,17 +2705,20 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @throws LogicException When a contributed check names a slot outside every section.
 	 */
 	private function contributedDeclarationChecks(): array {
-		if ($this->declarationChecks === null) {
-			$event = new SchemaDeclarationChecksEvent(
-				warnsOnUnlinkable: fn (): bool => $this->warnUnlinkable,
-				storedSchema: fn (): ?Schema => $this->storedForChecks
-			);
-			$this->eventDispatcher->dispatchTyped($event);
-			self::assertKnownSlots(checks: $event->checks());
-			$this->declarationChecks = $event->checks();
+		$state = $this->saveChecks();
+		if ($state->contributed !== null) {
+			return $state->contributed;
 		}
 
-		return $this->declarationChecks;
+		$event = new SchemaDeclarationChecksEvent(
+			warnsOnUnlinkable: static fn (): bool => $state->warnUnlinkable,
+			storedSchema: static fn (): ?Schema => $state->stored
+		);
+		$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
+		self::assertKnownSlots(checks: $event->checks());
+		$state->contributed = $event->checks();
+
+		return $state->contributed;
 	}//end contributedDeclarationChecks()
 
 	/**
@@ -2685,7 +2762,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return array<int, Closure> The checks by slot.
 	 */
 	private function dataSteps(Schema $schema): array {
-		$advisory = new AdvisoryAnnotationChecks(logger: $this->logger, discarded: $this->discarded);
+		$advisory = new AdvisoryAnnotationChecks(logger: $this->logger, discarded: $this->saveChecks()->discarded);
 		$records = new RecordAnnotationRefusals();
 		return [
 			SchemaDeclarationOrder::QUALITY => static fn () => $advisory->checkQuality(schema: $schema),
@@ -2694,6 +2771,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			SchemaDeclarationOrder::HINGE => static fn () => $advisory->checkHinge(schema: $schema),
 			SchemaDeclarationOrder::SURVIVORSHIP => static fn () => $advisory->checkSurvivorship(schema: $schema),
 			SchemaDeclarationOrder::MERGE => static fn () => $advisory->checkMerge(schema: $schema),
+			SchemaDeclarationOrder::PROCESSING => static fn () => $records->checkProcessing(schema: $schema),
 			SchemaDeclarationOrder::SEARCH_RESULT => static fn () => $records->checkSearchResult(schema: $schema),
 		];
 	}//end dataSteps()
@@ -2818,7 +2896,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$slug,
 			implode(', ', $unknown)
 		);
-		$message .= ' Typo? See Schema::ANNOTATION_VOCABULARY for the declared keys.';
+		$message .= ' Typo? See AnnotationVocabulary::keys() for the declared keys.';
 		$this->logger->warning($message);
 	}//end warnUnknownAnnotationKeys()
 
@@ -2864,7 +2942,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function recordDroppedConfigurationKeys(Schema $schema, array $dropped): void {
 		foreach (self::DROPPED_KEY_MESSAGES as $kind => $template) {
 			foreach ($dropped[$kind] as $key) {
-				$this->discarded?->record(
+				$this->saveChecks()->discarded?->record(
 					family: 'configuration',
 					schema: $schema,
 					errors: [['message' => sprintf($template, $key)]]
@@ -2981,11 +3059,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return Schema
 	 */
 	private function preparedAgainstStored(Schema $old, Entity $schema): Schema {
-		$this->storedForChecks = $old;
+		$this->saveChecks()->stored = $old;
 		try {
 			return $this->preparedOver(old: $old, schema: $schema);
 		} finally {
-			$this->storedForChecks = null;
+			$this->saveChecks()->stored = null;
 		}
 	}//end preparedAgainstStored()
 
@@ -3028,7 +3106,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		try {
 			return $this->preparedForUpdate(schema: $schema);
 		} finally {
-			$this->warnUnlinkable = $wasWarning;
+			$this->saveChecks()->warnUnlinkable = $wasWarning;
 		}
 	}//end preparedOver()
 
@@ -3130,7 +3208,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function discardedAnnotations(): array {
-		return $this->discarded?->all() ?? [];
+		return $this->saveChecks()->discarded?->all() ?? [];
 	}//end discardedAnnotations()
 
 	/**
@@ -3145,10 +3223,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function warnOnUnlinkableNotificationActions(): bool {
-		$previous = $this->warnUnlinkable;
-		$this->warnUnlinkable = true;
-
-		return $previous;
+		return $this->saveChecks()->warnFromNow();
 	}//end warnOnUnlinkableNotificationActions()
 
 	/**
@@ -3160,7 +3235,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function refuseUnlinkableNotificationActions(): void {
-		$this->warnUnlinkable = false;
+		$this->saveChecks()->warnUnlinkable = false;
 	}//end refuseUnlinkableNotificationActions()
 
 	/**
@@ -3227,7 +3302,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The force flag is the API-level disposition, mirrored from the endpoint.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[\Override]
 	public function delete(Entity $entity, bool $force = false): Schema {
@@ -3292,7 +3367,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return int The number of live objects attached to the schema.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	private function countAttachedObjects(int $schemaId): int {
 		return (new SchemaRegisterReads(db: $this->db))->attachedObjects(schemaId: $schemaId);

@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -62,9 +63,9 @@ final class ArchiveHandlerTransitionGoldenTest extends TestCase {
 		$register->setSlug('zaken');
 
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturnCallback(
-			function (...$args) use ($register, $schema): array {
-				$this->events[] = 'find:' . json_encode(array_slice($args, 0, 4));
+		$magic->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true) use ($register, $schema): array {
+				$this->events[] = 'find:' . json_encode([$find->identifier, $find->includeDeleted, $_rbac, $_multitenancy]);
 				return ['object' => $this->object, 'register' => $register, 'schema' => $schema];
 			}
 		);

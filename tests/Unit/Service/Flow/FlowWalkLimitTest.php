@@ -16,12 +16,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowWalkLimit;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowWalkLimit
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 final class FlowWalkLimitTest extends TestCase {
 
 	/**

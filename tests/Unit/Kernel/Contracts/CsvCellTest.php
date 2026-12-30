@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\CsvCell;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses   \OCA\OpenRegister\Service\Export\SpreadsheetCell
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 class CsvCellTest extends TestCase {
 
 	/**

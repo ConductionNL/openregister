@@ -1,4 +1,4 @@
-/**
+/*!
  * The Archival page (board OrArchivering): declared, in the Administration
  * group, every widget reading the one overview endpoint, and every string it
  * shows translated.

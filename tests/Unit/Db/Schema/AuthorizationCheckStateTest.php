@@ -25,16 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The pending flag of a schema's authorization block.
- *
- * @covers \OCA\OpenRegister\Db\Schema\AuthorizationCheckState
- *
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\AuthorizationCheckState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 class AuthorizationCheckStateTest extends TestCase {
 	public function testANewStateIsNotPending(): void {
 		$this->assertFalse((new AuthorizationCheckState())->isPending());

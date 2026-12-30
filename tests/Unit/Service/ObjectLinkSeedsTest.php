@@ -70,7 +70,7 @@ final class ObjectLinkSeedsTest extends TestCase {
 	}//end setUp()
 
 	public function testIntegrationsBindsThePort(): void {
-		$this->assertSame(ObjectLinkSeeds::class, IntegrationWiring::BINDINGS[ObjectLinkSeedsInterface::class]);
+		$this->assertSame(ObjectLinkSeeds::class, IntegrationWiring::bindings()[ObjectLinkSeedsInterface::class]);
 		$this->assertSame(['email', 'deck', 'talk', 'calendar'], ObjectLinkSeedsInterface::KINDS);
 	}//end testIntegrationsBindsThePort()
 

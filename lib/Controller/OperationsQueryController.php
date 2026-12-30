@@ -55,11 +55,17 @@ use OCP\IRequest;
 class OperationsQueryController extends Controller {
 
 	/**
+	 * The first-list flattener and CSV/JSON writer. It holds no state, so the controller builds it itself.
+	 *
+	 * @var AdminQueryExport
+	 */
+	private readonly AdminQueryExport $export;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest         $request The HTTP request.
 	 * @param AdminQueryRunnerInterface $runner  The read-only, bounded GraphQL runner.
-	 * @param AdminQueryExport $export  The first-list flattener and CSV/JSON writer.
 	 * @param AdminQueryAudit  $audit   The run and download audit writer.
 	 *
 	 * @return void
@@ -67,9 +73,9 @@ class OperationsQueryController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly AdminQueryRunnerInterface $runner,
-		private readonly AdminQueryExport $export,
 		private readonly AdminQueryAudit $audit,
 	) {
+		$this->export = new AdminQueryExport();
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
@@ -120,7 +126,7 @@ class OperationsQueryController extends Controller {
 			$result = $this->runQuery(request: $request);
 			$table = $this->export->tableOf(result: $result);
 		} catch (ReadOnlyQueryException | NoTabularResultException $refusal) {
-			return $this->refuseExport(request: $request, format: $format, refusal: $refusal);
+			return $this->refuseExport(request: $request, refusal: $refusal);
 		}
 
 		$this->auditExport(request: $request, outcome: [...$this->outcomeOf(result: $result), 'format' => $format]);
@@ -174,13 +180,15 @@ class OperationsQueryController extends Controller {
 	/**
 	 * Audit a refused export and answer 400 `READ_ONLY` for a writing query or 422 `NO_LIST` when there is nothing to download.
 	 *
+	 * The audit row names the requested format, read from the request as export() does.
+	 *
 	 * @param array{query: string, variables: array<string, mixed>, operation: string|null} $request The query request.
-	 * @param string                                                                        $format  The requested format.
 	 * @param ReadOnlyQueryException|NoTabularResultException                               $refusal Why it was refused.
 	 *
 	 * @return JSONResponse The refusal.
 	 */
-	private function refuseExport(array $request, string $format, ReadOnlyQueryException|NoTabularResultException $refusal): JSONResponse {
+	private function refuseExport(array $request, ReadOnlyQueryException|NoTabularResultException $refusal): JSONResponse {
+		$format = $this->exportFormat();
 		if ($refusal instanceof ReadOnlyQueryException) {
 			$this->auditExport(request: $request, outcome: $this->refusedOutcome(format: $format, outcome: 'read-only-refused'));
 

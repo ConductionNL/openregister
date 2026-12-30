@@ -60,7 +60,23 @@ final class CalendarLinkDuplicates {
 		$id = (int) ($row['id'] ?? 0);
 		$this->seen[$id] = true;
 
-		$key = implode(
+		$key       = self::linkKey(row: $row);
+		$candidate = [(string) ($row['linked_at'] ?? ''), $id];
+
+		if (isset($this->kept[$key]) === false || self::isOlder(candidate: $candidate, kept: $this->kept[$key]) === true) {
+			$this->kept[$key] = $candidate;
+		}
+	}//end add()
+
+	/**
+	 * The identity of a link row: its object, event and calendar.
+	 *
+	 * @param array<string, mixed> $row The link row.
+	 *
+	 * @return string The key.
+	 */
+	private static function linkKey(array $row): string {
+		return implode(
 			"\0",
 			[
 				(string) ($row['object_uuid'] ?? ''),
@@ -68,12 +84,7 @@ final class CalendarLinkDuplicates {
 				(string) ($row['calendar_uri'] ?? ''),
 			]
 		);
-		$candidate = [(string) ($row['linked_at'] ?? ''), $id];
-
-		if (isset($this->kept[$key]) === false || self::isOlder(candidate: $candidate, kept: $this->kept[$key]) === true) {
-			$this->kept[$key] = $candidate;
-		}
-	}//end add()
+	}//end linkKey()
 
 	/**
 	 * The ids of every row that is not the kept row of its triple, ascending.

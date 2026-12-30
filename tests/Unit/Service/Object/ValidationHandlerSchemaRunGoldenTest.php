@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Db\SchemaCatalog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
@@ -35,58 +37,50 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  * logs are recorded as their first and last entries plus a hash of the whole. Set
  * OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\ValidationHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\ValidationChunk
- * @uses   \OCA\OpenRegister\Service\Object\ValidationRun
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses   \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses   \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
- * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
- * @uses   \OCA\OpenRegister\Service\Object\SafeguardBatchRun
- * @uses   \OCA\OpenRegister\Service\Object\SafeguardRejection
- * @uses   \OCA\OpenRegister\Service\Object\SchemaRevalidation
- * @uses   \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses   \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses   \OCA\OpenRegister\Service\Object\WriteConstraintCheck
- * @uses   \OCA\OpenRegister\Service\Rbac\MaskedWrite
- * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Object\SchemaRevalidation
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationChunk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardBatchRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardRejection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaRevalidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\WriteConstraintCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MaskedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 class ValidationHandlerSchemaRunGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/validation-handler-schema-run-golden.json';

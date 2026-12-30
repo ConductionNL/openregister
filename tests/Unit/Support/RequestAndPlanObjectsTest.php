@@ -31,20 +31,20 @@ use OCA\OpenRegister\Service\Deletion\CascadeRelink;
 use OCA\OpenRegister\Service\Deletion\CascadeRestorePlan;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @covers \OCA\OpenRegister\Service\Object\DeletionTarget
- * @covers \OCA\OpenRegister\Service\Configuration\ListedSeed
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeletionTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ListedSeed::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestorePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
 final class RequestAndPlanObjectsTest extends TestCase {
 
 	public function testPublicOptInIsALiteralTrue(): void {

@@ -36,7 +36,7 @@ interface SyncRecordTombstonesInterface {
 	 *
 	 * @return int How many external ids were newly tombstoned.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function markTombstones(TombstoneMoment $moment, array $seenIds): int;
 
@@ -47,7 +47,7 @@ interface SyncRecordTombstonesInterface {
 	 *
 	 * @return list<string> The linked object uuids, without duplicates.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function objectUuidsTombstonedAt(TombstoneMoment $moment): array;
 }//end interface

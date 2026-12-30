@@ -33,33 +33,24 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\Integration\ConnectorResponseReader
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamCallRun
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Integration\ConnectorResponseReader
- * @uses \OCA\OpenRegister\Service\Integration\UpstreamCallRun
- * @uses \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses \OCA\OpenRegister\Support\FleetAppId
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ConnectorResponseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamCallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class ExternalIntegrationRouterResponseGoldenTest extends TestCase {
 
 	/**

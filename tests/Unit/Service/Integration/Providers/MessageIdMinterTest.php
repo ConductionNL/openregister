@@ -26,12 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter::class)]
 class MessageIdMinterTest extends TestCase {
 
 	public function testAMessageIdIsAngleBracketedRandomAtTheHost(): void {

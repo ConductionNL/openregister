@@ -25,16 +25,16 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ProcessingActivityMapper
- * @uses \OCA\OpenRegister\Db\ProcessingActivity
- * @uses \OCA\OpenRegister\Db\NewRowStamps
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingActivityMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\NewRowStamps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProcessingActivityMapperMigratedTest extends TestCase {
 
 	private ProcessingActivityMapper $mapper;

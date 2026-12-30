@@ -60,33 +60,60 @@ class FileDigestMapper extends QBMapper {
 	}//end __construct()
 
 	/**
-	 * Close every open record of a file but one.
+	 * Close every open record of a file.
 	 *
-	 * Publishing again opens a new record; the ones before it stop being valid
-	 * at the same moment. Unpublishing closes them all (no record is kept open).
+	 * Unpublishing closes them all: no record of the file stays open.
 	 *
 	 * @param int      $fileId The Nextcloud file id.
 	 * @param DateTime $moment The moment the records stop being valid.
-	 * @param int|null $keepId The id of the record to leave open, or null to close all.
 	 *
 	 * @return int The number of records closed.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
-	public function closeOpenForFile(int $fileId, DateTime $moment, ?int $keepId = null): int {
+	public function closeOpenForFile(int $fileId, DateTime $moment): int {
+		return $this->closeOpenQuery(fileId: $fileId, moment: $moment)->executeStatement();
+
+	}//end closeOpenForFile()
+
+	/**
+	 * Close every open record of a file but the one just recorded.
+	 *
+	 * Publishing again opens a new record; the ones before it stop being valid
+	 * at the moment the new one was published.
+	 *
+	 * @param FileDigest $kept The new record, which stays open.
+	 *
+	 * @return int The number of records closed.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 */
+	public function closeOthersThan(FileDigest $kept): int {
+		$qb = $this->closeOpenQuery(fileId: (int)$kept->getFileId(), moment: $kept->getPublishedAt());
+		$qb->andWhere($qb->expr()->neq('id', $qb->createNamedParameter($kept->getId(), IQueryBuilder::PARAM_INT)));
+
+		return $qb->executeStatement();
+
+	}//end closeOthersThan()
+
+	/**
+	 * The update that closes the open records of a file, not yet run.
+	 *
+	 * @param int      $fileId The Nextcloud file id.
+	 * @param DateTime $moment The moment the records stop being valid.
+	 *
+	 * @return IQueryBuilder The update.
+	 */
+	private function closeOpenQuery(int $fileId, DateTime $moment): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
 			->set('unpublished_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
 			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNull('unpublished_at'));
 
-		if ($keepId !== null) {
-			$qb->andWhere($qb->expr()->neq('id', $qb->createNamedParameter($keepId, IQueryBuilder::PARAM_INT)));
-		}
+		return $qb;
 
-		return $qb->executeStatement();
-
-	}//end closeOpenForFile()
+	}//end closeOpenQuery()
 
 	/**
 	 * One page of the open records (files published now), in id order.
@@ -117,20 +144,20 @@ class FileDigestMapper extends QBMapper {
 	 * Only a record without a mismatch is written: a file refused on every
 	 * download stays flagged from the first refusal, not from the latest one.
 	 *
-	 * @param int      $id      The record id.
-	 * @param DateTime $moment  When the mismatch was found.
-	 * @param string   $current The digest the file has now, '' when it is gone or unreadable.
+	 * @param FileDigest $found The record's id, with the moment the mismatch was found as
+	 *                          its mismatchAt and the digest the file has now ('' when it is
+	 *                          gone or unreadable) as its mismatchSha256.
 	 *
 	 * @return int The number of records marked: 1, or 0 when it already was.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
-	public function flagMismatch(int $id, DateTime $moment, string $current): int {
+	public function flagMismatch(FileDigest $found): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
-			->set('mismatch_at', $qb->createNamedParameter($moment, IQueryBuilder::PARAM_DATETIME_MUTABLE))
-			->set('mismatch_sha256', $qb->createNamedParameter($current, IQueryBuilder::PARAM_STR))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->set('mismatch_at', $qb->createNamedParameter($found->getMismatchAt(), IQueryBuilder::PARAM_DATETIME_MUTABLE))
+			->set('mismatch_sha256', $qb->createNamedParameter((string)$found->getMismatchSha256(), IQueryBuilder::PARAM_STR))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($found->getId(), IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->isNull('mismatch_at'));
 
 		return $qb->executeStatement();

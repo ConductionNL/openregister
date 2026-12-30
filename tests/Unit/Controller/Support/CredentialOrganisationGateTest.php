@@ -25,17 +25,17 @@ use OCA\OpenRegister\Service\Credential\CredentialAppTokenServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\CredentialOrganisationGate
- * @covers \OCA\OpenRegister\Controller\Support\CredentialShareRequest
- * @uses   \OCA\OpenRegister\Controller\Support\CredentialControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\CredentialTokens
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CredentialOrganisationGate::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CredentialShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialTokens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CredentialOrganisationGateTest extends TestCase {
 
 	private TenancyInterface&MockObject $tenancy;

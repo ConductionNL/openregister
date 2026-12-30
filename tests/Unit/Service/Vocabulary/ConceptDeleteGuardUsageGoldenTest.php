@@ -35,21 +35,23 @@ use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory;
 use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard;
 use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The allowed and refused outcomes of the concept delete guard, pinned.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHolding
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHolding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class ConceptDeleteGuardUsageGoldenTest extends TestCase {
 
 	private const SCHEME = 'urn:scheme';
@@ -132,7 +134,7 @@ class ConceptDeleteGuardUsageGoldenTest extends TestCase {
 
 		return new ConceptDeleteGuard(
 			lifecycle: new ConceptLifecycle(),
-			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $schemas, declarations: new CodedPropertyDeclarationFactory(), objects: $objects)
+			tables: new \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables(schemas: $schemas, objects: $objects)
 		);
 	}//end guard()
 

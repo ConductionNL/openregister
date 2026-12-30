@@ -13,6 +13,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -22,10 +23,9 @@ use PHPUnit\Framework\TestCase;
  * still an integer; schemas whenever it is not a string; the view, sources and registers
  * tables gain the column and its index when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251106120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251106120000::class)]
 class Version1Date20251106120000Test extends TestCase {
 	use RecordingColumnTrait;
 	use SchemaTableMockTrait;

@@ -27,7 +27,7 @@ use DateTimeInterface;
  *
  * Bound to StateHistoryMapper in Core's DbRegistrar.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 interface StateHistoryPruningInterface {
 

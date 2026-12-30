@@ -16,6 +16,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -26,11 +28,10 @@ use RuntimeException;
  * flow.read, run for flow.update, run winning), which matrix entries are not shared to, and that
  * only owned flows without a share list are written.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205100000
- * @uses \OCA\OpenRegister\Db\Flow\FlowShares
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261205100000::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
 class Version1Date20261205100000Test extends TestCase {
 	use SchemaTableMockTrait;
 

@@ -279,7 +279,7 @@ class ProcessingActivity extends Entity implements JsonSerializable, RetainingAc
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (ProcessingActivityFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ProcessingActivityFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

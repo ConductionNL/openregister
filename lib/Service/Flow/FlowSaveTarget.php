@@ -49,12 +49,12 @@ final class FlowSaveTarget {
 	 *
 	 * @param FlowDefinitionStore $definitions The flow table.
 	 * @param FlowServicePlatform $platform    The acting user, the log and the lazy service lookup.
-	 * @param FlowService         $flows       Finds a flow in the caller's scope and checks who may edit it.
+	 * @param FlowServiceInterface $flows       Finds a flow in the caller's scope and checks who may edit it.
 	 */
 	public function __construct(
 		private readonly FlowDefinitionStore $definitions,
 		private readonly FlowServicePlatform $platform,
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 	) {
 	}//end __construct()
 

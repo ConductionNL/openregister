@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Command\Support\ApprovalRollbackRun;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskStateRules;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
@@ -62,11 +62,11 @@ class RollbackApprovalMigrationCommand extends Command {
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Reads the step rows and writes the decisions back.
-	 * @param TaskMapper $tasks Reads the migrated tasks.
+	 * @param TaskMapperInterface $tasks Reads the migrated tasks.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -109,18 +109,29 @@ class RollbackApprovalMigrationCommand extends Command {
 		$steps = $this->migratedSteps();
 		if ($steps === null) {
 			$output->writeln('<error>The legacy approval tables are gone; there is nothing to roll back onto.</error>');
-
 			return Command::FAILURE;
 		}
 
+		$this->carryBackAll(steps: $steps, run: $run);
+
+		return Command::SUCCESS;
+	}//end execute()
+
+	/**
+	 * Carry every migrated step's decision back, then report what was carried and left behind.
+	 *
+	 * @param array<int, array<string, mixed>> $steps The legacy step rows.
+	 * @param ApprovalRollbackRun              $run   The pass, which collects what was carried and left behind.
+	 *
+	 * @return void
+	 */
+	private function carryBackAll(array $steps, ApprovalRollbackRun $run): void {
 		foreach ($steps as $step) {
 			$this->carryBack(step: $step, run: $run);
 		}
 
 		$this->report(run: $run);
-
-		return Command::SUCCESS;
-	}//end execute()
+	}//end carryBackAll()
 
 	/**
 	 * The legacy step rows that were migrated onto tasks.

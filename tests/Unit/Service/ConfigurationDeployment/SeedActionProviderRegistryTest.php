@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProviders
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderInterface;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,11 +38,10 @@ use RuntimeException;
 
 /**
  * The lazily collected seed-action providers.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry
- * @uses   \OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SeedActionProviderRegistryTest extends TestCase {
 
 	/** @var IEventDispatcher&MockObject */

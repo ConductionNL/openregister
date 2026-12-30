@@ -1,11 +1,5 @@
 {
-    "appConfig": "appConfig",
-    "config": "config",
-    "documentStore": "documentStore",
-    "encryptionManager": "encryptionManager",
+    "accountPreparer": "accountPreparer",
     "logger": "logger",
-    "ownership": "ownership",
-    "rootFolder": "rootFolder",
-    "shareReowner": "shareReowner",
-    "userManager": "userManager"
+    "planner": "planner"
 }

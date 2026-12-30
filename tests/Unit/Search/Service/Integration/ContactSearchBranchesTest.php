@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Integration;
 
 use OCA\OpenRegister\Search\Service\Integration\ContactSearch;
 use OCP\Contacts\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Integration\ContactSearch
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Integration\ContactSearch::class)]
 final class ContactSearchBranchesTest extends TestCase {
 
 	public function testAFailingBackendAnswersNoRowsAndLogsWhy(): void {
