@@ -325,3 +325,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T22:44:26Z cb-6 end ConductionNL/openregister#19451 released with a sizing comment (37 strings x 37 locales); portaliq#5234 released (waits on #5691); reviews: versioniq#1451 and #1450 CHANGES (duplicates of stream tests), planninq#2002 FIXED, learniq#4241 and #4240 APPROVE
 - 2026-12-29T22:44:26Z cb-6 run-end 38m reason:other: remaining queue items all held by siblings or waiting on merges, no time for a new story stories:ConductionNL/openregister#19451,ConductionNL/portaliq#5234
+2026-12-30T07:13:47Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:32:49Z cb-6 end ConductionNL/pipelinq#6373 pushed a fix for the red PHPUnit and phpmd checks; reviews: learniq#4301 FIXED, thematiq#4213 APPROVE; openregister#20247 conflict merged and pushed, review not posted (safety check refused the post, claim released)
+- 2026-12-30T07:32:49Z cb-6 run-end 25m reason:other: auto mode refused a review post, remaining queue items held by siblings stories:ConductionNL/pipelinq#6373
