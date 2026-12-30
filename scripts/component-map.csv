@@ -7345,3 +7345,4 @@ Service/Shacl/PropertyShapeTerms.php,,Service,,,,,Core
 Service/Shacl/ShapeGraphBuilder.php,,Service,,,,,Core
 Service/Shacl/ContextTermIri.php,,Service,,,,,Core
 Service/Shacl/ShapeGenerator.php,,Service,,,,,Core
+Service/Shacl/ShapeUnion.php,,Service,,,,,Core
