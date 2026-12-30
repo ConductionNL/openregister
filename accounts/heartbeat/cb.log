@@ -1553,3 +1553,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T13:21:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:33:20Z cb-7 end ConductionNL/integriq#5582 PR integriq#5973 opened: OpenBesluitvorming votes import as a flow
 - 2026-12-30T13:27:21Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:01:27Z cb-7 end ConductionNL/integriq#5608 four phpmd slices: PRs integriq#5975 #5977 #5979 #5984 into feature/refactoring
+2026-12-30T14:01:27Z cb-7 end ConductionNL/openregister#22291 merged main into the promotion (14700f02, conflicts in SaveObject.php and phpmd.xml); review post refused by auto mode, unclaimed
+- 2026-12-30T14:01:27Z cb-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/integriq#5582,ConductionNL/integriq#5608,ConductionNL/openregister#22291
