@@ -303,6 +303,23 @@ class ExportHandlerTest extends TestCase {
 		$this->assertEmpty($result['components']['schemas']);
 	}
 
+	/**
+	 * An export keeps the `workflows` section as an empty list: workflows are no longer
+	 * deployed to external engines, so there is nothing to export, but readers of the
+	 * format still find the key.
+	 */
+	public function testExportConfigCarriesAnEmptyWorkflowsSection(): void {
+		$config = new Configuration();
+		$config->setTitle('Workflows');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+
+		$result = $this->handler->exportConfig($config);
+
+		$this->assertArrayHasKey('workflows', $result['components']);
+		$this->assertSame([], $result['components']['workflows']);
+	}
+
 	// =========================================================================
 	// exportConfig with mappings
 	// =========================================================================

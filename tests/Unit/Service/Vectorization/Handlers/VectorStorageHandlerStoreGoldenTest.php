@@ -25,6 +25,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorPlatform;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,14 +36,13 @@ use RuntimeException;
  *
  * The two timestamps are pinned by shape only, so the test does not depend on
  * today's date; the logged file and line are left out, being where the code is.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 final class VectorStorageHandlerStoreGoldenTest extends TestCase {
 
 	/**

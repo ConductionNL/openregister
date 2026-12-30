@@ -56,7 +56,8 @@ class PhotoGpsSweep {
 	public function run(): int {
 		$rewritten = 0;
 		$last      = 0;
-		do {
+		$full      = true;
+		while ($full === true) {
 			$rows = $this->store->rowsAfter(afterFileId: $last, limit: self::BATCH);
 			foreach ($rows as $row) {
 				$last     = $row['fileId'];
@@ -66,7 +67,8 @@ class PhotoGpsSweep {
 					$rewritten++;
 				}
 			}
-		} while (count($rows) === self::BATCH);
+			$full = (count($rows) === self::BATCH);
+		}
 
 		return $rewritten;
 	}//end run()

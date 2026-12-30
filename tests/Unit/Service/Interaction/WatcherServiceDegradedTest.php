@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,21 +48,20 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * The watcher service when its inputs are empty or its storage fails: every
  * read answers the fail-closed value and logs, and nothing reaches the mapper
  * for an object without a uuid.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\WatcherService
- * @uses   \OCA\OpenRegister\Service\Interaction\WatcherStore
- * @uses   \OCA\OpenRegister\Service\Interaction\WatcherCaller
- * @uses   \OCA\OpenRegister\Service\Interaction\AddressedObject
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\WatcherService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class WatcherServiceDegradedTest extends TestCase {
 
 	/** @var WatcherMapperInterface&MockObject */

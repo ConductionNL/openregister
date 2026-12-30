@@ -33,8 +33,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Every refusal names its field; a valid body keeps the text, the words, the types and the policy context.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
 class ProvidedTextBodyTest extends TestCase {
 
 	/**

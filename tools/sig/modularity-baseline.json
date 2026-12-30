@@ -12,6 +12,8 @@
   "lib/Controller/ExportRunsController.php -> lib/AppInfo/Application.php",
   "lib/Controller/Support/HeldGrantChangeLog.php -> lib/Service/AuthorizationAuditService.php",
   "lib/Controller/SurveyResultsController.php -> lib/AppInfo/Application.php",
+  "lib/Notifications/Service/Notification/SmsMessage.php -> lib/Service/Integration/Providers/OutboundMessage.php",
+  "lib/Notifications/Service/Notification/SmsSender.php -> lib/Service/Integration/Providers/MessageDispatcherInterface.php",
   "lib/Repair/FillCalendarTimeZones.php -> lib/Repair/Support/WorkingCalendarStore.php"
  ],
  "exposed_files": [
@@ -244,7 +246,6 @@
   "lib/Event/ViewCreatedEvent.php",
   "lib/Event/ViewDeletedEvent.php",
   "lib/Event/ViewUpdatedEvent.php",
-  "lib/Event/WebhookDeliveryRequestedEvent.php",
   "lib/Exception/AnalyzeRequestRejectedException.php",
   "lib/Exception/AppendOnlyException.php",
   "lib/Exception/ArchivalImmutableException.php",
@@ -1118,6 +1119,8 @@
   "lib/Service/Integration/IntegrationProvider.php",
   "lib/Service/Integration/IntegrationRegistrar.php",
   "lib/Service/Integration/LeafRegistryInterface.php",
+  "lib/Service/Integration/Providers/MessageDispatcherInterface.php",
+  "lib/Service/Integration/Providers/OutboundMessage.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Service/LanguageServiceInterface.php",
@@ -1229,7 +1232,7 @@
   "Core": 3464,
   "Files": 70,
   "Integrations": 981,
-  "Kernel": 13289,
+  "Kernel": 13318,
   "Notifications": 260,
   "Platform": 213,
   "Processes": 547,
@@ -2001,6 +2004,8 @@
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Form/JourneyDefinition.php",
   "lib/Service/Form/JourneyFieldNames.php",
+  "lib/Service/Integration/Providers/MessageDispatcherInterface.php",
+  "lib/Service/Integration/Providers/OutboundMessage.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Lifecycle/TransitionActor.php",
   "lib/Service/Lifecycle/TransitionMove.php",
@@ -2091,7 +2096,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16356,
- "total_loc": 623482,
- "violation_degree": 0.0026
+ "kernel_loc": 16395,
+ "total_loc": 625175,
+ "violation_degree": 0.0025
 }

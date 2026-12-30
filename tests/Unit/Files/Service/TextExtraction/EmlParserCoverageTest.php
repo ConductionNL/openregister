@@ -48,7 +48,7 @@ use ZBateson\MailMimeParser\Message\IMessagePart;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
 class EmlParserCoverageTest extends TestCase {
 
 	private const NESTED = "Subject: outer\r\n"

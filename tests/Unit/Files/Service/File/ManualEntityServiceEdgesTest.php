@@ -57,7 +57,6 @@ use RuntimeException;
 /**
  * The ManualEntityService branches ManualEntityServiceTest leaves unrun.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\ManualEntityService::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ManualEntityException::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\ChunkTextMatcher::class)]
@@ -78,6 +77,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ChunkMatcherException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
 class ManualEntityServiceEdgesTest extends TestCase {
 
 	/**
