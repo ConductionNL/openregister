@@ -49,6 +49,17 @@ final class CredentialGuardParts {
 	}//end __construct()
 
 	/**
+	 * The call paths, minting and records of this call, built over these guards.
+	 *
+	 * @return CredentialBrokerParts The parts.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function parts(): CredentialBrokerParts {
+		return new CredentialBrokerParts(guards: $this, sources: $this->sources, principals: $this->principals, outbound: $this->outbound);
+	}//end parts()
+
+	/**
 	 * Guard 1, bound to the session user this call may see.
 	 *
 	 * @return CredentialAdmission The access guard.

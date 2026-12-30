@@ -198,7 +198,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		return $this->parts()->callPath()->send(caller: $caller, call: $call);
+		return $this->guards()->parts()->callPath()->send(caller: $caller, call: $call);
 	}//end send()
 
 	/**
@@ -312,7 +312,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
-		return $this->parts()->injectablePath()->secret(request: $request);
+		return $this->guards()->parts()->injectablePath()->secret(request: $request);
 	}//end resolveInjectableFor()
 
 	/**
@@ -336,7 +336,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
-		$this->parts()->injectablePath()->rewrite(request: $request, secret: $secret);
+		$this->guards()->parts()->injectablePath()->rewrite(request: $request, secret: $secret);
 	}//end rewriteInjectable()
 
 	/**
@@ -364,7 +364,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		return $this->parts()->injectablePath()->updateFields(request: $request, changes: $changes);
+		return $this->guards()->parts()->injectablePath()->updateFields(request: $request, changes: $changes);
 	}//end updateInjectableFields()
 
 	/**
@@ -389,7 +389,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
 	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
-		return $this->parts()->injectablePath()->fields(request: $request);
+		return $this->guards()->parts()->injectablePath()->fields(request: $request);
 	}//end resolveInjectableFields()
 
 	/**
@@ -438,7 +438,12 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$this->deny(reason: 'an HMAC check must name the identity it acts as', credentialId: $credentialId);
 		}
 
-		return $this->parts()->injectablePath()->match(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
+		return $this->guards()->parts()->injectablePath()->match(
+			credentialId: $credentialId,
+			appId: $appId,
+			actingUserId: $actingUserId,
+			matches: $matches
+		);
 	}//end injectOnlyMatch()
 
 	/**
@@ -486,7 +491,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function mintCredential(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): ObjectEntity {
-		return $this->parts()->minting(register: self::REGISTER, schema: self::SCHEMA)->mint(mint: $mint, options: $options);
+		return $this->guards()->parts()->minting(register: self::REGISTER, schema: self::SCHEMA)->mint(mint: $mint, options: $options);
 	}//end mintCredential()
 
 	/**
@@ -515,7 +520,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function providerOf(string $credentialId): ?string {
-		return $this->parts()->records()->providerOf(credentialId: $credentialId);
+		return $this->guards()->parts()->records()->providerOf(credentialId: $credentialId);
 	}//end providerOf()
 
 	/**
@@ -532,25 +537,23 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
-		$this->parts()->records()->forget(credentialId: $credentialId, scope: $scope);
+		$this->guards()->parts()->records()->forget(credentialId: $credentialId, scope: $scope);
 	}//end forget()
 
 	/**
 	 * The collaborators for this call, the guards seeing the session user unless a
 	 * background call or an HMAC match is running.
 	 *
-	 * @return CredentialBrokerParts The parts.
+	 * @return CredentialGuardParts The guards, which hand out the paths built over them.
 	 */
-	private function parts(): CredentialBrokerParts {
-		$guards = new CredentialGuardParts(
+	private function guards(): CredentialGuardParts {
+		return new CredentialGuardParts(
 			sources: $this->sources,
 			principals: $this->principals,
 			outbound: $this->outbound,
 			ignoreSession: $this->ignoreSession
 		);
-
-		return new CredentialBrokerParts(guards: $guards, sources: $this->sources, principals: $this->principals, outbound: $this->outbound);
-	}//end parts()
+	}//end guards()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
