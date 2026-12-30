@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ImportComponent;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use OCA\OpenRegister\Service\Configuration\RegisterSchemaLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -29,6 +31,12 @@ use Psr\Log\LoggerInterface;
  * A register's schema slugs become the created schemas' ids, and it inherits
  * the configuration's type only when it has none.
  */
+#[CoversClass(RegisterSchemaLinks::class)]
+#[UsesClass(ImportComponent::class)]
+#[UsesClass(ImportRun::class)]
+#[UsesClass(Configuration::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RegisterSchemaLinksTest extends TestCase {
 
 	/**
