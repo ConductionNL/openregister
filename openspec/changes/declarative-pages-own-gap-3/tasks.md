@@ -17,7 +17,7 @@
 - [x] 1.6 Delete `DeletedIndex` and its CSS; update registry entries and specs.
   - Done for `deleted`: `DeletedSideBar`, its unit spec and its `deleted-filters-changed` bus event are gone, with its cases in the routeSidebars and trailQuery goldens and its eslint-suppression and unit-baseline entries. The files-sidebar-tabs delta keeps the register cascade on `DashboardSideBar` and removes the route-query requirement; the two cascade scenarios in `tests/e2e/spec-coverage/files-sidebar-tabs.spec.ts` now drive the dashboard sidebar (both pass on the sandbox instance), and the two DeletedSideBar-only tests are removed with their scenarios.
   - Done for `deleted`: `src/views/deleted/` (DeletedIndex and its three specs) is gone, with its registry entry and its cases in the storePaging and listActions goldens.
-- [ ] 1.7 Tests: manifest assertions, a Playwright check of the page; a screenshot in the PR.
+- [x] 1.7 Tests: manifest assertions, a Playwright check of the page; a screenshot in the PR.
   - Done for `deleted`: `tests/e2e/ci/deleted-page-declared.spec.ts` drives the declared page: a soft-deleted object is listed with its register and schema titles, the statistics and the top deleters render in the footer, and picking a register in the page facet asks `/api/v1/deleted?register=<id>` and lists only that register's object. Both tests pass on the sandbox instance with this branch built.
 
 The `avg` half (old tasks 1.3, 1.5 and its parts of 1.6 and 1.7) moved to the change `declarative-pages-avg` and story #21926.
