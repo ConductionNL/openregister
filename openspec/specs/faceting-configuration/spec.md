@@ -747,7 +747,6 @@ never by a second pass over the result set, and the bucket SHALL be
 selectable as a filter that returns exactly those objects.
 
 #### Scenario: the cases with no result type are counted and clickable
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** forty objects of which twelve hold no `resultType`
 - **WHEN** the facet for `resultType` is requested

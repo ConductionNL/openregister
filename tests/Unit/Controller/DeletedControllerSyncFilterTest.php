@@ -350,6 +350,13 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['list']);
 	}
 
+	/**
+	 * A non-admin's tombstones are only the destructions the caller may read; another user's is withheld.
+	 *
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-a-tombstone-outside-the-callers-read-scope-is-withheld
+	 *
+	 * @return void
+	 */
 	public function testDestroyedTombstonesFollowTheBinRowsWithinTheCallersOwnRecords(): void {
 		$this->params = ['_includeDestroyed' => 'true', 'schema' => 'lesson', 'deletedSince' => '2026-10-02T00:00:00+00:00'];
 
