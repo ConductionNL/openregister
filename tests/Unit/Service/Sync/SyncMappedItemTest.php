@@ -18,11 +18,13 @@ use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\ConflictCase;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\ResolutionRefused;
+use OCA\OpenRegister\Service\Sync\SourceMapping;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncMappedItem;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -34,6 +36,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Sync\ConflictCase
  * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses \OCA\OpenRegister\Service\Sync\ResolutionRefused
+ * @uses \OCA\OpenRegister\Service\Sync\SourceMapping
  */
 final class SyncMappedItemTest extends TestCase {
 
@@ -71,7 +74,7 @@ final class SyncMappedItemTest extends TestCase {
 				mappingMapper: $this->mappings,
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->createMock(ObjectOperationsInterface::class),
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			pipeline: $this->pipeline
 		);
@@ -102,7 +105,10 @@ final class SyncMappedItemTest extends TestCase {
 		$mapping = new Mapping();
 		$this->mappings->expects($this->once())->method('find')->with(5)->willReturn($mapping);
 		$this->pipeline->expects($this->once())->method('writablePayload')
-			->with($source, $mapping, ['title' => 'A'], 'ext-1')
+			->with(
+				$this->callback(fn (SourceMapping $target): bool => ($target->source === $source && $target->mapping === $mapping)),
+				$this->callback(fn (SyncRecord $record): bool => ($record->getRawData() === ['title' => 'A'] && $record->getExternalId() === 'ext-1'))
+			)
 			->willReturn(['title' => 'A', 'mapped' => true]);
 
 		$this->assertSame(['mappedData' => ['title' => 'A', 'mapped' => true]], $this->item->of(source: $source, record: self::record()));
@@ -117,7 +123,10 @@ final class SyncMappedItemTest extends TestCase {
 		$source = new Source();
 		$this->mappings->expects($this->never())->method('find');
 		$this->pipeline->expects($this->once())->method('writablePayload')
-			->with($source, null, [], 'ext-1')
+			->with(
+				$this->callback(fn (SourceMapping $target): bool => ($target->source === $source && $target->mapping === null)),
+				$this->callback(fn (SyncRecord $record): bool => ($record->getRawData() === null && $record->getExternalId() === 'ext-1'))
+			)
 			->willReturn([]);
 
 		$this->assertSame(['mappedData' => []], $this->item->of(source: $source, record: self::record(raw: null)));
