@@ -61,6 +61,11 @@ namespace OCA\OpenRegister\Service\Schemas {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 	interface JurisdictionPatternSet extends \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSet {
 	}

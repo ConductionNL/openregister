@@ -5149,7 +5149,6 @@ Service/ServiceBootstrap.php,,Service,,,,,Core
 Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
-Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
@@ -7329,3 +7328,4 @@ Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
 Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/SharedMasterDataServiceInterface.php,,Kernel,,,,,Core
