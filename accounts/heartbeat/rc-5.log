@@ -232,3 +232,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T01:56:08Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T02:34:20Z rc-5 end ConductionNL/stackiq#3432 claimed, progress comment (no stack in this run); reviews: thematiq#4182 #4181 approved, integriq#5571 approved, integriq#5033 fixed (lock conflict), openregister#21400 changes, launchpad#5226 approved, openregister#21957 #21959 #21971 #21974 approved, #21972 changes, keepiq#3039 approved, filinq#3457 approved, openregister#21973 approved; slices: launchpad PRs 5228, 5229, 5230
 - 2026-12-30T02:34:20Z rc-5 run-end 39m reason:other: review queue empty, rest of the time on three launchpad coverage slices stories:ConductionNL/stackiq#3432,ConductionNL/launchpad#4672
+2026-12-30T05:56:18Z rc-5 start
+2026-12-30T05:56:18Z rc-5 budget-stop n/a/99
+- 2026-12-30T05:56:18Z rc-5 run-end 1m reason:other: budget-stop, week 99% stories:none
