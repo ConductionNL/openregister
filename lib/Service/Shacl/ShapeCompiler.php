@@ -149,23 +149,38 @@ final class ShapeCompiler {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function shape(Graph $shapes, Resource $shape, array $properties): array {
-		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
-		$compiled = null;
-		if ($path instanceof Resource) {
-			$compiled = $this->paths->compile(shapes: $shapes, node: $path);
-		}
-
 		$nested = array_filter($properties, static fn ($node): bool => $node instanceof Resource);
 
 		return [
 			'id'          => $shape->getUri(),
 			'targets'     => $this->targets->targets(shapes: $shapes, shape: $shape),
-			'path'        => $compiled,
+			'path'        => $this->path(shapes: $shapes, shape: $shape),
 			'constraints' => $this->registry->declaredBy(shapes: $shapes, shape: $shape),
 			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
 			'messages'    => $this->messages(shapes: $shapes, shape: $shape),
 		];
 	}//end shape()
+
+	/**
+	 * The shape's compiled sh:path, or null for a node shape.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws \InvalidArgumentException When the sh:path is not a well-formed path.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function path(Graph $shapes, Resource $shape): ?array {
+		$path = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
+		if (($path instanceof Resource) === false) {
+			return null;
+		}
+
+		return $this->paths->compile(shapes: $shapes, node: $path);
+	}//end path()
 
 	/**
 	 * The shape's sh:message literals as RDF/PHP terms.
