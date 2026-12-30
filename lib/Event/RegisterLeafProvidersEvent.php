@@ -42,7 +42,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -86,7 +86,7 @@ class RegisterLeafProvidersEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function registerLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider = null): void {
 		$this->leaves[] = [
@@ -101,7 +101,7 @@ class RegisterLeafProvidersEvent extends Event {
 	 *
 	 * @return array<int, array{descriptor: LeafDescriptor, provider: ?IntegrationProvider}> The leaves.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function getLeaves(): array {
 		return $this->leaves;

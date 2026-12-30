@@ -21,16 +21,18 @@ use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The duplicate-detection controller reaches the detection service and the near-duplicate scope through one bundle.
- *
- * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicateDetection
- * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
 class DuplicateDetectionTest extends TestCase {
 
 	/**

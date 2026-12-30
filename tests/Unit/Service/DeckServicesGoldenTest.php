@@ -54,6 +54,8 @@ foreach (['OCA\\Deck\\Service\\CardService', 'OCA\\Deck\\Db\\CardMapper', 'OCA\\
  * @uses   \OCA\OpenRegister\Db\DeckLink
  * @uses   \OCA\OpenRegister\Service\CardDraft
  * @uses   \OCA\OpenRegister\Service\DeckRowMapper
+ * @uses   \OCA\OpenRegister\Service\DeckCardFields
+ * @uses   \OCA\OpenRegister\Service\DeckPickerRows
  * @uses   \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\DeckCardRun
