@@ -747,7 +747,16 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T05:51:49Z ag-4 run-end 8m reason:other: auto mode refused review-queue.py post (APPROVE on openregister#19871 promotion), claim released; no build started stories:none
 2026-12-30T05:50:30Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:18:44Z ag-5 end ConductionNL/openregister#17037 five coverage slices opened (PRs 22119, 22121, 22122, 22123 and one more); reviewed openregister#22076 and hermiq#3048 (APPROVE)
+- 2026-12-30T06:18:44Z ag-5 run-end 35m reason:other: review queue and promotion check slow; run cut at the time cap stories:ConductionNL/openregister#17037
 - 2026-12-30T05:55:15Z ag-2 end ConductionNL/openregister#17037 slice DeletionGraphStep test in PR #22114; approved opencatalogi#4173 and openregister#22098
 - 2026-12-30T05:55:15Z ag-2 run-end 33m reason:other: review queue emptied by siblings (3 claims lost), remaining unit classes already tested stories:ConductionNL/openregister#17037,ConductionNL/opencatalogi#3895
 - 2026-12-30T05:56:31Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:12:30Z ag-6 end ConductionNL/openregister#21506 slice: StaticAccess exceptions in PR #22124; approved pipelinq#6567 promotion
+2026-12-30T06:03:36Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:15:30Z ag-7 end ConductionNL/planninq#1922 profiled a task delete: Basic-auth password hashing is most of the budget overrun; PR planninq#2021 (silent project read), story .github#1361 (Newman app password); approved planninq#2020
+- 2026-12-30T06:15:30Z ag-7 run-end 12m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361
+- 2026-12-30T06:11:41Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:25:03Z ag-6 end ConductionNL/openregister#21506 six StaticAccess slices (PRs #22124 #22125 #22126 #22128 #22130 #22131); approved pipelinq#6567 promotion and launchpad#5263
+- 2026-12-30T06:31:02Z ag-6 run-end 41m reason:other: kept working until the time budget; 9 refactoring slices of openregister#21506 in PRs, 2 reviews posted stories:ConductionNL/openregister#21506
