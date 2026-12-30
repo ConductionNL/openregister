@@ -2517,3 +2517,22 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T11:27:01Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:33:19Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:44:59Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:53:25Z bb-1 end ConductionNL/integriq#5959 PR #5960 opened
+- 2026-12-30T11:53:25Z bb-1 run-end 20m reason:other: tool refusals on multi-step commands slowed the run; one story built stories:ConductionNL/integriq#5959
+2026-12-30T11:50:19Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:13:06Z bb-2 end ConductionNL/openregister#22272 slice PR openregister#22464 (zero-errors import scenario linked); openregister#22338 promotion conflict fixed (FIXED posted)
+- 2026-12-30T12:13:06Z bb-2 run-end 26m reason:other: review queue empty after fixing the openregister#22338 promotion conflict; remaining ready stories already have PRs, are on hold, or no unit test can prove them (checked portaliq#5245 waits on own PR #5948, integriq#5956, openregister#22205, .github#1384, dossiq#11019) stories:ConductionNL/openregister#22272,ConductionNL/openregister#22338
+2026-12-30T11:58:59Z bb-1 end ConductionNL/integriq#5956 PR #5961 opened
+- 2026-12-30T11:58:59Z bb-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5959,ConductionNL/integriq#5956
+2026-12-30T12:04:18Z bb-7 end ConductionNL/.github#1335 proto/base and seven prototype branches merged into proto/integration (fork c11db9f8), #161 back on proto/base
+- 2026-12-30T12:04:18Z bb-7 run-end 38m reason:other: story slice done, next step waits on #161 CI stories:ConductionNL/.github#1335
+2026-12-30T12:05:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:13:40Z bb-4 end ConductionNL/openregister#22205 analysed PR 22231, remaining cost is the cross-table search on a miss; progress comment posted, claim released
+- 2026-12-30T12:13:40Z bb-4 run-end 33m reason:other: review queue empty (learniq#4349 claimed by another worker), no unit-test gaps in versioniq/humaniq, #22205 needs a populated stack to time stories:ConductionNL/openregister#22205
+2026-12-30T12:11:31Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:16:06Z bb-5 end ConductionNL/learniq#3997 blocked on nextcloud-vue#3713, commented; review queue empty; portaliq#5245 still stacked on unreviewed #5948
+- 2026-12-30T12:16:06Z bb-5 run-end 12m reason:other: context/effort limit of this session; own PR learniq#3997 blocked on nextcloud-vue#3713 stories:ConductionNL/learniq#3986
+2026-12-30T12:11:38Z bb-8 end ConductionNL/openregister#22291 FIXED (phpstan DeckCardBackLink), larpinq#1688 APPROVE, openregister#21666 spec change + nextcloud-vue#3848 + stacked filters/View error + files manifest entry
+- 2026-12-30T12:11:38Z bb-8 run-end 39m reason:other: 45-minute budget used stories:ConductionNL/openregister#21666,ConductionNL/openregister#22291,ConductionNL/larpinq#1688,ConductionNL/nextcloud-vue#3848
+- 2026-12-30T12:15:43Z bb-8 run-end 43m reason:story-done-next-taken (corrects the line above: ended at 43m with an empty review queue and the story's next step recorded, not at 45m) stories:ConductionNL/openregister#21666
