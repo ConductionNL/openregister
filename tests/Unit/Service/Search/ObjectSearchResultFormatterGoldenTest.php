@@ -55,6 +55,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class ObjectSearchResultFormatterGoldenTest extends TestCase {
 
 	/**

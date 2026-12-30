@@ -24,16 +24,18 @@ use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The statements of ObjectIndexMapper no other unit test ran (pcov, 13 of 207).
- *
- * @covers \OCA\OpenRegister\Db\ObjectIndexMapper
- * @uses \OCA\OpenRegister\Db\ObjectIndexProbe
  */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectIndexMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectIndexProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectIndexMapperServices::class)]
 final class ObjectIndexMapperEdgesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

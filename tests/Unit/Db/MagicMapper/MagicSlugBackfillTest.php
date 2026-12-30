@@ -26,14 +26,14 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSlugBackfill;
 use OCA\OpenRegister\Db\MagicMapper\MagicSlugTable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSlugBackfill
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSlugTable
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSlugBackfill::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSlugTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class MagicSlugBackfillTest extends TestCase {
 	use RecordsQueries;
 

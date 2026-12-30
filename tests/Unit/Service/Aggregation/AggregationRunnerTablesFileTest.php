@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -33,9 +34,8 @@ use ReflectionMethod;
 /**
  * Each bucket gap formats to its start in both engines, an unknown gap buckets by day, and the
  * join metrics and SQL comparisons are the closed sets the constants held.
- *
- * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
  */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class)]
 class AggregationRunnerTablesFileTest extends TestCase {
 	private static function call(string $method, mixed ...$args): mixed {
 		return (new ReflectionMethod(AggregationRunner::class, $method))->invoke(null, ...$args);

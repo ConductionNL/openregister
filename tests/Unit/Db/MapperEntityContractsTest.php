@@ -33,15 +33,14 @@ use OCA\OpenRegister\Db\SourceMapper;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ApplicationInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Db\ApplicationMapper
- * @covers \OCA\OpenRegister\Db\SourceMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
 final class MapperEntityContractsTest extends TestCase {
 
 	/**

@@ -93,6 +93,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectLocking::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
 class ObjectsControllerPatchReadScopeTest extends TestCase {
 	use AdminFollowsGroups;
 

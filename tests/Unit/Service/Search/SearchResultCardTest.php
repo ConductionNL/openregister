@@ -56,6 +56,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchResultDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class SearchResultCardTest extends TestCase {
 
 	/**

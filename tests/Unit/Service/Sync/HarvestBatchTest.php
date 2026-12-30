@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Sync\HarvestBatch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestBatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestBatch::class)]
 class HarvestBatchTest extends TestCase {
 
 	public function testSeenIdsAreTheItemsAndTheErrorsThatNameAnId(): void {

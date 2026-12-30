@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Search\SearchFieldTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchFieldTermsResult::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\SearchTermSyntaxException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchFieldSchema::class)]
 final class SearchFieldTermsRefusalTest extends TestCase {
 
 	/**

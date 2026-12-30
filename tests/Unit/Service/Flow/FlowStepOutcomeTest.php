@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Service\Flow\FlowStepOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepOutcome
- * @uses   \OCA\OpenRegister\Db\FlowRunStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
 final class FlowStepOutcomeTest extends TestCase {
 
 	/**

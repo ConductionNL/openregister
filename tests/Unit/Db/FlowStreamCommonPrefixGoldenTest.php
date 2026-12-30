@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowStream;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\FlowStream
- *
  * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowStream::class)]
 class FlowStreamCommonPrefixGoldenTest extends TestCase {
 	/**
 	 * Input paths and the prefix they fold onto.

@@ -20,14 +20,15 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The unscoped read asks find() for the identifier across every table, no deleted rows, RBAC and multitenancy off.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper::findUnscoped
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class MagicMapperFindUnscopedTest extends TestCase {
 
 	public function testItIsOnTheObjectReaderPort(): void {

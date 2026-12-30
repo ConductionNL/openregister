@@ -23,6 +23,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunStart;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\FlowWalkHop;
 use OCA\OpenRegister\Service\Flow\FlowWalkParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
@@ -31,10 +33,15 @@ use Symfony\Component\Workflow\Workflow;
 /**
  * One hop of a one-step flow, framed and dispatched by FlowHopDispatch on its own.
  *
- * @covers \OCA\OpenRegister\Service\Flow\FlowHopDispatch
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowHopDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkParts::class)]
 class FlowHopDispatchTest extends TestCase {
 
 	/**

@@ -19,21 +19,21 @@ use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\FlowTokenRouter;
 use OCA\OpenRegister\Service\Flow\FlowTransitionChoice;
 use OCA\OpenRegister\Service\Flow\FlowWalkPass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Workflow\Transition;
 use Symfony\Component\Workflow\Workflow;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTransitionChoice
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemPlacement
- * @uses \OCA\OpenRegister\Service\Flow\FlowInclusiveJoin
- * @uses \OCA\OpenRegister\Service\Flow\FlowMergeNodes
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTransitionChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowInclusiveJoin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMergeNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
 final class FlowTransitionChoiceTest extends TestCase {
 
 	/**
