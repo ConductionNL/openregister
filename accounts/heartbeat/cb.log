@@ -1781,3 +1781,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T22:44:56Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:51:48Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:29:20Z cb-3 end ConductionNL/keepiq#3147,ConductionNL/dossiq#11019,ConductionNL/integriq#5159 PRs keepiq#3167 dossiq#11114 integriq#6038 opened; 7 reviews approved
+- 2026-12-30T23:29:20Z cb-3 run-end 40m reason:other: queue and slices worked until time; reviews of thematiq#4393 #4405, learniq#4409, shillinq#5229 #5230 #5234, dossiq#11115 stories:ConductionNL/keepiq#3147,ConductionNL/dossiq#11019,ConductionNL/integriq#5159
