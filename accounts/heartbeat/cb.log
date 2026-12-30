@@ -1271,3 +1271,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T01:38:40Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:43:38Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:51:06Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:29:06Z cb-3 end ConductionNL/integriq#5159 two slices (#5912 RecordWrite, #5913 KissRequest) into feature/test-coverage; 7 reviews approved (openregister #21934 #21933 #21940 #21947 #21952 #21968 #19871)
+- 2026-12-30T02:29:06Z cb-3 run-end 40m reason:other: review queue emptied to siblings and the slices of one story were done; one review post was refused by auto mode and given back unposted (integriq#5571) stories:ConductionNL/integriq#5159
