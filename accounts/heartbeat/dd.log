@@ -3042,6 +3042,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:55:50Z dd-4 run-end 46m reason:other: 45-minute window used, story continued with claim kept stories:ConductionNL/openregister#21505
 2026-12-30T05:49:07Z dd-6 start pat-check dd as=DannyDeployConduction pat=present verdict=NO-GRAPHQL
 2026-12-30T05:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:25:57Z dd-2 end ConductionNL/openregister#22148 hotfix for red main: WiringFactoriesBuildTest (SchemaMapper declaration checks); phpcs no-JSON failures on #22113 #22115 #22118 explained (main, #22139)
 2026-12-30T06:34:59Z dd-7 end ConductionNL/openregister#19871 reviews: APPROVE 19871 (promotion), 20131, 22029, 22126; CHANGES 21955, 21949 (empty diffs, main already has the slices); own 20915 on hold awaiting Ruben on #17844
 - 2026-12-30T06:34:59Z dd-7 run-end 41m reason:other: reviews done, run time used stories:ConductionNL/openregister#19871,ConductionNL/openregister#20131,ConductionNL/openregister#22029,ConductionNL/openregister#22126,ConductionNL/openregister#21955,ConductionNL/openregister#21949
 2026-12-30T06:03:09Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -3074,5 +3075,18 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/portaliq#5229 first signed-in render of PtAccount/PtTeam (route written on the story); PR portaliq#5939 adds the board's four team rail links; remaining gaps listed (seat line, four-role model, top-menu Team, pipelinq data)
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/thematiq#4209 reviewed, APPROVE
 - 2026-12-30T07:06:42Z dd-3 run-end 40m reason:other: 45-minute run nearly used, story continued with claim kept until #5939 merges stories:ConductionNL/portaliq#5229,ConductionNL/thematiq#4209
+2026-12-30T07:29:27Z dd-6 end ConductionNL/pipelinq#6509 Leads and Features & roadmap declared on feature/6509/declarative-pages-own-gap (1d6fba29); library PRs nextcloud-vue#3840 and #3841 open; PR waits on their release, claim kept
+- 2026-12-30T07:29:27Z dd-6 run-end 40m reason:other: story continues next run (waits on library release, stack screenshots) stories:ConductionNL/pipelinq#6509
 2026-12-30T07:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5264 built open-invoice cards in parallel with dd-8 (#5944); dropped mine, gave #5944 the shillinq PDF/UBL field names
+- 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5772 server side on feature/5772/client-sign-in-link-settings (90a88929): operator-only GET/PUT client-signin, 9 unit tests; screen and Playwright next, claim kept
+- 2026-12-30T07:32:03Z dd-1 run-end 18m reason:other: 45-minute run used, story continued with claim kept stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772
+- 2026-12-30T07:28:59Z dd-7 end ConductionNL/.github#1340 week strip of tables#3473 built (draft PR ConductionNL/tables#156); reviewed openregister#21998 and #21803 (approved), merged main into the #19871 promotion
+- 2026-12-30T07:32:51Z dd-7 run-end 38m reason:other: 45-minute run used; claim on .github#1340 kept for the timeline renderer stories:ConductionNL/.github#1340,ConductionNL/openregister#21998,ConductionNL/openregister#21803,ConductionNL/openregister#19871
+- 2026-12-30T07:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:37:33Z dd-8 end ConductionNL/portaliq#5264 PR #5944 open-invoice cards (Refs, claim kept)
+2026-12-30T07:37:33Z dd-8 end ConductionNL/pipelinq#5660 branch feature/5660/loyalty-report-template at 0cc0191: change, ledger programmeId + backfill, template shipped; engine-backed routes next (claim kept)
+- 2026-12-30T07:37:33Z dd-8 run-end 36m reason:other: both stories progressed and pushed, review queue empty stories:ConductionNL/portaliq#5264,ConductionNL/pipelinq#5660
+2026-12-30T07:42:14Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
