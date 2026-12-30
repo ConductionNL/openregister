@@ -54,8 +54,10 @@ class ApiConformanceRowsTest extends TestCase {
 		$rows = ApiConformanceRows::fromReport(report: self::report(), registerId: '7');
 
 		$this->assertCount(3, $rows);
-		$this->assertSame(['id' => 'r2', 'title' => 'Two', 'level' => 'should', 'result' => 'fail', 'findingCount' => 2, 'findings' => "/a: m\n/b: n", 'deviation' => '', 'registerId' => '7'], $rows[1]);
+		$this->assertSame(['id' => 'r2', 'title' => 'Two', 'level' => 'should', 'result' => 'fail', 'findingCount' => 2, 'findings' => "/a: m\n/b: n", 'deviation' => '', 'ruleset' => '', 'probedAt' => '', 'registerId' => '7'], $rows[1]);
 		$this->assertSame(0, $rows[0]['findingCount']);
+		$stamped = ApiConformanceRows::fromReport(report: ['ruleset' => '2.2.1', 'probedAt' => '2026-12-30T01:00:00+00:00', 'rules' => [['id' => 'r5', 'title' => 'Five', 'kind' => 'must', 'result' => 'pass', 'findings' => []]]]);
+		$this->assertSame(['2.2.1', '2026-12-30T01:00:00+00:00'], [$stamped[0]['ruleset'], $stamped[0]['probedAt']]);
 		$this->assertSame('Recorded reason', ApiConformanceRows::fromReport(report: ['rules' => [['id' => 'r4', 'title' => 'Four', 'kind' => 'must', 'result' => 'deviation', 'findings' => [], 'deviation' => 'Recorded reason']]])[0]['deviation']);
 	}
 

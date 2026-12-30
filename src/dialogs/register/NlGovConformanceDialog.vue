@@ -2,8 +2,9 @@
   The Dutch API design rules (NLGov API Design Rules) report of one register:
   every rule of the pinned ruleset grouped by its result, the findings per rule,
   and, for administrators, a button that probes the instance's responses.
-  Reads GET /api/registers/{id}/oas/conformance; probes through
-  POST /api/registers/{id}/oas/conformance/probe (administrator only).
+  Reads the report from the report engine (POST /api/reports/generate, template
+  nl-gov-conformance-register-report, format json); probes through
+  POST /api/registers/{id}/oas/conformance/probe (administrator only) and reads again.
 
   @spec openspec/specs/oas-validation/spec.md
   SPDX-License-Identifier: EUPL-1.2
@@ -138,6 +139,46 @@ function rulesByResult(rules) {
 }
 
 /**
+ * The conformance report the dialog shows, from the engine's json document of the
+ * register template: its `rule-list` section carries one row per rule.
+ *
+ * @param {object} document The engine's json document
+ * @return {{ruleset: string, generatedAt: string, probedAt: string, rules: Array<object>}} The report
+ * @spec openspec/specs/oas-validation/spec.md
+ */
+export function reportFromDocument(document) {
+	const section = asArray(document?.sections).find(
+		(one) => one?.key === 'rule-list',
+	)
+	const columns = asArray(section?.table?.columns)
+	const rules = asArray(section?.table?.rows).map((cells) => {
+		const row = Object.fromEntries(
+			columns.map((column, index) => [column, cells[index]]),
+		)
+		return {
+			id: row.id,
+			title: row.title,
+			kind: row.level,
+			result: row.result,
+			deviation: row.deviation || null,
+			findings: String(row.findings ?? '')
+				.split('\n')
+				.filter((line) => line !== '')
+				.map((line) => ({ message: line })),
+			ruleset: row.ruleset,
+			probedAt: row.probedAt,
+		}
+	})
+
+	return {
+		ruleset: String(rules[0]?.ruleset ?? ''),
+		generatedAt: String(document?.generated ?? ''),
+		probedAt: String(rules[0]?.probedAt ?? '') || null,
+		rules,
+	}
+}
+
+/**
  * The rules of a report grouped by result, in RESULT_ORDER, empty groups left
  * out; a result outside the order is grouped after the known ones.
  *
@@ -244,7 +285,7 @@ export default {
 		t,
 
 		/**
-		 * The report route of this register.
+		 * The report route of this register, for the probe.
 		 *
 		 * @param {string} suffix A path after `/conformance`
 		 * @return {string} The URL
@@ -265,8 +306,15 @@ export default {
 		async load() {
 			Object.assign(this, { loading: true, error: '' })
 			try {
-				const response = await axios.get(this.reportUrl())
-				this.report = response.data ?? null
+				const response = await axios.post(
+					generateUrl('/apps/openregister/api/reports/generate'),
+					{
+						templateId: 'nl-gov-conformance-register-report',
+						format: 'json',
+						parameters: { register: String(this.register.id) },
+					},
+				)
+				this.report = reportFromDocument(response.data)
 			} catch {
 				this.report = null
 				this.error = t(
@@ -288,8 +336,8 @@ export default {
 			this.probing = true
 			this.error = ''
 			try {
-				const response = await axios.post(this.reportUrl('/probe'))
-				this.report = response.data ?? this.report
+				await axios.post(this.reportUrl('/probe'))
+				await this.load()
 			} catch {
 				this.error = t('openregister', 'The responses could not be probed.')
 			} finally {
