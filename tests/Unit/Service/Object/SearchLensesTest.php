@@ -22,14 +22,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Service\Object\SearchLenses;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SearchLenses narrows a query to the caller's own lenses, and to nothing for an anonymous caller.
- *
- * @covers \OCA\OpenRegister\Service\Object\SearchLenses
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchLenses::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SearchLensesTest extends TestCase {
 
 	/**

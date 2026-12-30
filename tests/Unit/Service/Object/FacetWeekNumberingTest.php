@@ -27,27 +27,28 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use OCA\OpenRegister\Service\Object\FacetWeekNumbering;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\FacetWeekNumbering
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses   \OCA\OpenRegister\Service\Object\FacetWeekLabels
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetWeekNumbering::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetWeekLabels::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowTimerValidationException::class)]
 class FacetWeekNumberingTest extends TestCase {
 
 	/**

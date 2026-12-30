@@ -20,14 +20,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\MigrationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How counts, failures and warnings end up in the report.
- *
- * @covers \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses \OCA\OpenRegister\Service\Object\MigrationSide
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
 class MigrationRunTest extends TestCase {
 
 	/**
