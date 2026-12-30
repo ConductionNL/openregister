@@ -22,15 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetFiles;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\EncryptedSetFiles
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetException
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
- */
+#[CoversClass(EncryptedSetFiles::class)]
+#[UsesClass(EncryptedSetException::class)]
+#[UsesClass(EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetWriter::class)]
 final class EncryptedSetFilesTest extends TestCase {
 
 	/**
