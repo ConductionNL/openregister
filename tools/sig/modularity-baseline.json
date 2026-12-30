@@ -1150,7 +1150,6 @@
   "lib/Service/Schema/IncomingDefinition.php",
   "lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Service/Schema/SchemaChangeSet.php",
-  "lib/Service/Schema/SchemaVersioningService.php",
   "lib/Service/SchemaApplicationMigratorInterface.php",
   "lib/Service/SchemaProperty.php",
   "lib/Service/SchemaTeardownOverride.php",
