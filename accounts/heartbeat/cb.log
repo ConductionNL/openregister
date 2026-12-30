@@ -1287,9 +1287,16 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T02:29:11Z cb-5 run-end 25m reason:other: review queue held by siblings or conflicts, story #4042 needs a Deck install and open-state checks that did not fit stories:ConductionNL/thematiq#4042
 2026-12-30T02:12:30Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:53:12Z cb-6 end ConductionNL/launchpad#4672 slices ai-dashboard-assistant (PR #5231) and role-feature-permissions (PR #5232); 12 reviews posted (keepiq#3034, openregister#21961 #21962 #21960 #21965 #21980 #19623 #21985 #21990 #19871 approved; #20499 and opencatalogi#4079 changes requested)
+- 2026-12-30T02:53:12Z cb-6 run-end 43m reason:other: review queue emptied by siblings claiming faster than I could; two coverage slices built stories:ConductionNL/launchpad#4672
 2026-12-30T02:16:51Z cb-2 end ConductionNL/openregister#21937 PR #21942 open; also fixed the stream's modularity ratchet (3051da6f1, 48772a5f4), red main via #21965, reviewed #21933 (approved)
 - 2026-12-30T02:16:51Z cb-2 run-end 40m reason:other: ladder worked to the end of useful items; remaining queue items were claimed by siblings or already merged stories:openregister#21937,openregister#21663,openregister#20294
 2026-12-30T02:20:23Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:00:33Z cb-7 end ConductionNL/openregister#17011 three Core contract slices up (#21977 #21984 #21993), review of openregister#21983 approved
+- 2026-12-30T03:00:33Z cb-7 run-end 40m reason:other: 45-minute budget used stories:ConductionNL/openregister#17011
 2026-12-30T02:26:25Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:38:07Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:59:16Z cb-1 run-end 27m reason:stopped early, my choice; I left a coverage slice (launchpad#4672) and the decidiq promotion unstarted; review claims were 'lost' to other workers on three more PRs stories:openregister#21979,openregister#21980,openregister#21987,larpinq#1677
 2026-12-30T02:45:09Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:58:19Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
