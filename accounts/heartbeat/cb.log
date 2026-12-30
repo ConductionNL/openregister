@@ -1647,6 +1647,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T17:18:54Z cb-4 end ConductionNL/learniq#4381 PR learniq#4384 opened; reviews pipelinq#6685, shillinq#5181, pipelinq#6659 approved; integriq#5965 closed; portaliq#5988 fix unpushed (push refused)
 - 2026-12-30T17:18:54Z cb-4 run-end 19m reason:other: push to portaliq branch refused by safety check stories:ConductionNL/learniq#4381
 2026-12-30T17:08:18Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:41:04Z cb-5 end ConductionNL/openregister#22675 reviews approved: shillinq#5142 #5152 #5134, dossiq#11096, thematiq#4280, larpinq#1684, openregister#22675; buildiq#2921 conflict merged locally but push refused, unclaimed
+- 2026-12-30T17:41:04Z cb-5 run-end 33m reason:other: push to buildiq branch refused by safety check, queue otherwise taken by siblings stories:none
 2026-12-30T17:18:14Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:19:42Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
