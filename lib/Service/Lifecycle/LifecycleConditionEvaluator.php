@@ -259,7 +259,7 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 *
 	 * @return array{code: string, field: string, action: string, message: string, unresolved: array{condition: string, reason: string}}
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function unresolvedRefusal(TransitionAttempt $attempt, ConditionRefusedException $refused): array {
 		$this->reporting->logger->warning(

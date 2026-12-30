@@ -142,7 +142,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 		}
 
 		$schema = $this->resolveSchema(object: $new);
-		$declared = $this->narrowedProperties(object: $new, schema: $schema, declared: $this->declaredProperties(schema: $schema));
+		$declared = $this->narrowedProperties(object: $new, schema: $schema);
 
 		if ($declared !== null) {
 			// A schema that names its properties means exactly those: a change
@@ -302,15 +302,15 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * throws is logged and the schema's list stands: a failed narrowing
 	 * makes a badge too eager, never silently dark.
 	 *
-	 * @param ObjectEntity       $object   The object as it will be stored.
-	 * @param Schema|null        $schema   The object's schema, when it resolved.
-	 * @param array<int, string> $declared The properties the schema names.
+	 * @param ObjectEntity $object The object as it will be stored.
+	 * @param Schema|null  $schema The object's schema, when it resolved.
 	 *
 	 * @return array<int, string>|null The properties that count, or null when the schema names none.
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
-	private function narrowedProperties(ObjectEntity $object, ?Schema $schema, array $declared): ?array {
+	private function narrowedProperties(ObjectEntity $object, ?Schema $schema): ?array {
+		$declared = $this->declaredProperties(schema: $schema);
 		if ($declared === []) {
 			return null;
 		}

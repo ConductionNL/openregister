@@ -1,0 +1,16 @@
+{
+  "change": "object-file-move-recognises-moved-files",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17452,
+  "feature_branch": "feature/17452/object-file-move-recognises-moved-files",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "In ObjectFileMigration::moveFile(), before freeName(): when the target holds the name, compare size and content hash; on a match, remove the source and count it", "status": "done"},
+    {"id": 2, "title": "A share check on the source's file id, so a shared source is never removed", "status": "done"},
+    {"id": 3, "title": "Show the new count in ObjectFileMoveCounts::sentence()", "status": "done"},
+    {"id": 4, "title": "Unit tests for the scenarios", "status": "done"},
+    {"id": 5, "title": "Spec delta in an OpenSpec change for the object-file move", "status": "done"}
+  ]
+}

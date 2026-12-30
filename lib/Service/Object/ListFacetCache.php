@@ -77,16 +77,16 @@ final class ListFacetCache {
 	/**
 	 * The facets of a list query, from the cache or computed and stored.
 	 *
-	 * @param array<string, mixed>          $query        The list's search query, `_facets` included.
-	 * @param string|null                   $organisation The caller's active organisation uuid, null for none.
-	 * @param callable(): array<mixed>      $compute      Computes the facets on a miss.
+	 * @param array{query: array<string, mixed>, organisation: string|null} $question The list's search query, `_facets` included,
+	 *                                                                                and the caller's active organisation uuid (null for none).
+	 * @param callable(): array<mixed>                                       $compute  Computes the facets on a miss.
 	 *
 	 * @return array<mixed> The facets.
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-multi-layered-facet-caching
 	 */
-	public function facets(array $query, ?string $organisation, callable $compute): array {
-		$key    = $this->keyFor(query: $query, organisation: $organisation);
+	public function facets(array $question, callable $compute): array {
+		$key    = $this->keyFor(query: $question['query'], organisation: $question['organisation']);
 		$cached = $this->responses->get(cacheKey: $key);
 		if (is_array($cached) === true && is_array($cached[self::SLOT] ?? null) === true) {
 			return $cached[self::SLOT];

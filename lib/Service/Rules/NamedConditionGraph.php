@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * Finds the first cycle and the first too-deep name in a library's references.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class NamedConditionGraph {
 
@@ -47,7 +47,7 @@ final class NamedConditionGraph {
 	 *
 	 * @return array<int, string>|null The cycle path, or null.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function firstCycle(): ?array {
 		return $this->cycleThrough(names: array_keys($this->edges), seen: []);
@@ -60,7 +60,7 @@ final class NamedConditionGraph {
 	 *
 	 * @return string|null The name, or null.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function firstTooDeep(): ?string {
 		foreach (array_keys($this->edges) as $name) {
