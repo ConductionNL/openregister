@@ -1556,6 +1556,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T09:05:42Z jc-2 run-end 34m reason:other: ladder worked through, queue empty, coverage slices into feature/test-coverage; larpinq#1663 and nextcloud-vue#3838 wait on unmerged nextcloud-vue#3828 and #3811 stories:ConductionNL/thematiq#3757
 2026-12-30T08:39:35Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:52:41Z jc-3 end ConductionNL/openregister#21926 PR #22198 opened
+2026-12-30T09:17:05Z jc-3 end ConductionNL/openregister#18065 PR #22214 (DocumentProcessingHandler log writer slice into feature/refactoring); ConductionNL/openregister#17037 PR #22218 (four classes covered into feature/test-coverage)
+- 2026-12-30T09:17:05Z jc-3 run-end 38m reason:other: no untested service class left to cover and the remaining phpmd baseline entries are multi-run splits; PRs up stories:ConductionNL/openregister#21926,ConductionNL/openregister#18065,ConductionNL/openregister#17037
 2026-12-30T08:42:38Z jc-7 end ConductionNL/thematiq#4061 error banner PR #4236; openregister#17230 main merged in for red gate 67 (8a415b9145); larpinq#1663 Staff conversion pushed on feature/1663/declarative-pages-own-gap (waits for nextcloud-vue#3828 release, claim released); thematiq#3757 coverage slices PR #4237 (menu-labels) and #4240 (dark-mode)
 - 2026-12-30T08:42:38Z jc-7 run-end 37m reason:other: time used; review queue held by siblings, one red PR fixed, one story slice, one story prepared, two coverage slices stories:ConductionNL/thematiq#4061,ConductionNL/larpinq#1663,ConductionNL/thematiq#3757,ConductionNL/openregister#17230
 2026-12-30T08:47:14Z jc-4 start
@@ -1564,4 +1567,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T08:50:24Z jc-8 run-end 36m reason:other: eleven slices up, next candidates locked by siblings or own PRs stories:ConductionNL/openregister#16959
 2026-12-30T08:56:51Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:00:26Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:17:23Z jc-6 end ConductionNL/shillinq#4288 PR #5082 open (BBV engine template, ready for review); thematiq#3757 slice baarn-token-set PR #4244
+- 2026-12-30T09:17:23Z jc-6 run-end 30m reason:other: no reviews pending; remaining ready stories blocked on unmerged library PRs or inaccessible repo (Nextcloud-base); stories:ConductionNL/shillinq#4288,ConductionNL/thematiq#3757
 2026-12-30T09:07:48Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:13:56Z jc-4 end ConductionNL/keepiq#2459 7 refactoring slices as PRs 3061-3067; ConductionNL/hermiq#2605 2 slices as PRs 3063-3064
+- 2026-12-30T09:13:56Z jc-4 run-end 28m reason:other: no review or own-PR work was waiting; openregister#21926 already had its PR from a sibling, so I built unit-size slices of keepiq#2459 and hermiq#2605; stopped here without the full 45 minutes stories:ConductionNL/keepiq#2459,ConductionNL/hermiq#2605
+2026-12-30T09:14:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
