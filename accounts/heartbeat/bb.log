@@ -2609,3 +2609,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:39:03Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:23:13Z bb-1 end ConductionNL/openregister#22271 five unit-test slices into feature/test-coverage (#22662, #22663, #22665, #22667, #22669), each Refs
+- 2026-12-30T16:23:14Z bb-1 run-end 42m reason:other: priority promotion and review-queue items were held by others or already reviewed at their head; five coverage slices built stories:ConductionNL/openregister#22271
