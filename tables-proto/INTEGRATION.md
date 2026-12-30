@@ -84,4 +84,4 @@ Then (bb-8, 30 Dec, up to e0a9f0f): a case type lists its cases and a location i
 
 **The scoped vendor build runs in this sandbox:** `COMPOSER_ALLOW_SUPERUSER=1 composer run-script post-install-cmd` after a `composer install --no-scripts` builds lib/Vendor (php-scoper), and then ApplicationTemplateServiceTest, ManifestServiceTest (all 17) and ApplicationTemplateControllerTest pass. The earlier "needs the scoped vendor build" notes are only a missing step.
 
-Still to do: screenshots. The card grid's `imageField` takes a link column, so a file-column photo is not shown on a card yet.
+Up to a13fd78 (bb-8, 30 Dec): each template's Home fills the application's start page (one Home tab instead of two), the exports in `examples/` were re-taken, and screenshots are in `screenshots/proto-1335/`. Open: detail pages show as page-bar tabs although they need a row. The card grid's `imageField` takes a link column, so a file-column photo is not shown on a card yet.
