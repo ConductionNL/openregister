@@ -2440,3 +2440,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T07:29:28Z bb-6 run-end 24m reason:other: auto mode refused the review post on openregister#20311 (unclaimed, review not posted); no story built stories:ConductionNL/openregister#20311
 2026-12-30T07:26:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:33:49Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:04:21Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:20:34Z bb-4 run-end 20m reason:other: remaining work held by siblings or waiting on libs; stories:ConductionNL/larpinq#1453,ConductionNL/planninq#1742
