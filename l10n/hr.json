@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug ili uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Zadatak {id} čeka da ga potvrdite, na stranici skupnih zadataka.",
         "Last run": "Posljednje izvršavanje",
+        "Runs this week": "Izvođenja ovaj tjedan",
         "Leave empty to search every register": "Ostavite prazno za pretraživanje svakog registra",
         "Never": "Nikada",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Nijedan stroj ne drži operator „{op}“. Spremanje sheme bi ovo odbilo.",
