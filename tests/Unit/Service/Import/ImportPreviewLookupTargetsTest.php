@@ -31,12 +31,11 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\ImportPreviewLookup
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportPreviewLookup::class)]
 final class ImportPreviewLookupTargetsTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;

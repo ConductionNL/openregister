@@ -42,11 +42,11 @@ final class FlowRunConsentGateTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->runs = $this->createMock(originalClassName: FlowRunMapperInterface::class);
-		$this->verdicts = $this->createMock(originalClassName: DelegationVerdictsInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->runs = $this->createMock(type: FlowRunMapperInterface::class);
+		$this->verdicts = $this->createMock(type: DelegationVerdictsInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(DelegationVerdictsInterface::class)->willReturn($this->verdicts);
-		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(type: LoggerInterface::class));
 	}
 
 	public function testARunThatActsAsItsDeclarerNeedsNoDelegationCheck(): void {

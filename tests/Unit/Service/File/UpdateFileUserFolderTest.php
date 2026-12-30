@@ -20,15 +20,16 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\UpdateFileUserFolder
  * @uses   \OCA\OpenRegister\Service\File\UpdateFileLocator
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\UpdateFileUserFolder::class)]
 final class UpdateFileUserFolderTest extends TestCase {
 
 	/** @var Folder&MockObject */

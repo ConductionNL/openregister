@@ -23,17 +23,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Kernel\Contracts\McpEndpoint;
 use OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig
  * @uses   \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
  * @uses   \OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused
  *
  * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
 final class McpStepConfigCoverageTest extends TestCase {
 
 	private const VALID = ['serverUrl' => 'https://mcp.example.org/rpc', 'toolName' => 'lookup'];

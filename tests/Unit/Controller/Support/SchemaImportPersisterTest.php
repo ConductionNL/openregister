@@ -24,13 +24,13 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaInterface;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Support\SchemaImportPersister
  * @uses   \OCA\OpenRegister\Controller\Support\SchemaImportControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices
  * @uses   \OCA\OpenRegister\Service\Schema\IncomingDefinition
@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SchemaImportPersister::class)]
 final class SchemaImportPersisterTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */

@@ -58,7 +58,7 @@ final class TombstoneEntryLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAKeyedLinkUsesTheChainKey(): void {
-		$key = $this->createMock(originalClassName: AuditChainKey::class);
+		$key = $this->createMock(type: AuditChainKey::class);
 		$key->expects($this->once())->method('hmac')->with('prev' . self::CANONICAL)->willReturn('hmac-value');
 		$links = new TombstoneEntryLinks(chainKey: $key);
 
@@ -151,11 +151,11 @@ final class TombstoneEntryLinksTest extends TestCase {
 	public function testCanKey(): void {
 		$this->assertFalse(condition: (new TombstoneEntryLinks())->canKey());
 
-		$unset = $this->createMock(originalClassName: AuditChainKey::class);
+		$unset = $this->createMock(type: AuditChainKey::class);
 		$unset->method('keyedFrom')->willReturn(null);
 		$this->assertFalse(condition: (new TombstoneEntryLinks(chainKey: $unset))->canKey());
 
-		$set = $this->createMock(originalClassName: AuditChainKey::class);
+		$set = $this->createMock(type: AuditChainKey::class);
 		$set->method('keyedFrom')->willReturn(17);
 		$this->assertTrue(condition: (new TombstoneEntryLinks(chainKey: $set))->canKey());
 	}//end testCanKey()

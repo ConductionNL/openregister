@@ -41,13 +41,13 @@ use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\FolderBindGuard
  * @uses   \OCA\OpenRegister\Service\File\FolderBindRun
  * @uses   \OCA\OpenRegister\Service\File\FolderAccessDenial
  * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
@@ -56,6 +56,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/self-folder-access-control/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderBindGuard::class)]
 final class FolderBindGuardTest extends TestCase {
 
 	/**

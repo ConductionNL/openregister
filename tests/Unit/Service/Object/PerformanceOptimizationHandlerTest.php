@@ -44,9 +44,9 @@ class PerformanceOptimizationHandlerTest extends TestCase {
 		$organisation = new Organisation();
 		$organisation->setUuid('org-1');
 		$organisation->setName('Gemeente');
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willReturn(value: $organisation);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$handler = new PerformanceOptimizationHandler(organisationService: $organisations, logger: $logger);
@@ -60,9 +60,9 @@ class PerformanceOptimizationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoActiveOrganisationGivesNull(): void {
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willReturn(value: null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$handler = new PerformanceOptimizationHandler(organisationService: $organisations, logger: $logger);
@@ -76,10 +76,10 @@ class PerformanceOptimizationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsLoggedAndGivesNull(): void {
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willThrowException(exception: new RuntimeException(message: 'session gone'));
 		$contexts = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$contexts): void {
 				$contexts[] = $context;

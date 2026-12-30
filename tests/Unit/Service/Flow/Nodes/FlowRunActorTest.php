@@ -66,7 +66,7 @@ final class FlowRunActorTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->l10n = $this->createMock(originalClassName: IL10N::class);
+        $this->l10n = $this->createMock(type: IL10N::class);
         $this->l10n->method('t')->willReturnCallback(
             static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters)
         );
@@ -83,7 +83,7 @@ final class FlowRunActorTest extends TestCase
      */
     private function account(string $uid, bool $enabled=true): IUser
     {
-        $user = $this->createMock(originalClassName: IUser::class);
+        $user = $this->createMock(type: IUser::class);
         $user->method('getUID')->willReturn($uid);
         $user->method('isEnabled')->willReturn($enabled);
         $this->accounts[$uid] = $user;
@@ -101,7 +101,7 @@ final class FlowRunActorTest extends TestCase
      */
     private function actor(array $admins=[]): FlowRunActor
     {
-        $users = $this->createMock(originalClassName: IUserManager::class);
+        $users = $this->createMock(type: IUserManager::class);
         $users->method('get')->willReturnCallback(
             function (string $uid): ?IUser {
                 $this->asked[] = $uid;
@@ -109,7 +109,7 @@ final class FlowRunActorTest extends TestCase
             }
         );
 
-        $groups = $this->createMock(originalClassName: IGroupManager::class);
+        $groups = $this->createMock(type: IGroupManager::class);
         $groups->method('isAdmin')->willReturnCallback(
             static fn (string $uid): bool => in_array(needle: $uid, haystack: $admins, strict: true)
         );
