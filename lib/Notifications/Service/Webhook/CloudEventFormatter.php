@@ -263,7 +263,7 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 * @param IRequest $request The HTTP request
 	 *
 	 * @return null|string Event subject identifier or null
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	private function getSubject(IRequest $request): ?string {
 		$path = $request->getPathInfo();
