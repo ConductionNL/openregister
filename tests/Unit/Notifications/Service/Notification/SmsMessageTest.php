@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\SmsMessage;
+use OCA\OpenRegister\Notifications\Service\Notification\SmsRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,7 +39,7 @@ final class SmsMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachSourceGetsItsOwnBody(): void {
-		$cm = (new SmsMessage())->build(source: 'cmcom-sms', configuration: self::CONFIG, phone: ' +31612345678 ', text: 'Calamity');
+		$cm = (new SmsMessage())->build(sms: new SmsRequest(source: 'cmcom-sms', phone: ' +31612345678 ', text: 'Calamity'), configuration: self::CONFIG);
 		$this->assertNotNull($cm);
 		$this->assertSame('/send', $cm->path);
 		$this->assertSame(
@@ -46,10 +47,10 @@ final class SmsMessageTest extends TestCase {
 			$cm->body
 		);
 
-		$bird = (new SmsMessage())->build(source: 'messagebird-sms', configuration: self::CONFIG, phone: '+31612345678', text: 'Calamity');
+		$bird = (new SmsMessage())->build(sms: new SmsRequest(source: 'messagebird-sms', phone: '+31612345678', text: 'Calamity'), configuration: self::CONFIG);
 		$this->assertSame(['originator' => 'Gemeente', 'recipients' => ['+31612345678'], 'body' => 'Calamity'], $bird?->body);
 
-		$twilio = (new SmsMessage())->build(source: 'twilio-sms', configuration: self::CONFIG, phone: '+31612345678', text: 'Calamity');
+		$twilio = (new SmsMessage())->build(sms: new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: 'Calamity'), configuration: self::CONFIG);
 		$this->assertSame(['From' => 'Gemeente', 'To' => '+31612345678', 'Body' => 'Calamity'], $twilio?->body);
 		$this->assertSame([], $twilio?->headers);
 	}//end testEachSourceGetsItsOwnBody()
@@ -60,8 +61,8 @@ final class SmsMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyNumberOrTextGivesNoMessage(): void {
-		$this->assertNull((new SmsMessage())->build(source: 'cmcom-sms', configuration: self::CONFIG, phone: '  ', text: 'Calamity'));
-		$this->assertNull((new SmsMessage())->build(source: 'cmcom-sms', configuration: self::CONFIG, phone: '+31612345678', text: ' '));
+		$this->assertNull((new SmsMessage())->build(sms: new SmsRequest(source: 'cmcom-sms', phone: '  ', text: 'Calamity'), configuration: self::CONFIG));
+		$this->assertNull((new SmsMessage())->build(sms: new SmsRequest(source: 'cmcom-sms', phone: '+31612345678', text: ' '), configuration: self::CONFIG));
 	}//end testAnEmptyNumberOrTextGivesNoMessage()
 
 	/**
@@ -70,9 +71,9 @@ final class SmsMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIncompleteSourceConfigurationGivesNoMessage(): void {
-		$this->assertNull((new SmsMessage())->build(source: 'twilio-sms', configuration: [SmsMessage::SENDER_KEY => 'Gemeente'], phone: '+31612345678', text: 'x'));
-		$this->assertNull((new SmsMessage())->build(source: 'twilio-sms', configuration: [SmsMessage::PATH_KEY => '/send', SmsMessage::SENDER_KEY => ''], phone: '+31612345678', text: 'x'));
-		$this->assertNull((new SmsMessage())->build(source: 'twilio-sms', configuration: [SmsMessage::PATH_KEY => ['/send'], SmsMessage::SENDER_KEY => 'Gemeente'], phone: '+31612345678', text: 'x'));
+		$this->assertNull((new SmsMessage())->build(sms: new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: 'x'), configuration: [SmsMessage::SENDER_KEY => 'Gemeente']));
+		$this->assertNull((new SmsMessage())->build(sms: new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: 'x'), configuration: [SmsMessage::PATH_KEY => '/send', SmsMessage::SENDER_KEY => '']));
+		$this->assertNull((new SmsMessage())->build(sms: new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: 'x'), configuration: [SmsMessage::PATH_KEY => ['/send'], SmsMessage::SENDER_KEY => 'Gemeente']));
 	}//end testAnIncompleteSourceConfigurationGivesNoMessage()
 
 	/**
@@ -81,7 +82,7 @@ final class SmsMessageTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonSmsSourceGivesNoMessage(): void {
-		$this->assertNull((new SmsMessage())->build(source: 'smtp-mail', configuration: self::CONFIG, phone: '+31612345678', text: 'x'));
+		$this->assertNull((new SmsMessage())->build(sms: new SmsRequest(source: 'smtp-mail', phone: '+31612345678', text: 'x'), configuration: self::CONFIG));
 		$this->assertSame(['cmcom-sms', 'messagebird-sms', 'twilio-sms'], SmsMessage::SOURCES);
 	}//end testANonSmsSourceGivesNoMessage()
 }//end class

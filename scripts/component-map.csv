@@ -7343,3 +7343,4 @@ Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Notifications/Service/Notification/SmsRequest.php,,Notifications,,,,,Notifications

@@ -35,6 +35,14 @@ use InvalidArgumentException;
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 final class ReportGroupedColumns {
+
+	/**
+	 * The sort sign of each ordering direction.
+	 *
+	 * @var array<string, int>
+	 */
+	private const SIGNS = ['asc' => 1, 'desc' => -1];
+
 	/**
 	 * Whether the section orders on columns: its `orderBy` is a list.
 	 *
@@ -65,18 +73,30 @@ final class ReportGroupedColumns {
 			return;
 		}
 
-		$columns = array_column($metrics, 'as');
-		foreach (self::entries(section: $section) as $entry) {
-			if (in_array($entry['as'], $columns, true) === false) {
-				throw new InvalidArgumentException(sprintf('`orderBy` names the column `%s`, which the section does not list.', $entry['as']));
-			}
-		}
-
+		self::assertListed(entries: self::entries(section: $section), columns: array_column($metrics, 'as'));
 		$limit = ($section['limit'] ?? null);
 		if ($limit !== null && (is_int($limit) === false || $limit < 1)) {
 			throw new InvalidArgumentException('`limit` MUST be a whole number of 1 or more');
 		}
 	}//end assertValid()
+
+	/**
+	 * Refuse an ordering entry whose column the section does not list.
+	 *
+	 * @param array<int, array{as: string, sign: int}> $entries The ordering entries.
+	 * @param array<int, mixed>                        $columns The column keys the section lists.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an entry names a column the section does not list.
+	 */
+	private static function assertListed(array $entries, array $columns): void {
+		foreach ($entries as $entry) {
+			if (in_array($entry['as'], $columns, true) === false) {
+				throw new InvalidArgumentException(sprintf('`orderBy` names the column `%s`, which the section does not list.', $entry['as']));
+			}
+		}
+	}//end assertListed()
 
 	/**
 	 * The groups ordered on the columns and cut after `limit`, with the number of groups before the cut.
@@ -114,29 +134,35 @@ final class ReportGroupedColumns {
 	 * @throws InvalidArgumentException When an entry is neither a column key nor `{as, direction}`.
 	 */
 	private static function entries(array $section): array {
-		$entries = [];
-		foreach ((array)$section['orderBy'] as $entry) {
-			$column    = $entry;
-			$direction = 'desc';
-			if (is_array($entry) === true) {
-				$column    = ($entry['as'] ?? null);
-				$direction = ($entry['direction'] ?? 'desc');
-			}
+		return array_map(
+			static fn (mixed $entry): array => self::entry(entry: $entry),
+			array_values((array)$section['orderBy'])
+		);
+	}//end entries()
 
-			if (is_string($column) === false || $column === '' || in_array($direction, ['asc', 'desc'], true) === false) {
-				throw new InvalidArgumentException('`orderBy` entries MUST be a column key or `{as, direction}` with `asc` or `desc`.');
-			}
-
-			$sign = 1;
-			if ($direction === 'desc') {
-				$sign = -1;
-			}
-
-			$entries[] = ['as' => $column, 'sign' => $sign];
+	/**
+	 * One ordering entry as `{as, sign}`: a column key sorts descending, `{as, direction}` as it says.
+	 *
+	 * @param mixed $entry A column key or `{as, direction}`.
+	 *
+	 * @return array{as: string, sign: int}
+	 *
+	 * @throws InvalidArgumentException When the entry is neither a column key nor `{as, direction}`.
+	 */
+	private static function entry(mixed $entry): array {
+		$column    = $entry;
+		$direction = 'desc';
+		if (is_array($entry) === true) {
+			$column    = ($entry['as'] ?? null);
+			$direction = ($entry['direction'] ?? 'desc');
 		}
 
-		return $entries;
-	}//end entries()
+		if (is_string($column) === false || $column === '' || in_array($direction, ['asc', 'desc'], true) === false) {
+			throw new InvalidArgumentException('`orderBy` entries MUST be a column key or `{as, direction}` with `asc` or `desc`.');
+		}
+
+		return ['as' => $column, 'sign' => self::SIGNS[$direction]];
+	}//end entry()
 
 	/**
 	 * Two groups compared column by column, then by key ascending.

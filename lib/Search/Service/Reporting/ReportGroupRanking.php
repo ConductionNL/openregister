@@ -127,13 +127,25 @@ final class ReportGroupRanking {
 				continue;
 			}
 
-			if (isset($section[$option]) === true && in_array(needle: $section[$option], haystack: $allowed, strict: true) === false) {
+			if (self::isAllowedChoice(value: ($section[$option] ?? null), allowed: $allowed) === false) {
 				return sprintf('`%s` MUST be one of: %s', $option, implode(', ', $allowed));
 			}
 		}
 
 		return null;
 	}//end choiceProblem()
+
+	/**
+	 * Whether an option is left out or set to one of its allowed values.
+	 *
+	 * @param mixed             $value   The option's value, null when left out.
+	 * @param array<int, mixed> $allowed The allowed values.
+	 *
+	 * @return bool
+	 */
+	private static function isAllowedChoice(mixed $value, array $allowed): bool {
+		return $value === null || in_array(needle: $value, haystack: $allowed, strict: true) === true;
+	}//end isAllowedChoice()
 
 	/**
 	 * What is wrong with `limit`, or null.

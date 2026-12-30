@@ -92,18 +92,28 @@ class ProcessingAnnotationValidator {
 
 		$messages = [];
 		foreach (['rechtsgrond', 'legalBasis'] as $field) {
-			$basis = ($entry[$field] ?? null);
-			if ($basis === null || $basis === '') {
-				continue;
-			}
-
-			if (in_array(needle: $this->normalised(basis: $basis), haystack: self::LEGAL_BASES, strict: true) === false) {
+			if ($this->isKnownBasis(basis: ($entry[$field] ?? null)) === false) {
 				$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', self::LEGAL_BASES) . '.';
 			}
 		}
 
 		return $messages;
 	}//end legalBasisFaults()
+
+	/**
+	 * Whether a legal basis field is left empty or names a basis of the vocabulary.
+	 *
+	 * @param mixed $basis The declared value, null when the field is absent.
+	 *
+	 * @return bool
+	 */
+	private function isKnownBasis(mixed $basis): bool {
+		if ($basis === null || $basis === '') {
+			return true;
+		}
+
+		return in_array(needle: $this->normalised(basis: $basis), haystack: self::LEGAL_BASES, strict: true);
+	}//end isKnownBasis()
 
 	/**
 	 * A legal basis as the vocabulary writes it: lower case, with underscores for hyphens.

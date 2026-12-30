@@ -55,9 +55,8 @@ class ReportObjectMetrics {
 	/**
 	 * The SUMPRODUCT of two number fields per value of `groupBy`, with the caller's rights.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $call    `{filter, args: {factors}}`.
-	 * @param string               $groupBy The field the groups are on.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, args: {factors}, groupBy}`: groupBy is the field the groups are on.
 	 *
 	 * @return array<string, float> The sum by group key.
 	 *
@@ -66,8 +65,8 @@ class ReportObjectMetrics {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function productsByGroup(ReportSectionSource $source, array $call, string $groupBy): array {
-		return $this->products->sumByGroup(source: $source, call: $call, groupBy: $groupBy);
+	public function productsByGroup(ReportSectionSource $source, array $call): array {
+		return $this->products->sumByGroup(source: $source, call: $call);
 	}//end productsByGroup()
 
 	/**

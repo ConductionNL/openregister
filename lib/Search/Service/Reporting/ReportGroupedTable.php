@@ -141,13 +141,8 @@ final class ReportGroupedTable {
 	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed.
 	 */
 	private static function calculated(array $entry, int $position): array {
-		$expression = $entry['expression'];
-		if (is_string($expression) === false || trim($expression) === '') {
-			throw new InvalidArgumentException('A calculated metric MUST have an `expression`.');
-		}
-
-		new ReportMetricExpression(expression: $expression);
-		$alias = (string)($entry['as'] ?? 'calculated_'.$position);
+		$expression = self::parsedExpression(entry: $entry);
+		$alias      = (string)($entry['as'] ?? 'calculated_'.$position);
 
 		return [
 			'metric'     => self::EXPRESSION,
@@ -158,6 +153,25 @@ final class ReportGroupedTable {
 			'decimals'   => max(0, min(6, (int)($entry['decimals'] ?? 1))),
 		];
 	}//end calculated()
+
+	/**
+	 * The entry's expression, parsed once so a bad one is refused before anything is read.
+	 *
+	 * @param array<string, mixed> $entry The listed entry, with its `expression`.
+	 *
+	 * @return string The expression.
+	 *
+	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed.
+	 */
+	private static function parsedExpression(array $entry): string {
+		$expression = $entry['expression'];
+		if (is_string($expression) === false || trim($expression) === '') {
+			throw new InvalidArgumentException('A calculated metric MUST have an `expression`.');
+		}
+
+		new ReportMetricExpression(expression: $expression);
+		return $expression;
+	}//end parsedExpression()
 
 	/**
 	 * The entry's metric, one the engine knows.
