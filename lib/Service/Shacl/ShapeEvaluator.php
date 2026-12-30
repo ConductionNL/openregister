@@ -205,20 +205,35 @@ final class ShapeEvaluator {
 	private function violations(array $shape, ConstraintInput $input): array {
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
+			$context = ['focus' => $input->focus()->toRdfPhp(), 'component' => $iri, 'shape' => $shape];
 			foreach ($this->registry->component(iri: $iri)->validate($input, $parameters) as $value) {
-				$results[] = new ShaclResult(
-					focusNode: $input->focus()->toRdfPhp(),
-					component: $iri,
-					shape: $shape['id'],
-					severity: $shape['targets']['severity'],
-					path: $shape['path'],
-					value: $value?->toRdfPhp(),
-				);
+				$results[] = $this->result(context: $context, value: $value);
 			}
 		}
 
 		return $results;
 	}//end violations()
+
+	/**
+	 * One validation result.
+	 *
+	 * @param array{focus: array<string, mixed>, component: string, shape: array<string, mixed>} $context The focus node, component IRI and shape.
+	 * @param Resource|Literal|null                                                              $value   The offending value, or null.
+	 *
+	 * @return ShaclResult
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private function result(array $context, Resource|Literal|null $value): ShaclResult {
+		return new ShaclResult(
+			focusNode: $context['focus'],
+			component: $context['component'],
+			shape: $context['shape']['id'],
+			severity: $context['shape']['targets']['severity'],
+			path: $context['shape']['path'],
+			value: $value?->toRdfPhp(),
+		);
+	}//end result()
 
 	/**
 	 * The results of one `sh:property` shape on each value node, one level deeper.
