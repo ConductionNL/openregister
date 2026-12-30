@@ -2088,7 +2088,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private static function profileMaskForms(?array $profile): ?array {
 		// A missing profile has no method, so it is no `mask` profile either.

@@ -639,7 +639,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<int, Task> The open tasks, ascending by id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	#[\Override]
 	public function findOpenAssignedTo(string $uid, int $afterId, int $limit): array {
@@ -1107,7 +1107,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, int> Task count keyed by node id; nodes without tasks are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
 	public function countInboxByNode(TaskInboxCriteria $criteria, string $organisation): array {
@@ -1132,7 +1132,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, int> Task count keyed by flow id; flows without tasks are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
 	 */
 	#[\Override]
 	public function countInboxByFlow(TaskInboxCriteria $criteria, array $flowIds, string $organisation): array {
@@ -1164,7 +1164,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
 	public function finishedByNodeInWindow(string $flowId, FlowRunWindow $window): array {
@@ -1278,7 +1278,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	private function applyFlowFilter(IQueryBuilder $qb, ?string $flowId): void {
 		if ($flowId === null) {
@@ -1434,7 +1434,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, int> Open task count keyed by flow id, the largest first.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	#[\Override]
 	public function countOpenByFlow(?DateTime $overdueAt): array {

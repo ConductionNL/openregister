@@ -171,7 +171,6 @@
   "lib/Command/DocumentStoreMoveCommand.php -> lib/Command/Support/CommandOptions.php",
   "lib/Command/PruneRetiredSchemasCommand.php -> lib/Command/Support/CommandOptions.php",
   "lib/Command/PurgeObjectCommand.php -> lib/Command/Support/CommandOptions.php",
-  "lib/Controller/AgentsController.php -> lib/Mcp/Service/ToolRegistryInterface.php",
   "lib/Controller/ArchivalController.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/AuditTrailController.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Controller/CalendarFeedController.php -> lib/Controller/Support/TrimmedRequestParam.php",

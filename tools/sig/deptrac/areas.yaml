@@ -2012,6 +2012,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deletion/ApprovedObjectDeleter[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/CascadeDependantTiming[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/CascadeEvidenceReader[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/CascadeItemFactory[.]php$'
@@ -6564,6 +6566,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeoplePlan[.]php$'
         - type: directory
+          value: 'lib/Service/ExampleSet/ExampleSetPeopleRefusals[.]php$'
+        - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeopleRemoval[.]php$'
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeopleRun[.]php$'
@@ -8528,6 +8532,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteMetadata[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteObjectSweep[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NotePoster[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'
@@ -8965,6 +8971,8 @@ deptrac:
           value: 'lib/Service/File/PdfScanPage[.]php$'
         - type: directory
           value: 'lib/Service/File/PdfTextLayerWords[.]php$'
+        - type: directory
+          value: 'lib/Service/File/PdfTextLineWidths[.]php$'
         - type: directory
           value: 'lib/Service/File/PostedFileContent[.]php$'
         - type: directory
@@ -10048,7 +10056,7 @@ deptrac:
         - type: directory
           value: 'lib/Collaboration/[^/]*$'
         - type: directory
-          value: 'lib/Controller/(AgentsController|ChatController|ChatHealthController|ChatStreamController|ConversationController|ObjectCollectionsController)[.]php$'
+          value: 'lib/Controller/(AgentsController|ChatController|ChatHealthController|ChatStreamController|ConversationController|ObjectCollectionsController|SupportDiagnosticsController|SupportLogController)[.]php$'
         - type: directory
           value: 'lib/Controller/Settings/LoadSheddingSettingsController[.]php$'
         - type: directory
@@ -10087,6 +10095,10 @@ deptrac:
           value: 'lib/Controller/Support/NewConversationRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectCollectionsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SupportDiagnosticsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SupportLogControllerServices[.]php$'
         - type: directory
           value: 'lib/Dashboard/DashboardLeafScripts[.]php$'
         - type: directory
@@ -10133,6 +10145,8 @@ deptrac:
           value: 'lib/Service/(ActionRightsCatalogue|ActionRightsCatalogueInterface|OpenRegisterActionAuthService|PlatformServiceBindings|PlatformServiceRegistrar)[.]php$'
         - type: directory
           value: 'lib/Service/ApiCaller/[^/]*$'
+        - type: directory
+          value: 'lib/Service/BugReport/[^/]*$'
         - type: directory
           value: 'lib/Service/Chat/[^/]*$'
         - type: directory

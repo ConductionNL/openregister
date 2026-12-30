@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -40,6 +40,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
@@ -331,7 +332,7 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 		foreach ($plan['cast']['people'] as $key => $person) {
 			$this->assertStringEndsWith('@zuiddrecht.example', $person['email'], $key);
 			if (isset($person['bsn']) === true) {
-				$this->assertTrue(ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
+				$this->assertTrue(ExampleSetPeopleRefusals::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
 				$this->assertStringStartsWith('99999', $person['bsn'], $key);
 			}
 		}

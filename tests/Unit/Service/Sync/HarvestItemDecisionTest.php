@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * The D-7 decision table row by row, the D-8 strategies with the real
  * decision-table evaluator, and protected fields and provenance.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]

@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ConfigurationDeployment;
 
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -20,9 +21,8 @@ use ReflectionMethod;
  * The key tables ConfigurationKeyRegistry reads from configuration-keys.json:
  * every declared key has one of the registry's TYPE_* shapes, every reserved
  * key gives a reason, and every open prefix ends in a dot.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationKeyRegistry::class)]
 class ConfigurationKeysFileTest extends TestCase {
 
 	/**
