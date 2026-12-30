@@ -4978,7 +4978,7 @@
   "lib/Notifications/Db/WatcherMapper.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 112, "s": [0, 0, 0], "sha": "d32663820ae2"},
   "lib/Notifications/Db/WatcherMapperInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "d94754838d7a"},
   "lib/Notifications/Db/WatcherWritesInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f5f802678f9c"},
-  "lib/Notifications/Listener/ActivityEventListener.php": {"c": [26, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 30, "s": [26, 0, 0], "sha": "266016107ef7"},
+  "lib/Notifications/Listener/ActivityEventListener.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 39, "s": [16, 0, 0], "sha": "d5b22ed6de02"},
   "lib/Notifications/Listener/GraphQLSubscriptionListener.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 20, "s": [0, 0, 0], "sha": "e57523a4a4fc"},
   "lib/Notifications/Listener/NotificationDeclarationCheckListener.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 18, "s": [0, 0, 0], "sha": "3f7600334963"},
   "lib/Notifications/Listener/NotificationDedupeAnnotationSyncListener.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 52, "s": [0, 0, 0], "sha": "ecaa22161f53"},
