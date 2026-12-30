@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test pinning the ETag ContextsController derives from a register and
+ * Golden test pinning the ETag ContextsController (through SchemaDocumentAccess) derives from a register and
  * its schemas' update stamps.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,7 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
-use OCA\OpenRegister\Controller\ContextsController;
+use OCA\OpenRegister\Controller\Support\SchemaDocumentAccess;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
@@ -25,8 +25,8 @@ use ReflectionClass;
 class ContextsEtagGoldenTest extends TestCase {
 
 	private static function etag(Register $register, array $schemas): string {
-		$reflection = new ReflectionClass(ContextsController::class);
-		return $reflection->getMethod('buildEtag')->invoke($reflection->newInstanceWithoutConstructor(), $register, $schemas);
+		$access = (new ReflectionClass(SchemaDocumentAccess::class))->newInstanceWithoutConstructor();
+		return $access->etag($register, $schemas);
 	}
 
 	private static function schema(int $id, ?int $updated): Schema {
