@@ -102,6 +102,8 @@ final class VirtualCalculationQuery
 	 * @param array<string, mixed>|null $properties The schema's properties.
 	 *
 	 * @return VirtualCalculationFilters
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	private function filtersOf(?array $properties): VirtualCalculationFilters
 	{
@@ -115,6 +117,8 @@ final class VirtualCalculationQuery
 	 * @param IQueryBuilder $qb The query.
 	 *
 	 * @return TemporalPredicateSql
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	private function sqlOn(IQueryBuilder $qb): TemporalPredicateSql
 	{
