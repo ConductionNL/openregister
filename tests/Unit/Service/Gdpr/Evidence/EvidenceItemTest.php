@@ -1,56 +1,99 @@
 <?php
 
 /**
- * An evidence item exposes what it holds and leaves its payload out of the evidence record.
+ * Unit tests for EvidenceItem
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\Gdpr\Evidence
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * @version GIT: <git-id>
  *
- * @link https://www.OpenRegister.app
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Evidence;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceItem;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-class EvidenceItemTest extends TestCase {
+/**
+ * Pins a harvested evidence item: what it keeps, its default status and
+ * payload, and the record shape it writes into a case's `evidence` list.
+ */
+#[CoversClass(EvidenceItem::class)]
+final class EvidenceItemTest extends TestCase {
 
-	public function testAnItemIsCollectedWithoutPayloadByDefault(): void {
-		$item = new EvidenceItem('mail-1', 'abc123');
+	/**
+	 * The three statuses are the strings the case's evidence records carry.
+	 *
+	 * @return void
+	 */
+	public function testStatusConstantsAreTheRecordedStrings(): void {
+		$this->assertSame('collected', EvidenceItem::STATUS_COLLECTED);
+		$this->assertSame('pending', EvidenceItem::STATUS_PENDING);
+		$this->assertSame('failed', EvidenceItem::STATUS_FAILED);
+	}//end testStatusConstantsAreTheRecordedStrings()
 
-		$this->assertSame('mail-1', $item->getSourceId());
-		$this->assertSame('abc123', $item->getContentHash());
+	/**
+	 * An item built with only a source and a hash is collected and has no payload.
+	 *
+	 * @return void
+	 */
+	public function testDefaultsAreCollectedWithoutPayload(): void {
+		$item = new EvidenceItem(sourceId: 'files', contentHash: 'sha256:abc');
+
+		$this->assertSame('files', $item->getSourceId());
+		$this->assertSame('sha256:abc', $item->getContentHash());
 		$this->assertSame(EvidenceItem::STATUS_COLLECTED, $item->getStatus());
 		$this->assertSame([], $item->getPayload());
-	}
+	}//end testDefaultsAreCollectedWithoutPayload()
 
-	public function testTheEvidenceRecordCarriesTheSourceHashAndStatusButNotThePayload(): void {
-		$item = new EvidenceItem('file-9', 'def456', EvidenceItem::STATUS_FAILED, ['body' => 'personal data']);
+	/**
+	 * The getters return the status and payload the item was given.
+	 *
+	 * @return void
+	 */
+	public function testGettersReturnWhatWasGiven(): void {
+		$payload = ['subject' => 'p-1', 'pages' => 3];
+		$item    = new EvidenceItem(
+			sourceId: 'crm',
+			contentHash: 'sha256:def',
+			status: EvidenceItem::STATUS_FAILED,
+			payload: $payload
+		);
 
-		$this->assertSame(['body' => 'personal data'], $item->getPayload());
+		$this->assertSame('crm', $item->getSourceId());
+		$this->assertSame('sha256:def', $item->getContentHash());
+		$this->assertSame(EvidenceItem::STATUS_FAILED, $item->getStatus());
+		$this->assertSame($payload, $item->getPayload());
+	}//end testGettersReturnWhatWasGiven()
+
+	/**
+	 * The evidence record holds the source, hash and status, in that order, and never the payload.
+	 *
+	 * @return void
+	 */
+	public function testEvidenceRecordLeavesThePayloadOut(): void {
+		$item = new EvidenceItem(
+			sourceId: 'mail',
+			contentHash: 'sha256:123',
+			status: EvidenceItem::STATUS_PENDING,
+			payload: ['body' => 'personal data']
+		);
+
 		$this->assertSame(
-			['sourceId' => 'file-9', 'contentHash' => 'def456', 'status' => 'failed'],
+			['sourceId' => 'mail', 'contentHash' => 'sha256:123', 'status' => 'pending'],
 			$item->toEvidenceRecord()
 		);
-	}
-
-	public function testThePendingStatusIsKept(): void {
-		$item = new EvidenceItem('note-3', '0', EvidenceItem::STATUS_PENDING);
-
-		$this->assertSame('pending', $item->getStatus());
-		$this->assertSame('pending', $item->toEvidenceRecord()['status']);
-	}
-}
+	}//end testEvidenceRecordLeavesThePayloadOut()
+}//end class
