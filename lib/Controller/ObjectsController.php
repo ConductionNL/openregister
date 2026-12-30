@@ -423,8 +423,7 @@ class ObjectsController extends Controller implements
 			return null;
 		}
 
-		$scope = self::numericRegisterScope(show: $show);
-		if ($scope !== null && (int)$deleted->getRegister() !== $scope) {
+		if (self::outsideUrlRegister(show: $show, object: $deleted) === true) {
 			// The register in the URL bounds the answer: a trashed object of another register stays a plain miss.
 			return null;
 		}
@@ -458,6 +457,20 @@ class ObjectsController extends Controller implements
 			return [];
 		}
 	}//end trashedContext()
+
+	/**
+	 * Whether the object lives in another register than the numeric one named in the URL.
+	 *
+	 * @param ObjectShow   $show   The identifier and the register named in the URL.
+	 * @param ObjectEntity $object The object found.
+	 *
+	 * @return bool True when the URL names a register the object is not in.
+	 */
+	private static function outsideUrlRegister(ObjectShow $show, ObjectEntity $object): bool {
+		$scope = self::numericRegisterScope(show: $show);
+
+		return $scope !== null && (int)$object->getRegister() !== $scope;
+	}//end outsideUrlRegister()
 
 	/**
 	 * The register named in the URL as an id scope, or null when it is not numeric.
