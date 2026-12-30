@@ -2932,6 +2932,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T02:21:28Z dd-5 end ConductionNL/openregister#17037 coverage slices #21952 AlbumLinkRun, #21963 SchemaAnnotation, #21969 ResultWindow; locks released
 - 2026-12-30T02:21:28Z dd-5 run-end 41m reason:other: review queue held by siblings, three coverage slices up, too little time for a fourth stories:ConductionNL/openregister#21356,ConductionNL/openregister#17037
 2026-12-30T01:49:29Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:31:07Z dd-6 end ConductionNL/openregister#21167 conflict merged (component-map rows kept), tests green, FIXED; openregister#21944 APPROVE; openregister#21400 CHANGES (superseded by #21111 on feature/refactoring)
+- 2026-12-30T02:31:07Z dd-6 run-end 42m reason:other: three reviews posted, rest of the review queue held by siblings; CredentialBrokerService phpmd slice of #18065 checked (coupling 33, not stale) and released for lack of time stories:ConductionNL/openregister#21167,ConductionNL/openregister#21944,ConductionNL/openregister#21400
 2026-12-30T01:56:38Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:14:48Z dd-4 end ConductionNL/openregister#17037 conflicts merged on own PRs #19802 #20181 #20957; #18556 closed as superseded by #21111; #18820 put on hold (needs rebuild on the stream's split); reviews APPROVE stackiq#3659 #3660; nine coverage slice PRs #21934 #21940 #21943 #21945 #21946 #21948 #21954 #21956 #21959; new story #21939
 - 2026-12-30T02:14:48Z dd-4 run-end 39m reason:other: own PRs' conflicts, two reviews and coverage slices for the full run stories:ConductionNL/openregister#17037,ConductionNL/openregister#21939,ConductionNL/openregister#16983,ConductionNL/openregister#19397,ConductionNL/openregister#20745,ConductionNL/stackiq#3462
@@ -2939,4 +2941,21 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T02:14:33Z dd-8 end ConductionNL/openregister#21926 AVG page declared as a tabbed dashboard on feature/21926/declarative-pages-avg (277dc58a1); widgets, downloads and AvgIndex removal next, claim kept. #21865 retitled: its only remaining diff is the NameListTest DataProvider import on feature/refactoring
 - 2026-12-30T02:14:33Z dd-8 run-end 40m reason:other: review queue held by siblings, own PRs waiting on reviewers; story continued with claim kept stories:ConductionNL/openregister#21926,ConductionNL/openregister#21865
 2026-12-30T02:14:20Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:29:56Z dd-7 end ConductionNL/openregister#20915 gate-122 fixed at 1ad447fc; ratchet design question posted on #17844 (needs-ruben), PR on hold
+2026-12-30T02:29:56Z dd-7 end ConductionNL/filinq#3084 four test slices up for review: filinq#3454 #3455 #3456 #3457; remaining class gaps already in another dd PR
+- 2026-12-30T02:29:56Z dd-7 run-end 33m reason:other: remaining slices of the coverage story held by sibling PRs stories:ConductionNL/openregister#20915,ConductionNL/openregister#17844,ConductionNL/openregister#21667,ConductionNL/filinq#3084
 2026-12-30T02:21:31Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:28:13Z dd-3 start
+pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:35:43Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:42:31Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:49:15Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:56:29Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:58:06Z dd-2 end ConductionNL/openregister#18065 broker split steps 1-2 done on feature/18065/credential-broker-guards (no PR yet), PRs #21979 #21981 opened, reviews #21977 #21978 #21989 approved
+- 2026-12-30T02:58:06Z dd-2 run-end 37m reason:other: broker split continues next run, slice lock held stories:ConductionNL/openregister#18065,ConductionNL/openregister#17037
+2026-12-30T02:59:43Z dd-3 end ConductionNL/integriq#5687 PR integriq#5914 fixes the promotion's 36 PHPUnit 13 errors into feature/test-coverage
+2026-12-30T02:59:43Z dd-3 end ConductionNL/portaliq#5264 rendered signed in with invoices; PR portaliq#5927 adds the Acties download for papers; follow-up story portaliq#5928; claim kept
+- 2026-12-30T02:59:43Z dd-3 run-end 31m reason:story-done-next-taken stories:ConductionNL/integriq#5687,ConductionNL/portaliq#5264,ConductionNL/portaliq#5928
+2026-12-30T03:00:53Z dd-1 end ConductionNL/openregister#21767 merged main into feature/refactoring twice (11+4 conflicts), coverage architecture test green on the stream; #19871 conflict resolved (FIXED); main red fixed in #22001
+- 2026-12-30T03:00:53Z dd-1 run-end 46m reason:other: 45 minutes used stories:ConductionNL/openregister#21767,ConductionNL/openregister#19871,ConductionNL/openregister#22001
+2026-12-30T03:03:27Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -275,3 +275,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T00:48:20Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T01:31:28Z cc-2 end reviews: approved learniq#4146 openregister#19871 shillinq#4869 shillinq#5051 stackiq#3658 stackiq#3661 openregister#21921 openregister#21920 openregister#21913 openregister#21432; fixed+handed back stackiq#3540 launchpad#5118 launchpad#5150
 - 2026-12-30T01:31:28Z cc-2 run-end 43m reason:other: auto mode refused one review post (stackiq#3665, claim released), run ended there stories:none
+2026-12-30T02:46:52Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
