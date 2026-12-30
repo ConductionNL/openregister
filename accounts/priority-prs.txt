@@ -1,5 +1,8 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/filinq#3471  # snapshot refactoring promotion (Ruben 30 Dec)
+ConductionNL/portaliq#5974  # snapshot refactoring promotion (Ruben 30 Dec)
+ConductionNL/hermiq#3080  # snapshot refactoring promotion (Ruben 30 Dec)
 ConductionNL/opencatalogi#4180  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/integriq#5950  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/opencatalogi#4166  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
@@ -19,7 +22,7 @@ ConductionNL/keepiq#3040  # refactoring promotion (Ruben 29 Dec: promote before 
 ConductionNL/hermiq#3038  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/humaniq#2119  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/planninq#2009  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/openregister#21767  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
+ConductionNL/openregister#22291  # snapshot refactoring promotion (Ruben approves it himself, 30 Dec)
 ConductionNL/launchpad#5181  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/pipelinq#6527  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/openregister#21530  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
