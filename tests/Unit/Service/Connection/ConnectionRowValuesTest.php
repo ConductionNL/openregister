@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Connection;
 
 use OCA\OpenRegister\Service\Connection\ConnectionRowValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The values the connection health report reads from its rows.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionRowValues
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionRowValues::class)]
 final class ConnectionRowValuesTest extends TestCase {
 
 	/**
