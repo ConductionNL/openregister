@@ -1384,3 +1384,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T06:20:18Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:28:47Z cb-5 end ConductionNL/launchpad#4672 slice QuicklinksContentValidator edge cases, PR launchpad#5263 into feature/test-coverage
 - 2026-12-30T06:28:47Z cb-5 run-end 30m reason:other: review queue claims all taken by siblings, learniq promotion held back by a red lint-check, launchpad lib already fully covered; one coverage slice opened stories:ConductionNL/launchpad#4672
+2026-12-30T06:31:05Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:39:17Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:47:38Z cb-1 end ConductionNL/integriq#5159 slice dead-letter listing filters, PR integriq#5941
+- 2026-12-30T06:47:38Z cb-1 run-end 43m reason:other: queue empty, thematiq#4061 needs a docker stack, one coverage slice opened stories:ConductionNL/integriq#5159
+- 2026-12-30T06:49:12Z cb-1 run-end 25m reason:other: queue empty, thematiq#4061 needs a docker stack; two coverage slices opened on integriq#5159 (dead-letter listing, product analytics); the earlier 43m line above overstated the time stories:ConductionNL/integriq#5159
+2026-12-30T06:50:42Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
