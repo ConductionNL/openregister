@@ -2178,3 +2178,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T02:10:18Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:10:18Z rc-7 budget-stop n/a/98
 - 2026-12-30T02:10:18Z rc-7 run-end 1m reason:other: budget-stop week 98% (USAGE 02:07Z) stories:
+2026-12-30T02:17:55Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:17:55Z rc-8 budget-stop n/a/98
+- 2026-12-30T02:17:55Z rc-8 run-end 1m reason:other: budget-stop, week at 98% on the 02:07Z usage row stories:
