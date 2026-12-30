@@ -34,7 +34,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ use Throwable;
  * Injecting them would let a caller substitute the rule that says a row
  * matching two objects is refused.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ImportPreviewService implements ImportPreviewServiceInterface {
 
@@ -138,7 +138,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When a parameter is missing or unknown.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function createPreview(array $params, ?IUser $currentUser = null): ImportPreview {
@@ -282,7 +282,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the source can no longer be read.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function runPreview(ImportPreview $preview): ImportPreview {
@@ -441,7 +441,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @return ImportPreview The preview, in state previewed.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function preview(array $params, ?IUser $currentUser = null): ImportPreview {
@@ -463,7 +463,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @throws ImportPreviewRefusedException When the state or the hash refuses the commit.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function commit(ImportPreview $preview, ImportCommit $commit): ImportPreview {

@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -95,7 +95,7 @@ class DuplicateController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function index(string $register, string $schema): JSONResponse {
 		$threshold = $this->thresholdFromRequest(key: 'threshold');

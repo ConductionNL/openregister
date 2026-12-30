@@ -70,18 +70,30 @@ class TimeseriesDateRangeFilter {
 			return $filter;
 		}
 
+		$this->assertNotBucketed(input: $input);
+		$this->assertDateField(schema: $schema, field: $dateField);
+		$period = $this->period(input: $input, field: $dateField);
+
+		return $this->withPeriod(filter: $filter, period: $period);
+	}//end apply()
+
+	/**
+	 * A date range bounds a plain count only: a bucketed count bounds `field` itself.
+	 *
+	 * @param array<string, mixed> $input The raw request shape.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an `interval` is given too.
+	 */
+	private function assertNotBucketed(array $input): void {
 		$interval = ($input['interval'] ?? null);
 		if ($interval !== null && $interval !== '') {
 			throw new InvalidArgumentException(
 				'`dateField` bounds a count that is not bucketed; with `interval` the period applies to `field` itself'
 			);
 		}
-
-		$this->assertDateField(schema: $schema, field: $dateField);
-		$period = $this->period(input: $input, field: $dateField);
-
-		return $this->withPeriod(filter: $filter, period: $period);
-	}//end apply()
+	}//end assertNotBucketed()
 
 	/**
 	 * The field must be a declared date or date-time property, or a metadata date column.

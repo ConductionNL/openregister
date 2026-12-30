@@ -99,7 +99,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectPreviewInterface $formatter,

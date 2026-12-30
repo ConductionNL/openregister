@@ -2590,7 +2590,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return string|null The key, or null when the object has no identifier.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
@@ -4244,7 +4244,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return bool True when the reader may manage the object.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function mayManage(ObjectEntity $entity, ?string $owner): bool {
 		try {

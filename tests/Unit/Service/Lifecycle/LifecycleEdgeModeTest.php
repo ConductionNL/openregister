@@ -15,13 +15,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeQuestion;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputs;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode
@@ -91,4 +95,38 @@ final class LifecycleEdgeModeTest extends TestCase {
 		self::assertSame(['status' => 'open'], $asked->object);
 		self::assertSame(['reason', 'note'], $asked->forAction(action: 'close')->declaredInputs());
 	}
+
+	/**
+	 * With a resolver, the edges of the object's one definition replace the annotation's transitions.
+	 *
+	 * @return void
+	 */
+	public function testWithAResolverTheDefinitionsEdgesAreTheTransitions(): void {
+		$template = new ObjectEntity();
+		$template->setUuid('tpl-1');
+		$template->setRegister('5');
+		$template->setObject(['caseType' => 'ct-1', 'transitions' => json_encode([['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b']])]);
+
+		$store = $this->createMock(ObjectOperationsInterface::class);
+		$store->method('findAll')->willReturn([$template]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($store);
+		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class));
+
+		$case = new ObjectEntity();
+		$case->setRegister('5');
+		$case->setObject(['caseType' => 'ct-1', 'status' => 'a']);
+		$edges = [
+			'schema' => 'workflowTemplate',
+			'match' => ['caseType' => 'caseType'],
+			'list' => 'transitions',
+			'keys' => ['from' => 'fromStatus', 'to' => 'toStatus'],
+		];
+
+		$mode = new LifecycleEdgeMode(resolver: $resolver, verdicts: null, userSession: $this->session(), inputs: new TransitionInputs());
+		$annotation = $mode->annotationFor(annotation: ['field' => 'status', 'edges' => $edges, 'transitions' => ['close' => []]], object: $case);
+
+		self::assertSame(['start'], array_keys($annotation['transitions']));
+		self::assertSame('status', $annotation['field']);
+	}//end testWithAResolverTheDefinitionsEdgesAreTheTransitions()
 }
