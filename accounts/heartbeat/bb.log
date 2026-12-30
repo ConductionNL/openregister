@@ -2450,3 +2450,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T08:19:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:25:18Z bb-4 run-end 27m reason:other: claimable work used, five refactor slices and one coverage slice opened; stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
 - 2026-12-30T08:29:28Z bb-4 run-end 26m reason:context-full stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
+2026-12-30T08:25:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
