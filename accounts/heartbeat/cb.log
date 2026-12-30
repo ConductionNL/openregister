@@ -1419,3 +1419,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T07:58:37Z cb-7 end ConductionNL/integriq#5159 reviews planninq#2023 portaliq#5944 decidiq#3528 approved; coverage slices integriq#5948 #5949; or#21761 phpcs red traced to main (fixed there)
 - 2026-12-30T07:58:37Z cb-7 run-end 40m reason:other: 45-minute run used down to the last minutes; next queue item a composer-lock conflict too big for the time left stories:ConductionNL/integriq#5159,ConductionNL/openregister#21663,ConductionNL/integriq#5783
 2026-12-30T07:58:22Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:11:10Z cb-1 run-end 33m reason:other: no further buildable work found (review post refused by auto mode once; correction of the 37m line above) stories:ConductionNL/keepiq#3055,ConductionNL/.github#1233
