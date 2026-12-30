@@ -248,12 +248,144 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame(expected: [['key' => 'false', 'value' => 1], ['key' => 'true', 'value' => 2]], actual: $result);
 	}
 
-	public function testAGroupedRelationSectionOnlyCounts(): void {
-		$groups = $this->relationGroups();
-		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+	private function ledgerLines(): ReportSectionSource {
+		$this->source->setProperties(
+			[
+				'person' => ['type' => 'string', '$ref' => 'people'],
+				'amount' => ['type' => 'number'],
+			]
+		);
+		$this->objects['cases'] = [
+			self::object(uuid: 'l1', data: ['person' => 'p-ann', 'amount' => 100.5]),
+			self::object(uuid: 'l2', data: ['person' => 'p-bob', 'amount' => 40]),
+			self::object(uuid: 'l3', data: ['person' => 'p-ann', 'amount' => 20]),
+			self::object(uuid: 'l4', data: ['person' => 'p-ann', 'amount' => 'n/a']),
+			self::object(uuid: 'l5', data: ['person' => null, 'amount' => 7]),
+			self::object(uuid: 'l6', data: ['person' => 'p-secret', 'amount' => 3]),
+		];
+		$this->objects['people'] = [
+			self::object(uuid: 'p-ann', data: ['department' => 'Sales']),
+			self::object(uuid: 'p-bob', data: ['department' => 'Finance']),
+		];
 
-		$this->expectException(InvalidArgumentException::class);
-		$groups->groups(source: $source, call: ['section' => ['groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'], 'filter' => []]);
+		return new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+	}
+
+	public function testASumPerRelatedValueAddsTheOwnFieldWithUnknownLast(): void {
+		$source = $this->ledgerLines();
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'];
+		$result = $this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => ['periodId' => 'p1']]);
+
+		self::assertSame(
+			expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 120.5], ['key' => 'unknown', 'value' => 10]],
+			actual: $result
+		);
+		self::assertSame(expected: ['person', 'amount'], actual: $this->reads[0]['fields']);
+		self::assertSame(expected: ['periodId' => 'p1'], actual: $this->reads[0]['filter']);
+		self::assertCount(expectedCount: 2, haystack: $this->reads);
+	}
+
+	public function testAvgMinAndMaxPerRelatedValueSkipValuesThatAreNoNumber(): void {
+		$source = $this->ledgerLines();
+		$values = [];
+		foreach (['avg', 'min', 'max'] as $metric) {
+			$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => $metric, 'field' => 'amount'];
+			$values[$metric] = array_column($this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => []]), 'value', 'key');
+		}
+
+		self::assertSame(expected: ['Finance' => 40.0, 'Sales' => 60.25, 'unknown' => 5.0], actual: $values['avg']);
+		self::assertSame(expected: ['Finance' => 40, 'Sales' => 20, 'unknown' => 3], actual: $values['min']);
+		self::assertSame(expected: ['Finance' => 40, 'Sales' => 100.5, 'unknown' => 7], actual: $values['max']);
+	}
+
+	public function testAGroupWithoutANumberHasNoAverageButAZeroSum(): void {
+		$source = $this->ledgerLines();
+		$this->objects['cases'] = [self::object(uuid: 'l1', data: ['person' => 'p-ann', 'amount' => null])];
+
+		$avg = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => 'avg', 'field' => 'amount'];
+		$sum = ['metric' => 'sum'] + $avg;
+
+		$groups = $this->relationGroups();
+
+		$averaged = $groups->groups(source: $source, call: ['section' => $avg, 'filter' => []]);
+
+		self::assertSame(expected: [['key' => 'Sales', 'value' => null]], actual: $averaged);
+		self::assertSame(expected: [['key' => 'Sales', 'value' => 0]], actual: $groups->groups(source: $source, call: ['section' => $sum, 'filter' => []]));
+	}
+
+	public function testASumPerRelatedValueSplitsByAColumnWithRowAndColumnTotals(): void {
+		$source = $this->ledgerLines();
+		$this->objects['cases'] = [
+			self::object(uuid: 'l1', data: ['person' => 'p-ann', 'amount' => 100, 'side' => 'debit']),
+			self::object(uuid: 'l2', data: ['person' => 'p-ann', 'amount' => 30, 'side' => 'credit']),
+			self::object(uuid: 'l3', data: ['person' => 'p-bob', 'amount' => 40, 'side' => 'credit']),
+			self::object(uuid: 'l4', data: ['person' => 'p-ann', 'amount' => 5, 'side' => 'debit']),
+			self::object(uuid: 'l5', data: ['person' => 'p-secret', 'amount' => 2, 'side' => 'debit']),
+		];
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'];
+
+		$pivot = $this->relationGroups()->pivot(source: $source, call: ['section' => $section, 'filter' => []]);
+
+		self::assertSame(expected: ['Finance', 'Sales', 'unknown'], actual: $pivot['rows']);
+		self::assertSame(expected: ['credit', 'debit'], actual: $pivot['columns']);
+		self::assertSame(
+			expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 135], ['key' => 'unknown', 'value' => 2]],
+			actual: $pivot['rowTotals']
+		);
+		self::assertSame(expected: [['key' => 'credit', 'value' => 70], ['key' => 'debit', 'value' => 107]], actual: $pivot['columnTotals']);
+		self::assertEqualsCanonicalizing(
+			expected: [
+				['row' => 'Sales', 'column' => 'debit', 'value' => 105],
+				['row' => 'Sales', 'column' => 'credit', 'value' => 30],
+				['row' => 'Finance', 'column' => 'credit', 'value' => 40],
+				['row' => 'unknown', 'column' => 'debit', 'value' => 2],
+			],
+			actual: $pivot['cells']
+		);
+		self::assertSame(expected: ['person', 'side', 'amount'], actual: $this->reads[0]['fields']);
+		self::assertCount(expectedCount: 2, haystack: $this->reads);
+	}
+
+	public function testAPivotOverARelationPathPutsTheListedRowsFirst(): void {
+		$source = $this->ledgerLines();
+		$section = [
+			'type' => 'grouped',
+			'groupBy' => 'person.department',
+			'columnBy' => 'side',
+			'rows' => ['Sales', 'Legal'],
+		];
+
+		$pivot = $this->relationGroups()->pivot(source: $source, call: ['section' => $section, 'filter' => []]);
+
+		self::assertSame(expected: ['Sales', 'Legal', 'Finance', 'unknown'], actual: $pivot['rows']);
+		self::assertSame(expected: [['key' => 'Sales', 'value' => 3], ['key' => 'Legal', 'value' => 0]], actual: array_slice($pivot['rowTotals'], 0, 2));
+	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function refusedRelationMetrics(): array {
+		return [
+			'another metric'          => [['metric' => 'count_distinct', 'field' => 'amount']],
+			'a sum without a field'   => [['metric' => 'sum']],
+			'a sum of an empty field' => [['metric' => 'sum', 'field' => '']],
+			'a sum over a relation'   => [['metric' => 'sum', 'field' => 'person.salary']],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedRelationMetrics')]
+	public function testARelationSectionWithAnUnsupportedMetricOrFieldIsRefusedBeforeReading(array $metric): void {
+		$source = $this->ledgerLines();
+
+		try {
+			$this->relationGroups()->groups(source: $source, call: ['section' => ['groupBy' => 'person.department'] + $metric, 'filter' => []]);
+			self::fail('The section was not refused');
+		} catch (InvalidArgumentException $exception) {
+			self::assertStringContainsString(needle: 'relation path', haystack: $exception->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: $this->reads);
 	}
 
 	public function testADateDifferenceMayReadADateThroughARelation(): void {

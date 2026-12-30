@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * guards its asserts on seeded data and is not admitted; this file has no
  * such guard.
  */
+
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
