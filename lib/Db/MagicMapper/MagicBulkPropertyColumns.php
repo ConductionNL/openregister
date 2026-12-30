@@ -70,18 +70,29 @@ class MagicBulkPropertyColumns {
 				continue;
 			}
 
-			$columnName = $this->sanitizeColumnName(name: $propertyName);
-			if (UntypedProperty::is(config: ($properties[$propertyName] ?? null)) === true) {
-				$columns[$columnName] = UntypedProperty::stored(value: match ($value) { '' => null, default => $value });
-				continue;
-			}
-
-			$format = ($properties[$propertyName]['format'] ?? null);
-			$columns[$columnName] = $this->columnValue(value: $value, propertyFormat: $format);
+			$columns[$this->sanitizeColumnName(name: $propertyName)] = $this->propertyColumn(value: $value, config: ($properties[$propertyName] ?? null));
 		}
 
 		return $columns;
 	}//end of()
+
+	/**
+	 * A property value under its schema definition: JSON text for an untyped property, else its column value.
+	 *
+	 * @param mixed $value  The property value.
+	 * @param mixed $config The property's schema definition, null when undeclared.
+	 *
+	 * @return mixed The column value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property, shared with the non-bulk path.
+	 */
+	private function propertyColumn(mixed $value, mixed $config): mixed {
+		if (UntypedProperty::is(config: $config) === true) {
+			return UntypedProperty::stored(value: match ($value) { '' => null, default => $value });
+		}
+
+		return $this->columnValue(value: $value, propertyFormat: ($config['format'] ?? null));
+	}//end propertyColumn()
 
 	/**
 	 * A property value as it is stored in its column.

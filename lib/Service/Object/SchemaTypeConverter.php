@@ -92,7 +92,8 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 		}
 
 		return match ($schemaType) {
-			'array', 'object' => $this->convertArrayOrObject(value: $value),
+			// A calendar range is stored and returned as its `{ start, end }` object.
+			'array', 'object', 'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'number' => $this->convertNumber(value: $value),
 			'integer' => $this->convertInteger(value: $value),
 			'boolean' => $this->convertBoolean(value: $value),
@@ -104,10 +105,8 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 			'color', 'recurrence' => $this->convertString(value: $value),
 			// A declared string reads back exactly as stored, JSON-looking text included.
 			'string' => $this->stringAsStored(value: $value),
-			// A calendar range is stored and returned as its `{ start, end }`
-			// object. An image is always read in its object form: a bare URL
+			// An image is always read in its object form: a bare URL
 			// stored before the save path normalised it reads as `{ url }`.
-			'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'image-url' => $this->convertImageUrl(value: $value),
 			self::UNTYPED => $this->untypedValue(value: $value),
 			default => $this->convertString(value: $value),

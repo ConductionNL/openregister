@@ -182,15 +182,7 @@ final class MagicColumnRetyper {
 
 		$retyped = [];
 		foreach ($sync->columns->storedAs(declaredType: 'json', liveTypes: array_merge(['text'], self::BOUNDED_STRING_TYPES)) as $columnName) {
-			$column = (new MagicColumnSql(isPostgres: true))->quote(name: $columnName);
-			$done   = $this->ddl->attempt(
-				sql: 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE JSON USING to_json(' . $column . ')',
-				failure: new MagicDdlFailure(
-					message: '[MagicMapper] Could not retype an untyped property\'s text column to JSON; its values keep the old read type',
-					context: ['tableName' => $sync->tableName, 'columnName' => $columnName]
-				)
-			);
-			if ($done === true) {
+			if ($this->retypeToJsonString(sync: $sync, columnName: $columnName) === true) {
 				$retyped[] = $columnName;
 				$this->logger->info(message: self::UNTYPED_RETYPED, context: ['tableName' => $sync->tableName, 'columnName' => $columnName]);
 			}
@@ -198,6 +190,26 @@ final class MagicColumnRetyper {
 
 		return $retyped;
 	}//end untypedJson()
+
+	/**
+	 * Retype one text column to JSON on PostgreSQL, each value becoming a JSON string.
+	 *
+	 * @param TableStructureSync $sync       The table sync.
+	 * @param string             $columnName The physical column.
+	 *
+	 * @return bool Whether the statement succeeded.
+	 */
+	private function retypeToJsonString(TableStructureSync $sync, string $columnName): bool {
+		$column = (new MagicColumnSql(isPostgres: true))->quote(name: $columnName);
+
+		return $this->ddl->attempt(
+			sql: 'ALTER TABLE ' . $sync->tableNameQuoted . ' ALTER COLUMN ' . $column . ' TYPE JSON USING to_json(' . $column . ')',
+			failure: new MagicDdlFailure(
+				message: '[MagicMapper] Could not retype an untyped property\'s text column to JSON; its values keep the old read type',
+				context: ['tableName' => $sync->tableName, 'columnName' => $columnName]
+			)
+		);
+	}//end retypeToJsonString()
 
 	/**
 	 * Widen length-bound string columns whose property now needs TEXT.
