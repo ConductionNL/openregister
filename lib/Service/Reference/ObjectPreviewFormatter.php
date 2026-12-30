@@ -88,7 +88,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
@@ -108,7 +108,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return array{registerId: int, schemaId: int, uuid: string}|null Parsed parts or null
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function parseReference(string $referenceText): ?array {
@@ -157,7 +157,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string[] Every canonical URL for this object, one per pattern
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function buildCanonicalUrls(ObjectRef $ref): array {
@@ -198,7 +198,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @return string Cache prefix based on register/schema/uuid, or the
 	 *                original text when it does not parse
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function resolveCachePrefix(string $referenceText): string {
@@ -221,7 +221,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return IReference|null The reference object or null on failure
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function buildReference(string $referenceText): ?IReference {
@@ -488,7 +488,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The schema title or fallback
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function resolveSchemaName(int $schemaId): string {
@@ -506,7 +506,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The register title or fallback
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function resolveRegisterName(int $registerId): string {
@@ -528,7 +528,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string|null The schema's icon reference, or null when unset/unknown
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveSchemaIconName(int $schemaId): ?string {
 		return $this->filledOrLogged(
@@ -582,7 +582,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *   lookup over a curated const map — the same pattern ObjectsProvider used
 	 *   inline before this was extracted.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function resolveMdiIconUrl(int $schemaId): ?string {
@@ -607,7 +607,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The resolved icon URL
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function resolveDeepLinkOrDefaultIconUrl(int $registerId, int $schemaId): string {
 		$iconUrl = $this->sources->deepLinkRegistry->resolveIcon(
@@ -628,7 +628,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string URL to the app icon
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function getAppIconUrl(): string {
@@ -640,7 +640,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The base URL, e.g. `https://cloud.example.com`
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	private function baseUrl(): string {
 		return rtrim($this->urlGenerator->getAbsoluteURL('/'), '/');
