@@ -293,6 +293,7 @@ The system MUST satisfy BIO (Baseline Informatiebeveiliging Overheid) audit logg
 - **GIVEN** a user creates, updates, or deletes an object
 - **WHEN** the operation completes
 - **THEN** an `AuditTrail` record MUST be created with: `user`, `userName`, `action`, `object`, `register`, `schema`, `changed` (diff), `ipAddress`, `session`, `created` timestamp
+- @e2e exclude covered by `tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testEveryMutationRowCarriesTheActorTheOriginAndTheObject` (phpunit); a create, an update and a delete each write a row with user, user name, action, object, register, schema, diff, IP address, request and moment; the session column is written but holds a digest only when PHP has a session, which a unit test does not
 
 #### Scenario: Audit trail is immutable
 @e2e exclude an HTTP contract (403 on modifying an audit trail entry via the API; the UI offers no edit) with no screen of its own; asserted by Newman
