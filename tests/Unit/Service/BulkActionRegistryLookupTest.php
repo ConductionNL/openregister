@@ -26,13 +26,13 @@ use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\BulkAction\ReversibleBulkActionInterface;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkActionRegistry
- * @uses   \OCA\OpenRegister\Event\BulkActionRegistrationEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkActionRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Event\BulkActionRegistrationEvent::class)]
 class BulkActionRegistryLookupTest extends TestCase
 {
     private function registry(): BulkActionRegistry

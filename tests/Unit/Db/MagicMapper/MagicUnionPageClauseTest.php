@@ -25,15 +25,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionPage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins limitClause() and batchQuery() of MagicUnionPage.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 class MagicUnionPageClauseTest extends TestCase {
 
 	/**

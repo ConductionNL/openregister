@@ -21,6 +21,8 @@ use OCP\IGroupManager;
 use OCP\ISession;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,12 +34,11 @@ use ReflectionProperty;
  * fetchActiveOrganisationFromDatabase(), per scenario, and the organisation it returns,
  * against fixtures/organisation-active-from-database-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\OrganisationService
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
 class OrganisationServiceActiveFromDatabaseGoldenTest extends TestCase {
 
 	/**

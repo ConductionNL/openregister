@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\SeedReferenceIndex;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,9 +33,8 @@ use Psr\Log\LoggerInterface;
  * blocks asked about. Every answer, the replaced objects and every log entry
  * (without its file and line) are compared with
  * fixtures/seed-reference-index-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\SeedReferenceIndex
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedReferenceIndex::class)]
 class SeedReferenceIndexGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/seed-reference-index-golden.json';
 

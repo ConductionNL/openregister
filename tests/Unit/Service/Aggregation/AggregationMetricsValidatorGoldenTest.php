@@ -24,16 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every error the validator can give, and the inputs it accepts, against a golden
  * recorded before validateEntry() was split.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationMetricsAnnotationValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricsDeclaration::class)]
 class AggregationMetricsValidatorGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/aggregation-metrics-validator.json';

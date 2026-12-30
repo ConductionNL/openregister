@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see PrincipalReference}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
 final class PrincipalReferenceTest extends TestCase {
 
 	/**

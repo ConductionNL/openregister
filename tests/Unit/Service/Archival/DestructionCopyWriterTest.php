@@ -25,18 +25,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\CopySealerInterface;
 use OCA\OpenRegister\Service\Archival\DestructionCopyWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The copy is written where it is asked, holds what a restore needs, and a
  * location that cannot take it is refused by name.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
- * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionCopyWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionCopyTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionCopyWriterTest extends TestCase {
 
 	private string $location = '';

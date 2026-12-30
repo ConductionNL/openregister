@@ -33,16 +33,16 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\EmailLinkReconciler
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses   \OCA\OpenRegister\Service\MailTableQueries
- * @uses \OCA\OpenRegister\Service\EntityLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\EmailLinkReconciler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\EntityLink::class)]
 class EmailLinkReconcilerTest extends TestCase {
 
 	/** @var array<int, array{0: int, 1: string}> Repointed links: link id => [message id, uid]. */

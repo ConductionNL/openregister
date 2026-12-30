@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Integration\PropertyReferenceValidationTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\PropertyReferenceValidationTrait
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\PropertyReferenceValidationTrait::class)]
 class PropertyReferenceValidationTraitTest extends TestCase {
 
 	/**

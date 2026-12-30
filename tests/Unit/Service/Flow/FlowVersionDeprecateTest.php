@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,19 +42,18 @@ use RuntimeException;
 
 /**
  * Tests for {@see FlowVersionService::deprecate()} and the failure path of {@see FlowVersionService::createDraft()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
- * @uses   \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowVersionDeprecateTest extends TestCase {
 
 	/**

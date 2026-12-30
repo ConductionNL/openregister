@@ -145,7 +145,7 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The active pack payload, or null.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Requirement: Detection configuration lives in the DSAR policy pack)
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.

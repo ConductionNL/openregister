@@ -20,16 +20,16 @@ use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
 use OCA\OpenRegister\Service\Archival\LegalHoldServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalDestruction
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalReview
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
 class ArchivalDecisionsTest extends TestCase {
 
 	/**

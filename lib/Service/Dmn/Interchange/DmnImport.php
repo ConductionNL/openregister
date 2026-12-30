@@ -442,7 +442,7 @@ final class DmnImport {
 			match (true) {
 				$this->dom->isDmn(element: $child, names: ['input']) => $table['inputs'][] = $columns->input(input: $child),
 				$this->dom->isDmn(element: $child, names: ['output']) => $table['outputs'][] = $columns->output(output: $child),
-				$this->dom->isDmn(element: $child, names: ['rule']) => $table['rules'][] = $columns->rule(rule: $child, key: $key, outputs: $table['outputs']),
+				$this->dom->isDmn(element: $child, names: ['rule']) => $table['rules'][] = $columns->rule(rule: $child, table: $table),
 				$this->dom->isDmn(element: $child, names: ['description', 'extensionElements']) => null,
 				default => $report->refuse(element: $this->dom->named(element: $child), reason: 'Not part of the decision table the evaluator runs.'),
 			};

@@ -17,6 +17,8 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\TransferObjectGatherer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -31,12 +33,11 @@ use RuntimeException;
  *
  * The file metadata is read by TransferObjectGatherer::filesOf(), which
  * touches no other collaborator than the checksum.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\TransferObjectGatherer
- * @uses \OCA\OpenRegister\Service\Edepot\PackagedFileChecksum
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferObjectGatherer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PackagedFileChecksum::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class EdepotTransferServiceFilesTest extends TestCase {
 
 	private string $path;

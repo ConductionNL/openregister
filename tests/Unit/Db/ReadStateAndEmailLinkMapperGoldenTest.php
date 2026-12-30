@@ -37,18 +37,18 @@ use OCA\OpenRegister\Db\ObjectReadStateMapper;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectReadStateMapper
- * @covers \OCA\OpenRegister\Db\EmailLinkMapper
- * @uses \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\Db\MailMessageKey
- * @uses \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Db\ObjectReadState\ReadStateScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EmailLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MailMessageKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState\ReadStateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ReadStateAndEmailLinkMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

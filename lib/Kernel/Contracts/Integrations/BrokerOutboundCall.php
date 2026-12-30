@@ -3,8 +3,8 @@
 /**
  * BrokerOutboundCall — the outbound HTTP call a broker call makes.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Credential
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Credential;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 /**
  * The method, provider-relative path, extra headers and raw body of a brokered outbound call.
