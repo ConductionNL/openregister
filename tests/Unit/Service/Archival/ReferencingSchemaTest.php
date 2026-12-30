@@ -24,10 +24,10 @@ final class ReferencingSchemaTest extends TestCase {
 		$schema   = new Schema();
 		$template = new ReferencingSchema(registerId: 0, schema: $schema, fieldName: 'zaak', additionalFieldNames: ['hoofdzaak']);
 		$placed   = $template->inRegister(registerId: 7);
-		$this->assertSame(7, $placed->registerId);
-		$this->assertSame($schema, $placed->schema);
-		$this->assertSame('zaak', $placed->fieldName);
-		$this->assertSame(['hoofdzaak'], $placed->additionalFieldNames);
-		$this->assertSame(0, $template->registerId, 'the template is left as it was');
+		$this->assertSame(expected: 7, actual: $placed->registerId);
+		$this->assertSame(expected: $schema, actual: $placed->schema);
+		$this->assertSame(expected: 'zaak', actual: $placed->fieldName);
+		$this->assertSame(expected: ['hoofdzaak'], actual: $placed->additionalFieldNames);
+		$this->assertSame(expected: 0, actual: $template->registerId, message: 'the template is left as it was');
 	}
 }

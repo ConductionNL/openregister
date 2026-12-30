@@ -28,6 +28,16 @@ describe('objectDetail page (#21663)', () => {
 		}))
 	})
 
+	it('lists the flow runs that changed the object in its body (#22418)', () => {
+		expect(page.config.bodyWidgets).toEqual([
+			expect.objectContaining({ id: 'flow-runs', type: 'object-flow-runs' }),
+		])
+		// No section title and no app component: the library widget draws its
+		// own heading, and nothing at all when no run changed the object.
+		expect(page.config.bodyWidgets[0].title).toBeUndefined()
+		expect(page.config.bodyWidgets[0].component).toBeUndefined()
+	})
+
 	it('leaves ObjectsIndex without a deep-link loader', () => {
 		const source = fs.readFileSync(path.join(__dirname, 'views/object/ObjectsIndex.vue'), 'utf8')
 		expect(source).not.toMatch(/loadFromRoute|openDeepLink|\$route\.params\.id/)

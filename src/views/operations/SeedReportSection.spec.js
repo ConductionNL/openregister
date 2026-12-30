@@ -100,6 +100,29 @@ describe('SeedReportSection', () => {
 		expect(vm.loaded).toBe(true)
 	})
 
+	it('says the directory is not configured when the server names none', async () => {
+		axios.get.mockResolvedValue({ data: { report: null, directory: null } })
+		const vm = section()
+
+		await vm.load()
+
+		expect(vm.report).toBeNull()
+		expect(vm.configured).toBe(false)
+	})
+
+	it('keeps a configured directory, also from a server that sends no directory', async () => {
+		axios.get.mockResolvedValue({ data: { report: null, directory: '/seed' } })
+		const vm = section({ configured: false })
+
+		await vm.load()
+		expect(vm.configured).toBe(true)
+
+		axios.get.mockResolvedValue({ data: { report: null } })
+		vm.configured = false
+		await vm.load()
+		expect(vm.configured).toBe(true)
+	})
+
 	it('shows an error when the report cannot be read', async () => {
 		axios.get.mockRejectedValue(new Error('403'))
 		const vm = section({ report })

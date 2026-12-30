@@ -39,6 +39,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Exception\ConditionGroupException;
+use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
+use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
@@ -223,7 +226,7 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -1967,7 +1970,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->countMatching(query: $query, target: $target);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud (design intent): never degrade a filter on an encrypted
 			// property, or a refused `_where` tree, to a silent count of 0.
 			throw $e;
@@ -2543,7 +2546,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function pairParts(array $pair): ?array {
 		['register' => $register, 'schema' => $schema] = ($pair + ['register' => null, 'schema' => null]);
 
-		return ($register !== null && $schema !== null) ? [$register, $schema] : null;
+		if ($register !== null && $schema !== null) {
+			return [$register, $schema];
+		}
+
+		return null;
 	}//end pairParts()
 
 	/**
@@ -4579,7 +4586,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
@@ -4605,7 +4612,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
@@ -4699,7 +4706,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function rowUuid(MagicRowWrite $write): mixed {
 		$existingUuid = ($write->row[self::METADATA_PREFIX . 'uuid'] ?? $this->uuidInObject(objectData: $write->objectData));
 
-		return (empty($existingUuid) === false) ? $existingUuid : Uuid::v4()->toRfc4122();
+		if (empty($existingUuid) === false) {
+			return $existingUuid;
+		}
+
+		return Uuid::v4()->toRfc4122();
 	}//end rowUuid()
 
 	/**
@@ -5930,7 +5941,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$existing   = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
 
-		$indexer    = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
+		$indexer    = new MagicTableIndexer(postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 
 		return $indexer->describe(run: $run, schema: $schema, existing: $existing);
 	}//end tableIndexes()
@@ -5981,7 +5992,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function dropUnaskedIndexes(string $tableName, Schema $schema): void {
 		$run     = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		try {
 			$existing = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
@@ -7466,7 +7477,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function modelsOf(array $found): ?array {
 		['register' => $register, 'schema' => $schema] = ($found + ['register' => null, 'schema' => null]);
 
-		return (($register instanceof Register) && ($schema instanceof Schema)) ? [$register, $schema] : null;
+		if (($register instanceof Register) && ($schema instanceof Schema)) {
+			return [$register, $schema];
+		}
+
+		return null;
 	}//end modelsOf()
 
 	/**
@@ -16095,7 +16110,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			$schemaIds = [$schemaId];
 		}
 
-		return is_array($schemaIds) ? $schemaIds : [];
+		if (is_array($schemaIds) === true) {
+			return $schemaIds;
+		}
+
+		return [];
 	}//end facetSchemaIds()
 
 	/**
@@ -16386,7 +16405,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->searchObjectsInRegisterSchemaTable(table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]), query: $query);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedSearch(error: $e);
@@ -16648,7 +16667,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		try {
 			$table = $this->soleTable(registerId: $refs[0], schemaId: $refs[1]);
 			return $this->countObjectsInRegisterSchemaTable(query: $query, register: $table->register, schema: $table->schema);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedCount(error: $e);
@@ -17322,9 +17341,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param array  $request The search request.
 	 * @param string $uuid    The related uuid.
 	 *
-	 * @return array|null The search answer.
+	 * @return array The search answer.
 	 */
-	private function searchRelatedTables(array $request, string $uuid): ?array {
+	private function searchRelatedTables(array $request, string $uuid): array {
 		$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $uuid, includeDeleted: false);
 		$readable   = $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults));
 
@@ -17746,7 +17765,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				register: $pair['register'],
 				schema: $pair['schema']
 			);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud: never silently drop a schema from the total because its
 			// count hit an encrypted-field filter or a refused `_where` tree.
 			throw $e;

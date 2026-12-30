@@ -41,96 +41,96 @@ final class LifecycleProviderMoveTest extends TestCase {
 	}
 
 	private function move(LifecycleActionProviderInterface $provider, ?ObjectOperationsInterface $objects = null, ?LoggerInterface $logger = null): LifecycleProviderMove {
-		$registry = $this->createMock(LifecycleActionProviderRegistry::class);
+		$registry = $this->createMock(originalClassName: LifecycleActionProviderRegistry::class);
 		$registry->method('resolve')->with('zaak')->willReturn($provider);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new LifecycleProviderMove(
 			registry: $registry,
-			objectService: ($objects ?? $this->createMock(ObjectOperationsInterface::class)),
+			objectService: ($objects ?? $this->createMock(originalClassName: ObjectOperationsInterface::class)),
 			userSession: $session,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
 		);
 	}
 
 	public function testTheProviderRunsAsTheActingUserAndItsReportIsReturned(): void {
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
 		$provider->expects($this->once())->method('execute')
-			->with(self::callback(static fn (array $object): bool => ($object['status'] ?? null) === 'open'), 'anna', 'close', ['reason' => 'done'])
+			->with(self::callback(callback: static fn (array $object): bool => ($object['status'] ?? null) === 'open'), 'anna', 'close', ['reason' => 'done'])
 			->willReturn(['to' => 'closed']);
 
-		self::assertSame(['to' => 'closed'], $this->move(provider: $provider)->execute(tag: 'zaak', request: $this->request()));
+		self::assertSame(expected: ['to' => 'closed'], actual: $this->move(provider: $provider)->execute(tag: 'zaak', request: $this->request()));
 	}
 
 	public function testARefusalPassesThroughUnwrapped(): void {
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
 		$provider->method('execute')->willThrowException(new RuntimeException('The deadline has passed'));
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('The deadline has passed');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'The deadline has passed');
 		$this->move(provider: $provider)->execute(tag: 'zaak', request: $this->request());
 	}
 
 	public function testAnyOtherFailureIsLoggedAndBecomesAProviderException(): void {
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
 		$provider->method('execute')->willThrowException(new Error('broken'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('Lifecycle provider "zaak" failed to apply action "close" to object "u-1": broken');
 
 		try {
 			$this->move(provider: $provider, logger: $logger)->execute(tag: 'zaak', request: $this->request());
-			self::fail('A provider exception was expected');
+			self::fail(message: 'A provider exception was expected');
 		} catch (LifecycleProviderException $e) {
-			self::assertSame('Lifecycle provider "zaak" could not apply action "close".', $e->getMessage());
-			self::assertInstanceOf(Error::class, $e->getPrevious());
+			self::assertSame(expected: 'Lifecycle provider "zaak" could not apply action "close".', actual: $e->getMessage());
+			self::assertInstanceOf(expected: Error::class, actual: $e->getPrevious());
 		}
 	}
 
 	public function testTheObjectIsReadBackUnderTheCallersFilters(): void {
 		$stored = new ObjectEntity();
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')
 			->with('u-1', null, true, true)
 			->willReturn($stored);
 
-		$move = $this->move(provider: $this->createMock(LifecycleActionProviderInterface::class), objects: $objects);
+		$move = $this->move(provider: $this->createMock(originalClassName: LifecycleActionProviderInterface::class), objects: $objects);
 
-		self::assertSame($stored, $move->reRead(tag: 'zaak', request: $this->request()));
+		self::assertSame(expected: $stored, actual: $move->reRead(tag: 'zaak', request: $this->request()));
 	}
 
 	public function testAnObjectThatCannotBeReadBackIsAProviderException(): void {
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn(null);
 
-		$move = $this->move(provider: $this->createMock(LifecycleActionProviderInterface::class), objects: $objects);
+		$move = $this->move(provider: $this->createMock(originalClassName: LifecycleActionProviderInterface::class), objects: $objects);
 
-		$this->expectException(LifecycleProviderException::class);
-		$this->expectExceptionMessage('Lifecycle provider "zaak" applied action "close" but the object could not be read back.');
+		$this->expectException(exception: LifecycleProviderException::class);
+		$this->expectExceptionMessage(message: 'Lifecycle provider "zaak" applied action "close" but the object could not be read back.');
 		$move->reRead(tag: 'zaak', request: $this->request(asSystem: true));
 	}
 
 	public function testTheProvidersOfferedActionsAreListedForTheActingUser(): void {
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
 		$provider->expects($this->once())->method('availableActions')
-			->with(self::callback(static fn (array $object): bool => ($object['status'] ?? null) === 'open'), 'anna')
+			->with(self::callback(callback: static fn (array $object): bool => ($object['status'] ?? null) === 'open'), 'anna')
 			->willReturn([['action' => 'close']]);
 
-		self::assertSame([['action' => 'close']], $this->move(provider: $provider)->listActions(object: $this->request()->object, tag: 'zaak'));
+		self::assertSame(expected: [['action' => 'close']], actual: $this->move(provider: $provider)->listActions(object: $this->request()->object, tag: 'zaak'));
 	}
 
 	public function testAProviderThatCannotListIsLoggedAndBecomesAProviderException(): void {
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
 		$provider->method('availableActions')->willThrowException(new RuntimeException('down'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('Lifecycle provider "zaak" failed to list actions for object "u-1": down');
 
-		$this->expectException(LifecycleProviderException::class);
-		$this->expectExceptionMessage('Lifecycle provider "zaak" could not list available actions.');
+		$this->expectException(exception: LifecycleProviderException::class);
+		$this->expectExceptionMessage(message: 'Lifecycle provider "zaak" could not list available actions.');
 		$this->move(provider: $provider, logger: $logger)->listActions(object: $this->request()->object, tag: 'zaak');
 	}
 }

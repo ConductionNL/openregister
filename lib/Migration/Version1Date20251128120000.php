@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
+use InvalidArgumentException;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
@@ -229,6 +230,7 @@ class Version1Date20251128120000 extends SimpleMigrationStep {
 				'primary' => $created->setPrimaryKey($step[1]),
 				'unique' => $created->addUniqueIndex($step[1], $step[2]),
 				'index' => $created->addIndex($step[1], $step[2]),
+				default => throw new InvalidArgumentException('Unknown table step: '.(string) $step[0]),
 			};
 		}
 	}//end buildTable()

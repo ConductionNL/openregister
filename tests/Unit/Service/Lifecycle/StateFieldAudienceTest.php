@@ -42,18 +42,18 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return StateFieldAudience
 	 */
 	private function audience(?string $uid, array $groups=[]): StateFieldAudience {
-		$session = $this->createMock(IUserSession::class);
-		$manager = $this->createMock(IGroupManager::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$manager = $this->createMock(originalClassName: IGroupManager::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 		$manager->method('getUserGroupIds')->willReturn($groups);
 
-		return new StateFieldAudience($session, $manager);
+		return new StateFieldAudience(userSession: $session, groupManager: $manager);
 	}//end audience()
 
 	/**
@@ -62,8 +62,8 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeyNamesUserAndSortedGroups(): void {
-		$this->assertSame('alice:admin,editors', $this->audience('alice', ['editors', 'admin'])->key());
-		$this->assertSame('@anonymous', $this->audience(null)->key());
+		$this->assertSame(expected: 'alice:admin,editors', actual: $this->audience(uid: 'alice', groups: ['editors', 'admin'])->key());
+		$this->assertSame(expected: '@anonymous', actual: $this->audience(uid: null)->key());
 	}//end testKeyNamesUserAndSortedGroups()
 
 	/**
@@ -72,8 +72,8 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUserKeyOfConditionDocument(): void {
-		$this->assertSame(['uid' => 'alice', 'groups' => ['editors']], $this->audience('alice', ['editors'])->user());
-		$this->assertSame(['uid' => '', 'groups' => []], $this->audience(null)->user());
+		$this->assertSame(expected: ['uid' => 'alice', 'groups' => ['editors']], actual: $this->audience(uid: 'alice', groups: ['editors'])->user());
+		$this->assertSame(expected: ['uid' => '', 'groups' => []], actual: $this->audience(uid: null)->user());
 	}//end testUserKeyOfConditionDocument()
 
 	/**
@@ -82,10 +82,10 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEntryWithoutGroupsAdmitsEveryone(): void {
-		$anonymous = $this->audience(null);
-		$this->assertTrue($anonymous->admits(['fields' => ['x']]));
-		$this->assertTrue($anonymous->admits(['groups' => []]));
-		$this->assertTrue($anonymous->admits(['groups' => 42]));
+		$anonymous = $this->audience(uid: null);
+		$this->assertTrue(condition: $anonymous->admits(['fields' => ['x']]));
+		$this->assertTrue(condition: $anonymous->admits(['groups' => []]));
+		$this->assertTrue(condition: $anonymous->admits(['groups' => 42]));
 	}//end testEntryWithoutGroupsAdmitsEveryone()
 
 	/**
@@ -94,10 +94,10 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGroupsClauseAdmitsOnlyMembers(): void {
-		$this->assertTrue($this->audience('alice', ['editors'])->admits(['groups' => ['editors', 'other']]));
-		$this->assertTrue($this->audience('alice', ['editors'])->admits(['groups' => 'editors']));
-		$this->assertFalse($this->audience('bob', ['readers'])->admits(['groups' => ['editors']]));
-		$this->assertFalse($this->audience('bob', ['readers'])->admits(['groups' => [7]]));
+		$this->assertTrue(condition: $this->audience(uid: 'alice', groups: ['editors'])->admits(['groups' => ['editors', 'other']]));
+		$this->assertTrue(condition: $this->audience(uid: 'alice', groups: ['editors'])->admits(['groups' => 'editors']));
+		$this->assertFalse(condition: $this->audience(uid: 'bob', groups: ['readers'])->admits(['groups' => ['editors']]));
+		$this->assertFalse(condition: $this->audience(uid: 'bob', groups: ['readers'])->admits(['groups' => [7]]));
 	}//end testGroupsClauseAdmitsOnlyMembers()
 
 	/**
@@ -106,8 +106,8 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPseudoGroups(): void {
-		$this->assertTrue($this->audience(null)->admits(['groups' => ['public']]));
-		$this->assertFalse($this->audience(null)->admits(['groups' => ['authenticated']]));
-		$this->assertTrue($this->audience('alice')->admits(['groups' => ['authenticated']]));
+		$this->assertTrue(condition: $this->audience(uid: null)->admits(['groups' => ['public']]));
+		$this->assertFalse(condition: $this->audience(uid: null)->admits(['groups' => ['authenticated']]));
+		$this->assertTrue(condition: $this->audience(uid: 'alice')->admits(['groups' => ['authenticated']]));
 	}//end testPseudoGroups()
 }//end class

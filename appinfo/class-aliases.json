@@ -1950,6 +1950,16 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

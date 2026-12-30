@@ -188,8 +188,8 @@ final class InjectableSecretRead {
 	 * that contradicts itself. A client secret is the same kind of long-lived custody secret:
 	 * only the token it is exchanged for ever leaves the broker, and only inside a proxied call.
 	 *
-	 * @param string $kind         The provider's credential kind.
-	 * @param string $credentialId The `credential` object UUID.
+	 * @param CredentialKind $kind         The provider's credential kind.
+	 * @param string         $credentialId The `credential` object UUID.
 	 *
 	 * @return bool True when the secret stays inside OpenRegister (the caller answers null).
 	 *

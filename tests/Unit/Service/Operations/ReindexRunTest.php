@@ -36,8 +36,8 @@ final class ReindexRunTest extends TestCase {
 	public function testAnArgumentWithTheRunAndItsAdministratorNamesBoth(): void {
 		$run = new ReindexRun(argument: ['run' => 'k1', 'actor' => 'admin']);
 
-		$this->assertSame('k1', $run->runKey);
-		$this->assertSame('admin', $run->actor);
+		$this->assertSame(expected: 'k1', actual: $run->runKey);
+		$this->assertSame(expected: 'admin', actual: $run->actor);
 	}
 
 	/**
@@ -58,8 +58,8 @@ final class ReindexRunTest extends TestCase {
 
 	#[DataProvider('incompleteArguments')]
 	public function testAnArgumentThatDoesNotNameBothIsRefused(mixed $argument): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('A reindex run names its run key and the administrator who started it.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'A reindex run names its run key and the administrator who started it.');
 
 		new ReindexRun(argument: $argument);
 	}

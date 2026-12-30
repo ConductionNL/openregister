@@ -170,7 +170,14 @@
       "config": {
         "register": "@route.register",
         "schema": "@route.schema",
-        "sidebar": true
+        "sidebar": true,
+        "bodyWidgets": [
+          {
+            "id": "flow-runs",
+            "type": "object-flow-runs",
+            "placement": "end"
+          }
+        ]
       }
     },
     {
@@ -277,10 +284,28 @@
             "label": "App"
           },
           {
+            "key": "lastRunLabel",
+            "label": "Last run"
+          },
+          {
             "key": "statusLabel",
             "label": "Status"
           }
         ]
+      }
+    },
+    {
+      "id": "flow-runs-index",
+      "route": "/flow-runs",
+      "type": "index",
+      "title": "Flows",
+      "_note": "The list behind the Flows page's Runs this week tab: every run of every app's flows since Monday, newest first, over the flowRuns NAMED SOURCE with no `app` filter (the engine's cross-app surface, like `flows` beside it). Before this page the tab linked to /flow-runs, which only existed as /flow-runs/:uuid, so the link landed on the dashboard. The title reuses the Flows key: the page heading comes from the source, and a new key would need all 37 locale catalogues. `rowRoute` names the run page (flow-run-detail, registered in src/main.js); its :uuid param is filled from the row id, which the source sets to the run uuid. The tabs, the Failed filter and the counters come from the source (`counters: true`).",
+      "config": {
+        "entitySource": "flowRuns",
+        "rowRoute": "flow-run-detail",
+        "runsRoute": "/flow-runs",
+        "flowsRoute": "/flows",
+        "counters": true
       }
     },
     {

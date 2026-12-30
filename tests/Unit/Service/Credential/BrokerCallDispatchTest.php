@@ -61,14 +61,14 @@ class BrokerCallDispatchTest extends TestCase {
 
 		$answer = $dispatch->dispatchCall(run: $this->callRun(kind: 'secret'));
 
-		$this->assertSame(200, $answer['status']);
-		$this->assertCount(1, $this->calls);
-		$this->assertSame('https://api.example.nl/v1/items', $this->calls[0]['url']);
-		$this->assertSame('Bearer S3CRET', $this->calls[0]['options']['headers']['Authorization']);
-		$this->assertSame('cred-1', $this->logged[0]['credential']);
-		$this->assertSame('system', $this->logged[0]['actingUser']);
-		$this->assertSame(200, $this->logged[0]['status']);
-		$this->assertStringNotContainsString('S3CRET', (string)json_encode($this->logged));
+		$this->assertSame(expected: 200, actual: $answer['status']);
+		$this->assertCount(expectedCount: 1, haystack: $this->calls);
+		$this->assertSame(expected: 'https://api.example.nl/v1/items', actual: $this->calls[0]['url']);
+		$this->assertSame(expected: 'Bearer S3CRET', actual: $this->calls[0]['options']['headers']['Authorization']);
+		$this->assertSame(expected: 'cred-1', actual: $this->logged[0]['credential']);
+		$this->assertSame(expected: 'system', actual: $this->logged[0]['actingUser']);
+		$this->assertSame(expected: 200, actual: $this->logged[0]['status']);
+		$this->assertStringNotContainsString(needle: 'S3CRET', haystack: (string)json_encode($this->logged));
 	}
 
 	public function testACredentialWithoutAStoredSecretIsRefusedBeforeAnyCall(): void {
@@ -76,9 +76,9 @@ class BrokerCallDispatchTest extends TestCase {
 
 		try {
 			$dispatch->dispatchCall(run: $this->callRun(kind: 'secret'));
-			$this->fail('a credential without a stored secret must be refused');
+			$this->fail(message: 'a credential without a stored secret must be refused');
 		} catch (CredentialAccessDeniedException) {
-			$this->assertSame([], $this->calls);
+			$this->assertSame(expected: [], actual: $this->calls);
 		}
 	}
 
@@ -89,9 +89,9 @@ class BrokerCallDispatchTest extends TestCase {
 
 		try {
 			$dispatch->dispatchCall(run: $run);
-			$this->fail('an outside vault only holds a secret-kind credential');
+			$this->fail(message: 'an outside vault only holds a secret-kind credential');
 		} catch (CredentialAccessDeniedException) {
-			$this->assertSame([], $this->calls);
+			$this->assertSame(expected: [], actual: $this->calls);
 		}
 	}
 
@@ -100,7 +100,7 @@ class BrokerCallDispatchTest extends TestCase {
 		$run      = $this->callRun(kind: 'client-credentials');
 		$run->data['clientId'] = 'client-abc';
 
-		$this->expectException(CredentialAccessDeniedException::class);
+		$this->expectException(exception: CredentialAccessDeniedException::class);
 		$dispatch->dispatchCall(run: $run);
 	}
 
@@ -128,24 +128,24 @@ class BrokerCallDispatchTest extends TestCase {
 		$this->calls  = [];
 		$this->logged = [];
 
-		$store = $this->createMock(CredentialStore::class);
+		$store = $this->createMock(originalClassName: CredentialStore::class);
 		$store->method('get')->willReturn($secret);
 
-		$client = $this->createMock(IClient::class);
+		$client = $this->createMock(originalClassName: IClient::class);
 		$client->method('request')->willReturnCallback(
 			function (string $method, string $url, array $options): IResponse {
 				$this->calls[] = ['method' => $method, 'url' => $url, 'options' => $options];
-				$response = $this->createMock(IResponse::class);
+				$response = $this->createMock(originalClassName: IResponse::class);
 				$response->method('getStatusCode')->willReturn(200);
 				$response->method('getHeaders')->willReturn([]);
 				$response->method('getBody')->willReturn('{}');
 				return $response;
 			}
 		);
-		$clientService = $this->createMock(IClientService::class);
+		$clientService = $this->createMock(originalClassName: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context): void {
 				$this->logged[] = $context;
@@ -154,13 +154,13 @@ class BrokerCallDispatchTest extends TestCase {
 
 		$outbound = new CredentialOutbound(clientService: $clientService, logger: $logger);
 		$sources  = new CredentialSources(
-			objectService: $this->createMock(ObjectOperationsInterface::class),
+			objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
 			credentialStore: $store,
-			catalogue: $this->createMock(ProviderCatalogue::class),
+			catalogue: $this->createMock(originalClassName: ProviderCatalogue::class),
 		);
 		$principals = new CredentialPrincipals(
-			userSession: $this->createMock(IUserSession::class),
-			organisationService: $this->createMock(TenancyInterface::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class),
+			organisationService: $this->createMock(originalClassName: TenancyInterface::class),
 		);
 
 		return new BrokerCallDispatch(

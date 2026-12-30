@@ -37,14 +37,14 @@ final class ClassifiedObjectTest extends TestCase {
 
 	public function testItReadsTheLabelFromTheScalesProperty(): void {
 		$scale      = ClassificationScaleTest::zgw();
-		$classified = new ClassifiedObject($scale, self::entity(['titel' => 'x', 'vertrouwelijkheidaanduiding' => 'geheim']));
-		$this->assertSame('geheim', $classified->label());
-		$this->assertSame('u9', $classified->objectId());
-		$this->assertSame($scale, $classified->scale);
+		$classified = new ClassifiedObject(scale: $scale, object: self::entity(data: ['titel' => 'x', 'vertrouwelijkheidaanduiding' => 'geheim']));
+		$this->assertSame(expected: 'geheim', actual: $classified->label());
+		$this->assertSame(expected: 'u9', actual: $classified->objectId());
+		$this->assertSame(expected: $scale, actual: $classified->scale);
 	}
 
 	public function testAnAbsentLabelOrNoDataIsNull(): void {
-		$this->assertNull((new ClassifiedObject(ClassificationScaleTest::zgw(), self::entity(['titel' => 'x'])))->label());
-		$this->assertNull((new ClassifiedObject(ClassificationScaleTest::zgw(), self::entity(null)))->label());
+		$this->assertNull(actual: (new ClassifiedObject(scale: ClassificationScaleTest::zgw(), object: self::entity(data: ['titel' => 'x'])))->label());
+		$this->assertNull(actual: (new ClassifiedObject(scale: ClassificationScaleTest::zgw(), object: self::entity(data: null)))->label());
 	}
 }

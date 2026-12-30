@@ -140,7 +140,8 @@ final class NlGovConformanceReport {
 	 * One rule's result and findings.
 	 *
 	 * @param array{id: string, title: string, kind: string, deviation: string|null} $rule     The catalogue entry.
-	 * @param array{findings: list<array<string, mixed>>, probed: mixed}             $evidence What the document checks and the probe (or null) found for it.
+	 * @param array{findings: list<array<string, mixed>>, probed: mixed}             $evidence What the document checks and the probe
+	 *                                                                                         (or null) found for it.
 	 *
 	 * @return array<string, mixed>
 	 */

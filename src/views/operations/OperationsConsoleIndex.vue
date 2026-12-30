@@ -244,7 +244,7 @@
 						:rows="runs"
 						:cellClass="cellClass">
 						<template #column-started="{ value }">
-							{{ value }}
+							{{ momentOf(value) }}
 						</template>
 						<template #column-duration="{ row: run }">
 							{{ durationOf(run) }}
@@ -885,6 +885,19 @@ export default {
 					this.maintenance = answer.data
 				},
 			)
+		},
+
+		/**
+		 * A run's start in the reader's locale, or the value as given when it is not a date.
+		 *
+		 * @param {string|null} value The start as the server wrote it.
+		 * @return {string} The start.
+		 * @spec exclude UI plumbing, renders a date
+		 */
+		momentOf(value) {
+			const text = String(value ?? '')
+			const parsed = new Date(text)
+			return text === '' || Number.isNaN(parsed.getTime()) ? text : parsed.toLocaleString()
 		},
 
 		/**

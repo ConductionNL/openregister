@@ -29,18 +29,18 @@ use Throwable;
 final class TransitionSubjectLookupTest extends TestCase {
 	public function testAVisibleObjectIsFoundUnderTheCallersFilters(): void {
 		$object = new ObjectEntity();
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with('u-1', null, true, true)->willReturn($object);
 
-		self::assertSame($object, (new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1'));
+		self::assertSame(expected: $object, actual: (new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1'));
 	}
 
 	public function testTheSystemPathReadsWithoutFilters(): void {
 		$object = new ObjectEntity();
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with('u-1', null, false, false)->willReturn($object);
 
-		self::assertSame($object, (new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1', asSystem: true));
+		self::assertSame(expected: $object, actual: (new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1', asSystem: true));
 	}
 
 	/**
@@ -50,21 +50,21 @@ final class TransitionSubjectLookupTest extends TestCase {
 		return [
 			'not there'        => [null],
 			'dropped by RBAC'  => [new DoesNotExistException('gone')],
-			'read not allowed' => [new NotAuthorizedException('no')],
+			'read not allowed' => [new NotAuthorizedException(message: 'no')],
 		];
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('invisible')]
 	public function testAMissingOrUnreadableObjectIsNotFound(?Throwable $failure): void {
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		if ($failure === null) {
 			$objects->method('find')->willReturn(null);
 		} else {
 			$objects->method('find')->willThrowException($failure);
 		}
 
-		$this->expectException(LifecycleSubjectNotFoundException::class);
-		$this->expectExceptionMessage('Object "u-1" not found.');
+		$this->expectException(exception: LifecycleSubjectNotFoundException::class);
+		$this->expectExceptionMessage(message: 'Object "u-1" not found.');
 		(new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1');
 	}
 }

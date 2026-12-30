@@ -45,10 +45,10 @@ final class ConfidentialityReadingTest extends TestCase
 		$reading = new ConfidentialityReading(schema: null, stored: ['confidentialityTier' => 'public']);
 		$after   = new DateTimeImmutable();
 
-		self::assertNull($reading->schema);
-		self::assertSame(['confidentialityTier' => 'public'], $reading->stored);
-		self::assertGreaterThanOrEqual($before, $reading->now);
-		self::assertLessThanOrEqual($after, $reading->now);
+		self::assertNull(actual: $reading->schema);
+		self::assertSame(expected: ['confidentialityTier' => 'public'], actual: $reading->stored);
+		self::assertGreaterThanOrEqual(expected: $before, actual: $reading->now);
+		self::assertLessThanOrEqual(expected: $after, actual: $reading->now);
 
 	}//end testAFreshReadingIsMeasuredNow()
 
@@ -64,11 +64,11 @@ final class ConfidentialityReadingTest extends TestCase
 
 		$moved = $original->at(now: $moment);
 
-		self::assertNotSame($original, $moved);
-		self::assertSame($moment, $moved->now);
-		self::assertNotSame($moment, $original->now);
-		self::assertSame($schema, $moved->schema);
-		self::assertSame(['title' => 'x'], $moved->stored);
+		self::assertNotSame(expected: $original, actual: $moved);
+		self::assertSame(expected: $moment, actual: $moved->now);
+		self::assertNotSame(expected: $moment, actual: $original->now);
+		self::assertSame(expected: $schema, actual: $moved->schema);
+		self::assertSame(expected: ['title' => 'x'], actual: $moved->stored);
 
 	}//end testAtGivesACopyAtTheGivenMoment()
 }//end class

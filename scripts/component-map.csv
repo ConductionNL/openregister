@@ -630,6 +630,11 @@ Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,S
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
 Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
+Controller/Support/ObjectRelationsProvenance.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsProvenance.php,0,,Core
+Controller/Support/ObjectRelationsRecorder.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecorder.php,0,,Core
+Controller/Support/ObjectRelationsRecordings.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecordings.php,0,,Core
+Controller/Support/ObjectRelationsUpdateRight.php,30,Controller,Service,Service/Controller/Support/ObjectRelationsUpdateRight.php,0,,Core
+Controller/Support/RelationGraphDownload.php,30,Controller,Service,Service/Controller/Support/RelationGraphDownload.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
 Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
@@ -922,6 +927,8 @@ Db/LikeOperator.php,62,Db,Service,Service/Db/LikeOperator.php,0,,Core
 Db/LinkColumn.php,33,Db,Integrations,Integrations/Db/LinkColumn.php,0,,Kernel
 Db/MagicMapper.php,6709,Db,Service,Service/Db/MagicMapper.php,54,1,Core
 Db/CatalogueScope.php,,Db,,,,,Core
+Db/MagicMapper/TemporalPredicateSql.php,48,Db,Service,Service/Db/MagicMapper/TemporalPredicateSql.php,0,,Core
+Db/MagicMapper/VirtualCalculationQuery.php,43,Db,Service,Service/Db/MagicMapper/VirtualCalculationQuery.php,0,,Core
 Db/SqliteCatalogueReader.php,,Db,,,,,Core
 Db/MagicMapper/ArrayElementFilter.php,58,Db,Service,Service/Db/MagicMapper/ArrayElementFilter.php,0,,Core
 Db/MagicMapper/DeletedFilter.php,54,Db,Service,Service/Db/MagicMapper/DeletedFilter.php,0,,Core
@@ -1896,6 +1903,7 @@ Notifications/Listener/GraphQLSubscriptionListener.php,31,Notifications,Notifica
 Notifications/Listener/NotificationDedupeAnnotationSyncListener.php,55,Notifications,Notifications,Notifications/Listener/NotificationDedupeAnnotationSyncListener.php,0,364,Notifications
 Notifications/Listener/NotificationDedupePruneListener.php,31,Notifications,Notifications,Notifications/Listener/NotificationDedupePruneListener.php,0,440,Notifications
 Notifications/Listener/NotificationDeclarationCheckListener.php,,Listener,,,0,,Notifications
+Notifications/Listener/ObjectNotificationDismissListener.php,108,Notifications,Notifications,Notifications/Listener/ObjectNotificationDismissListener.php,0,,Notifications
 Notifications/Listener/Registrar/NotificationsListenerRegistrar.php,21,Notifications,Notifications,Notifications/Listener/Registrar/NotificationsListenerRegistrar.php,0,,Notifications
 Notifications/Listener/SystemEntityNotificationListener.php,102,Notifications,Notifications,Notifications/Listener/SystemEntityNotificationListener.php,0,271,Notifications
 Notifications/NotificationsRegistrar.php,94,Notifications,Notifications,Notifications/NotificationsRegistrar.php,0,,Notifications
@@ -1972,6 +1980,17 @@ Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifica
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/BindingMap.php,,Service,,,,,Configuration
+Service/Calculation/Query/CalculationTranslation.php,126,Service,Service,Service/Calculation/Query/CalculationTranslation.php,0,,Core
+Service/Calculation/Query/DateDifference.php,16,Service,Service,Service/Calculation/Query/DateDifference.php,0,,Core
+Service/Calculation/Query/DifferenceBounds.php,62,Service,Service,Service/Calculation/Query/DifferenceBounds.php,0,,Core
+Service/Calculation/Query/DifferenceUnit.php,9,Service,Service,Service/Calculation/Query/DifferenceUnit.php,0,,Core
+Service/Calculation/Query/TemporalOperands.php,126,Service,Service,Service/Calculation/Query/TemporalOperands.php,0,,Core
+Service/Calculation/Query/TemporalOrder.php,9,Service,Service,Service/Calculation/Query/TemporalOrder.php,0,,Core
+Service/Calculation/Query/TemporalPredicate.php,17,Service,Service,Service/Calculation/Query/TemporalPredicate.php,0,,Core
+Service/Calculation/Query/TemporalQueryTranslator.php,11,Service,Service,Service/Calculation/Query/TemporalQueryTranslator.php,0,,Core
+Service/Calculation/Query/UntranslatableCalculationException.php,11,Service,Service,Service/Calculation/Query/UntranslatableCalculationException.php,0,,Core
+Service/Calculation/Query/ValueComparison.php,9,Service,Service,Service/Calculation/Query/ValueComparison.php,0,,Core
+Service/Calculation/Query/VirtualCalculationFilters.php,82,Service,Service,Service/Calculation/Query/VirtualCalculationFilters.php,0,,Core
 Service/ConditionMatcherInterface.php,,Service,,,,,Core
 Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
@@ -2692,6 +2711,7 @@ Service/Decision/ReviewDeclarationException.php,16,Service,Flows,Flows/Service/D
 Service/Decision/ReviewPolicy.php,53,Service,Flows,Flows/Service/Decision/ReviewPolicy.php,13,381,Processes
 Service/Decision/ReviewPolicyResolver.php,89,Service,Flows,Flows/Service/Decision/ReviewPolicyResolver.php,0,,Processes
 Service/DeckCardService.php,280,Service,Integrations,Integrations/Service/DeckCardService.php,3,,Integrations
+Service/DeckCardBackLink.php,60,Service,Integrations,Integrations/Service/DeckCardBackLink.php,0,,Integrations
 Service/DeckCardFieldReader.php,100,Service,Integrations,Integrations/Service/DeckCardFieldReader.php,0,,Integrations
 Service/DeckLinkService.php,331,Service,Integrations,Integrations/Service/DeckLinkService.php,0,,Integrations
 Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMapper.php,0,,Integrations
@@ -5102,7 +5122,7 @@ Service/DeclaredPair.php,,Service,,,,,Core
 Service/DeclaredRow.php,,Service,,,,,Core
 Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
-Service/DeepLinkResolverInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
 Service/DemoDataServiceInterface.php,,Service,,,,,Kernel
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
@@ -7537,6 +7557,9 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/AuditTrail/ComputedChangeMarker.php,,Db,,,,,Kernel
+Service/Object/SaveObject/ReferenceShape.php,,Service,,,,,Core
+Db/MagicMapper/PlanRecursion.php,,Db,,,,,Core
 Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
@@ -7568,10 +7591,13 @@ Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Mcp/Service/Chat/ChatContextPrompts.php,,Mcp,,,,,Integrations
+Kernel/Contracts/Core/PropertyRbacHandlerInterface.php,,Kernel,,,,,Core
 Files/Service/NoteObjectSweep.php,,Files,,,,,Files
 Service/File/PdfTextLineWidths.php,,Service,,,,,Files
+Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
 Controller/SupportLogController.php,,Controller,,,,,Platform
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
 Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
+Kernel/Contracts/Integrations/LeafRegistryInterface.php,,Kernel,,,,,Integrations

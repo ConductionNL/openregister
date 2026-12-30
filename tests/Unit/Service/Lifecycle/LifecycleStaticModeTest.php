@@ -54,7 +54,7 @@ final class LifecycleStaticModeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->announced = [];
-		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
+		$this->objects   = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 	}
 
 	private function mode(?StringTypedValuesRestorerInterface $restorer = null): LifecycleStaticMode {
@@ -65,9 +65,9 @@ final class LifecycleStaticModeTest extends TestCase {
 			words: new LifecycleActionWords(l10nFactory: null),
 			inputs: new TransitionInputs(),
 			save: new TransitionSave(
-				writeBoundary: new LifecycleWriteBoundary(new LifecycleActionContext()),
+				writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()),
 				objectService: $this->objects,
-				userSession: $this->createMock(IUserSession::class)
+				userSession: $this->createMock(originalClassName: IUserSession::class)
 			),
 			announce: function (ObjectEntity $object, TransitionMove $move): void {
 				$this->announced[] = $move;
@@ -91,42 +91,42 @@ final class LifecycleStaticModeTest extends TestCase {
 	public function testTheListingOffersOnlyTheActionsThatLeaveTheCurrentState(): void {
 		$actions = $this->mode()->actions(transitions: self::ANNOTATION['transitions'], current: 'new');
 
-		self::assertSame(['take-up', 'close'], array_column($actions, 'action'));
-		self::assertSame('open', $actions[0]['to']);
-		self::assertNull($actions[0]['requires']);
-		self::assertNull($actions[0]['description']);
-		self::assertSame('Take up', $actions[0]['label']);
-		self::assertSame([['field' => 'note', 'required' => true]], $actions[0]['inputs']);
-		self::assertSame('canClose', $actions[1]['requires']);
-		self::assertSame('Close it', $actions[1]['description']);
-		self::assertSame([], $actions[1]['inputs']);
-		self::assertArrayNotHasKey('label', $actions[1]);
+		self::assertSame(expected: ['take-up', 'close'], actual: array_column($actions, 'action'));
+		self::assertSame(expected: 'open', actual: $actions[0]['to']);
+		self::assertNull(actual: $actions[0]['requires']);
+		self::assertNull(actual: $actions[0]['description']);
+		self::assertSame(expected: 'Take up', actual: $actions[0]['label']);
+		self::assertSame(expected: [['field' => 'note', 'required' => true]], actual: $actions[0]['inputs']);
+		self::assertSame(expected: 'canClose', actual: $actions[1]['requires']);
+		self::assertSame(expected: 'Close it', actual: $actions[1]['description']);
+		self::assertSame(expected: [], actual: $actions[1]['inputs']);
+		self::assertArrayNotHasKey(key: 'label', array: $actions[1]);
 	}
 
 	public function testTheListingIsEmptyWhenNoActionLeavesTheState(): void {
-		self::assertSame([], $this->mode()->actions(transitions: self::ANNOTATION['transitions'], current: 'archived'));
+		self::assertSame(expected: [], actual: $this->mode()->actions(transitions: self::ANNOTATION['transitions'], current: 'archived'));
 	}
 
 	public function testDeclaredInputsArePublishedOrNullForAnUndeclaredAction(): void {
 		$mode = $this->mode();
 
-		self::assertSame([['field' => 'note', 'required' => true]], $mode->declaredInputs(annotation: self::ANNOTATION, action: 'take-up'));
-		self::assertSame([], $mode->declaredInputs(annotation: self::ANNOTATION, action: 'reopen'));
-		self::assertNull($mode->declaredInputs(annotation: self::ANNOTATION, action: 'broken'));
-		self::assertNull($mode->declaredInputs(annotation: self::ANNOTATION, action: 'missing'));
+		self::assertSame(expected: [['field' => 'note', 'required' => true]], actual: $mode->declaredInputs(annotation: self::ANNOTATION, action: 'take-up'));
+		self::assertSame(expected: [], actual: $mode->declaredInputs(annotation: self::ANNOTATION, action: 'reopen'));
+		self::assertNull(actual: $mode->declaredInputs(annotation: self::ANNOTATION, action: 'broken'));
+		self::assertNull(actual: $mode->declaredInputs(annotation: self::ANNOTATION, action: 'missing'));
 	}
 
 	public function testAMoveSavesTheInputsAndTheTargetStateThroughTheRestorerAndAnnouncesIt(): void {
 		$saved = new ObjectEntity();
 		$this->objects->expects($this->once())->method('saveObject')
-			->with(self::callback(static fn (array $data): bool => $data['status'] === 'open'
+			->with(self::callback(callback: static fn (array $data): bool => $data['status'] === 'open'
 				&& $data['note'] === 'Taken'
 				&& $data['meta'] === '{"a":1}'
 				&& $data['title'] === 'Case'))
 			->willReturn($saved);
 
 		// Only the keys the move did not write go to the restorer: not the input, not the lifecycle field.
-		$restorer = $this->createMock(StringTypedValuesRestorerInterface::class);
+		$restorer = $this->createMock(originalClassName: StringTypedValuesRestorerInterface::class);
 		$restorer->expects($this->once())->method('restoreStringTypedValues')
 			->with(self::anything(), ['meta' => ['type' => 'string']])
 			->willReturnCallback(static function (array $data, array $properties): array {
@@ -134,11 +134,11 @@ final class LifecycleStaticModeTest extends TestCase {
 				return $data;
 			});
 
-		self::assertSame($saved, $this->mode(restorer: $restorer)->apply(run: self::moveRun(action: 'take-up', data: ['note' => 'Taken'])));
-		self::assertCount(1, $this->announced);
-		self::assertSame('take-up', $this->announced[0]->action);
-		self::assertSame('new', $this->announced[0]->from);
-		self::assertSame('open', $this->announced[0]->to);
+		self::assertSame(expected: $saved, actual: $this->mode(restorer: $restorer)->apply(run: self::moveRun(action: 'take-up', data: ['note' => 'Taken'])));
+		self::assertCount(expectedCount: 1, haystack: $this->announced);
+		self::assertSame(expected: 'take-up', actual: $this->announced[0]->action);
+		self::assertSame(expected: 'new', actual: $this->announced[0]->from);
+		self::assertSame(expected: 'open', actual: $this->announced[0]->to);
 	}
 
 	public function testTheStatusWriteWinsOverAnInputOfTheSameName(): void {
@@ -152,7 +152,7 @@ final class LifecycleStaticModeTest extends TestCase {
 		);
 
 		$this->objects->expects($this->once())->method('saveObject')
-			->with(self::callback(static fn (array $data): bool => $data['status'] === 'open'))
+			->with(self::callback(callback: static fn (array $data): bool => $data['status'] === 'open'))
 			->willReturn(new ObjectEntity());
 
 		$this->mode()->apply(run: $run);
@@ -160,23 +160,23 @@ final class LifecycleStaticModeTest extends TestCase {
 
 	public function testAnUndeclaredActionIsRefusedWithoutASave(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Transition "broken" is not declared on this schema.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Transition "broken" is not declared on this schema.');
 
 		$this->mode()->apply(run: self::moveRun(action: 'broken'));
 	}
 
 	public function testAnActionThatDoesNotLeaveTheCurrentStateIsRefusedWithoutASave(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Transition "reopen" is not allowed from current state "new".');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Transition "reopen" is not allowed from current state "new".');
 
 		$this->mode()->apply(run: self::moveRun(action: 'reopen'));
 	}
 
 	public function testAnUndeclaredInputIsRefusedWithoutASave(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(InvalidTransitionInputException::class);
+		$this->expectException(exception: InvalidTransitionInputException::class);
 
 		$this->mode()->apply(run: self::moveRun(action: 'close', data: ['note' => 'x']));
 	}
@@ -184,8 +184,8 @@ final class LifecycleStaticModeTest extends TestCase {
 	public function testAcceptedInputsAreTheDeclaredOnesAndAnUndeclaredKeyIsRefused(): void {
 		$inputs = [['field' => 'note', 'required' => true]];
 
-		self::assertSame(['note' => 'Taken'], $this->mode()->acceptInputs(inputs: $inputs, data: ['note' => 'Taken'], action: 'take-up'));
-		$this->expectException(InvalidTransitionInputException::class);
+		self::assertSame(expected: ['note' => 'Taken'], actual: $this->mode()->acceptInputs(inputs: $inputs, data: ['note' => 'Taken'], action: 'take-up'));
+		$this->expectException(exception: InvalidTransitionInputException::class);
 		$this->mode()->acceptInputs(inputs: $inputs, data: ['note' => 'Taken', 'other' => 'x'], action: 'take-up');
 	}
 }

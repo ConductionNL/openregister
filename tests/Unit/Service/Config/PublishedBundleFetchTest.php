@@ -50,11 +50,11 @@ class PublishedBundleFetchTest extends TestCase {
 	private PublishedBundleFetch $fetch;
 
 	protected function setUp(): void {
-		$this->broker = $this->createMock(CredentialBrokerInterface::class);
-		$this->client = $this->createMock(IClient::class);
-		$clients      = $this->createMock(IClientService::class);
+		$this->broker = $this->createMock(originalClassName: CredentialBrokerInterface::class);
+		$this->client = $this->createMock(originalClassName: IClient::class);
+		$clients      = $this->createMock(originalClassName: IClientService::class);
 		$clients->method('newClient')->willReturn($this->client);
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->fetch = new PublishedBundleFetch(
 			discovery: new GitHubDiscovery(
@@ -63,13 +63,13 @@ class PublishedBundleFetchTest extends TestCase {
 					signer: (new ReflectionClass(BundleSigner::class))->newInstanceWithoutConstructor(),
 					clientService: $clients
 				),
-				runtime: new FederatedConfigRuntime(appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class))
+				runtime: new FederatedConfigRuntime(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class))
 			)
 		);
 	}
 
 	private function answer(string $body): void {
-		$response = $this->createMock(IResponse::class);
+		$response = $this->createMock(originalClassName: IResponse::class);
 		$response->method('getBody')->willReturn($body);
 		$this->client->method('get')->willReturn($response);
 	}
@@ -79,19 +79,19 @@ class PublishedBundleFetchTest extends TestCase {
 	}
 
 	public function testFetchDecodesTheBase64JsonContent(): void {
-		$this->answer(json_encode(['content' => base64_encode(json_encode(['type' => 'register', 'items' => [1, 2]]))]));
+		$this->answer(body: json_encode(['content' => base64_encode(json_encode(['type' => 'register', 'items' => [1, 2]]))]));
 
-		$this->assertSame(['type' => 'register', 'items' => [1, 2]], $this->fetch->fetch(request: self::request()));
+		$this->assertSame(expected: ['type' => 'register', 'items' => [1, 2]], actual: $this->fetch->fetch(request: self::request()));
 	}
 
 	public function testFetchReadsTheContentsPathOfTheRequest(): void {
-		$response = $this->createMock(IResponse::class);
+		$response = $this->createMock(originalClassName: IResponse::class);
 		$response->method('getBody')->willReturn(json_encode(['content' => base64_encode('{"a":1}')]));
 		$this->client->expects($this->once())->method('get')
-			->with($this->stringEndsWith(self::request()->contentsPath()), $this->anything())
+			->with($this->stringEndsWith(suffix: self::request()->contentsPath()), $this->anything())
 			->willReturn($response);
 
-		$this->assertSame(['a' => 1], $this->fetch->fetch(request: self::request()));
+		$this->assertSame(expected: ['a' => 1], actual: $this->fetch->fetch(request: self::request()));
 	}
 
 	public function testFetchUsesTheBrokerWithACredential(): void {
@@ -101,14 +101,14 @@ class PublishedBundleFetchTest extends TestCase {
 
 		$request = new BundleFetchRequest(repo: 'ConductionNL/private', path: 'bundle.json', credentialId: 'cred-1');
 
-		$this->assertSame(['b' => 2], $this->fetch->fetch(request: $request));
+		$this->assertSame(expected: ['b' => 2], actual: $this->fetch->fetch(request: $request));
 	}
 
 	public function testFetchRefusesARequestWithoutRepoOrPath(): void {
 		$this->client->expects($this->never())->method('get');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Fetching a bundle needs a repo and a path.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Fetching a bundle needs a repo and a path.');
 
 		$this->fetch->fetch(request: self::request(path: ''));
 	}
@@ -116,35 +116,35 @@ class PublishedBundleFetchTest extends TestCase {
 	public function testFetchWrapsATransportFailure(): void {
 		$this->client->method('get')->willThrowException(new \Exception('connection reset'));
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Could not fetch bundle.json from ConductionNL/shared: connection reset');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Could not fetch bundle.json from ConductionNL/shared: connection reset');
 
 		$this->fetch->fetch(request: self::request());
 	}
 
 	public function testFetchRefusesAnAnswerWithoutContent(): void {
-		$this->answer('{"message":"Not Found"}');
+		$this->answer(body: '{"message":"Not Found"}');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('No bundle at');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'No bundle at');
 
 		$this->fetch->fetch(request: self::request());
 	}
 
 	public function testFetchRefusesContentThatIsNotBase64(): void {
-		$this->answer(json_encode(['content' => '%%%not base64%%%']));
+		$this->answer(body: json_encode(['content' => '%%%not base64%%%']));
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('is not valid base64.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'is not valid base64.');
 
 		$this->fetch->fetch(request: self::request());
 	}
 
 	public function testFetchRefusesContentThatIsNotJson(): void {
-		$this->answer(json_encode(['content' => base64_encode('not json')]));
+		$this->answer(body: json_encode(['content' => base64_encode('not json')]));
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('is not valid JSON.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'is not valid JSON.');
 
 		$this->fetch->fetch(request: self::request());
 	}

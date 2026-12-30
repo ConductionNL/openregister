@@ -55,7 +55,7 @@ final class FlowRunProgressReadsTest extends TestCase {
 	private function reads(array $rows): FlowRunProgressReads {
 		$this->queryLog   = [];
 		$this->queuedRows = $rows;
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 
 		return new FlowRunProgressReads(db: $db, table: 'openregister_flow_runs', support: new FlowRunMapperSupport());
@@ -77,16 +77,16 @@ final class FlowRunProgressReadsTest extends TestCase {
 	 */
 	public function testCountsAreGroupedPerFlowAndStatusWithinTheWindow(): void {
 		$rows   = [['flow_id' => 'f1', 'status' => 'completed', 'total' => '3'], ['flow_id' => 'f1', 'status' => 'failed', 'total' => '1']];
-		$counts = $this->reads([$rows])->countByStatus(flowIds: ['f1', 'f2'], window: $this->window());
+		$counts = $this->reads(rows: [$rows])->countByStatus(flowIds: ['f1', 'f2'], window: $this->window());
 
-		$this->assertSame(['f1' => ['completed' => 3, 'failed' => 1]], $counts);
-		$this->assertContains('#1 from(openregister_flow_runs, NULL)', $this->queryLog);
-		$this->assertContains('#1 param :p1 = ["f1","f2"], 102', $this->queryLog);
-		$this->assertContains('#1 where(in(flow_id, :p1, NULL))', $this->queryLog);
-		$this->assertContains('#1 param :p2 = org-1, 2', $this->queryLog);
-		$this->assertContains('#1 andWhere(gte(created, :p3, NULL))', $this->queryLog);
-		$this->assertContains('#1 andWhere(lte(created, :p4, NULL))', $this->queryLog);
-		$this->assertContains('#1 groupBy(flow_id, status)', $this->queryLog);
+		$this->assertSame(expected: ['f1' => ['completed' => 3, 'failed' => 1]], actual: $counts);
+		$this->assertContains(needle: '#1 from(openregister_flow_runs, NULL)', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p1 = ["f1","f2"], 102', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 where(in(flow_id, :p1, NULL))', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p2 = org-1, 2', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 andWhere(gte(created, :p3, NULL))', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 andWhere(lte(created, :p4, NULL))', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 groupBy(flow_id, status)', haystack: $this->queryLog);
 	}//end testCountsAreGroupedPerFlowAndStatusWithinTheWindow()
 
 	/**
@@ -95,8 +95,8 @@ final class FlowRunProgressReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFlowsNeverQueries(): void {
-		$this->assertSame([], $this->reads([])->countByStatus(flowIds: [], window: $this->window()));
-		$this->assertSame([], $this->queryLog);
+		$this->assertSame(expected: [], actual: $this->reads(rows: [])->countByStatus(flowIds: [], window: $this->window()));
+		$this->assertSame(expected: [], actual: $this->queryLog);
 	}//end testNoFlowsNeverQueries()
 
 	/**
@@ -105,13 +105,13 @@ final class FlowRunProgressReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCompletedStartsAreKeyedByRunUuid(): void {
-		$starts = $this->reads([[['uuid' => 'r1', 'created' => '2026-01-02 10:00:00'], ['uuid' => '', 'created' => '2026-01-03 10:00:00']]])
+		$starts = $this->reads(rows: [[['uuid' => 'r1', 'created' => '2026-01-02 10:00:00'], ['uuid' => '', 'created' => '2026-01-03 10:00:00']]])
 			->completedStarts(flowId: 'f1', window: $this->window());
 
-		$this->assertSame(['r1'], array_keys($starts));
-		$this->assertSame('2026-01-02 10:00:00', $starts['r1']->format('Y-m-d H:i:s'));
-		$this->assertContains('#1 param :p1 = ["f1"], 102', $this->queryLog);
-		$this->assertContains('#1 param :p5 = completed, 2', $this->queryLog);
-		$this->assertContains('#1 andWhere(eq(status, :p5, NULL))', $this->queryLog);
+		$this->assertSame(expected: ['r1'], actual: array_keys($starts));
+		$this->assertSame(expected: '2026-01-02 10:00:00', actual: $starts['r1']->format('Y-m-d H:i:s'));
+		$this->assertContains(needle: '#1 param :p1 = ["f1"], 102', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p5 = completed, 2', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 andWhere(eq(status, :p5, NULL))', haystack: $this->queryLog);
 	}//end testCompletedStartsAreKeyedByRunUuid()
 }//end class

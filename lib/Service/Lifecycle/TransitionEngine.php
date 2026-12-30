@@ -71,9 +71,11 @@ class TransitionEngine implements TransitionEngineInterface {
 	/**
 	 * Lists the actions a lifecycle offers, and reads an object's schema and lifecycle.
 	 *
+	 * Not readonly: the applier's closures, made before it is set, read it when they run.
+	 *
 	 * @var LifecycleActionListing
 	 */
-	private readonly LifecycleActionListing $listing;
+	private LifecycleActionListing $listing;
 
 	/**
 	 * Opens the automatic-transition boundary around a transition, as its actor or as the system.

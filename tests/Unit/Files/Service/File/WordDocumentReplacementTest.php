@@ -36,11 +36,11 @@ class WordDocumentReplacementTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndWrappedInTheWordReplacementException(): void {
-		$node = $this->createMock(File::class);
+		$node = $this->createMock(originalClassName: File::class);
 		$node->method('fopen')->willReturn(false);
 		$node->expects($this->never())->method('getParent');
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with($this->stringContains('Failed to replace words in Word document'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with($this->stringContains(string: 'Failed to replace words in Word document'));
 		$cleared = 0;
 		$words   = new WordDocumentReplacement(
 			removeExistingOutput: function () use (&$cleared): void {
@@ -51,11 +51,11 @@ class WordDocumentReplacementTest extends TestCase {
 
 		try {
 			$words->replace(job: new DocumentReplacement(node: $node, replacements: ['Jan' => 'X'], outputName: 'a_anonymized.docx'));
-			$this->fail('A source that cannot be opened must fail.');
+			$this->fail(message: 'A source that cannot be opened must fail.');
 		} catch (Exception $e) {
-			$this->assertSame('Failed to replace words in Word document: Failed to open the document for processing', $e->getMessage());
-			$this->assertNotNull($e->getPrevious());
-			$this->assertSame(0, $cleared);
+			$this->assertSame(expected: 'Failed to replace words in Word document: Failed to open the document for processing', actual: $e->getMessage());
+			$this->assertNotNull(actual: $e->getPrevious());
+			$this->assertSame(expected: 0, actual: $cleared);
 		}
 	}//end testAFailureIsLoggedAndWrappedInTheWordReplacementException()
 
