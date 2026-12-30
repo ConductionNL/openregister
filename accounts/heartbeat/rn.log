@@ -1773,3 +1773,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T00:53:55Z rn-2 end none no buildable slice found; reviews claimed by siblings, thematiq fully covered, pipelinq#5824 findings all done
 - 2026-12-30T00:53:55Z rn-2 run-end 37m reason:other: reviews held by siblings, no free coverage or refactor slice found in thematiq, pipelinq or openregister services stories:none
 2026-12-30T00:48:08Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:55:27Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:21:38Z rn-4 end ConductionNL/openregister#21925 slice CalendarDefinition test PR opened; reviewed pipelinq#6424 (approve), openregister#21353 (approve), learniq#4138/stackiq#3592/#3595/openregister#21754 (changes: duplicates of stream work)
