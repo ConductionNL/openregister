@@ -1140,12 +1140,15 @@ class ObjectsController extends Controller implements
 	 * @param array $query   The search query.
 	 *
 	 * @return array<int, array> The rows.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	private function crossTableRows(array $results, array $query): array {
 		$renderHandler = $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class);
 		$renderHandler->redactWriteOnlyFromRows(rows: $results, _rbac: $query['_rbac']);
 		$renderHandler->applyLensesToRows(rows: $results, _rbac: $query['_rbac']);
 		$renderHandler->resolveTranslationsForRows(rows: $results);
+		$renderHandler->applyTemporalValuesToRows(rows: $results);
 		$renderHandler->attachLightweightFilesToRows(rows: $results);
 
 		$serializedResults = $this->serializedRows(results: $results);
@@ -3517,12 +3520,14 @@ class ObjectsController extends Controller implements
 	 * @return array<int, array<string, mixed>> The serialised rows.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	private function renderedMagicRows(array $results, bool $rbac): array {
 		$renderHandler = $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class);
 		$renderHandler->redactWriteOnlyFromRows(rows: $results, _rbac: $rbac);
 		$renderHandler->applyLensesToRows(rows: $results, _rbac: $rbac);
 		$renderHandler->resolveTranslationsForRows(rows: $results);
+		$renderHandler->applyTemporalValuesToRows(rows: $results);
 		$renderHandler->attachLightweightFilesToRows(rows: $results);
 
 		return array_values(array_map(static fn ($entity) => $entity->jsonSerialize(), $results));

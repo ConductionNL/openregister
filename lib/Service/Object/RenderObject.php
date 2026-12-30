@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
 use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Formats\UuidFormat;
+use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
@@ -2476,6 +2477,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$run->schema = $this->getSchema(id: $run->entity->getSchema());
 		$run->data   = $this->resolveRenderTranslations(run: $run);
 		$run->data   = $this->applyRequestedCalculations(run: $run);
+		$run->data   = $this->applyTemporalValues(run: $run);
 		$run->data   = $this->applyLens(run: $run);
 
 		$run->entity->setObject($run->data);
@@ -3478,6 +3480,92 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			)
 		);
 	}//end applyRequestedCalculations()
+
+	/**
+	 * Replace the stored value of every temporal calculation the data carries with today's value.
+	 *
+	 * Runs on every render, so a single read, a list page, an export and a flow read agree.
+	 * A temporal calculation that reads a reference keeps its stored value.
+	 *
+	 * @param RenderRun $run The render: the entity, its schema and the data so far
+	 *
+	 * @return array The data with the temporal values replaced.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
+	 */
+	private function applyTemporalValues(RenderRun $run): array {
+		$payload = (new CalculationPayload())->withSelf(data: $run->data, entity: $run->entity);
+
+		return array_replace($run->data, $this->temporalValues(schema: $run->schema, payload: $payload));
+	}//end applyTemporalValues()
+
+	/**
+	 * Today's values of a schema's read-time temporal calculations over one payload.
+	 *
+	 * @param Schema|null          $schema  The object's schema.
+	 * @param array<string, mixed> $payload The object's data with `@self`.
+	 *
+	 * @return array<string, mixed> The values by name; none when the evaluator cannot classify.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VirtualCalculations is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function temporalValues(?Schema $schema, array $payload): array {
+		$evaluator = $this->enrichers->derivations->calculationEvaluator;
+		if (($evaluator instanceof CalculationEvaluatorInterface) === false) {
+			return [];
+		}
+
+		$values = new TemporalReadValues(
+			evaluator: $evaluator,
+			calculations: new VirtualCalculations(evaluator: $evaluator, logger: $this->runtime->logger)
+		);
+
+		return $values->over(declared: VirtualCalculations::declaredBy(schema: $schema), payload: $payload);
+	}//end temporalValues()
+
+	/**
+	 * Replace the stored temporal values on a batch of un-rendered list rows.
+	 *
+	 * The direct mapper list paths bypass renderEntity(); this gives their rows the
+	 * values a single read returns. Rows that are not entities, or whose schema
+	 * cannot be resolved, are left untouched.
+	 *
+	 * @param array $rows Result rows by reference. Each entity row is changed in place.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
+	 */
+	#[\Override]
+	public function applyTemporalValuesToRows(array &$rows): void {
+		foreach ($rows as $row) {
+			if ($row instanceof ObjectEntity === true) {
+				$this->applyTemporalValuesToEntity(row: $row);
+			}
+		}
+	}//end applyTemporalValuesToRows()
+
+	/**
+	 * Replace the stored temporal values of one entity row.
+	 *
+	 * @param ObjectEntity $row The row, changed in place.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
+	 */
+	private function applyTemporalValuesToEntity(ObjectEntity $row): void {
+		$data   = ($row->getObject() ?? []);
+		$values = $this->temporalValues(
+			schema: $this->entityRowSchema(row: $row),
+			payload: (new CalculationPayload())->withSelf(data: $data, entity: $row)
+		);
+		if ($values !== []) {
+			$row->setObject(array_replace($data, $values));
+		}
+	}//end applyTemporalValuesToEntity()
 
 	/**
 	 * The extend selection as a list: an array as is, null as none, any other value as its only entry.

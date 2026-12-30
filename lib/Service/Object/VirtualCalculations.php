@@ -98,6 +98,32 @@ final class VirtualCalculations {
 	}//end values()
 
 	/**
+	 * The value of each calculation in order, materialised or not; each sees the values before it.
+	 *
+	 * A calculation that fails is left out and later ones see the payload's own value.
+	 *
+	 * @param array<string, array<string, mixed>> $calculations The declarations by name, in dependency order.
+	 * @param array<string, mixed>                $payload      The payload.
+	 *
+	 * @return array<string, mixed> The values by name.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
+	 */
+	public function inOrder(array $calculations, array $payload): array {
+		$values = [];
+		foreach ($calculations as $name => $spec) {
+			try {
+				$values[$name]  = $this->value(spec: $spec, payload: $payload);
+				$payload[$name] = $values[$name];
+			} catch (\Throwable $e) {
+				$this->logger->debug(sprintf('[RenderObject] Temporal calculation "%s" failed: %s', $name, $e->getMessage()));
+			}
+		}
+
+		return $values;
+	}//end inOrder()
+
+	/**
 	 * The value of one calculation; a date comes back as ISO 8601.
 	 *
 	 * @param array<string, mixed> $spec    The declaration.
