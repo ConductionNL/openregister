@@ -49,15 +49,14 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\File\FileRename;
 use OCA\OpenRegister\Service\File\FileTransfer;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class FileActionsLifecycleIntegrationTest extends TestCase {
 
 	private FileService $fileService;
@@ -225,7 +224,7 @@ class FileActionsLifecycleIntegrationTest extends TestCase {
 		// 7. VERSIONS --------------------------------------------------
 		// listVersions degrades gracefully when files_versions is disabled —
 		// it MUST return an array (possibly empty), not throw.
-		$versions = $this->fileService
+		$versions = \OC::$server->get(\OCA\OpenRegister\Service\FileActionHandlersInterface::class)
 			->getVersioningHandler()
 			->listVersions($renamed);
 		$this->assertIsArray($versions);

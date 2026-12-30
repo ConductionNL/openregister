@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Files\Service\File\EmlRedactor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -33,9 +34,8 @@ use ReflectionMethod;
 /**
  * Text attachments are recognised by type, or by extension only behind a generic type; documents
  * by either; and the two kinds never overlap.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\EmlRedactor
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\EmlRedactor::class)]
 class EmlRedactorKindsFileTest extends TestCase {
 	private static function is(string $kind, string $mimeType, string $extension): bool {
 		return (new ReflectionMethod(EmlRedactor::class, $kind))->invoke(null, $mimeType, $extension);

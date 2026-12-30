@@ -1,0 +1,123 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "kind": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32
+            }
+        ],
+        "automation_key": [
+            "string",
+            {
+                "notnull": true,
+                "length": 191,
+                "default": ""
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 191,
+                "default": ""
+            }
+        ],
+        "transition": [
+            "string",
+            {
+                "notnull": false,
+                "length": 191
+            }
+        ],
+        "schema_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "register_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "event_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "outcome": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        "reason": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "channels": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "message": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "recorded_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_or_autrec_key_at": [
+            [
+                "automation_key",
+                "recorded_at"
+            ],
+            false
+        ],
+        "idx_or_autrec_object": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "idx_or_autrec_at": [
+            [
+                "recorded_at"
+            ],
+            false
+        ]
+    }
+}

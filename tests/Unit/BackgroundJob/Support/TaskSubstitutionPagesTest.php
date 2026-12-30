@@ -17,9 +17,11 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TaskSubstitutionPages::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class TaskSubstitutionPagesTest extends TestCase {
 
 	/**

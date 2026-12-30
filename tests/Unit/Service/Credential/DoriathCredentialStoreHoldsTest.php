@@ -36,21 +36,22 @@ use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * holds(), getFields() refusals and the real Doriath service resolution.
- *
- * @covers \OCA\OpenRegister\Service\Credential\DoriathCredentialStore
- * @uses   \OCA\OpenRegister\Service\Credential\DoriathKeyMaterial
- * @uses   \OCA\OpenRegister\Service\Credential\DoriathRowFields
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DoriathCredentialStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DoriathKeyMaterial::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DoriathRowFields::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DoriathCredentialStoreHoldsTest extends TestCase {
 
 	private const UUID = '00000000-0000-0000-0000-000000000042';

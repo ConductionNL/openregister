@@ -134,7 +134,7 @@ class AggregationRunnerDateExtremumTest extends TestCase {
 
 	private function fits(string $metric, ?string $field, Schema $schema): bool {
 		$method = new ReflectionMethod(AggregationRunner::class, 'nativeMetricFitsField');
-		return $method->invoke(null, $metric, $field, $schema);
+		return $method->invoke(null, ['metric' => $metric, 'field' => $field], $schema);
 	}
 
 	private function runner(): AggregationRunner {

@@ -114,22 +114,21 @@ class MdtoSupplements {
 		}
 
 		foreach ($event->getElements() as $supplement) {
-			$this->applyOne(object: $object, root: $root, supplement: $supplement);
+			$this->applyOne(root: $root, supplement: $supplement + ['uuid' => $object->getUuid()]);
 		}
 	}//end apply()
 
 	/**
 	 * Write one supplement, and take it out again when the document stops validating.
 	 *
-	 * @param ObjectEntity                                                        $object     The record.
-	 * @param DOMElement                                                          $root       The informatieobject element.
-	 * @param array{name: string, value: string|array<string, mixed>, source: string} $supplement The supplement.
+	 * @param DOMElement                                                                           $root       The informatieobject element.
+	 * @param array{name: string, value: string|array<string, mixed>, source: string, uuid: ?string} $supplement The supplement and the record's uuid.
 	 *
 	 * @return void
 	 */
-	private function applyOne(ObjectEntity $object, DOMElement $root, array $supplement): void {
+	private function applyOne(DOMElement $root, array $supplement): void {
 		$name = $supplement['name'];
-		$context = ['element' => $name, 'source' => $supplement['source'], 'uuid' => $object->getUuid()];
+		$context = ['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid']];
 		if (in_array($name, self::SINGLE, true) === true && $this->hasChild(root: $root, name: $name) === true) {
 			$this->keepOwn(context: $context);
 			return;

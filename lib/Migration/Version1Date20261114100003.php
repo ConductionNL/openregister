@@ -47,6 +47,16 @@ class Version1Date20261114100003 extends TargetedMigrationStep {
 	public const TABLE = 'openregister_notification_dedupe';
 
 	/**
+	 * The reminder columns, in the order they are added: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const REMINDER_COLUMNS = [
+		'reminder_sent' => [Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+		'reminder_stopped' => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -69,14 +79,11 @@ class Version1Date20261114100003 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::TABLE);
-		if ($table->hasColumn('reminder_sent') === false) {
-			$table->addColumn('reminder_sent', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-			$output->info('Added reminder_sent to ' . self::TABLE . '.');
-		}
-
-		if ($table->hasColumn('reminder_stopped') === false) {
-			$table->addColumn('reminder_stopped', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-			$output->info('Added reminder_stopped to ' . self::TABLE . '.');
+		foreach (self::REMINDER_COLUMNS as $column => [$type, $columnOptions]) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, $type, $columnOptions);
+				$output->info('Added ' . $column . ' to ' . self::TABLE . '.');
+			}
 		}
 
 		return $schema;

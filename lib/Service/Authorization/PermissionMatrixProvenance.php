@@ -32,13 +32,26 @@ namespace OCA\OpenRegister\Service\Authorization;
 final class PermissionMatrixProvenance {
 
 	/**
+	 * `group` or `user`, from the scope.
+	 *
+	 * @var string
+	 */
+	public readonly string $level;
+
+	/**
+	 * The deny enforcement mode the rows were read under, from the scope.
+	 *
+	 * @var string
+	 */
+	public readonly string $denyEnforcement;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $generatedAt     When, as an ISO 8601 timestamp.
-	 * @param string $generatedBy     The user id of the administrator who asked.
-	 * @param string $instanceId      The Nextcloud instance id.
-	 * @param string $level           `group` or `user`.
-	 * @param string $denyEnforcement The deny enforcement mode the rows were read under.
+	 * @param string                $generatedAt When, as an ISO 8601 timestamp.
+	 * @param string                $generatedBy The user id of the administrator who asked.
+	 * @param string                $instanceId  The Nextcloud instance id.
+	 * @param PermissionMatrixScope $scope       The level and the deny enforcement mode the rows were read under.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
@@ -46,8 +59,9 @@ final class PermissionMatrixProvenance {
 		public readonly string $generatedAt,
 		public readonly string $generatedBy,
 		public readonly string $instanceId,
-		public readonly string $level,
-		public readonly string $denyEnforcement,
+		PermissionMatrixScope $scope,
 	) {
+		$this->level           = $scope->level;
+		$this->denyEnforcement = $scope->denyEnforcement;
 	}//end __construct()
 }//end class
