@@ -1589,3 +1589,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T00:22:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:30:26Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:41:48Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:11:10Z cc-1 end openregister#20499,openregister#21897,integriq#5911,hermiq#3034 reviews posted (FIXED, APPROVE, APPROVE, FIXED); stackiq#3653 read in full, review post refused by the safety check and unclaimed
+- 2026-12-30T01:11:10Z cc-1 run-end 29m reason:other: review queue claims mostly lost to sibling workers, no coverage slice found in planninq (every lib class already has a test); stackiq#3653 post refused stories:none
