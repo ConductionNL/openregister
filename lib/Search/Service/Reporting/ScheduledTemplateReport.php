@@ -231,6 +231,8 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 * @throws InvalidArgumentException When the period is unknown.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportPeriod::lastHours() is the period's named constructor for a window of hours.
 	 */
 	public static function periodFor(string $period, DateTimeImmutable $now, int $hours = 0): ReportPeriod {
 		$today = $now->setTime(0, 0);
