@@ -669,3 +669,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T02:22:43Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T02:38:00Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:19:22Z ag-3 end ConductionNL/openregister#21206 PR #21995 open; slices of #19377 in PRs #22005 #22009 #22012; 9 reviews posted (7 approve, 1 fixed-and-handed-back, 1 promotion)
+- 2026-12-30T03:19:22Z ag-3 run-end 43m reason:other: review queue and ready stories kept being taken by sibling workers; kept building slices until the time was used stories:ConductionNL/openregister#21206,ConductionNL/openregister#19377
