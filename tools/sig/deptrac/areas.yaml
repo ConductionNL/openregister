@@ -6796,6 +6796,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/PublicExportService[.]php$'
         - type: directory
+          value: 'lib/Service/Export/RecordPdfHeading[.]php$'
+        - type: directory
           value: 'lib/Service/Export/RecordPdfRows[.]php$'
         - type: directory
           value: 'lib/Service/Export/RowsPdfSection[.]php$'

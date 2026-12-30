@@ -3416,6 +3416,7 @@ components:
       - ".*/lib/Service/Export/ProjectionRun[.]php"
       - ".*/lib/Service/Export/PublicExportResult[.]php"
       - ".*/lib/Service/Export/PublicExportService[.]php"
+      - ".*/lib/Service/Export/RecordPdfHeading[.]php"
       - ".*/lib/Service/Export/RecordPdfRows[.]php"
       - ".*/lib/Service/Export/RowsPdfSection[.]php"
       - ".*/lib/Service/Export/RowsTable[.]php"
