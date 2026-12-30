@@ -273,3 +273,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T09:04:12Z rn-5 start
 2026-12-30T09:16:08Z rn-5 end ConductionNL/pipelinq#5945 five phpmd slices (PRs 6578 to 6583), last six findings cleared
 2026-12-30T09:16:08Z rn-5 run-end 20m reason:other: review queue empty, own PRs all approved; stream-branch phpmd findings burned down stories:ConductionNL/pipelinq#5945
+2026-12-30T17:03:06Z rn-5 start
+- 2026-12-30T17:03:06Z rn-5 budget-stop n/a/99
+- 2026-12-30T17:03:06Z rn-5 run-end 0m reason:other: budget-stop week 99% stories:none
