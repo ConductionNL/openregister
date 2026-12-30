@@ -86,8 +86,8 @@ class RenameDutchColumnsFailureTest extends TestCase {
 	public function testARejectedBackfillIsLoggedAndNotCounted(): void {
 		$this->db->method('prepare')->willReturnCallback(
 			fn (string $sql): IPreparedStatement => str_contains($sql, 'information_schema.tables')
-				? $this->statement([['table_name' => self::SHARD]])
-				: $this->statement([['column_name' => 'stem'], ['column_name' => 'vote']])
+				? $this->statement([['name' => self::SHARD]])
+				: $this->statement([['name' => 'stem'], ['name' => 'vote']])
 		);
 		$this->db->expects($this->once())->method('executeStatement')
 			->with('UPDATE "' . self::SHARD . '" SET "vote" = "stem" WHERE "vote" IS NULL AND "stem" IS NOT NULL')
@@ -104,7 +104,7 @@ class RenameDutchColumnsFailureTest extends TestCase {
 		$this->db->method('prepare')->willReturnCallback(
 			function (string $sql): IPreparedStatement {
 				if (str_contains($sql, 'information_schema.tables') === true) {
-					return $this->statement([['table_name' => self::SHARD]]);
+					return $this->statement([['name' => self::SHARD]]);
 				}
 				throw new Exception('columns view denied');
 			}
@@ -113,7 +113,7 @@ class RenameDutchColumnsFailureTest extends TestCase {
 
 		$this->runStep();
 
-		$this->assertSame('RenameDutchColumns: could not read columns; skipping table.', $this->warnings[0][0]);
+		$this->assertSame('RenameDutchColumns: could not read the catalogue; skipping.', $this->warnings[0][0]);
 		$this->assertSame(['table' => self::SHARD, 'exception' => 'columns view denied'], $this->warnings[0][1]);
 		$this->assertSame(['RenameDutchColumns: 0 renamed, 0 back-filled, 0 refused, across 1 shard table(s).'], $this->info);
 	}

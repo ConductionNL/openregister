@@ -21,15 +21,15 @@ use OCA\OpenRegister\Service\File\ObjectFilesArchive;
 use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ObjectFilesArchive
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Files\Service\File\BulkDownloadArchive
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ObjectFilesArchive::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\BulkDownloadArchive::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectFilesArchiveTest extends TestCase {
 
 	public function testItIsTheCorePort(): void {

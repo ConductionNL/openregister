@@ -33,13 +33,11 @@ final class ConsentAsk {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $declaredBy The principal whose grant is missing.
-	 * @param string $runAs      The identity it would act as.
-	 * @param string $reason     The verdict reason that caused the park.
+	 * @param ConsentParties $parties The principal whose grant is missing, and the identity it would act as.
+	 * @param string         $reason  The verdict reason that caused the park.
 	 */
 	public function __construct(
-		public readonly string $declaredBy,
-		public readonly string $runAs,
+		public readonly ConsentParties $parties,
 		public readonly string $reason,
 	) {
 	}//end __construct()

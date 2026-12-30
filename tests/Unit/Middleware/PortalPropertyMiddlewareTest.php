@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 
 declare(strict_types=1);

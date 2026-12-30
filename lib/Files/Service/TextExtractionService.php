@@ -81,7 +81,7 @@ use Throwable;
  * (PDF/DOCX/XLSX/EML/text/object/file) plus chunking strategies; splitting into sub-services would
  * break the encapsulated extraction workflow.
  */
-class TextExtractionService implements TextExtractionServiceInterface {
+class TextExtractionService implements TextExtractionServiceInterface, TextExtractionRunsInterface {
 	/**
 	 * Default chunk size in characters
 	 *
@@ -1014,7 +1014,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return bool True when its newest chunk is not older than the object.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private function objectChunksCurrent(ExtractionTarget $target, int $timestamp): bool {
 		$objectUuid = (string) ($target->object->getUuid() ?? '');
@@ -1558,7 +1558,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function applyChunkSource(Chunk $chunk, ChunkSource $source): void {
 		$chunk->setSourceType($source->sourceType);

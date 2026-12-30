@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IUserSession;
  * A source with a schedule and an acting identity gets one flow, keyed by its
  * uuid; deleting the source deletes the flow and keeps its sync records.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceService {
 
@@ -86,7 +86,7 @@ class SourceService {
 	 *
 	 * @throws SourceRefused When a field is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function create(array $data): Source {
 		if (trim((string)($data['deleteStrategy'] ?? '')) === '') {
@@ -111,7 +111,7 @@ class SourceService {
 	 * @throws SourceRefused When a field is refused.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the source is not the caller's to see.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function update(int $id, array $data): Source {
 		$current = $this->sources->find(id: $id);
@@ -131,7 +131,7 @@ class SourceService {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the source is not the caller's to see.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function delete(int $id): Source {
 		$source = $this->sources->find(id: $id);
@@ -184,7 +184,7 @@ class SourceService {
 	 *
 	 * @throws SourceRefused When a field is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function validate(array $fields): void {
 		$this->checks->config(type: (string)($fields['type'] ?? ''), config: ($fields['config'] ?? null));

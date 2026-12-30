@@ -15,12 +15,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Controller\GraphQLController;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Search\Controller\GraphQLController
- */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\GraphQLController::class)]
 class GraphQLControllerStatusTest extends TestCase {
 	private function statusFor(array $result): int {
 		$class = new ReflectionClass(GraphQLController::class);

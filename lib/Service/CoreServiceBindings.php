@@ -344,7 +344,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface as CoreSchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
@@ -531,6 +531,7 @@ final class CoreServiceBindings {
 		InboundAuthRateLimitInterface::class => SecurityService::class,
 		ReadStateServiceInterface::class => ReadStateService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface::class => ReadStateService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadStateCleanupInterface::class => ReadStateService::class,
 		JsonLdContextServiceInterface::class => JsonLdContextService::class,
 		AbsoluteIriCheckInterface::class => JsonLdContextService::class,
 		JsonLdSerializerInterface::class => JsonLdSerializer::class,
@@ -732,6 +733,7 @@ final class CoreServiceBindings {
 		TenantTransitionsInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
 		UrnServiceInterface::class => UrnService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\UrnInstanceInterface::class => UrnService::class,
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
 		ObjectVectorizationStrategyInterface::class => ObjectVectorizationStrategy::class,
 		ViewObjectQueryInterface::class => ViewObjectQuery::class,
@@ -759,7 +761,6 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
 			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface::class => \OCA\OpenRegister\Service\Quality\TextSignatureStore::class,
 		// The Core ports of core.md section 3.2 (X17): one Core class each, same shared instance as its existing aliases.
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,

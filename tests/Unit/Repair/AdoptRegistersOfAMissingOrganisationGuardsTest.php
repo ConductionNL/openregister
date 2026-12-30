@@ -30,14 +30,15 @@ use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation
- */
+#[CoversClass(\OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore::class)]
 class AdoptRegistersOfAMissingOrganisationGuardsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;

@@ -47,7 +47,7 @@ trait ListPicking {
 	 *
 	 * @throws EvaluationException When the operand is malformed or `from` is not a list.
 	 *
-	 * @spec openspec/changes/calculation-pick-operator/specs/computed-fields/spec.md#requirement-an-item-is-picked-out-of-a-list-by-one-of-its-keys-req-pick-01
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-item-is-picked-out-of-a-list-by-one-of-its-keys-req-pick-01
 	 */
 	private function pick(array $object, mixed $args): mixed {
 		$this->requirePickShape(args: $args);

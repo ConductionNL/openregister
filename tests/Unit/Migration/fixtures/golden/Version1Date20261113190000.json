@@ -1,0 +1,176 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_scheduled_messages": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "channel",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 32
+                        }
+                    ],
+                    [
+                        "source",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "path",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 1024
+                        }
+                    ],
+                    [
+                        "body",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "headers",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "author",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "send_at",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 32
+                        }
+                    ],
+                    [
+                        "state",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 16,
+                            "default": "pending"
+                        }
+                    ],
+                    [
+                        "attempts",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "claimed_by",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "claimed_at",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 32
+                        }
+                    ],
+                    [
+                        "last_error",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "response",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "message_id",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "or_sched_msg_state": [
+                        [
+                            "state",
+                            "id"
+                        ],
+                        false
+                    ],
+                    "or_sched_msg_object": [
+                        [
+                            "object_uuid"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_scheduled_messages"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

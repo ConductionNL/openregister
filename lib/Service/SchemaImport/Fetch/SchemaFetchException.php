@@ -41,7 +41,7 @@ class SchemaFetchException extends RuntimeException {
 	private const DEFAULTS = ['detail' => [], 'previous' => null];
 
 	/**
-	 * The error code (provider_unreachable, provider_auth_failed, unsafe_url, reference_not_found, document_too_large).
+	 * The error code (provider_unreachable, provider_auth_failed, unsafe_url, reference_not_found, not_a_schema, document_too_large).
 	 *
 	 * @var string
 	 */
@@ -95,6 +95,26 @@ class SchemaFetchException extends RuntimeException {
 			]
 		);
 	}//end unsupportedFormat()
+
+	/**
+	 * The 400 refusal for a reference that names a folder, not a schema file.
+	 *
+	 * @param string $reference The reference the caller sent.
+	 *
+	 * @return self The `not_a_schema` error.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
+	public static function notASchema(string $reference): self {
+		return new self(
+			record: [
+				'errorCode' => 'not_a_schema',
+				'httpStatus' => 400,
+				'message' => 'This is a folder. Pick a schema inside it.',
+				'detail' => ['reference' => $reference],
+			]
+		);
+	}//end notASchema()
 
 	/**
 	 * The error-model body.

@@ -417,7 +417,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	public function testASourceDenialIsKept(): void {
 		$denied = $this->renderAs(['editors'], ['@self.can'], sourceCan: ['update' => false, 'manage' => false]);

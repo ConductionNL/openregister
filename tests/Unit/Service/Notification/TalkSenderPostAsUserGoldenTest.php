@@ -29,6 +29,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
 use OCP\Http\Client\IClientService;
 use OCP\IServerContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -40,11 +42,11 @@ class RoomNotFoundException extends \Exception {
 
 /**
  * Golden outcomes of TalkSender::postAsUser().
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TalkSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TalkMessage
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkUserPost::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
 class TalkSenderPostAsUserGoldenTest extends TestCase {
 
 	/**

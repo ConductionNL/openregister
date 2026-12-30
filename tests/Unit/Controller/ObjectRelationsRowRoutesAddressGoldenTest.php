@@ -41,24 +41,24 @@ use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectRelationsControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectRelationsController
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGraph
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGuards
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsMappers
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 class ObjectRelationsRowRoutesAddressGoldenTest extends TestCase {
 
 	/**

@@ -73,7 +73,7 @@ class FlowRunSignalService implements FlowRunSignalInterface {
 	 *                                           the container-built instance always
 	 *                                           has a logger.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly FlowRunLookupInterface $mapper,

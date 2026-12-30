@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 /**
  * Maps an algorithm name to its verifier algorithm.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class RsaSignatureAlgorithms {
 
@@ -44,7 +44,7 @@ class RsaSignatureAlgorithms {
 	 *
 	 * @return SignatureAlgorithm|null
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function named(string $algorithm): ?SignatureAlgorithm {
 		return match ($algorithm) {

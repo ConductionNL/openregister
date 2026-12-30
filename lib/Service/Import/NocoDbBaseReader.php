@@ -343,9 +343,9 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	/**
 	 * The field-type tables, read once per process from nocodb-field-types.json beside this class.
 	 *
-	 * `computed` lists the NocoDB column types without a stored value of their own, which are not
-	 * read as columns; `types` maps NocoDB column types to the neutral BaseColumn type they read as.
-	 * Any other type reads as a string.
+	 * `computed` lists the NocoDB column types without a stored value of their own (formula, rollup,
+	 * lookup and the like), which are not read as columns; `types` maps NocoDB column types to the
+	 * neutral BaseColumn type they read as. Any other type reads as a string.
 	 *
 	 * @return array{computed: list<string>, types: array<string, string>} The tables.
 	 */

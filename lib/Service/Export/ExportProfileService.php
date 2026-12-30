@@ -53,7 +53,7 @@ class ExportProfileService implements ExportProfileServiceInterface {
 	 *
 	 * @param ExportProfileStores $stores       Profile, register and schema lookups.
 	 * @param ExportProfileSteps  $steps        Selection, projection and file writing, and profile validation.
-	 * @param ExportRightService  $rightService The export verb.
+	 * @param ExportRightServiceInterface  $rightService The export verb.
 	 * @param ExportAuditRecorder $recorder     The audit trail.
 	 *
 	 * @return void
@@ -61,7 +61,7 @@ class ExportProfileService implements ExportProfileServiceInterface {
 	public function __construct(
 		private readonly ExportProfileStores $stores,
 		private readonly ExportProfileSteps $steps,
-		private readonly ExportRightService $rightService,
+		private readonly ExportRightServiceInterface $rightService,
 		private readonly ExportAuditRecorder $recorder,
 	) {
 	}//end __construct()

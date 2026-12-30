@@ -91,9 +91,7 @@ final class ScheduledNotificationJob extends TimedJob {
 	private static function ruleRun(ScheduledObjectSources $sources, ScheduledNotificationDelivery $delivery): ScheduledRuleRun {
 		return new ScheduledRuleRun(
 			sources: $sources,
-			delivery: $delivery,
-			fingerprints: new ScheduledFireFingerprint(),
-			dispatch: new ScheduledDedupedDispatch(delivery: $delivery)
+			delivery: $delivery
 		);
 	}//end ruleRun()
 

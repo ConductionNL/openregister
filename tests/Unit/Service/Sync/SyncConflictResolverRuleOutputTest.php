@@ -49,7 +49,7 @@ final class SyncConflictResolverRuleOutputTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::LOCAL_WINS,
-			(new SyncConflictResolver($evaluator))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
+			(new SyncConflictResolver($evaluator))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_EDITED, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 	}//end testANonStringStrategyOutputFallsBackToTheSourceStrategy()
 }//end class

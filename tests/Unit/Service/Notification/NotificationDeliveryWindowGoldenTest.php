@@ -38,8 +38,6 @@ use RuntimeException;
  * timezone, and the config round trip of setForUser()/getForUser(). Expected
  * values were recorded from the code before its refactor and live in
  * `fixtures/notification-delivery-window-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationDeliveryWindowService
  */
 class NotificationDeliveryWindowGoldenTest extends TestCase {
 

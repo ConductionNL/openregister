@@ -84,7 +84,8 @@ class TaskTargetResolver {
 
 		$requested = trim((string)($data['calendarId'] ?? ''));
 		if ($requested !== '') {
-			return ['calendarId' => $this->allowedList(caller: $caller, assignee: $assignee, requested: $requested), 'assignment' => $assignment];
+			$lists = $this->candidateLists(caller: $caller, assignee: $assignee);
+			return ['calendarId' => $this->allowedList(lists: $lists, requested: $requested), 'assignment' => $assignment];
 		}
 
 		return ['calendarId' => $this->defaultList(caller: $caller, assignee: $assignee), 'assignment' => $assignment];
@@ -112,18 +113,17 @@ class TaskTargetResolver {
 	}//end assignment()
 
 	/**
-	 * The requested list's id, when the caller may write it for this assignee.
+	 * The requested list's id, when it is one of the lists the caller may write for this assignee.
 	 *
-	 * @param string $caller    The signed-in user.
-	 * @param string $assignee  The assignee's uid.
-	 * @param string $requested The requested calendar id.
+	 * @param list<array<string, mixed>> $lists     The lists a task for this assignee may go into.
+	 * @param string                     $requested The requested calendar id.
 	 *
 	 * @return int The calendar id.
 	 *
 	 * @throws TaskListAccessDeniedException When it is not.
 	 */
-	private function allowedList(string $caller, string $assignee, string $requested): int {
-		foreach ($this->candidateLists(caller: $caller, assignee: $assignee) as $list) {
+	private function allowedList(array $lists, string $requested): int {
+		foreach ($lists as $list) {
 			if ((string)$list['id'] === $requested) {
 				return $list['id'];
 			}

@@ -20,6 +20,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSchemaValidatorInterface;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
  *
  * validateAllObjects() never reaches these helpers (its ObjectService is always null),
  * so they are driven directly.
- *
- * @covers \OCA\OpenRegister\Service\Settings\ValidationOperationsHandler
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ValidationOperationsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ValidationOperationsHandlerTallyTest extends TestCase {
 
 	/** @var ObjectSchemaValidatorInterface&MockObject */
