@@ -103,6 +103,30 @@ class ReadOnlyReadScope {
 			$connection->executeStatement($session['set']);
 		}
 
+		try {
+			return $this->inReadOnlyTransaction(connection: $connection, platform: $platform, read: $read, timeoutMs: $timeoutMs);
+		} finally {
+			if ($session !== null) {
+				$connection->executeStatement($session['reset']);
+			}
+		}
+	}//end run()
+
+	/**
+	 * Open a read-only transaction with a timeout, run the read in it, and roll it back.
+	 *
+	 * The transaction counts as opened once its first statement ran, so a failure part way through still rolls back.
+	 *
+	 * @param Connection $connection The connection the read uses.
+	 * @param object     $platform   The DBAL platform.
+	 * @param callable   $read       The read; called with no arguments, its result is returned.
+	 * @param integer    $timeoutMs  The statement timeout in milliseconds.
+	 *
+	 * @return mixed What the read returned.
+	 *
+	 * @throws Throwable What the read, or opening the transaction, threw; the transaction is rolled back first.
+	 */
+	private function inReadOnlyTransaction(Connection $connection, object $platform, callable $read, int $timeoutMs): mixed {
 		$opened = false;
 		try {
 			foreach ($this->openStatements(platform: $platform, timeoutMs: $timeoutMs) as $statement) {
@@ -118,11 +142,8 @@ class ReadOnlyReadScope {
 			return $read();
 		} finally {
 			$this->close(connection: $connection, opened: $opened);
-			if ($session !== null) {
-				$connection->executeStatement($session['reset']);
-			}
-		}//end try
-	}//end run()
+		}
+	}//end inReadOnlyTransaction()
 
 	/**
 	 * The statements that open a read-only transaction with a timeout.
