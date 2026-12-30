@@ -216,7 +216,7 @@ class ReportRelationGroups {
 	private function pivotValues(ReportSectionSource $source, array $call): array {
 		$fields = ['row' => (string)$call['section']['groupBy'], 'column' => (string)$call['section']['columnBy']];
 		$values = ['rows' => [], 'columns' => [], 'cells' => []];
-		$read = ['paths' => array_values($fields), 'field' => $call['field'], 'filter' => $call['filter']];
+		$read = ['paths' => array_values($fields), 'field' => $call['field'], 'filter' => $call['filter']] + self::relationFilter(call: $call);
 		foreach ($this->filledRows(source: $source, read: $read) as $row) {
 			$rowKey = self::groupKey(value: ($row[$fields['row']] ?? null));
 			$columnKey = self::groupKey(value: ($row[$fields['column']] ?? null));

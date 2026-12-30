@@ -474,4 +474,20 @@ final class ReportSectionQueryDirectTest extends TestCase {
 
 		$this->assertSame([['2026-01', 0], ['2026-02', 3], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $groups));
 	}
+	public function testAPivotFilteredThroughARelationRoutesToTheRelationPivot(): void {
+		$pivot = ['rows' => ['Sales'], 'columns' => ['credit'], 'cells' => [['row' => 'Sales', 'column' => 'credit', 'value' => 4]], 'rowTotals' => [['key' => 'Sales', 'value' => 4]], 'columnTotals' => [['key' => 'credit', 'value' => 4]]];
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->never())->method('groups');
+		$relations->expects($this->once())->method('pivot')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['filter'] === [] && isset($call['rows'], $call['period'])))
+			->willReturn($pivot);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']], 'dateField' => 'transaction.settledAt'], []);
+
+		$data = $query->data($source, ['type' => 'grouped', 'groupBy' => 'person.department', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'], self::period());
+
+		$this->assertSame($pivot['rowTotals'], $data['groups']);
+		$this->assertSame($pivot, $data['pivot']);
+	}
 }//end class

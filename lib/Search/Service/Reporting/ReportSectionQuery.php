@@ -99,7 +99,7 @@ class ReportSectionQuery {
 		$filter = $rows->databaseFilter(period: $period, dateField: $source->dateField);
 		if ($rows->readsRelations() === true) {
 			$read = ['rows' => $rows, 'filter' => $filter, 'period' => $period];
-			return ['groups' => $this->relationFilteredGroups(source: $source->inPeriod(period: $period), section: $section, read: $read)];
+			return $this->relationFilteredGroups(source: $source->inPeriod(period: $period), section: $section, read: $read);
 		}
 
 		$source = $source->inPeriod(period: $period);
@@ -148,7 +148,7 @@ class ReportSectionQuery {
 	 * @param array{rows: ReportRelationRowFilter, filter: array<string, mixed>, period: ReportPeriod} $read The relation filter,
 	 *                                      the database filter and the period.
 	 *
-	 * @return array<int, array<string, mixed>> The groups.
+	 * @return array<string, mixed> The section's data: its groups, and for `columnBy` its pivot and table.
 	 *
 	 * @throws InvalidArgumentException When the section is not grouped by a relation path, or no relation reader is wired.
 	 *
@@ -159,20 +159,20 @@ class ReportSectionQuery {
 	private function relationFilteredGroups(ReportSectionSource $source, array $section, array $read): array {
 		$groupBy = $section['groupBy'] ?? null;
 		$type = (string)($section['type'] ?? 'grouped');
-		if ($type !== 'grouped' || is_string($groupBy) === false || ReportRelationGroups::groupsBy(groupBy: $groupBy) === false
-			|| isset($section['columnBy']) === true
-		) {
+		if ($type !== 'grouped' || is_string($groupBy) === false || ReportRelationGroups::groupsBy(groupBy: $groupBy) === false) {
 			throw new InvalidArgumentException(
-				'A filter or dateField through a relation path is supported in a series and in a grouped section'
-				.' whose groupBy is a relation path, without columnBy'
+				'A filter or dateField through a relation path is supported in a series and in a grouped section whose groupBy is a relation path'
 			);
 		}
 
 		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$call = ['section' => $section, 'filter' => $read['filter'], 'rows' => $read['rows'], 'period' => $read['period']];
-		$groups = $related->groups()->groups(source: $source, call: $call);
+		if (is_string($section['columnBy'] ?? null) === true) {
+			$pivot = $related->groups()->pivot(source: $source, call: $call);
+			return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];
+		}
 
-		return (new ReportSectionRows())->shaped(groups: $groups, section: $section);
+		return ['groups' => (new ReportSectionRows())->shaped(groups: $related->groups()->groups(source: $source, call: $call), section: $section)];
 	}//end relationFilteredGroups()
 
 	/**

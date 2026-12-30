@@ -561,4 +561,17 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame(expected: ['2026-03' => 2, '2026-04' => 1], actual: $this->relationGroups()->seriesCounts(source: $source, call: $call));
 		self::assertSame(expected: ['transaction'], actual: $this->reads[0]['fields']);
 	}
+
+	public function testAPivotIsFilteredAndDatedThroughTheLinesTransaction(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 1, 'side' => 'debit']);
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'columnBy' => 'transaction.status', 'metric' => 'sum', 'field' => 'amount'];
+		$pivot = $this->relationGroups()->pivot(source: $source, call: ['section' => $section, 'filter' => [], 'rows' => $rows, 'period' => $period]);
+
+		self::assertSame(expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 101]], actual: $pivot['rowTotals']);
+		self::assertSame(expected: ['settled'], actual: $pivot['columns']);
+	}
 }
