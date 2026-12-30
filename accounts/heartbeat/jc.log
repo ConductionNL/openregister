@@ -1795,3 +1795,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:08:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:16:22Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:57:30Z jc-8 end ConductionNL/openregister#16959 five unit-size slices up as PRs #22689 #22692 #22694 #22695 #22696; reviews: hermiq#3094 CHANGES, openregister#22460 CHANGES, pipelinq#6647 CHANGES (all three duplicate work already on the stream branch), openregister#20668 FIXED (conflict), humaniq#2156 FIXED (conflict), launchpad#5270 FIXED (conflict), openregister#20813 CHANGES (out of date with main wiring)
+- 2026-12-30T18:57:30Z jc-8 run-end 42m reason:other: 45 minutes nearly used stories:ConductionNL/openregister#16959
