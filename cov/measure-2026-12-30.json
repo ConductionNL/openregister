@@ -4251,17 +4251,16 @@
    "est_uncovered_loc": 2669
   },
   "newman": {
-   "routes_total": 519,
-   "routes_api": 504,
-   "api_routes_hit_any_collection": 503,
-   "api_routes_hit_ci_run_collection": 503,
-   "all_routes_hit_any": 514,
+   "routes_total": 533,
+   "routes_api": 518,
+   "api_routes_hit_any_collection": 508,
+   "api_routes_hit_ci_run_collection": 508,
+   "all_routes_hit_any": 519,
    "requests": {
     "total": 1616,
     "to_openregister": 40,
     "to_own_app": 1549,
-    "non_app (status.php, ocs, dav, other)": 27,
-    "own_app_unmatched_route": 11
+    "non_app (status.php, ocs, dav, other)": 27
    },
    "newman_enabled": true,
    "collection_path": "tests/newman",
@@ -4271,18 +4270,67 @@
    "scaffold_only_collections": 0,
    "top_uncovered_api_controllers": [
     [
-     "programme",
+     "portalQuoteSigning",
+     3
+    ],
+    [
+     "portalContract",
+     2
+    ],
+    [
+     "portalMessage",
+     2
+    ],
+    [
+     "clientVcard",
+     1
+    ],
+    [
+     "portalOwnTicket",
+     1
+    ],
+    [
+     "contractSigning",
      1
     ]
    ],
    "_miss_all": [
     [
-     "programme",
+     "portalQuoteSigning",
+     3
+    ],
+    [
+     "portalContract",
+     2
+    ],
+    [
+     "portalMessage",
+     2
+    ],
+    [
+     "clientVcard",
+     1
+    ],
+    [
+     "portalOwnTicket",
+     1
+    ],
+    [
+     "contractSigning",
      1
     ]
    ],
    "_miss_routes": [
-    "POST /api/programme-cycles/{cycleId}/close programme#closeCycle"
+    "GET /api/clients/{id}/vcard clientVcard#export",
+    "POST /api/contracts/{id}/offer-signature contractSigning#offerSignature",
+    "POST /api/portal/contracts/refuse portalContract#refuse",
+    "POST /api/portal/contracts/sign portalContract#sign",
+    "POST /api/portal/messages portalMessage#send",
+    "POST /api/portal/quotes/decline portalQuoteSigning#decline",
+    "POST /api/portal/quotes/document portalQuoteSigning#document",
+    "POST /api/portal/quotes/sign portalQuoteSigning#sign",
+    "POST /api/portal/requests/approve portalOwnTicket#approve",
+    "POST /api/portal/requests/reply portalMessage#replyToRequest"
    ]
   },
   "playwright": {
