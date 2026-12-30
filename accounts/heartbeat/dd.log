@@ -2886,8 +2886,11 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T00:28:01Z dd-6 end ConductionNL/openregister#17104 PR #21799 merged with main, gate-122 findings 55 to 12, branch pushed at 205bbd263
 - 2026-12-30T00:28:01Z dd-6 run-end 41m reason:other: time used, story continues next run stories:ConductionNL/openregister#17104
 - 2026-12-29T23:56:19Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:33:45Z dd-7 end ConductionNL/openregister#21505 PR #21895 fixes the data-provider docblock; ComponentDependencyRules edges left; reviewed #21884 (approve)
+- 2026-12-30T00:33:45Z dd-7 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#21505
 - 2026-12-30T00:03:11Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:14:17Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:21:25Z dd-2 start
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:28:10Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:35Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
