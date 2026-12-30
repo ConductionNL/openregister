@@ -2565,6 +2565,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T13:27:25Z bb-2 end ConductionNL/hermiq#2604 six exclude-naming slices (#3124 #3125 #3126 #3127 #3129 and personal-preferences); reviews pipelinq#6622 shillinq#5164 shillinq#5165 approved
 - 2026-12-30T13:27:25Z bb-2 run-end 36m reason:other: review queue empty and priority promotions red; coverage slices pushed stories:ConductionNL/hermiq#2604
 - 2026-12-30T13:20:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:02:46Z bb-6 end ConductionNL/pipelinq#6628 PR #6634 open and green, review next
+- 2026-12-30T14:02:46Z bb-6 run-end 42m reason:other: review queue empty, one story built (PR green); remaining ready stories need a stack or a populated PostgreSQL stories:ConductionNL/pipelinq#6628
 2026-12-30T13:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:33:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:58:08Z bb-8 end ConductionNL/openregister#22451 PR #22543 open (fixture fetch transport, stubbed lookups, guard cases and DON fixtures); CI part split to ConductionNL/.github#1396

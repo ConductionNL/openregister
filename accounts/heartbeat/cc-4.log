@@ -340,3 +340,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:32:26Z cc-4 end ConductionNL/openregister#22288 PR #22298 opens the phpcs diff-report fix; five coverage slices of #17037 (#22290, #22292 to #22295); accepted four handed-back PRs (#22235, #22237, #22244, #22252)
 - 2026-12-30T10:32:26Z cc-4 run-end 34m reason:other: review queue empty, remaining coverage candidates already referenced by tests, other red-main stories already in review stories:ConductionNL/openregister#22288,ConductionNL/openregister#17037,ConductionNL/workspace-demo#405
+2026-12-30T14:01:52Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
