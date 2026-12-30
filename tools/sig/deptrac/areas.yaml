@@ -2718,6 +2718,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectMove[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectNameSource[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectNameWriterInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectNamesByUuid[.]php$'
