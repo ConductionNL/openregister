@@ -1,0 +1,32 @@
+{
+    "type": "object",
+    "required": [
+        "schema",
+        "key"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "register": {
+            "type": "string",
+            "description": "The register of the sourced schema; the host object's register when absent."
+        },
+        "schema": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The sourced schema (x-openregister-object-source) whose record is shown."
+        },
+        "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The host object's property holding the key, as a dot path."
+        },
+        "display": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "minLength": 1
+            },
+            "description": "The record fields to show, in this order; all of them when absent."
+        }
+    }
+}

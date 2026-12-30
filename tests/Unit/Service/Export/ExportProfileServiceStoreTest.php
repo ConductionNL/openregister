@@ -87,7 +87,7 @@ class ExportProfileServiceStoreTest extends TestCase {
 
 		$this->service = new ExportProfileService(
 			new ExportProfileStores($this->mapper, $catalog),
-			new ExportProfileSteps($this->exportService, $this->writer, new ExportProfileValidator()),
+			new ExportProfileSteps($this->exportService, $this->writer),
 			$this->createMock(ExportRightService::class),
 			$this->createMock(ExportAuditRecorder::class)
 		);

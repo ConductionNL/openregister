@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Controller\MonitoringController;
 use OCA\OpenRegister\Service\Observability\MonitoringOverview;
+use OCA\OpenRegister\Service\Observability\MonitoringTotals;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\DB\IResult;
@@ -45,6 +46,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringOverview::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\MonitoringController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringTotals::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class MonitoringOverviewTest extends TestCase {
 
@@ -137,8 +139,7 @@ final class MonitoringOverviewTest extends TestCase {
 		}
 
 		return new MonitoringOverview(
-			db: $this->db(),
-			objects: $objects,
+			totals: new MonitoringTotals(db: $this->db(), objects: $objects),
 			alerts: $alerts,
 			appConfig: $config,
 			logger: $logger ?? $this->createMock(LoggerInterface::class)

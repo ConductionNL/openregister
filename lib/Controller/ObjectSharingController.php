@@ -47,14 +47,11 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Service\Rbac\GrantRequest;
-use OCA\OpenRegister\Service\Rbac\GrantTerms;
-use OCA\OpenRegister\Service\Rbac\LinkInvitation;
-use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\ScopeChange;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -89,6 +86,13 @@ class ObjectSharingController extends Controller {
 	private readonly ObjectGrantCeilingCheck $ceiling;
 
 	/**
+	 * Reads the grant, link and invitation terms from the request.
+	 *
+	 * @var ObjectSharingRequestParams
+	 */
+	private readonly ObjectSharingRequestParams $params;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                        $request  Request.
@@ -103,6 +107,7 @@ class ObjectSharingController extends Controller {
 		$failure = 'Could not complete the sharing request';
 		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
 		$this->ceiling = new ObjectGrantCeilingCheck(services: $services);
+		$this->params  = new ObjectSharingRequestParams(request: $request);
 	}//end __construct()
 
 	/**
@@ -310,31 +315,16 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$permissions = $this->requestedPermissions();
+		$permissions = $this->params->permissions();
 		$refusal     = $this->ceiling->refusal(object: $object, permissions: $permissions);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		$grantRequest = $this->requestedGrant(permissions: $permissions);
+		$grantRequest = $this->params->grant(permissions: $permissions);
 		$grant        = fn (): array => $this->services->sharing->grantWithTerms(object: $object, request: $grantRequest);
 		return $this->endpoint->answerCreated(operation: $grant, context: 'createShare');
 	}//end createShareOn()
-
-	/**
-	 * The grant the request asks for: a principal (a user by default) and the permission bitmask.
-	 *
-	 * @param int $permissions The permission bitmask asked for.
-	 *
-	 * @return GrantRequest The grant to store.
-	 */
-	private function requestedGrant(int $permissions): GrantRequest {
-		return new GrantRequest(
-			type: (string)($this->request->getParam('type') ?? 'user'),
-			shareWith: (string)($this->request->getParam('shareWith') ?? ''),
-			terms: new GrantTerms(permissions: $permissions)
-		);
-	}//end requestedGrant()
 
 	/**
 	 * Create a tokenised link to an object.
@@ -349,7 +339,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->requestedPermissions());
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->params->permissions());
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -371,7 +361,7 @@ class ObjectSharingController extends Controller {
 			return $object;
 		}
 
-		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->requestedPermissions());
+		$refusal = $this->ceiling->refusal(object: $object, permissions: $this->params->permissions());
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -413,39 +403,6 @@ class ObjectSharingController extends Controller {
 	private function resolved(ObjectRef $ref): ObjectEntity|JSONResponse {
 		return $this->endpoint->resolve(ref: $ref);
 	}//end resolved()
-
-	/**
-	 * The requested permission bitmask, defaulting to READ.
-	 *
-	 * Defaulting to read is the safe direction: a grant or link that silently
-	 * carried write because the caller omitted a field would be the wrong surprise.
-	 *
-	 * @return integer The bitmask.
-	 */
-	private function requestedPermissions(): int {
-		$requested = $this->request->getParam('permissions');
-		if (is_numeric($requested) === true) {
-			return (int)$requested;
-		}
-
-		return 1;
-	}//end requestedPermissions()
-
-	/**
-	 * A request parameter, or null when it is absent or blank.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string|null The value.
-	 */
-	private function optionalParam(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return $value;
-	}//end optionalParam()
 
 	/**
 	 * Revoke one grant.
@@ -496,7 +453,7 @@ class ObjectSharingController extends Controller {
 	 * @return array The created link.
 	 */
 	private function linkTo(ObjectEntity $object): array {
-		return $this->services->sharing->createLink(object: $object, invitation: $this->invitation(recipient: null));
+		return $this->services->sharing->createLink(object: $object, invitation: $this->params->invitation(recipient: null));
 	}//end linkTo()
 
 	/**
@@ -509,19 +466,7 @@ class ObjectSharingController extends Controller {
 	private function invitationTo(ObjectEntity $object): array {
 		$email = (string)($this->request->getParam('email') ?? '');
 
-		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->invitation(recipient: $email));
+		return $this->services->sharing->inviteByEmail(object: $object, invitation: $this->params->invitation(recipient: $email));
 	}//end invitationTo()
 
-	/**
-	 * The link or invitation the request describes: its permissions (READ unless asked otherwise), password and expiry.
-	 *
-	 * @param string|null $recipient The address to invite, or null for a link.
-	 *
-	 * @return LinkInvitation The invitation.
-	 */
-	private function invitation(?string $recipient): LinkInvitation {
-		$protection = new LinkProtection(password: $this->optionalParam(name: 'password'), expiration: $this->optionalParam(name: 'expiration'));
-
-		return new LinkInvitation(recipient: $recipient, permissions: $this->requestedPermissions(), protection: $protection);
-	}//end invitation()
 }//end class

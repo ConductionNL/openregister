@@ -41,7 +41,14 @@ final class RecordPdfRowsTest extends TestCase {
 	 */
 	public function testReadableFieldsBecomeLabelledRows(): void {
 		$asked = [];
-		$table = (new RecordPdfRows())->table(
+		$rows  = new RecordPdfRows(
+			readable: static function (string $name) use (&$asked): bool {
+				$asked[] = $name;
+				return $name !== 'bsn';
+			},
+			value: static fn (string $name): ?string => ['omschrijving' => 'Bouwvergunning', 'status' => 'open'][$name] ?? null
+		);
+		$table = $rows->table(
 			title: 'Z-2026-0042',
 			uuid: 'uuid-42',
 			properties: [
@@ -51,12 +58,7 @@ final class RecordPdfRowsTest extends TestCase {
 				'bsn' => ['type' => 'string', 'title' => 'BSN'],
 				'intern' => ['type' => 'string', 'visible' => false],
 				'startdatum' => 'not a definition',
-			],
-			readable: static function (string $name) use (&$asked): bool {
-				$asked[] = $name;
-				return $name !== 'bsn';
-			},
-			value: static fn (string $name): ?string => ['omschrijving' => 'Bouwvergunning', 'status' => 'open'][$name] ?? null
+			]
 		);
 
 		$this->assertInstanceOf(RowsTable::class, $table);
@@ -80,13 +82,11 @@ final class RecordPdfRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingReadableGivesNoRows(): void {
-		$table = (new RecordPdfRows())->table(
-			title: 'Record',
-			uuid: null,
-			properties: ['a' => ['type' => 'string']],
+		$rows  = new RecordPdfRows(
 			readable: static fn (string $name): bool => false,
 			value: static fn (string $name): ?string => 'x'
 		);
+		$table = $rows->table(title: 'Record', uuid: null, properties: ['a' => ['type' => 'string']]);
 
 		$this->assertSame([], $table->rows);
 	}//end testNothingReadableGivesNoRows()

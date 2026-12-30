@@ -43,6 +43,15 @@ use Throwable;
  * byte for byte.
  *
  * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ *
+ * @psalm-type Failure = array{
+ *     hop: FlowHop,
+ *     state: FlowResumeState|null,
+ *     error: Throwable,
+ *     now: DateTimeImmutable,
+ *     attempt: int,
+ *     entry: array<string, mixed>
+ * }
  */
 final class FlowStepFailure {
 	public const RETRYING = 'retrying';
@@ -77,41 +86,64 @@ final class FlowStepFailure {
 	 *
 	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
 	 */
-	public static function of(FlowHop $hop, Throwable $error, ?FlowResumeState $state, ?DateTimeImmutable $now=null): self {
-		$now     = ($now ?? new DateTimeImmutable());
-		$step    = $hop->name();
-		$before  = self::failedBefore(state: $state, step: $step);
-		$attempt = ($before + 1);
+	public static function of(FlowHop $hop, Throwable $error, FlowResumeState|null $state, DateTimeImmutable|null $now=null): self {
+		$before  = self::failedBefore(state: $state, step: $hop->name());
 		$retry   = FlowStepRetry::for(step: $hop->step);
-		$entry   = $hop->failedEntry(error: $error) + self::attemptField(retry: $retry, attempt: $attempt);
+		$failure = ['hop' => $hop, 'state' => $state, 'error' => $error, 'now' => ($now ?? new DateTimeImmutable()), 'attempt' => ($before + 1)];
+		$failure['entry'] = $hop->failedEntry(error: $error) + self::attemptField(retry: $retry, attempt: $failure['attempt']);
 
 		if ($state !== null && $retry?->allowsAnother(made: $before) === true) {
-			FlowStepAttempts::record(state: $state, step: $step, failed: $attempt);
-			$resumeAt = DateTime::createFromImmutable($now->modify('+'.$retry->delayBefore(attempt: $attempt).' seconds'));
+			FlowStepAttempts::recordFailure(state: $state, step: $hop->name());
 
-			return new self(
-				outcome: self::RETRYING,
-				entry: $entry + ['outcome' => self::RETRYING, 'retryAt' => $resumeAt->format(DATE_ATOM)],
-				suspension: new FlowSuspension(
-					resumeAt: $resumeAt,
-					reason: sprintf('retrying after failed attempt %d of %d: %s', $attempt, ($retry->attempts + 1), $error->getMessage())
-				)
-			);
+			return self::retrying(retry: $retry, failure: $failure);
 		}
 
-		self::clearAttempts(state: $state, step: $step);
-		if (FlowErrorPolicy::branches(step: $hop->step) === true) {
-			$branch = (new FlowErrorBranch(step: $step, attempt: $attempt, at: $now))->itemsAfter(itemsIn: $hop->itemsIn, error: $error);
-
-			return new self(
-				outcome: self::BRANCHED,
-				entry: $entry + ['outcome' => self::BRANCHED, 'itemsBranched' => $branch['failed']],
-				items: $branch['items']
-			);
-		}
-
-		return new self(outcome: self::FAILED, entry: $entry);
+		return self::settled(failure: $failure);
 	}//end of()
+
+	/**
+	 * The RETRYING decision: suspend the run until the retry delay has passed.
+	 *
+	 * @param FlowStepRetry $retry   The step's retry policy, with tries left.
+	 * @param Failure       $failure The failure being decided.
+	 *
+	 * @return self
+	 */
+	private static function retrying(FlowStepRetry $retry, array $failure): self {
+		$attempt  = $failure['attempt'];
+		$resumeAt = DateTime::createFromImmutable($failure['now']->modify('+'.$retry->delayBefore(attempt: $attempt).' seconds'));
+		$reason   = sprintf('retrying after failed attempt %d of %d: %s', $attempt, ($retry->attempts + 1), $failure['error']->getMessage());
+
+		return new self(
+			outcome: self::RETRYING,
+			entry: $failure['entry'] + ['outcome' => self::RETRYING, 'retryAt' => $resumeAt->format(DATE_ATOM)],
+			suspension: new FlowSuspension(resumeAt: $resumeAt, reason: $reason)
+		);
+	}//end retrying()
+
+	/**
+	 * The decision once no retry follows: forget the attempts, then BRANCHED under `branch`, else FAILED.
+	 *
+	 * @param Failure $failure The failure being decided.
+	 *
+	 * @return self
+	 */
+	private static function settled(array $failure): self {
+		$hop = $failure['hop'];
+		self::clearAttempts(state: $failure['state'], step: $hop->name());
+		if (FlowErrorPolicy::branches(step: $hop->step) !== true) {
+			return new self(outcome: self::FAILED, entry: $failure['entry']);
+		}
+
+		$errorBranch = new FlowErrorBranch(step: $hop->name(), attempt: $failure['attempt'], at: $failure['now']);
+		$branch      = $errorBranch->itemsAfter(itemsIn: $hop->itemsIn, error: $failure['error']);
+
+		return new self(
+			outcome: self::BRANCHED,
+			entry: $failure['entry'] + ['outcome' => self::BRANCHED, 'itemsBranched' => $branch['failed']],
+			items: $branch['items']
+		);
+	}//end settled()
 
 	/**
 	 * The failed attempts the resume state remembers for a step; none without a state.

@@ -1,0 +1,26 @@
+{
+    "columns": {
+        "identificatie": "identificatie",
+        "nummeraanduiding": "identificatie",
+        "nummeraanduiding_identificatie": "identificatie",
+        "nummeraanduidingidentificatie": "identificatie",
+        "huisnummer": "huisnummer",
+        "huisletter": "huisletter",
+        "huisnummertoevoeging": "huisnummertoevoeging",
+        "toevoeging": "huisnummertoevoeging",
+        "postcode": "postcode",
+        "status": "status",
+        "typeadresseerbaarobject": "typeAdresseerbaarObject",
+        "type_adresseerbaar_object": "typeAdresseerbaarObject",
+        "openbareruimtenaam": "openbareRuimteNaam",
+        "openbare_ruimte_naam": "openbareRuimteNaam",
+        "straat": "openbareRuimteNaam",
+        "woonplaatsnaam": "woonplaatsNaam",
+        "woonplaats_naam": "woonplaatsNaam",
+        "woonplaats": "woonplaatsNaam",
+        "adresseerbaarobject": "adresseerbaarObject",
+        "adresseerbaar_object_identificatie": "adresseerbaarObject",
+        "adresseerbaarobjectidentificatie": "adresseerbaarObject",
+        "verblijfsobject": "adresseerbaarObject"
+    }
+}

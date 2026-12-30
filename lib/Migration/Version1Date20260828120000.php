@@ -49,6 +49,17 @@ use OCP\Migration\IOutput;
  */
 class Version1Date20260828120000 extends TargetedMigrationStep {
 	/**
+	 * The flow columns of the audit trail, in the order they are added.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const FLOW_COLUMNS = [
+		'flow_run'  => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'flow_node' => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'flow_step' => [Types::INTEGER, ['notnull' => false]],
+	];
+
+	/**
 	 * Add the attribution columns and the run index.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -72,34 +83,12 @@ class Version1Date20260828120000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_audit_trails');
-		$changed = false;
 
 		// Every column is added independently and guarded on its own presence.
 		// A single "if the first column is missing, add all three" guard is the
 		// shape that leaves a half-migrated table permanently half-migrated
 		// after one interrupted upgrade.
-		if ($table->hasColumn('flow_run') === false) {
-			$table->addColumn('flow_run', Types::STRING, [
-				'notnull' => false,
-				'length' => 64,
-			]);
-			$changed = true;
-		}
-
-		if ($table->hasColumn('flow_node') === false) {
-			$table->addColumn('flow_node', Types::STRING, [
-				'notnull' => false,
-				'length' => 255,
-			]);
-			$changed = true;
-		}
-
-		if ($table->hasColumn('flow_step') === false) {
-			$table->addColumn('flow_step', Types::INTEGER, [
-				'notnull' => false,
-			]);
-			$changed = true;
-		}
+		$changed = $this->addMissingColumns(table: $table, columns: self::FLOW_COLUMNS);
 
 		// The run direction ("what did this run touch") is the one that needs
 		// help; the object direction is already served by the existing
@@ -119,4 +108,28 @@ class Version1Date20260828120000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add every column of the list that the table does not have yet, in list order.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object                                                  $table   The table (ITable or Doctrine Table).
+	 * @param array<string, array{0: string, 1: array<string, mixed>}> $columns Column name to type and options.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(object $table, array $columns): bool {
+		$changed = false;
+		foreach ($columns as $name => [$type, $options]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
+
+			$table->addColumn($name, $type, $options);
+			$changed = true;
+		}
+
+		return $changed;
+	}//end addMissingColumns()
 }//end class

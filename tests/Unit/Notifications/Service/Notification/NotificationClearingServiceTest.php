@@ -28,6 +28,7 @@ use OCA\OpenRegister\Notifications\Db\RecipientNotice;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PrincipalDirectory;
 use OCP\IUserManager;
@@ -37,8 +38,6 @@ use OCP\IGroupManager;
 
 /**
  * Doing the work empties the bell, and archiving is never reading.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingService
  */
 class NotificationClearingServiceTest extends TestCase {
 
@@ -50,12 +49,20 @@ class NotificationClearingServiceTest extends TestCase {
 	private NotificationHistoryMapper $mapper;
 
 	/**
+	 * The logger the service warns on.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
 	 * Build the shared mocks.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
 		$this->mapper = $this->createMock(NotificationHistoryMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 	}//end setUp()
 
@@ -80,7 +87,7 @@ class NotificationClearingServiceTest extends TestCase {
 		return new NotificationClearingService(
 			mapper: $this->mapper,
 			principals: new PrincipalDirectory($this->createMock(IUserManager::class), $this->createMock(IGroupManager::class), $session),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->logger,
 			bell: $bell
 		);
 
@@ -351,6 +358,22 @@ class NotificationClearingServiceTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $this->serviceAs(uid: 'alice', bell: $broken)->clearForObject(objectUuid: 'uuid-case-1'));
 
 	}//end testTheBellIsBestEffortAndNeverAnonymous()
+
+	/**
+	 * A bell that fails is said at warning level, naming the object and the error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingBellIsLogged(): void {
+		$this->mapper->method('markReadForSubject')->willReturn(1);
+		$broken = $this->createMock(originalClassName: INotificationManager::class);
+		$broken->method('createNotification')->willThrowException(new \RuntimeException(message: 'no bell'));
+		$this->logger->expects($this->once())->method('warning')
+			->with('[NotificationClearingService] dismissing the in-app notice failed for uuid-case-1: no bell');
+
+		$this->serviceAs(uid: 'alice', bell: $broken)->clearForObject(objectUuid: 'uuid-case-1');
+
+	}//end testAFailingBellIsLogged()
 
 	/**
 	 * An empty reader uid clears nothing and dismisses nothing, on either path.

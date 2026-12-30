@@ -117,4 +117,38 @@ class BootstrapBehaviourTest extends TestCase {
 
 		$this->assertSame([], $context->factories);
 	}//end testACallWithoutAnAppIdOrAdoptionIsRefused()
+	/**
+	 * An adoption passed as the app id is used, and an explicit adoption wins over it.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitAdoptionWinsOverOneGivenAsTheAppId(): void {
+		$asAppId = new RecordingRegistrationContext();
+		Bootstrap::aliasStoreController(context: $asAppId, appId: new LeafAdoption(appId: 'decidiq', options: ['namespace' => 'OCA\\AppIdFixture']));
+		$this->assertSame(['OCA\\AppIdFixture\\Controller\\StoreController'], array_keys($asAppId->factories));
+
+		$both = new RecordingRegistrationContext();
+		Bootstrap::aliasStoreController(
+			context: $both,
+			appId: new LeafAdoption(appId: 'decidiq', options: ['namespace' => 'OCA\\AppIdFixture']),
+			adoption: new LeafAdoption(appId: 'decidiq', options: ['namespace' => 'OCA\\ExplicitFixture'])
+		);
+		$this->assertSame(['OCA\\ExplicitFixture\\Controller\\StoreController'], array_keys($both->factories));
+	}//end testAnExplicitAdoptionWinsOverOneGivenAsTheAppId()
+
+	/**
+	 * An explicit adoption is used even when a plain app id is given too.
+	 *
+	 * @return void
+	 */
+	public function testAnExplicitAdoptionWinsOverAPlainAppId(): void {
+		$context = new RecordingRegistrationContext();
+		Bootstrap::aliasStoreController(
+			context: $context,
+			appId: 'larpinq',
+			adoption: new LeafAdoption(appId: 'decidiq', options: ['namespace' => 'OCA\\ExplicitFixture'])
+		);
+
+		$this->assertSame(['OCA\\ExplicitFixture\\Controller\\StoreController'], array_keys($context->factories));
+	}//end testAnExplicitAdoptionWinsOverAPlainAppId()
 }//end class

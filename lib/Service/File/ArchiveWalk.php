@@ -68,7 +68,7 @@ final class ArchiveWalk {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
-	public function exceeds(int $size, int $compressed): ?string {
+	public function exceeds(int $size, int $compressed): string|null {
 		if ($size > 0 && ($compressed <= 0 || $size > $compressed * $this->bounds->maxRatio)) {
 			return 'maxRatio';
 		}

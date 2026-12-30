@@ -87,21 +87,36 @@ class DestructionRecorder {
 		$actor  = $this->actor();
 		$record = array_merge($this->statement(command: $command, actor: $actor), $command->context);
 
-		try {
-			$this->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $command->object,
-					action: DestructionScope::DESTRUCTION_ACTION,
-					context: $record,
-					options: new ObjectAuditEventOptions(actor: new NamedActor(id: $actor['id'], name: $actor['name']))
-				)
-			);
-		} catch (Throwable $e) {
-			throw $this->unrecordable(object: $command->object, error: $e);
-		}
+		$this->writeEvent(
+			event: new ObjectAuditEvent(
+				object: $command->object,
+				action: DestructionScope::DESTRUCTION_ACTION,
+				context: $record,
+				options: new ObjectAuditEventOptions(actor: new NamedActor(id: $actor['id'], name: $actor['name']))
+			),
+			object: $command->object
+		);
 
 		return $record;
 	}//end recordDestruction()
+
+	/**
+	 * Write the destruction's audit event; a failure refuses the destruction.
+	 *
+	 * @param ObjectAuditEvent $event  The destruction event.
+	 * @param ObjectEntity     $object The object being destroyed.
+	 *
+	 * @throws DestructionRefusedException When the event cannot be written.
+	 *
+	 * @return void
+	 */
+	private function writeEvent(ObjectAuditEvent $event, ObjectEntity $object): void {
+		try {
+			$this->auditTrailMapper->recordObjectEvent(event: $event);
+		} catch (Throwable $e) {
+			throw $this->unrecordable(object: $object, error: $e);
+		}
+	}//end writeEvent()
 
 	/**
 	 * The session's caller, or the system when there is none.
