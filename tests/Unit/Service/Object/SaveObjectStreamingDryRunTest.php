@@ -105,6 +105,11 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 		return $handler;
 	}
 
+	/**
+	 * @spec openspec/specs/widget-record-import/spec.md#scenario-a-dry-run-leaves-the-register-untouched
+	 *
+	 * @return void
+	 */
 	public function testADryRunSavesEveryRowWithoutPersistingAndClassifiesIt(): void {
 		$handler = $this->handler(['created', 'updated', 'unchanged']);
 
@@ -132,6 +137,11 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 		$this->assertSame([['persist' => true, 'previewing' => false]], $this->seen);
 	}
 
+	/**
+	 * @spec openspec/specs/widget-record-import/spec.md#scenario-one-bad-row-does-not-lose-the-import
+	 *
+	 * @return void
+	 */
 	public function testAFailingDryRunRowIsRecordedAndDoesNotLeaveTheHandlerPreviewing(): void {
 		$handler = $this->handler(['created', 'created']);
 
