@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -143,7 +143,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return self|null The declaration, or null when the property has none.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public static function fromProperty(array $property, string $path = ''): ?self {
 		$raw = ($property[self::ANNOTATION] ?? null);
@@ -246,7 +246,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @throws GeneratedIdentifierException When the kind, length or alphabet is refused.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
 	private static function randomOf(array $raw, string $path): ?array {
 		$kind = ($raw['kind'] ?? self::KIND_COUNTER);
@@ -316,7 +316,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
 	#[\Override]
 	public function isRandom(): bool {
@@ -331,7 +331,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return string The sequence name.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
 	 */
 	#[\Override]
 	public function sequence(): string {
@@ -344,7 +344,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return string The format string.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function format(): string {
 		return $this->format;
@@ -363,7 +363,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return string The period key.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	#[\Override]
 	public function periodAt(DateTimeInterface $moment): string {
@@ -381,22 +381,21 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * A random sequence renders `{seq}` as the code of the number, which needs
 	 * the key of the permutation.
 	 *
-	 * @param int $sequenceValue The number taken from the counter.
+	 * @param SequenceDraw      $draw   The number taken from the counter, with the key a random sequence needs.
 	 * @param DateTimeInterface $moment The moment the object is being created.
-	 * @param string|null $randomKey The permutation key; required for a random sequence.
 	 *
 	 * @return string The rendered identifier.
 	 *
 	 * @throws \LogicException When a random sequence is rendered without a key.
 	 * @throws \OverflowException When a random sequence has issued every code it has.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
 	#[\Override]
-	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string {
-		$number = (string)$sequenceValue;
-		$code = $this->randomCode(sequenceValue: $sequenceValue, randomKey: $randomKey);
+	public function render(SequenceDraw $draw, DateTimeInterface $moment): string {
+		$number = (string)$draw->value;
+		$code   = $this->randomCode(draw: $draw);
 
 		return (string)preg_replace_callback(
 			self::PLACEHOLDER,
@@ -412,38 +411,20 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	/**
 	 * The random code for a sequence value, or null for a counter sequence.
 	 *
-	 * @param int         $sequenceValue The sequence value.
-	 * @param string|null $randomKey     The key a random sequence is rendered with.
+	 * @param SequenceDraw $draw The sequence value, with the key a random sequence is rendered with.
 	 *
 	 * @return string|null The code.
 	 *
 	 * @throws LogicException When a random sequence is rendered without its key.
 	 */
-	private function randomCode(int $sequenceValue, ?string $randomKey): ?string {
+	private function randomCode(SequenceDraw $draw): ?string {
 		if ($this->random === null) {
 			return null;
 		}
 
-		return (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: self::requiredKey(randomKey: $randomKey)))
-			->encode(number: $sequenceValue);
+		return (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: $draw->requiredKey()))
+			->encode(number: $draw->value);
 	}//end randomCode()
-
-	/**
-	 * The key a random sequence is rendered with; it cannot be missing.
-	 *
-	 * @param string|null $randomKey The key.
-	 *
-	 * @return string The key.
-	 *
-	 * @throws LogicException When it is missing or empty.
-	 */
-	private static function requiredKey(?string $randomKey): string {
-		if ($randomKey === null || $randomKey === '') {
-			throw new LogicException('A random sequence is rendered with its key.');
-		}
-
-		return $randomKey;
-	}//end requiredKey()
 
 	/**
 	 * Read back the sequence number and period a value was rendered from.
@@ -460,7 +441,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return array{sequence: int, period: string}|null The parsed parts, or null when the value does not match.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	#[\Override]
 	public function parse(string $value): ?array {
@@ -488,7 +469,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @return bool True when the value must be skipped.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	#[\Override]
 	public function isReserved(string $value): bool {

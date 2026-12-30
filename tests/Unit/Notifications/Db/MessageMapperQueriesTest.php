@@ -24,12 +24,12 @@ use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\MessageMapper
- * @uses \OCA\OpenRegister\Notifications\Db\Message
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\MessageMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
 final class MessageMapperQueriesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -323,7 +323,7 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 		}
 
 		sort($places, SORT_STRING);
-		$rootId = $this->insertStreams(uuid: $uuid, row: $row, places: $places, now: $now);
+		$rootId = $this->insertStreams(base: $this->streamBase(row: $row, now: $now), places: $places);
 
 		return $this->stampSteps(runUuid: $uuid, rootStreamId: $rootId);
 	}//end seedRun()
@@ -331,20 +331,15 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 	/**
 	 * Insert one stream per place, ordinals in the order given, and answer the first one's id.
 	 *
-	 * @param string               $uuid   The run.
-	 * @param array<string, mixed> $row    The run's status and resume time.
+	 * @param array<string, mixed> $base   The columns every stream of the run shares, run_uuid included.
 	 * @param array<int, string>   $places The marked places, sorted.
-	 * @param DateTime             $now    The back-fill time.
 	 *
 	 * @return string The root stream id.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStream::childPath is a pure path helper on a value object.
-	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
-	private function insertStreams(string $uuid, array $row, array $places, DateTime $now): string {
-		$base = ['run_uuid' => $uuid, 'next_sequence' => ($this->highestSequence(runUuid: $uuid) + 1)];
-		$base += $this->streamColumns(row: $row, now: $now);
+	private function insertStreams(array $base, array $places): string {
+		$uuid = (string) $base['run_uuid'];
 		foreach (array_values($places) as $index => $place) {
 			$ordinal = ($index + 1);
 			$stream  = ['stream_id' => self::streamIdFor(runUuid: $uuid, ordinal: $ordinal), 'place' => $place];
@@ -353,6 +348,21 @@ class Version1Date20260901120000 extends SimpleMigrationStep {
 
 		return self::streamIdFor(runUuid: $uuid, ordinal: 1);
 	}//end insertStreams()
+
+	/**
+	 * The columns every back-filled stream of one run shares: its run, the next sequence and the stream columns.
+	 *
+	 * @param array<string, mixed> $row The run's uuid, status and resume time.
+	 * @param DateTime             $now The back-fill time.
+	 *
+	 * @return array<string, mixed> The shared columns.
+	 */
+	private function streamBase(array $row, DateTime $now): array {
+		$uuid = (string) ($row['uuid'] ?? '');
+		$base = ['run_uuid' => $uuid, 'next_sequence' => ($this->highestSequence(runUuid: $uuid) + 1)];
+
+		return $base + $this->streamColumns(row: $row, now: $now);
+	}//end streamBase()
 
 	/**
 	 * The columns every back-filled stream of one run shares, apart from its run and next sequence.

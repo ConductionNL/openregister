@@ -45,6 +45,8 @@ use RuntimeException;
 #[UsesClass(SeedDataObject::class)]
 #[UsesClass(SeedImport::class)]
 #[UsesClass(SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ExternalSeedTargetTest extends TestCase
 {
 

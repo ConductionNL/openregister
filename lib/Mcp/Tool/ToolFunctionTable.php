@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Mcp\Tool;
 
+use ReflectionClass;
+
 /**
  * Finds a tool's `[name, subject, action, description, [parameter => [type,
  * description]], required]` rows and turns them into function definitions.
@@ -70,7 +72,7 @@ final class ToolFunctionTable {
 	 */
 	private static function rowsDeclaredBy(string $class, string $base): ?array {
 		static $file = null;
-		$constant = (new \ReflectionClass($class))->getReflectionConstant('FUNCTIONS');
+		$constant = (new ReflectionClass($class))->getReflectionConstant('FUNCTIONS');
 		if ($constant !== false && $constant->getDeclaringClass()->getName() === $class && $class !== $base) {
 			return $constant->getValue();
 		}

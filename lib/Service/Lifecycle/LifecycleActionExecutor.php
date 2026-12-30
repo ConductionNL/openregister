@@ -55,7 +55,7 @@ class LifecycleActionExecutor implements LifecycleActionExecutorInterface {
 	 * @param LifecycleActionRecorder|null $recorder Records each action reached; none in a bare unit context.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly LifecycleActionRegistry $registry,
@@ -91,7 +91,7 @@ class LifecycleActionExecutor implements LifecycleActionExecutorInterface {
 	 *
 	 * @throws Throwable Whatever an action throws, after its failure is recorded.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function runActions(array $actions, TransitionPayload $payload): TransitionPayload {
 		foreach ($actions as $envelope) {
