@@ -49,7 +49,7 @@ class WebhookLogFieldTypesTest extends TestCase {
 			}
 		}
 
-		$typed = array_keys(WebhookLogFieldTypes::TYPES);
+		$typed = array_keys(WebhookLogFieldTypes::types());
 		sort($columns);
 		sort($typed);
 
@@ -63,14 +63,14 @@ class WebhookLogFieldTypesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachTypeIsAKnownEntityType(): void {
-		foreach (WebhookLogFieldTypes::TYPES as $field => $type) {
+		foreach (WebhookLogFieldTypes::types() as $field => $type) {
 			$this->assertContains($type, ['integer', 'string', 'boolean', 'datetime'], $field);
 		}
 
-		$this->assertSame('integer', WebhookLogFieldTypes::TYPES['webhook']);
-		$this->assertSame('boolean', WebhookLogFieldTypes::TYPES['success']);
-		$this->assertSame('datetime', WebhookLogFieldTypes::TYPES['nextRetryAt']);
-		$this->assertSame('integer', WebhookLogFieldTypes::TYPES['durationMs']);
+		$this->assertSame('integer', WebhookLogFieldTypes::types()['webhook']);
+		$this->assertSame('boolean', WebhookLogFieldTypes::types()['success']);
+		$this->assertSame('datetime', WebhookLogFieldTypes::types()['nextRetryAt']);
+		$this->assertSame('integer', WebhookLogFieldTypes::types()['durationMs']);
 
 	}//end testEachTypeIsAKnownEntityType()
 
@@ -82,7 +82,7 @@ class WebhookLogFieldTypesTest extends TestCase {
 	public function testTheEntityRegistersTheseTypes(): void {
 		$registered = (new WebhookLog())->getFieldTypes();
 
-		foreach (WebhookLogFieldTypes::TYPES as $field => $type) {
+		foreach (WebhookLogFieldTypes::types() as $field => $type) {
 			$this->assertArrayHasKey($field, $registered);
 			$this->assertSame($type, $registered[$field], $field);
 		}
