@@ -34,24 +34,34 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 final class RevealRelations {
 
 	/**
-	 * A relations index without the explicit-reveal values, or null when it holds none.
+	 * Constructor.
 	 *
-	 * @param array|null   $relations  The stored index, by path or as a list.
 	 * @param list<string> $properties The explicit-reveal property names.
 	 * @param list<string> $values     The string values the row holds in those properties.
+	 */
+	public function __construct(
+		private readonly array $properties,
+		private readonly array $values,
+	) {
+	}//end __construct()
+
+	/**
+	 * A relations index without the explicit-reveal values, or null when it holds none.
+	 *
+	 * @param array|null $relations The stored index, by path or as a list.
 	 *
 	 * @return array|null The index to store, or null when nothing changes.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
-	public static function withoutRevealValues(array|null $relations, array $properties, array $values): array|null {
+	public function withoutRevealValues(array|null $relations): array|null {
 		if ($relations === null || $relations === []) {
 			return null;
 		}
 
 		$kept = match (array_is_list($relations)) {
-			true => self::listWithoutValues(relations: $relations, values: $values),
-			false => self::indexWithoutProperties(relations: $relations, properties: $properties),
+			true => self::listWithoutValues(relations: $relations, values: $this->values),
+			false => self::indexWithoutProperties(relations: $relations, properties: $this->properties),
 		};
 
 		if (count($kept) === count($relations)) {
