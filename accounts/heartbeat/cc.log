@@ -1675,3 +1675,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T04:24:34Z cc-3 end ConductionNL/learniq#3614 PR learniq#4279 (dashboard role entry points), comment on spec drift; dossiq#10858 conflict merged to empty diff, review post refused
 - 2026-12-30T04:24:34Z cc-3 run-end 42m reason:other: review queue drained, claims lost to siblings stories:ConductionNL/learniq#3614
 2026-12-30T04:22:20Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:31:18Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
