@@ -2110,3 +2110,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T22:47:41Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:51:54Z cc-1 run-end 18m reason:other: two PRs opened (#22792, #22796), coverage slice found scenarios unbuilt and was commented stories:ConductionNL/openregister#22781,ConductionNL/openregister#22782,ConductionNL/openregister#22272
+2026-12-30T22:55:40Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:05:25Z cc-3 end ConductionNL/learniq#3614 slice PR #4409; reviewed keepiq#3167 (approved); humaniq#2203 review not posted (refused by safety check, unclaimed)
+- 2026-12-30T23:05:25Z cc-3 run-end 35m reason:other: review post for humaniq#2203 refused by auto mode; one small coverage slice built stories:ConductionNL/learniq#3614
