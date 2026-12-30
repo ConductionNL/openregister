@@ -1991,3 +1991,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T09:16:33Z rn-6 end ConductionNL/integriq#5610 and ConductionNL/pipelinq#5945 closed (baselines already empty on feature/refactoring)
 - 2026-12-30T09:16:33Z rn-6 run-end 6m reason:other: no story built; hermiq#2940 waits on PR #3062 (same GitHub account, needs another account's review); two cleanup stories closed; buildiq coverage slice found only OR-RBAC scenarios not testable in unit tests stories:ConductionNL/integriq#5610,ConductionNL/pipelinq#5945,ConductionNL/hermiq#2940
 2026-12-30T09:17:19Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:23:20Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
