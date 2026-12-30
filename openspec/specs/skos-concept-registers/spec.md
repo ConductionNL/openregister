@@ -197,12 +197,14 @@ does not define, SHALL stay deletable.
 - **GIVEN** a concept marked as system-defined
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused and the message points at the validity window
+- @e2e exclude the refusal is asserted below the objects API, with no screen of its own: phpunit:Service\Vocabulary\ConceptDeleteGuardTest::testASystemDefinedValueCannotBeDeleted (the guard flags it and its message points at the validity window)
 
 #### Scenario: a value in use cannot be deleted, and the refusal names the count
 
 - **GIVEN** a concept and objects holding it
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused naming how many objects hold it
+- @e2e exclude the refusal is asserted below the objects API, with no screen of its own: phpunit:Service\Vocabulary\ConceptDeleteGuardTest::testAValueInUseIsCountedOnlyWhereItCouldBeHeld (the count) and Service\Vocabulary\ConceptDeleteGuardRefusalTest::testInUseMessageNamesWhereTheValueIsHeld (the message names the total)
 
 #### Scenario: a value nothing holds stays deletable
 
