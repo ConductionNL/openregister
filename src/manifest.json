@@ -521,14 +521,6 @@
       "_note": "OR's own roadmap surface; the built-in roadmap page is not adopted in this shell-swap change."
     },
     {
-      "id": "integrationsView",
-      "route": "/integrations/:register/:schema/:objectId",
-      "type": "custom",
-      "title": "Integrations",
-      "component": "IntegrationsView",
-      "_note": "Standalone integration-registry surface for the per-leaf screenshot harness; bypasses object-detail so sub-resource plugins do not race the render."
-    },
-    {
       "id": "migration-packs",
       "route": "/migration-packs",
       "type": "custom",
