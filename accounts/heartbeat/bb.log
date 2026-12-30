@@ -2439,4 +2439,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T07:29:11Z bb-6 review post refused by auto mode on openregister#20311, unclaimed
 - 2026-12-30T07:29:28Z bb-6 run-end 24m reason:other: auto mode refused the review post on openregister#20311 (unclaimed, review not posted); no story built stories:ConductionNL/openregister#20311
 2026-12-30T07:26:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:05:21Z bb-7 end ConductionNL/portaliq#5245 invoices page laid out as PtInvoices (rail and search gone, terms and question card right, question button shows) in PR portaliq#5948; head states confirmed resolving on main; year filter, columns and phone/English renders next
+- 2026-12-30T08:05:21Z bb-7 run-end 43m reason:other: 45-minute window used stories:ConductionNL/portaliq#5245,ConductionNL/shillinq#5071
 2026-12-30T07:33:49Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:04:21Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:20:34Z bb-4 run-end 20m reason:other: remaining work held by siblings or waiting on libs; stories:ConductionNL/larpinq#1453,ConductionNL/planninq#1742
+2026-12-30T08:14:32Z bb-8 end ConductionNL/openregister#21767 conflict with main resolved, three long units split and php unit ceilings reset; FIXED, needs a second review
+2026-12-30T08:14:32Z bb-8 end reviews: approved openregister#22120, learniq#4284, keepiq#3056, dossiq#10905, openregister#20943
+- 2026-12-30T08:14:32Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21767,ConductionNL/openregister#22120,ConductionNL/learniq#4284,ConductionNL/keepiq#3056,ConductionNL/dossiq#10905,ConductionNL/openregister#20943
+2026-12-30T08:19:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
