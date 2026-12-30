@@ -17,3 +17,4 @@ Implementers MUST consult the canonical specification owned by Procest instead o
 - **WHEN** a developer needs the requirements for document and zaakdossier handling
 - **THEN** they MUST refer to `procest/openspec/specs/document-zaakdossier/spec.md`
 - **AND** they MUST NOT derive normative behavior from this stub
+- @e2e exclude a pointer for developers reading the spec tree; nothing in the app shows or drives it
