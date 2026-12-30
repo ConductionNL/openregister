@@ -137,7 +137,7 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function validateSourceLink(array $annotation): array {
 		return (new MdmAnnotationChecks(annotation: 'survivorship'))->errors(sourceLink: ($annotation['sourceLink'] ?? null));
@@ -150,7 +150,7 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function hasReverseFkSourceLink(array $annotation): bool {
 		$sourceLink = ($annotation['sourceLink'] ?? null);
