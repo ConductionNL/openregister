@@ -462,6 +462,64 @@ class TalkLinkServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Creating and linking a room for a schema that has not opted into external participants
+	 * still makes the acting user the room's creator and owner participant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/guardian-participant-messaging-leaf/spec.md#scenario-a-staff-member-is-still-added-the-existing-way
+	 */
+	public function testCreateAndLinkRoomStillAddsTheActingUserAsOwner(): void {
+		$this->setupUser(uid: 'jan');
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$manager = new class extends TalkLinkServiceTestManagerStub {
+			/**
+			 * The rooms created, as type, name and owner.
+			 *
+			 * @var array<int, array{0: int, 1: string, 2: string}>
+			 */
+			public array $created = [];
+
+			/**
+			 * Record the creation and answer a room with a token.
+			 *
+			 * @param int    $type  The room type.
+			 * @param string $name  The room name.
+			 * @param string $owner The creating user.
+			 *
+			 * @return object The room.
+			 */
+			public function createRoom(int $type, string $name, string $owner): object {
+				$this->created[] = [$type, $name, $owner];
+				return new class {
+					/**
+					 * The token of the new room.
+					 *
+					 * @return string The token.
+					 */
+					public function getToken(): string {
+						return 'new-room-token';
+					}
+				};
+			}
+		};
+		$participantService = new TalkLinkServiceTestParticipantServiceStub();
+		$this->talkAvailable(manager: $manager, participantService: $participantService);
+
+		$object   = new LinkedObject(objectUuid: 'abc-123', registerId: 1, schemaId: 2);
+		$creation = new RoomCreation(object: $object, roomName: 'Intake', description: null, roomType: 2);
+		$link     = $this->service->createAndLinkRoom(creation: $creation);
+
+		$this->assertSame(expected: 'new-room-token', actual: $link->getRoomToken());
+		$this->assertCount(expectedCount: 1, haystack: $manager->created);
+		$this->assertSame(expected: 'jan', actual: $manager->created[0][2]);
+		$this->assertCount(expectedCount: 1, haystack: $participantService->calls);
+		$this->assertSame(expected: 'users', actual: $participantService->calls[0][1][0]['actorType']);
+		$this->assertSame(expected: 'jan', actual: $participantService->calls[0][1][0]['actorId']);
+	}//end testCreateAndLinkRoomStillAddsTheActingUserAsOwner()
+
 	private function opaqueRoom(): object {
 		return new class {
 		};
