@@ -7415,6 +7415,7 @@ Search/SearchProviderClaim.php,,Search,,,,,Search
 Search/SearchProviderDisplay.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
 Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Notifications/Db/ReminderSighting.php,,Notifications,,,,,Notifications
 Controller/Support/ResourceWrite.php,,Controller,,,,,Kernel
 Db/FlowRun/FlowRunProgressReads.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunRowWrites.php,,Db,,,,,Processes
