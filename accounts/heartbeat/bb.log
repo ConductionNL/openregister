@@ -2506,3 +2506,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:51:16Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:58:01Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:10:09Z bb-3 end ConductionNL/shillinq#4699 fixed maintainability gate on PR 4933 (head 4cf5c694), duplicate parallel push by bb-1 superseded
+- 2026-12-30T07:10:09Z bb-3 run-end 25m reason:other: ran out of time budget after fixing one red PR; review queue empty stories:ConductionNL/shillinq#4699
