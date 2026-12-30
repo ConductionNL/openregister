@@ -956,3 +956,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T14:58:52Z ag-5 run-end 28m reason:other: review queue empty, own PRs waiting on review; one pipelinq phpstan slice done stories:ConductionNL/pipelinq#5946,ConductionNL/openregister#22329
 - 2026-12-30T15:04:50Z ag-5 run-end 40m reason:other: review post of thematiq#3939 refused by the safety check, claim released stories:ConductionNL/thematiq#3939
 2026-12-30T15:04:11Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:12:14Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:23:20Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:26:41Z ag-1 end ConductionNL/pipelinq#6586 PR #6670 tags the override cascade scenario as covered
+- 2026-12-30T15:26:41Z ag-1 run-end 25m reason:other: sibling workers hold the other cleanup stories, one slice done stories:ConductionNL/pipelinq#6586,ConductionNL/dossiq#11018
