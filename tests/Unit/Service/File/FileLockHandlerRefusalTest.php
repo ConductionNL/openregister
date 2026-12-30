@@ -24,6 +24,8 @@ use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,11 +33,10 @@ use Psr\Log\LoggerInterface;
 /**
  * The refusals of the file lock: a lock held by someone else, a forced unlock
  * by a non-administrator, no logged-in user, and a malformed stored entry.
- *
- * @covers \OCA\OpenRegister\Service\File\FileLockHandler
- * @uses   \OCA\OpenRegister\Service\File\FileSession
- * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileLockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
 class FileLockHandlerRefusalTest extends TestCase {
 
 	private const KEY = 'openregister:file-lock:5';

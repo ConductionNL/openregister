@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface;
@@ -42,11 +41,11 @@ use PHPUnit\Framework\TestCase;
  * Checks an edit and writes it onto a view entity.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewEditApplierTest extends TestCase {
 
 	/**

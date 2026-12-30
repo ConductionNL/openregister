@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter;
@@ -39,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter::class)]
 class GraphQLValueObjectsTest extends TestCase {
 
 	public function testARequestDefaultsToNoVariablesAndNoOperationName(): void {

@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Lifecycle\Action;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Lifecycle\Action\SetFieldsAction;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(SetFieldsAction::class)]
-#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionContext::class)]
 class SetFieldsActionTest extends TestCase {
 	private SetFieldsAction $action;
 

@@ -40,27 +40,29 @@ use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler
- * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
- * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ResponseRun
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ResponseRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class ResponseGenerationBreakerTest extends TestCase {
 
 	/** @var resource|null The stub server process. */

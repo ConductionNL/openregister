@@ -18,7 +18,6 @@ use UnexpectedValueException;
  * A name-list file is returned in file order, read once per request, and refused unless it is a JSON array of strings.
  * The classes that keep their names in such a file find them there.
  *
- *
  * @spec exclude Refactoring helper without behaviour of its own (#19399).
  */
 #[CoversClass(\OCA\OpenRegister\Support\NameList::class)]

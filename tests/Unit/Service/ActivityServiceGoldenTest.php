@@ -34,22 +34,22 @@ use OCP\Activity\IManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\ActivityEntries
- * @covers \OCA\OpenRegister\Notifications\Service\ActivityEntry
- * @covers \OCA\OpenRegister\Notifications\Service\ActivityService
- * @covers \OCA\OpenRegister\Notifications\Service\ActivitySubject
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Notifications\Service\ObjectDeepLinks
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\ActivityEntries::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\ActivityEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\ActivityService::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\ActivitySubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectDeepLinks::class)]
 class ActivityServiceGoldenTest extends TestCase {
 	private const BASE = 'https://cloud/apps/openregister/';
 

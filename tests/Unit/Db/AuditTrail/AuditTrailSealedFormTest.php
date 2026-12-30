@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailFieldTypes;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * AuditTrailSealedForm.
- *
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
  */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
 class AuditTrailSealedFormTest extends TestCase {
 
 	private function values(): array {

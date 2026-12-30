@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use OCA\OpenRegister\Service\Vocabulary\ConceptHolding;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a concept is held as, and when it has no identity at all.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptHolding
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHolding::class)]
 class ConceptHoldingTest extends TestCase {
 
 	/**

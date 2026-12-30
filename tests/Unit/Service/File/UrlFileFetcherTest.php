@@ -27,19 +27,20 @@ use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The opener is a stub serving an in-memory body; the address guard is the real one.
- *
- * @covers \OCA\OpenRegister\Service\File\UrlFileFetcher
- * @covers \OCA\OpenRegister\Service\File\UrlFetchRefused
- * @uses   \OCA\OpenRegister\Service\SecurityService
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UrlFileFetcherTest extends TestCase {
 
 	/**

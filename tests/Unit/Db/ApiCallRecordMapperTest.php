@@ -20,6 +20,8 @@ use OCA\OpenRegister\Db\ApiCallRoute;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -31,14 +33,14 @@ use RuntimeException;
  * matches and an insert of an existing key is refused like the index would.
  *
  * @spec openspec/changes/api-client-libraries/tasks.md#task-1.1
- *
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallTally
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCallKeys
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 final class ApiCallRecordMapperTest extends TestCase {
 
 	/**

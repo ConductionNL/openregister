@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
 use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
@@ -39,7 +38,7 @@ use RuntimeException;
  * The runner's four outcomes: no job id, a job that is gone, a starter who is gone, and the run itself.
  */
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\InstanceSetRunner::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetActor::class)]
 class InstanceSetRunnerTest extends TestCase {
 
 	/**

@@ -64,8 +64,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerClientCredentialsTest extends TestCase {
 	/** @var array<int, array{method: string, url: string, options: array<string, mixed>}> Every proxied call. */
 	private array $calls = [];

@@ -28,18 +28,20 @@ use OCA\OpenRegister\Service\Schemas\ScopedPropertyPromoter;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `ScopedPropertyPromoter`.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromoter
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromoter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class ScopedPropertyPromoterTest extends TestCase {
 
 	/**

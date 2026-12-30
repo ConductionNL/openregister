@@ -69,7 +69,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
 class TaskServiceDelegationMandateTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

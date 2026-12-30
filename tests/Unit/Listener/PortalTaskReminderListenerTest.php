@@ -91,6 +91,7 @@ final class FakeTimerFiredEvent extends Event {
 /**
  * Tests for {@see PortalTaskReminderListener}.
  */
+#[CoversClass(\OCA\OpenRegister\Listener\PortalTaskReminderListener::class)]
 class PortalTaskReminderListenerTest extends TestCase {
 
 	/**

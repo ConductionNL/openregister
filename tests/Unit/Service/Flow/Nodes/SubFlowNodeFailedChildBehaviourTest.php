@@ -27,24 +27,24 @@ use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowToken
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget
- * @uses \OCA\OpenRegister\Service\Flow\FlowExecution
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun::class)]
 class SubFlowNodeFailedChildBehaviourTest extends TestCase {
 
 	private function node(FlowRun $finished): SubFlowNode {

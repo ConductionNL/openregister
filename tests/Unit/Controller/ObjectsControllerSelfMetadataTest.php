@@ -21,13 +21,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsController;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 class ObjectsControllerSelfMetadataTest extends TestCase {
 
 	/**

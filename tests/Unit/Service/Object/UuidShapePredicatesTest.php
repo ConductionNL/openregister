@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -23,11 +24,10 @@ use ReflectionMethod;
 /**
  * Pins the four predicates that recognise a UUID-shaped value (plain, without
  * dashes, or behind a word prefix), each with its own extra rules, on one table.
- *
- * @covers \OCA\OpenRegister\Service\Object\UtilityHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\UtilityHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner::class)]
 class UuidShapePredicatesTest extends TestCase {
 	private const UUID = '0f8fad5b-d9cb-469f-a165-70867728950e';
 

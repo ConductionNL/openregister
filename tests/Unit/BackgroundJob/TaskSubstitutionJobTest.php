@@ -44,7 +44,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages::class)]
 class TaskSubstitutionJobTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

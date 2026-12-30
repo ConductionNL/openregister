@@ -45,24 +45,27 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartReset
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeRun
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ResetRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\PartReset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ResetRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset::class)]
 class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 
 	/**

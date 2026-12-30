@@ -25,17 +25,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the exact rows TranslationCsvCodec produces in both directions,
  * including key order, so a refactor cannot move a column or a fallback.
- *
- * @covers \OCA\OpenRegister\Service\Translation\TranslationCsvCodec
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TranslationCsvCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TranslationCsvCodecGoldenTest extends TestCase {
 
 	/**

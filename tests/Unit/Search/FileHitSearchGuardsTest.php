@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Search\FileHitSearch::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
-#[UsesClass(\OCA\OpenRegister\Search\FileHitQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\FileHitQuery::class)]
 final class FileHitSearchGuardsTest extends TestCase {
 
 	/**

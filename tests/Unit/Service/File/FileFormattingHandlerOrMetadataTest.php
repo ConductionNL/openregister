@@ -28,6 +28,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,13 +39,12 @@ use RuntimeException;
  * A formatted file carries its first share's links and, when an OR-side row
  * exists, that row's metadata: the public fields for everyone, the download
  * count and the OR-side lock for authenticated callers only.
- *
- * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
- * @uses   \OCA\OpenRegister\Files\Db\File
- * @uses   \OCA\OpenRegister\Service\File\FileLockEnvelope
- * @uses   \OCA\OpenRegister\Service\File\FileListFilter
- * @uses   \OCA\OpenRegister\Service\File\FileSession
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileFormattingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
 class FileFormattingHandlerOrMetadataTest extends TestCase {
 
 	/**

@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -46,12 +45,12 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	/**
 	 * The filters and user of the last walk.
@@ -122,6 +121,16 @@ class ReportAuditTrailCountsTest extends TestCase {
 
 		$this->assertSame(
 			[['key' => 'update', 'value' => 3], ['key' => 'create', 'value' => 2], ['key' => 'delete', 'value' => 1]],
+			$data['groups']
+		);
+	}
+
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'action', 'orderBy' => 'key', 'direction' => 'asc', 'limit' => 2, 'other' => 'Rest'];
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), $section, self::quarter()));
+
+		$this->assertSame(
+			[['key' => 'create', 'value' => 2], ['key' => 'delete', 'value' => 1], ['key' => 'Rest', 'value' => 3, 'other' => true]],
 			$data['groups']
 		);
 	}

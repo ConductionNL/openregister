@@ -69,7 +69,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntakeGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskIntakeGuards::class)]
 class TaskServiceSubstitutionTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

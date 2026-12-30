@@ -16,13 +16,16 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer
- *
  * @spec openspec/specs/flow-queue-fairness/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunQueueExpiry::class)]
 class FlowRunQueueExpirerTest extends TestCase {
 
 	public function testAZeroLimitReadsNothing(): void {

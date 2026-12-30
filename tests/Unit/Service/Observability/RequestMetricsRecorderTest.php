@@ -23,17 +23,17 @@ use OCA\OpenRegister\Service\Observability\MetricLabels;
 use OCA\OpenRegister\Service\Observability\MetricTally;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsRecorder
- * @covers \OCA\OpenRegister\Service\Observability\MetricCounter
- * @uses   \OCA\OpenRegister\Service\Observability\MetricLabels
- * @uses   \OCA\OpenRegister\Service\Observability\MetricTally
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MetricCounter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\MetricLabels::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\MetricTally::class)]
 final class RequestMetricsRecorderTest extends TestCase {
 
 	/**

@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\BackgroundJob\Support\FlowRunWorkerLog;
 use OCA\OpenRegister\Db\FlowRun;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(FlowRunWorkerLog::class)]
-#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunWorkerLogTest extends TestCase {
 
 	public function testSettledRunsAreLoggedWithTheirCounts(): void {

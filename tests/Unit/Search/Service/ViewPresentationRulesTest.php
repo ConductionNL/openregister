@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -36,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Whether a presentation config can render on the view's schema.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ViewPresentationRulesTest extends TestCase {
 
 	/**

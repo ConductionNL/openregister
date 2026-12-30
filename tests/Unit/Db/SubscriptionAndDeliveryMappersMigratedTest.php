@@ -28,15 +28,15 @@ use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegistrySubscriptionMapper
- * @covers \OCA\OpenRegister\Db\PortalTaskDeliveryMapper
- * @uses \OCA\OpenRegister\Db\RegistrySubscription
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegistrySubscriptionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegistrySubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SubscriptionAndDeliveryMappersMigratedTest extends TestCase {
 
 	private RegistrySubscriptionMapper $subscriptions;

@@ -86,8 +86,8 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 #[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class RelatedRetentionRecalculationJobTest extends TestCase {
 
 	private const CLIENT = 'c1c1c1c1-0000-0000-0000-000000000001';

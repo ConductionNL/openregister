@@ -45,8 +45,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\MetricOutcome::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\MetricRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\MetricSubject::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
 final class ObjectMetricsListenerBranchesTest extends TestCase {
 
 	private function object(): ObjectEntity {

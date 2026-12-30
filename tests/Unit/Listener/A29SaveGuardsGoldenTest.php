@@ -87,7 +87,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 final class A29SaveGuardsGoldenTest extends TestCase {
 
 	/**

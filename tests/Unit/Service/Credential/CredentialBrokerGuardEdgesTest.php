@@ -63,8 +63,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\ShareGrantee::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\ShareListCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerGuardEdgesTest extends TestCase {
 	/** @var array<int, string> Every warning the broker logged. */
 	private array $warnings = [];

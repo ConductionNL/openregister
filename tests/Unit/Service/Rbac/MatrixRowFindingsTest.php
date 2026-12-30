@@ -27,13 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Service\Rbac\MatrixRowFindings;
 use OCA\OpenRegister\Service\Rbac\MatrixRowRun;
 use OCA\OpenRegister\Service\Rbac\MatrixShape;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\MatrixRowFindings
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowFindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixShape::class)]
 class MatrixRowFindingsTest extends TestCase {
 
 	/**

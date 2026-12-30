@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
 use OCA\OpenRegister\Service\Credential\HmacSecretMatch;
@@ -21,8 +20,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\HmacSecretMatch::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature::class)]
 class HmacSecretMatchTest extends TestCase {
 	private const MESSAGE = 'synthetic message';
 

@@ -62,6 +62,13 @@ final class ReportGroupRanking {
 	public const OTHER_LABEL = 'other';
 
 	/**
+	 * The options that order and cut a section's groups.
+	 *
+	 * @var list<string>
+	 */
+	public const OPTIONS = ['orderBy', 'direction', 'limit', 'other'];
+
+	/**
 	 * Refuse ordering options that are not understood, before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
@@ -71,10 +78,13 @@ final class ReportGroupRanking {
 	 *
 	 * @throws InvalidArgumentException When an option has a value it cannot take.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportUnrankedSection::problem() is a stateless check of the section.
+	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertSection(array $section, int|string $index): void {
-		$problem = (self::choiceProblem(section: $section) ?? self::limitProblem(section: $section) ?? self::otherProblem(section: $section));
+		$problem = (ReportUnrankedSection::problem(section: $section) ?? self::choiceProblem(section: $section)
+			?? self::limitProblem(section: $section) ?? self::otherProblem(section: $section));
 		if ($problem !== null) {
 			throw new InvalidArgumentException(sprintf('Section %s: %s', (string)$index, $problem));
 		}
@@ -113,7 +123,7 @@ final class ReportGroupRanking {
 	 */
 	private static function choiceProblem(array $section): ?string {
 		foreach (['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS] as $option => $allowed) {
-			if ($option === 'orderBy' && ReportGroupedColumns::orders(section: $section) === true) {
+			if ($option === 'orderBy' && is_array($section['orderBy'] ?? null) === true) {
 				continue;
 			}
 

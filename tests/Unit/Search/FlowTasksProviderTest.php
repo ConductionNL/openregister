@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
 #[UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
-#[UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
 class FlowTasksProviderTest extends TestCase {
 
 	/**

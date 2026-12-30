@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Configuration\AttributionFormatter;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,11 +35,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @covers \OCA\OpenRegister\Service\Configuration\AttributionFormatter
- *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-15
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\AttributionFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AttributionFormatterTest extends TestCase {
 	/**
 	 * @return void

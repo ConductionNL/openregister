@@ -32,6 +32,8 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,14 +43,14 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * TimelineEntryServiceCoverageTest.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards::class)]
 class TimelineEntryServiceCoverageTest extends TestCase {
 	/**
 	 * Record mapper mock.

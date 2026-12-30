@@ -30,6 +30,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,19 +43,18 @@ use Psr\Log\LoggerInterface;
  * The database is a small in-memory table that applies the organisation
  * filter the controller binds, so the assertions are about which rows come
  * back, not about which query was built.
- *
- * @covers \OCA\OpenRegister\Controller\GdprEntitiesController
- * @uses   \OCA\OpenRegister\Controller\Support\GdprEntityQueries
- * @uses \OCA\OpenRegister\Db\GdprEntity
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesMappers
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationScopeFilter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
 class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 	/** @var list<array{id: int, organisation: string, type: string, category: string, value: string}> */
 	private const ENTITIES = [

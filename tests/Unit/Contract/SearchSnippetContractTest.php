@@ -48,7 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Search\ContentSnippetSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
 final class SearchSnippetContractTest extends TestCase {
 
 	public function testTheRequestFlagIsSnippet(): void {

@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use PHPUnit\Framework\Attributes\UsesClass;
 use DateTimeImmutable;
 use DateTimeZone;
 use Generator;
@@ -46,14 +45,14 @@ use PHPUnit\Framework\TestCase;
  * A classify rule reads a target held on a related object, once per section.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportClassifier::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadScope::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportClassifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportConditionCountRelationTest extends TestCase {
 
 	/**

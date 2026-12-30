@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\DraftDeletedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\DraftDeletedEvent::class)]
 class DraftTrailRedactionListenerTest extends TestCase {
 
 	public function testAPermanentDraftDeleteRedactsTheDraft(): void {
