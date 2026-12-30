@@ -21,8 +21,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
+use OCA\OpenRegister\Db\Schema\DeclarationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -92,7 +95,10 @@ final class MapperWiring {
 			validator: $early['validator'],
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			cacheFactory: $container->get('OCP\ICacheFactory'),
-			checks: $container->get('OCA\OpenRegister\Db\Schema\DeclarationChecks')
+			checks: new DeclarationChecks(
+				calendarDates: $container->get(CalendarDateDeclarationCheckInterface::class),
+				shapesBodies: $container->get(ShaclShapesBodyCheckInterface::class)
+			)
 		);
 	}//end schemaMapperServices()
 
