@@ -1706,3 +1706,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T14:32:39Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T14:55:55Z jc-2 end ConductionNL/openregister#22270,pipelinq#6585,shillinq#5108 four coverage slices PR'd (openregister#22559, pipelinq#6658, #6659, shillinq#5181, #5182), one review approved (pipelinq#6646)
 - 2026-12-30T14:55:55Z jc-2 run-end 27m reason:other: slices done, run stopped at the sandbox clock's limit stories:ConductionNL/openregister#22270,ConductionNL/pipelinq#6585,ConductionNL/shillinq#5108
+- 2026-12-30T14:35:35Z jc-1 run-end 15m reason:other: auto mode refused the review post on openregister#22340 (read-only review done, claim released); stopped without building stories:ConductionNL/openregister#22340
+2026-12-30T14:40:08Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:44:44Z jc-7 end ConductionNL/pipelinq#6590 seven coverage slices (#6650-#6656); nextcloud-vue#3852 section notes and buildiq#2876 rate-limit hint on its branch; integriq#5031 main merged in to clear the stub-drift red
+- 2026-12-30T14:44:44Z jc-7 run-end 39m reason:other: about 45 minutes used; review queue empty all run, ladder worked to step 6 stories:ConductionNL/integriq#5031,ConductionNL/nextcloud-vue#3756,ConductionNL/buildiq#2876,ConductionNL/pipelinq#6590
+- 2026-12-30T14:55:12Z jc-8 end ConductionNL/buildiq#2876 spec deltas done, TemplateGallery deleted, catalogue-down note and org badge placed (nextcloud-vue#3854, stacked on jc-7's #3852; my duplicate #3853 closed); openregister#22560 closes the last #16957 slice; keepiq#3104-#3109 are six #2459 slices; openregister#22340 unclaimed (new red PHPUnit sqlite, ~240 errors)
+- 2026-12-30T14:55:12Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/buildiq#2876,ConductionNL/openregister#16957,ConductionNL/keepiq#2459
