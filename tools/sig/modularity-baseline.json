@@ -210,6 +210,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
@@ -1117,7 +1118,7 @@
   "lib/Service/Integration/IntegrationAdminView.php",
   "lib/Service/Integration/IntegrationCatalogueInterface.php",
   "lib/Service/Integration/IntegrationProvider.php",
-  "lib/Service/Integration/IntegrationRegistrar.php",
+  "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Integration/LeafRegistryInterface.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadStateServiceInterface.php",
@@ -1234,7 +1235,7 @@
   "Notifications": 279,
   "Platform": 213,
   "Processes": 548,
-  "Search": 192
+  "Search": 194
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1446,6 +1447,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",

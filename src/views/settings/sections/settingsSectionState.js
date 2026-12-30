@@ -1,10 +1,11 @@
-/**
+/*!
  * What the settings sections read from the settings store alike.
  *
  * @spec exclude Client-side section state; the settings contract lives in the settings store.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mapStores } from 'pinia'
 import { useSettingsStore } from '../../../store/settings.js'
 

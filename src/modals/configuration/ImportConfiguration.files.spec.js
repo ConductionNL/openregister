@@ -1,4 +1,4 @@
-/**
+/*!
  * The import modal's repository and file paths: picking the default branch,
  * the parameters GitHub and GitLab requests carry, importing the chosen file
  * or a URL, and choosing, validating and clearing an uploaded file.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ImportConfiguration from './ImportConfiguration.vue'
 import { configurationStore } from '../../store/store.js'
