@@ -3413,8 +3413,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$declared = $schema->getProperties();
 		$keyed    = [];
 		foreach ($filter as $name => $value) {
-			$isIdentifier = in_array($name, ['id', 'uuid'], true) === true && isset($declared[$name]) === false;
-			$keyed[$isIdentifier === true ? '_uuid' : $name] = $value;
+			if (in_array($name, ['id', 'uuid'], true) === true && isset($declared[$name]) === false) {
+				$name = '_uuid';
+			}
+
+			$keyed[$name] = $value;
 		}
 
 		return $keyed;
