@@ -141,6 +141,23 @@ final class AuditTrailAnonymisationTargetTest extends TestCase {
 		}
 	}//end testTheValuesAreGoneFromTheRecordsTrailAndTheShapeStays()
 
+	/**
+	 * The person who made the change is the actor, not the data subject: their name stays, the subject's goes.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
+	 *
+	 * @return void
+	 */
+	public function testTheActorOfAChangeStaysWhileTheDataSubjectIsPseudonymised(): void {
+		(new AnonymisationRun())->apply(plan: $this->plan(), targets: [$this->target()]);
+
+		foreach ([2, 4, 5] as $id) {
+			$this->assertSame('admin', $this->auditRows[$id]['user'], 'row '.$id.' keeps the user who acted');
+			$this->assertSame('Admin', $this->auditRows[$id]['user_name'], 'row '.$id.' keeps the acting name');
+			$this->assertStringNotContainsString('Jansen', (string)$this->auditRows[$id]['changed'], 'row '.$id.' holds no former name');
+		}
+	}//end testTheActorOfAChangeStaysWhileTheDataSubjectIsPseudonymised()
+
 	public function testUnrelatedEntriesAreUnchanged(): void {
 		$before = $this->auditRows;
 		(new AnonymisationRun())->apply(plan: $this->plan(), targets: [$this->target()]);
