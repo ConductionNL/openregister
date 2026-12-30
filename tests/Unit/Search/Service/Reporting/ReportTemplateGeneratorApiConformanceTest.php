@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ApiConformanceRowsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportApiConformanceCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
@@ -30,10 +31,18 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
+use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
+use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportTemplateGenerator::class)]
+#[UsesClass(ReportApiConformanceCounts::class)]
+#[UsesClass(ApiConformanceRows::class)]
+#[UsesClass(NlGovConformanceReport::class)]
+#[UsesClass(OasValidationReport::class)]
 class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 	public function testAConformanceTemplateIsCountedByTheRuleResultsNotTheObjectQuery(): void {
 		$template = ['name' => 'Conformance', 'dataSource' => ['type' => 'apiConformance'], 'sections' => [['type' => 'grouped', 'groupBy' => 'result']]];
@@ -58,5 +67,55 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * The shipped template, as the register configuration carries it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function shippedTemplate(): array {
+		$register = json_decode((string)file_get_contents(__DIR__.'/../../../../../lib/Settings/report_templates_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		foreach ($register['components']['objects'] as $object) {
+			if (($object['slug'] ?? '') === 'nl-gov-conformance-report') {
+				return $object;
+			}
+		}
+
+		self::fail('The register configuration does not ship nl-gov-conformance-report');
+	}
+
+	public function testTheShippedTemplateGivesTheFiguresOfTheOldReport(): void {
+		$old   = (new NlGovConformanceReport())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
+		$rows  = ApiConformanceRows::fromReport(report: $old);
+		$port  = new class($rows) implements ApiConformanceRowsInterface {
+			public function __construct(private array $rows) {
+			}
+
+			public function rows(?string $register): array {
+				return $this->rows;
+			}
+		};
+		$seen   = [];
+		$render = $this->createMock(ReportRenderService::class);
+		$render->method('renderContent')->willReturnCallback(
+			function (ReportContent $content, string $format) use (&$seen): array {
+				$seen = $content->resolvedWidgets;
+				return ['mime' => 'text/csv', 'filename' => 'c.csv', 'bytes' => ''];
+			}
+		);
+		$counts = new ReportApiConformanceCounts($port);
+
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, apiConformance: $counts))
+			->generate(self::shippedTemplate(), new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+
+		$this->assertSame(count($old['rules']), $seen[0]['data']['groups'][0]['value']);
+		$perResult = array_column($seen[1]['data']['groups'], 'value', 'key');
+		foreach ($old['counts'] as $result => $count) {
+			$this->assertSame($count, ($perResult[$result] ?? 0), 'rules with result '.$result);
+		}
+
+		$this->assertSame(array_column($old['rules'], 'id'), array_column($seen[2]['data']['table']['rows'], 0));
+		$this->assertSame(array_column($old['rules'], 'result'), array_column($seen[2]['data']['table']['rows'], 3));
 	}
 }
