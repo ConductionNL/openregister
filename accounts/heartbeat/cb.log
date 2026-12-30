@@ -1411,3 +1411,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T07:15:08Z cb-3 run-end 24m reason:other: review queue emptied, two stories handled, run ended near the 45 minute mark stories:ConductionNL/decidiq#3582,ConductionNL/shillinq#4374
 2026-12-30T07:19:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:26:18Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:44:03Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:51:01Z cb-2 pushed merge of main into openregister#20131 (BackgroundJob tests green after merge; phpcs findings in the two test files predate my diff)
+- 2026-12-30T08:19:25Z cb-2 end ConductionNL/openregister#22157 PR #22160 up; ConductionNL/keepiq#3055 PR #3057 up; openregister#20131 main merged in and re-running; portaliq#5788 and planninq#1979 released (need demo stack / blocked on nextcloud-vue)
+- 2026-12-30T08:19:25Z cb-2 run-end 35m reason:other: no further buildable story found (coverage slices at launchpad/integriq were value objects or interfaces, remaining stories need the demo stack or wait on nextcloud-vue) stories:ConductionNL/openregister#22157,ConductionNL/keepiq#3055,ConductionNL/openregister#18115
