@@ -5590,21 +5590,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         // The row the permission check found is this row: the identifier is unique
         // within the register and schema, deleted or not (openregister#21028).
-        $known = $this->storedRowFor(uuid: $uuid, stored: $stored);
-        if ($known !== null) {
-            if ($this->isTransferred(object: $known) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
-
-            return;
+        $known = ($this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->transferCandidate(uuid: $uuid, access: $access));
+        if ($known !== null && $this->isTransferred(object: $known) === true) {
+            throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
         }
+    }//end rejectIfTransferred()
 
+    /**
+     * The object a transfer check reads when this save found no row of its own.
+     *
+     * Scoped to the register and schema currently in context: the only object whose
+     * transfer status can block this write is the one being written. Unscoped, this
+     * UNION-ed every magic table on the instance.
+     *
+     * @param string      $uuid   The identifier the check is about.
+     * @param AccessFlags $access The RBAC and multitenancy switches of the lookup.
+     *
+     * @return ObjectEntity|null The object, deleted or not, or null for a new object.
+     *
+     * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     */
+    private function transferCandidate(string $uuid, AccessFlags $access): ?ObjectEntity
+    {
         try {
-            // Scoped to the register and schema currently in context: the only
-            // object whose transfer status can block this write is the one being
-            // written. Unscoped, this UNION-ed every magic table on the instance
-            // — the second such lookup in the same phase, on the same UUID.
-            $object = $this->objectMapper->find(
+            return $this->objectMapper->find(
                 identifier: $uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -5612,19 +5621,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _rbac: $access->rbac,
                 _multitenancy: $access->multitenancy
             );
-
-            if ($this->isTransferred(object: $object) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            // Re-throw if it's our transfer exception.
-            if (str_starts_with($e->getMessage(), 'OBJECT_TRANSFERRED:') === true) {
-                throw $e;
-            }
-
-            // Object doesn't exist yet (new object), no check needed.
-        }//end try
-    }//end rejectIfTransferred()
+            return null;
+        }
+    }//end transferCandidate()
 
     /**
      * Whether an object has been transferred to the e-Depot.
@@ -5700,16 +5700,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         // Reuse it only in the register and schema the later lookups scope to.
-        if ($this->currentRegister !== null && (string) $stored->getRegister() !== (string) $this->currentRegister->getId()) {
-            return null;
-        }
-
-        if ($this->currentSchema !== null && (string) $stored->getSchema() !== (string) $this->currentSchema->getId()) {
+        if ($this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === false
+            || $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === false
+        ) {
             return null;
         }
 
         return $stored;
     }//end storedRowFor()
+
+    /**
+     * Whether a stored id is the id of the register or schema in context; no context matches any id.
+     *
+     * @param Register|Schema|null $current The register or schema the later lookups scope to.
+     * @param mixed                $id      The id the stored row carries.
+     *
+     * @return bool True when there is no context or the ids are the same.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function sameIdAs(Register|Schema|null $current, mixed $id): bool
+    {
+        return $current === null || (string) $id === (string) $current->getId();
+    }//end sameIdAs()
 
     /**
      * Build a search query from request parameters for faceting-enabled methods
