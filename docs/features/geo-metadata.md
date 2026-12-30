@@ -114,6 +114,41 @@ Geospatial properties with `facetable: true` produce geographic facets:
 }
 ```
 
+## Geo-fences
+
+A schema can declare geo-fences: named areas over one of its geo properties. When an object is created with that property inside a geo-fence, OpenRegister fires an `ObjectCreatedInGeoFenceEvent` for that geo-fence. An object in two overlapping geo-fences fires two events, one for each.
+
+Declare them under `geoFences` in the schema's configuration:
+
+```json
+{
+  "configuration": {
+    "geoFences": [
+      {
+        "name": "district-north",
+        "property": "location",
+        "boundaryId": "district-north-2026",
+        "polygon": {
+          "type": "Polygon",
+          "coordinates": [[[4.88, 52.38], [4.92, 52.38], [4.92, 52.40], [4.88, 52.40], [4.88, 52.38]]]
+        },
+        "events": ["create", "enter", "exit"]
+      }
+    ]
+  }
+}
+```
+
+- `name` is required and unique on the schema.
+- `property` names the geo property the geo-fence watches. Its value must be GeoJSON.
+- `polygon` is a GeoJSON Polygon in WGS84 (longitude, latitude). Every ring must be closed, and the area must be larger than 100 m². Holes are subtracted. The area is measured on a flat plane around the polygon's mean latitude, which is accurate for areas the size of a city but not for a polygon that crosses the 180° meridian or lies near a pole.
+- `events` lists `create`, `enter` and `exit`. Only `create` fires today. Entering and leaving on update follow in a later change.
+- `boundaryId` is optional and defaults to the name.
+
+Saving a schema with an invalid geo-fence is refused, and the message names the geo-fence. For example: `geoFences: Geo-fence "district-north" has a ring that is not closed.`
+
+Webhooks can subscribe to the event "Object Created In Geo-fence". The payload carries the object, its register and schema, and `geoFence` with the `name` and `boundaryId`. n8n workflows receive it through such a webhook.
+
 ## Standards
 
 | Standard | Role |
