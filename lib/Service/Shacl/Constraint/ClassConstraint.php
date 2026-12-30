@@ -72,9 +72,7 @@ final class ClassConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
@@ -82,12 +80,12 @@ final class ClassConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$results = [];
 		foreach ($parameters[$this->parameters()[0]] ?? [] as $class) {
-			$accepted = $this->withSubclasses(data: $data, class: (string)$class['value']);
-			foreach ($values as $value) {
-				if ($this->isInstance(data: $data, node: $value, classes: $accepted) === false) {
+			$accepted = $this->withSubclasses(data: $input->data(), class: (string)$class['value']);
+			foreach ($input->values() as $value) {
+				if ($this->isInstance(data: $input->data(), node: $value, classes: $accepted) === false) {
 					$results[] = $value;
 				}
 			}

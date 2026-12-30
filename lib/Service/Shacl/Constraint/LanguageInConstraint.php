@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -66,9 +65,7 @@ final class LanguageInConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values, the list's members.
 	 *
 	 * @return array<int, Resource|Literal|null>
@@ -76,10 +73,10 @@ final class LanguageInConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$ranges = array_map(static fn (array $term): string => strtolower((string)$term['value']), ($parameters[$this->parameters()[0]] ?? []));
 
-		return array_values(array_filter($values, fn (Resource|Literal $value): bool => $this->matches(value: $value, ranges: $ranges) === false));
+		return array_values(array_filter($input->values(), fn (Resource|Literal $value): bool => $this->matches(value: $value, ranges: $ranges) === false));
 	}//end validate()
 
 	/**

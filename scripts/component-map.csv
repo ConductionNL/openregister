@@ -7342,3 +7342,5 @@ Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
+Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core

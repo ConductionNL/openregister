@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Service\Shacl;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
+
 
 /**
  * Validation of a data graph against compiled shapes (section 3 of the
@@ -138,6 +141,20 @@ final class ShapeEvaluator {
 	}//end validate()
 
 	/**
+	 * What a constraint component checks for one focus node.
+	 *
+	 * @param Resource|Literal             $focus  The focus node.
+	 * @param array<int, Resource|Literal> $values The value nodes its path reaches.
+	 *
+	 * @return ConstraintInput
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private function input(Resource|Literal $focus, array $values): ConstraintInput {
+		return new ConstraintInput(data: $this->data, nodes: new ValueNodes(focus: $focus, values: $values));
+	}//end input()
+
+	/**
 	 * The results of one shape on one focus node, in the current `validate()`.
 	 *
 	 * @param array<string, mixed> $shape The shape.
@@ -163,7 +180,7 @@ final class ShapeEvaluator {
 
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->registry->component(iri: $iri)->validate($this->data, $focus, $values, $parameters) as $value) {
+			foreach ($this->registry->component(iri: $iri)->validate($this->input(focus: $focus, values: $values), $parameters) as $value) {
 				$results[] = new ShaclResult(
 					focusNode: $focus->toRdfPhp(),
 					component: $iri,
