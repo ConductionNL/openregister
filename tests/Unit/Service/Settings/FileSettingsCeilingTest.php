@@ -25,27 +25,27 @@ use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @covers \OCA\OpenRegister\Repair\MigrateTextExtractionCeiling
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
- * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\MigrateTextExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class FileSettingsCeilingTest extends TestCase {
 
 	/**

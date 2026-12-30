@@ -11,6 +11,8 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Mcp\AttributeToolScanner;
 use OCA\OpenRegister\Mcp\ToolScanSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -76,17 +78,16 @@ abstract class ScanClassGoldenFixture {
  *
  * The recording holds the descriptors and every log call for each scanned class.
  * Compared with fixtures/attribute-tool-scanner-scan-class-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Mcp\AttributeToolScanner
- * @uses   \OCA\OpenRegister\Mcp\Attribute\McpTool
- * @uses   \OCA\OpenRegister\Mcp\ToolScanSubject
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Mcp\MethodScanRun
- * @uses \OCA\OpenRegister\Mcp\ReflectionJsonType
- * @uses \OCA\OpenRegister\Mcp\ToolDeclarationCheck
- * @uses \OCA\OpenRegister\Mcp\ToolDescriptorExtras
- * @uses \OCA\OpenRegister\Mcp\ToolDocblock
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\AttributeToolScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\MethodScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
 class AttributeToolScannerScanClassGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/attribute-tool-scanner-scan-class-golden.json';
 

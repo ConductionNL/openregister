@@ -26,29 +26,30 @@ use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
 use OCP\Files\Node;
 use OCP\IDBConnection;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStoreMove
- * @uses   \OCA\OpenRegister\Service\File\DocumentCopyRun
- * @uses   \OCA\OpenRegister\Service\File\DocumentMoveOutcome
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveOptions
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMovePlatform
- * @uses   \OCA\OpenRegister\Service\File\DocumentStore
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
- * @uses   \OCA\OpenRegister\Service\File\DocumentReferenceMap
- * @uses   \OCA\OpenRegister\Service\File\DocumentStreamHash
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
- * @uses   \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
- * @uses   \OCA\OpenRegister\Service\File\DocumentMoveTarget
- * @uses   \OCA\OpenRegister\Service\File\DocumentCopyInto
- * @uses   \OCA\OpenRegister\Db\DocumentMove
- * @uses   \OCA\OpenRegister\Db\Register
- * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
- * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
- * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStoreMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMovePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentReferenceMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DocumentMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentRegisterMove::class)]
 final class DocumentStoreMoveResumeTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

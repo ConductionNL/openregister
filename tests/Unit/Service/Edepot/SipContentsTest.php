@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\SipContents;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\SipContents
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipContents::class)]
 class SipContentsTest extends TestCase {
 
 	public function testEveryEntryIsListedAndTheManifestComesLast(): void {

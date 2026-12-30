@@ -24,14 +24,17 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A bad request is a 400 with a message, and the aggregation never runs.
- *
- * @covers \OCA\OpenRegister\Search\Controller\AggregationController
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\AggregationController::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
 class AggregationRequestScenarioTest extends TestCase {
 
 	/**

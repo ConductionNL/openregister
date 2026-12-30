@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
 class ExampleSetHistoryRowKindsTest extends TestCase {
 	/**
 	 * Without writers every part is there, without a writer.
