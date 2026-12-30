@@ -291,3 +291,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T01:53:56Z ag-2 progress: reviews posted versioniq#1331 (FIXED), filinq#3418 + launchpad#5151 + openregister#21681 (CHANGES, superseded by stream), pipelinq#6494 + launchpad#5178 + openregister#21555 (APPROVE), humaniq#2095 (FIXED); one post refused by auto mode (openregister#21700, unclaimed)
 - 2026-12-30T02:14:14Z ag-2 end ConductionNL/versioniq#1331,pipelinq#6494,launchpad#5178,openregister#21555,#21557 reviewed; humaniq#2095 and versioniq#1331 fixed and handed back; filinq#3418, launchpad#5151, openregister#21681, #21627 sent back as superseded by the stream
 - 2026-12-30T02:14:14Z ag-2 run-end 45m reason:other: review queue emptied of what other workers had not claimed; two actions refused by auto mode (post on openregister#21700 unclaimed, close of hermiq#2940 not done) stories:none-built
+2026-12-30T02:28:24Z ag-2 start
+2026-12-30T02:28:24Z ag-2 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:59:33Z ag-2 end ConductionNL/shillinq#5055,#5061, openregister#21102,#21984,#21986 approved; pipelinq#6494 conflict fixed and handed back; openregister#20131 conflict merge pushed, review post refused; openregister#21993 review post refused
+- 2026-12-30T02:59:33Z ag-2 run-end 41m reason:tool-limit (auto mode refused two review posts) stories:ConductionNL/integriq#5461(released),ConductionNL/planninq#1741(no slice)
