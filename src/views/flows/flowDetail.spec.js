@@ -23,8 +23,11 @@ import {
 	orderedNodes,
 	runCounts,
 	runDuration,
+	runStepTime,
+	runWriteOutcomes,
 	shownStatus,
 	stepRows,
+	triggerLabel,
 } from './flowDetail.js'
 
 jest.mock('@nextcloud/axios', () => ({
@@ -229,11 +232,99 @@ describe('the derivations', () => {
 		expect(
 			averageDuration([{ log: [] }, { log: [{ status: 'completed' }] }]),
 		).toBeNull()
-		expect(averageDuration([FAILED_RUN, { log: [{ durationMs: 8 }] }])).toBe(10)
+		expect(
+			averageDuration([
+				{ ...FAILED_RUN, status: 'running' },
+				{ log: [{ durationMs: 8 }] },
+			]),
+		).toBe(10)
 	})
 
 	it('sums the step durations of one run', () => {
-		expect(runDuration(FAILED_RUN)).toBe(12)
+		expect(runStepTime(FAILED_RUN)).toBe(12)
+	})
+
+	it('measures a finished run from its start to its end, not by its step time', () => {
+		const parent = {
+			status: 'completed',
+			created: '2026-12-30T11:45:09+00:00',
+			updated: '2026-12-30T11:49:17+00:00',
+			log: [{ durationMs: 4000 }, { durationMs: 800 }],
+		}
+		expect(runDuration(parent)).toBe(248000)
+		expect(runStepTime(parent)).toBe(4800)
+	})
+
+	it('falls back to the step time for a run that has not finished', () => {
+		const running = {
+			status: 'running',
+			created: '2026-12-30T11:45:09+00:00',
+			updated: '2026-12-30T11:49:17+00:00',
+			log: [{ durationMs: 30 }],
+		}
+		expect(runDuration(running)).toBe(30)
+		expect(runDuration({ status: 'completed', log: [{ durationMs: 7 }] })).toBe(
+			7,
+		)
+		expect(runDuration({ status: 'completed', log: [] })).toBeNull()
+	})
+
+	it('names the ways a run starts in a sentence, not by its key', () => {
+		expect(triggerLabel('sub-flow')).toBe('Started by another flow')
+		expect(triggerLabel('retry')).toBe('A retry of an earlier run')
+		expect(triggerLabel('schedule')).toBe('On a schedule')
+		expect(triggerLabel('something-new')).toBe('something-new')
+	})
+
+	it('reads the write outcomes in total and per write step', () => {
+		const outcomes = runWriteOutcomes({
+			summary: {
+				outcomes: { created: 0, updated: 0, unchanged: 1, failed: 0 },
+				steps: {
+					upsert: {
+						type: 'openregister.upsert',
+						outcomes: { unchanged: 1 },
+					},
+				},
+			},
+		})
+		expect(outcomes.total.map((row) => [row.key, row.count])).toEqual([
+			['created', 0],
+			['updated', 0],
+			['unchanged', 1],
+			['failed', 0],
+		])
+		expect(outcomes.steps.upsert.map((row) => [row.key, row.count])).toEqual([
+			['created', 0],
+			['updated', 0],
+			['unchanged', 1],
+			['failed', 0],
+		])
+	})
+
+	it('lists the rarer outcomes only when they happened', () => {
+		const outcomes = runWriteOutcomes({
+			summary: {
+				outcomes: { created: 2, deleted: 1, failed: 3 },
+				steps: {
+					write: { outcomes: { created: 2, deleted: 1, failed: 3 } },
+				},
+			},
+		})
+		expect(outcomes.total.map((row) => row.key)).toEqual([
+			'created',
+			'updated',
+			'unchanged',
+			'deleted',
+			'failed',
+		])
+		expect(outcomes.total.find((row) => row.key === 'failed').count).toBe(3)
+	})
+
+	it('has no write outcomes for a run without a write step', () => {
+		expect(runWriteOutcomes({ summary: { outcomes: {}, steps: {} } })).toBeNull()
+		expect(runWriteOutcomes({})).toBeNull()
+		expect(runWriteOutcomes(null)).toBeNull()
 	})
 
 	it('treats queued, running and suspended as running', () => {
@@ -336,6 +427,36 @@ describe('the run page', () => {
 		})
 	})
 
+	it('titles the browser tab after the run and the flow', async () => {
+		serve(FAILED_RUN)
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.documentTitle).toBe(`Run of ${FLOW.name} - Register`)
+	})
+
+	it('shows the wall-clock duration, the step time and the write outcomes', async () => {
+		serve({
+			...FAILED_RUN,
+			status: 'completed',
+			error: null,
+			created: '2026-12-30T11:45:09+00:00',
+			updated: '2026-12-30T11:49:17+00:00',
+			summary: {
+				outcomes: { created: 0, updated: 0, unchanged: 1, failed: 0 },
+				steps: { write: { outcomes: { unchanged: 1 } } },
+			},
+		})
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(vm.durationMs).toBe(248000)
+		expect(vm.stepTimeMs).toBe(12)
+		expect(vm.outcomeText(vm.outcomes.total)).toBe(
+			'Created 0, Updated 0, Unchanged 1, Failed 0',
+		)
+		expect(vm.outcomeText(vm.outcomes.steps.write)).toBe(
+			'Created 0, Updated 0, Unchanged 1, Failed 0',
+		)
+	})
 	it('names the failed step in the alert', async () => {
 		serve(FAILED_RUN)
 		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
@@ -491,7 +612,9 @@ describe('the flow overview', () => {
 		])
 		expect(vm.lastRun.uuid).toBe('run-1')
 		expect(vm.counts).toMatchObject({ total: 2, completed: 1, failed: 1 })
-		expect(vm.averageMs).toBe(10)
+		// A finished run counts its wall-clock time: the failed run started and
+		// ended in the same second, the other one recorded only step time.
+		expect(vm.averageMs).toBe(4)
 		expect(vm.stoppedAt(FAILED_RUN)).toBe(
 			'Read objects: Subject "e2236ef7" no longer exists.',
 		)

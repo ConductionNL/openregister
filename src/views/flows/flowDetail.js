@@ -104,6 +104,14 @@ const TRIGGER_LABELS = new Map([
 	['schedule', () => t('openregister', 'On a schedule')],
 	['manual', () => t('openregister', 'Someone starts it')],
 	['test', () => t('openregister', 'A test run')],
+	['sub-flow', () => t('openregister', 'Started by another flow')],
+	['retry', () => t('openregister', 'A retry of an earlier run')],
+	['scheduled', () => t('openregister', 'On a schedule')],
+	['object.transitioned', () => t('openregister', 'An object changes state')],
+	['transition', () => t('openregister', 'An object changes state')],
+	['created', () => t('openregister', 'An object is created')],
+	['updated', () => t('openregister', 'An object changes')],
+	['deleted', () => t('openregister', 'An object is deleted')],
 ])
 
 /**
@@ -259,13 +267,14 @@ function runLog(run) {
 }
 
 /**
- * A run's duration: the sum of its recorded step durations.
+ * The summed durations of a run's recorded steps: the time spent working,
+ * not the time between start and end.
  *
  * @param {object} run The run record.
  * @return {number|null} Milliseconds, or null when no step recorded one.
- * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
-export function runDuration(run) {
+export function runStepTime(run) {
 	let total = null
 	for (const entry of runLog(run)) {
 		if (typeof entry?.durationMs === 'number') {
@@ -273,6 +282,83 @@ export function runDuration(run) {
 		}
 	}
 	return total
+}
+
+/**
+ * A run's duration: the wall-clock time from its start to its end for a
+ * finished run, else the summed step durations.
+ *
+ * A parent run waits for its sub-runs, so the step sum alone said 4.8 s for a
+ * run that took four minutes.
+ *
+ * @param {object} run The run record.
+ * @return {number|null} Milliseconds, or null when neither is known.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
+ */
+export function runDuration(run) {
+	if (RUN_TERMINAL_STATUSES.includes(run?.status)) {
+		const started = Date.parse(run?.created ?? '')
+		const ended = Date.parse(run?.updated ?? '')
+		if (Number.isFinite(started) && Number.isFinite(ended) && ended >= started) {
+			return ended - started
+		}
+	}
+	return runStepTime(run)
+}
+
+/**
+ * The write outcomes the server counts, in the order a person reads them.
+ * Mirrors FlowWriteOutcomes::ALL.
+ */
+const OUTCOME_LABELS = [
+	['created', () => t('openregister', 'Created')],
+	['updated', () => t('openregister', 'Updated')],
+	['unchanged', () => t('openregister', 'Unchanged')],
+	['kept', () => t('openregister', 'Kept')],
+	['deleted', () => t('openregister', 'Deleted')],
+	['skipped', () => t('openregister', 'Skipped')],
+	['failed', () => t('openregister', 'Failed')],
+]
+
+/**
+ * Outcome counts as labelled rows; a count of zero stays, so "wrote nothing"
+ * reads as created 0, updated 0.
+ *
+ * @param {object} counts Outcome key to count.
+ * @return {Array<{key: string, label: string, count: number}>} The rows.
+ */
+function outcomeRows(counts) {
+	return OUTCOME_LABELS.map(([key, label]) => ({
+		key,
+		label: label(),
+		count: Number(counts?.[key] ?? 0),
+	})).filter(
+		(row) =>
+			row.count > 0
+			|| ['created', 'updated', 'unchanged', 'failed'].includes(row.key),
+	)
+}
+
+/**
+ * What a run's writes did: the totals of `summary.outcomes` and the same
+ * counts per write step from `summary.steps`.
+ *
+ * @param {object} run The run record.
+ * @return {{total: Array<object>, steps: Object<string, Array<object>>}|null} The outcomes, or null when the run wrote through no write step.
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+ */
+export function runWriteOutcomes(run) {
+	const summary = run?.summary
+	const steps =
+		summary?.steps && typeof summary.steps === 'object' ? summary.steps : {}
+	if (!summary?.outcomes || Object.keys(steps).length === 0) {
+		return null
+	}
+	const perStep = {}
+	for (const [nodeId, step] of Object.entries(steps)) {
+		perStep[nodeId] = outcomeRows(step?.outcomes)
+	}
+	return { total: outcomeRows(summary.outcomes), steps: perStep }
 }
 
 /**

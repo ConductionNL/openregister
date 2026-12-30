@@ -174,7 +174,21 @@
 						</div>
 						<div v-if="durationMs !== null">
 							<dt>{{ t('openregister', 'Duration') }}</dt>
-							<dd>{{ formatDuration(durationMs) }}</dd>
+							<dd data-testid="run-detail-duration">
+								{{ formatDuration(durationMs) }}
+							</dd>
+						</div>
+						<div v-if="stepTimeMs !== null && stepTimeMs !== durationMs">
+							<dt>{{ t('openregister', 'Time in steps') }}</dt>
+							<dd data-testid="run-detail-step-time">
+								{{ formatDuration(stepTimeMs) }}
+							</dd>
+						</div>
+						<div v-if="outcomes">
+							<dt>{{ t('openregister', 'Writes') }}</dt>
+							<dd data-testid="run-detail-outcomes">
+								{{ outcomeText(outcomes.total) }}
+							</dd>
 						</div>
 						<div v-if="run.trigger">
 							<dt>{{ t('openregister', 'How it started') }}</dt>
@@ -307,6 +321,22 @@
 															'openregister',
 															'Items out: {count}',
 															{ count: step.itemsOut },
+														)
+													}}</span
+												>
+												<span
+													v-if="
+														outcomes
+														&& outcomes.steps[
+															step.nodeId
+														]
+													"
+													data-testid="run-step-outcomes"
+													>{{
+														outcomeText(
+															outcomes.steps[
+																step.nodeId
+															],
 														)
 													}}</span
 												>
@@ -517,6 +547,8 @@ import {
 	RUN_FAILED_STATUSES,
 	RUN_TERMINAL_STATUSES,
 	runDuration,
+	runStepTime,
+	runWriteOutcomes,
 	shortUuid,
 	stepRows,
 } from './flowDetail.js'
@@ -677,6 +709,40 @@ export default {
 		},
 
 		/**
+		 * The summed step durations, shown beside the wall-clock duration
+		 * when the two differ.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {number|null} Milliseconds, or null.
+		 */
+		stepTimeMs() {
+			return runStepTime(this.run)
+		},
+
+		/**
+		 * What the run's write steps did, in total and per step.
+		 *
+		 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+		 * @return {object|null} The outcomes, or null when nothing was written through a write step.
+		 */
+		outcomes() {
+			return runWriteOutcomes(this.run)
+		},
+
+		/**
+		 * The browser title: "Run of <flow> - Register".
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {string} The title, or "" while no run is shown.
+		 */
+		documentTitle() {
+			if (!this.run) {
+				return ''
+			}
+			return `${t('openregister', 'Run of {flow}', { flow: this.flowName })} - ${t('openregister', 'Register')}`
+		},
+
+		/**
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
 		versionLabel() {
@@ -806,11 +872,28 @@ export default {
 			handler: 'load',
 			immediate: true,
 		},
+
+		documentTitle(title) {
+			if (title) {
+				document.title = title
+			}
+		},
 	},
 
 	methods: {
 		...flowPageMethods,
 		...flowPageHelpers,
+
+		/**
+		 * Outcome rows as one line: "Created 0, Updated 0, Unchanged 1, Failed 0".
+		 *
+		 * @param {Array<{label: string, count: number}>} rows The outcome rows.
+		 * @return {string} The line.
+		 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+		 */
+		outcomeText(rows) {
+			return rows.map((row) => `${row.label} ${row.count}`).join(', ')
+		},
 
 		/**
 		 * The sub-steps a step recorded, and whether one of them failed.
