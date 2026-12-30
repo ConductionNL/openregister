@@ -1934,7 +1934,7 @@ Notifications/Service/Notification/NotificationTriggerValidator.php,222,Notifica
 Notifications/Service/Notification/OptOutAuthority.php,161,Notifications,Notifications,Notifications/Service/Notification/OptOutAuthority.php,0,161,Notifications
 Notifications/Service/Notification/OptOutAuthorityInterface.php,11,Notifications,Notifications,Notifications/Service/Notification/OptOutAuthorityInterface.php,0,,Notifications
 Notifications/Service/Notification/OutboundTransportInterface.php,14,Notifications,Notifications,Notifications/Service/Notification/OutboundTransportInterface.php,0,,Notifications
-Notifications/Service/Notification/PreferenceLookup.php,28,Notifications,Notifications,Notifications/Service/Notification/PreferenceLookup.php,0,,Notifications
+Notifications/Service/Notification/PreferenceLookup.php,28,Notifications,Notifications,Notifications/Service/Notification/PreferenceLookup.php,0,,Kernel
 Notifications/Service/Notification/RateLimiter.php,182,Notifications,Notifications,Notifications/Service/Notification/RateLimiter.php,0,131,Notifications
 Notifications/Service/Notification/RateLimiterInterface.php,6,Notifications,Notifications,Notifications/Service/Notification/RateLimiterInterface.php,0,,Notifications
 Notifications/Service/Notification/ReadTarget.php,12,Notifications,Notifications,Notifications/Service/Notification/ReadTarget.php,0,,Notifications
@@ -4535,6 +4535,7 @@ Service/Oas/NlGovFindings.php,115,Service,Service,Service/Oas/NlGovFindings.php,
 Service/Oas/NlGovMarker.php,117,Service,Service,Service/Oas/NlGovMarker.php,0,,Core
 Service/Oas/NlGovRuleCatalogue.php,201,Service,Service,Service/Oas/NlGovRuleCatalogue.php,0,,Core
 Service/Object/,,Service,,,,,Core
+Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Core
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core
@@ -6284,7 +6285,7 @@ Migration/Version1Date20261114200000.php,,Migration,,,,,Platform
 Service/Form/LinkUpdateRun.php,,Service,,,,,Core
 Controller/AccessLinkJourneyController.php,,Controller,,,,,Core
 Controller/Support/LinkJourneyGate.php,,Controller,,,,,Core
-Service/RegisterSearch.php,,Service,,,,,Core
+Service/RegisterSearch.php,,Service,,,,,Kernel
 Service/Lifecycle/LifecycleGraphBlock.php,,Service,,,,,Processes
 Service/Lifecycle/SystemApproval.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionCommand.php,,Service,,,,,Processes
@@ -6462,8 +6463,8 @@ Notifications/Service/Notification/NoticeContent.php,,Notifications,,,,,Kernel
 Notifications/Service/Notification/NoticeRule.php,,Notifications,,,,,Kernel
 Notifications/Service/Notification/OptOutQuestion.php,,Notifications,,,,,Kernel
 Notifications/Service/Notification/PlaceholderValues.php,,Notifications,,,,,Kernel
-Notifications/Service/Notification/PreferenceResolution.php,,Notifications,,,,,Notifications
-Notifications/Service/Notification/PreferenceTopic.php,,Notifications,,,,,Notifications
+Notifications/Service/Notification/PreferenceResolution.php,,Notifications,,,,,Kernel
+Notifications/Service/Notification/PreferenceTopic.php,,Notifications,,,,,Kernel
 Notifications/Service/Notification/PushRideAlong.php,,Notifications,,,,,Kernel
 Notifications/Service/Notification/TalkMessage.php,,Notifications,,,,,Kernel
 Notifications/Service/Notification/TransitionNotice.php,,Notifications,,,,,Kernel
@@ -6905,7 +6906,7 @@ Service/Sync/SyncQueueFilter.php,,Service,,,,,Integrations
 Service/Form/JourneyStepInput.php,,Service,,,,,Processes
 Service/Form/JourneyRunLookup.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeSweepTarget.php,,Service,,,,,Processes
-Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Core
+Db/SchemaMapper/SchemaSearchConditions.php,,Db,,,,,Kernel
 BackgroundJob/TokenGrantLapseSources.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicTableAlreadyExists.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
@@ -7414,7 +7415,7 @@ Search/Service/ViewPresentationRules.php,,Search,,,,,Search
 Search/SearchProviderClaim.php,,Search,,,,,Search
 Search/SearchProviderDisplay.php,,Search,,,,,Search
 Db/ApiCall/ApiCallTally.php,,Db,,,,,Integrations
-Db/SchemaMapper/SchemaPage.php,,Db,,,,,Core
+Db/SchemaMapper/SchemaPage.php,,Db,,,,,Kernel
 Controller/Support/ResourceWrite.php,,Controller,,,,,Kernel
 Db/FlowRun/FlowRunProgressReads.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunRowWrites.php,,Db,,,,,Processes
