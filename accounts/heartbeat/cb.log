@@ -1803,3 +1803,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T23:20:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:27:13Z cb-8 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:40:08Z cb-4 end ConductionNL/integriq#6044 approved (reviewer comment: same account as author cb-7)
+2026-12-30T23:40:08Z cb-4 run-end 41m reason:time stories:ConductionNL/integriq#5159 (corrects the earlier run-end line)
+- 2026-12-30T23:37:56Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
