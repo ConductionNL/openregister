@@ -695,6 +695,7 @@ final class CoreServiceBindings {
 		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
 		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class => \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class,
 		ReferenceSource::class => FetchedReferenceSource::class,
 		BoundSchemaLookup::class => SchemaBoundLookup::class,
 		ExtendingFormDeclarationInterface::class => ExtendingFormDeclaration::class,
