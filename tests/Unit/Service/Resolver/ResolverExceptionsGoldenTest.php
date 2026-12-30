@@ -22,17 +22,17 @@ use OCA\OpenRegister\Service\Resolver\Exception\PropertyNotFoundException;
 use OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey;
 use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Resolver\Exception\MissingConfigException
- * @covers \OCA\OpenRegister\Service\Resolver\Exception\PropertyNotFoundException
- * @covers \OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException
- * @covers \OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException
- * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException
- * @uses \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
- * @uses \OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\Exception\MissingConfigException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\Exception\PropertyNotFoundException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\Exception\RegisterNotFoundException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException::class)]
 final class ResolverExceptionsGoldenTest extends TestCase {
 
 	/**

@@ -34,19 +34,20 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartReset
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- * @uses \OCA\OpenRegister\Db\AuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\PartReset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail::class)]
 final class ShippedConfigurationGuardConflictsTest extends TestCase {
 
 	/**

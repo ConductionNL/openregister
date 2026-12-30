@@ -16,15 +16,15 @@ use OCA\OpenRegister\Service\Quality\UniqueHintAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
 use OCA\OpenRegister\Service\Quality\UniqueHintLookup;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\UniqueHintChecker
- * @uses   \OCA\OpenRegister\Service\Quality\UniqueHintLookup
- * @uses   \OCA\OpenRegister\Service\Quality\UniqueHintWarnings
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\UniqueHintChecker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintWarnings::class)]
 final class UniqueHintCheckerLookupFailureTest extends TestCase {
 
 	/**

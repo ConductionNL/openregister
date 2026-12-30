@@ -26,15 +26,16 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCA\OpenRegister\Service\ApiCaller\RouteCallers;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The window's prefixes and moment reach the mapper unchanged, and the recorder says whether anything is recorded.
- *
- * @covers \OCA\OpenRegister\Service\ApiCaller\RouteCallers
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\RouteCallers::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RouteCallersTest extends TestCase {
 
 	/**
