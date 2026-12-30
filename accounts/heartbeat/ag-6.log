@@ -259,3 +259,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T23:27:45Z ag-6 run-end 37m reason:tool-limit stories:ConductionNL/hermiq#2940
 - 2026-12-29T23:42:07Z ag-6 end ConductionNL/dossiq#10782 promotion conflict resolved (main merged in, FIXED posted); ConductionNL/launchpad#4957 approved
 - 2026-12-29T23:42:07Z ag-6 run-end 45m reason:other: time used; claims on portaliq#5610 and opencatalogi#4097 given back unreviewed stories:ConductionNL/hermiq#2940
+2026-12-30T03:56:56Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:28:29Z ag-6 end ConductionNL/hermiq#2940 PR #3040 (psalm baseline + duplicate UsesClass) opened; reviewed stackiq#3676, pipelinq#6563, openregister#22029 (approved), dossiq#10859/#10860, opencatalogi#4170 (conflict/fix handed back), buildiq#2902 (changes)
+- 2026-12-30T04:28:29Z ag-6 run-end 38m reason:other: ladder worked to the time budget; buildiq#2901 review post refused by auto mode, claim given back stories:ConductionNL/hermiq#2940
