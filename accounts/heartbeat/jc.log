@@ -1861,3 +1861,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:33:25Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:40:03Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:19:48Z jc-3 run-end 43m reason:time stories:ConductionNL/thematiq#3757 (PRs thematiq#4367,#4373,#4374); reviews: openregister#22744, learniq#4405, integriq#6020, launchpad#5323 approved; portaliq#5997 and openregister#19959 changes; pipelinq#6696 fixed; openregister#22120 conflict merged, review continues
