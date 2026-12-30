@@ -3272,6 +3272,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T14:56:28Z dd-7 budget-stop n/a/99
 - 2026-12-30T14:56:28Z dd-7 run-end 1m reason:other: budget-stop week 99% (USAGE 14:07Z, week only rises until its Jan 2 reset) stories:
 2026-12-30T15:03:34Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:45:35Z dd-8 end reviews: 20 posted on openregister (17 APPROVE: 22513 22511 22510 22505 22503 22502 22501 22621 22619 22618 22616 22615 22614 22611 22609 22231 22625 22607 22424 22421; FIXED 22378 with a controller test; CHANGES 22350 for cap() dropping an own lt bound)
+- 2026-12-30T15:45:35Z dd-8 run-end 43m reason:other: review queue worked for the whole run stories:ConductionNL/openregister#22378,ConductionNL/openregister#22350
 2026-12-30T15:14:28Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:14:28Z dd-1 budget-stop n/a/99
 - 2026-12-30T15:14:28Z dd-1 run-end 2m reason:other: budget-stop week 99% (USAGE 15:07Z, resets Jan 2) stories:
@@ -3286,3 +3288,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T15:35:25Z dd-4 run-end 2m reason:other: budget-stop, week at 99% per USAGE.md 15:07Z stories:
 2026-12-30T15:42:21Z dd-5 budget-stop n/a/99
 - 2026-12-30T15:42:21Z dd-5 run-end 1m reason:other: budget-stop week 99% (USAGE 15:07Z) stories:
+2026-12-30T15:45:45Z dd-8 note: correction to the end line above, 22 reviews were posted (20 APPROVE, 1 FIXED, 1 CHANGES); the PR list there is right
