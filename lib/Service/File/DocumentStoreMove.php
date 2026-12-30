@@ -558,7 +558,7 @@ class DocumentStoreMove {
 		$run = $into->run;
 		$copy = $this->folderCopy(name: $folder->getName(), parent: $into->parent);
 		$this->ledger->record(run: $run, entry: $this->ledger->verifiedFolder(oldId: (int)$folder->getId(), newId: (int)$copy->getId()));
-		$run->map(old: $folder, new: $copy, kind: DocumentReferenceMap::KIND_FOLDER);
+		$run->map(pair: [$folder, $copy], kind: DocumentReferenceMap::KIND_FOLDER);
 		$run->outcome->folders++;
 		$this->copyChildren(folder: $folder, into: $into->in(parent: $copy));
 	}//end copyFolder()
@@ -616,7 +616,7 @@ class DocumentStoreMove {
 	private function copyFile(File $file, DocumentCopyInto $into): void {
 		$done = $this->verifiedCopy(file: $file, into: $into);
 		if ($done !== null) {
-			$into->run->map(old: $file, new: $done, kind: DocumentReferenceMap::KIND_FILE);
+			$into->run->map(pair: [$file, $done], kind: DocumentReferenceMap::KIND_FILE);
 			return;
 		}
 
@@ -690,7 +690,7 @@ class DocumentStoreMove {
 		}
 
 		$this->ledger->record(run: $run, entry: $this->ledger->verifiedFile(verified: $verified, reason: $reason));
-		$run->map(old: $verified['source'], new: $verified['copy'], kind: DocumentReferenceMap::KIND_FILE);
+		$run->map(pair: [$verified['source'], $verified['copy']], kind: DocumentReferenceMap::KIND_FILE);
 		$run->outcome->files++;
 	}//end recordVerifiedFile()
 

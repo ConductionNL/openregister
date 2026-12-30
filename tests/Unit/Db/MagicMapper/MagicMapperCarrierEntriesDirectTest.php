@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\MagicMapper\UuidBatchLookup;
@@ -82,7 +83,7 @@ class MagicMapperCarrierEntriesDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function inject(MagicMapper $mapper, string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+		MagicMapperFields::set($name, $mapper, $value);
 	}//end inject()
 
 	/**

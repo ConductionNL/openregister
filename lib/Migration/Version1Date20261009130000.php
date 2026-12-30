@@ -144,8 +144,9 @@ class Version1Date20261009130000 extends TargetedMigrationStep {
 		$tally = [0, 0, 0];
 		do {
 			$page  = $this->favouritesAfter(lastId: $tally[2]);
-			$tally = $this->movePage(page: $page, tally: $tally);
-		} while (count($page) === self::PAGE);
+			$tally    = $this->movePage(page: $page, tally: $tally);
+			$pageSize = count($page);
+		} while ($pageSize === self::PAGE);
 
 		return [$tally[0], $tally[1]];
 	}//end moveFavourites()

@@ -22,17 +22,17 @@ use OCA\OpenRegister\Controller\Support\LinkRemoval;
 use OCA\OpenRegister\Controller\Support\RepositoryCallFailure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalNominationSubject
- * @covers \OCA\OpenRegister\Controller\Support\ConfigurationAction
- * @covers \OCA\OpenRegister\Controller\Support\CredentialCaller
- * @covers \OCA\OpenRegister\Controller\Support\LinkRemoval
- * @covers \OCA\OpenRegister\Controller\Support\RepositoryCallFailure
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalNominationSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigurationAction::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\CredentialCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\LinkRemoval::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RepositoryCallFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ControllerSupportFiveCarriersTest extends TestCase {
 
 	/**

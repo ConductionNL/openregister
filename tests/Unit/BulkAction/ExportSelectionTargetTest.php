@@ -35,10 +35,13 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 
 #[CoversClass(ExportSelectionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\ExportSelectionFile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ExportSelectionTargetTest extends TestCase {
 
 	/**

@@ -131,7 +131,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *                             guard and the run guard cannot disagree. Absent,
 	 *                             a typed candidate is not affirmed.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		?IGroupManager $groupManager = null,
@@ -159,6 +159,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function assertMay(TaskAct $act, Task $task): void {
 		$verb = $act->verb;
 		$attempt = new TaskVerbAttempt(verb: $verb, task: $task, uid: $this->identityOf(verb: $verb, uid: $act->actor));
@@ -199,6 +200,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function mayRead(TaskInterface $task, ?string $uid): bool {
 		if ($uid === null || trim($uid) === '') {
 			return false;
@@ -237,6 +239,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function isAdministrator(?string $uid): bool {
 		return $uid !== null && trim($uid) !== '' && $this->groups->isAdmin(uid: $uid) === true;
 	}//end isAdministrator()
@@ -647,7 +650,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @return boolean True when a typed candidate resolves to the caller.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function matchesTypedCandidate(TaskVerbAttempt $attempt): bool {
 		if ($this->principals === null) {
@@ -673,7 +676,7 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 	 *
 	 * @return array<int, PrincipalReference> The typed references.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` is a
 	 * NAMED CONSTRUCTOR on a value object, which is the canonical PHP idiom for

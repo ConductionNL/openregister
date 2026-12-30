@@ -21,6 +21,7 @@ use DOMDocument;
 use DOMXPath;
 use OCA\OpenRegister\Service\Export\Odt\OdtFont;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
+use OCA\OpenRegister\Service\Export\Odt\OdtLayout;
 use OCA\OpenRegister\Service\Export\Odt\OdtLogo;
 use OCA\OpenRegister\Service\Export\Odt\OdtTableColours;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
@@ -119,7 +120,7 @@ class OdtWriterTest extends TestCase {
 			['naam' => '<b>Jan</b> & co', 'plaats' => '東京'],
 		])) . $section->build(table: new RowsTable(title: 'Leeg', columns: ['a' => 'A'], rows: []));
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: true));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: true)));
 
 		$this->assertSame('mimetype', $this->names[0]);
 		$this->assertSame('application/vnd.oasis.opendocument.text', $this->parts['mimetype']);
@@ -164,7 +165,7 @@ class OdtWriterTest extends TestCase {
 			]
 		);
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: false));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: false)));
 
 		$content = $this->xpath(part: 'content.xml');
 		$this->assertSame(['Kwartaal', 'Open zaken', 'Per status', 'Statistiek', 'Kapot'], array_map(static fn ($node) => $node->textContent, iterator_to_array($content->query('//text:h'))));
@@ -193,7 +194,7 @@ class OdtWriterTest extends TestCase {
 		$html = '<html><head><title>T</title><link rel="stylesheet" href="file:///etc/passwd"><style>p{}</style></head>'
 			. '<body><script>alert(1)</script><h1>Kop</h1><p>Tekst <img src="file:///etc/passwd"> hier</p></body></html>';
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: false));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: false)));
 
 		$this->assertStringNotContainsString('alert', $this->parts['content.xml']);
 		$this->assertStringNotContainsString('passwd', $this->parts['content.xml']);
@@ -207,7 +208,7 @@ class OdtWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testUntitledDocument(): void {
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Alleen tekst</p>', landscape: false));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Alleen tekst</p>', layout: new OdtLayout(landscape: false)));
 
 		$this->assertSame('Document', $this->xpath(part: 'meta.xml')->evaluate('string(//dc:title)'));
 	}//end testUntitledDocument()
@@ -221,7 +222,7 @@ class OdtWriterTest extends TestCase {
 		$style = new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#00529b', headText: '#fefefe'), footerLines: ['Gemeente Hilversum, Dudokpark 1', 'Toegang & <privacy>']);
 		$html = (new RowsPdfSection())->build(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: true, houseStyle: $style));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: true, houseStyle: $style)));
 
 		$content = $this->xpath(part: 'content.xml');
 		$this->assertSame('#00529b', $content->evaluate('string(//style:style[@style:name="OR_TH"]/style:table-cell-properties/@fo:background-color)'));
@@ -245,9 +246,9 @@ class OdtWriterTest extends TestCase {
 	public function testWithoutAHouseStyleThePartsAreUnchanged(): void {
 		$html = (new RowsPdfSection())->build(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: true));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: true)));
 		$plain = $this->parts;
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: true, houseStyle: null));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: true, houseStyle: null)));
 
 		$this->assertSame($plain, $this->parts);
 		$content = $this->xpath(part: 'content.xml');
@@ -264,7 +265,7 @@ class OdtWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testColoursOnlyKeepThePlainFooter(): void {
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: false, houseStyle: new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#112233'))));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', layout: new OdtLayout(landscape: false, houseStyle: new OdtHouseStyle(colours: new OdtTableColours(headBackground: '#112233')))));
 
 		$styles = $this->xpath(part: 'styles.xml');
 		$this->assertSame(1, $styles->query('//style:master-page/style:footer/text:p')->length);
@@ -281,7 +282,7 @@ class OdtWriterTest extends TestCase {
 		$bytes = OdtLogoTest::png(width: 300, height: 150);
 		$style = OdtHouseStyle::withLogo(style: null, logo: OdtLogo::fromBytes(bytes: $bytes));
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: true, houseStyle: $style));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', layout: new OdtLayout(landscape: true, houseStyle: $style)));
 
 		$this->assertSame($bytes, $this->parts['Pictures/logo.png']);
 		$this->assertSame('mimetype', $this->names[0]);
@@ -312,7 +313,7 @@ class OdtWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutALogoThereIsNoHeaderOrPicture(): void {
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: true, houseStyle: new OdtHouseStyle(footerLines: ['Regel'])));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', layout: new OdtLayout(landscape: true, houseStyle: new OdtHouseStyle(footerLines: ['Regel']))));
 
 		$this->assertSame(['META-INF/manifest.xml', 'content.xml', 'meta.xml', 'mimetype', 'styles.xml'], $this->sortedNames());
 		$this->assertSame(0, $this->xpath(part: 'styles.xml')->query('//style:header | //style:header-style')->length);
@@ -366,7 +367,7 @@ class OdtWriterTest extends TestCase {
 		);
 		$html = (new RowsPdfSection())->build(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, landscape: true, houseStyle: $style));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: $html, layout: new OdtLayout(landscape: true, houseStyle: $style)));
 
 		$this->assertSame($headingBytes, $this->parts['Fonts/heading.otf']);
 		$this->assertSame($bodyBytes, $this->parts['Fonts/body.ttf']);
@@ -412,7 +413,7 @@ class OdtWriterTest extends TestCase {
 		]));
 		$style = OdtHouseStyle::withFonts(style: null, fonts: $fonts);
 
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<h1>Titel</h1><p>Tekst</p>', landscape: false, houseStyle: $style));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<h1>Titel</h1><p>Tekst</p>', layout: new OdtLayout(landscape: false, houseStyle: $style)));
 
 		$content = $this->xpath(part: 'content.xml');
 		$this->assertSame('Liberation Sans', $this->styleFont(xpath: $content, name: 'OR_H1'));
@@ -429,7 +430,7 @@ class OdtWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutFontsNothingIsEmbedded(): void {
-		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', landscape: true, houseStyle: new OdtHouseStyle(footerLines: ['Regel'])));
+		$this->open(bytes: (new OdtWriter())->fromHtml(html: '<p>Tekst</p>', layout: new OdtLayout(landscape: true, houseStyle: new OdtHouseStyle(footerLines: ['Regel']))));
 
 		$this->assertSame([], array_values(array_filter($this->names, static fn (string $name): bool => str_starts_with($name, 'Fonts/'))));
 		$this->assertStringNotContainsString('xmlns:xlink', $this->parts['content.xml']);

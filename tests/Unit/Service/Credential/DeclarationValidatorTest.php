@@ -22,14 +22,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\DeclarationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\DeclarationValidator
- * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
- * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationNarrowing::class)]
 class DeclarationValidatorTest extends TestCase {
 
 	private DeclarationValidator $validator;

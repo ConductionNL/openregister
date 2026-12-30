@@ -26,14 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each call builds a fresh validator, typed against its interface.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator::class)]
 class HandoffDeclarationValidatorsTest extends TestCase {
 
 	public function testItBuildsAFreshHandoffValidator(): void {

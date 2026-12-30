@@ -34,7 +34,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * The evaluation document with both sides of the write in it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class TransitionDocument {
 
@@ -90,7 +90,7 @@ class TransitionDocument {
 	 *
 	 * @return array<string, mixed> The document.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function build(array $after, ?array $before): array {
 		$document = $after;
@@ -118,7 +118,7 @@ class TransitionDocument {
 	 *
 	 * @return bool True when it reads the prior value.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function readsPrior(mixed $node): bool {
 		if (is_string($node) === true) {
@@ -159,7 +159,7 @@ class TransitionDocument {
 	 *
 	 * @return string|null The reason, naming the rule.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function refusalFor(RuleAttachment $attachment, mixed $node): ?string {
 		if ($attachment->requiresPrior() === false) {
@@ -222,7 +222,7 @@ class TransitionDocument {
 	 *
 	 * @return string One of `transition`, `after` or `unchanged`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function decidedBy(mixed $node, array $document): string {
 		if ($this->readsPrior(node: $node) === false || array_key_exists(self::BEFORE, $document) === false) {

@@ -19,12 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Exception;
 
 use OCA\OpenRegister\Middleware\Exception\ChatProxiedResponseException;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Exception\ChatProxiedResponseException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\ChatProxiedResponseException::class)]
 class ChatProxiedResponseExceptionTest extends TestCase {
 
 	public function testCarriesTheExactResponseAndAFixedMessage(): void {

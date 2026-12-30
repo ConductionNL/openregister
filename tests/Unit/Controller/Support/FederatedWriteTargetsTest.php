@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\FederatedShareMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -177,7 +178,7 @@ class FederatedWriteTargetsTest extends TestCase {
 		$this->objects->method('find')->willReturn($object);
 		// The visibility check asks the gate about reading; only the write verb is denied here.
 		$this->recipients->method('refuses')->willReturnCallback(
-			static fn (FederatedShare $asked, ObjectEntity $target, string $verb): bool => $asked === $share && $target === $object && $verb === 'delete'
+			static fn (FederatedShare $asked, RecipientAct $act): bool => $asked === $share && $act->object === $object && $act->verb === 'delete'
 		);
 
 		$result = $this->targets->writableTarget(shareToken: 'tok', ip: '10.0.0.9', id: 'u-1', verb: 'delete');

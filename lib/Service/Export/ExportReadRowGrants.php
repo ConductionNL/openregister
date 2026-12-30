@@ -159,7 +159,7 @@ class ExportReadRowGrants {
 			return false;
 		}
 
-		if (in_array($group, [ExportRightService::PUBLIC_PRINCIPAL, ExportRightService::AUTHENTICATED_PRINCIPAL], true) === true) {
+		if (in_array($group, [ExportRightServiceInterface::PUBLIC_PRINCIPAL, ExportRightServiceInterface::AUTHENTICATED_PRINCIPAL], true) === true) {
 			return true;
 		}
 

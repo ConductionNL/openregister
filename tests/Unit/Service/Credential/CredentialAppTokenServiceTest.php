@@ -25,12 +25,12 @@ use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ICredentialsManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialAppTokenService
- * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialAppTokenService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
 class CredentialAppTokenServiceTest extends TestCase {
 	/** @var array<string, mixed> In-memory vault keyed by identifier. */
 	private array $stored = [];

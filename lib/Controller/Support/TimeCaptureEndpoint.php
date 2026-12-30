@@ -133,7 +133,7 @@ final class TimeCaptureEndpoint {
 	/**
 	 * The 201 answer, saying whether it replays an earlier capture.
 	 *
-	 * @param array{answer: mixed, replayed: bool} $result The idempotent run's result.
+	 * @param array{answer: array<array-key, mixed>, replayed: bool} $result The idempotent run's result.
 	 *
 	 * @return JSONResponse
 	 */

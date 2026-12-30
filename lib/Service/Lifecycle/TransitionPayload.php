@@ -44,7 +44,7 @@ final class TransitionPayload {
 	 * @param array<string, mixed> $previousData The old (@previous) payload.
 	 * @param ObjectEntity|null    $object       The object making the transition, for its run records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly string $transition,

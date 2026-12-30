@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);

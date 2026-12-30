@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\Fake\FakeExampleSetStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStore::class)]
 class ExampleSetPlannedTargetsTest extends TestCase {
 
 	private function planned(string $register, string $schema, array $data): array {
@@ -41,7 +41,7 @@ class ExampleSetPlannedTargetsTest extends TestCase {
 	}
 
 	public function testOnlyStandInsOfTheChangesTableThatMatchItsWhereAreFoundWithoutMarkers(): void {
-		$targets = new ExampleSetPlannedTargets(store: new FakeExampleSetStore());
+		$targets = new ExampleSetPlannedTargets();
 		$planned = [
 			$this->planned('pipelinq', 'campaignEvent', ['reference' => 'EVT-2026-0012', 'title' => 'Warmtenet']),
 			$this->planned('pipelinq', 'campaignEvent', ['reference' => 'EVT-2026-0013']),
@@ -55,7 +55,7 @@ class ExampleSetPlannedTargetsTest extends TestCase {
 	}
 
 	public function testAnEmptyOrMissingWhereFindsNothing(): void {
-		$targets = new ExampleSetPlannedTargets(store: new FakeExampleSetStore());
+		$targets = new ExampleSetPlannedTargets();
 		$planned = [$this->planned('pipelinq', 'campaignEvent', ['reference' => 'EVT-1'])];
 
 		$this->assertSame([], $targets->matching(change: ['register' => 'pipelinq', 'schema' => 'campaignEvent', 'where' => []], planned: $planned));

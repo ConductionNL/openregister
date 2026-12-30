@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
+use DateInterval;
 use DateTime;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -34,6 +35,7 @@ use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
 use OCA\OpenRegister\Service\Survey\SurveySubject;
 use OCA\OpenRegister\Service\Survey\SurveyInvitations;
 use OCA\OpenRegister\Service\Survey\SurveyRecords;
+use OCA\OpenRegister\Service\Survey\SurveyRespondent;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -53,6 +55,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SurveySubject::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
+#[UsesClass(SurveyRespondent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
@@ -281,10 +284,8 @@ class SurveyInvitationsTest extends TestCase {
 		]);
 
 		$count = $this->invitations->recentInvitations(
-			within: SurveyRecords::placeIn(register: '7'),
-			respondent: 'jan@example.org',
-			periodDays: 90,
-			now: new DateTimeImmutable(self::NOW)
+			respondent: new SurveyRespondent(within: SurveyRecords::placeIn(register: '7'), address: 'jan@example.org'),
+			since: (new DateTimeImmutable(self::NOW))->sub(new DateInterval('P90D'))
 		);
 
 		// 27 Aug is exactly 90 days back and counts; 26 Aug one second earlier does not.

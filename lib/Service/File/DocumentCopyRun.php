@@ -83,15 +83,15 @@ final class DocumentCopyRun {
 	/**
 	 * Record that a node was copied.
 	 *
-	 * @param Node   $old  The source node.
-	 * @param Node   $new  Its copy.
-	 * @param string $kind `file` or `folder`.
+	 * @param array{0: Node, 1: Node} $pair The source node and its copy.
+	 * @param string                  $kind `file` or `folder`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function map(Node $old, Node $new, string $kind): void {
+	public function map(array $pair, string $kind): void {
+		[$old, $new] = $pair;
 		$this->moved[(int)$old->getId()] = (int)$new->getId();
 		$this->kinds[(int)$old->getId()] = $kind;
 		$this->pairs[] = [$old, $new];

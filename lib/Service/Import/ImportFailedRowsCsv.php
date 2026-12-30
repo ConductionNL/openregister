@@ -117,7 +117,8 @@ class ImportFailedRowsCsv {
 			}
 
 			$offset += self::PAGE;
-		} while (count($rows) === self::PAGE);
+			$pageSize = count($rows);
+		} while ($pageSize === self::PAGE);
 	}//end writeRows()
 
 	/**

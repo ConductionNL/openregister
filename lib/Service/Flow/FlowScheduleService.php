@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return array<int, string> The uuids of the flows that fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	#[\Override]
 	public function fireDueFlows(DateTimeInterface $now): array {
@@ -239,7 +239,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when the flow fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function fireIfDue(array $candidate, DateTimeInterface $now): bool {
 		if ($this->isDue(candidate: $candidate, now: $now) === false) {
@@ -345,7 +345,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when it fired, false when it was refused.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function tryFire(string $uuid, DateTimeInterface $now): bool {
 		try {
@@ -386,7 +386,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function reportDeadEnd(string $uuid, FlowDeadEnd $refusal): void {
 		$this->logger->warning(
@@ -467,7 +467,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				'flow' => $uuid,
 				'principal' => $refusal->getPrincipal(),
 				'actingAs' => $refusal->getActingAs(),
-				'reason' => $refusal->getVerdict()->reason,
+				'reason' => $refusal->getVerdict()->reason(),
 			]
 		);
 

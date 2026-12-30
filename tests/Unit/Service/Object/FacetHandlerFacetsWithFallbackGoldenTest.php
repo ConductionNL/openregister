@@ -1,7 +1,7 @@
 <?php
 
 /**
- * FacetHandler::calculateFacets() builds facets and their scoped queries exactly as recorded.
+ * FacetHandler's facet calculation builds facets and their scoped queries exactly as recorded.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -156,11 +156,10 @@ class FacetHandlerFacetsWithFallbackGoldenTest extends TestCase {
 		);
 
 		// No week numbering: the buckets stay as the mapper keyed them.
-		$method = new ReflectionMethod(FacetHandler::class, 'calculateFacets');
-		$args   = [$scenario['query'], $scenario['config'], null];
+		$method = new ReflectionMethod(FacetHandler::class, 'facetCalculation');
 
 		try {
-			$record['result'] = $method->invokeArgs($handler, $args);
+			$record['result'] = $method->invoke($handler, null)->calculate($scenario['query'], $scenario['config']);
 		} catch (Throwable $e) {
 			$record['threw'] = get_class($e);
 		}

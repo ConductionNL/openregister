@@ -98,7 +98,7 @@ final class FlowWiring {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function registerFieldRulesSource(IRegistrationContext $context): void {
-		(new DirectServiceAliases())->alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [FieldRulesSourceInterface::class => StateFieldRuleResolver::class]);
 	}//end registerFieldRulesSource()
 
 }//end class

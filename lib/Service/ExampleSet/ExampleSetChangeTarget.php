@@ -59,7 +59,7 @@ final class ExampleSetChangeTarget {
 	public function of(array $change, array $context): array {
 		$found = $this->earlierOrMatching(change: $change, objects: (array) ($context['objects'] ?? []));
 		if ($found === [] && is_string($change['object'] ?? null) === false) {
-			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $change, planned: (array) ($context['planned'] ?? []));
+			$found = (new ExampleSetPlannedTargets())->matching(change: $change, planned: (array) ($context['planned'] ?? []));
 		}
 
 		return $found;
@@ -115,7 +115,7 @@ final class ExampleSetChangeTarget {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 */
 	private function current(array $change, array $earlier): array {
-		$id = $this->store->idOf(row: $earlier);
+		$id = (new ExampleSetRowValues())->idOf(row: $earlier);
 		if ($id === '') {
 			return $earlier;
 		}

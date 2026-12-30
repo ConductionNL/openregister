@@ -49,7 +49,7 @@ interface RegistrySubscriptionLifecycleInterface {
 	 * @throws InvalidArgumentException When the schema declares no registry annotation,
 	 *                                  or the object has no value for the identity property.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function requestSubscription(ObjectEntity $object, Schema $schema): RegistrySubscription;
 
@@ -63,7 +63,7 @@ interface RegistrySubscriptionLifecycleInterface {
 	 *
 	 * @throws DoesNotExistException When the object never had a subscription row.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function endSubscription(ObjectEntity $object): RegistrySubscription;
 
@@ -87,7 +87,7 @@ interface RegistrySubscriptionLifecycleInterface {
 	 *         applied, so a caller cannot misread a rejected update as a
 	 *         smaller accepted one).
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function applyInboundUpdate(InboundUpdate $update): array;
 }//end interface
