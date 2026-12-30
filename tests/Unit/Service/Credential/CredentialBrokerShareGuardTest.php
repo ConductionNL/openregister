@@ -480,13 +480,13 @@ class CredentialBrokerShareGuardTest extends TestCase {
 				userSession: $userSession,
 				organisationService: $organisationService,
 				groupManager: $groupManager,
-				userManager: $userManager
+				userManager: $userManager,
+				sharePrincipals: ($wireSharePrincipals === true ? new SharePrincipalDeriver() : null)
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
 				logger: ($logger ?? $this->createMock(LoggerInterface::class))
-			),
-			sharePrincipals: ($wireSharePrincipals === true ? new SharePrincipalDeriver() : null)
+			)
 		);
 
 		return $broker->request(

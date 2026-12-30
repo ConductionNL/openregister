@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use Psr\Log\LoggerInterface;
 
 /**
  * Reads, rewrites, updates and matches an inject-only secret for an admitted caller.
@@ -42,7 +41,6 @@ final class InjectableSecretPath {
 	 * @param CredentialSecretReader  $secrets     Reads a credential's stored secret.
 	 * @param InjectableSecretRead    $injectables Reads an inject-only secret or its fields.
 	 * @param InjectableSecretWrites  $writes      Writes an inject-only secret or its fields.
-	 * @param LoggerInterface         $logger      Logger for secret-free refusals.
 	 */
 	public function __construct(
 		private readonly CredentialAdmission $admission,
@@ -50,7 +48,6 @@ final class InjectableSecretPath {
 		private readonly CredentialSecretReader $secrets,
 		private readonly InjectableSecretRead $injectables,
 		private readonly InjectableSecretWrites $writes,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -143,9 +140,11 @@ final class InjectableSecretPath {
 	/**
 	 * Whether a candidate matches the stored inject-only secret, the secret never leaving.
 	 *
+	 * The caller has already refused an empty acting identity.
+	 *
 	 * @param string   $credentialId The credential, by uuid or by name.
 	 * @param string   $appId        The calling app.
-	 * @param string   $actingUserId The identity the check acts as.
+	 * @param string   $actingUserId The identity the check acts as, never empty.
 	 * @param callable $matches      Gets the stored secret, answers whether it matches.
 	 *
 	 * @return string `valid`, `invalid` or `refused: not an inject-only credential`.
@@ -155,14 +154,6 @@ final class InjectableSecretPath {
 	 * @spec openspec/changes/credential-broker-webhook-verification/specs/credential-broker/spec.md#requirement-the-broker-verifies-an-inbound-hmac-without-the-secret-leaving-openregister
 	 */
 	public function match(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
-		if (trim($actingUserId) === '') {
-			$this->logger->warning(
-				'[CredentialBrokerService] request denied: an HMAC check must name the identity it acts as',
-				['credential' => $credentialId]
-			);
-			throw new CredentialAccessDeniedException(message: 'Request not permitted');
-		}
-
 		$ask          = new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId);
 		$credentialId = $this->admission->credentialUuid(ask: $ask);
 		$credential   = $this->admission->loadAdmittedCredential(

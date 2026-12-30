@@ -274,7 +274,8 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 				userSession: $session,
 				organisationService: $this->createMock(OrganisationService::class),
 				groupManager: null,
-				userManager: null
+				userManager: null,
+				objectGrants: null
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
@@ -282,8 +283,7 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 				tokens: new CredentialTokenSources(
 					oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange)
 				)
-			),
-			objectGrants: null
+			)
 		);
 	}
 }

@@ -20,9 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
-
 /**
  * Guard 1 (admission), Guard 2 (the provider guard) and the secret reader for one
  * broker call, wired from the broker's own dependencies.
@@ -38,19 +35,15 @@ final class CredentialGuardParts {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialSources                 $sources         Object store, vault and provider catalogue.
-	 * @param CredentialPrincipals              $principals      Session user and organisation membership.
-	 * @param CredentialOutbound                $outbound        HTTP client, tokens and logger.
-	 * @param ObjectGrantResolverInterface|null $objectGrants    Per-object grants, when the instance has them.
-	 * @param SharePrincipalsInterface|null     $sharePrincipals Share principals, when the instance has them.
-	 * @param bool                              $ignoreSession   True when the guards must not see the session user.
+	 * @param CredentialSources    $sources       Object store, vault and provider catalogue.
+	 * @param CredentialPrincipals $principals    Session user, organisation membership, shares and grants.
+	 * @param CredentialOutbound   $outbound      HTTP client, tokens and logger.
+	 * @param bool                 $ignoreSession True when the guards must not see the session user.
 	 */
 	public function __construct(
 		private readonly CredentialSources $sources,
 		private readonly CredentialPrincipals $principals,
 		private readonly CredentialOutbound $outbound,
-		private readonly ?ObjectGrantResolverInterface $objectGrants,
-		private readonly ?SharePrincipalsInterface $sharePrincipals,
 		private readonly bool $ignoreSession,
 	) {
 	}//end __construct()
@@ -71,8 +64,8 @@ final class CredentialGuardParts {
 		$shares = new CredentialShareAdmission(
 			principals: $this->principals,
 			sessionUser: $sessionUser,
-			sharePrincipals: $this->sharePrincipals,
-			objectGrants: $this->objectGrants,
+			sharePrincipals: $this->principals->sharePrincipals,
+			objectGrants: $this->principals->objectGrants,
 		);
 		$lookup = new CredentialLookup(objectService: $this->sources->objectService, logger: $this->outbound->logger);
 

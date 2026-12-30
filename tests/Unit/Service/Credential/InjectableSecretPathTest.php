@@ -108,15 +108,6 @@ final class InjectableSecretPathTest extends TestCase {
 		$this->assertSame('refused: not an inject-only credential', $answer);
 	}
 
-	public function testAMatchWithoutAnActingIdentityIsRefused(): void {
-		$path = $this->path(provider: self::INJECT_ONLY);
-
-		$this->assertRefused(
-			reason: 'an HMAC check must name the identity it acts as',
-			call: fn () => $path->match(credentialId: self::UUID, appId: 'spectr', actingUserId: '  ', matches: fn (): bool => true)
-		);
-	}
-
 	private function assertRefused(string $reason, callable $call): void {
 		try {
 			$call();
@@ -191,7 +182,6 @@ final class InjectableSecretPathTest extends TestCase {
 			secrets: new CredentialSecretReader(sources: $sources, outbound: $outbound),
 			injectables: new InjectableSecretRead(sources: $sources, outbound: $outbound),
 			writes: new InjectableSecretWrites(writer: null, logger: $logger),
-			logger: $logger,
 		);
 	}
 }

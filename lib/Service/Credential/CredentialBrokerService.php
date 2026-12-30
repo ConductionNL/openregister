@@ -72,8 +72,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCP\IUserSession;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
@@ -120,11 +118,9 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialSources                 $sources         The credential metadata, secret store and provider catalogue.
-	 * @param CredentialPrincipals              $principals      The session, organisation, group and user lookups the guards use.
-	 * @param CredentialOutbound                $outbound        The HTTP client, OAuth2 refresh and logger.
-	 * @param ObjectGrantResolverInterface|null $objectGrants    Per-object grant resolver for Guard 1d.
-	 * @param SharePrincipalsInterface|null     $sharePrincipals Reads a credential's share list (Guard 1c); null admits no share.
+	 * @param CredentialSources    $sources    The credential metadata, secret store and provider catalogue.
+	 * @param CredentialPrincipals $principals The session, organisation, group and user lookups the guards use.
+	 * @param CredentialOutbound   $outbound   The HTTP client, OAuth2 refresh and logger.
 	 *
 	 * @return void
 	 */
@@ -132,8 +128,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		private readonly CredentialSources $sources,
 		private readonly CredentialPrincipals $principals,
 		private readonly CredentialOutbound $outbound,
-		private readonly ?ObjectGrantResolverInterface $objectGrants = null,
-		private readonly ?SharePrincipalsInterface $sharePrincipals = null,
 	) {
 	}//end __construct()
 
@@ -440,6 +434,10 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When a guard refuses.
 	 */
 	private function injectOnlyMatch(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
+		if (trim($actingUserId) === '') {
+			$this->deny(reason: 'an HMAC check must name the identity it acts as', credentialId: $credentialId);
+		}
+
 		return $this->parts()->injectablePath()->match(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
 	}//end injectOnlyMatch()
 
@@ -548,8 +546,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			sources: $this->sources,
 			principals: $this->principals,
 			outbound: $this->outbound,
-			objectGrants: $this->objectGrants,
-			sharePrincipals: $this->sharePrincipals,
 			ignoreSession: $this->ignoreSession
 		);
 

@@ -47,10 +47,13 @@ final class CredentialBrokerPartsTest extends TestCase {
 	/** @var IUserSession&MockObject The session the guards may or may not see. */
 	private IUserSession&MockObject $userSession;
 
+	/** @var CredentialSources The store, vault and catalogue. */
 	private CredentialSources $sources;
 
+	/** @var CredentialPrincipals The session the guards read through. */
 	private CredentialPrincipals $principals;
 
+	/** @var CredentialOutbound The client and logger. */
 	private CredentialOutbound $outbound;
 
 	protected function setUp(): void {
@@ -80,7 +83,10 @@ final class CredentialBrokerPartsTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->sources     = new CredentialSources(objectService: $objectService, credentialStore: $store, catalogue: $catalogue);
 		$this->principals  = new CredentialPrincipals(userSession: $this->userSession, organisationService: $this->createMock(OrganisationService::class));
-		$this->outbound    = new CredentialOutbound(clientService: $this->createMock(IClientService::class), logger: $this->createMock(LoggerInterface::class));
+		$this->outbound    = new CredentialOutbound(
+			clientService: $this->createMock(IClientService::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
 	}
 
 	public function testTheGuardsSeeTheSessionUserOutsideABackgroundCall(): void {
@@ -129,8 +135,6 @@ final class CredentialBrokerPartsTest extends TestCase {
 			sources: $this->sources,
 			principals: $this->principals,
 			outbound: $this->outbound,
-			objectGrants: null,
-			sharePrincipals: null,
 			ignoreSession: $ignoreSession
 		);
 	}
