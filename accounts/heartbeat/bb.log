@@ -2331,3 +2331,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T00:01:07Z bb-7 end ConductionNL/openregister#21011 conflict resolved (b7ba5464); #21657 (fix for the red-main story #21605) re-run by merging main in (a889c17f)
 - 2026-12-30T00:01:07Z bb-7 run-end 43m reason:other: API limit 23:34-23:53 cost 19m; ran out of time after the red-main fix stories:ConductionNL/openregister#21011,ConductionNL/openregister#21605
 2026-12-30T00:05:09Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:11:47Z bb-5 start
+2026-12-30T00:11:47Z bb-5 budget-stop n/a/98
+- 2026-12-30T00:11:47Z bb-5 run-end 1m reason:other: budget-stop, week 98% stories:none
