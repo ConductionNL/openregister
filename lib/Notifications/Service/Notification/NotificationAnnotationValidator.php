@@ -47,7 +47,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
  */
 final class NotificationAnnotationValidator implements NotificationAnnotationValidatorInterface {
 
-	private const VALID_CHANNELS = ['nc-notification', 'email', 'activity', 'webhook', 'talk', 'web-push'];
+	private const VALID_CHANNELS = ['nc-notification', 'email', 'activity', 'webhook', 'talk', 'web-push', 'sms'];
 
 	/**
 	 * Validates each rule's `trigger`.
@@ -512,8 +512,36 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 			$errors[] = $this->fault(fault: 'talk-no-token', args: [$name]);
 		}
 
-		return $errors;
+		return array_merge($errors, $this->validateSmsTarget(name: $name, spec: $spec, channels: $channels));
 	}//end validateChannelTargets()
+
+	/**
+	 * Errors for the `source` and `phoneField` a declared `sms` channel needs.
+	 *
+	 * @param string               $name     The rule key.
+	 * @param array<string, mixed> $spec     The rule declaration.
+	 * @param array<int|string, mixed> $channels The rule's declared channels.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
+	 */
+	private function validateSmsTarget(string $name, array $spec, array $channels): array {
+		if (in_array('sms', $channels, true) === false) {
+			return [];
+		}
+
+		$errors = [];
+		if (empty($spec['source']) === true || is_string($spec['source']) === false) {
+			$errors[] = $this->fault(fault: 'sms-no-source', args: [$name]);
+		}
+
+		if (empty($spec['phoneField']) === true || is_string($spec['phoneField']) === false) {
+			$errors[] = $this->fault(fault: 'sms-no-phone-field', args: [$name]);
+		}
+
+		return $errors;
+	}//end validateSmsTarget()
 
 	/**
 	 * Whether a `webhook` block lacks a valid absolute http or https `url`.
