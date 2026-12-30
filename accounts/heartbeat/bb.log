@@ -2624,11 +2624,29 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T16:10:21Z bb-2 reviews approved: or#22379 #22376 #22375 #22374 hermiq#3143 integriq#5989 #5988
 2026-12-30T16:00:26Z bb-7 end ConductionNL/.github#1335 proto/integration re-merged: 3447, 3473-stages, 3444 (with 3427 link widgets), 3463 and 20 already-carried branches; migration fix 767e9920; whole PHP suite 3,715 green and build green at 52524d94
 - 2026-12-30T16:00:26Z bb-7 run-end 37m reason:other: 45-minute window nearly used, 3427-manifest-links needs a longer hand merge, claim kept stories:ConductionNL/.github#1335
+2026-12-30T16:05:33Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:43:25Z bb-4 end review queue: approved 16 PRs (thematiq 4287/4294/4277, decidiq 3592, launchpad 5308, dossiq 11071/11077, pipelinq 6631/6668/6649, hermiq 3106/3107, humaniq 2163, shillinq 5099, portaliq 5966); CHANGES on duplicates pipelinq 6626/6664/6607/6667/6623; shillinq#5132 review post refused by auto mode, unclaimed
+- 2026-12-30T16:43:25Z bb-4 run-end 41m reason:other: review queue emptied for what bb-4 could claim (rest held by siblings) stories:none
 2026-12-30T16:35:30Z bb-2 end reviews: openregister#22379 #22376 #22375 #22374 #22632, hermiq#3143, integriq#5989 #5988, pipelinq#6620 #6618 #6645, shillinq#5197 #5196, thematiq#4299 #4297 all APPROVE
 - 2026-12-30T16:35:30Z bb-2 run-end 45m reason:other: review queue slow after 15 approvals; learniq#3997 waits on nextcloud-vue#3713 stories:none
 2026-12-30T16:12:52Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:20:32Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:02:19Z bb-6 end review-queue 10 PRs approved (thematiq#4295, pipelinq#6605 #6606 #6638 #6658 #6636, launchpad#5305 #5291, integriq#5951, openregister#22267, buildiq#2909)
+- 2026-12-30T17:02:19Z bb-6 run-end 42m reason:other: review queue emptied for what I could claim, siblings held the rest stories:none
 2026-12-30T16:53:06Z bb-5 end ConductionNL/openregister#22527 reviewed 10 PRs (8 approved, 2 conflicts fixed and handed back; #22532 review post refused by auto mode, claim released)
 - 2026-12-30T16:53:06Z bb-5 run-end 41m reason:other: time used; learniq#3997 stays on hold for nextcloud-vue#3713, one review post refused by auto mode stories:none
 2026-12-30T16:27:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:06:45Z bb-7 end reviews: approved openregister#22596, shillinq#5100, portaliq#5968, learniq#4322, humaniq#2178, integriq#5975, hermiq#3131, humaniq#2177; openregister#22532 review in progress (claim kept)
+- 2026-12-30T17:06:45Z bb-7 run-end 46m reason:other: time used, review of openregister#22532 continues next run stories:none
 2026-12-30T16:35:02Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:14:31Z bb-8 reviews: hermiq#3080 APPROVE, keepiq#3110 APPROVE, buildiq#2924 FIXED (phpmd suppressions 57856b62 + UsesClass 8ca01116, turns main green), CHANGES on dependabot filinq#3450 openregister#21826 pipelinq#6538 pipelinq#6540 stackiq#3580 dossiq#10934; filinq#3441 post refused, unclaimed; versioniq#1325 unclaimed (psalm 7 needs a local run)
+- 2026-12-30T17:14:31Z bb-8 run-end 40m reason:other: 45-minute window used, ten priority PRs reviewed stories:none
 2026-12-30T16:51:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:07:49Z bb-2 end ConductionNL/portaliq#5729 merged main into #5733 and asked for re-review; ConductionNL/hermiq#2604 slice TalkTurnId PR #3152
+- 2026-12-30T17:07:49Z bb-2 run-end 16m reason:other: auto mode refused the thematiq#3939 review post; context kept short, stopped early stories:ConductionNL/portaliq#5729,ConductionNL/hermiq#2604
+2026-12-30T16:58:31Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:20:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:26:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
