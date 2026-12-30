@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\FlowNodes;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectChangeFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ObjectChangeFlowNodes::class)]
 #[UsesClass(ObjectInteractionFlowNodes::class)]
 #[UsesClass(ObjectLookupFlowNodes::class)]
+#[UsesClass(EnrichFlowNodes::class)]
 final class ObjectFlowNodesTest extends TestCase {
 
 	/**
@@ -63,8 +65,7 @@ final class ObjectFlowNodesTest extends TestCase {
 				linkObject: $link,
 				objectRead: $read,
 				auditTrail: $auditTrail,
-				extendInput: $extendInput,
-				entityRead: $entityRead
+				enrich: new EnrichFlowNodes(extendInput: $extendInput, entityRead: $entityRead)
 			)
 		);
 
