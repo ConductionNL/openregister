@@ -562,6 +562,37 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame(expected: ['transaction'], actual: $this->reads[0]['fields']);
 	}
 
+	public function testASeriesSumsTheLinesAmountPerMonthOfTheirTransactionsDate(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-04-30');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$call = ['filter' => [], 'rows' => $rows, 'period' => $period, 'dateField' => $source->dateField, 'gap' => 'month', 'metric' => 'sum', 'field' => 'amount', 'columnBy' => null];
+		$answer = $this->relationGroups()->seriesMetric(source: $source, call: $call);
+
+		self::assertSame(expected: ['2026-03' => 140, '2026-04' => 20], actual: $answer['totals']);
+		self::assertSame(expected: [], actual: $answer['cells']);
+	}
+
+	public function testASeriesSplitByAColumnHoldsOneValuePerColumnValueThatAddsUpToTheBucket(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-04-30');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$call = ['filter' => [], 'rows' => $rows, 'period' => $period, 'dateField' => $source->dateField, 'gap' => 'month', 'metric' => 'sum', 'field' => 'amount', 'columnBy' => 'person.department'];
+		$answer = $this->relationGroups()->seriesMetric(source: $source, call: $call);
+
+		self::assertSame(
+			expected: [
+				['row' => '2026-03', 'column' => 'Sales', 'value' => 100],
+				['row' => '2026-03', 'column' => 'Finance', 'value' => 40],
+				['row' => '2026-04', 'column' => 'Sales', 'value' => 20],
+			],
+			actual: $answer['cells']
+		);
+		self::assertSame(expected: 140, actual: $answer['totals']['2026-03']);
+	}
+
 	public function testAPivotIsFilteredAndDatedThroughTheLinesTransaction(): void {
 		$source = $this->salesLines();
 		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 1, 'side' => 'debit']);

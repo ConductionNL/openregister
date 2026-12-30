@@ -288,6 +288,68 @@ final class ReportRelationRowMetrics {
 	}//end seriesCounts()
 
 	/**
+	 * A series' metric per bucket label, and per column value when the section splits by `columnBy`.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap, metric, field, columnBy}`: as seriesCounts()
+	 *                                     takes it, plus the metric, its plain field (null for a count) and the column field or path (or null).
+	 *
+	 * @return array{totals: array<string, int|float|null>, cells: list<array{row: string, column: string, value: int|float|null}>}
+	 *         The metric over every row of a bucket, and its metric per bucket and column value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() and ReportRelationPaths::split() are pure.
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	public function seriesMetric(ReportSectionSource $source, array $call): array {
+		$dateField = (string)$call['dateField'];
+		$plainDate = null;
+		if (ReportRelationPaths::split(field: $dateField) === null) {
+			$plainDate = $dateField;
+		}
+
+		$columnBy = null;
+		if (is_string($call['columnBy'] ?? null) === true) {
+			$columnBy = (string)$call['columnBy'];
+		}
+
+		$metricField = null;
+		if (is_string($call['field'] ?? null) === true) {
+			$metricField = (string)$call['field'];
+		}
+
+		$paths = array_values(array_filter([$columnBy, $metricField], 'is_string'));
+		$read = ['paths' => $paths, 'field' => $plainDate, 'filter' => $call['filter']] + ReportRelationAggregates::relationFilter(call: $call);
+
+		$totals = [];
+		$cells = [];
+		foreach ($this->groups->filledRows(source: $source, read: $read) as $row) {
+			$date = ($row[$dateField] ?? null);
+			if (is_string($date) === false || $date === '') {
+				continue;
+			}
+
+			$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
+			$own = ReportRelationAggregates::valueOf(row: $row, field: $metricField);
+			$totals[$label] = array_merge(($totals[$label] ?? []), $own);
+			if ($columnBy !== null) {
+				$column = ReportRelationAggregates::groupKey(value: ($row[$columnBy] ?? null));
+				$cells[$label][$column] = array_merge(($cells[$label][$column] ?? []), $own);
+			}
+		}
+
+		$metric = (string)$call['metric'];
+		$flat = [];
+		foreach ($cells as $label => $byColumn) {
+			foreach (ReportRelationAggregates::aggregated(metric: $metric, values: $byColumn) as $column => $value) {
+				$flat[] = ['row' => (string)$label, 'column' => (string)$column, 'value' => $value];
+			}
+		}
+
+		return ['totals' => ReportRelationAggregates::aggregated(metric: $metric, values: $totals), 'cells' => $flat];
+	}//end seriesMetric()
+
+	/**
 	 * The rows counted per bucket label of their date, rows without a date left out.
 	 *
 	 * @param array<int, array<string, mixed>> $rows      The filled, kept rows.
