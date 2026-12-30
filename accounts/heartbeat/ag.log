@@ -1008,5 +1008,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T17:27:29Z ag-6 end reviews: approved openregister#22674 openregister#22318 keepiq#3104 pipelinq#6684 buildiq#2924 learniq#4337 learniq#4336 thematiq#4242; fixed+handed back pipelinq#6636 openregister#22593 openregister#22144; openregister#22120 merged main + one fix, review not posted (auto mode refused the post), unclaimed
 - 2026-12-30T17:27:29Z ag-6 run-end 42m reason:other: review post refused by auto mode on openregister#22120, claim released stories:none
 2026-12-30T17:15:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:57:55Z ag-8 end reviews: approved decidiq#3593 decidiq#3614 pipelinq#6579 pipelinq#6578 humaniq#2149 thematiq#4235 hermiq#3080 dossiq#11010 hermiq#3094 hermiq#3084 openregister#22305 launchpad#5295; fixed openregister#20780 openregister#20743 (conflicts) dossiq#11026 (wrong scenario marker); humaniq#2179 in progress (missing test for OfferSignatureSync); auto mode refused the review post on openregister#22340 and decidiq#3615, both unclaimed
+- 2026-12-30T17:57:55Z ag-8 run-end 42m reason:story-done-next-taken stories:
 2026-12-30T17:37:50Z ag-3 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
