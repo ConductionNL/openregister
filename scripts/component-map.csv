@@ -4542,6 +4542,7 @@ Service/Oas/NlGovFindings.php,115,Service,Service,Service/Oas/NlGovFindings.php,
 Service/Oas/NlGovMarker.php,117,Service,Service,Service/Oas/NlGovMarker.php,0,,Core
 Service/Oas/NlGovRuleCatalogue.php,201,Service,Service,Service/Oas/NlGovRuleCatalogue.php,0,,Core
 Service/Object/,,Service,,,,,Core
+Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Core
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core

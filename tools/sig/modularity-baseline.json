@@ -1,10 +1,7 @@
 {
  "against_order": [
   "lib/Controller/TranslationController.php -> lib/Controller/Support/TranslationControllerServices.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper/SchemaPage.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper/SchemaSearchConditions.php",
-  "lib/Service/RegisterServiceListInterface.php -> lib/Service/RegisterSearch.php"
+  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper.php"
  ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
@@ -1006,6 +1003,7 @@
   "lib/Notifications/Service/Notification/NoticeRule.php",
   "lib/Notifications/Service/Notification/OptOutQuestion.php",
   "lib/Notifications/Service/Notification/PlaceholderValues.php",
+  "lib/Notifications/Service/Notification/PreferenceLookup.php",
   "lib/Notifications/Service/Notification/PreferenceResolution.php",
   "lib/Notifications/Service/Notification/PreferenceTopic.php",
   "lib/Notifications/Service/Notification/PushRideAlong.php",
@@ -1360,6 +1358,8 @@
   "lib/Db/SchemaMapper/ParentReference.php",
   "lib/Db/SchemaMapper/SchemaAnnotation.php",
   "lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
+  "lib/Db/SchemaMapper/SchemaPage.php",
+  "lib/Db/SchemaMapper/SchemaSearchConditions.php",
   "lib/Db/SchemaMapperInterface.php",
   "lib/Db/SchemaPreloadInterface.php",
   "lib/Db/SchemaRelationsInterface.php",
@@ -1892,6 +1892,9 @@
   "lib/Notifications/Service/Notification/NoticeRule.php",
   "lib/Notifications/Service/Notification/OptOutQuestion.php",
   "lib/Notifications/Service/Notification/PlaceholderValues.php",
+  "lib/Notifications/Service/Notification/PreferenceLookup.php",
+  "lib/Notifications/Service/Notification/PreferenceResolution.php",
+  "lib/Notifications/Service/Notification/PreferenceTopic.php",
   "lib/Notifications/Service/Notification/PushRideAlong.php",
   "lib/Notifications/Service/Notification/RecipientResolverInterface.php",
   "lib/Notifications/Service/Notification/RecipientSource.php",
@@ -1958,6 +1961,7 @@
   "lib/Service/LinkSessionRuntime.php",
   "lib/Service/MdiIconRenderer.php",
   "lib/Service/Oas/OasRequestValidatorInterface.php",
+  "lib/Service/Object/AccessFlags.php",
   "lib/Service/Object/CorrectionTarget.php",
   "lib/Service/Object/DenialQuestion.php",
   "lib/Service/Object/DraftAddress.php",
@@ -1993,6 +1997,7 @@
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/RecordUpdate.php",
   "lib/Service/Reference/ReferenceCardDeclaration.php",
+  "lib/Service/RegisterSearch.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/RegisterServiceListInterface.php",
   "lib/Service/RegisterServiceReaderInterface.php",
