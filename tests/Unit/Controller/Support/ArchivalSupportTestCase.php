@@ -178,13 +178,7 @@ abstract class ArchivalSupportTestCase extends TestCase {
 		return new ArchivalControllerServices(
 			session: $this->session(),
 			mappers: $this->mappers(),
-			decisions: new ArchivalDecisions(
-				destructionService: $this->createMock(DestructionServiceInterface::class),
-				legalHoldService: $this->createMock(LegalHoldServiceInterface::class),
-				reviews: $this->reviews,
-				outcomes: $this->outcomes,
-				conflictRefresh: $conflictRefresh
-			),
+			decisions: new ArchivalDecisions(destruction: new \OCA\OpenRegister\Controller\Support\ArchivalDestruction(destructionService: $this->createMock(DestructionServiceInterface::class), legalHoldService: $this->createMock(LegalHoldServiceInterface::class)), review: new \OCA\OpenRegister\Controller\Support\ArchivalReview(outcomes: new \OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes(reviews: $this->reviews, outcomes: $this->outcomes), conflictRefresh: $conflictRefresh)),
 			nomination: new ArchivalNomination(
 				nominations: $this->nominations,
 				creator: $this->creator
