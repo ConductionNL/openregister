@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * recorded queries.
  *
  * @covers \OCA\OpenRegister\Db\FlowRunMapper
+ * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer
  */
 final class FlowQueueFairnessScenariosTest extends TestCase {
 	use RecordsQueries;
@@ -111,7 +113,7 @@ final class FlowQueueFairnessScenariosTest extends TestCase {
 		$cutoff = new DateTime('-24 hours');
 		$fresh  = new DateTime('-1 hour');
 
-		$expired = $this->mapper->expireQueuedBefore(
+		$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(
 			expiry: new FlowRunQueueExpiry(before: $cutoff, reason: 'Expired: waited too long.', limit: 500)
 		);
 
@@ -134,7 +136,7 @@ final class FlowQueueFairnessScenariosTest extends TestCase {
 	public function testExpiringARunWritesOnlyItsOwnFailure(): void {
 		$this->results[] = [self::row(7, 'f1')];
 
-		$expired = $this->mapper->expireQueuedBefore(
+		$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(
 			expiry: new FlowRunQueueExpiry(before: new DateTime('-24 hours'), reason: 'Expired: waited too long.', limit: 500)
 		);
 
@@ -166,7 +168,7 @@ final class FlowQueueFairnessScenariosTest extends TestCase {
 		$this->assertTrue($this->mapper->hasActiveRun('scheduled'));
 
 		$this->results[] = $table;
-		$expired         = $this->mapper->expireQueuedBefore(
+		$expired         = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(
 			expiry: new FlowRunQueueExpiry(before: new DateTime('-24 hours'), reason: 'Expired.', limit: 500)
 		);
 		$table[0]['status'] = $expired[0]->getStatus();
@@ -197,7 +199,7 @@ final class FlowQueueFairnessScenariosTest extends TestCase {
 			$queued          = array_values(array_filter($table, static fn (array $row): bool => $row['status'] === FlowRun::STATUS_QUEUED));
 			$this->results[] = array_slice($queued, 0, $cap);
 
-			$expired = $this->mapper->expireQueuedBefore(
+			$expired = (new FlowRunQueueExpirer(runs: $this->mapper))->expire(
 				expiry: new FlowRunQueueExpiry(before: new DateTime('-24 hours'), reason: 'Expired.', limit: $cap)
 			);
 
