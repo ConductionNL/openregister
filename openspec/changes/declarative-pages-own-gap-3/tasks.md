@@ -13,7 +13,7 @@
     - Done in the filter: `DeletedFilter::by()` admits only rows a given user deleted, read from the marker's `deletedBy` (`DeletionMoment::deleter()`).
     - Done: the deleted list takes `deletedBy` (one user id; anything else is a 400 naming it) and answers `facets.deletedBy`, so the page offers a Deleted by picker over the users who deleted something.
     - Done: the four deletion statistics (total, today, this week, oldest in days) are four `stats-block` widgets side by side in the page's `footer` slot, each reading its field from `GET /api/v1/deleted/statistics` through `endpointSource`. Checked on the sandbox instance: the four values render.
-    - Open: the top deleters list, which only `DeletedSideBar` drew, has no home yet; then `DeletedSideBar` and its app-bus filter channel can go.
+    - Done: the top deleters are an `object-table` widget under the statistics, read from `GET /api/v1/deleted/top-deleters`. Every function of `DeletedSideBar` now lives on the declared page.
   - [x] 1.4d Register and schema names instead of ids, and the title fallback the old page had, as column formatters (`src/deletedCellFormatters.js`, passed to CnAppRoot as `formatters`).
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
 - [ ] 1.6 Delete `DeletedIndex`, `AvgIndex` and their CSS, or reduce them to the widgets a tab mounts; update registry entries and specs.

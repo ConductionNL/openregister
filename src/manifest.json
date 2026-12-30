@@ -275,6 +275,23 @@
               }
             ]
           }
+        },
+        {
+          "id": "deleted-top-deleters",
+          "widgetKey": "object-table",
+          "slot": "footer",
+          "gridX": 0,
+          "gridY": 2,
+          "gridWidth": 12,
+          "gridHeight": 3,
+          "props": {
+            "title": "Top deleters",
+            "endpointSource": { "url": "/apps/openregister/api/v1/deleted/top-deleters" },
+            "columns": [
+              { "key": "user", "label": "User" },
+              { "key": "count", "label": "Count" }
+            ]
+          }
         }
       ],
       "config": {

@@ -101,6 +101,15 @@ describe('deletedCellFormatters', () => {
 		])
 	})
 
+	it('lists the top deleters on the page, read from the top-deleters endpoint', () => {
+		const widget = manifest.pages.find((entry) => entry.id === 'deleted').widgets
+			.find((entry) => entry.id === 'deleted-top-deleters')
+
+		expect(widget).toMatchObject({ widgetKey: 'object-table', slot: 'footer' })
+		expect(widget.props.endpointSource.url).toBe('/apps/openregister/api/v1/deleted/top-deleters')
+		expect(widget.props.columns.map((column) => column.key)).toEqual(['user', 'count'])
+	})
+
 	it('is what the deleted page columns name', () => {
 		const page = manifest.pages.find((entry) => entry.id === 'deleted')
 		const byKey = Object.fromEntries(page.config.columns.map((column) => [column.key, column.formatter]))
