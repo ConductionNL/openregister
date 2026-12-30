@@ -86,12 +86,13 @@ final class ShapeGraphBuilder {
 	 * @param array<string, mixed> $context  The schema's derived JSON-LD context.
 	 * @param string               $classIri The class IRI its objects carry.
 	 * @param string               $shapeUrl The shape document's URL, `/api/shapes/{register}/{schema}`.
+	 * @param array<string, string> $relationClasses The target schema's class IRI per relation property, where known.
 	 *
 	 * @return Graph The graph with one node shape, `{shapeUrl}#Shape`.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function build(Schema $schema, array $context, string $classIri, string $shapeUrl): Graph {
+	public function build(Schema $schema, array $context, string $classIri, string $shapeUrl, array $relationClasses=[]): Graph {
 		$graph = new Graph(uri: $shapeUrl);
 		$shape = $graph->resource(uri: $shapeUrl.'#Shape', types: PropertyShapeTerms::SH.'NodeShape');
 		$shape->addResource(property: PropertyShapeTerms::SH.'targetClass', resource2: $classIri);
@@ -112,7 +113,8 @@ final class ShapeGraphBuilder {
 				node: $node,
 				path: $path,
 				property: $property,
-				required: in_array($name, $required, true)
+				required: in_array($name, $required, true),
+				relationClass: ($relationClasses[$name] ?? null)
 			);
 		}
 
@@ -126,15 +128,16 @@ final class ShapeGraphBuilder {
 	 * @param string               $path     The property's term IRI.
 	 * @param array<string, mixed> $property The JSON Schema property.
 	 * @param bool                 $required Whether the schema requires it.
+	 * @param string|null          $relationClass For a relation, the target schema's class IRI.
 	 *
 	 * @return void
 	 */
-	private function propertyShape(Resource $node, string $path, array $property, bool $required): void {
+	private function propertyShape(Resource $node, string $path, array $property, bool $required, ?string $relationClass): void {
 		$node->addResource(property: PropertyShapeTerms::SH.'path', resource2: $path);
 		self::addText(node: $node, property: PropertyShapeTerms::SH.'name', text: ($property['title'] ?? null));
 		self::addText(node: $node, property: PropertyShapeTerms::SH.'description', text: ($property['description'] ?? null));
 
-		$terms = $this->terms->of(property: $property, required: $required);
+		$terms = $this->terms->of(property: $property, required: $required, relationClass: $relationClass);
 		foreach ($terms['constraints'] as $predicate => $values) {
 			foreach ($values as $value) {
 				self::addValue(node: $node, predicate: $predicate, value: $value);

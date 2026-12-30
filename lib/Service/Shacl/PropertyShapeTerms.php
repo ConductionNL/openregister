@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
 
+use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
+
 /**
  * Maps one JSON Schema property to the constraints of its SHACL property shape.
  *
@@ -36,9 +38,9 @@ namespace OCA\OpenRegister\Service\Shacl;
  * without an XSD datatype, a pattern whose PCRE syntax has no XPath meaning)
  * is not guessed: it is listed under `notExpressed` with the reason.
  *
- * Relations, nested objects, translatable properties and declared messages
- * are not mapped here: they need the register's other schemas and the
- * schema's own configuration, which the generator holds.
+ * A relation is an IRI node, of the target schema's class when the caller
+ * knows it. A translatable property holds one `rdf:langString` per language.
+ * Nested objects and declared messages are not mapped here.
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
@@ -56,6 +58,13 @@ final class PropertyShapeTerms {
 	 * @var string
 	 */
 	public const XSD = 'http://www.w3.org/2001/XMLSchema#';
+
+	/**
+	 * The RDF namespace.
+	 *
+	 * @var string
+	 */
+	public const RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
 
 	/**
 	 * The XSD datatype of a JSON Schema `format`, for string properties.
@@ -107,16 +116,19 @@ final class PropertyShapeTerms {
 	/**
 	 * The constraints of one property.
 	 *
-	 * @param array<string, mixed> $property The JSON Schema property.
-	 * @param bool                 $required Whether the schema lists it in `required`.
+	 * @param array<string, mixed> $property      The JSON Schema property.
+	 * @param bool                 $required      Whether the schema lists it in `required`.
+	 * @param string|null          $relationClass For a relation, the target schema's class IRI when known.
 	 *
 	 * @return array{constraints: array<string, list<mixed>>, notExpressed: list<string>}
 	 *         The constraints by full predicate IRI (an `sh:in` value is one list), and the
 	 *         keywords that have no SHACL form, each with its reason.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions.
+	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function of(array $property, bool $required): array {
+	public function of(array $property, bool $required, ?string $relationClass=null): array {
 		$constraints  = [];
 		$notExpressed = [];
 		$isArray      = (($property['type'] ?? null) === 'array');
@@ -130,6 +142,21 @@ final class PropertyShapeTerms {
 		}
 
 		self::cardinality(property: $property, required: $required, isArray: $isArray, constraints: $constraints);
+		if (JsonLdRelationProperties::isRelation(definition: $property) === true) {
+			$constraints[self::SH.'nodeKind'] = [self::SH.'IRI'];
+			if ($relationClass !== null && $relationClass !== '') {
+				$constraints[self::SH.'class'] = [$relationClass];
+			}
+
+			return ['constraints' => $constraints, 'notExpressed' => $notExpressed];
+		}
+
+		if (($value['translatable'] ?? $property['translatable'] ?? false) === true) {
+			$constraints = self::translatable(constraints: $constraints);
+			self::valueRange(value: $value, constraints: $constraints, notExpressed: $notExpressed);
+			return ['constraints' => $constraints, 'notExpressed' => $notExpressed];
+		}
+
 		self::valueType(value: $value, constraints: $constraints, notExpressed: $notExpressed);
 		self::valueRange(value: $value, constraints: $constraints, notExpressed: $notExpressed);
 
@@ -195,6 +222,21 @@ final class PropertyShapeTerms {
 
 		return null;
 	}//end maxCount()
+
+	/**
+	 * A translatable property: one `rdf:langString` per language, so no single-value cap.
+	 *
+	 * @param array<string, list<mixed>> $constraints The cardinality so far.
+	 *
+	 * @return array<string, list<mixed>> The constraints.
+	 */
+	private static function translatable(array $constraints): array {
+		unset($constraints[self::SH.'maxCount']);
+		$constraints[self::SH.'datatype']   = [self::RDF.'langString'];
+		$constraints[self::SH.'uniqueLang'] = [true];
+
+		return $constraints;
+	}//end translatable()
 
 	/**
 	 * `sh:datatype` or `sh:nodeKind` from the value's `type` and `format`.

@@ -13,12 +13,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 
+use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PropertyShapeTerms::class)]
+#[UsesClass(JsonLdRelationProperties::class)]
 final class PropertyShapeTermsTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
 
@@ -29,8 +32,8 @@ final class PropertyShapeTermsTest extends TestCase {
 	 *
 	 * @return array{constraints: array<string, list<mixed>>, notExpressed: list<string>}
 	 */
-	private static function terms(array $property, bool $required=false): array {
-		return (new PropertyShapeTerms())->of(property: $property, required: $required);
+	private static function terms(array $property, bool $required=false, ?string $relationClass=null): array {
+		return (new PropertyShapeTerms())->of(property: $property, required: $required, relationClass: $relationClass);
 	}//end terms()
 
 	public function testARequiredBoundedStringIsOneStringOfAtMostHundredCharacters(): void {
@@ -142,4 +145,41 @@ final class PropertyShapeTermsTest extends TestCase {
 		self::assertSame(expected: [10.5], actual: $constraints[self::SH.'maxExclusive']);
 		self::assertArrayNotHasKey(key: self::SH.'maxInclusive', array: $constraints);
 	}//end testEnumAndNumericBoundsMapToTheirShaclTerms()
+
+	public function testARelationIsAnIriOfTheTargetClass(): void {
+		$terms = self::terms(
+			property: ['type' => 'string', 'format' => 'uuid', '$ref' => 'adres'],
+			relationClass: 'https://data.example/def/Adres'
+		);
+
+		self::assertSame(
+			expected: [
+				self::SH.'maxCount' => [1],
+				self::SH.'nodeKind' => [self::SH.'IRI'],
+				self::SH.'class'    => ['https://data.example/def/Adres'],
+			],
+			actual: $terms['constraints']
+		);
+		self::assertSame(expected: [], actual: $terms['notExpressed'], message: 'a relation\'s uuid format is no gap');
+	}//end testARelationIsAnIriOfTheTargetClass()
+
+	public function testARelationWithoutAKnownClassIsStillAnIri(): void {
+		$constraints = self::terms(property: ['type' => 'array', 'items' => ['type' => 'object', 'objectConfiguration' => []]])['constraints'];
+
+		self::assertSame(expected: [self::SH.'nodeKind' => [self::SH.'IRI']], actual: $constraints);
+	}//end testARelationWithoutAKnownClassIsStillAnIri()
+
+	public function testATranslatablePropertyHoldsOneLangStringPerLanguage(): void {
+		$constraints = self::terms(property: ['type' => 'string', 'translatable' => true, 'maxLength' => 10], required: true)['constraints'];
+
+		self::assertSame(
+			expected: [
+				self::SH.'minCount'   => [1],
+				self::SH.'datatype'   => ['http://www.w3.org/1999/02/22-rdf-syntax-ns#langString'],
+				self::SH.'uniqueLang' => [true],
+				self::SH.'maxLength'  => [10],
+			],
+			actual: $constraints
+		);
+	}//end testATranslatablePropertyHoldsOneLangStringPerLanguage()
 }//end class

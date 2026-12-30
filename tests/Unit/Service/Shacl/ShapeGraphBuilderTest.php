@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 use EasyRdf\Graph;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
 use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -24,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ShapeGraphBuilder::class)]
 #[UsesClass(PropertyShapeTerms::class)]
+#[UsesClass(JsonLdRelationProperties::class)]
 final class ShapeGraphBuilderTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
 
@@ -151,4 +153,21 @@ final class ShapeGraphBuilderTest extends TestCase {
 			actual: (string) $list->getResource(property: '<'.'http://www.w3.org/1999/02/22-rdf-syntax-ns#rest'.'>')->getLiteral(property: '<'.'http://www.w3.org/1999/02/22-rdf-syntax-ns#first'.'>')
 		);
 	}//end testAnEnumIsWrittenAsAnRdfListAndTheTurtleParsesAgain()
+
+	public function testARelationIsAnIriNodeOfTheTargetSchemasClass(): void {
+		$schema = self::persoon();
+		$schema->setProperties(['address' => ['type' => 'string', 'format' => 'uuid', '$ref' => 'adres']]);
+		$graph = (new ShapeGraphBuilder())->build(
+			schema: $schema,
+			context: ['address' => 'https://data.example/def/address'],
+			classIri: self::CLASS_IRI,
+			shapeUrl: self::URL,
+			relationClasses: ['address' => 'https://data.example/def/Adres']
+		);
+
+		$address = self::propertyShape(graph: $graph, path: 'https://data.example/def/address');
+		self::assertSame(expected: self::SH.'IRI', actual: $address->getResource(property: '<'.self::SH.'nodeKind'.'>')->getUri());
+		self::assertSame(expected: 'https://data.example/def/Adres', actual: $address->getResource(property: '<'.self::SH.'class'.'>')->getUri());
+		self::assertNull(actual: $address->getResource(property: '<'.self::SH.'datatype'.'>'));
+	}//end testARelationIsAnIriNodeOfTheTargetSchemasClass()
 }//end class
