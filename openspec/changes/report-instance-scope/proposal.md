@@ -19,5 +19,5 @@ Story: ConductionNL/openregister#21178.
 - `lib/Search/Service/Reporting/ReportSectionSource.php`: reads and checks `scope`.
 - `lib/Search/Service/Reporting/ReportInstanceObjects.php` (new): runs one query on every pair and adds up the answers.
 - `lib/Search/Service/Reporting/ReportSectionQuery.php`: hands an instance-wide section's query to it, and refuses what it cannot add up.
-- `lib/Settings/report_templates_register.json`: documents `scope` (schema version 1.2.0).
+- `lib/Settings/report_templates_register.json`: documents `scope` (schema version 1.3.0).
 - No migration: templates without `scope` behave as before.
