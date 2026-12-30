@@ -44,7 +44,7 @@ class FlowDeadEndStepsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->preflight = $this->createMock(FlowNodePreflight::class);
+		$this->preflight = $this->createMock(originalClassName: FlowNodePreflight::class);
 	}//end setUp()
 
 	/**
@@ -65,7 +65,7 @@ class FlowDeadEndStepsTest extends TestCase {
 
 		$steps = (new FlowDeadEndSteps(preflight: $this->preflight))->inGraph(graph: []);
 
-		$this->assertSame(['b', 'a'], $steps);
+		$this->assertSame(expected: ['b', 'a'], actual: $steps);
 	}//end testOnlyDeadEndWarningsAreReturnedInOrder()
 
 	/**
@@ -76,7 +76,7 @@ class FlowDeadEndStepsTest extends TestCase {
 	public function testAGraphWithoutWarningsHasNoDeadEnds(): void {
 		$this->preflight->method('inspect')->willReturn(['errors' => []]);
 
-		$this->assertSame([], (new FlowDeadEndSteps(preflight: $this->preflight))->inGraph(graph: []));
+		$this->assertSame(expected: [], actual: (new FlowDeadEndSteps(preflight: $this->preflight))->inGraph(graph: []));
 	}//end testAGraphWithoutWarningsHasNoDeadEnds()
 
 	/**
@@ -103,6 +103,6 @@ class FlowDeadEndStepsTest extends TestCase {
 			['warnings' => [['reason' => FlowNodePreflight::REASON_DEAD_END]]]
 		);
 
-		$this->assertSame([''], (new FlowDeadEndSteps(preflight: $this->preflight))->inGraph(graph: []));
+		$this->assertSame(expected: [''], actual: (new FlowDeadEndSteps(preflight: $this->preflight))->inGraph(graph: []));
 	}//end testADeadEndWithoutAStepNameReportsAnEmptyId()
 }//end class
