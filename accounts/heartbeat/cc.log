@@ -2041,7 +2041,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:20:25Z cc-5 run-end 35m reason:other: slice built, PR opened, only one small story slice fit (setup of composer and clones took long) stories:ConductionNL/openregister#22277
 2026-12-30T19:17:38Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:58:48Z cc-6 end ConductionNL/decidiq#3595,opencatalogi#4183,openregister#22264,22697,22335,22334,22704,launchpad#5292,learniq#4392,4342,4340,hermiq#3093,3064,3063,keepiq#3066,pipelinq#6596 approved; humaniq#2170 conflict fixed and handed back; launchpad#5302 conflict merged and pushed, review not posted (auto mode refused the post, claim released)
+- 2026-12-30T19:58:48Z cc-6 run-end 42m reason:other: review queue empty of claimable PRs, siblings held the rest; no story built stories:
 2026-12-30T19:24:10Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:05:21Z cc-7 end reviews: buildiq#2820 APPROVE, openregister#20803 CHANGES (noteId sync hits the 409 guard), humaniq#2157 FIXED (conflict), launchpad#5301 CHANGES (superseded by #5289), thematiq#4256 FIXED (conflict, duplicate tests folded), dossiq#10890 FIXED (conflict + PDF test), openregister#20609 APPROVE, shillinq#5222 APPROVE, stackiq#3697 APPROVE, design-system#1627 APPROVE, keepiq#3132 APPROVE
+- 2026-12-30T20:05:21Z cc-7 run-end 45m reason:other: 45 minutes used stories:none
 2026-12-30T19:30:16Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:39:24Z cc-4 end ConductionNL/openregister#22340 PRs #22699 (stale tests), integriq#6015 (coupling), pipelinq#6694 (phpcs); reviewed hermiq#3135, openregister#22493, humaniq#2164, integriq#5957/#6011/#6012/#6013, shillinq#5199 (all approved)
 - 2026-12-30T19:39:24Z cc-4 run-end 43m reason:other: ladder steps 0 to 2 worked; remaining queue items too large for the time left stories:ConductionNL/integriq#5608,ConductionNL/openregister#22340
@@ -2049,3 +2053,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:08:43Z cc-8 end ConductionNL/openregister#19377 reviews: learniq#4392 APPROVE, openregister#20926 CHANGES (superseded by #19553), openregister#16492 FIXED (conflict, modularity row, CsvOutcome test, PHPUnit 13 mock), keepiq#3137 APPROVE; slice PRs openregister#22705 (Migration) and #22709 (small dirs), fix story #22706 with PR #22707; Architecture slice pushed without PR (suite too slow to finish)
 - 2026-12-30T20:08:43Z cc-8 run-end 40m reason:other: time nearly used, Architecture slice pushed with progress comment stories:ConductionNL/openregister#19377,ConductionNL/openregister#22706
+2026-12-30T19:50:57Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:03:18Z cc-2 end ConductionNL/learniq#3614 integration-leaves already covered, slice released
+- 2026-12-30T20:03:18Z cc-2 run-end 25m reason:other: auto mode blocked a git merge in the PHPUnit 13 conflict review (openregister#19623, released); no ready story fit afterwards stories:ConductionNL/learniq#3614
+2026-12-30T19:55:47Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
