@@ -1601,3 +1601,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T15:12:58Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:28:07Z cb-6 end ConductionNL/pipelinq#6588 slice PR #6671 (payment provider timeout); reviewed dossiq#11002 APPROVE; released integriq#5385 (needs PG stack)
 - 2026-12-30T15:28:07Z cb-6 run-end 40m reason:other: ladder reached cleanup slice; one slice PR opened, 1 review posted stories:ConductionNL/pipelinq#6588,ConductionNL/integriq#5385
+2026-12-30T15:20:50Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:26:38Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
