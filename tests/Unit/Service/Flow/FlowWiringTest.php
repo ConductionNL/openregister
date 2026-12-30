@@ -329,7 +329,7 @@ final class FlowWiringTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
 		self::assertSame(TriggerCalendarNode::class, (FlowWiring::bindings()[TriggerCalendarNodeInterface::class] ?? null));

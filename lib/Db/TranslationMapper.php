@@ -361,7 +361,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return Translation[]
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	#[\Override]
 	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array {
@@ -386,7 +386,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return int Number of rows transitioned to `outdated`.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	#[\Override]
 	public function markDerivedOutdated(TranslationSlot $source): int {
@@ -412,7 +412,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return string|null Dominant source language, or null when no rows exist.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	#[\Override]
 	public function getDominantSourceLanguage(string $objectUuid): ?string {

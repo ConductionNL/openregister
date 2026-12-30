@@ -29,7 +29,7 @@ use OCP\IUserSession;
 /**
  * The collaborators of AuditQueryController, wired by DI autowiring.
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 final class AuditQueryControllerServices {
 	/**
@@ -52,7 +52,7 @@ final class AuditQueryControllerServices {
 	 * @param SessionPrincipal $principal The session and group manager, kept as userSession and groupManager.
 	 * @param AuditQueryServiceInterface $auditQueryService Cross-schema audit-entry query service.
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	public function __construct(
 		SessionPrincipal $principal,

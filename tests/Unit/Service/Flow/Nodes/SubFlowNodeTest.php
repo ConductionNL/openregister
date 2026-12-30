@@ -120,7 +120,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
 	 */
 	public function testKeepItemsCarriesOnWithTheStepsOwnItems(): void {
 		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);

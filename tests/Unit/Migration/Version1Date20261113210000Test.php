@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
+ * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
 declare(strict_types=1);

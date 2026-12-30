@@ -565,7 +565,7 @@ class ContentSearchHandler {
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
@@ -593,7 +593,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The file name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function matchedFileName(int $fileId): ?string {
 		try {

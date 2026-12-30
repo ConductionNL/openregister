@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Where a merge reports what happened: the event, the audit trail and the log.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 final readonly class MergeReportingServices {
 
@@ -40,7 +40,7 @@ final readonly class MergeReportingServices {
 	 * @param AuditTrailMapperInterface $auditTrailMapper Audit writer for a refused merge attempt.
 	 * @param LoggerInterface           $logger           PSR logger.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public IEventDispatcher $eventDispatcher,

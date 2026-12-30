@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 final class MdmAnnotationChecks {
 
@@ -56,7 +56,7 @@ final class MdmAnnotationChecks {
 	 *                                                                 the not-an-object error, or
 	 *                                                                 null when it is an object to check further.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function shapeErrors(mixed $annotation): ?array {
 		if ($annotation === null) {
@@ -82,7 +82,7 @@ final class MdmAnnotationChecks {
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors (empty when valid or absent).
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function errors(mixed $sourceLink): array {
 		if ($sourceLink === null) {

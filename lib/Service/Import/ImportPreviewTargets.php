@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * Where a preview writes: the register and schema lookups, schema validation and the object write path.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final readonly class ImportPreviewTargets {
 

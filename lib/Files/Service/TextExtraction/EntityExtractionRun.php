@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
@@ -30,7 +30,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 /**
  * The request, current chunk and totals of one source's entity extraction.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class EntityExtractionRun {
 
@@ -67,7 +67,7 @@ final class EntityExtractionRun {
 	 *
 	 * @param EntityExtractionRequest $request The source and the processing options.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function __construct(
 		public readonly EntityExtractionRequest $request,
@@ -81,7 +81,7 @@ final class EntityExtractionRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function record(array $result): void {
 		$this->chunksProcessed++;
@@ -94,7 +94,7 @@ final class EntityExtractionRun {
 	 *
 	 * @return array{chunks_processed: int, entities_found: int, relations_created: int}
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function totals(): array {
 		return [

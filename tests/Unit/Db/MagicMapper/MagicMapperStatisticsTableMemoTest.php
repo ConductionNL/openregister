@@ -126,7 +126,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 *
 	 * @return void
 	 */
@@ -164,7 +164,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,7 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 	 * An existing table's count query is built by the search handler and sent in the batch;
 	 * a table whose query cannot be built is left out for the caller to count.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 *
 	 * @return void
 	 */
