@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 
 /**
@@ -34,13 +34,13 @@ final class QualityAuditReads {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param QualityAuditService $service The audits.
-	 * @param QualityAuditStores  $stores  The audit and run lookups.
+	 * @param QualityAuditServiceInterface $service The audits.
+	 * @param QualityAuditStores           $stores  The audit and run lookups.
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md
 	 */
 	public function __construct(
-		public readonly QualityAuditService $service,
+		public readonly QualityAuditServiceInterface $service,
 		public readonly QualityAuditStores $stores,
 	) {
 	}//end __construct()

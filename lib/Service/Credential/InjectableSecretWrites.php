@@ -169,7 +169,7 @@ final readonly class InjectableSecretWrites {
 	 */
 	private function deny(string $reason, string $credentialId): never {
 		$this->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
+			CredentialAccessDeniedException::LOG_PREFIX . $reason,
 			['credential' => $credentialId]
 		);
 		throw new CredentialAccessDeniedException(message: 'Request not permitted');

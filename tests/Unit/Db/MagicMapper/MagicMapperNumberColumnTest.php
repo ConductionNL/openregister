@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
@@ -61,9 +62,7 @@ class MagicMapperNumberColumnTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $this->db, 'config' => $config, 'logger' => $this->createMock(LoggerInterface::class), 'container' => $this->createMock(ContainerInterface::class)] as $name => $value) {
-			$property = $reflection->getProperty($name);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

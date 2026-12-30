@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * when items were left out. The stored row is unchanged. A finished top-level
  * run stores only its sample, and its exact count ({@see FlowRunTerminalItems}).
  *
- * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-run-read-serves-its-items-as-a-count-and-a-bounded-sample
+ * @spec openspec/specs/flow-runs/spec.md#requirement-a-run-read-serves-its-items-as-a-count-and-a-bounded-sample-req-frls-002
  */
 final class FlowRunSampledJson {
 
@@ -45,7 +45,7 @@ final class FlowRunSampledJson {
 	 *
 	 * @return array<string, mixed> The run as plain data.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-run-read-serves-its-items-as-a-count-and-a-bounded-sample
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-run-read-serves-its-items-as-a-count-and-a-bounded-sample-req-frls-002
 	 */
 	public function serialise(FlowRun $run): array {
 		$json = $run->jsonSerialize();

@@ -36,7 +36,6 @@ use OCA\OpenRegister\Service\Case\UnarmedTimerMarkers;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use Psr\Log\NullLogger;
-use OCA\OpenRegister\Service\Case\CasePlanTransitions;
 use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCP\IDBConnection;
@@ -74,7 +73,6 @@ class CasePlanEnsurerTest extends TestCase {
 		return new CasePlanEnsurer(
 			store: new CasePlanStore(items: $this->items, audits: $this->audits, db: $db, logger: new NullLogger()),
 			definitions: new CasePlanDefinition(sentries: new CaseSentryEvaluator(catalog: new EventCatalogService())),
-			transitions: new CasePlanTransitions(),
 			timers: $timers
 		);
 	}//end ensurer()

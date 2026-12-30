@@ -111,16 +111,16 @@
             "slugsAndIdsMap": [],
             "calls": [
                 "mapping.slugToIdMap [true]",
-                "debug [ImportHandler] Starting mapping import {\"file\":\"ImportHandler.php\",\"totalMappings\":4,\"mappingKeys\":[\"adres\",\"own\",\"broken\",3]}",
+                "debug [ImportHandler] Starting mapping import {\"file\":\"ImportedMappings.php\",\"totalMappings\":4,\"mappingKeys\":[\"adres\",\"own\",\"broken\",3]}",
                 "mapping.create {\"slug\":\"adres\",\"name\":\"adres\",\"configurations\":[null],\"version\":\"0.0.1\"}",
-                "debug [ImportHandler] Mapping imported successfully {\"file\":\"ImportHandler.php\",\"mappingSlug\":\"adres\",\"mappingId\":3}",
+                "debug [ImportHandler] Mapping imported successfully {\"file\":\"ImportedMappings.php\",\"mappingSlug\":\"adres\",\"mappingId\":3}",
                 "mapping.create {\"name\":\"Eigen\",\"slug\":\"own\",\"configurations\":[null],\"version\":\"0.0.1\"}",
-                "debug [ImportHandler] Mapping imported successfully {\"file\":\"ImportHandler.php\",\"mappingSlug\":\"own\",\"mappingId\":5}",
+                "debug [ImportHandler] Mapping imported successfully {\"file\":\"ImportedMappings.php\",\"mappingSlug\":\"own\",\"mappingId\":5}",
                 "mapping.create {\"slug\":\"broken\",\"name\":\"broken\",\"configurations\":[null],\"version\":\"0.0.1\"}",
-                "error [ImportHandler] Failed to import mapping {\"file\":\"ImportHandler.php\",\"mappingKey\":\"broken\",\"error\":\"mapping refused\"}",
+                "error [ImportHandler] Failed to import mapping {\"file\":\"ImportedMappings.php\",\"mappingKey\":\"broken\",\"error\":\"mapping refused\"}",
                 "mapping.create {\"slug\":\"numbered\",\"configurations\":[null],\"version\":\"0.0.1\"}",
-                "debug [ImportHandler] Mapping imported successfully {\"file\":\"ImportHandler.php\",\"mappingSlug\":\"numbered\",\"mappingId\":9}",
-                "debug [ImportHandler] Mapping import completed {\"file\":\"ImportHandler.php\",\"importedCount\":3}"
+                "debug [ImportHandler] Mapping imported successfully {\"file\":\"ImportedMappings.php\",\"mappingSlug\":\"numbered\",\"mappingId\":9}",
+                "debug [ImportHandler] Mapping import completed {\"file\":\"ImportedMappings.php\",\"importedCount\":3}"
             ]
         }
     }

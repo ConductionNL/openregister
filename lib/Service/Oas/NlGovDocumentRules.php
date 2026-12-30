@@ -115,6 +115,17 @@ final class NlGovDocumentRules {
 			);
 		}
 
+		$this->checkPathSegments(pathName: $pathName);
+	}//end checkPathName()
+
+	/**
+	 * /core/path-segments-kebab-case for every segment of one path.
+	 *
+	 * @param string $pathName The path, for example `/objects/{register}`.
+	 *
+	 * @return void
+	 */
+	private function checkPathSegments(string $pathName): void {
 		foreach (explode('/', $pathName) as $segment) {
 			if ($this->isKebabOrTemplated(segment: $segment) === false) {
 				$this->findings->add(
@@ -124,7 +135,7 @@ final class NlGovDocumentRules {
 				);
 			}
 		}
-	}//end checkPathName()
+	}//end checkPathSegments()
 
 	/**
 	 * Whether a path segment passes the kebab-case rule: empty, a `{template}`, or kebab-case.
@@ -251,6 +262,18 @@ final class NlGovDocumentRules {
 			return $parameter;
 		}
 
+		return $this->componentParameter(oas: $oas, ref: $ref);
+	}//end resolveParameter()
+
+	/**
+	 * The parameter a `#/components/parameters/...` reference points at.
+	 *
+	 * @param array<string, mixed> $oas The OpenAPI document.
+	 * @param string               $ref The reference.
+	 *
+	 * @return array<string, mixed> The parameter, or an empty array when the reference points elsewhere or does not resolve.
+	 */
+	private function componentParameter(array $oas, string $ref): array {
 		$prefix = '#/components/parameters/';
 		if (str_starts_with($ref, $prefix) === false) {
 			return [];
@@ -262,5 +285,5 @@ final class NlGovDocumentRules {
 		}
 
 		return $resolved;
-	}//end resolveParameter()
+	}//end componentParameter()
 }//end class

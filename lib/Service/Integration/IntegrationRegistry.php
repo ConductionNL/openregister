@@ -157,7 +157,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function setLeafLoader(callable $loader): void {
 		$this->leafLoader = $loader;

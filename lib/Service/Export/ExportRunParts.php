@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
@@ -49,12 +49,12 @@ class ExportRunParts {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper $mapper     The runs.
+	 * @param ExportRunMapperInterface $mapper     The runs.
 	 * @param IRootFolder     $rootFolder Resolves a produced file.
 	 * @param ITimeFactory    $time       The clock.
 	 * @param LoggerInterface $logger     Logger.
 	 */
-	public function __construct(ExportRunMapper $mapper, IRootFolder $rootFolder, ITimeFactory $time, LoggerInterface $logger) {
+	public function __construct(ExportRunMapperInterface $mapper, IRootFolder $rootFolder, ITimeFactory $time, LoggerInterface $logger) {
 		$this->writer = new ExportRunWriter(mapper: $mapper, time: $time);
 		$this->reader = new ExportRunReader(mapper: $mapper, rootFolder: $rootFolder, time: $time, logger: $logger);
 	}//end __construct()

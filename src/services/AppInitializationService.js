@@ -22,7 +22,7 @@ import {
  * registers, schemas and organisations, and set the active organisation.
  *
  * @return {Promise<void>}
- * @spec openspec/changes/boot-reads-only-what-the-page-uses/specs/frontend-app-bootstrap/spec.md
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md
  */
 export async function initializeAppData() {
 	try {
@@ -134,7 +134,7 @@ async function loadOrganisations() {
  *
  * @param {object|null} listed The organisation list response body, when read now
  * @return {Promise<void>}
- * @spec openspec/changes/boot-reads-only-what-the-page-uses/specs/frontend-app-bootstrap/spec.md
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md
  */
 export async function loadActiveOrganisation(listed) {
 	if (listed && Object.hasOwn(listed, 'active')) {

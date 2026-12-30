@@ -1,0 +1,5 @@
+- [x] Resolve an array of references into `_ref_list.<property>` in `ComputedFieldHandler::buildTwigContext()`
+- [x] Allow `map` and `reduce` in the computed-field sandbox
+- [x] Link the SUM, AVG and empty-collection scenarios to tests
+- [x] Mark a recomputed field's change in the audit entry by naming it in `computedFields`
+- [x] Rewrite the two nesting scenarios to the one level of `_ref` the engine resolves

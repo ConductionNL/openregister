@@ -135,6 +135,7 @@ class MagicSearchHandlerObjectFilterEdgesTest extends TestCase {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column, string $alias = ''): string => $column);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':'.json_encode($value));
 		$qb->method('andWhere')->willReturnCallback(
 			function (...$predicates) use ($qb) {

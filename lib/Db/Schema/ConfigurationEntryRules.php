@@ -90,7 +90,7 @@ final class ConfigurationEntryRules {
 	 */
 	public function validateConfigurationEntry(int|string $key, mixed $value): array {
 		if (self::isField(kind: 'string', key: $key) === true) {
-			return [$this->values->validateStringConfigValue(key: $key, value: $value)];
+			return [$this->values->validateStringConfigValue(key: (string)$key, value: $value)];
 		}
 
 		if ($this->validatesRawConfigurationValue(key: (string)$key, value: $value) === true

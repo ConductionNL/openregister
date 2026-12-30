@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
@@ -56,7 +57,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 		$this->sent = [];
 		$registers = self::pairsOf([[1, 10], [1, 11], [2, 12]]);
 
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			function (string $registerRef, string $schemaRef, AggregationQuery $query) use ($answers): array {
 				$this->sent[] = [$registerRef, $schemaRef, $query];
@@ -165,7 +166,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 
 	public function testASchemaThatNoLongerResolvesAddsNothing(): void {
 		$registers = self::pairsOf([[1, 10], [1, 99]]);
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static function (string $registerRef, string $schemaRef): array {
 				if ($schemaRef === '99') {

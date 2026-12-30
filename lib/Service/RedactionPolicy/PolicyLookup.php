@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * The policy index of this process and the request of the call, read together
  * for every detection {@see DetectionPolicy::apply()} matches.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 final class PolicyLookup {
 

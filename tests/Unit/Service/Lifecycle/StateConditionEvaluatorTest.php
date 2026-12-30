@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateSave;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -54,7 +55,7 @@ class StateConditionEvaluatorTest extends TestCase {
 		$groupManager = $this->createMock(IGroupManager::class);
 
 		$dialect = new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($userSession)));
-		$resolver = new StateFieldRuleResolver($userSession, $groupManager, $dialect);
+		$resolver = new StateFieldRuleResolver(new StateFieldAudience($userSession, $groupManager), $dialect);
 
 		$this->evaluator = new StateConditionEvaluator($resolver, $dialect);
 	}
@@ -252,7 +253,7 @@ class StateConditionEvaluatorTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 		$dialect  = new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($userSession)));
-		$resolver = new StateFieldRuleResolver($userSession, $this->createMock(IGroupManager::class), $dialect);
+		$resolver = new StateFieldRuleResolver(new StateFieldAudience($userSession, $this->createMock(IGroupManager::class)), $dialect);
 		$named    = $this->createMock(NamedConditionEvaluator::class);
 		$named->expects($this->once())->method('holds')->willReturn(false);
 

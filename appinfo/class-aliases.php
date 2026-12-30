@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 72129,
+	'jsonSize' => 73276,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -396,11 +396,17 @@ return [
 		'OCA\\OpenRegister\\Support\\ContentDisposition' => ['class' => 'OCA\\OpenRegister\\Files\\Service\\File\\ContentDisposition', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\Pdf\\PdfPageTreeGuard' => ['class' => 'OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfPageTreeGuard', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Support\\AppConfigValue' => ['class' => 'OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Credential\\BrokerCaller' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\CredentialMint' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface', 'eager' => false, 'service' => true],
 	],
 ];
