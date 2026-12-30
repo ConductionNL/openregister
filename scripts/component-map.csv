@@ -927,6 +927,8 @@ Db/LikeOperator.php,62,Db,Service,Service/Db/LikeOperator.php,0,,Core
 Db/LinkColumn.php,33,Db,Integrations,Integrations/Db/LinkColumn.php,0,,Kernel
 Db/MagicMapper.php,6709,Db,Service,Service/Db/MagicMapper.php,54,1,Core
 Db/CatalogueScope.php,,Db,,,,,Core
+Db/MagicMapper/TemporalPredicateSql.php,48,Db,Service,Service/Db/MagicMapper/TemporalPredicateSql.php,0,,Core
+Db/MagicMapper/VirtualCalculationQuery.php,43,Db,Service,Service/Db/MagicMapper/VirtualCalculationQuery.php,0,,Core
 Db/SqliteCatalogueReader.php,,Db,,,,,Core
 Db/MagicMapper/ArrayElementFilter.php,58,Db,Service,Service/Db/MagicMapper/ArrayElementFilter.php,0,,Core
 Db/MagicMapper/DeletedFilter.php,54,Db,Service,Service/Db/MagicMapper/DeletedFilter.php,0,,Core
@@ -1977,6 +1979,17 @@ Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifica
 Repair/AdoptTransitionEventSlugContract.php,,Repair,,,,,Processes
 Search/Service/ObjectVectorizer.php,,Search,,,,,Search
 Service/BindingMap.php,,Service,,,,,Configuration
+Service/Calculation/Query/CalculationTranslation.php,126,Service,Service,Service/Calculation/Query/CalculationTranslation.php,0,,Core
+Service/Calculation/Query/DateDifference.php,16,Service,Service,Service/Calculation/Query/DateDifference.php,0,,Core
+Service/Calculation/Query/DifferenceBounds.php,62,Service,Service,Service/Calculation/Query/DifferenceBounds.php,0,,Core
+Service/Calculation/Query/DifferenceUnit.php,9,Service,Service,Service/Calculation/Query/DifferenceUnit.php,0,,Core
+Service/Calculation/Query/TemporalOperands.php,126,Service,Service,Service/Calculation/Query/TemporalOperands.php,0,,Core
+Service/Calculation/Query/TemporalOrder.php,9,Service,Service,Service/Calculation/Query/TemporalOrder.php,0,,Core
+Service/Calculation/Query/TemporalPredicate.php,17,Service,Service,Service/Calculation/Query/TemporalPredicate.php,0,,Core
+Service/Calculation/Query/TemporalQueryTranslator.php,11,Service,Service,Service/Calculation/Query/TemporalQueryTranslator.php,0,,Core
+Service/Calculation/Query/UntranslatableCalculationException.php,11,Service,Service,Service/Calculation/Query/UntranslatableCalculationException.php,0,,Core
+Service/Calculation/Query/ValueComparison.php,9,Service,Service,Service/Calculation/Query/ValueComparison.php,0,,Core
+Service/Calculation/Query/VirtualCalculationFilters.php,82,Service,Service,Service/Calculation/Query/VirtualCalculationFilters.php,0,,Core
 Service/ConditionMatcherInterface.php,,Service,,,,,Core
 Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
