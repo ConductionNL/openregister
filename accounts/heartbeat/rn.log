@@ -1780,3 +1780,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:09:31Z rn-6 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:37:13Z rn-6 end ConductionNL/nextcloud-vue#3782 draft PR #3829 up; accepted buildiq#2882; approved openregister#21913, #21919
+- 2026-12-30T01:37:13Z rn-6 run-end 30m reason:context-full stories:ConductionNL/nextcloud-vue#3782
