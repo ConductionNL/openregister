@@ -1438,3 +1438,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T03:25:31Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:31:44Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:05:07Z jc-2 end portaliq#5796 config already on main; only the signed-in render check and archive remain (no stack data in sandbox), claim released, progress comment posted
+- 2026-12-30T04:05:07Z jc-2 reviews: openregister#22030 APPROVE, shillinq#5064 APPROVE, learniq#4274 APPROVE, portaliq#5930 APPROVE, opencatalogi#4168 FIXED (registry assign), filinq#3463 FIXED (l10n key), buildiq#2902 CHANGES (conflict, superseded on stream)
+- 2026-12-30T04:05:07Z jc-2 run-end 37m reason:other: reviews done, remaining queue held by siblings or promotions not green stories:ConductionNL/portaliq#5796
