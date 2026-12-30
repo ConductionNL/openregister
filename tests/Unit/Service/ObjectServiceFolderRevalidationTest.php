@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -105,7 +106,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
      */
     private function ensure(?IUser $user=null): ?int
     {
-        return (new ReflectionMethod(ObjectService::class, 'ensureObjectFolder'))->invoke($this->service, 'uuid-1', $user);
+        return (new ReflectionMethod(ObjectService::class, 'ensureObjectFolder'))->invoke($this->service, new WriteTarget(uuid: 'uuid-1'), $user);
     }
 
     /**

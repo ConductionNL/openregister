@@ -543,7 +543,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	public function testEnsureObjectFolderReturnsNullWhenNoUuid(): void {
 		$result = $this->invokePrivateMethod(
 			'ensureObjectFolder',
-			[null]
+			[new WriteTarget(uuid: null)]
 		);
 
 		$this->assertNull($result, 'Should return null when UUID is not provided.');
@@ -561,7 +561,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 		// For now, we test that it doesn't throw an exception.
 		$result = $this->invokePrivateMethod(
 			'ensureObjectFolder',
-			[$uuid]
+			[new WriteTarget(uuid: $uuid)]
 		);
 
 		// Result can be null or int (folder ID).

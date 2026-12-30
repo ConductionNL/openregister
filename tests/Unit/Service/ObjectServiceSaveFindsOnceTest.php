@@ -139,7 +139,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->assertSame(expected: $this->stored->getUuid(), actual: $run->uuid);
 
 		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), false]);
-		$this->call(method: 'ensureObjectFolder', arguments: [$run->uuid, null, $run->stored]);
+		$this->call(method: 'ensureObjectFolder', arguments: [new WriteTarget(uuid: $run->uuid, stored: $run->stored), null]);
 
 		$this->assertFalse(condition: $failIfExists);
 		$this->assertSame(expected: 1, actual: $this->finds, message: 'The later checks of the same save must not find the row again.');
@@ -197,7 +197,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$uuid = $this->stored->getUuid();
 
 		$this->call(method: 'guardWriteTarget', arguments: [new WriteTarget(uuid: $uuid), false]);
-		$this->call(method: 'ensureObjectFolder', arguments: [$uuid, null, null]);
+		$this->call(method: 'ensureObjectFolder', arguments: [new WriteTarget(uuid: $uuid), null]);
 
 		$this->assertSame(expected: 2, actual: $this->finds);
 

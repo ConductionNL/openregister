@@ -2784,9 +2784,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         (new WritePhaseProbe())->mark('folder.readonly');
         $this->ensureObjectFolder(
-            uuid: $run->uuid,
-            currentUser: $run->options['currentUser'],
-            stored: $run->stored
+            target: new WriteTarget(uuid: $run->uuid, stored: $run->stored),
+            currentUser: $run->options['currentUser']
         );
         (new WritePhaseProbe())->mark('folder.ensure');
 
@@ -4560,9 +4559,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Ensure object folder exists, create if needed.
      *
-     * @param string|null $uuid        Object UUID
+     * @param WriteTarget $target      Object UUID and the row the permission check of this save found.
      * @param IUser|null  $currentUser Explicit acting user forwarded to the
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *                                 defense-in-depth re-validation; falls
      *                                 back to `IUserSession::getUser()`.
      *                                 Non-HTTP callers (cron, import
@@ -4570,13 +4568,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return void
      */
-    private function ensureObjectFolder(?string $uuid, ?IUser $currentUser=null, ?ObjectEntity $stored=null): void
+    private function ensureObjectFolder(WriteTarget $target, ?IUser $currentUser=null): void
     {
-        if ($uuid === null) {
+        if ($target->uuid === null) {
             return;
         }
 
-        $this->revalidateFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
+        $this->revalidateFolderBinding(target: $target, currentUser: $currentUser);
 
         // Lazy folder creation: do NOT create a Files folder for an
         // object that has none. Most objects never get a file attached,
@@ -4593,9 +4591,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Re-validate the folder binding of a stored object for the acting user.
      *
-     * @param string     $uuid        The object uuid.
-     * @param IUser|null $currentUser The acting user, null to use the session.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target      The object uuid and the row the permission check of this save found.
+     * @param IUser|null  $currentUser The acting user, null to use the session.
      *
      * @return void
      *
@@ -4603,10 +4600,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function revalidateFolderBinding(string $uuid, ?IUser $currentUser, ?ObjectEntity $stored=null): void
+    private function revalidateFolderBinding(WriteTarget $target, ?IUser $currentUser): void
     {
         try {
-            $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
+            $this->assertStoredFolderBinding(target: $target, currentUser: $currentUser);
         } catch (FolderAccessDeniedException $e) {
             // Propagate folder-access denials up to the controller.
             throw $e;
@@ -4615,7 +4612,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $this->logger->debug(
                 message: '[ObjectService] Folder binding not re-validated, object not loadable',
                 context: [
-                    'uuid' => $uuid,
+                    'uuid' => $target->uuid,
                     'exception' => $e->getMessage(),
                 ]
             );
@@ -4623,7 +4620,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // The binding could not be checked, so the save is refused.
             $this->logger->warning(
                 message: '[ObjectService] Folder binding re-check failed, save refused',
-                context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => $e]
+                context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $target->uuid, 'exception' => $e]
             );
             throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $e);
         }//end try
@@ -4632,9 +4629,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Look up a stored object and check its folder binding, when it has one.
      *
-     * @param string     $uuid        The object uuid.
-     * @param IUser|null $currentUser The acting user, null to use the session.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target      The object uuid and the row the permission check of this save found.
+     * @param IUser|null  $currentUser The acting user, null to use the session.
      *
      * @return void
      *
@@ -4643,7 +4639,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function assertStoredFolderBinding(string $uuid, ?IUser $currentUser, ?ObjectEntity $stored=null): void
+    private function assertStoredFolderBinding(WriteTarget $target, ?IUser $currentUser): void
     {
         // Scoped for the same reason enforceReadOnlyOnUpdate() above is:
         // we are on the save path with both register and schema already
@@ -4652,7 +4648,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // third full-instance UUID resolution in a single update.
         // The permission check of this save already found this row with the same
         // scope and filters; reuse it instead of a second lookup (openregister#21028).
-        $existingObject = $this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->objectMapper->find(
+        $uuid           = (string) $target->uuid;
+        $existingObject = $this->storedRowFor(uuid: $uuid, stored: $target->stored) ?? $this->objectMapper->find(
             $uuid,
             register: $this->currentRegister,
             schema: $this->currentSchema
