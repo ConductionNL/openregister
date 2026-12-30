@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Service\Object\ObjectReadRights;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -30,6 +31,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(ReadableRecipients::class)]
+#[UsesClass(ReadTarget::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectReadRights::class)]
@@ -58,7 +60,7 @@ class ReadableRecipientsTest extends TestCase {
 		);
 
 		$readable = new ReadableRecipients(logger: new NullLogger(), permissions: new ObjectReadRights($permissions));
-		$kept     = $readable->filter(['a', 'lost', 'b'], $object, $schema);
+		$kept     = $readable->filter(['a', 'lost', 'b'], new ReadTarget($object, $schema));
 
 		$this->assertSame(['a', 'b'], $kept);
 		$this->assertSame(['read', 'lost', 'owner', true, 'o-1'], $asked[1]);
@@ -78,13 +80,13 @@ class ReadableRecipientsTest extends TestCase {
 		);
 
 		$readable = new ReadableRecipients(logger: new NullLogger(), permissions: new ObjectReadRights($permissions));
-		$kept     = $readable->filter(['boom', 'ok'], $this->object(), new Schema());
+		$kept     = $readable->filter(['boom', 'ok'], new ReadTarget($this->object(), new Schema()));
 
 		$this->assertSame(['ok'], $kept);
 	}
 
 	public function testWithoutAPermissionHandlerNobodyPasses(): void {
-		$this->assertSame([], (new ReadableRecipients(logger: new NullLogger()))->filter(['a'], $this->object(), new Schema()));
+		$this->assertSame([], (new ReadableRecipients(logger: new NullLogger()))->filter(['a'], new ReadTarget($this->object(), new Schema())));
 	}
 
 	public function testNoRecipientsAskNothing(): void {
@@ -93,6 +95,6 @@ class ReadableRecipientsTest extends TestCase {
 
 		$readable = new ReadableRecipients(logger: new NullLogger(), permissions: new ObjectReadRights($permissions));
 
-		$this->assertSame([], $readable->filter([], $this->object(), new Schema()));
+		$this->assertSame([], $readable->filter([], new ReadTarget($this->object(), new Schema())));
 	}
 }//end class

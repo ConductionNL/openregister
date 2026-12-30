@@ -1,10 +1,11 @@
-/**
+/*!
  * The components the file and object vectorization modals render.
  *
  * @spec exclude UI plumbing shared by the vectorization modals.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import VectorizationActions from './VectorizationActions.vue'

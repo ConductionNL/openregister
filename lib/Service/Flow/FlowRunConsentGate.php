@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -58,18 +59,14 @@ final class FlowRunConsentGate {
 	 * or be denied after a schedule is saved and before it fires, and the point
 	 * of a revocation is that the next firing stops.
 	 *
-	 * @param string               $flowId      The flow.
-	 * @param string               $trigger     How the run was triggered.
-	 * @param array<string, mixed> $attribution The resolved attribution (declaredBy, user).
+	 * @param DelegatedRun $run The flow, how it was triggered, who declared it and whom it runs as.
 	 *
 	 * @return array<string, mixed>|null What to park the run for, or null when it may run.
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
-	public function check(string $flowId, string $trigger, array $attribution): ?array {
-		return (new FlowDelegationCheck($this->container, $this->logger))->verify(
-			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
-		);
+	public function check(DelegatedRun $run): ?array {
+		return (new FlowDelegationCheck($this->container, $this->logger))->verify(run: $run);
 	}//end check()
 
 	/**
@@ -96,11 +93,18 @@ final class FlowRunConsentGate {
 			return $run;
 		}
 
-		$parking = FlowConsentParking::resolved(runs: $this->runs, container: $this->container, logger: $this->logger);
+		$parking = new FlowConsentParking(
+			runs: $this->runs,
+			delegation: $this->container->get(DelegationVerdictsInterface::class),
+			logger: $this->logger
+		);
 
 		return $parking->parkFor(
 			run: $run,
-			ask: new ConsentAsk(declaredBy: $park['principal'], runAs: $park['actingAs'], reason: $park['reason'])
+			ask: new ConsentAsk(
+				parties: new ConsentParties(declaredBy: $park['principal'], runAs: $park['actingAs']),
+				reason: $park['reason']
+			)
 		);
 	}//end parkIfAwaiting()
 }//end class

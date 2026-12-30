@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class)]
 class RequiredWhenListenerTest extends TestCase {
 
 	/**

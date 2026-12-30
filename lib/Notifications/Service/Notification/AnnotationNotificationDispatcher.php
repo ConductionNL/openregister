@@ -675,7 +675,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
-		$firing->recipients = $readable->filter(uids: $uids, object: $firing->object, schema: $firing->schema);
+		$firing->recipients = $readable->filter(uids: $uids, target: new ReadTarget(object: $firing->object, schema: $firing->schema));
 	}//end narrowToNoteReaders()
 
 	/**

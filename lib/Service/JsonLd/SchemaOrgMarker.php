@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\JsonLd;
 /**
  * The expansion of an `x-schema-org` marker.
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 final class SchemaOrgMarker {
 
@@ -44,7 +44,7 @@ final class SchemaOrgMarker {
 	 *
 	 * @return array<int, string> Expanded absolute IRIs (may be empty).
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	public static function expand(mixed $marker): array {
 		if ($marker === null) {

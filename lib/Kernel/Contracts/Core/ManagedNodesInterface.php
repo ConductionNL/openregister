@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCP\Files\Node;
 
 /**

@@ -191,6 +191,28 @@ final class CredentialAdmissionTest extends TestCase {
 		self::assertSame(self::UUID, $uuid);
 	}//end testAUuidReferenceIsReturnedUnchanged()
 
+	public function testANameIsSearchedInTheOrganisationOnlyWithASessionUser(): void {
+		foreach ([[$this->user(uid: 'alice'), true], [null, false]] as [$sessionUser, $multitenancy]) {
+			$objects = $this->createMock(ObjectOperationsInterface::class);
+			$objects->expects($this->once())->method('searchObjectsBySlug')
+				->with($this->anything(), ['name' => 'github-token'], false, $multitenancy)
+				->willReturn([]);
+			$admission = new CredentialAdmission(
+				lookup: new CredentialLookup(objectService: $objects, logger: $this->createMock(LoggerInterface::class)),
+				shares: new CredentialShareAdmission(
+					principals: new CredentialPrincipals(
+						userSession: $this->createMock(IUserSession::class),
+						organisationService: $this->createMock(TenancyInterface::class),
+						userManager: $this->createMock(IUserManager::class)
+					),
+					sessionUser: $sessionUser
+				)
+			);
+
+			self::assertSame('github-token', $admission->credentialUuid(ask: new CredentialAdmissionRequest(credentialId: 'github-token')));
+		}
+	}//end testANameIsSearchedInTheOrganisationOnlyWithASessionUser()
+
 	public function testTheScopeIsPersonalUnlessItSaysOrganisation(): void {
 		self::assertSame('personal', CredentialAdmission::scopeOf(data: []));
 		self::assertSame('personal', CredentialAdmission::scopeOf(data: ['scope' => 'team']));

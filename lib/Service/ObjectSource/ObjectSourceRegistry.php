@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
  */
 
 declare(strict_types=1);
@@ -90,8 +90,9 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return bool True when accepted, false when rejected (duplicate id).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
+	#[\Override]
 	public function addProvider(ObjectSourceProviderInterface $provider): bool {
 		// Pending loaders go first, so the order of registration (and with it
 		// first-wins on a duplicate id) is the same as when they ran eagerly.
@@ -119,7 +120,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function withProviders(array $providers): void {
 		$this->loaders   = [];
@@ -136,8 +137,9 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return ObjectSourceProviderInterface|null Provider, or null when unknown.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
+	#[\Override]
 	public function get(string $id): ?ObjectSourceProviderInterface {
 		$this->runLoaders();
 		return $this->providers[$id] ?? null;
@@ -148,7 +150,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return array<int, ObjectSourceProviderInterface>
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function list(): array {
 		$this->runLoaders();
@@ -160,7 +162,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function listIds(): array {
 		$this->runLoaders();
@@ -178,8 +180,9 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
+	#[\Override]
 	public function addLoader(callable $loader): void {
 		$this->loaders[] = $loader;
 	}//end addLoader()
@@ -189,7 +192,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSour
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	private function runLoaders(): void {
 		if ($this->loading === true || $this->loaders === []) {
