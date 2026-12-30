@@ -98,13 +98,13 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 *
 	 * @param XwikiLinkMapperInterface $xwikiLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound provider/router.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param ICacheFactory|null $cacheFactory Distributed cache for page search answers; none disables it.
 	 */
 	public function __construct(
 		private readonly XwikiLinkMapperInterface $xwikiLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly ?ICacheFactory $cacheFactory=null,
 	) {
 	}//end __construct()
@@ -544,19 +544,18 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			return $cached;
 		}
 
-		return $this->freshSearch(page: $page, cache: $cache, cacheKey: $cacheKey);
+		return $this->freshSearch(page: $page, cache: $cache);
 	}//end searchPages()
 
 	/**
 	 * Search the source; a full answer is cached, a degraded one is not.
 	 *
-	 * @param ListQuery   $page     The clamped search.
-	 * @param ICache|null $cache    The search cache, when there is one.
-	 * @param string      $cacheKey The search's cache key.
+	 * @param ListQuery   $page  The clamped search.
+	 * @param ICache|null $cache The search cache, when there is one; the answer goes under the search's own key.
 	 *
 	 * @return array<string,mixed> `{ results, total, limit, offset }`, or the unconfigured-source descriptor.
 	 */
-	private function freshSearch(ListQuery $page, ?ICache $cache, string $cacheKey): array {
+	private function freshSearch(ListQuery $page, ?ICache $cache): array {
 		// Object-independent browse/search: empty OR context.
 		$outcome = $this->browse(filters: $this->searchFilters(page: $page), caller: 'searchPages');
 		if ($outcome['cause'] !== null) {
@@ -564,7 +563,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 		}
 
 		$result = ['results' => $outcome['results'], 'total' => count($outcome['results']), 'limit' => $page->limit, 'offset' => $page->offset];
-		$cache?->set($cacheKey, $result, self::SEARCH_CACHE_TTL);
+		$cache?->set($this->searchCacheKey(page: $page), $result, self::SEARCH_CACHE_TTL);
 
 		return $result;
 	}//end freshSearch()

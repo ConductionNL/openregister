@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Entity recognition integrates multiple extraction strategies
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Multiple detection strategies require per-strategy methods
+ * @SuppressWarnings(PHPMD.TooManyMethods)           Interim: on main before #17398 touched this class; #17019 works it off.
  *
  * @spec openspec/specs/text-extraction/spec.md#requirement-file-and-object-chunk-extraction-lifecycle
  */
@@ -259,7 +260,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return float The threshold.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	private function confidenceThreshold(array $options): float {
 		if (isset($options['confidence_threshold']) === true) {
@@ -345,20 +346,36 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	}//end logExtractionStart()
 
 	/**
-	 * The source's chunks, without the metadata chunks (chunk_index = -1).
+	 * The source's chunks, without the metadata chunks (chunk_index = -1); an object's by its uuid when the request names it.
 	 *
 	 * @param EntityExtractionRequest $request The source and the processing options.
 	 *
 	 * @return Chunk[]
 	 */
 	private function contentChunks(EntityExtractionRequest $request): array {
-		$chunks = $this->stores->chunkMapper->findBySource(sourceType: $request->sourceType, sourceId: $request->sourceId);
+		$chunks = $this->sourceChunks(request: $request);
 
 		return array_filter(
 			$chunks,
 			fn ($chunk) => $chunk->getChunkIndex() !== -1
 		);
 	}//end contentChunks()
+
+	/**
+	 * Every chunk of the request's source: an object's by its uuid when the request names it, since its numeric id
+	 * may name another table's object too; otherwise by source type and id.
+	 *
+	 * @param EntityExtractionRequest $request The source.
+	 *
+	 * @return Chunk[]
+	 */
+	private function sourceChunks(EntityExtractionRequest $request): array {
+		if ($request->objectUuid !== null) {
+			return $this->stores->chunkMapper->findByObjectUuid(objectUuid: $request->objectUuid);
+		}
+
+		return $this->stores->chunkMapper->findBySource(sourceType: $request->sourceType, sourceId: $request->sourceId);
+	}//end sourceChunks()
 
 	/**
 	 * Extract the run's current chunk and add its results to the totals; a failure is logged and skipped.
@@ -678,7 +695,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return array<int, array> Detected entities with type, value, category, position and confidence.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	#[\Override]
 	public function detectInText(string $text, string $method): array {
