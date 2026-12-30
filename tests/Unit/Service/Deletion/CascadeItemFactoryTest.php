@@ -28,12 +28,11 @@ use OCA\OpenRegister\Service\Deletion\CascadeItemFactory;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
 use OCA\OpenRegister\Service\Deletion\CascadeVerdict;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeItemFactory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeItemFactory::class)]
 final class CascadeItemFactoryTest extends TestCase {
 	private DeletedObjectAuthorizerInterface&MockObject $authorizer;
 	private CascadeItemFactory $factory;
