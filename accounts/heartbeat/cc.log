@@ -2042,3 +2042,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T19:20:25Z cc-5 run-end 35m reason:other: slice built, PR opened, only one small story slice fit (setup of composer and clones took long) stories:ConductionNL/openregister#22277
 2026-12-30T19:17:38Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:24:10Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:05:21Z cc-7 end reviews: buildiq#2820 APPROVE, openregister#20803 CHANGES (noteId sync hits the 409 guard), humaniq#2157 FIXED (conflict), launchpad#5301 CHANGES (superseded by #5289), thematiq#4256 FIXED (conflict, duplicate tests folded), dossiq#10890 FIXED (conflict + PDF test), openregister#20609 APPROVE, shillinq#5222 APPROVE, stackiq#3697 APPROVE, design-system#1627 APPROVE, keepiq#3132 APPROVE
+- 2026-12-30T20:05:21Z cc-7 run-end 45m reason:other: 45 minutes used stories:none
