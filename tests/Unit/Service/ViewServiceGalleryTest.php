@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceGalleryTest extends TestCase {
 
 	/**

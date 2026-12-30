@@ -46,6 +46,8 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 #[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceSaveGoldenTest extends TestCase {
 
 	/**

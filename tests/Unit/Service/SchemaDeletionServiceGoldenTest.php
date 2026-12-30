@@ -81,6 +81,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ArchivalImmutableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 final class SchemaDeletionServiceGoldenTest extends TestCase {
 
 	/**

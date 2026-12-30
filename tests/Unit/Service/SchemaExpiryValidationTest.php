@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 final class SchemaExpiryValidationTest extends TestCase {
 
 	/**

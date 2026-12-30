@@ -51,6 +51,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnCatalogLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnInstanceSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Urn\UrnMoveTrail::class)]
 class UrnServiceBehaviourTest extends TestCase {
 
 	private const UUID = '1c1c970f-d50c-4943-8128-78999e240eec';

@@ -95,6 +95,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRightsServices::class)]
 class ChatSpecialRightsTest extends TestCase {
 
 	/**

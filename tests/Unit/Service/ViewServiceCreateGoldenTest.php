@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\InvalidViewAlertException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceCreateGoldenTest extends TestCase {
 
 	/** @var array<string, mixed> A well-formed alert as a client sends it. */

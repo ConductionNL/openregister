@@ -78,6 +78,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\SchemaCascade::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaDeletionStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TableDeletionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 class SchemaTeardownKeptRowsTest extends TestCase {
 
 	private const REGISTER_ID = 7;

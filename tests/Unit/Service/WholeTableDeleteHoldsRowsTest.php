@@ -75,6 +75,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 final class WholeTableDeleteHoldsRowsTest extends TestCase {
 
 	private const REGISTER_ID = 7;

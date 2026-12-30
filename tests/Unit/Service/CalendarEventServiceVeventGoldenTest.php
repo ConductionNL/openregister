@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\StoredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarVevents::class)]
 class CalendarEventServiceVeventGoldenTest extends TestCase {
 
 	/**

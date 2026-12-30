@@ -83,6 +83,8 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class WebhookServiceBreakerTest extends TestCase {
 
 	private const KEY = 'webhook:93.184.216.34';

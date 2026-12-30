@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\RetentionRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionArchivalChecks::class)]
 class RetentionServiceLinkConflictsTest extends TestCase {
 
 	/**
