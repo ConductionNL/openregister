@@ -27,15 +27,16 @@ use GraphQL\Type\Definition\Type;
 use GraphQL\Type\Definition\UnionType;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\CompositionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the fields applyComposition() produces and the callbacks it makes.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\CompositionHandler
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\CompositionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class CompositionHandlerGoldenTest extends TestCase {
 
 	/**

@@ -25,25 +25,26 @@ use OCA\OpenRegister\Service\Case\CasePlanDefinition;
 use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
 use OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Coverage of ZaaktypeCaseSkeletonMapper over the design's fixture.
- *
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper
- * @uses \OCA\OpenRegister\Repair\SeedCaseFixtures
- * @uses \OCA\OpenRegister\Service\Case\CasePlanDefinition
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses \OCA\OpenRegister\Service\Case\CaseDefinitionNode
- * @uses \OCA\OpenRegister\Service\Case\CasePlanValidation
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\SeedCaseFixtures::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseDefinitionNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanValidation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ZaaktypeCaseSkeletonMapperTest extends TestCase {
 
 	/**

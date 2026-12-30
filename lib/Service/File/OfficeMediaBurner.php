@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use ZipArchive;
 
 /**
@@ -124,8 +124,8 @@ class OfficeMediaBurner {
 		$zip = $this->open(bytes: $bytes, fileName: $fileName);
 		try {
 			$parts = $this->partsOf(zip: $zip['archive'], folder: $folder);
-			$byPart = $this->regionsByPart(regions: $regions, parts: $parts, fileName: $fileName);
-			$this->burnParts(archive: $zip['archive'], byPart: $byPart, fileName: $fileName);
+			$byPart = $this->regionsByPart(regions: $regions, media: ['parts' => $parts, 'fileName' => $fileName]);
+			$this->burnParts(archive: $zip['archive'], burn: ['byPart' => $byPart, 'fileName' => $fileName]);
 
 			$zip['archive']->close();
 			return (string)file_get_contents($zip['path']);
@@ -169,19 +169,19 @@ class OfficeMediaBurner {
 	/**
 	 * Burn each media part's regions into it and write the result back into the archive.
 	 *
-	 * @param ZipArchive                       $archive  The open archive.
-	 * @param array<string, list<ImageRegion>> $byPart   The regions per media part.
-	 * @param string                           $fileName The file name, for the refusal.
+	 * @param ZipArchive                                                      $archive The open archive.
+	 * @param array{byPart: array<string, list<ImageRegion>>, fileName: string} $burn    The regions per media part, and the file name for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When a part is in a format that cannot be burned.
 	 *
 	 * @return void
 	 */
-	private function burnParts(ZipArchive $archive, array $byPart, string $fileName): void {
-		foreach ($byPart as $part => $partRegions) {
+	private function burnParts(ZipArchive $archive, array $burn): void {
+		$fileName = $burn['fileName'];
+		foreach ($burn['byPart'] as $part => $partRegions) {
 			$burned = $this->burner->burn(
 				bytes: (string)$archive->getFromName($part),
-				mimeType: $this->imageTypeOf(part: $part, region: $partRegions[0], fileName: $fileName),
+				mimeType: $this->imageTypeOf(part: ['name' => $part, 'region' => $partRegions[0]], fileName: $fileName),
 				regions: $partRegions,
 				fileName: $fileName
 			);
@@ -192,21 +192,20 @@ class OfficeMediaBurner {
 	/**
 	 * The image type of a media part, from its extension.
 	 *
-	 * @param string      $part     The media part name.
-	 * @param ImageRegion $region   The first region on it, for the refusal.
-	 * @param string      $fileName The file name, for the refusal.
+	 * @param array{name: string, region: ImageRegion} $part     The media part name, and the first region on it for the refusal.
+	 * @param string                                   $fileName The file name, for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When the extension is not a burnable image type.
 	 *
 	 * @return string The MIME type.
 	 */
-	private function imageTypeOf(string $part, ImageRegion $region, string $fileName): string {
-		$type = (self::EXTENSIONS[strtolower(pathinfo($part, PATHINFO_EXTENSION))] ?? null);
+	private function imageTypeOf(array $part, string $fileName): string {
+		$type = (self::EXTENSIONS[strtolower(pathinfo($part['name'], PATHINFO_EXTENSION))] ?? null);
 		if ($type === null) {
 			throw new ImageRegionNotBurnableException(
 				fileName: $fileName,
-				reason: sprintf('the image %s is in a format that cannot be burned.', $part),
-				region: $region
+				reason: sprintf('the image %s is in a format that cannot be burned.', $part['name']),
+				region: $part['region']
 			);
 		}
 
@@ -216,15 +215,16 @@ class OfficeMediaBurner {
 	/**
 	 * Group the regions by the media part they address, as standalone regions.
 	 *
-	 * @param list<ImageRegion> $regions  The regions.
-	 * @param list<string>      $parts    The media parts in archive order.
-	 * @param string            $fileName The file name, for the refusal.
+	 * @param list<ImageRegion>                           $regions The regions.
+	 * @param array{parts: list<string>, fileName: string} $media   The media parts in archive order, and the file name for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When a region addresses no image.
 	 *
 	 * @return array<string, list<ImageRegion>> The regions per part, each with page null.
 	 */
-	private function regionsByPart(array $regions, array $parts, string $fileName): array {
+	private function regionsByPart(array $regions, array $media): array {
+		['parts' => $parts, 'fileName' => $fileName] = $media;
+
 		$byPart = [];
 		foreach ($regions as $region) {
 			$part = ($parts[(($region->page ?? 0) - 1)] ?? null);

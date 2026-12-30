@@ -32,14 +32,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\VocabularyImportService;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\VocabularyImportService
- */
+#[CoversClass(\OCA\OpenRegister\Service\VocabularyImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 class VocabularyImportServiceTest extends TestCase {
 
 	/**

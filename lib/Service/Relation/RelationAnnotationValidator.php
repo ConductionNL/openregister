@@ -93,16 +93,28 @@ final class RelationAnnotationValidator implements RelationAnnotationValidatorIn
 			return $errors;
 		}
 
-		$keys = array_keys($vocabulary);
+		return array_merge($errors, $this->propertyErrors(properties: $properties, vocabularyKeys: array_keys($vocabulary)));
+	}//end validate()
+
+	/**
+	 * The refusals of every declared property, in declaration order.
+	 *
+	 * @param array             $properties     The schema's properties, by name.
+	 * @param array<int, string> $vocabularyKeys The keys the schema's vocabulary declares.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private function propertyErrors(array $properties, array $vocabularyKeys): array {
+		$errors = [];
 		foreach ($properties as $name => $property) {
 			$errors = array_merge($errors, $this->validateProperty(
 				property: new DeclaredProperty(name: (string)$name, definition: $property),
-				vocabularyKeys: $keys
+				vocabularyKeys: $vocabularyKeys
 			));
 		}
 
 		return $errors;
-	}//end validate()
+	}//end propertyErrors()
 
 	/**
 	 * Read the declared vocabulary, refusing a shape that cannot be resolved.

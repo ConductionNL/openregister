@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -81,17 +83,16 @@ class PoolResolver implements IPrincipalResolver {
 
 /**
  * The typed half of {@see TaskAuthorizationService}.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
 final class TaskTypedCandidateTest extends TestCase {
 
 	/**

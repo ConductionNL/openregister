@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Outbound;
 
 use OCA\OpenRegister\Service\Outbound\OutboundAllowlist;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Outbound\OutboundAllowlist
- */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundAllowlist::class)]
 class OutboundAllowlistTest extends TestCase {
 
 	private function allowlist(string $value): OutboundAllowlist {

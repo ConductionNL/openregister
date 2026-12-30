@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ConfigLookup;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\RegisterResolverService;
+use OCA\OpenRegister\Service\Resolver\ActiveTenantWatch;
 use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -40,8 +41,7 @@ class RegisterResolverClearCacheDirectTest extends TestCase {
 		$resolver = new RegisterResolverService(
 			appConfig: $appConfig,
 			mappers: new RegisterSchemaMappers($registers, $schemas),
-			organisationService: $this->createMock(OrganisationService::class),
-			logger: new NullLogger()
+			tenant: new ActiveTenantWatch(organisationService: $this->createMock(OrganisationService::class), logger: new NullLogger())
 		);
 		$register = new ConfigLookup('app', 'x_register');
 		$schema = new ConfigLookup('app', 'x_schema');

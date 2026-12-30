@@ -26,12 +26,11 @@ use OCA\OpenRegister\Service\Rbac\OwnershipGuards;
 use OCA\OpenRegister\Service\Rbac\OwnershipWriters;
 use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
 use OCA\OpenRegister\Service\Rbac\ReachSources;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class RbacBundlesTest extends TestCase {
 
 	/**

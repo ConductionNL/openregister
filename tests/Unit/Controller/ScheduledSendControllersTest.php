@@ -32,26 +32,26 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\MessageDispatchController
- * @covers \OCA\OpenRegister\Controller\ScheduledMessagesController
- * @uses   \OCA\OpenRegister\Notifications\Controller\Support\ReadableObject
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Controller\Support\EmailDispatchMessage
- */
+#[CoversClass(\OCA\OpenRegister\Controller\MessageDispatchController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ScheduledMessagesController::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EmailDispatchMessage::class)]
 class ScheduledSendControllersTest extends TestCase {
 
 	private ScheduledMessageScheduler&MockObject $scheduler;

@@ -41,27 +41,25 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
- * @uses \OCA\OpenRegister\Formats\BsnFormat
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses \OCA\OpenRegister\Formats\IdentifierFormats
- * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates
- * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\LicensePlateNlFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 class BsnDetectionTest extends TestCase {
 
 	/**

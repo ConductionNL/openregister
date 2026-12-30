@@ -24,22 +24,24 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses   \OCA\OpenRegister\Support\QueryLimit
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch::class)]
 class MagicMapperUnionOrderKeysTest extends TestCase {
 	private function call(string $method, array $args): mixed {
 		$mapper = (new ReflectionClass(MagicMapper::class))->newInstanceWithoutConstructor();
@@ -154,7 +156,8 @@ class MagicMapperUnionOrderKeysTest extends TestCase {
 	public function testAMissingColumnSortsBeforeAZero(): void {
 		$rows = [['_uuid' => 'a', 'rank' => 0], ['_uuid' => 'b']];
 
-		$merged = $this->call('mergeUnionBatchRows', ['rows' => $rows, 'query' => ['_order' => ['rank' => 'ASC']]]);
+		$search = new MagicUnionBatch(query: ['_order' => ['rank' => 'ASC']], registerSchemaPairs: []);
+		$merged = $this->call('mergeUnionBatchRows', ['rows' => $rows, 'search' => $search]);
 
 		$this->assertSame(['b', 'a'], array_column($merged, '_uuid'));
 	}//end testAMissingColumnSortsBeforeAZero()

@@ -297,7 +297,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 		foreach ($batch as $index => $entry) {
 			$consumed++;
 			$row = $readable->row(index: $index);
-			if ($row !== null && $this->shows(run: $run, entry: $entry) === true && $this->matches(run: $run, row: $row) === true) {
+			if ($this->goesOnPage(run: $run, entry: $entry, row: $row) === true) {
 				$run->results[] = $row;
 				$kept++;
 			}
@@ -309,6 +309,21 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 
 		return $consumed;
 	}//end takeReadable()
+
+	/**
+	 * Whether a candidate row goes on the page: readable, shown to this caller and matching the filters.
+	 *
+	 * @param ReadableTrailRun          $run   The walk.
+	 * @param AuditTrail                $entry The candidate entry.
+	 * @param array<string, mixed>|null $row   The entry as the reader sees it, or null when it is not readable.
+	 *
+	 * @return bool True when the row is kept.
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $row
+	 */
+	private function goesOnPage(ReadableTrailRun $run, AuditTrail $entry, array|null $row): bool {
+		return $row !== null && $this->shows(run: $run, entry: $entry) === true && $this->matches(run: $run, row: $row) === true;
+	}//end goesOnPage()
 
 	/**
 	 * Whether a readable entry goes on the page: a read entry only for a caller who may see read entries.

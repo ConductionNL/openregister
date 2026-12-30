@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 
@@ -91,7 +92,8 @@ class FlowProgressService {
 		[$from, $to] = [$period->from, $period->to];
 
 		$organisation = (string)$flow->getOrganisation();
-		$byStatus = ($this->sources->runs->countByStatusInWindow(flowIds: [$flowId], organisation: $organisation, from: $from, to: $to)[$flowId] ?? []);
+		$window   = $this->window(organisation: $organisation, period: $period);
+		$byStatus = ($this->sources->runs->countByStatusInWindow(flowIds: [$flowId], window: $window)[$flowId] ?? []);
 		$counts = $this->stepCounts(flow: $flow, period: $period);
 
 		return [
@@ -116,12 +118,13 @@ class FlowProgressService {
 		$organisation = (string)$flow->getOrganisation();
 		$now = $this->temporal->now();
 		$tasks = $this->sources->tasks;
+		$window = $this->window(organisation: $organisation, period: $period);
 
 		return [
 			'open' => $tasks->countInboxByNode(criteria: $this->taskReads->openTasks(flowId: $flowId, overdueAt: null), organisation: $organisation),
 			'overdue' => $tasks->countInboxByNode(criteria: $this->taskReads->openTasks(flowId: $flowId, overdueAt: $now), organisation: $organisation),
-			'finished' => $tasks->finishedByNodeInWindow(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to),
-			'executions' => $this->sources->steps->aggregatesByNode(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to),
+			'finished' => $tasks->finishedByNodeInWindow(flowId: $flowId, window: $window),
+			'executions' => $this->sources->steps->aggregatesByNode(flowId: $flowId, window: $window),
 		];
 	}//end stepCounts()
 
@@ -142,7 +145,7 @@ class FlowProgressService {
 
 		$flowIds = array_map(static fn (Flow $flow): string => (string)$flow->getUuid(), $flows);
 		$organisation = (string)$flows[0]->getOrganisation();
-		$byStatus = $this->sources->runs->countByStatusInWindow(flowIds: $flowIds, organisation: $organisation, from: $period->from, to: $period->to);
+		$byStatus = $this->sources->runs->countByStatusInWindow(flowIds: $flowIds, window: $this->window(organisation: $organisation, period: $period));
 		$totals = ['byStatus' => $byStatus];
 		$totals += $this->taskTotals(flowIds: $flowIds, organisation: $organisation);
 
@@ -204,9 +207,9 @@ class FlowProgressService {
 	 */
 	private function runDuration(Flow $flow, FlowProgressPeriod $period): array {
 		$flowId = (string)$flow->getUuid();
-		$organisation = (string)$flow->getOrganisation();
-		$starts = $this->sources->runs->completedRunStartsInWindow(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to);
-		$finishes = $this->sources->steps->lastFinishedByRun(flowId: $flowId, organisation: $organisation, from: $period->from, to: $period->to);
+		$window = $this->window(organisation: (string)$flow->getOrganisation(), period: $period);
+		$starts = $this->sources->runs->completedRunStartsInWindow(flowId: $flowId, window: $window);
+		$finishes = $this->sources->steps->lastFinishedByRun(flowId: $flowId, window: $window);
 
 		return $this->durationTally(starts: $starts, finishes: $finishes);
 	}//end runDuration()
@@ -448,4 +451,16 @@ class FlowProgressService {
 	private function tasksHref(array $query): string {
 		return self::TASKS_ROUTE . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 	}//end tasksHref()
+
+	/**
+	 * The organisation's window the run, step and task mappers count over.
+	 *
+	 * @param string             $organisation The organisation counted in.
+	 * @param FlowProgressPeriod $period       The window counted over.
+	 *
+	 * @return FlowRunWindow The window.
+	 */
+	private function window(string $organisation, FlowProgressPeriod $period): FlowRunWindow {
+		return new FlowRunWindow(organisation: $organisation, span: [$period->from, $period->to]);
+	}//end window()
 }//end class

@@ -22,12 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\Support;
 use OCA\OpenRegister\Listener\Support\NodeWriteTarget;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Support\NodeWriteTarget
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Support\NodeWriteTarget::class)]
 class NodeWriteTargetTest extends TestCase {
 
 	public function testTheLogContextNamesTheNodeThePathAndTheFailure(): void {

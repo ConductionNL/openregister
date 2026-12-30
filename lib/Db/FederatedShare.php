@@ -232,7 +232,7 @@ class FederatedShare extends Entity implements JsonSerializable, FederatedShareI
 	 * Constructor: registers field types.
 	 */
 	public function __construct() {
-		foreach (FederatedShareFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FederatedShareFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

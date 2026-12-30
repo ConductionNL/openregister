@@ -22,18 +22,19 @@ use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener
- * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractSchemaEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
 final class SchemaAuthorizationAuditListenerTest extends TestCase {
 
 	/**

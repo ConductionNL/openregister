@@ -193,17 +193,27 @@ final class EmailLinkActions {
 
 		$this->services->domain->emailLinkService->assertAccountOwnership(accountId: (int)$data['mailAccountId']);
 
-		$link = $this->services->domain->emailService->linkEmail(
-			request: new EmailLinkRequest(
-				objectUuid: $object->getUuid(),
-				registerId: (int)$object->getRegister(),
-				mailAccountId: (int)$data['mailAccountId'],
-				mailMessageId: (int)$data['mailMessageId']
-			)
-		);
+		$link = $this->services->domain->emailService->linkEmail(request: self::linkRequest(object: $object, data: $data));
 
 		return new JSONResponse($link, 201);
 	}//end linkRequested()
+
+	/**
+	 * The link request for this object and the mail account and message the request names.
+	 *
+	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object.
+	 * @param array<string, mixed>              $data   The request parameters, with mailAccountId and mailMessageId.
+	 *
+	 * @return EmailLinkRequest The request.
+	 */
+	private static function linkRequest(\OCA\OpenRegister\Db\ObjectEntity $object, array $data): EmailLinkRequest {
+		return new EmailLinkRequest(
+			objectUuid: $object->getUuid(),
+			registerId: (int)$object->getRegister(),
+			mailAccountId: (int)$data['mailAccountId'],
+			mailMessageId: (int)$data['mailMessageId']
+		);
+	}//end linkRequest()
 
 	/**
 	 * The answer to a failed link: 409, 403 and 404 keep their code, anything else is 400.

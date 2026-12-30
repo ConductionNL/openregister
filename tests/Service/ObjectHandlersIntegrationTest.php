@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\RelationLookup;
@@ -53,9 +54,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * Tests real code paths in ValidationHandler, RelationHandler, FacetHandler,
  * SearchQueryHandler, PermissionHandler, and QueryHandler using the DI container
  * and a real PostgreSQL database.
- *
- * @group DB
  */
+#[Group('DB')]
 class ObjectHandlersIntegrationTest extends TestCase {
 	private ValidationHandler $validationHandler;
 	private RelationHandler $relationHandler;

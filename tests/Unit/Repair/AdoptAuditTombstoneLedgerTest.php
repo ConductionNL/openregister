@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Repair\AdoptAuditTombstoneLedger;
 use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The repair step adopts the tombstone ledger once and reports how many it recorded.
- *
- * @covers \OCA\OpenRegister\Repair\AdoptAuditTombstoneLedger
  */
+#[CoversClass(\OCA\OpenRegister\Repair\AdoptAuditTombstoneLedger::class)]
 class AdoptAuditTombstoneLedgerTest extends TestCase {
 
 	/**

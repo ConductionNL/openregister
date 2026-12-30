@@ -72,22 +72,49 @@ final class CrossSchemaTarget {
 			return $spec;
 		}
 
-		$target = ($spec['schema'] ?? null);
-		if (is_string($target) === false || trim($target) === '') {
+		$target = self::targetName(spec: $spec);
+		if ($target === null) {
 			return $spec;
 		}
 
-		$own = array_values(
+		$own = self::normalisedNames(names: $ownNames);
+		if ($own === [] || in_array(strtolower($target), $own, true) === true) {
+			return $spec;
+		}
+
+		$spec['from'] = $target;
+		return $spec;
+	}//end resolve()
+
+	/**
+	 * The spec's `schema`, trimmed, or null when it is not a non-empty string.
+	 *
+	 * @param array<string, mixed> $spec The aggregation spec.
+	 *
+	 * @return string|null
+	 */
+	private static function targetName(array $spec): string|null {
+		$target = ($spec['schema'] ?? null);
+		if (is_string($target) === false || trim($target) === '') {
+			return null;
+		}
+
+		return trim($target);
+	}//end targetName()
+
+	/**
+	 * The scalar names, trimmed and lower-cased, without the empty ones.
+	 *
+	 * @param array<int|string, mixed> $names The names.
+	 *
+	 * @return list<string>
+	 */
+	private static function normalisedNames(array $names): array {
+		return array_values(
 			array_filter(
-				array_map(static fn (mixed $name): string => strtolower(trim((string) $name)), array_filter($ownNames, 'is_scalar')),
+				array_map(static fn (mixed $name): string => strtolower(trim((string) $name)), array_filter($names, 'is_scalar')),
 				static fn (string $name): bool => $name !== ''
 			)
 		);
-		if ($own === [] || in_array(strtolower(trim($target)), $own, true) === true) {
-			return $spec;
-		}
-
-		$spec['from'] = trim($target);
-		return $spec;
-	}//end resolve()
+	}//end normalisedNames()
 }//end class

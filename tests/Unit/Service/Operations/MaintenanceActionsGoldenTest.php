@@ -17,14 +17,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\Service\Operations\OperationsJobsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Run now instantiates a class named here, so the list is pinned as plain strings: what lands on the job list must
  * not change when the job classes are reached through another name.
- *
- * @covers \OCA\OpenRegister\Service\Operations\OperationsJobsService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\OperationsJobsService::class)]
 final class MaintenanceActionsGoldenTest extends TestCase {
 
 	/**

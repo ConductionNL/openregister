@@ -10,6 +10,8 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 use DOMDocument;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentPart;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -18,15 +20,15 @@ use PHPUnit\Framework\TestCase;
  * A part without a body answers null; every call starts from a clean title, section list
  * and truncation flag, so a parser reused across parts never carries one into the next.
  *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentPart
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentContentReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\InlineReadRun
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentContentReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\InlineReadRun::class)]
 class DocumentBodyParserPartTest extends TestCase {
 
 	private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

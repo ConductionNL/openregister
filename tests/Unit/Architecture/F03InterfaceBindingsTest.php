@@ -48,7 +48,7 @@ final class F03InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testMagicObjectFinderIsBoundToMagicMapper(): void {
-		$bindings = (new ReflectionClass(DbRegistrar::class))->getConstant('BINDINGS');
+		$bindings = DbRegistrar::bindings();
 
 		self::assertIsArray($bindings);
 		self::assertSame(MagicMapper::class, $bindings[MagicObjectFinderInterface::class] ?? null);

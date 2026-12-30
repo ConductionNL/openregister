@@ -88,7 +88,7 @@ final class RegistersControllerFactory {
 				integrations: new \OCA\OpenRegister\Controller\Support\RegisterIntegrations(
 					bundles: new \OCA\OpenRegister\Service\Configuration\RegisterBundles(
 						configurations: $configurationService,
-						binding: new \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding(schemaMapper: $schemaMapper),
+						binding: new \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding(schemaMapper: $schemaMapper, rules: new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules()),
 					),
 					githubService: $githubService,
 					oasService: $oasService,

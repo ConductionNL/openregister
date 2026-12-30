@@ -11,14 +11,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\JourneyListItem;
 use OCA\OpenRegister\Service\Form\JourneyRepeatItem;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One item of a repeating journey write carries its write, the list item and the first commit's ids unchanged.
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatItem
- * @covers \OCA\OpenRegister\Service\Form\JourneyListItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
 final class JourneyRepeatItemTest extends TestCase {
 	/**
 	 * The repeat item keeps what it was built with, the list item its index and values.

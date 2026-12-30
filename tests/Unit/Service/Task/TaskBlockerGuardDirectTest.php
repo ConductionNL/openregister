@@ -23,12 +23,12 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskBlockerGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskBlockerGuard
- * @uses \OCA\OpenRegister\Db\Task
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskBlockerGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class TaskBlockerGuardDirectTest extends TestCase {
 
 	private function guard(array $byUuid): TaskBlockerGuard {

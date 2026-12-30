@@ -101,7 +101,11 @@ class CredentialBrokerCallsTest extends TestCase {
 		$blank = static fn (string $class): object => (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		return new CredentialBrokerCalls(
 			services: new CredentialControllerServices(
-				session: $blank(ControllerSession::class),
+				session: new ControllerSession(
+					userSession: $this->createMock(\OCP\IUserSession::class),
+					groupManager: $this->createMock(\OCP\IGroupManager::class),
+					logger: $this->createMock(\Psr\Log\LoggerInterface::class)
+				),
 				vault: new CredentialVault(
 					objectService: $this->createMock(ObjectOperationsInterface::class),
 					credentialStore: $this->createMock(CredentialStore::class),
