@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the upload modal's upload action: which files it sends,
  * the form data of each, the store calls and the state that follows.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import UploadFiles from './UploadFiles.vue'
 import { objectStore } from '../../store/store.js'
 

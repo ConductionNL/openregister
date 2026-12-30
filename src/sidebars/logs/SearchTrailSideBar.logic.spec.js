@@ -1,4 +1,4 @@
-/**
+/*!
  * The search trail sidebar's logic: loading and showing statistics, the
  * filters it sends to the store, the route query it writes and reads, and the
  * labels of complexity, scope and browser rows. Methods run against a plain
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchTrailSideBar from './SearchTrailSideBar.vue'
 
 jest.mock('../../store/store.js', () => ({

@@ -19,8 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MessageDispatchController;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\EmailDispatchMessage::class)]
 #[CoversClass(MessageDispatchController::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage::class)]
 final class MessageDispatchComposeAndBindTest extends TestCase {
 
 	private const MAIL = ['to' => 'inwoner@example.org', 'subject' => 'Uw aanvraag', 'text' => 'Hallo'];

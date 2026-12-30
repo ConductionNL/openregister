@@ -1,4 +1,4 @@
-/**
+/*!
  * AvgCasesWidget, the Cases tab of the declared AVG page (story
  * openregister#21926): loading the cases when the tab opens, picking the
  * selected case, filtering by overdue, the transitions offered, running a

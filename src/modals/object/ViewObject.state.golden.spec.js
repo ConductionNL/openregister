@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the record modal's field rows, blank object and close
  * reset, for new and stored objects.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 import { navigationStore, objectStore } from '../../store/store.js'
 

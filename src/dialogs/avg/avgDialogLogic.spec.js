@@ -1,5 +1,5 @@
 import { emit } from '@nextcloud/event-bus'
-/**
+/*!
  * The AVG dialogs' own logic: the denial composer's ground lookup, template
  * reference and submit outcomes, and the processing-activity form's defaults,
  * options and category text fields.
@@ -8,6 +8,7 @@ import { emit } from '@nextcloud/event-bus'
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DenialComposerDialog from './DenialComposerDialog.vue'
 import EditActivityDialog from './EditActivityDialog.vue'
 import RedactionDialog from './RedactionDialog.vue'
