@@ -353,6 +353,7 @@ An import an administrator asked for (the occ re-import, the register descriptor
 - **WHEN** an administrator runs `occ openregister:descriptors:list --app=portaliq --import=portaliq`
 - **THEN** `portalAccount` gets `{read: [portaliq-medewerkers], export: [portaliq-medewerkers]}`
 - **AND** the audit trail records `configuration.conflict.decided` for `authorization` with `via: occ openregister:descriptors:list --import`
+- @e2e exclude an occ import with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAnAdministratorsReimportTakesTheShippedAuthorization (the shipped block replaces the local one whole under the administrator's re-import) and Service\ShippedBaseline\ShippedConfigurationGuardAuditGoldenTest::testAReplacedBlockRowCarriesVia (the `configuration.conflict.decided` row for `authorization` carries `via`; seen red with the `via` key dropped)
 
 #### Scenario: The decision ends with the import
 
