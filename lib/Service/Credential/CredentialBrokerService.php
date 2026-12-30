@@ -255,20 +255,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end requestForBackgroundUser()
 
 	/**
-	 * The uuid a credential reference stands for, for this acting user.
-	 *
-	 * @param string      $credentialId The uuid or the name of the credential.
-	 * @param string|null $actingUserId The user asserted by sessionless in-process callers.
-	 *
-	 * @return string The uuid, or the reference unchanged when no admitted credential has that name.
-	 *
-	 * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
-	 */
-	private function uuidFor(string $credentialId, ?string $actingUserId): string {
-		return $this->admission()->credentialUuid(ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId));
-	}//end uuidFor()
-
-	/**
 	 * Guard 1 for the session user the guards see now.
 	 *
 	 * @return CredentialAdmission The admission, bound to the current session user.
@@ -292,15 +278,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		return new CredentialAdmission(lookup: $lookup, shares: $shares);
 	}//end admission()
-
-	/**
-	 * The writes to an admitted inject-only credential, through the configured secret writer.
-	 *
-	 * @return InjectableSecretWrites
-	 */
-	private function writes(): InjectableSecretWrites {
-		return new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger);
-	}//end writes()
 
 	/**
 	 * Resolve the raw secret for an INJECT-ONLY credential, for same-instance app-side injection.
@@ -377,18 +354,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function resolveInjectableFor(InjectableSecretRequest $request): ?string {
-		$gate       = $this->injectableAdmission();
-		$request    = $gate->byUuid(request: $request);
-		// Guard 1 — access (per-object IDOR): scope-dispatched owner/membership check.
-		// Guard 2 — allowed app.
-		$credential = $gate->admitted(request: $request);
-		$data       = $credential->jsonSerialize();
-
-		return $this->injectables()->secret(
-			data: $data,
-			credentialId: $request->credentialId,
-			kind: $this->providers()->kindOf(data: $data, credentialId: $request->credentialId)
-		);
+		return $this->injectablePath()->secret(request: $request);
 	}//end resolveInjectableFor()
 
 	/**
@@ -412,32 +378,8 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 */
 	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
-		$gate       = $this->injectableAdmission();
-		$request    = $gate->byUuid(request: $request);
-		$credential = $gate->admitted(request: $request);
-		$data       = $credential->jsonSerialize();
-
-		$this->writes()->rewrite(
-			slot: InjectableSecretWrites::slotOf(uuid: (string)$credential->getUuid(), data: $data),
-			secret: $secret,
-			plain: $this->plainInjectOnly(data: $data, credentialId: $request->credentialId),
-			appId: $request->appId
-		);
+		$this->injectablePath()->rewrite(request: $request, secret: $secret);
 	}//end rewriteInjectable()
-
-	/**
-	 * Whether a credential is a plain inject-only secret, the only kind rewritten in place.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return bool True for a plain inject-only secret.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown.
-	 */
-	private function plainInjectOnly(array $data, string $credentialId): bool {
-		return $this->providers()->kindOf(data: $data, credentialId: $credentialId)->isPlainInjectOnly();
-	}//end plainInjectOnly()
 
 	/**
 	 * Set and unset top-level fields of an inject-only credential that stores a JSON document, atomically.
@@ -464,52 +406,8 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateInjectableFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		return $this->writes()->audited(
-			request: $request,
-			changes: $changes,
-			update: fn (): string => $this->applyFieldChanges(request: $request, changes: $changes)
-		);
+		return $this->injectablePath()->updateFields(request: $request, changes: $changes);
 	}//end updateInjectableFields()
-
-	/**
-	 * Admit the caller and apply field changes to the stored document under the credential's lock.
-	 *
-	 * @param InjectableSecretRequest $request The credential, the calling app and the identities a sessionless caller asserts.
-	 * @param CredentialFieldChanges  $changes The fields to set and unset.
-	 *
-	 * @return string The version of the new document.
-	 *
-	 * @throws CredentialAccessDeniedException When a guard refuses, or the write does.
-	 */
-	private function applyFieldChanges(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		$gate       = $this->injectableAdmission();
-		$request    = $gate->byUuid(request: $request);
-		$credential = $gate->admitted(request: $request);
-		$data       = $credential->jsonSerialize();
-
-		$uuid = (string)$credential->getUuid();
-
-		return $this->writes()->updateFields(
-			slot: InjectableSecretWrites::slotOf(uuid: $uuid, data: $data),
-			changes: $changes,
-			heldHere: $this->heldHereInjectOnly(data: $data, credentialId: $request->credentialId),
-			read: fn (): ?string => $this->secrets()->secretOf(credentialId: $uuid, data: $data)
-		);
-	}//end applyFieldChanges()
-
-	/**
-	 * Whether a credential is inject-only and its secret is held here, neither in an outside vault nor in custody.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return bool True when an app may have the credential's fields updated.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown.
-	 */
-	private function heldHereInjectOnly(array $data, string $credentialId): bool {
-		return $this->providers()->kindOf(data: $data, credentialId: $credentialId)->isHeldHereInjectOnly(data: $data);
-	}//end heldHereInjectOnly()
 
 	/**
 	 * Resolve every field of an inject-only credential, each with its sensitivity (#4009).
@@ -533,16 +431,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
 	public function resolveInjectableFields(InjectableSecretRequest $request): ?array {
-		$gate       = $this->injectableAdmission();
-		$request    = $gate->byUuid(request: $request);
-		$credential = $gate->admitted(request: $request);
-		$data       = $credential->jsonSerialize();
-
-		return $this->injectables()->fields(
-			data: $data,
-			credentialId: $request->credentialId,
-			kind: $this->providers()->kindOf(data: $data, credentialId: $request->credentialId)
-		);
+		return $this->injectablePath()->fields(request: $request);
 	}//end resolveInjectableFields()
 
 	/**
@@ -587,27 +476,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @throws CredentialAccessDeniedException When a guard refuses.
 	 */
 	private function injectOnlyMatch(string $credentialId, string $appId, string $actingUserId, callable $matches): string {
-		if (trim($actingUserId) === '') {
-			$this->deny(reason: 'an HMAC check must name the identity it acts as', credentialId: $credentialId);
-		}
-
-		$credentialId = $this->uuidFor(credentialId: $credentialId, actingUserId: $actingUserId);
-		$credential   = $this->admission()->loadAdmittedCredential(
-			ask: new CredentialAdmissionRequest(credentialId: $credentialId, actingUserId: $actingUserId)
-		);
-		$data = $credential->jsonSerialize();
-		$this->providers()->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
-
-		if ($this->providers()->kindOf(data: $data, credentialId: $credentialId)->readsStoredFields() === false) {
-			return 'refused: not an inject-only credential';
-		}
-
-		$stored = $this->secrets()->storedSecret(data: $data, credentialId: $credentialId);
-		if ($stored !== null && $matches($stored) === true) {
-			return 'valid';
-		}
-
-		return 'invalid';
+		return $this->injectablePath()->match(credentialId: $credentialId, appId: $appId, actingUserId: $actingUserId, matches: $matches);
 	}//end injectOnlyMatch()
 
 	/**
@@ -728,15 +597,20 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end records()
 
 	/**
-	 * Guards 1 and 2 of the inject-only paths, for the session user the guards see now.
+	 * The inject-only paths, with the admission bound to the session user this call may see.
 	 *
-	 * @return InjectableAdmission
-	 *
-	 * @spec openspec/specs/credential-broker/spec.md
+	 * @return InjectableSecretPath The paths for this call.
 	 */
-	private function injectableAdmission(): InjectableAdmission {
-		return new InjectableAdmission(admission: $this->admission(), providers: $this->providers());
-	}//end injectableAdmission()
+	private function injectablePath(): InjectableSecretPath {
+		return new InjectableSecretPath(
+			admission: $this->admission(),
+			providers: $this->providers(),
+			secrets: $this->secrets(),
+			injectables: new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound),
+			writes: new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger),
+			logger: $this->outbound->logger
+		);
+	}//end injectablePath()
 
 	/**
 	 * Guards 2 and 3: the allowed app and the credential's provider.
@@ -759,15 +633,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	private function secrets(): CredentialSecretReader {
 		return new CredentialSecretReader(sources: $this->sources, outbound: $this->outbound);
 	}//end secrets()
-
-	/**
-	 * The secret and field reads of admitted inject-only credentials.
-	 *
-	 * @return InjectableSecretRead
-	 */
-	private function injectables(): InjectableSecretRead {
-		return new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound);
-	}//end injectables()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception.
