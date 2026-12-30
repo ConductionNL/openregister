@@ -1060,7 +1060,6 @@
   "lib/Service/Deferral/DeferredListenerContext.php",
   "lib/Service/Delegation/DelegationRefused.php",
   "lib/Service/Delegation/DelegationRequest.php",
-  "lib/Service/Delegation/DelegationVerdict.php",
   "lib/Service/Deletion/DestructionRefusedException.php",
   "lib/Service/Deletion/RecordDestructionCommand.php",
   "lib/Service/DemoDataServiceInterface.php",
