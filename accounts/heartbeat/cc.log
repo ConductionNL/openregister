@@ -1966,3 +1966,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T16:23:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:30:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:41:50Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:22:59Z cc-1 end review-only: 15 approvals (keepiq#3110, shillinq#5121 #5123 #5135 #5073, dossiq#11065, openregister#22145 #22603, thematiq#4276, keepiq#3106, launchpad#5270, versioniq#1554 #1553 #1571)
+- 2026-12-30T17:22:59Z cc-1 run-end 43m reason:other: review queue worked (14 approvals, promotion PRs first); no story built stories:none
