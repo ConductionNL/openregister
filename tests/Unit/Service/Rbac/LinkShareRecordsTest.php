@@ -10,13 +10,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTime;
 use OCA\OpenRegister\Service\Rbac\LinkShareRecords;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The records LinkShareRecords makes of a link or email share.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\LinkShareRecords
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\LinkShareRecords::class)]
 final class LinkShareRecordsTest extends TestCase {
 
 	private function created(?DateTime $expires = null): IShare {
