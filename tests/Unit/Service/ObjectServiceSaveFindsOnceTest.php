@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Contract\ObjectDeletion;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
@@ -226,7 +227,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->stored->setObject(['title' => 'Oud']);
 		$run = $this->checkedRun();
 
-		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], $run->uuid, $run->stored]);
+		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], new WriteTarget(uuid: $run->uuid, stored: $run->stored)]);
 		$existing = $this->call(method: 'storedInContextOrNull', arguments: [$run->uuid, $run->stored]);
 
 		$this->assertSame(expected: 'Oud', actual: $baseline['title']);
@@ -243,7 +244,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testTheWriteRulesLookTheRowUpWithoutOne(): void {
 		$this->stored->setObject(['title' => 'Oud']);
 
-		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], $this->stored->getUuid(), null]);
+		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], new WriteTarget(uuid: $this->stored->getUuid())]);
 
 		$this->assertSame(expected: 'Oud', actual: $baseline['title']);
 		$this->assertSame(expected: 1, actual: $this->finds);

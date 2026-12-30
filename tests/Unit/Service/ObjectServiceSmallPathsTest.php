@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
@@ -168,7 +169,7 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 
 		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
 
-		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], 'u-1']));
+		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], new WriteTarget(uuid: 'u-1')]));
 	}//end testAnUnreadableStoredRowKeepsTheIncomingData()
 
 	/**

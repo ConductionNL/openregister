@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -331,19 +332,19 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$stored = new ObjectEntity();
 		$this->objectMapper->expects($this->exactly(2))->method('find')->willReturnOnConsecutiveCalls($stored, $this->throwException(new DoesNotExistException('no')));
 
-		$this->assertNull($this->call('existingForDraftCheck', [[], null]));
-		$this->assertNull($this->call('existingForDraftCheck', [['@self' => ['status' => 'draft']], 'u-1']));
-		$this->assertSame($stored, $this->call('existingForDraftCheck', [[], 'u-1']));
-		$this->assertNull($this->call('existingForDraftCheck', [[], 'u-1']));
+		$this->assertNull($this->call('existingForDraftCheck', [[], new WriteTarget(uuid: null)]));
+		$this->assertNull($this->call('existingForDraftCheck', [['@self' => ['status' => 'draft']], new WriteTarget(uuid: 'u-1')]));
+		$this->assertSame($stored, $this->call('existingForDraftCheck', [[], new WriteTarget(uuid: 'u-1')]));
+		$this->assertNull($this->call('existingForDraftCheck', [[], new WriteTarget(uuid: 'u-1')]));
 	}//end testTheDraftCheckReadsTheStoredObjectOnlyWithoutAStatusInTheBody()
 
 	public function testMaskedRevealsAreLeftAloneWithoutUuidSchemaOrExplicitRules(): void {
 		$this->objectMapper->expects($this->never())->method('find');
 
-		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], null]));
-		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], 'u-1']));
+		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], new WriteTarget(uuid: null)]));
+		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], new WriteTarget(uuid: 'u-1')]));
 		$this->context(null, self::schema(1));
-		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], 'u-1']));
+		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], new WriteTarget(uuid: 'u-1')]));
 	}//end testMaskedRevealsAreLeftAloneWithoutUuidSchemaOrExplicitRules()
 
 	public function testAnUnscopedDeleteOfARowOfTheSameSchemaLoadsNoSchema(): void {

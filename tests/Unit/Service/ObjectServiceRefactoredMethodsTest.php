@@ -21,6 +21,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -497,7 +498,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 
 		// Spec scenario: a type-invalid draft is refused.
 		$this->expectException(\OCA\OpenRegister\Exception\ValidationException::class);
-		$this->invokePrivateMethod('validateObjectIfRequired', [$object, null]);
+		$this->invokePrivateMethod('validateObjectIfRequired', [$object, new WriteTarget(uuid: null)]);
 	}
 
 	/**
