@@ -141,7 +141,7 @@ class ReportSectionQuery {
 	}//end relationSeries()
 
 	/**
-	 * A section whose filter or date reads a relation path: grouped by a relation path, through the relation reader.
+	 * A total or grouped section whose filter or date reads a relation path, through the relation reader.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
 	 * @param array<string, mixed> $section The section.
@@ -150,23 +150,23 @@ class ReportSectionQuery {
 	 *
 	 * @return array<string, mixed> The section's data: its groups, and for `columnBy` its pivot and table.
 	 *
-	 * @throws InvalidArgumentException When the section is not grouped by a relation path, or no relation reader is wired.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 * @throws InvalidArgumentException When the section is not a total or grouped section, or no relation reader is wired.
 	 *
 	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	private function relationFilteredGroups(ReportSectionSource $source, array $section, array $read): array {
 		$groupBy = $section['groupBy'] ?? null;
 		$type = (string)($section['type'] ?? 'grouped');
-		if ($type !== 'grouped' || is_string($groupBy) === false || ReportRelationGroups::groupsBy(groupBy: $groupBy) === false) {
-			throw new InvalidArgumentException(
-				'A filter or dateField through a relation path is supported in a series and in a grouped section whose groupBy is a relation path'
-			);
-		}
-
 		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$call = ['section' => $section, 'filter' => $read['filter'], 'rows' => $read['rows'], 'period' => $read['period']];
+		if ($type === 'total') {
+			return ['groups' => [['key' => (string)($section['title'] ?? 'Total'), 'value' => $related->groups()->total(source: $source, call: $call)]]];
+		}
+
+		if ($type !== 'grouped' || is_string($groupBy) === false || $groupBy === '') {
+			throw new InvalidArgumentException('A filter or dateField through a relation path is supported in a series, a total and a grouped section');
+		}
+
 		if (is_string($section['columnBy'] ?? null) === true) {
 			$pivot = $related->groups()->pivot(source: $source, call: $call);
 			return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];

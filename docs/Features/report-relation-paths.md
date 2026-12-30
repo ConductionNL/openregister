@@ -58,6 +58,7 @@ A filter and the `dateField` can read a related object too. Sum the sales lines 
 - A line counts in the period by its related object's date.
 - A line whose relation is empty, points to an object that no longer exists or to one the reader may not see is left out, not counted under `unknown`.
 - A `series` section counts the rows per interval of the related date, with every interval of the period present.
-- For now this works in a series and in a grouped section whose `groupBy` is a relation path, with or without `columnBy`. Other sections that use a relation-path filter or date are refused, with a message saying so.
+- It works in a series, a total and a grouped section, with or without `columnBy`. In a grouped section on a plain field, a line without a value for that field counts under `unknown`.
+- A metric section that uses a relation-path filter or date is refused for now, with a message saying so.
 
 A calculated metric can use a related date in `DATEDIFF`, for example `DATEDIFF(caseType.deadline, closedAt)`; an object without that related value is left out of the average, as an object without one of its own dates is.

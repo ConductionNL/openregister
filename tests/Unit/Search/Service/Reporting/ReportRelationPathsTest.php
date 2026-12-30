@@ -574,4 +574,19 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame(expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 101]], actual: $pivot['rowTotals']);
 		self::assertSame(expected: ['settled'], actual: $pivot['columns']);
 	}
+
+	public function testATotalAndAPlainGroupingCountOnlyTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 1, 'side' => 'debit']);
+		$this->objects['cases'][0]['side'] = 'credit';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+		$call = ['filter' => [], 'rows' => $rows, 'period' => $period];
+
+		$total = $this->relationGroups()->total(source: $source, call: $call + ['section' => ['type' => 'total', 'metric' => 'sum', 'field' => 'amount']]);
+		$bySide = $this->relationGroups()->groups(source: $source, call: $call + ['section' => ['type' => 'grouped', 'groupBy' => 'side', 'metric' => 'count']]);
+
+		self::assertSame(expected: 141, actual: $total);
+		self::assertSame(expected: [['key' => 'credit', 'value' => 1], ['key' => 'debit', 'value' => 1], ['key' => 'unknown', 'value' => 1]], actual: $bySide);
+	}
 }

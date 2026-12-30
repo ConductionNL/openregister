@@ -108,12 +108,37 @@ class ReportRelationGroups {
 		$read = ['paths' => [$path], 'field' => $field, 'filter' => $call['filter']] + self::relationFilter(call: $call);
 		$rows = $this->filledRows(source: $source, read: $read);
 		foreach ($rows as $row) {
-			$key = self::groupKey(value: ($row[$path] ?? null));
+			$key = self::groupKey(value: ($row[$path] ?? ReportRowFields::valueOf(row: $row, field: $path)));
 			$values[$key] = array_merge(($values[$key] ?? []), self::valueOf(row: $row, field: $field));
 		}
 
 		return self::sorted(counts: self::aggregated(metric: $metric, values: $values));
 	}//end groups()
+
+	/**
+	 * The metric over all of a section's objects that meet its relation-path filter and date: a total section's one value.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter, rows, period}`: the section, the database filter, the
+	 *                                     ReportRelationRowFilter and the period.
+	 *
+	 * @return int|float|null The count, or the field's sum, average, minimum or maximum.
+	 *
+	 * @throws InvalidArgumentException When the metric is not count, sum, avg, min or max, or names no plain field for it.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	public function total(ReportSectionSource $source, array $call): int|float|null {
+		$metric = (string)($call['section']['metric'] ?? AggregationQuery::METRIC_COUNT);
+		$field = self::metricField(metric: $metric, section: (array)$call['section']);
+		$values = [];
+		$read = ['paths' => [], 'field' => $field, 'filter' => $call['filter']] + self::relationFilter(call: $call);
+		foreach ($this->filledRows(source: $source, read: $read) as $row) {
+			$values = array_merge($values, self::valueOf(row: $row, field: $field));
+		}
+
+		return self::aggregate(metric: $metric, values: $values);
+	}//end total()
 
 	/**
 	 * How many objects fall in each bucket of a series, by the bucket's label, when the series filters or dates through a relation.

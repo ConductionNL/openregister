@@ -450,14 +450,14 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([['key' => 'Sales', 'value' => 100]], $query->data($source, $section, self::period())['groups']);
 	}
 
-	public function testASectionFilteredThroughARelationThatIsNotGroupedByARelationIsRefused(): void {
+	public function testAMetricSectionFilteredThroughARelationIsRefused(): void {
 		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('supported in a series and in a grouped section whose groupBy is a relation path');
+		$this->expectExceptionMessage('supported in a series, a total and a grouped section');
 
-		$query->data($source, ['type' => 'total', 'title' => 'Lines'], self::period());
+		$query->data($source, ['type' => 'metric', 'key' => 'share', 'expression' => 'COUNT(*)'], self::period());
 	}
 	public function testASeriesFilteredThroughARelationFillsEveryMonthFromTheRelationReader(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
@@ -489,5 +489,16 @@ final class ReportSectionQueryDirectTest extends TestCase {
 
 		$this->assertSame($pivot['rowTotals'], $data['groups']);
 		$this->assertSame($pivot, $data['pivot']);
+	}
+	public function testATotalFilteredThroughARelationIsTheRelationReadersTotalUnderItsTitle(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('total')->willReturn(140.5);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$data = $query->data($source, ['type' => 'total', 'title' => 'Settled', 'metric' => 'sum', 'field' => 'amount'], self::period());
+
+		$this->assertSame([['key' => 'Settled', 'value' => 140.5]], $data['groups']);
 	}
 }//end class
