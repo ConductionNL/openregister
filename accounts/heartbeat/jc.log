@@ -1861,3 +1861,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:33:25Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:40:03Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:46:14Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:56:57Z jc-4 end ConductionNL/launchpad#5320,ConductionNL/integriq#6016 approved pipelinq#6696; opened launchpad#5322 and integriq#6019 to clear the red checks of two promotions
+- 2026-12-30T21:56:57Z jc-4 run-end 17m reason:other: auto mode refused the review post on openregister#21823 and Nextcloud-base is outside this session's repo scope stories:ConductionNL/launchpad#5320,ConductionNL/integriq#6016
