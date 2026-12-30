@@ -292,6 +292,8 @@ class NominationDerivation {
 	 * @param Schema $schema The object's schema.
 	 *
 	 * @return array<mixed>|null The declaration, or null when the schema declares no end.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function finalDeclaration(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
