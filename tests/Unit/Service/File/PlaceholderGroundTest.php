@@ -50,6 +50,7 @@ use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -138,6 +139,13 @@ class PlaceholderGroundTest extends TestCase {
 	 */
 	private array $tempPaths = [];
 
+	/**
+	 * The relation mapper of the last handler built.
+	 *
+	 * @var EntityRelationMapper&MockObject
+	 */
+	private EntityRelationMapper&MockObject $relations;
+
 	protected function tearDown(): void {
 		foreach ($this->tempPaths as $path) {
 			if (file_exists($path) === true) {
@@ -165,6 +173,7 @@ class PlaceholderGroundTest extends TestCase {
 			]
 		);
 		$mapper->method('findEntitiesForAnonymization')->with(42)->willReturn($anonymisationRows);
+		$this->relations = $mapper;
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['PERSON' => 'PERSOON'][$text] ?? $text);
@@ -294,6 +303,14 @@ class PlaceholderGroundTest extends TestCase {
 			self::entities()
 		);
 		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: null), self::row(value: 'NL91ABNA0417164300', bases: null)]);
+		foreach (['insert', 'update', 'insertOrUpdate', 'insertBatch', 'updateDecisionMetadata', 'linkDecision'] as $write) {
+			$this->relations->expects($this->never())->method($write);
+		}
+
+		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(
+			42,
+			$this->callback(static fn (array $placeholders): bool => str_contains(implode('|', $placeholders), '9.9.9z') === false)
+		);
 
 		$handler->anonymize(request: new DocumentAnonymisationRequest(node: $this->node(name: 'brief.txt', content: self::SENTENCE, mime: 'text/plain'), entities: $entities));
 
