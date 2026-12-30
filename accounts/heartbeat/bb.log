@@ -2525,3 +2525,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T12:04:18Z bb-7 end ConductionNL/.github#1335 proto/base and seven prototype branches merged into proto/integration (fork c11db9f8), #161 back on proto/base
 - 2026-12-30T12:04:18Z bb-7 run-end 38m reason:other: story slice done, next step waits on #161 CI stories:ConductionNL/.github#1335
 2026-12-30T12:05:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:13:40Z bb-4 end ConductionNL/openregister#22205 analysed PR 22231, remaining cost is the cross-table search on a miss; progress comment posted, claim released
+- 2026-12-30T12:13:40Z bb-4 run-end 33m reason:other: review queue empty (learniq#4349 claimed by another worker), no unit-test gaps in versioniq/humaniq, #22205 needs a populated stack to time stories:ConductionNL/openregister#22205
