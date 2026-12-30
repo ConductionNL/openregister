@@ -178,6 +178,7 @@ final class BindingsInOneMapTest extends TestCase {
 		$moved = [
 			\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class            => \OCA\OpenRegister\Service\AuthenticationService::class,
 			\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface::class          => \OCA\OpenRegister\Service\CalendarEventService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface::class         => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class                 => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 			\OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface::class  => \OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter::class,
 			\OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface::class               => \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class,
@@ -199,7 +200,6 @@ final class BindingsInOneMapTest extends TestCase {
 	public function testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations(): void {
 		$moved = [
 			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
-			\OCA\OpenRegister\Service\DeepLinkResolverInterface::class             => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
 		foreach ($moved as $contract => $service) {

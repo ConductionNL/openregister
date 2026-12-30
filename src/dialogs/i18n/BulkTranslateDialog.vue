@@ -118,7 +118,7 @@ import { draftedAndSkipped } from '../../views/object/objectTranslation.js'
  * to save, and lists what was translated, what was saved as a draft because a
  * glossary term is missing, and what was not translated.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 /**
  * Whether a skip reason is the translation provider failing.
@@ -285,7 +285,7 @@ export default {
 
 		/**
 		 * @return {number} How many fields the answer translated, drafts included.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		translatedCount() {
 			return Object.keys(this.result?.translated || {}).length
@@ -293,7 +293,7 @@ export default {
 
 		/**
 		 * @return {{drafted: Array, skipped: Array}} The drafted and the untranslated fields.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		outcome() {
 			return draftedAndSkipped(this.result)
@@ -338,7 +338,7 @@ export default {
 		 *
 		 * @param {string} reason The reason code.
 		 * @return {string} The reason to show.
-		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+		 * @spec openspec/specs/register-i18n/spec.md
 		 */
 		reasonText(reason) {
 			if (isProviderFailure(reason)) {

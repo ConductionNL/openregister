@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Export;
 
 use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
@@ -41,13 +41,13 @@ class ExportRunSweeper {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper $mapper     The runs.
+	 * @param ExportRunMapperInterface $mapper     The runs.
 	 * @param IRootFolder     $rootFolder Resolves a produced file so the sweep can delete it.
 	 * @param ITimeFactory    $time       The clock.
 	 * @param LoggerInterface $logger     Logger.
 	 */
 	public function __construct(
-		private readonly ExportRunMapper $mapper,
+		private readonly ExportRunMapperInterface $mapper,
 		private readonly IRootFolder $rootFolder,
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,

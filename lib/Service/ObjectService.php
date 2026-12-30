@@ -104,6 +104,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectValidationVerdict;
 use OCA\OpenRegister\Service\Object\ObjectSaveCheck;
 use OCA\OpenRegister\Service\Object\ObjectSaveChecks;
 use OCA\OpenRegister\Service\Object\SampleValidationErrors;
+use OCA\OpenRegister\Service\Object\RenderPath;
+use OCA\OpenRegister\Service\Object\RenderPreloads;
 use OCA\OpenRegister\Service\Object\RenderRequest;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
@@ -150,7 +152,6 @@ use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
-use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -1991,11 +1992,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // gated on the schema's `x-openregister-processing` opt-in.
         $this->logProcessingRead(object: $object);
 
-        return $this->read->renderHandler->renderEntity(
+        return $this->read->renderHandler->render(
             entity: $object,
-            _extend: $request->extend,
-            registers: $registers,
-            schemas: $schemas,
+            request: new RenderRequest(
+                selection: new RenderSelection(extend: $request->extend, filter: [], fields: [], unset: []),
+                preloads: new RenderPreloads(registers: $registers, schemas: $schemas, objects: []),
+                path: new RenderPath(depth: 0, visitedIds: [])
+            ),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
@@ -2864,11 +2867,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function renderSave(ObjectSaveRun $run, ObjectEntity $saved): ObjectEntity
     {
-        $renderedObject = $this->read->renderHandler->renderEntity(
+        $renderedObject = $this->read->renderHandler->render(
             entity: $saved,
-            _extend: $run->options['extend'] ?? [],
-            registers: null,
-            schemas: null,
+            request: new RenderRequest(
+                selection: new RenderSelection(extend: ($run->options['extend'] ?? []), filter: [], fields: [], unset: []),
+                preloads: new RenderPreloads(registers: null, schemas: null, objects: []),
+                path: new RenderPath(depth: 0, visitedIds: [])
+            ),
             _rbac: $run->options['_rbac'],
             _multitenancy: $run->options['_multitenancy']
         );
@@ -4369,7 +4374,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array|null The stored business data, or null when this is not an update.
      *
-     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function storedDataForWriteRules(array $object, string $uuid, ?ObjectEntity $stored=null): ?array
     {
@@ -4402,7 +4407,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string The sentence.
      *
-     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function describeViolations(array $violations, string $verb): string
     {
@@ -4995,7 +5000,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws SharedMasterDataWriteException When the caller's organisation only consumes either.
      *
-     * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+     * @spec openspec/specs/saas-multi-tenant/spec.md
      */
     private function rejectSharedMasterDataDelete(?int $registerId, ?int $schemaId): void
     {
@@ -5029,7 +5034,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws SharedMasterDataWriteException When the caller's organisation only consumes the row's register or schema.
      * @throws RuntimeException When the row's schema cannot be resolved, so no right can be asked of it.
      *
-     * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+     * @spec openspec/specs/saas-multi-tenant/spec.md
      */
     private function scopeUnscopedDeleteToRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
@@ -6296,7 +6301,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             query: $query
         );
 
-        $this->recordSearch(query: $query, result: $result, startTime: $searchStartTime);
+        $this->recordSearch(search: [$query, $result], startTime: $searchStartTime);
 
         return $result;
     }//end searchObjectsPaginated()
@@ -6329,19 +6334,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Record a finished search: its search trail (with the real response time) and the
      * processing log of the objects it read.
      *
-     * @param array<string, mixed> $query     The scoped search query.
-     * @param array<string, mixed> $result    The paginated search result.
-     * @param float                $startTime When the search started (microtime).
+     * @param array{0: array<string, mixed>, 1: array<string, mixed>} $search    The scoped search query and the paginated search result.
+     * @param float                                                    $startTime When the search started (microtime).
      *
      * @return void
      */
-    private function recordSearch(array $query, array $result, float $startTime): void
+    private function recordSearch(array $search, float $startTime): void
     {
+        [$query, $result] = $search;
         (new SearchTrailRecorder(
             searchQueryHandler: $this->search->searchQueryHandler,
-            logger: $this->logger,
-            startTime: $startTime
-        ))->record(query: $query, result: $result);
+            logger: $this->logger
+        ))->startedAt(startTime: $startTime)->record(query: $query, result: $result);
         $this->logProcessingReadList(objects: ($result['results'] ?? []), query: $query);
     }//end recordSearch()
 
@@ -8462,7 +8466,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     #[\Override]
     public function deleteObjectsOfTable(RegisterSchemaRef $table): array
@@ -8483,7 +8487,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     #[\Override]
     public function hardDeleteObjectsOfTable(RegisterSchemaRef $table): array

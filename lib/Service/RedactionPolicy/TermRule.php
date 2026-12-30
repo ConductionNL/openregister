@@ -31,7 +31,7 @@ use Exception;
  * Built only for a rule that can match now: active, inside its time bounds,
  * with a uuid and at least one well-formed match rule of a known type.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  *
  * @psalm-type TermRuleFields = array{uuid: string, list: string, entityType?: string|null,
  *     matchRules?: array<int, array{type: string, value: string}>, bases?: array<int, string>,
@@ -117,7 +117,7 @@ final class TermRule {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(array $rule) {
 		$this->uuid       = $rule['uuid'];
@@ -138,7 +138,7 @@ final class TermRule {
 	 *
 	 * @return self|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public static function fromObject(array $object, DateTimeImmutable $now): ?self {
 		$matchRules = self::wellFormed(matchRules: ($object['matchRules'] ?? null));
@@ -220,7 +220,7 @@ final class TermRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	public function appliesTo(?string $requestRef): bool {
 		return $this->requestRef === null || $this->requestRef === $requestRef;
@@ -233,7 +233,7 @@ final class TermRule {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function covers(string $entityType): bool {
 		return $this->entityType === null || strcasecmp($this->entityType, $entityType) === 0;

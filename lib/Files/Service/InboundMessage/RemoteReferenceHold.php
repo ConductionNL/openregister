@@ -173,7 +173,7 @@ final class RemoteReferenceHold {
 		$held = 0;
 		foreach (iterator_to_array($element->attributes) as $attribute) {
 			if ($attribute instanceof DOMAttr === true) {
-				$held += $this->cleanAttribute(element: $element, attribute: $attribute, allowRemote: $allowRemote);
+				$held += $this->cleanAttribute(attribute: $attribute, allowRemote: $allowRemote);
 			}
 		}
 
@@ -216,13 +216,15 @@ final class RemoteReferenceHold {
 	/**
 	 * Strip an active attribute; hold a remote one unless allowed.
 	 *
-	 * @param DOMElement $element     The element.
-	 * @param DOMAttr    $attribute   One of its attributes.
-	 * @param bool       $allowRemote Whether remote references stay.
+	 * @param DOMAttr $attribute   One of an element's attributes; the element is its owner.
+	 * @param bool    $allowRemote Whether remote references stay.
 	 *
 	 * @return int The references held by this attribute.
 	 */
-	private function cleanAttribute(DOMElement $element, DOMAttr $attribute, bool $allowRemote): int {
+	private function cleanAttribute(DOMAttr $attribute, bool $allowRemote): int {
+		// An attribute read from an element's attribute list has that element as its owner.
+		$element = $attribute->ownerElement;
+		assert($element instanceof DOMElement);
 		$name  = strtolower($attribute->nodeName);
 		$value = (string) $attribute->value;
 		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->rules->isScriptLink(name: $name, value: $value) === true) {

@@ -40,8 +40,10 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 #### Scenario: Dismiss notifications when object is deleted
 - GIVEN user `behandelaar-1` has 3 unread notifications for object `melding-5`
 - WHEN `melding-5` is deleted
-- THEN the system MUST call `IManager::markProcessed()` for all notifications with object type `register_object` and id matching `melding-5`
+- THEN the system MUST call `IManager::markProcessed()` for all notifications of app `openregister` with object type `object` and id the uuid of `melding-5`, for every user
 - AND those notifications MUST disappear from the user's notification panel
+- AND notifications about other objects MUST stay
+- @e2e exclude a background event listener with no screen of its own; asserted by phpunit:Notifications\Listener\ObjectNotificationDismissListenerTest::testDeletingAnObjectDismissesItsNotificationsForEveryUser
 
 #### Scenario: AnnotationNotifier renders object_created with nl i18n and action link
 - GIVEN `AnnotationNotifier` receives an `INotification` with subject `object_created` and `languageCode` = `nl`

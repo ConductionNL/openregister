@@ -58,7 +58,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
- * @spec openspec/changes/bulk-writes-fire-save-events/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\BulkWriteEvents::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]

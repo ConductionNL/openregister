@@ -161,7 +161,18 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			'@graph' => $graph,
 		];
 
-		// Pagination metadata under or: terms (keeps the document valid JSON-LD).
+		return $this->withPagination(document: $document, paginatedResult: $paginatedResult);
+	}//end serializeCollectionIn()
+
+	/**
+	 * Add the pagination metadata under or: terms and the next link (keeps the document valid JSON-LD).
+	 *
+	 * @param array<string, mixed> $document        The collection document so far.
+	 * @param array<string, mixed> $paginatedResult The `index()` result (results/total/page/...).
+	 *
+	 * @return array<string, mixed> The document with its pagination terms.
+	 */
+	private function withPagination(array $document, array $paginatedResult): array {
 		foreach (self::PAGINATION_TERMS as $key => $term) {
 			if (array_key_exists($key, $paginatedResult) === true) {
 				$document[$term] = $paginatedResult[$key];
@@ -174,7 +185,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 		}
 
 		return $document;
-	}//end serializeCollectionIn()
+	}//end withPagination()
 
 	/**
 	 * Build the `@graph` nodes of a paginated result; non-array rows are skipped.

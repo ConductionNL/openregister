@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,15 @@ class MetadataFieldPrecedenceTest extends TestCase {
 		$resolver = $this->createMock(GraphQLResolver::class);
 		$resolver->method('resolveSingle')->willReturn(self::ROW);
 
-		$generator = new SchemaGenerator($mapper, $session, $this->createMock(PropertyRbacHandler::class));
+		$rbac = $this->createMock(PropertyRbacHandler::class);
+		foreach (['mayReadOnSomeRow', 'maySummarise'] as $answer) {
+			// The real handler answers both through AggregateVisibility; a bare mock would withhold every property.
+			$rbac->method($answer)->willReturnCallback(
+				fn (Schema $schema, string $property): bool => RbacRuleChecks::aggregateVisibility(rbac: $rbac)->$answer(schema: $schema, property: $property)
+			);
+		}
+
+		$generator = new SchemaGenerator($mapper, $session, $rbac);
 		$generator->setResolver($resolver);
 
 		return $generator;
