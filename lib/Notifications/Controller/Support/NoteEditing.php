@@ -157,7 +157,7 @@ final class NoteEditing {
 	 * @return array{refusal: JSONResponse|null, message: string|null, visibility: string|null, previous: string|null}
 	 *         The refusal to return, or the write to make.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function resolveNoteWrite(ObjectNote $target, array $data): array {
 		$message = $this->messageOf(data: $data);
@@ -226,16 +226,31 @@ final class NoteEditing {
 		$this->services->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $noteId);
 		$wasLocked = ($this->services->noteService->getNote(noteId: $noteId)['locked'] ?? false) === true;
 
-		$note = $this->services->noteService->lockNote(
-			noteId: $noteId,
-			mayManage: $this->services->visibility->mayManageObject(object: $object)
-		);
+		$note = $this->lockAsCaller(object: $object, noteId: $noteId);
 		if ($wasLocked === false) {
 			$this->services->noteService->auditLock(object: $object, note: $note);
 		}
 
 		return new JSONResponse(data: $note);
 	}//end lock()
+
+	/**
+	 * Lock the note as an object manager when the caller manages the object, else as its author.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param int          $noteId The note.
+	 *
+	 * @return array<string, mixed> The locked note.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function lockAsCaller(ObjectEntity $object, int $noteId): array {
+		if ($this->services->visibility->mayManageObject(object: $object) === true) {
+			return $this->services->noteService->lockNoteAsManager(noteId: $noteId);
+		}
+
+		return $this->services->noteService->lockNote(noteId: $noteId);
+	}//end lockAsCaller()
 
 	/**
 	 * Delete one of the object's notes and forget its timeline record.

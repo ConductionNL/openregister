@@ -1,0 +1,238 @@
+{
+    "tables": {
+        "openregister_quality_audits": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "register_ref": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "schema_ref": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "filters": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "rules": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "tolerance": [
+                    "float",
+                    {
+                        "notnull": true,
+                        "default": 1
+                    }
+                ],
+                "schedule": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "last_run_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_qaudit_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_qaudit_schedule": [
+                    [
+                        "schedule"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_quality_audit_runs": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "audit_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "started_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "started_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "evaluated": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "score": [
+                    "float",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "tolerance": [
+                    "float",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "verdict": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 8
+                    }
+                ],
+                "failed": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_qarun_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_qarun_audit": [
+                    [
+                        "audit_id",
+                        "started_at"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_quality_audit_failures": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "run_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "record": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "rules": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_qafail_run": [
+                    [
+                        "run_id"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

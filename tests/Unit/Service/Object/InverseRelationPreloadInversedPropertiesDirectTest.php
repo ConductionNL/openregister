@@ -29,18 +29,19 @@ use OCA\OpenRegister\Service\Object\InverseRelationCache;
 use OCA\OpenRegister\Service\Object\InverseRelationPreload;
 use OCA\OpenRegister\Service\Object\InverseRenderSupport;
 use OCA\OpenRegister\Service\Object\InverseSchemaLookups;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Which properties of a schema declare an inverse relation, on the property or on its items.
- *
- * @covers \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses   \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses   \OCA\OpenRegister\Service\Object\InverseSchemaLookups
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
 final class InverseRelationPreloadInversedPropertiesDirectTest extends TestCase {
 
 	/**

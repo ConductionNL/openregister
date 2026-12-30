@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,15 +31,14 @@ use PHPUnit\Framework\TestCase;
  * Each case validates one decision table and records the exact list of
  * problems (or the error thrown). Compared with
  * fixtures/decision-table-validator-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionEvaluationException
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestValue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionEvaluationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\TableValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
 class DecisionTableValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/decision-table-validator-golden.json';
 

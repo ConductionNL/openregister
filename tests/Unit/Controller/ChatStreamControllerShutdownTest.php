@@ -20,18 +20,18 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ChatStreamControllerFactory;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ChatStreamController
- * @uses \OCA\OpenRegister\Controller\Support\ChatStreamControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ChatStreamChat
- * @uses \OCA\OpenRegister\Controller\Support\ChatStreamPlatform
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ChatStreamController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatStreamControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatStreamChat::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatStreamPlatform::class)]
 final class ChatStreamControllerShutdownTest extends TestCase {
 
 	/**

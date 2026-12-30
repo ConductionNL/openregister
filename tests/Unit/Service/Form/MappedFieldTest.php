@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\MappedField;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A union property type reads as its members joined; a finding names field and property.
- *
- * @covers \OCA\OpenRegister\Service\Form\MappedField
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
 class MappedFieldTest extends TestCase {
 
 	/**

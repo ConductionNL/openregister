@@ -25,23 +25,24 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\CodeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunFailedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 final class CodeNodeTest extends TestCase {
 
 	/**
@@ -195,9 +196,9 @@ final class CodeNodeTest extends TestCase {
 
 		self::assertSame([['json' => ['naam' => 'a']], ['json' => ['naam' => 'b']]], $sent->items);
 		self::assertSame('perItem', $sent->mode);
-		self::assertSame(1000, $sent->timeoutMs);
-		self::assertSame(CodeNode::DEFAULT_MEMORY_MB, $sent->memoryMb);
-		self::assertSame(['api.example.org'], $sent->egress);
+		self::assertSame(1000, $sent->limits->timeoutMs);
+		self::assertSame(CodeNode::DEFAULT_MEMORY_MB, $sent->limits->memoryMb);
+		self::assertSame(['api.example.org'], $sent->limits->egress);
 		self::assertSame(['naam' => 'A'], $out[0][FlowItems::JSON]);
 		self::assertSame(['naam' => 'B'], $out[1][FlowItems::JSON]);
 		self::assertSame([FlowItems::item(json: ['naam' => 'A'], options: new \OCA\OpenRegister\Service\Flow\FlowItemOptions(fromItemIndex: 0)), FlowItems::item(json: ['naam' => 'B'], options: new \OCA\OpenRegister\Service\Flow\FlowItemOptions(fromItemIndex: 1))], $out);

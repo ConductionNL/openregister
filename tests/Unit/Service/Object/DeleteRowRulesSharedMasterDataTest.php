@@ -36,21 +36,21 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DeleteRowRules
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses   \OCA\OpenRegister\Service\DeclaredRow
- * @uses   \OCA\OpenRegister\Service\Object\DeleteCaller
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeleteCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 
 	private const ORGS = ['aaaaaaaa-0000-0000-0000-000000000001'];

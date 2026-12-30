@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\WritePhaseProbe;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
 /**
  * The opcache segment and the shutdown callback arm() registers.
- *
- * @covers \OCA\OpenRegister\Service\WritePhaseProbe
  */
+#[CoversClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 final class WritePhaseProbeOpcacheTest extends TestCase {
 
 	/** @var array<string, mixed> The static state before the test */

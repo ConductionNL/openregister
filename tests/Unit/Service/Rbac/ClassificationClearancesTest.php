@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationClearances;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The clearance half of a classification block.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationClearances
  * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
 final class ClassificationClearancesTest extends TestCase {
 
 	/**

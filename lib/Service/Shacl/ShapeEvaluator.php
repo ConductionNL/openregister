@@ -44,6 +44,12 @@ use EasyRdf\Resource;
  * EVALUATION_CAP shape evaluations in one `validate()`, it throws
  * PathLimitExceededException (`shacl_limits_exceeded`), never a silent pass.
  *
+ * The counters, the depth, the compiled shapes and the data graph of one
+ * `validate()` live in fields that every call resets, so one instance runs
+ * one validation at a time: a `validate()` started from inside another on the
+ * same instance (a listener, a nested check) resets the outer call's state.
+ * Use a separate instance for a nested validation.
+ *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ShapeEvaluator {
@@ -70,6 +76,27 @@ final class ShapeEvaluator {
 	private int $evaluations = 0;
 
 	/**
+	 * Shapes enclosing the one being evaluated.
+	 *
+	 * @var integer
+	 */
+	private int $depth = 0;
+
+	/**
+	 * The compiled shapes of the current `validate()`.
+	 *
+	 * @var array{shapes: array<string, array<string, mixed>>}
+	 */
+	private array $compiled = ['shapes' => []];
+
+	/**
+	 * The data graph of the current `validate()`.
+	 *
+	 * @var Graph
+	 */
+	private Graph $data;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConstraintRegistry $registry The constraint components.
@@ -92,13 +119,18 @@ final class ShapeEvaluator {
 	 * @return ShaclReport
 	 *
 	 * @throws PathLimitExceededException When a path, the shape nesting or the number of evaluations trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
 	public function validate(array $compiled, Graph $data): ShaclReport {
 		$this->evaluations = 0;
+		$this->depth       = 0;
+		$this->compiled    = $compiled;
+		$this->data        = $data;
 		$results           = [];
 		foreach ($compiled['shapes'] as $shape) {
 			foreach ($this->targets->focusNodes(data: $data, targets: $shape['targets']) as $focus) {
-				$results = array_merge($results, $this->evaluate(compiled: $compiled, shape: $shape, data: $data, focus: $focus));
+				$results = array_merge($results, $this->evaluate(shape: $shape, focus: $focus));
 			}
 		}
 
@@ -106,33 +138,32 @@ final class ShapeEvaluator {
 	}//end validate()
 
 	/**
-	 * The results of one shape on one focus node.
+	 * The results of one shape on one focus node, in the current `validate()`.
 	 *
-	 * @param array{shapes: array<string, array<string, mixed>>} $compiled The compiled shapes.
-	 * @param array<string, mixed>                               $shape    The shape.
-	 * @param Graph                                              $data     The data graph.
-	 * @param Resource|Literal                                   $focus    The focus node.
-	 * @param int                                                $depth    How many shapes enclose this one.
+	 * @param array<string, mixed> $shape The shape.
+	 * @param Resource|Literal     $focus The focus node.
 	 *
 	 * @return array<int, ShaclResult>
 	 *
 	 * @throws PathLimitExceededException When the nesting or the number of evaluations trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
-	private function evaluate(array $compiled, array $shape, Graph $data, Resource|Literal $focus, int $depth=0): array {
+	private function evaluate(array $shape, Resource|Literal $focus): array {
 		if ($shape['targets']['deactivated'] === true) {
 			return [];
 		}
 
-		$this->count(depth: $depth);
+		$this->count();
 
 		$values = [$focus];
 		if ($shape['path'] !== null) {
-			$values = $this->paths->values(data: $data, focus: $focus, path: $shape['path']);
+			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
 		}
 
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->registry->component(iri: $iri)->validate($data, $focus, $values, $parameters) as $value) {
+			foreach ($this->registry->component(iri: $iri)->validate($this->data, $focus, $values, $parameters) as $value) {
 				$results[] = new ShaclResult(
 					focusNode: $focus->toRdfPhp(),
 					component: $iri,
@@ -145,32 +176,46 @@ final class ShapeEvaluator {
 		}
 
 		foreach ($shape['properties'] as $property) {
-			foreach ($values as $value) {
-				$nested  = $this->evaluate(
-					compiled: $compiled,
-					shape: $compiled['shapes'][$property],
-					data: $data,
-					focus: $value,
-					depth: ($depth + 1)
-				);
-				$results = array_merge($results, $nested);
-			}
+			$results = array_merge($results, $this->nested(property: $property, values: $values));
 		}
 
 		return $results;
 	}//end evaluate()
 
 	/**
-	 * Count one shape evaluation, failing closed at either cap.
+	 * The results of one `sh:property` shape on each value node, one level deeper.
 	 *
-	 * @param int $depth How many shapes enclose the evaluated one.
+	 * @param string                       $property The property shape's id.
+	 * @param array<int, Resource|Literal> $values   The value nodes of the enclosing shape.
+	 *
+	 * @return array<int, ShaclResult>
+	 *
+	 * @throws PathLimitExceededException When the nesting or the number of evaluations trips a limit.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
+	 */
+	private function nested(string $property, array $values): array {
+		$results = [];
+		$this->depth++;
+		foreach ($values as $value) {
+			$results = array_merge($results, $this->evaluate(shape: $this->compiled['shapes'][$property], focus: $value));
+		}
+
+		$this->depth--;
+		return $results;
+	}//end nested()
+
+	/**
+	 * Count one shape evaluation, failing closed at either cap.
 	 *
 	 * @return void
 	 *
 	 * @throws PathLimitExceededException At the depth or evaluation cap.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md#requirement-evaluation-limits-fail-closed-req-shv-015
 	 */
-	private function count(int $depth): void {
-		if ($depth > self::DEPTH_CAP) {
+	private function count(): void {
+		if ($this->depth > self::DEPTH_CAP) {
 			throw new PathLimitExceededException(limit: 'nested shapes', cap: self::DEPTH_CAP);
 		}
 

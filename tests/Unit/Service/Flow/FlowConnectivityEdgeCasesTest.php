@@ -27,12 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowConnectivity;
 use OCA\OpenRegister\Service\Flow\FlowNodeCatalogueInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
 class FlowConnectivityEdgeCasesTest extends TestCase {
 
 	/**

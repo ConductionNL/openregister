@@ -29,21 +29,22 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see OrganisationHaltService::haltsMatching()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService
- * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords
- * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltTrail
- * @uses   \OCA\OpenRegister\Service\Flow\Oversight\HaltRequest
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Oversight\HaltRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 final class OrganisationHaltsMatchingDirectTest extends TestCase {
 
 	/**

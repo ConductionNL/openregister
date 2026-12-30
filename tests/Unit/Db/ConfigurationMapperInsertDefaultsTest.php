@@ -25,26 +25,28 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
 /**
  * Insert defaults, without a database.
- *
- * @covers \OCA\OpenRegister\Db\ConfigurationMapper
- * @uses \OCA\OpenRegister\Db\ApplicationMapper
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 final class ConfigurationMapperInsertDefaultsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -69,7 +71,7 @@ final class ConfigurationMapperInsertDefaultsTest extends TestCase {
 		$organisations = $this->createMock(OrganisationMapper::class);
 		$organisations->method('getActiveOrganisationWithFallback')->willReturn('org-1');
 
-		return new ConfigurationMapper($db, new TenancyServices($organisations, $session, $this->createMock(IGroupManager::class)), $this->createMock(EntityEventsInterface::class));
+		return new ConfigurationMapper($db, new MapperTenancy($db, $organisations, $session, $this->createMock(IGroupManager::class)), $session, $this->createMock(EntityEventsInterface::class));
 	}//end mapper()
 
 	/**

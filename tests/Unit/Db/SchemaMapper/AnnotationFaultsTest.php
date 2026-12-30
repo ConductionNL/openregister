@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a schema annotation's errors refuse a save, and its unknown-key notice.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class AnnotationFaultsTest extends TestCase {
 	/**
 	 * Faults for the x-openregister-demo key of a schema slugged `zaak`.

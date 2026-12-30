@@ -205,12 +205,7 @@ class MdtoEventMapper {
 			return $ordered;
 		}
 
-		$creation = self::creationRow(rows: $ordered);
-		$kept = array_slice($ordered, -self::MAX_EVENTS);
-		if ($creation !== null) {
-			$kept = array_merge([$creation], array_slice($ordered, -(self::MAX_EVENTS - 1)));
-		}
-
+		$kept = self::keptRows(ordered: $ordered);
 		$this->logger->info(
 			message: '[MdtoEventMapper] Audit trail exceeded the MDTO event bound; older events were omitted',
 			context: ['objectUuid' => $uuid, 'qualifying' => count($ordered), 'emitted' => count($kept), 'bound' => self::MAX_EVENTS]
@@ -218,6 +213,22 @@ class MdtoEventMapper {
 
 		return $kept;
 	}//end applyBound()
+
+	/**
+	 * The rows kept under the event bound: the newest ones, after the creation row when there is one.
+	 *
+	 * @param array<int, AuditTrail> $ordered The qualifying rows, oldest first.
+	 *
+	 * @return array<int, AuditTrail> The rows to emit.
+	 */
+	private static function keptRows(array $ordered): array {
+		$creation = self::creationRow(rows: $ordered);
+		if ($creation === null) {
+			return array_slice($ordered, -self::MAX_EVENTS);
+		}
+
+		return array_merge([$creation], array_slice($ordered, -(self::MAX_EVENTS - 1)));
+	}//end keptRows()
 
 	/**
 	 * Map one audit row to the MDTO event shape.

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\ReconcileDeclaredBackgroundJobs;
+use OCA\OpenRegister\Repair\Support\DeclaredJobSources;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
@@ -81,16 +82,14 @@ class ReconcileDeclaredBackgroundJobsNameTest extends TestCase {
 			->with('[OpenRegister] No <job> declarations found — nothing to reconcile.');
 
 		(new ReconcileDeclaredBackgroundJobs(
-			$jobList,
-			$this->createMock(ContainerInterface::class),
+			new DeclaredJobSources($jobList, $this->createMock(ContainerInterface::class)),
 			$this->createMock(LoggerInterface::class)
 		))->run($output);
 	}
 
 	public function testTheStepNameIsWhatOccPrints(): void {
 		$step = new ReconcileDeclaredBackgroundJobs(
-			$this->createMock(IJobList::class),
-			$this->createMock(ContainerInterface::class),
+			new DeclaredJobSources($this->createMock(IJobList::class), $this->createMock(ContainerInterface::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 

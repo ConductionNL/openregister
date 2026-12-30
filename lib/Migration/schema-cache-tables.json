@@ -1,0 +1,156 @@
+{
+    "tables": {
+        "openregister_schema_cache": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "cache_key": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "cache_data": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "expires": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ]
+            },
+            "indexes": {
+                "or_schema_cache_key_uniq": [
+                    [
+                        "schema_id",
+                        "cache_key"
+                    ],
+                    true
+                ],
+                "or_schema_cache_expires_idx": [
+                    [
+                        "expires"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_schema_facet_cache": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "facet_type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "field_name": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "facet_config": [
+                    "text",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ],
+                "cache_data": [
+                    "text",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "expires": [
+                    "datetime",
+                    {
+                        "notnull": false,
+                        "default": null
+                    }
+                ]
+            },
+            "indexes": {
+                "or_facet_cache_field_uniq": [
+                    [
+                        "schema_id",
+                        "field_name"
+                    ],
+                    true
+                ],
+                "or_facet_cache_type_idx": [
+                    [
+                        "facet_type"
+                    ],
+                    false
+                ],
+                "or_facet_cache_expires_idx": [
+                    [
+                        "expires"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

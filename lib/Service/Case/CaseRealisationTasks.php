@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Case;
 
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 
 /**
@@ -33,11 +33,11 @@ final class CaseRealisationTasks {
 	 * Bundle the services.
 	 *
 	 * @param TaskServiceInterface      $tasks     The task lifecycle (its trusted creation path).
-	 * @param TaskMapper                $taskRows  The task table, for the terminal-outcome read.
+	 * @param TaskMapperInterface       $taskRows  The task table, for the terminal-outcome read.
 	 */
 	public function __construct(
 		public readonly TaskServiceInterface $tasks,
-		public readonly TaskMapper $taskRows,
+		public readonly TaskMapperInterface $taskRows,
 	) {
 	}//end __construct()
 }//end class

@@ -45,7 +45,7 @@ use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
 final class OrganisationAnnotation {
 
 	/**
-	 * The annotation key, as `Schema::ANNOTATION_VOCABULARY` holds it.
+	 * The annotation key, as `AnnotationVocabulary::keys()` holds it.
 	 *
 	 * @var string
 	 */

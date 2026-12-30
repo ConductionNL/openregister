@@ -77,25 +77,51 @@ final class TaskInboxRequest {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	public static function fromParams(array $params): self {
-		$read    = new ActionParameters(params: $params);
+		$read  = new ActionParameters(params: $params);
+		$query = new ListQuery(
+			limit: $read->int(key: 'limit', default: 25),
+			offset: $read->int(key: 'offset', default: 0),
+			filters: self::filtersOf(read: $read),
+			sort: self::sortOf(read: $read)
+		);
+
+		return new self(scope: (string)$read->string(key: 'scope', default: TaskInboxCriteria::SCOPE_ASSIGNED), query: $query);
+	}//end fromParams()
+
+	/**
+	 * The inbox filters the request names, each null when absent.
+	 *
+	 * @param ActionParameters $read The request parameters.
+	 *
+	 * @return array<string, string|null> The filters, by key.
+	 *
+	 * @throws ActionParameterTypeException When a filter is not a string.
+	 */
+	private static function filtersOf(ActionParameters $read): array {
 		$filters = [];
 		foreach (self::FILTERS as $key) {
 			$filters[$key] = $read->string(key: $key);
 		}
 
+		return $filters;
+	}//end filtersOf()
+
+	/**
+	 * The requested sort: a field, descending when it starts with `-`; by due date when none is given.
+	 *
+	 * @param ActionParameters $read The request parameters.
+	 *
+	 * @return array<string, string> The field and its direction.
+	 *
+	 * @throws ActionParameterTypeException When the sort is not a string.
+	 */
+	private static function sortOf(ActionParameters $read): array {
 		$sort      = (string)$read->string(key: 'sort', default: TaskInboxCriteria::SORT_DUE);
 		$direction = 'asc';
 		if (str_starts_with($sort, '-') === true) {
 			$direction = 'desc';
 		}
 
-		$query = new ListQuery(
-			limit: $read->int(key: 'limit', default: 25),
-			offset: $read->int(key: 'offset', default: 0),
-			filters: $filters,
-			sort: [ltrim($sort, '-') => $direction]
-		);
-
-		return new self(scope: (string)$read->string(key: 'scope', default: TaskInboxCriteria::SCOPE_ASSIGNED), query: $query);
-	}//end fromParams()
+		return [ltrim($sort, '-') => $direction];
+	}//end sortOf()
 }//end class

@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RunObjectLock;
@@ -31,21 +32,25 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\ObjectChangeRecording;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock;
+use OCA\OpenRegister\Db\RegisterSchema;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RunLockRegistry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\RunObjectLock
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RunLockRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectUnlock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 final class RunLockRegistryReleaseTraceTest extends TestCase {
 
 	/**
@@ -116,11 +121,11 @@ final class RunLockRegistryReleaseTraceTest extends TestCase {
 		$register = new Register();
 		$schema   = new Schema();
 		$after    = new ObjectEntity();
-		$this->magic->expects($this->once())->method('findAcrossAllSources')
-			->with('o-1', true, false, false)
+		$this->magic->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'o-1' && $find->includeDeleted === true), false, false)
 			->willReturn(['object' => $object, 'register' => $register, 'schema' => $schema]);
-		$this->magic->expects($this->once())->method('unlockObjectEntity')
-			->with($object, $register, $schema, null, true)
+		$this->magic->expects($this->once())->method('unlockIn')
+			->with(new RegisterSchema($register, $schema), new MagicObjectUnlock($object, null, true))
 			->willReturn($after);
 		$this->audit->expects($this->once())->method('recordChange')->with(
 			$this->callback(
@@ -145,7 +150,7 @@ final class RunLockRegistryReleaseTraceTest extends TestCase {
 	 */
 	public function testAFailedReleaseLogsTheIdsAndTheError(): void {
 		$this->oneRow();
-		$this->magic->method('findAcrossAllSources')->willThrowException(new RuntimeException('no table'));
+		$this->magic->method('findAcross')->willThrowException(new RuntimeException('no table'));
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[RunLockRegistry] Could not release a run lock',
 			$this->callback(

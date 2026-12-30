@@ -22,7 +22,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
-use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveContent;
@@ -158,7 +157,7 @@ trait DocumentStoreMoveFixtureTrait {
 				guard: new DocumentStoreMoveGuard(appConfig: $appConfig),
 				registers: $registers,
 			),
-			content: new DocumentStoreMoveContent(map: new DocumentReferenceMap(), versions: $versions, objects: $this->objects),
+			content: new DocumentStoreMoveContent(versions: $versions, objects: $this->objects),
 			platform: new DocumentStoreMovePlatform(
 				rootFolder: $rootFolder,
 				appConfig: $appConfig,

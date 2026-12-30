@@ -130,15 +130,41 @@ final class ObjectLinkSeeds implements ObjectLinkSeedsInterface {
 		}
 
 		if (str_contains($linkId, '/') === true) {
-			[$object, $other] = self::pair(linkId: $linkId);
-			return match ($kind) {
-				'deck' => $this->decks->deleteByObjectAndCard(objectUuid: $object, cardId: (int) $other),
-				'talk' => $this->talks->deleteByObjectAndRoom(objectUuid: $object, roomToken: $other),
-				'calendar' => $this->calendars->deleteByObjectAndEvent(objectUuid: $object, eventUid: $other),
-				default => throw new InvalidArgumentException('An "'.$kind.'" link is removed by its row id'),
-			} > 0;
+			return $this->unseedPair(kind: $kind, linkId: $linkId);
 		}
 
+		return $this->unseedRow(kind: $kind, linkId: $linkId);
+	}//end unseed()
+
+	/**
+	 * Remove a deck, talk or calendar link named by its object and the linked card, room or event.
+	 *
+	 * @param string $kind   The link kind.
+	 * @param string $linkId `<object uuid>/<card id, room token or event uid>`.
+	 *
+	 * @return bool Whether a link was removed.
+	 *
+	 * @throws InvalidArgumentException When the kind is removed by its row id.
+	 */
+	private function unseedPair(string $kind, string $linkId): bool {
+		[$object, $other] = self::pair(linkId: $linkId);
+		return match ($kind) {
+			'deck' => $this->decks->deleteByObjectAndCard(objectUuid: $object, cardId: (int) $other),
+			'talk' => $this->talks->deleteByObjectAndRoom(objectUuid: $object, roomToken: $other),
+			'calendar' => $this->calendars->deleteByObjectAndEvent(objectUuid: $object, eventUid: $other),
+			default => throw new InvalidArgumentException('An "'.$kind.'" link is removed by its row id'),
+		} > 0;
+	}//end unseedPair()
+
+	/**
+	 * Remove an email or deck link by its row id.
+	 *
+	 * @param string $kind   The link kind.
+	 * @param string $linkId The link's row id.
+	 *
+	 * @return bool False when there is no such link.
+	 */
+	private function unseedRow(string $kind, string $linkId): bool {
 		try {
 			$link = $this->byId(kind: $kind, linkId: $linkId);
 		} catch (DoesNotExistException) {
@@ -151,7 +177,7 @@ final class ObjectLinkSeeds implements ObjectLinkSeedsInterface {
 		};
 
 		return true;
-	}//end unseed()
+	}//end unseedRow()
 
 	/**
 	 * The email or Deck link with this row id.

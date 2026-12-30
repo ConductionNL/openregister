@@ -25,15 +25,15 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange
- * @covers \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
 final class ColumnDriftAndScopeObjectsTest extends TestCase {
 
 	private function drift(): MagicColumnDrift {
@@ -108,19 +108,19 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 	public function testStatementPerPlatform(): void {
 		$this->assertSame(
 			'ALTER TABLE "oc_or_1_2" ALTER COLUMN "req" SET NOT NULL',
-			(new MagicNullabilityChange(sync: $this->sync(true), nullable: false))->statement('req', 'TEXT')
+			(new MagicNullabilityChange(sync: $this->sync(true), nullable: false))->statement(columnName: 'req', restated: ['type' => 'TEXT'])
 		);
 		$this->assertSame(
 			'ALTER TABLE "oc_or_1_2" ALTER COLUMN "opt" DROP NOT NULL',
-			(new MagicNullabilityChange(sync: $this->sync(true), nullable: true))->statement('opt', 'TEXT')
+			(new MagicNullabilityChange(sync: $this->sync(true), nullable: true))->statement(columnName: 'opt', restated: ['type' => 'TEXT'])
 		);
 		$this->assertSame(
 			'ALTER TABLE `oc_or_1_2` MODIFY COLUMN `req` VARCHAR(255) NOT NULL CHECK (x)',
-			(new MagicNullabilityChange(sync: $this->sync(false), nullable: false))->statement('req', 'VARCHAR(255)', ' CHECK (x)')
+			(new MagicNullabilityChange(sync: $this->sync(false), nullable: false))->statement(columnName: 'req', restated: ['type' => 'VARCHAR(255)', 'check' => ' CHECK (x)'])
 		);
 		$this->assertSame(
 			'ALTER TABLE `oc_or_1_2` MODIFY COLUMN `opt` INT NULL',
-			(new MagicNullabilityChange(sync: $this->sync(false), nullable: true))->statement('opt', 'INT')
+			(new MagicNullabilityChange(sync: $this->sync(false), nullable: true))->statement(columnName: 'opt', restated: ['type' => 'INT'])
 		);
 	}//end testStatementPerPlatform()
 
@@ -145,9 +145,9 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 	public function testReadableFileIdsPerScope(): void {
 		$scope = new NearDuplicateScope($this->files());
 
-		$this->assertSame([3, 5], $scope->readableFileIds(['u-1', 'u-2'], null, []));
-		$this->assertSame([2, 8], $scope->readableFileIds([], 4, []));
-		$this->assertSame([1, 4], $scope->readableFileIds([], null, [4, 1, 9, 4]));
+		$this->assertSame([3, 5], $scope->readableFileIds(['objectIds' => ['u-1', 'u-2'], 'folderId' => null, 'fileIds' => []]));
+		$this->assertSame([2, 8], $scope->readableFileIds(['objectIds' => [], 'folderId' => 4, 'fileIds' => []]));
+		$this->assertSame([1, 4], $scope->readableFileIds(['objectIds' => [], 'folderId' => null, 'fileIds' => [4, 1, 9, 4]]));
 	}//end testReadableFileIdsPerScope()
 
 	public function testReadableFileIdsWantsExactlyOneScope(): void {
@@ -155,7 +155,7 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 
 		foreach ([[[], null, []], [['u-1'], 4, []], [[], 4, [1]]] as [$objects, $folder, $fileIds]) {
 			try {
-				$scope->readableFileIds($objects, $folder, $fileIds);
+				$scope->readableFileIds(['objectIds' => $objects, 'folderId' => $folder, 'fileIds' => $fileIds]);
 				$this->fail('Expected a refusal.');
 			} catch (InvalidArgumentException $e) {
 				$this->assertSame('Give exactly one scope: objectIds, folderId or fileIds', $e->getMessage());
@@ -167,10 +167,10 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 		$scope = new NearDuplicateScope($this->files());
 
 		// File 9 is the one the stub refuses.
-		$this->assertCount(NearDuplicateScope::MAX_FILES - 1, $scope->readableFileIds([], null, range(1, NearDuplicateScope::MAX_FILES)));
+		$this->assertCount(NearDuplicateScope::MAX_FILES - 1, $scope->readableFileIds(['objectIds' => [], 'folderId' => null, 'fileIds' => range(1, NearDuplicateScope::MAX_FILES)]));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A near-duplicate scope may hold at most 5000 files');
-		$scope->readableFileIds([], null, range(1, NearDuplicateScope::MAX_FILES + 1));
+		$scope->readableFileIds(['objectIds' => [], 'folderId' => null, 'fileIds' => range(1, NearDuplicateScope::MAX_FILES + 1)]);
 	}//end testReadableFileIdsCap()
 }//end class

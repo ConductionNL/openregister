@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\VocabularyImportTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\VocabularyImportTally
- */
+#[CoversClass(\OCA\OpenRegister\Service\VocabularyImportTally::class)]
 class VocabularyImportTallyTest extends TestCase {
 
 	public function testAnEmptyTallyReportsZeroes(): void {

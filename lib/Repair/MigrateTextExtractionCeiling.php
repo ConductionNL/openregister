@@ -80,29 +80,67 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FileSettingsHandler::withCeiling() is the pure settings rewrite the handler itself uses.
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		try {
-			$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
-			if (is_array($stored) === false || self::holdsLegacyKey(settings: $stored) === false) {
-				return;
-			}
-
-			$migrated = FileSettingsHandler::withCeiling(fileSettings: $stored, source: $stored);
-			$this->appConfig->setValueString(AppIdentity::APP_ID, 'fileManagement', json_encode($migrated));
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[MigrateTextExtractionCeiling] Could not migrate the text extraction ceiling',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+		$migrated = $this->migrateStored();
+		if ($migrated === null) {
 			return;
 		}
 
 		$output->info(sprintf('Text extraction ceiling is now %d bytes.', $migrated[FileSettingsHandler::TEXT_EXTRACTION_KEY]['maxBytes']));
 	}//end run()
+
+	/**
+	 * Rewrite stored file settings that hold a replaced key into the ceiling.
+	 *
+	 * @return array<string, mixed>|null The migrated settings, or null when nothing was migrated.
+	 */
+	private function migrateStored(): ?array {
+		try {
+			$stored = $this->legacySettings();
+			if ($stored === null) {
+				return null;
+			}
+
+			return $this->writeCeiling(stored: $stored);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: '[MigrateTextExtractionCeiling] Could not migrate the text extraction ceiling',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end migrateStored()
+
+	/**
+	 * Store the settings with the replaced keys rewritten into the ceiling.
+	 *
+	 * @param array<string, mixed> $stored The stored file settings.
+	 *
+	 * @return array<string, mixed> The migrated settings.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FileSettingsHandler::withCeiling() is the pure settings rewrite the handler itself uses.
+	 */
+	private function writeCeiling(array $stored): array {
+		$migrated = FileSettingsHandler::withCeiling(fileSettings: $stored, source: $stored);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, 'fileManagement', json_encode($migrated));
+		return $migrated;
+	}//end writeCeiling()
+
+	/**
+	 * The stored file settings, when they still hold a replaced key.
+	 *
+	 * @return array<string, mixed>|null The stored settings, or null when there is nothing to migrate.
+	 */
+	private function legacySettings(): ?array {
+		$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
+		if (is_array($stored) === false || self::holdsLegacyKey(settings: $stored) === false) {
+			return null;
+		}
+
+		return $stored;
+	}//end legacySettings()
 
 	/**
 	 * Whether the settings hold one of the replaced keys.

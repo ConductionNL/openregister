@@ -106,8 +106,8 @@ final class H12InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBoundToTheClass(string $contract, string $class): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertTrue(is_a($class, $contract, true), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, NotificationsWiring::BINDINGS);
-		$this->assertSame($class, NotificationsWiring::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, NotificationsWiring::bindings());
+		$this->assertSame($class, NotificationsWiring::bindings()[$contract]);
 	}//end testTheInterfaceIsBoundToTheClass()
 
 	/**

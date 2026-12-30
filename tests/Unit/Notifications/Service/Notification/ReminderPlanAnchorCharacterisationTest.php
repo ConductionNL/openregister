@@ -66,7 +66,7 @@ class ReminderPlanAnchorCharacterisationTest extends TestCase {
 	public function testValuesThatHoldNoDateArmNothing(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00Z');
 		foreach ([null, 5, '', '   ', '2027-02-30', 'soon'] as $value) {
-			$decision = $this->plan()->decide(anchorValue: $value, stored: null, now: $now, calendar: null);
+			$decision = $this->plan()->at(now: $now, calendar: null)->decide(anchorValue: $value, stored: null);
 			self::assertSame(ReminderDecision::NO_ANCHOR, $decision->kind, var_export($value, true));
 		}
 	}
@@ -74,19 +74,19 @@ class ReminderPlanAnchorCharacterisationTest extends TestCase {
 	public function testADateWithoutATimeIsMidnightInTheCalendarZoneOrUtc(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00Z');
 
-		$utc = $this->plan()->decide(anchorValue: ' 2027-03-01 ', stored: null, now: $now, calendar: null);
+		$utc = $this->plan()->at(now: $now, calendar: null)->decide(anchorValue: ' 2027-03-01 ', stored: null);
 		self::assertSame('2027-03-02T00:00:00+00:00', $utc->dueAt?->format(DATE_ATOM));
 
-		$ams = $this->plan()->decide(anchorValue: '2027-03-01', stored: null, now: $now, calendar: self::amsterdam());
+		$ams = $this->plan()->at(now: $now, calendar: self::amsterdam())->decide(anchorValue: '2027-03-01', stored: null);
 		self::assertSame('2027-03-02T00:00:00+01:00', $ams->dueAt?->format(DATE_ATOM));
 
-		$time = $this->plan()->decide(anchorValue: '2027-03-01T10:00:00Z', stored: null, now: $now, calendar: null);
+		$time = $this->plan()->at(now: $now, calendar: null)->decide(anchorValue: '2027-03-01T10:00:00Z', stored: null);
 		self::assertSame('2027-03-02T10:00:00+00:00', $time->dueAt?->format(DATE_ATOM));
 	}
 
 	public function testTheSameAnchorKeepsTheStoredProgress(): void {
 		$stored   = new ReminderProgress(fingerprint: sha1('2027-03-01'), sent: 1);
-		$decision = $this->plan()->decide(anchorValue: '2027-03-01', stored: $stored, now: new DateTimeImmutable('2027-03-03T00:00:00Z'), calendar: null);
+		$decision = $this->plan()->at(now: new DateTimeImmutable('2027-03-03T00:00:00Z'), calendar: null)->decide(anchorValue: '2027-03-01', stored: $stored);
 
 		self::assertSame($stored, $decision->progress);
 		self::assertFalse($decision->rearmed);
@@ -95,7 +95,7 @@ class ReminderPlanAnchorCharacterisationTest extends TestCase {
 
 	public function testAMovedAnchorStartsTheCountOver(): void {
 		$stored   = new ReminderProgress(fingerprint: sha1('2027-03-01'), sent: 2);
-		$decision = $this->plan()->decide(anchorValue: '2027-04-01', stored: $stored, now: new DateTimeImmutable('2027-03-03T00:00:00Z'), calendar: null);
+		$decision = $this->plan()->at(now: new DateTimeImmutable('2027-03-03T00:00:00Z'), calendar: null)->decide(anchorValue: '2027-04-01', stored: $stored);
 
 		self::assertNotSame($stored, $decision->progress);
 		self::assertSame(0, $decision->progress?->sent);
@@ -105,14 +105,14 @@ class ReminderPlanAnchorCharacterisationTest extends TestCase {
 
 	public function testEverySentReminderIsDoneWithoutRearming(): void {
 		$stored   = new ReminderProgress(fingerprint: sha1('2027-03-01'), sent: 2);
-		$decision = $this->plan()->decide(anchorValue: '2027-03-01', stored: $stored, now: new DateTimeImmutable('2027-03-03T00:00:00Z'), calendar: null);
+		$decision = $this->plan()->at(now: new DateTimeImmutable('2027-03-03T00:00:00Z'), calendar: null)->decide(anchorValue: '2027-03-01', stored: $stored);
 
 		self::assertSame(ReminderDecision::DONE, $decision->kind);
 		self::assertFalse($decision->rearmed);
 	}
 
 	public function testDueExactlyAtTheMomentIsDue(): void {
-		$decision = $this->plan()->decide(anchorValue: '2027-03-01', stored: null, now: new DateTimeImmutable('2027-03-02T00:00:00Z'), calendar: null);
+		$decision = $this->plan()->at(now: new DateTimeImmutable('2027-03-02T00:00:00Z'), calendar: null)->decide(anchorValue: '2027-03-01', stored: null);
 
 		self::assertSame(ReminderDecision::DUE, $decision->kind);
 	}

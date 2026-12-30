@@ -33,16 +33,24 @@ use OCA\OpenRegister\Service\PropertyRbacRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * The spec's "Conditional FLS with organisation matching" with its own names.
- *
- * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
- * @covers \OCA\OpenRegister\Service\ConditionMatcher
  */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 final class PropertyRbacHandlerOrganisationConditionTest extends TestCase {
 
 	/**

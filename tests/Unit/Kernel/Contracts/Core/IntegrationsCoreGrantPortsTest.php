@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Controller\Support\FederationControllerServices;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
@@ -45,7 +45,7 @@ final class IntegrationsCoreGrantPortsTest extends TestCase {
 	}
 
 	public function testTheFederationServicesCarryThePortNotTheClass(): void {
-		$this->assertSame(SharedObjectPropertiesInterface::class, $this->parameterType(FederationControllerServices::class, 'creatorProperties'));
+		$this->assertSame(SharedObjectPropertiesInterface::class, $this->parameterType(FederationSharePrincipals::class, 'creatorProperties'));
 	}
 
 	public function testTheAgentScopeAsksTheGrantsPortForAgentUse(): void {

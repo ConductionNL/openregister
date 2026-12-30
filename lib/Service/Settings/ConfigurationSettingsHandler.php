@@ -23,13 +23,10 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use RuntimeException;
-use InvalidArgumentException;
 
 /**
  * Handler for configuration settings operations.
@@ -48,55 +45,17 @@ use InvalidArgumentException;
  *
  * @link https://www.OpenRegister.nl
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Configuration management requires comprehensive settings methods
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex configuration validation and transformation logic
  */
 class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
 
 	/**
-	 * The JSON settings sections and the default of every key in them.
+	 * The app config key of the photo GPS switch; PhotoExifCache reads the same key.
 	 *
-	 * Multitenancy is enabled by default, for proper data isolation.
-	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var string
 	 */
-	private const SECTION_DEFAULTS = [
-		'rbac' => [
-			'enabled' => true,
-			'anonymousGroup' => 'public',
-			'defaultNewUserGroup' => 'viewer',
-			'defaultObjectOwner' => '',
-			'adminOverride' => true,
-		],
-		'multitenancy' => [
-			'enabled' => true,
-			'defaultUserTenant' => '',
-			'defaultObjectTenant' => '',
-			'publishedObjectsBypassMultiTenancy' => false,
-			'adminOverride' => true,
-		],
-		'retention' => self::RETENTION_PERIOD_DEFAULTS,
-		'organisation' => [
-			'default_organisation' => null,
-			'auto_create_default_organisation' => true,
-		],
-	];
-
-	/**
-	 * The flow engine switches: settings field => [app config key, default].
-	 *
-	 * These are administrator settings, deliberately: whether every hop is
-	 * audit-trailed is instance policy, not a per-user preference. Auditing is
-	 * write volume (one entry per node per run) and the step rows already
-	 * carry the operational history, so it is opt-in.
-	 *
-	 * @var array<string, array{0: string, 1: bool}>
-	 */
-	private const FLOW_SWITCHES = [
-		'auditEnabled' => ['flow_audit_enabled', false],
-		'killSwitch' => ['flow_kill_switch', false],
-	];
+	private const PHOTOS_STRIP_GPS_KEY = 'photos.stripGps';
 
 	/**
 	 * Constructor for ConfigurationSettingsHandler
@@ -174,7 +133,7 @@ class ConfigurationSettingsHandler {
 	 */
 	public function getSettings(): array {
 		try {
-			return $this->accessSettings() + $this->operationalSettings();
+			return $this->accessSettings() + $this->operationalSettings() + $this->photoSettings();
 		} catch (Exception $e) {
 			throw new RuntimeException('Failed to retrieve settings: ' . $e->getMessage());
 		}
@@ -219,15 +178,20 @@ class ConfigurationSettingsHandler {
 					ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
 				),
 			],
-			'audit' => [
-				'readEventsVisibleTo' => $this->support->auditSettings?->readEventGroups(
-					raw: $this->appConfig->getValueString(AppIdentity::APP_ID, AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY, '[]')
-				) ?? [],
-				// REQ-HSA-011: how long administrative audit rows are kept.
-				'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
-			],
+			'audit' => $this->auditSection()->read(),
 		];
 	}//end operationalSettings()
+
+	/**
+	 * The photos section: whether GPS is dropped from a photo's cached EXIF, off by default.
+	 *
+	 * @return array{photos: array{stripGps: bool}}
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function photoSettings(): array {
+		return ['photos' => ['stripGps' => $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false)]];
+	}//end photoSettings()
 
 	/**
 	 * The blob migration progress as stored by the migration job.
@@ -244,7 +208,7 @@ class ConfigurationSettingsHandler {
 	}//end blobMigrationStatus()
 
 	/**
-	 * The flow engine settings: run history retention and the switches in FLOW_SWITCHES.
+	 * The flow engine settings: run history retention and the flow switches in configuration-settings-defaults.json.
 	 *
 	 * @return array<string, int|bool>
 	 */
@@ -252,7 +216,7 @@ class ConfigurationSettingsHandler {
 		$flow = [
 			'retentionDays' => (int)$this->appConfig->getValueString(AppIdentity::APP_ID, 'flow_run_retention_days', '31'),
 		];
-		foreach (self::FLOW_SWITCHES as $field => [$key, $default]) {
+		foreach (self::defaults(table: 'flowSwitches') as $field => [$key, $default]) {
 			$flow[$field] = $this->appConfig->getValueBool(AppIdentity::APP_ID, $key, $default);
 		}
 
@@ -262,29 +226,29 @@ class ConfigurationSettingsHandler {
 	/**
 	 * A stored JSON section over its defaults, or the defaults when nothing is stored.
 	 *
-	 * @param string $key The app config key, one of SECTION_DEFAULTS.
+	 * @param string $key The app config key, see sectionDefaults().
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function storedSection(string $key): array {
 		$stored = $this->appConfig->getValueString(AppIdentity::APP_ID, $key, '');
 		if (empty($stored) === true) {
-			return self::SECTION_DEFAULTS[$key];
+			return $this->sectionDefaults(key: $key);
 		}
 
-		return $this->overDefaults(defaults: self::SECTION_DEFAULTS[$key], values: json_decode($stored, true));
+		return $this->overDefaults(defaults: $this->sectionDefaults(key: $key), values: json_decode($stored, true));
 	}//end storedSection()
 
 	/**
 	 * Store a section as JSON, every default key taken from the given values when set there.
 	 *
-	 * @param string $key    The app config key, one of SECTION_DEFAULTS.
+	 * @param string $key    The app config key, see sectionDefaults().
 	 * @param mixed  $values The submitted section.
 	 *
 	 * @return array<string, mixed> The stored section.
 	 */
 	private function storeSection(string $key, $values): array {
-		$section = $this->overDefaults(defaults: self::SECTION_DEFAULTS[$key], values: $values);
+		$section = $this->overDefaults(defaults: $this->sectionDefaults(key: $key), values: $values);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, $key, json_encode($section));
 
 		return $section;
@@ -433,18 +397,16 @@ class ConfigurationSettingsHandler {
 	 */
 	private function storeSubmittedSections(array $data): void {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
-		$retention = $this->submittedAdministrativeRetention(audit: $data['audit'] ?? null);
+		$audit     = $this->auditSection();
+		$retention = $audit->submittedRetention(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
 		}
 
-		$this->storePartyCap(party: $data['party'] ?? null);
-		$this->storeFlowSettings(flow: $data['flow'] ?? null);
-		$this->storeAuditSettings(audit: $data['audit'] ?? null);
-		if ($retention !== null) {
-			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $retention);
-		}
+		$this->storeEngineSections(data: $data);
+		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
+		$audit->storeRetention(period: $retention);
 
 		foreach (['multitenancy', 'retention'] as $key) {
 			if (($data[$key] ?? null) !== null) {
@@ -452,6 +414,45 @@ class ConfigurationSettingsHandler {
 			}
 		}
 	}//end storeSubmittedSections()
+
+	/**
+	 * Store the party cap, the flow engine settings and the photo settings a save carries.
+	 *
+	 * @param array<string, mixed> $data The submitted settings.
+	 *
+	 * @return void
+	 */
+	private function storeEngineSections(array $data): void {
+		$this->storePartyCap(party: $data['party'] ?? null);
+		$this->storeFlowSettings(flow: $data['flow'] ?? null);
+		$this->storePhotoSettings(photos: $data['photos'] ?? null);
+	}//end storeEngineSections()
+
+	/**
+	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.
+	 *
+	 * The value is read as a boolean the way a form sends one (true, "false", "0",
+	 * "on"...). Anything else is refused rather than stored: a plain `(bool)` cast
+	 * would read the text "false" as on.
+	 *
+	 * @param mixed $photos The submitted photos section; null stores nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function storePhotoSettings($photos): void {
+		if (is_array($photos) === false || array_key_exists('stripGps', $photos) === false) {
+			return;
+		}
+
+		$stripGps = filter_var($photos['stripGps'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		if (is_bool($stripGps) === false) {
+			return;
+		}
+
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $stripGps);
+	}//end storePhotoSettings()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than
@@ -496,71 +497,19 @@ class ConfigurationSettingsHandler {
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'flow_run_retention_days', (string)$days);
 		}
 
-		foreach (self::FLOW_SWITCHES as $field => [$key, $default]) {
+		foreach (self::defaults(table: 'flowSwitches') as $field => [$key, $default]) {
 			$this->appConfig->setValueBool(AppIdentity::APP_ID, $key, (bool)($flow[$field] ?? $default));
 		}
 	}//end storeFlowSettings()
 
 	/**
-	 * The administrative audit retention a save carries, validated; null when it carries none.
+	 * The `audit` block of the settings, over this handler's app config and audit module.
 	 *
-	 * @param mixed $audit The submitted `audit` block.
-	 *
-	 * @return string|null The ISO 8601 duration to store.
-	 *
-	 * @throws \InvalidArgumentException When the period is not text or not an ISO 8601 duration.
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministrativeRetentionPeriod is a stateless helper over its arguments; there is nothing to inject.
+	 * @return AuditSettingsSection
 	 */
-	private function submittedAdministrativeRetention($audit): ?string {
-		if (is_array($audit) === false || array_key_exists('administrativeRetention', $audit) === false || $audit['administrativeRetention'] === null) {
-			return null;
-		}
-
-		if (is_string($audit['administrativeRetention']) === false) {
-			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
-		}
-
-		$period = trim($audit['administrativeRetention']);
-		AdministrativeRetentionPeriod::interval(period: $period);
-
-		return $period;
-	}//end submittedAdministrativeRetention()
-
-	/**
-	 * Store which groups see who read a record, as a JSON list of group ids.
-	 *
-	 * Only a submitted list is written: an `audit` block without one leaves the
-	 * stored value as it is, so a save that does not concern it cannot widen or
-	 * narrow it. Blank and non-text entries are dropped and each group is kept
-	 * once; an empty list means only administrators see read entries.
-	 *
-	 * @param mixed $audit The submitted `audit` block.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
-	 */
-	private function storeAuditSettings($audit): void {
-		if (is_array($audit) === false || is_array($audit['readEventsVisibleTo'] ?? null) === false) {
-			return;
-		}
-
-		$groups = [];
-		foreach ($audit['readEventsVisibleTo'] as $group) {
-			if (is_string($group) === true && trim($group) !== '') {
-				$groups[] = trim($group);
-			}
-		}
-
-		$this->appConfig->setValueString(
-			AppIdentity::APP_ID,
-			AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY,
-			(string)json_encode(array_values(array_unique($groups)))
-		);
-	}//end storeAuditSettings()
+	private function auditSection(): AuditSettingsSection {
+		return new AuditSettingsSection(appConfig: $this->appConfig, auditSettings: $this->support->auditSettings);
+	}//end auditSection()
 
 	/**
 	 * Get focused RBAC settings only
@@ -862,14 +811,59 @@ class ConfigurationSettingsHandler {
 	 * @return array Version info with name, version, description, author, licence, timestamp, and date.
 	 */
 	private static function versionInfoOf(?array $appInfo): array {
-		return [
-			'version' => ($appInfo['version'] ?? null) ?? 'unknown',
-			'name' => ($appInfo['name'] ?? null) ?? 'OpenRegister',
-			'description' => ($appInfo['description'] ?? null) ?? '',
-			'author' => ($appInfo['author'] ?? null) ?? 'Conduction',
-			'licence' => ($appInfo['licence'] ?? null) ?? 'EUPL-1.2',
-			'timestamp' => time(),
-			'date' => date('Y-m-d H:i:s'),
-		];
+		$given = array_filter(
+			array: array_intersect_key((array) $appInfo, self::defaults(table: 'versionInfo')),
+			callback: static fn (mixed $value): bool => $value !== null
+		);
+
+		return array_merge(
+			self::defaults(table: 'versionInfo'),
+			$given,
+			['timestamp' => time(), 'date' => date('Y-m-d H:i:s')]
+		);
 	}//end versionInfoOf()
+	/**
+	 * The defaults of one JSON settings section.
+	 *
+	 * Multitenancy is enabled by default, for proper data isolation. The
+	 * retention section's defaults are the trait's RETENTION_PERIOD_DEFAULTS;
+	 * the others are read from configuration-settings-defaults.json.
+	 *
+	 * @param string $key The section's key: rbac, multitenancy, retention or organisation
+	 *
+	 * @return array<string, mixed> Every key of the section with its default
+	 */
+	private function sectionDefaults(string $key): array {
+		if ($key === 'retention') {
+			return self::RETENTION_PERIOD_DEFAULTS;
+		}
+
+		return self::defaults(table: 'sections')[$key];
+	}//end sectionDefaults()
+
+	/**
+	 * One of the default tables, read once per process from
+	 * configuration-settings-defaults.json beside this class.
+	 *
+	 * - `versionInfo`: the version info fields an app info block may give, with
+	 *   the value each takes when it gives none.
+	 * - `sections`: the JSON settings sections (other than retention) and the
+	 *   default of every key in them.
+	 * - `flowSwitches`: the flow engine switches, as settings field => [app
+	 *   config key, default]. These are administrator settings, deliberately:
+	 *   whether every hop is audit-trailed is instance policy, not a per-user
+	 *   preference. Auditing is write volume (one entry per node per run) and
+	 *   the step rows already carry the operational history, so it is opt-in.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<string, mixed> The table
+	 */
+	private static function defaults(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/configuration-settings-defaults.json'), true, 4, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end defaults()
+
 }//end class

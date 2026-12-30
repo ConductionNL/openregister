@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCA\OpenRegister\Service\Object\ContentSearchGuards;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchReach;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\MetadataArmPage;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -173,7 +174,7 @@ class ContentSearchHandlerTest extends TestCase {
 	/**
 	 * Two objects in different register/schema tables share the numeric id 42; a word only B's chunk holds finds B.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 *
 	 * @return void
 	 */
@@ -547,7 +548,7 @@ class ContentSearchHandlerTest extends TestCase {
 			->willReturn(['results' => [], 'total' => 0]);
 
 		$this->handler->widen(
-			widening: new ContentSearchWidening(query: ['_search' => 'q', '_registers' => [4], '_schemas' => [9, 10], '_page' => 3, '_limit' => 5, '_content_search' => true, '_facetable' => true], page: new MetadataArmPage(results: [], total: 10, limit: 5, offset: 10), activeOrgUuid: 'org-1'),
+			widening: new ContentSearchWidening(query: ['_search' => 'q', '_registers' => [4], '_schemas' => [9, 10], '_page' => 3, '_limit' => 5, '_content_search' => true, '_facetable' => true], page: new MetadataArmPage(results: [], total: 10, limit: 5, offset: 10), reach: new ContentSearchReach(activeOrgUuid: 'org-1')),
 			guards: new ContentSearchGuards(rbac: false, multitenancy: false)
 		);
 	}//end testTheOverlapProbeIsTheSameQueryRestrictedToTheCandidatesWithoutPaging()
@@ -705,7 +706,7 @@ class ContentSearchHandlerTest extends TestCase {
 			widening: new ContentSearchWidening(
 				query: ['_search' => 'quarterly report'],
 				page: new MetadataArmPage(results: [], total: 0, limit: 20),
-				ids: ['obj-uuid-43']
+				reach: new ContentSearchReach(ids: ['obj-uuid-43'])
 			)
 		);
 
@@ -731,7 +732,7 @@ class ContentSearchHandlerTest extends TestCase {
 			widening: new ContentSearchWidening(
 				query: ['_search' => 'quarterly report'],
 				page: new MetadataArmPage(results: [], total: 0, limit: 20),
-				ids: []
+				reach: new ContentSearchReach(ids: [])
 			)
 		);
 

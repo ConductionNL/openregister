@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Rbac\ReachRevocationLog;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachSources;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,18 +44,13 @@ use RuntimeException;
 /**
  * A revocation that cannot finish names what it could not remove, and never
  * reports a partial act as a whole one.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ReachRevocationService
- * @uses \OCA\OpenRegister\Db\DelegationGrant
- * @uses \OCA\OpenRegister\Service\Rbac\ReachRevocationLog
- * @uses \OCA\OpenRegister\Service\Rbac\ReachSources
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\DelegationGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\ReachRevocationLog
- * @uses   \OCA\OpenRegister\Service\Rbac\ReachSources
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AuthorizationChange
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ReachRevocationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReachRevocationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReachSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
 class ReachRevocationServiceFailureTest extends TestCase {
 
 	/**

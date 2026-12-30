@@ -41,30 +41,30 @@ use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\LockHandler
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
- * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
- * @uses \OCA\OpenRegister\Service\Object\LockStores
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Contract\UnlockRequest
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\UnlockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class LockHandlerAccessGoldenTest extends TestCase {
 
 	private const OBJ = 'obj-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
@@ -240,10 +240,10 @@ final class LockHandlerAccessGoldenTest extends TestCase {
 	 */
 	private function handler(?string $caller, array|string $auth, ?array $groups, ObjectEntity $object): LockHandler {
 		$magic = $this->createMock(MagicMapper::class);
-		$magic->method('findAcrossAllSources')->willReturn(
+		$magic->method('findAcross')->willReturn(
 			['object' => $object, 'register' => new Register(), 'schema' => new Schema()]
 		);
-		$magic->method('unlockObjectEntity')->willReturn($object);
+		$magic->method('unlockIn')->willReturn($object);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn ($uid): bool => $uid === self::ADMIN);

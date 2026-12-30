@@ -29,18 +29,18 @@ use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCA\OpenRegister\Service\Task\TaskSeeds;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskAudit
- * @uses   \OCA\OpenRegister\Service\Task\TaskSeeds
- * @uses   \OCA\OpenRegister\Service\Task\TaskSeedRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
 class ExampleSetTaskClaimTest extends TestCase {
 
 	/**
@@ -54,13 +54,7 @@ class ExampleSetTaskClaimTest extends TestCase {
 	private function claim(TaskAuditMapperInterface $mapper, Task $task = new Task()): ExampleSetTaskClaim {
 		$tasks = $this->createMock(TaskMapper::class);
 		$tasks->method('findByUuid')->willReturn($task);
-		$seeds = new TaskSeeds(
-			tasks: $this->createMock(TaskServiceInterface::class),
-			mapper: $tasks,
-			audit: $mapper,
-			calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class),
-			runs: $this->createMock(FlowRunSeeds::class)
-		);
+		$seeds = new TaskSeeds(tasks: $this->createMock(TaskServiceInterface::class), rows: new \OCA\OpenRegister\Service\Task\TaskSeedRows(mapper: $tasks, audit: $mapper, calendar: $this->createMock(TaskCalendarCopyRemoverInterface::class)), runs: $this->createMock(FlowRunSeeds::class));
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(TaskSeedInterface::class)->willReturn($seeds);
 		return new ExampleSetTaskClaim($container);

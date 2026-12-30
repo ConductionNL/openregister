@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
 class ExampleSetArchivalWriteTest extends TestCase {
 
 	/**

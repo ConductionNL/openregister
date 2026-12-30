@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Settings;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,10 +37,9 @@ use PHPUnit\Framework\TestCase;
  * (ReferentialIntegrityService indexes nothing else), so destroying the
  * source object can never take its proof with it.
  *
- * @coversNothing
- *
  * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
  */
+#[CoversNothing]
 class EdepotTransferRegisterJsonTest extends TestCase {
 
 	/** @var array<string, mixed> */

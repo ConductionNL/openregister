@@ -44,6 +44,8 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -51,19 +53,17 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ScheduledReportService
- * @uses   \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\ScheduledReportDelivery
- * @uses   \OCA\OpenRegister\Service\ScheduledReportExporters
- * @uses   \OCA\OpenRegister\Service\ScheduledReportOwnerServices
- * @uses   \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses   \OCA\OpenRegister\Service\ScheduledReportStores
- * @uses \OCA\OpenRegister\Db\ExportProfile
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportExporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportOwnerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ScheduledReportStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ScheduledReportServiceFilenameTest extends TestCase {
 
 	private IRootFolder&MockObject $rootFolder;

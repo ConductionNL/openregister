@@ -113,6 +113,40 @@ interface DataSubjectRequestServiceInterface {
 	public function findSubjectData(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array;
 
 	/**
+	 * Every object the subject appears in, loaded as an entity rather than as json.
+	 *
+	 * The same discovery as findSubjectData, for a caller that has to ask the
+	 * object something (a hold, a schema, a destruction scope): the erasure
+	 * preview and the erasure runner.
+	 *
+	 * @param SubjectQuery $query        The subject value, optional GdprEntity type and match mode.
+	 * @param bool         $rbac         Apply RBAC scoping (default true).
+	 * @param bool         $multitenancy Apply tenant scoping (default true).
+	 *
+	 * @return array<int, array{object: ObjectEntity, gdprEntities: array, subjectFields: array}> The loaded hits.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 */
+	public function findSubjectObjects(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array;
+
+	/**
+	 * Pseudonymise one already-loaded object, through the audited write path.
+	 *
+	 * The per-object half of erase(), for a caller that already decided which
+	 * objects to pseudonymise.
+	 *
+	 * @param SubjectMatch $match     The object to scrub and the GdprEntity hits that triggered inclusion.
+	 * @param string       $subjectId Subject identifier value.
+	 *
+	 * @return array<string, mixed>|null The persisted envelope, or null on failure.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
+	 */
+	public function pseudonymiseObject(SubjectMatch $match, string $subjectId): ?array;
+
+	/**
 	 * Rectify a single object's fields for the subject (art-16).
 	 *
 	 * RBAC + tenant scoped object load. Refuses if the object is in an

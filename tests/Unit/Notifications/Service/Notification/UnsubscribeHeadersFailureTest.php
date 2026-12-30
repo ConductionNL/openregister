@@ -20,13 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders::class)]
 final class UnsubscribeHeadersFailureTest extends TestCase {
 
 	public function testAMailObjectThatThrowsSendsWithTheBodyLinkOnly(): void {

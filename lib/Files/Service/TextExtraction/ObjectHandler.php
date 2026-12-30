@@ -342,14 +342,25 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 			'language_level' => null,
 			'language_confidence' => null,
 			'detection_method' => null,
-			'metadata' => [
-				'uuid' => $object->getUuid(),
-				'schema_id' => $object->getSchema(),
-				'register_id' => $object->getRegister(),
-				'version' => $object->getVersion(),
-			],
+			'metadata' => self::metadataOf(object: $object),
 		];
 	}//end objectFields()
+
+	/**
+	 * The metadata of the extraction result: which object, in which schema and register, at which version.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{uuid: mixed, schema_id: mixed, register_id: mixed, version: mixed}
+	 */
+	private static function metadataOf(ObjectEntity $object): array {
+		return [
+			'uuid' => $object->getUuid(),
+			'schema_id' => $object->getSchema(),
+			'register_id' => $object->getRegister(),
+			'version' => $object->getVersion(),
+		];
+	}//end metadataOf()
 
 	/**
 	 * Check if object needs extraction.
@@ -503,7 +514,7 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 	 *
 	 * @return string|null The line, or null for any other value.
 	 */
-	private function scalarText(mixed $value, string $contextKey): ?string {
+	private function scalarText(mixed $value, string $contextKey): string|null {
 		if (is_string($value) === true && trim($value) !== '') {
 			return "{$contextKey}: {$value}";
 		}

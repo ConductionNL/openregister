@@ -21,9 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolverInterface;
 use OCA\OpenRegister\Service\Search\SearchResultDeclaration;
-use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
+use OCA\OpenRegister\Service\Schemas\SchemaLinkAndConsentValidators;
 
 /**
  * Save-time checks of annotations whose faults are silent later, so the save refuses them.
@@ -58,7 +59,7 @@ final class RecordAnnotationRefusals {
 	public function checkExternalLinks(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ExternalLinkResolverInterface::ANNOTATION);
 		if ($annotation->hasValue() === true) {
-			$annotation->faults()->refuseWith(messages: SchemaDeclarationValidators::externalLinks()->validate($annotation->shape()));
+			$annotation->faults()->refuseWith(messages: SchemaLinkAndConsentValidators::externalLinks()->validate($annotation->shape()));
 		}
 	}//end checkExternalLinks()
 
@@ -85,4 +86,36 @@ final class RecordAnnotationRefusals {
 			)
 		);
 	}//end checkSearchResult()
+
+	/**
+	 * Refuse a malformed `x-openregister-processing` annotation at save.
+	 *
+	 * Both faults are silent later: `logReads` is read as `=== true`, so the
+	 * string "yes" quietly switches read logging off, and a legal basis outside
+	 * the Art. 6 vocabulary is dropped by the catalogue seeder, leaving the
+	 * activity without a lawful basis. The legacy `x-openregister-processing-activity`
+	 * string is another key and is not checked here.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When the annotation is not an object, `logReads` is not a boolean or a catalogue entry names an unknown legal basis.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-apps-must-contribute-processing-activities-and-attribution-declaratively-via-x-openregister-processing-or-pa-2
+	 */
+	public function checkProcessing(Schema $schema): void {
+		$annotation = new SchemaAnnotation(schema: $schema, key: 'x-openregister-processing');
+		if ($annotation->hasValue() === false) {
+			return;
+		}
+
+		if ($annotation->isBlock() === false) {
+			$annotation->faults()->refuseWith(messages: ['It must be an object.']);
+			return;
+		}
+
+		$messages = (new ProcessingAnnotationValidator())->faults(block: $annotation->block());
+		$annotation->faults()->refuseWith(messages: $messages);
+	}//end checkProcessing()
 }//end class

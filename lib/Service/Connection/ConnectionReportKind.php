@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Service\Connection;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthOptions;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 
 /**
@@ -35,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
  *
  * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
  */
-class ConnectionReportKind {
+class ConnectionReportKind implements ConnectionHealthReportInterface {
 
 	/**
 	 * The kind of an object export, the default.
@@ -52,17 +54,17 @@ class ConnectionReportKind {
 	 *
 	 * @var array<int, string>
 	 */
-	public const KINDS = [self::EXPORT, self::CONNECTION_HEALTH, ScheduledReportInterface::KIND_REPORT_TEMPLATE];
+	public const KINDS = ConnectionHealthOptions::KINDS;
 
 	/**
 	 * The lookback when none is given, in hours.
 	 */
-	public const DEFAULT_LOOKBACK_HOURS = 24;
+	public const DEFAULT_LOOKBACK_HOURS = ConnectionHealthOptions::DEFAULT_LOOKBACK_HOURS;
 
 	/**
 	 * The run record of a quiet day under onlyWhenAttention.
 	 */
-	public const QUIET_DAY = 'Nothing needed attention; no mail sent';
+	public const QUIET_DAY = ConnectionHealthOptions::QUIET_DAY;
 
 	/**
 	 * Constructor.
@@ -88,25 +90,7 @@ class ConnectionReportKind {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public static function options(mixed $options): array {
-		if ($options === null) {
-			$options = [];
-		}
-
-		if (is_array($options) === false) {
-			throw new InvalidArgumentException('options must be an object.');
-		}
-
-		$quietDays = ($options['onlyWhenAttention'] ?? false);
-		if (is_bool($quietDays) === false) {
-			throw new InvalidArgumentException('options.onlyWhenAttention must be true or false.');
-		}
-
-		$lookback = ($options['lookbackHours'] ?? self::DEFAULT_LOOKBACK_HOURS);
-		if (is_int($lookback) === false || $lookback < 1 || $lookback > 168) {
-			throw new InvalidArgumentException('options.lookbackHours must be a whole number from 1 to 168.');
-		}
-
-		return ['onlyWhenAttention' => $quietDays, 'lookbackHours' => $lookback];
+		return ConnectionHealthOptions::normalise(options: $options);
 	}//end options()
 
 	/**
@@ -121,6 +105,7 @@ class ConnectionReportKind {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
+	#[\Override]
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);
 		$report = $this->builder->build(lookbackHours: $options['lookbackHours'], now: $now);

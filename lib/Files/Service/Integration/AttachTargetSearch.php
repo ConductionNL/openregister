@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
 use Psr\Log\LoggerInterface;
@@ -48,33 +49,45 @@ use Throwable;
 class AttachTargetSearch {
 
 	/**
-	 * The rule that decides what may be offered.
+	 * The rule that decides what may be offered; stateless, so the search builds it.
 	 *
 	 * @var AttachTargetFilter
 	 */
 	private readonly AttachTargetFilter $filter;
 
 	/**
+	 * The registers.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * The schemas.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemaMapper;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface    $registerMapper The registers.
-	 * @param SchemaMapperInterface      $schemaMapper   The schemas.
-	 * @param SchemaWriteRightsInterface $permissions    The platform's verdict on who may change what.
-	 * @param ObjectOperationsInterface  $objects        The object search.
-	 * @param LoggerInterface            $logger         The logger.
-	 * @param AttachTargetFilter|null    $filter         The offer rule.
+	 * @param RegisterSchemaCatalogInterface $catalog     The register and schema mappers.
+	 * @param SchemaWriteRightsInterface     $permissions The platform's verdict on who may change what.
+	 * @param ObjectOperationsInterface      $objects     The object search.
+	 * @param LoggerInterface                $logger      The logger.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly SchemaMapperInterface $schemaMapper,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly SchemaWriteRightsInterface $permissions,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
-		?AttachTargetFilter $filter = null,
 	) {
-		$this->filter = ($filter ?? new AttachTargetFilter());
+		$this->registerMapper = $catalog->registers();
+		$this->schemaMapper = $catalog->schemas();
+		$this->filter = new AttachTargetFilter();
 	}//end __construct()
 
 	/**

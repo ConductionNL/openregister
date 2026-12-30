@@ -35,7 +35,7 @@ final class RenderTranslations {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TranslationHandler               $translationHandler       Resolves translatable properties.
+	 * @param TranslationHandlerInterface               $translationHandler       Resolves translatable properties.
 	 * @param TranslationCompletenessInterface $translationStatus        Per-object translation completeness.
 	 * @param TranslationRowStatusInterface    $translationMapper        The status of a stored translation.
 	 * @param RequestLanguagesInterface        $languageService          The request's negotiated languages.
@@ -43,7 +43,7 @@ final class RenderTranslations {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function __construct(
-		public readonly TranslationHandler $translationHandler,
+		public readonly TranslationHandlerInterface $translationHandler,
 		public readonly TranslationCompletenessInterface $translationStatus,
 		public readonly TranslationRowStatusInterface $translationMapper,
 		public readonly RequestLanguagesInterface $languageService,

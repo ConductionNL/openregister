@@ -51,7 +51,7 @@ class CaseRepetitionTest extends TestCase {
 	 */
 	private array $causes = [];
 
-	private function repetition(): CaseRepetition {
+	private function caseRepetition(): CaseRepetition {
 		$items = $this->createMock(CaseItemMapperInterface::class);
 		$items->method('insert')->willReturnCallback(
 			function (CaseItem $row): CaseItem {
@@ -89,7 +89,7 @@ class CaseRepetitionTest extends TestCase {
 	}
 
 	public function testACompletedRepeatingItemGrowsItsNextRealisation(): void {
-		$made = $this->repetition()->repeat(new CasePlanTree([$this->row(1, CaseItem::STATE_COMPLETED, 1)]));
+		$made = $this->caseRepetition()->repeat(new CasePlanTree([$this->row(1, CaseItem::STATE_COMPLETED, 1)]));
 
 		$this->assertSame(1, $made);
 		$this->assertCount(1, $this->inserted);
@@ -110,9 +110,9 @@ class CaseRepetitionTest extends TestCase {
 				$this->row(1, CaseItem::STATE_COMPLETED, 3),
 			]
 		);
-		$this->assertSame(0, $this->repetition()->repeat($tree));
-		$this->assertSame(0, $this->repetition()->repeat(new CasePlanTree([$this->row(2, CaseItem::STATE_ACTIVE, 1)])));
-		$this->assertSame(0, $this->repetition()->repeat(new CasePlanTree([$this->row(3, CaseItem::STATE_COMPLETED, 1, null)])));
+		$this->assertSame(0, $this->caseRepetition()->repeat($tree));
+		$this->assertSame(0, $this->caseRepetition()->repeat(new CasePlanTree([$this->row(2, CaseItem::STATE_ACTIVE, 1)])));
+		$this->assertSame(0, $this->caseRepetition()->repeat(new CasePlanTree([$this->row(3, CaseItem::STATE_COMPLETED, 1, null)])));
 		$this->assertSame([], $this->inserted);
 	}
 
@@ -124,7 +124,7 @@ class CaseRepetitionTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(0, $this->repetition()->repeat($tree));
+		$this->assertSame(0, $this->caseRepetition()->repeat($tree));
 		$this->assertSame([], $this->inserted);
 	}
 }

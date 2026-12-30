@@ -20,24 +20,18 @@
 
 namespace OCA\OpenRegister\Search\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
-use OCA\OpenRegister\Search\Controller\Support\ViewEdits;
 use OCA\OpenRegister\Search\Controller\Support\ViewPaging;
-use OCA\OpenRegister\Search\Controller\Support\ViewPatch;
 use OCA\OpenRegister\Search\Controller\Support\ViewResponses;
-use OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks;
+use OCA\OpenRegister\Search\Controller\Support\ViewWrites;
 use OCA\OpenRegister\Search\Db\View;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\CalendarRange;
-use OCA\OpenRegister\Search\Service\ViewPresentationService;
-use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 
 /**
  * Controller for managing saved search views
@@ -60,27 +54,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 class ViewsController extends Controller {
 
 	/**
-	 * The view service for managing views
-	 *
-	 * @var ViewService
-	 */
-	private ViewService $viewService;
-
-	/**
-	 * The view presentation service for kanban/calendar board data
-	 *
-	 * @var ViewPresentationService
-	 */
-	private ViewPresentationService $viewPresentation;
-
-	/**
-	 * Who is asking, and how far they reach over views.
-	 *
-	 * @var ViewerReachInterface
-	 */
-	private ViewerReachInterface $viewers;
-
-	/**
 	 * The error answers of the saved-views API.
 	 *
 	 * @var ViewResponses
@@ -95,18 +68,18 @@ class ViewsController extends Controller {
 	private ViewPaging $paging;
 
 	/**
-	 * The checks a view write passes before it is stored.
+	 * The create, update and patch paths.
 	 *
-	 * @var ViewWriteChecks
+	 * @var ViewWrites
 	 */
-	private ViewWriteChecks $checks;
+	private ViewWrites $writes;
 
 	/**
-	 * Builds the edit a view write stores.
+	 * The controller's injected services.
 	 *
-	 * @var ViewEdits
+	 * @var ViewsControllerServices
 	 */
-	private ViewEdits $edits;
+	private ViewsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -117,42 +90,11 @@ class ViewsController extends Controller {
 	public function __construct(IRequest $request, ViewsControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->viewService      = $services->viewService;
-		$this->viewPresentation = $services->viewPresentation;
-		$this->viewers          = $services->viewers;
 		$this->responses        = new ViewResponses(logger: $services->logger);
 		$this->paging           = new ViewPaging();
-		$this->checks           = new ViewWriteChecks(viewers: $services->viewers, responses: $this->responses);
-		$this->edits            = new ViewEdits(alerts: $services->alerts);
+		$this->services         = $services;
+		$this->writes           = new ViewWrites(services: $services, responses: $this->responses, request: $request);
 	}//end __construct()
-
-	/**
-	 * The view behind an id when it reaches this caller (owned, shared with a
-	 * group, public, or admin); anything else is the 404 of a missing view.
-	 *
-	 * @param string $id     The view id.
-	 * @param string $userId The caller.
-	 *
-	 * @return View The view.
-	 *
-	 * @throws DoesNotExistException When the view does not reach this caller.
-	 *
-	 * @spec openspec/specs/saved-search-views/spec.md
-	 */
-	private function requireReachableView(string $id, string $userId): View {
-		$view  = $this->viewService->findById(id: $id);
-		$reach = $this->viewers->reachOf(userId: $userId);
-		if ($this->viewers->reaches(view: $view->jsonSerialize(), reach: $reach) === false) {
-			throw new DoesNotExistException('View not found or access denied');
-		}
-
-		// The access the caller holds, as each row of the list carries it
-		// (`@self.access`), so a member opening a view shared with them
-		// read-only is told so.
-		$view->setAccess($this->viewers->accessOf(view: $view->jsonSerialize(), reach: $reach));
-
-		return $view;
-	}//end requireReachableView()
 
 	/**
 	 * The view with the `_presentation` of this request, when one is sent.
@@ -180,7 +122,7 @@ class ViewsController extends Controller {
 			throw new InvalidArgumentException('_presentation must be a presentation object');
 		}
 
-		return $this->viewService->withSessionPresentation(view: $view, presentation: $raw);
+		return $this->services->views->viewService->withSessionPresentation(view: $view, presentation: $raw);
 	}//end sessionPresented()
 
 	/**
@@ -211,7 +153,7 @@ class ViewsController extends Controller {
 	 * @return JSONResponse The page of views and the total, or 401 when not signed in.
 	 */
 	private function listViews(): JSONResponse {
-		$userId = $this->viewers->currentUid();
+		$userId = $this->services->viewers->currentUid();
 
 		if (empty($userId) === true) {
 			return $this->responses->unauthenticated();
@@ -222,7 +164,7 @@ class ViewsController extends Controller {
 		// Ledger row 9.4: the caller's own views, the ones shared with a
 		// group they are in, and the public ones, each carrying the access
 		// they hold on it.
-		$views = $this->viewService->findAllFor(reach: $this->viewers->reachOf(userId: $userId));
+		$views = $this->services->views->viewService->findAllFor(reach: $this->services->viewers->reachOf(userId: $userId));
 
 		return new JSONResponse(
 			data: [
@@ -269,12 +211,12 @@ class ViewsController extends Controller {
 	 * @throws \Exception            When the view cannot be read.
 	 */
 	private function showView(string $id): JSONResponse {
-		$userId = $this->viewers->currentUid();
+		$userId = $this->services->viewers->currentUid();
 		if (empty($userId) === true) {
 			return $this->responses->unauthenticated();
 		}
 
-		$view = $this->requireReachableView(id: $id, userId: $userId);
+		$view = $this->writes->requireReachableView(id: $id, userId: $userId);
 
 		return new JSONResponse(data: ['view' => $view->jsonSerialize()]);
 	}//end showView()
@@ -290,47 +232,13 @@ class ViewsController extends Controller {
 	 */
 	public function create(): JSONResponse {
 		try {
-			return $this->createView();
+			return $this->writes->createView();
 		} catch (InvalidArgumentException $e) {
 			return $this->responses->refusalFor(e: $e);
 		} catch (\Exception $e) {
 			return $this->responses->failed(what: ['action' => 'creating view', 'error' => 'Failed to create view'], e: $e);
 		}
 	}//end create()
-
-	/**
-	 * Create a view owned by the caller, after the body checks.
-	 *
-	 * @return JSONResponse The created view, or the refusal.
-	 */
-	private function createView(): JSONResponse {
-		$userId = $this->viewers->currentUid();
-		if (empty($userId) === true) {
-			return $this->responses->unauthenticated();
-		}
-
-		$write       = new ViewPatch();
-		$write->data = $this->request->getParams();
-		return $this->checks->refuseInvalidWrite(write: $write) ?? $this->saveNew(userId: $userId, write: $write);
-	}//end createView()
-
-	/**
-	 * Save a new view for its owner, once the owner may name its recipients.
-	 *
-	 * @param string    $userId The owner.
-	 * @param ViewPatch $write  The request body.
-	 *
-	 * @return JSONResponse The created view (201).
-	 */
-	private function saveNew(string $userId, ViewPatch $write): JSONResponse {
-		$data = $write->data;
-		$this->viewers->assertMayNameRecipients(
-			reached: new ReachedView(view: ['owner' => $userId], reach: $this->viewers->reachOf(userId: $userId)),
-			data: $data
-		);
-		$view = $this->viewService->create(edit: $this->edits->full(write: $write, owner: $userId));
-		return new JSONResponse(data: ['view' => $view->jsonSerialize()], statusCode: 201);
-	}//end saveNew()
 
 	/**
 	 * Update an existing view
@@ -350,7 +258,7 @@ class ViewsController extends Controller {
 	public function update(int|string $id): JSONResponse {
 		$id = $this->routeId(given: $id);
 		try {
-			return $this->updateView(id: $id);
+			return $this->writes->updateView(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->responses->viewNotFound();
 		} catch (InvalidArgumentException $e) {
@@ -359,50 +267,6 @@ class ViewsController extends Controller {
 			return $this->responses->failed(what: ['action' => 'updating view', 'error' => 'Failed to update view', 'id' => $id], e: $e);
 		}
 	}//end update()
-
-	/**
-	 * Replace a view the caller reaches, after the field guard and the body checks.
-	 *
-	 * The field guard runs before anything is saved: without it any caller reaching a
-	 * public view could rename it, rewrite its query or un-publish it. The owner and an
-	 * administrator pass it.
-	 *
-	 * @param string $id View ID.
-	 *
-	 * @return JSONResponse The updated view, or the refusal.
-	 */
-	private function updateView(string $id): JSONResponse {
-		$userId = $this->viewers->currentUid();
-		if (empty($userId) === true) {
-			return $this->responses->unauthenticated();
-		}
-
-		$update       = new ViewPatch();
-		$update->id   = $id;
-		$update->data = $this->request->getParams();
-		$update->view = $this->requireReachableView(id: $id, userId: $userId);
-		$refusal      = $this->checks->refuseForbiddenViewFields(write: $update, userId: $userId);
-		if ($refusal === null) {
-			$this->checks->assertUpdateRecipients(update: $update, userId: $userId);
-		}
-
-		return $refusal ?? $this->checks->refuseInvalidWrite(write: $update) ?? $this->saveUpdate(update: $update);
-	}//end updateView()
-
-	/**
-	 * Save a full update; a write member saves the owner's view.
-	 *
-	 * @param ViewPatch $update The route id, stored view and request body.
-	 *
-	 * @return JSONResponse The updated view.
-	 */
-	private function saveUpdate(ViewPatch $update): JSONResponse {
-		$view = $this->viewService->revise(
-			id: $update->id,
-			edit: $this->edits->full(write: $update, owner: $update->view->getOwner())
-		);
-		return new JSONResponse(data: ['view' => $view->jsonSerialize()]);
-	}//end saveUpdate()
 
 	/**
 	 * The view id as the URL gave it.
@@ -450,7 +314,7 @@ class ViewsController extends Controller {
 	public function patch(int|string $id): JSONResponse {
 		$id = $this->routeId(given: $id);
 		try {
-			return $this->patchView(id: $id);
+			return $this->writes->patchView(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->responses->viewNotFound();
 		} catch (InvalidArgumentException $e) {
@@ -459,54 +323,6 @@ class ViewsController extends Controller {
 			return $this->responses->failed(what: ['action' => 'patching view', 'error' => 'Failed to patch view', 'id' => $id], e: $e);
 		}//end try
 	}//end patch()
-
-	/**
-	 * Patch a view the caller reaches, after the field guard.
-	 *
-	 * @param string $id View ID.
-	 *
-	 * @return JSONResponse The patched view, or the refusal.
-	 */
-	private function patchView(string $id): JSONResponse {
-		$userId = $this->viewers->currentUid();
-		if (empty($userId) === true) {
-			return $this->responses->unauthenticated();
-		}
-
-		$patch       = new ViewPatch();
-		$patch->id   = $id;
-		$patch->view = $this->requireReachableView(id: $id, userId: $userId);
-		$patch->data = $this->request->getParams();
-
-		// The same guard as `update()`. Leaving it off here would have
-		// left the hole open behind a different verb, and this method
-		// additionally carries `@NoCSRFRequired`.
-		$refusal = $this->checks->refuseForbiddenViewFields(write: $patch, userId: $userId);
-		if ($refusal === null) {
-			$this->checks->assertMayNameRecipientsOf(write: $patch, userId: $userId);
-		}
-
-		return $refusal ?? $this->savePatch(patch: $patch);
-	}//end patchView()
-
-	/**
-	 * Save the patch, keeping the stored value of every field the request leaves out.
-	 *
-	 * @param ViewPatch $patch The route id, stored view and request body.
-	 *
-	 * @return JSONResponse The patched view, or the share refusal.
-	 */
-	private function savePatch(ViewPatch $patch): JSONResponse {
-		// The query and presentation are read before the share check, as they always were.
-		$definition   = $this->edits->patchedDefinition(patch: $patch);
-		$shareRefusal = $this->checks->refuseInvalidShares(data: $patch->data);
-		if ($shareRefusal !== null) {
-			return $shareRefusal;
-		}
-
-		$updatedView = $this->viewService->revise(id: $patch->id, edit: $this->edits->patched(patch: $patch, definition: $definition));
-		return new JSONResponse(data: ['view' => $updatedView->jsonSerialize()]);
-	}//end savePatch()
 
 	/**
 	 * Delete a view
@@ -537,13 +353,13 @@ class ViewsController extends Controller {
 	 * @return JSONResponse The 204 confirmation, or the 401.
 	 */
 	private function deleteView(string $id): JSONResponse {
-		$userId = $this->viewers->currentUid();
+		$userId = $this->services->viewers->currentUid();
 		if (empty($userId) === true) {
 			return $this->responses->unauthenticated();
 		}
 
 		// The service refuses everybody who neither owns the view nor administers the instance.
-		$this->viewService->delete(id: $id, reach: $this->viewers->reachOf(userId: $userId));
+		$this->services->views->viewService->delete(id: $id, reach: $this->services->viewers->reachOf(userId: $userId));
 
 		return new JSONResponse(data: ['message' => 'View deleted successfully'], statusCode: 204);
 	}//end deleteView()
@@ -587,14 +403,14 @@ class ViewsController extends Controller {
 	 * @return JSONResponse The board, or the 401.
 	 */
 	private function kanbanBoard(string $id): JSONResponse {
-		$userId = $this->viewers->currentUid();
+		$userId = $this->services->viewers->currentUid();
 		if (empty($userId) === true) {
 			return $this->responses->unauthenticated();
 		}
 
-		$view = $this->sessionPresented(view: $this->requireReachableView(id: $id, userId: $userId));
+		$view = $this->sessionPresented(view: $this->writes->requireReachableView(id: $id, userId: $userId));
 
-		return new JSONResponse(data: $this->viewPresentation->getKanbanBoard(view: $view, requestParams: $this->request->getParams()));
+		return new JSONResponse(data: $this->services->views->viewPresentation->getKanbanBoard(view: $view, requestParams: $this->request->getParams()));
 	}//end kanbanBoard()
 
 	/**
@@ -630,7 +446,7 @@ class ViewsController extends Controller {
 	 * @return JSONResponse The objects in range, 401 when not signed in, or 400 without a full range.
 	 */
 	private function calendarRange(string $id): JSONResponse {
-		$userId = $this->viewers->currentUid();
+		$userId = $this->services->viewers->currentUid();
 
 		if (empty($userId) === true) {
 			return $this->responses->unauthenticated();
@@ -657,7 +473,7 @@ class ViewsController extends Controller {
 		}
 
 		return $this->calendarObjectsOf(
-			view: $this->sessionPresented(view: $this->requireReachableView(id: $id, userId: $userId)),
+			view: $this->sessionPresented(view: $this->writes->requireReachableView(id: $id, userId: $userId)),
 			range: new CalendarRange(start: $rangeStart, end: $rangeEnd)
 		);
 	}//end calendarRangeFor()
@@ -676,7 +492,7 @@ class ViewsController extends Controller {
 		// reserved for a filter passthrough nobody wrote, and an argument
 		// that is thrown away is an argument a reader has to check before
 		// they can rule it out.
-		$result = $this->viewPresentation->getCalendarObjects(view: $view, range: $range);
+		$result = $this->services->views->viewPresentation->getCalendarObjects(view: $view, range: $range);
 
 		return new JSONResponse(data: $result);
 	}//end calendarObjectsOf()

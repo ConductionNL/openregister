@@ -24,10 +24,10 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 
 /**
- * What re-fetches a queued automatic move's object, resumes its pass and applies the move.
+ * What checks a queued automatic move's actor, re-fetches its object, resumes its pass and applies the move.
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -36,15 +36,17 @@ final class AutoTransitionServices {
 	 * Bundle the services.
 	 *
 	 * @param DeferredEntryObjectResolverInterface $resolver Stale-safe entry re-fetch.
-	 * @param TransitionEngine                     $engine   The one path every automatic move goes through.
+	 * @param TransitionEngineInterface                     $engine   The one path every automatic move goes through.
 	 * @param AutoTransitionPassInterface          $pass     The pass, resumed with the entry's carried lineage.
+	 * @param AutoTransitionActorCheck             $actors   Whether the captured user may still act.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly DeferredEntryObjectResolverInterface $resolver,
-		public readonly TransitionEngine $engine,
+		public readonly TransitionEngineInterface $engine,
 		public readonly AutoTransitionPassInterface $pass,
+		public readonly AutoTransitionActorCheck $actors,
 	) {
 	}//end __construct()
 }//end class

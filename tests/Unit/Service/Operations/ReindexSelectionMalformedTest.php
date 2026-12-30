@@ -11,11 +11,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
+use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReindexSelection::class)]
+#[UsesClass(ReindexScope::class)]
 final class ReindexSelectionMalformedTest extends TestCase {
 
 	/**
@@ -37,7 +40,7 @@ final class ReindexSelectionMalformedTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonArraySelfFilterIsReplacedByTheScope(): void {
-		$selection = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 4, filters: ['@self' => 'junk', 'title' => 'a']);
+		$selection = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 4), filters: ['@self' => 'junk', 'title' => 'a']);
 
 		$query = $selection->query();
 

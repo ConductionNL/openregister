@@ -44,9 +44,11 @@ final class AdoptionRollback {
 	 * Constructor.
 	 *
 	 * @param OrganisationMapperInterface $organisationMapper The organisations.
+	 * @param bool                        $dryRun             True to report only.
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisationMapper,
+		private readonly bool $dryRun=false,
 	) {
 	}//end __construct()
 
@@ -55,45 +57,45 @@ final class AdoptionRollback {
 	 *
 	 * @param list<string>    $uuids  The uuids of the leaf rows (an adopted Organisation carries the same uuid).
 	 * @param OutputInterface $output Where each decision is reported.
-	 * @param bool            $dryRun True to report only.
 	 *
 	 * @return array{removed: int, kept: int, failed: int} What happened, or would happen on a dry run.
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
-	public function run(array $uuids, OutputInterface $output, bool $dryRun): array {
-		$tally   = ['removed' => 0, 'kept' => 0, 'failed' => 0];
-		$adopted = $this->organisationMapper->findMultipleByUuid($uuids);
-		$inSet   = array_fill_keys($uuids, true);
-		$merged  = $this->mergedFromOutside(inSet: $inSet);
-
-		foreach ($adopted as $organisation) {
-			$uuid   = (string) $organisation->getUuid();
-			$reason = self::keepReason(organisation: $organisation, mergedFromOutside: isset($merged[$uuid]));
-			if ($reason !== null) {
-				$output->writeln(sprintf('  <comment>KEEP %s: %s</comment>', $uuid, $reason));
-				$tally['kept']++;
-				continue;
-			}
-
-			if ($dryRun === true) {
-				$output->writeln(sprintf('  <comment>WOULD REMOVE %s</comment>', $uuid));
-				$tally['removed']++;
-				continue;
-			}
-
-			try {
-				$this->organisationMapper->delete($organisation);
-				$output->writeln(sprintf('  <info>REMOVED %s</info>', $uuid));
-				$tally['removed']++;
-			} catch (Throwable $e) {
-				$output->writeln(sprintf('  <error>FAILED %s: %s</error>', $uuid, $e->getMessage()));
-				$tally['failed']++;
-			}
-		}//end foreach
+	public function run(array $uuids, OutputInterface $output): array {
+		$tally  = ['removed' => 0, 'kept' => 0, 'failed' => 0];
+		$merged = $this->mergedFromOutside(inSet: array_fill_keys($uuids, true));
+		foreach ($this->organisationMapper->findMultipleByUuid($uuids) as $organisation) {
+			$reason = self::keepReason(organisation: $organisation, mergedFromOutside: isset($merged[(string) $organisation->getUuid()]));
+			[$kind, $line] = match (true) {
+				$reason !== null => ['kept', sprintf('  <comment>KEEP %s: %s</comment>', $organisation->getUuid(), $reason)],
+				$this->dryRun === true => ['removed', sprintf('  <comment>WOULD REMOVE %s</comment>', $organisation->getUuid())],
+				default => $this->remove(organisation: $organisation),
+			};
+			$output->writeln($line);
+			$tally[$kind]++;
+		}
 
 		return $tally;
 	}//end run()
+
+	/**
+	 * Remove one adopted Organisation; a failed delete is reported, not thrown.
+	 *
+	 * @param Organisation $organisation The Organisation the rollback may remove.
+	 *
+	 * @return array{0: 'removed'|'failed', 1: string} The tally to count and the line to report.
+	 */
+	private function remove(Organisation $organisation): array {
+		$uuid = (string) $organisation->getUuid();
+		try {
+			$this->organisationMapper->delete($organisation);
+		} catch (Throwable $e) {
+			return ['failed', sprintf('  <error>FAILED %s: %s</error>', $uuid, $e->getMessage())];
+		}
+
+		return ['removed', sprintf('  <info>REMOVED %s</info>', $uuid)];
+	}//end remove()
 
 	/**
 	 * Why an Organisation stays, or null when the rollback may remove it.
