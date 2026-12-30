@@ -100,12 +100,12 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 * Constructor.
 	 *
 	 * @param BookmarkLinkMapperInterface $bookmarkLinkMapper Persistence for link rows.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param ContainerInterface $container App container the Bookmarks mappers are resolved from.
 	 */
 	public function __construct(
 		private readonly BookmarkLinkMapperInterface $bookmarkLinkMapper,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()

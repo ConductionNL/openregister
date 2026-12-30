@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
+use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
@@ -45,12 +46,14 @@ final class FlowRunRecoveryServices {
 	 * @param FlowStreamMapperInterface|null $streams Run streams, for failing an abandoned branch.
 	 * @param FlowLocatorInterface|null      $flows   Resolves the run's flow, for the abandoned step's `onError` policy.
 	 * @param ObjectRunLocksInterface|null   $locks   The Core run-lock role, for the orphaned run-lock sweep.
+	 * @param FlowRunStepMapperInterface|null $steps  Step rows, for removing those of pruned runs.
 	 */
 	public function __construct(
 		public readonly ?FlowClaimMapperInterface $claims = null,
 		public readonly ?FlowStreamMapperInterface $streams = null,
 		public readonly ?FlowLocatorInterface $flows = null,
 		public readonly ?ObjectRunLocksInterface $locks = null,
+		public readonly FlowRunStepMapperInterface|null $steps = null,
 	) {
 	}//end __construct()
 }//end class

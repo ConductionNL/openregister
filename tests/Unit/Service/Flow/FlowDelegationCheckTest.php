@@ -243,7 +243,7 @@ class FlowDelegationCheckTest extends TestCase {
 			)->verify(run: new DelegatedRun(flowId: 'flow-1', trigger: 'schedule', declaredBy: 'alice', runAs: 'carol'));
 			$this->fail('a revoked delegation must refuse');
 		} catch (DelegationRefused $e) {
-			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason());
 		}
 
 		$this->assertTrue($this->updated, 'the refusal must be visible on the flow');
@@ -296,7 +296,7 @@ class FlowDelegationCheckTest extends TestCase {
 			$this->check(null)->verify(run: new DelegatedRun(flowId: 'flow-1', trigger: 'schedule', declaredBy: 'alice', runAs: 'carol'));
 			$this->fail('an unverifiable delegation must not run');
 		} catch (DelegationRefused $e) {
-			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason());
 		}
 	}
 

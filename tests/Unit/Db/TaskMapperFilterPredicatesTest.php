@@ -177,7 +177,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 * The flow filter reads the run table through a subquery on run_uuid, and
 	 * the node filter is one equality on node_id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function testFlowAndNodeFiltersNarrowToOneStepOfOneFlow(): void {
 		$node = new TaskInboxSelection(anchor: new TaskInboxAnchor(nodeId: 'legal-review'));
@@ -196,7 +196,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	/**
 	 * A flow or node filter is not an anchor: the blocked exclusion still applies.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function testAFlowFilterKeepsTheInboxRules(): void {
 		$criteria = self::criteria(new TaskInboxSelection(anchor: new TaskInboxAnchor(flowId: 'flow-1', nodeId: 'n-1')));

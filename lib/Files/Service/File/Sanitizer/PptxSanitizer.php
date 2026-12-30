@@ -81,7 +81,7 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	public function __construct(
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
 	) {
-		$this->common = new OoxmlCommonParts(surgery: new OfficePartSurgery(sentinel: $sentinel));
+		$this->common = new OoxmlCommonParts(sentinel: $sentinel);
 		$this->reader = new OoxmlPackageReader();
 	}//end __construct()
 
@@ -111,29 +111,28 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
-		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
+		return $this->sanitizeMasked(paths: new SanitizationPaths(sourcePath: $sourcePath, destPath: $destPath), mask: MetadataMask::none());
 	}//end sanitize()
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param string       $sourcePath Path to the source .pptx.
-	 * @param string       $destPath   Path to write the sanitised .pptx.
-	 * @param MetadataMask $mask       The run's substitution map.
+	 * @param SanitizationPaths $paths Where the run reads the document and writes the sanitised copy.
+	 * @param MetadataMask      $mask  The run's substitution map.
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	#[\Override]
-	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$package = $this->reader->read(path: $sourcePath);
+	public function sanitizeMasked(SanitizationPaths $paths, MetadataMask $mask): SanitizationReport {
+		$package = $this->reader->read(path: $paths->sourcePath);
 
 		$slides    = $this->stripSlides(package: $package);
 		$customXml = $this->common->removeCustomXml(package: $package);
 		$metadata  = $this->common->scrubMetadata(package: $package, mask: $mask);
 
-		$package->write(path: $destPath);
+		$package->write(path: $paths->destPath);
 
 		return new SanitizationReport(
 			revisions: new SanitizationRevisionCounts(commentsRemoved: $slides['comments']),

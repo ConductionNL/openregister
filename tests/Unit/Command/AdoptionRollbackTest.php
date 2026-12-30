@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
-use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Command\AdoptionRollback;
+use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Service\ObjectService;
@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(\OCA\OpenRegister\Command\AdoptionRollback::class)]
@@ -136,6 +137,32 @@ class AdoptionRollbackTest extends TestCase {
 		$this->assertStringContainsString('WOULD REMOVE ' . self::A, $display);
 		$this->assertStringContainsString('Removed=1, kept=3, failed=0 (dry run', $display);
 	}//end testADryRunRemovesNothing()
+
+	/**
+	 * Called directly, preview() reports the same tally as run() would, and deletes nothing.
+	 *
+	 * @return void
+	 */
+	public function testPreviewDeletesNothingAndRunDeletesTheSameOnes(): void {
+		$adopted = self::organisation(uuid: self::A, slug: 'adopted-' . self::A);
+		$joined  = self::organisation(uuid: self::B, slug: 'adopted-' . self::B, users: ['alice']);
+		$deleted = [];
+		$mapper  = $this->createMock(OrganisationMapper::class);
+		$mapper->method('findMultipleByUuid')->willReturn([$adopted, $joined]);
+		$mapper->method('findAll')->willReturn([$adopted, $joined]);
+		$mapper->method('delete')->willReturnCallback(function (Organisation $organisation) use (&$deleted): Organisation {
+			$deleted[] = (string) $organisation->getUuid();
+			return $organisation;
+		});
+		$rollback = new AdoptionRollback(organisationMapper: $mapper);
+
+		$preview = $rollback->preview(uuids: [self::A, self::B], output: new BufferedOutput());
+		$this->assertSame(['removed' => 1, 'kept' => 1, 'failed' => 0], $preview);
+		$this->assertSame([], $deleted);
+
+		$this->assertSame($preview, $rollback->run(uuids: [self::A, self::B], output: new BufferedOutput()));
+		$this->assertSame([self::A], $deleted);
+	}//end testPreviewDeletesNothingAndRunDeletesTheSameOnes()
 
 	/**
 	 * Applied, only the untouched adopted copy goes; joined, foreign and merged-into rows stay.
