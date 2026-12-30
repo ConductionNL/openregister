@@ -154,7 +154,7 @@ and PostgreSQL SHALL keep their `information_schema` read.
 
 ### Requirement: An untyped property keeps the JSON type of its values (REQ-MTC-006)
 
-A property that declares no `type`, `format`, `$ref`, `items`, `properties`, translation or encryption SHALL accept any JSON value. Its column SHALL be a JSON column, nullable unless the property is required. A save, single or bulk, SHALL store the value as its JSON text, and a read SHALL decode that text, so a value reads back with the JSON type it was written with. A row written before this held the value as plain text; a read that cannot decode it SHALL return the text as it is. A plain-text value that does decode (a number or `true`) reads back as that JSON value. Columns that already exist keep their type: only a new column is created as JSON.
+A property that declares no `type`, `format`, `$ref`, `items`, `properties`, translation or encryption SHALL accept any JSON value. Its column SHALL be a JSON column, nullable unless the property is required. A save, single or bulk, SHALL store the value as its JSON text, and a read SHALL decode that text, so a value reads back with the JSON type it was written with. On PostgreSQL an existing text column of an untyped property is retyped to JSON with every old value kept as a JSON string. Elsewhere a row written before this holds the value as plain text; a read that cannot decode it SHALL return the text as it is.
 
 #### Scenario: an untyped property gets a JSON column
 

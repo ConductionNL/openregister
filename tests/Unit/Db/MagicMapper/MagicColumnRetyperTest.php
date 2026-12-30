@@ -181,6 +181,29 @@ class MagicColumnRetyperTest extends TestCase {
 		$this->assertSame([], (new MagicColumnRetyper(new MagicDdlRunner($db, $logger), $logger))->orderedJson($sync));
 	}//end testAFailedMysqlTextRetypeIsLoggedAndNotReported()
 
+	/**
+	 * A text column whose property is now untyped (declared JSON) becomes JSON on
+	 * PostgreSQL, each old value turned into a JSON string; other platforms are left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUntypedTextColumnBecomesJsonKeepingItsValues(): void {
+		$drift = new MagicColumnDrift(
+			['lts' => ['type' => 'text'], 'code' => ['type' => 'varchar'], 'tags' => ['type' => 'json'], 'name' => ['type' => 'text']],
+			['lts' => ['type' => 'json'], 'code' => ['type' => 'json'], 'tags' => ['type' => 'json'], 'name' => ['type' => 'text']]
+		);
+
+		$this->assertSame([], $this->retyper()->untypedJson(new TableStructureSync('t', 'oc_t', $drift, false)));
+		$this->assertSame(['lts', 'code'], $this->retyper()->untypedJson(new TableStructureSync('t', 'oc_t', $drift, true)));
+		$this->assertSame(
+			[
+				'ALTER TABLE "oc_t" ALTER COLUMN "lts" TYPE JSON USING to_json("lts")',
+				'ALTER TABLE "oc_t" ALTER COLUMN "code" TYPE JSON USING to_json("code")',
+			],
+			$this->statements
+		);
+	}//end testAnUntypedTextColumnBecomesJsonKeepingItsValues()
+
 	public function testRelationsDoesNothingOutsidePostgres(): void {
 		$this->assertSame([], $this->retyper()->relations($this->sync(false)));
 		$this->assertSame([], $this->statements);
