@@ -990,14 +990,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/ObjectAuditSeal[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/PurposeRefusal[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/SharedMasterDataRefusal[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/SharedMasterDataRefusalOptions[.]php$'
-        - type: directory
-          value: 'lib/Db/AuditTrail/SlugBackfill[.]php$'
-        - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingSetting[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/AccentFoldingState[.]php$'
