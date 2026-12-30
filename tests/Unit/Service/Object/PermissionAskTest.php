@@ -28,11 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\PermissionAsk
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 class PermissionAskTest extends TestCase {
 
 	/**

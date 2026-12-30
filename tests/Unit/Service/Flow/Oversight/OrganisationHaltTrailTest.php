@@ -46,11 +46,11 @@ final class OrganisationHaltTrailTest extends TestCase {
 	 * @return list<mixed>
 	 */
 	private function recorded(?IUser $user, string $action, array $changed): array {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$written = [];
-		$audit   = $this->createMock(originalClassName: AuditEntryWriterInterface::class);
+		$audit   = $this->createMock(type: AuditEntryWriterInterface::class);
 		$audit->expects($this->once())->method('writeAuditEntries')->willReturnCallback(
 			static function (array $entries) use (&$written): void {
 				$written = $entries;
@@ -68,7 +68,7 @@ final class OrganisationHaltTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHaltByAUserIsRecordedAsThatUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$user->method('getDisplayName')->willReturn('Alice Admin');
 

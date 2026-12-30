@@ -67,9 +67,9 @@ class ChunkOwnerResolverTest extends TestCase {
 	private ChunkOwnerResolver $resolver;
 
 	protected function setUp(): void {
-		$this->files    = $this->createMock(originalClassName: ObjectFileRecordsInterface::class);
-		$this->objects  = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->files    = $this->createMock(type: ObjectFileRecordsInterface::class);
+		$this->objects  = $this->createMock(type: MagicMapperInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->resolver = new ChunkOwnerResolver(fileMapper: $this->files, objectMapper: $this->objects, logger: $this->logger);
 	}
 

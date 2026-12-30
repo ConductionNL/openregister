@@ -26,11 +26,10 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ListedSeed;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ListedSeed
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ListedSeed::class)]
 class ListedSeedTest extends TestCase {
 
 	private function register(int $id): Register {

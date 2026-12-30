@@ -63,7 +63,7 @@ class SaveObjectLookupsGoldenTest extends TestCase {
 		$this->registers = $this->createMock(RegisterMapper::class);
 		$reflection = new ReflectionClass(SaveObject::class);
 		$this->handler = $reflection->newInstanceWithoutConstructor();
-		$tables = $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapperInterface::class);
+		$tables = $this->createMock(type: \OCA\OpenRegister\Db\MagicMapperInterface::class);
 		$catalog = new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $tables);
 		$reflection->getProperty('catalog')->setValue($this->handler, $catalog);
 	}//end setUp()

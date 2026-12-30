@@ -38,8 +38,8 @@ class BreakerBackendsTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepsTheCacheFactoryAndTheAppConfig(): void {
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$appConfig    = $this->createMock(originalClassName: IAppConfig::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
+		$appConfig    = $this->createMock(type: IAppConfig::class);
 
 		$backends = new BreakerBackends(cacheFactory: $cacheFactory, appConfig: $appConfig);
 

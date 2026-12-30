@@ -177,7 +177,7 @@ class TransitionEngineEdgesTest extends TestCase {
 		$edges[1]['label'] = ['en' => 'Reject'];
 		$data['transitions'] = json_encode($edges);
 		$template->setObject($data);
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(type: IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
 		$actions = $this->engine(definitions: [$template], l10n: $l10n)->availableActions(self::CASE);

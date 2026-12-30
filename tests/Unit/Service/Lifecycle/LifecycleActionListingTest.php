@@ -59,16 +59,16 @@ final class LifecycleActionListingTest extends TestCase {
 	private PermissionHandler&MockObject $permissions;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
-		$this->schemas     = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->schemas     = $this->createMock(type: SchemaMapper::class);
+		$this->permissions = $this->createMock(type: PermissionHandler::class);
 	}
 
 	private function listing(): LifecycleActionListing {
 		$services = new TransitionEngineServices(
-			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->schemas, tables: $this->createMock(originalClassName: MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
-			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->schemas, tables: $this->createMock(type: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
 			permissionHandler: $this->permissions
 		);
 

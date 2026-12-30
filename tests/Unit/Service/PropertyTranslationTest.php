@@ -24,15 +24,16 @@ use OCA\OpenRegister\Db\TranslationSlot;
 use OCA\OpenRegister\Service\ObjectTranslationRequest;
 use OCA\OpenRegister\Service\PropertyTranslation;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\PropertyTranslation
  * @uses   \OCA\OpenRegister\Service\ObjectTranslationRequest
  * @uses   \OCA\OpenRegister\Service\Translation\LanguagePair
  * @uses   \OCA\OpenRegister\Db\TranslationSlot
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyTranslation::class)]
 class PropertyTranslationTest extends TestCase {
 
 	/**

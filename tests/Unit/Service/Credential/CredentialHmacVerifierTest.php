@@ -28,7 +28,7 @@ class CredentialHmacVerifierTest extends TestCase {
 	private const MESSAGE = 'payload';
 
 	public function testTheMatcherTheBrokerCallsComparesTheSignatureWithTheStoredSecret(): void {
-		$broker = $this->createMock(originalClassName: CredentialBrokerService::class);
+		$broker = $this->createMock(type: CredentialBrokerService::class);
 		$broker->expects($this->once())
 			->method('matchInjectOnlySecret')
 			->with('cred-1', 'openregister', 'alice', $this->callback(callback: 'is_callable'))
@@ -41,7 +41,7 @@ class CredentialHmacVerifierTest extends TestCase {
 			);
 
 		$lines  = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->willReturnCallback(
@@ -61,11 +61,11 @@ class CredentialHmacVerifierTest extends TestCase {
 	}//end testTheMatcherTheBrokerCallsComparesTheSignatureWithTheStoredSecret()
 
 	public function testARefusalIsFalseAndAudited(): void {
-		$broker = $this->createMock(originalClassName: CredentialBrokerService::class);
+		$broker = $this->createMock(type: CredentialBrokerService::class);
 		$broker->method('matchInjectOnlySecret')->willReturn('refused: not an inject-only credential');
 
 		$context = [];
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->willReturnCallback(

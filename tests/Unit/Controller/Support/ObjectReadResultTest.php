@@ -26,13 +26,12 @@ use OCA\OpenRegister\Controller\Support\ObjectReadResult;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadResult
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadResult::class)]
 class ObjectReadResultTest extends TestCase {
 
 	private function reader(?LoggerInterface $logger=null): ObjectReadResult {

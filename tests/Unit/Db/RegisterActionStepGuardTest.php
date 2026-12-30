@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterActionStepGuard;
 use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -36,9 +37,9 @@ use stdClass;
  * before-state. Without node rights a command-line save passes (a web save that changes them is refused, which a
  * PHPUnit run, itself on the command line, cannot reach).
  *
- * @covers \OCA\OpenRegister\Db\RegisterActionStepGuard
  * @uses \OCA\OpenRegister\Db\Register
  */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterActionStepGuard::class)]
 class RegisterActionStepGuardTest extends TestCase {
 
 	/**
