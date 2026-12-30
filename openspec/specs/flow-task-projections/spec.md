@@ -87,6 +87,7 @@ assignee-addressed notification.
 - **WHEN** the assign verb succeeds
 - **THEN** the assignee MUST receive the assignment notification
 - **AND** the unrelated user MUST receive nothing
+- @e2e exclude recipient resolution with no screen of its own; asserted by phpunit:Notifications\Service\Notification\TaskNotificationRulesTest::testTheAssignedRuleOffersExactlyApproveAndReject (the assignment rule's only recipient is the task's `assignee` field, so a watcher or an unrelated user is never addressed)
 
 #### Scenario: Offering to a pool notifies the pool
 

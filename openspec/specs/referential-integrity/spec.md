@@ -89,6 +89,7 @@ All integrity actions (CASCADE, SET_NULL, SET_DEFAULT) and the root deletion MUS
 - **THEN** `IDBConnection::rollBack()` MUST be called
 - **AND** ALL 5 orders, plus the person, MUST remain unchanged in the database
 - **AND** the error MUST be logged via `LoggerInterface::error()` with context including UUID and error message
+- @e2e exclude a referential-integrity data rule (a failed cascade rolls the whole delete back and is logged) with no screen of its own; asserted by phpunit:Service\Object\DeleteObjectCascadeRollbackLoggedTest::testAFailedCascadeRollsBackAndIsLoggedWithTheUuidAndTheError (the transaction is rolled back and never committed, the error reaches the caller, and `LoggerInterface::error()` carries the uuid and the message; seen red with the rollback removed and with the logged error dropped)
 
 #### Scenario: Mixed actions in a single transaction
 @e2e exclude a referential-integrity data rule (applyDeletionActions() orders SET_NULL, SET_DEFAULT, CASCADE in one all-or-nothing transaction) with no screen of its own; asserted by PHPUnit
@@ -299,11 +300,13 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 Each integrity action MUST produce an audit trail entry via `ReferentialIntegrityService::logIntegrityAction()` and `AuditTrailMapper::createAuditTrail()`. The audit trail MUST distinguish user-initiated deletions from system-triggered integrity actions.
 
 #### Scenario: Audit CASCADE action
+<!-- @e2e exclude partly covered by PHPUnit CascadeShapesTest::testCascadeContextCountsEffectsOrIsNull (the root deletion's context carries `referential_integrity.root_delete` and the cascade, set-null and set-default counts) and AuditTrailMapperCascadeDeleteRowTest::testACascadeTaggedDeleteIsOneRowWrittenOnce (a cascade-tagged delete writes one row whose `changed` carries `triggeredBy: referential_integrity` and the `triggerObject`, `triggerSchema`, `action_type` and `property` of its context). The row's `action` column reads `delete` with the cascade action type in that context; the count of one row per cascaded dependant across a whole deletion is not asserted. -->
 - **GIVEN** person deletion triggers CASCADE deletion of 3 orders
 - **THEN** at least 4 audit trail entries MUST be created:
   - 1 for the person deletion with `action_type: referential_integrity.root_delete` and cascade counts
   - 3 for the order deletions with `action: referential_integrity.cascade_delete`
 - **AND** each cascade entry MUST include `triggeredBy: referential_integrity`, `triggerObject`, `triggerSchema`, and `property` in the `changed` metadata
+- @e2e exclude covered in part by tests/Unit/Service/Object/ObjectSoftRemovalTest.php::testACascadeDeleteIsAuditedWithItsActionAndContext (phpunit): a cascade delete writes one audit entry with action `referential_integrity.cascade_delete` and the cascade context it was given; the root entry with the cascade counts and the `triggeredBy`, `triggerObject`, `triggerSchema` and `property` fields are not asserted there
 
 #### Scenario: Audit RESTRICT block
 - **GIVEN** person deletion is blocked by RESTRICT

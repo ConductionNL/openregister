@@ -146,6 +146,7 @@ class OAuth2ConnectServiceGoldenTest extends TestCase {
 	 * The tenant's client id lands on the object and its secret only as a reference to a separate credential.
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-client-secret-is-referenced-never-stored
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-a-successful-callback-produces-one-active-credential
 	 */
 	public function testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential(): void {
 		$id = $this->service(provider: $this->mastodon())->complete(claims: [
@@ -256,6 +257,9 @@ class OAuth2ConnectServiceGoldenTest extends TestCase {
 		$this->service(provider: $this->github())->complete(claims: ['p' => 'github'], grant: new OAuth2CodeGrant(code: 'C', verifier: 'V', redirectUri: 'R'));
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-connect/spec.md#scenario-reconnecting-a-broken-connection-keeps-its-id
+	 */
 	public function testAReauthorisationOverwritesInPlaceAndKeepsTheStoredClient(): void {
 		$this->stored = ['provider' => 'mastodon', 'owner' => 'carol', 'instanceBaseUrl' => 'https://mastodon.example', 'clientId' => 'OLD', 'clientCredentialRef' => 'OLDREF'];
 

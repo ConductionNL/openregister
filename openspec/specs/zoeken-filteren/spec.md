@@ -285,6 +285,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testTheUnionPathNoLongerDropsMetadataFilters
 
 #### Scenario: A null-check does not also compare against the sentinel
+- @e2e exclude query-builder output with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testANullCheckDoesNotAlsoCompareAgainstTheSentinel (`IS NOT NULL` emits only `isNotNull(t._owner)`) and phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testIsNullDoesNotAlsoCompareAgainstTheSentinel
 - **GIVEN** objects that all have an `_owner` value
 - **WHEN** the caller filters with `@self[owner]=IS NOT NULL`
 - **THEN** the system MUST emit only `t._owner IS NOT NULL`
@@ -324,6 +325,7 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform) and tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchSelectsAndSortsByTheRelevanceScore (phpunit; the score is selected and ordered by)
 
 #### Scenario: Fuzzy search disabled by default
+- @e2e exclude a search-handler decision with no screen of its own (without `_fuzzy=true` the handler answers false even with pg_trgm installed, and only `true` turns it on); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerTest::testFuzzySearchIsOffUnlessTheClientAsksForItEvenWithPgTrgm
 - **GIVEN** a search request without `_fuzzy=true`
 - **WHEN** `MagicSearchHandler.isFuzzySearchEnabled()` is called
 - **THEN** it MUST return `false` regardless of pg_trgm availability
@@ -959,6 +961,7 @@ widen to it on its own.
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isDraft` false, as a boolean or as a string
 - **THEN** the object without `isDraft` is not returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testAPhpFalseFilterReturnsTheTwoFalseRows (the unset row is not among the rows returned, as a boolean or as a string)
 
 #### Scenario: a boolean in an operator bag
 
@@ -1024,6 +1027,7 @@ properties.
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isFinalStatus[ne]=true`
 - **THEN** only the object holding `false` is returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testABooleanInAnOperatorBagReturnsTheTwoFalseRows (a real table: `ne true` returns the false rows and not the unset one) and phpunit:Db\MagicSearchHandlerOrNullModifierTest::testNeWithoutOrNullKeepsItsMeaning
 
 #### Scenario: orNull on a metadata field
 

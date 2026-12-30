@@ -582,22 +582,21 @@ Subscriptions MUST be available for receiving object change events via Server-Se
 
 ### Requirement: The GraphQL endpoint MUST include an interactive GraphiQL explorer
 
-A GraphiQL IDE MUST be served at `/api/graphql/explorer` for developers to explore the schema and test queries. `GraphQLController.explorer()` MUST render a full-page HTML response with CDN-hosted GraphiQL.
+A GraphiQL IDE MUST be served at `/api/graphql/explorer` for developers to explore the schema and test queries. `GraphQLController.explorer()` MUST render a full-page HTML response with GraphiQL served from the app's own bundle, loading no script from outside the instance (REQ-APIX-001).
 
 #### Scenario: Access GraphQL IDE
 - **GIVEN** an authenticated user navigates to `/api/graphql/explorer`
 - **WHEN** `GraphQLController.explorer()` is called (annotated with `@NoAdminRequired`, `@NoCSRFRequired`)
-- **THEN** a full-page HTML response MUST be returned loading GraphiQL v3 from `unpkg.com`
-- **AND** React 18 and ReactDOM MUST be loaded from unpkg.com CDN
-- **AND** the GraphiQL fetcher MUST be configured with the endpoint URL (via `IURLGenerator.linkToRoute('openregister.graphQL.execute')`) and include the CSRF `requesttoken` header
-- **AND** `defaultEditorToolsVisibility` MUST be set to `true`
+- **THEN** a full-page HTML response MUST be returned from the app's `graphqlExplorer` template, which loads the bundled explorer entry script
+- **AND** the template MUST contain no inline script and no `https://` address, so no script comes from outside the instance
+- @e2e exclude covered by tests/Unit/Controller/GraphQLControllerExplorerTest.php::testTheExplorerIsTheBundledTemplate and ::testTheTemplateLoadsTheBundledEntryAndNoOutsideScript (phpunit); the explorer running a query under a strict policy is covered by "the explorer works under a strict policy" below
 
 #### Scenario: Content Security Policy for explorer
-- **GIVEN** the GraphiQL page loads external scripts from unpkg.com
+- **GIVEN** the explorer is served from the app's own bundle
 - **WHEN** `explorer()` sets the Content Security Policy
-- **THEN** `addAllowedScriptDomain('https://unpkg.com')` and `addAllowedStyleDomain('https://unpkg.com')` MUST be called
-- **AND** inline scripts MUST use the CSP nonce from `ContentSecurityPolicyNonceManager`
-- **AND** `allowEvalScript(true)` MUST be set for GraphiQL's internal code execution
+- **THEN** the policy MUST NOT allow `unpkg.com`, `'unsafe-eval'` or `'unsafe-inline'` scripts
+- **AND** `script-src` MUST be present and `worker-src` MUST be `'self'` only
+- @e2e exclude covered by tests/Unit/Controller/GraphQLControllerExplorerTest.php::testThePolicyAllowsNoOutsideOrInlineScript (phpunit)
 
 #### Scenario: Explorer endpoint security
 @e2e exclude a security property (explorer requires login while POST /api/graphql is public with CORS) with no screen of its own; asserted by PHPUnit

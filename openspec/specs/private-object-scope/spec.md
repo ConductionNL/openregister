@@ -98,7 +98,7 @@ leak when under-filtering.
 - **WHEN** a caller who is not admitted requests a private object directly and then lists objects of its schema
 - **THEN** the direct request is denied
 - **AND** the object is absent from the list result
-- @e2e exclude an access contract with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAPrivateObjectRefusesACallerTheSchemaAdmits (the direct read is denied) and Service\Rbac\ObjectScopeReachableRowGoldenTest::testWithoutGrantsTheNotPrivateTermStandsAlone (without a grant the list predicate is the not-private term alone, so the object is absent from the list)
+- @e2e exclude an access contract with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDenyOverGrantChainTest::testAPrivateObjectRefusesACallerTheSchemaAdmits (the direct read of a private object is refused for a caller the schema admits and no grant opens) and Service\Rbac\ObjectScopeReachableRowGoldenTest::testAGrantedPrivateRowPredicateIsPinned and ::testWithoutGrantsTheNotPrivateTermStandsAlone (the list predicate admits only `organisation`-scope rows, plus granted uuids, so an ungranted private row is not listed); seen red with the private check inverted and with the organisation term of the predicate changed
 
 #### Scenario: An invited principal sees it on both paths
 
