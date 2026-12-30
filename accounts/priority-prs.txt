@@ -19,7 +19,7 @@ ConductionNL/keepiq#3040  # refactoring promotion (Ruben 29 Dec: promote before 
 ConductionNL/hermiq#3038  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/humaniq#2119  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/planninq#2009  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/openregister#21767  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
+ConductionNL/openregister#22291  # snapshot refactoring promotion (Ruben approves it himself, 30 Dec)
 ConductionNL/launchpad#5181  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/pipelinq#6527  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
 ConductionNL/openregister#21530  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
