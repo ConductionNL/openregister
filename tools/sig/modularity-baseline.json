@@ -1216,6 +1216,7 @@
   "lib/BulkAction/SelectionExportActionInterface.php",
   "lib/BulkAction/StepBulkActionInterface.php",
   "lib/Command/RegisterRepairOptions.php",
+  "lib/Command/Support/CommandOptions.php",
   "lib/Contract/ActingAgentContextInterface.php",
   "lib/Contract/BulkBatchDefaults.php",
   "lib/Contract/BulkSaveOptions.php",

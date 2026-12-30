@@ -7504,3 +7504,4 @@ Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
+Command/Support/CommandOptions.php,,Command,,,,,Kernel
