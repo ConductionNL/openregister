@@ -23,11 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Service\JsonLd\JsonLdOrTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Locks how a rendered object's data, metadata and pagination become `or:` terms.
  */
+#[CoversClass(JsonLdOrTerms::class)]
 final class JsonLdOrTermsTest extends TestCase {
 
 	/**

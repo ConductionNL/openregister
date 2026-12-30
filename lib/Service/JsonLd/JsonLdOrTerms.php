@@ -130,6 +130,7 @@ final class JsonLdOrTerms {
 	private function isReservedKey(int|string $key): bool {
 		return is_string($key) === true && str_starts_with($key, '@') === true;
 	}//end isReservedKey()
+
 	/**
 	 * The pagination terms of a paginated result, in emission order, with `or:next` last when there is a next page.
 	 *
