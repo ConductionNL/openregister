@@ -1905,3 +1905,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T13:22:58Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T13:30:50Z cc-5 end ConductionNL/learniq#3614 nine coverage slices as PRs #4364-#4373, shillinq#5110 two slices (#5174, #5175), portaliq#5380 released with a decision note, diagnosis posted on openregister#22340
 - 2026-12-30T13:30:50Z cc-5 run-end 25m reason:other: the sandbox clock showed 25 minutes; context was long, remaining scenarios need a browser or a stack stories:ConductionNL/learniq#3614,ConductionNL/shillinq#5110,ConductionNL/portaliq#5380
+2026-12-30T13:31:18Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
