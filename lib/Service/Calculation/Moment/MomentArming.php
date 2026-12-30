@@ -32,7 +32,8 @@ use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 
 /**
- * Arming of design D-4: after a save, each materialised step calculation that reads the clock gets one moment,
+ * Arming of design D-4: after a save, each `calculatedChange` rule on another temporal calculation gets a
+ * moment at its next crossing, and each materialised step calculation that reads the clock gets one moment,
  * at the first second its value differs from its value now. An object in a terminal lifecycle state arms nothing
  * and loses the moments it had.
  *
@@ -51,6 +52,7 @@ class MomentArming {
 	 * @param CalculationEvaluator    $evaluator  The evaluator, moved to other instants by the search.
 	 * @param TemporalCalculations    $temporal   Which calculations read the clock.
 	 * @param LifecycleTerminals      $terminals  The schema's terminal lifecycle states.
+	 * @param RuleCrossings           $rules      The `calculatedChange` rules that need a moment of their own.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
@@ -60,6 +62,7 @@ class MomentArming {
 		private readonly CalculationEvaluator $evaluator,
 		private readonly TemporalCalculations $temporal,
 		private readonly LifecycleTerminals $terminals,
+		private readonly RuleCrossings $rules,
 	) {
 	}//end __construct()
 
@@ -91,6 +94,12 @@ class MomentArming {
 		foreach ($this->stepCalculations(schema: $schema) as $name => $expression) {
 			$next = $this->search->forExpression(evaluator: $this->evaluator, object: $payload, expression: $expression, from: $now);
 			$this->moments->arm(object: $object, subject: CalculationMoment::CALCULATION . $name, dueAt: $next->at, now: $now);
+			$armed++;
+		}
+
+		foreach ($this->rules->of(schema: $schema, steps: array_keys($this->stepCalculations(schema: $schema))) as $key => $crossing) {
+			$next = $this->rules->next(crossing: $crossing, payload: $payload, from: $now);
+			$this->moments->arm(object: $object, subject: CalculationMoment::RULE . $key, dueAt: $next->at, now: $now);
 			$armed++;
 		}
 

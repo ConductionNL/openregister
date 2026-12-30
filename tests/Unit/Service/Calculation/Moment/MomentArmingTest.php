@@ -23,8 +23,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Calculation\EvaluationClock;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentArming;
 use OCA\OpenRegister\Service\Calculation\Moment\NextChangeSearch;
+use OCA\OpenRegister\Service\Calculation\Moment\RuleCrossings;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCP\IUserSession;
@@ -35,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for arming on save (design D-4).
  */
 #[CoversClass(MomentArming::class)]
+#[CoversClass(RuleCrossings::class)]
 final class MomentArmingTest extends TestCase {
 
 	/**
@@ -74,12 +77,15 @@ final class MomentArmingTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
+		$evaluator = new CalculationEvaluator(new PlaceholderResolver($session));
+
 		return new MomentArming(
 			moments: $mapper,
 			search: new NextChangeSearch(),
-			evaluator: new CalculationEvaluator(new PlaceholderResolver($session)),
+			evaluator: $evaluator,
 			temporal: new TemporalCalculations(),
-			terminals: new LifecycleTerminals()
+			terminals: new LifecycleTerminals(),
+			rules: new RuleCrossings(search: new NextChangeSearch(), evaluator: $evaluator, temporal: new TemporalCalculations())
 		);
 	}//end arming()
 
@@ -178,6 +184,43 @@ final class MomentArmingTest extends TestCase {
 	public function testOnlyMaterialisedStepCalculationsAreArmed(): void {
 		$this->assertSame(['isOverdue'], array_keys($this->arming()->stepCalculations($this->schema())));
 	}//end testOnlyMaterialisedStepCalculationsAreArmed()
+
+	/**
+	 * A due-soon rule on a read-time days-left count, saved 20 days ahead, is armed at the second it drops to 14.
+	 *
+	 * @return void
+	 */
+	public function testADueSoonRuleIsArmedAtItsCrossing(): void {
+		$schema = $this->schema();
+		$config = $schema->getConfiguration();
+		$config['x-openregister-calculations']['daysLeft']['materialise'] = false;
+		$config['x-openregister-notifications'] = [
+			'dueSoon'  => ['trigger' => ['type' => 'calculatedChange', 'field' => 'daysLeft', 'condition' => ['lte' => 14], 'previously' => ['gt' => 14]]],
+			'overdue'  => ['trigger' => ['type' => 'calculatedChange', 'field' => 'isOverdue', 'condition' => ['eq' => true]]],
+			'off'      => ['enabled' => false, 'trigger' => ['type' => 'calculatedChange', 'field' => 'daysLeft', 'condition' => ['lte' => 3]]],
+			'onCreate' => ['trigger' => ['type' => 'created']],
+		];
+		$schema->setConfiguration($config);
+		$data = ['status' => 'open', 'dueDate' => '2027-03-01T09:30:00+00:00'];
+
+		$this->arming()->arm(
+			object: $this->object($data),
+			schema: $schema,
+			payload: $data,
+			now: new DateTimeImmutable('2027-02-09T12:00:00+00:00')
+		);
+
+		$this->assertSame(['calc:isOverdue', 'rule:dueSoon'], array_keys($this->armed));
+		$due       = new DateTimeImmutable($this->armed['rule:dueSoon']);
+		$daysLeft  = $config['x-openregister-calculations']['daysLeft']['expression'];
+		$evaluator = new CalculationEvaluator(new PlaceholderResolver($this->createMock(IUserSession::class)));
+		$at        = static fn (DateTimeImmutable $instant): mixed => $evaluator
+			->atClock(new EvaluationClock(fixed: $instant))
+			->evaluate($data, $daysLeft);
+
+		$this->assertSame(14, $at($due));
+		$this->assertSame(15, $at($due->modify('-1 second')));
+	}//end testADueSoonRuleIsArmedAtItsCrossing()
 
 	/**
 	 * An object without a uuid yet arms nothing.
