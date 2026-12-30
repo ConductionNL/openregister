@@ -41,31 +41,31 @@ final class FlowRunConsentGateTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->runs = $this->createMock(FlowRunMapperInterface::class);
-		$this->verdicts = $this->createMock(DelegationVerdictsInterface::class);
-		$container = $this->createMock(ContainerInterface::class);
+		$this->runs = $this->createMock(originalClassName: FlowRunMapperInterface::class);
+		$this->verdicts = $this->createMock(originalClassName: DelegationVerdictsInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with(DelegationVerdictsInterface::class)->willReturn($this->verdicts);
-		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(LoggerInterface::class));
+		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
 	}
 
 	public function testARunThatActsAsItsDeclarerNeedsNoDelegationCheck(): void {
 		$this->verdicts->expects($this->never())->method('verdictFor');
 
-		$this->assertNull($this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => 'sanne', 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => 'sanne', 'user' => 'sanne']));
 	}
 
 	public function testARunWithoutADeclarerNeedsNoDelegationCheck(): void {
 		$this->verdicts->expects($this->never())->method('verdictFor');
 
-		$this->assertNull($this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => null, 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => null, 'user' => 'sanne']));
 	}
 
 	public function testAPermittedDelegationLetsTheRunStart(): void {
 		$this->verdicts->expects($this->once())->method('verdictFor')
-			->with($this->callback(static fn (DelegationRequest $request): bool => $request->principal === 'jan' && $request->actingAs === 'sanne'))
+			->with($this->callback(callback: static fn (DelegationRequest $request): bool => $request->principal === 'jan' && $request->actingAs === 'sanne'))
 			->willReturn(DelegationVerdict::self());
 
-		$this->assertNull($this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']));
 	}
 
 	public function testADelegationStillAwaitingAnAnswerAsksForTheRunToBeParked(): void {
@@ -73,14 +73,14 @@ final class FlowRunConsentGateTest extends TestCase {
 
 		$park = $this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']);
 
-		$this->assertSame(['principal' => 'jan', 'actingAs' => 'sanne', 'reason' => DelegationVerdict::REASON_PENDING], $park);
+		$this->assertSame(expected: ['principal' => 'jan', 'actingAs' => 'sanne', 'reason' => DelegationVerdict::REASON_PENDING], actual: $park);
 	}
 
 	public function testARunWithNothingToParkIsReturnedAsItIs(): void {
 		$run = new FlowRun();
 		$this->runs->expects($this->never())->method('update');
 
-		$this->assertSame($run, $this->gate->parkIfAwaiting(run: $run, park: null));
+		$this->assertSame(expected: $run, actual: $this->gate->parkIfAwaiting(run: $run, park: null));
 	}
 
 	public function testARunThatAwaitsConsentIsParkedWithoutAResumeTime(): void {
@@ -90,9 +90,9 @@ final class FlowRunConsentGateTest extends TestCase {
 
 		$parked = $this->gate->parkIfAwaiting(run: $run, park: ['principal' => 'jan', 'actingAs' => 'sanne', 'reason' => 'pending']);
 
-		$this->assertSame(FlowRun::STATUS_AWAITING_CONSENT, $parked->getStatus());
-		$this->assertNull($parked->getResumeAt());
-		$this->assertStringContainsString('sanne', (string)$parked->getError());
-		$this->assertSame('jan', $parked->getContext()['awaitingConsent']['principal']);
+		$this->assertSame(expected: FlowRun::STATUS_AWAITING_CONSENT, actual: $parked->getStatus());
+		$this->assertNull(actual: $parked->getResumeAt());
+		$this->assertStringContainsString(needle: 'sanne', haystack: (string)$parked->getError());
+		$this->assertSame(expected: 'jan', actual: $parked->getContext()['awaitingConsent']['principal']);
 	}
 }
