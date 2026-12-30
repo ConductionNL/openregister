@@ -45,6 +45,8 @@ use OCP\EventDispatcher\IEventListener;
  * Event listener that bridges OpenRegister entity events to Nextcloud Activity.
  *
  * @implements IEventListener<Event>
+ *
+ * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
  */
 class ActivityEventListener implements IEventListener {
 	/**
@@ -93,17 +95,45 @@ class ActivityEventListener implements IEventListener {
 			return;
 		}
 
-		$announcements = new SoftDeleteAnnouncements(consumer: 'activity');
-		$softDeleted   = $announcements->deletedObject(event: $event);
-		if ($softDeleted !== null) {
-			// One soft delete is one "deleted" entry, whether it arrives as the update that stamps it, the soft delete event, or both.
-			if ($announcements->isFirst(object: $softDeleted) === true) {
-				$this->activityService->publishObjectDeleted($softDeleted);
-			}
-
+		if ($this->publishedSoftDelete(event: $event) === true) {
 			return;
 		}
 
+		$this->publishEntity(event: $event);
+	}//end handle()
+
+	/**
+	 * Publish a soft delete once, when the event announces one.
+	 *
+	 * One soft delete is one "deleted" entry, whether it arrives as the update
+	 * that stamps it, the soft delete event, or both.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool True when the event announced a soft delete, published or already seen.
+	 */
+	private function publishedSoftDelete(Event $event): bool {
+		$announcements = new SoftDeleteAnnouncements(consumer: 'activity');
+		$softDeleted   = $announcements->deletedObject(event: $event);
+		if ($softDeleted === null) {
+			return false;
+		}
+
+		if ($announcements->isFirst(object: $softDeleted) === true) {
+			$this->activityService->publishObjectDeleted($softDeleted);
+		}
+
+		return true;
+	}//end publishedSoftDelete()
+
+	/**
+	 * Publish the entity an event carries: both objects of an update, else the one entity.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return void
+	 */
+	private function publishEntity(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->activityService->publishObjectUpdated(
 				$event->getNewObject(),
@@ -118,5 +148,5 @@ class ActivityEventListener implements IEventListener {
 				return;
 			}
 		}
-	}//end handle()
+	}//end publishEntity()
 }//end class
