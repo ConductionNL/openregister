@@ -88,6 +88,19 @@ describe('deletedCellFormatters', () => {
 		expect(sidebar.fields.deleted).toMatchObject({ facetable: true, inputControl: 'date-range' })
 	})
 
+	it('keeps the deletion statistics on the page, read from the statistics endpoint', () => {
+		const widget = manifest.pages.find((entry) => entry.id === 'deleted').widgets
+			.find((entry) => entry.id === 'deleted-statistics')
+
+		expect(widget).toMatchObject({ widgetKey: 'stats-block', slot: 'footer' })
+		expect(widget.props.entries.map((entry) => [entry.valueField, entry.endpointSource.url])).toEqual([
+			['totalDeleted', '/apps/openregister/api/v1/deleted/statistics'],
+			['deletedToday', '/apps/openregister/api/v1/deleted/statistics'],
+			['deletedThisWeek', '/apps/openregister/api/v1/deleted/statistics'],
+			['oldestDays', '/apps/openregister/api/v1/deleted/statistics'],
+		])
+	})
+
 	it('is what the deleted page columns name', () => {
 		const page = manifest.pages.find((entry) => entry.id === 'deleted')
 		const byKey = Object.fromEntries(page.config.columns.map((column) => [column.key, column.formatter]))
