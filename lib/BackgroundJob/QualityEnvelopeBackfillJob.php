@@ -73,6 +73,8 @@ class QualityEnvelopeBackfillJob extends TimedJob {
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TimedJob::run() requires the argument.
+	 *
 	 * @spec openspec/changes/quality-statistics-engine-template/specs/mdm-quality-api/spec.md#requirement-quality-statistics-must-be-rendered-by-the-report-engine
 	 */
 	#[\Override]
