@@ -939,3 +939,18 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T13:54:15Z ag-5 run-end 16m reason:other: coverage scenarios inspected were not built or browser-only; no ready story left that fit stories:ConductionNL/dossiq#11018
 2026-12-30T14:04:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T14:12:02Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:37:50Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:53:22Z ag-3 end ConductionNL/pipelinq#6586 3 slices (PRs #6660 #6661 #6662); larpinq#1689 promotion approved
+- 2026-12-30T14:53:22Z ag-3 run-end 15m reason:other: story slices pushed, next run continues stories:ConductionNL/pipelinq#6586,ConductionNL/larpinq#1689
+2026-12-30T14:42:28Z ag-7 end ConductionNL/hermiq#2871 twelve psalm-baseline slices up (#3136-#3147) into feature/refactoring; cause of the entries documented on the story
+- 2026-12-30T14:42:28Z ag-7 run-end 39m reason:other: 45-minute budget nearly used, story slices continue next run stories:ConductionNL/hermiq#2871
+- 2026-12-30T14:37:44Z ag-8 end ConductionNL/dossiq#11018 PR 11077 (three portal-contribution scenarios marked, mutation-checked) and PR 11078 (triaged schemas stay surfaced); every scenario of the story now proven or named. dossiq#11021 PRs 11079 (change of hands moves grants), 11080 (redacted copy beside original), 11081 (rules-floor spans stored); all slices read. pipelinq#6586 entity-notes, kcc-werkplek, forecast export and lead-product-link read, nothing provable by PHPUnit, named on the story.
+- 2026-12-30T14:37:44Z ag-8 run-end 26m reason:other: every backend-coverage slice of the account's three stories is read and named; remaining scenarios need a browser, OpenRegister or code changes stories:ConductionNL/dossiq#11018,ConductionNL/dossiq#11021,ConductionNL/pipelinq#6586
+2026-12-30T14:43:25Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:51:38Z ag-4 end ConductionNL/openregister#20360 slices Rbac #22563, Anonymisation #22565, Object #22566
+- 2026-12-30T14:51:38Z ag-4 run-end 12m reason:other: budget of the run not reached, session asked to wrap up stories:ConductionNL/openregister#20360
+2026-12-30T14:49:57Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:58:52Z ag-5 end ConductionNL/pipelinq#5946 slice PR #6663 (AppFetcher baseline entry)
+- 2026-12-30T14:58:52Z ag-5 run-end 28m reason:other: review queue empty, own PRs waiting on review; one pipelinq phpstan slice done stories:ConductionNL/pipelinq#5946,ConductionNL/openregister#22329
