@@ -16,7 +16,7 @@ declare(strict_types=1);
  * @package  OCA\OpenRegister\Tests\Unit\Migration
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/specs/entity-relation-grondslagen/spec.md "1.1 Add a new migration class"
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
