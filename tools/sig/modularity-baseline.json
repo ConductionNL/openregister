@@ -177,6 +177,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
@@ -1182,9 +1183,9 @@
   "Integrations": 717,
   "Kernel": 13315,
   "Notifications": 279,
-  "Platform": 0,
-  "Processes": 184,
-  "Search": 192
+  "Platform": 213,
+  "Processes": 548,
+  "Search": 194
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1397,6 +1398,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
