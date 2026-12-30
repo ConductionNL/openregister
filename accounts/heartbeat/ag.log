@@ -873,3 +873,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T11:12:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:23:32Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:43:41Z ag-7 end ConductionNL/portaliq#5242 usage widget columns + licences figure, rendered 1440/390; PR portaliq#5978; claim kept
+2026-12-30T11:43:41Z ag-7 end ConductionNL/filinq#3432 EntitySearch as index+detail on branch feature/3432/declarative-pages-own-gap; nc-vue#3847 endpoint url from route for Versions; claim kept
+- 2026-12-30T11:43:41Z ag-7 run-end 40m reason:other: 45 minutes nearly used, both claims kept with progress comments stories:ConductionNL/portaliq#5242,ConductionNL/filinq#3432
