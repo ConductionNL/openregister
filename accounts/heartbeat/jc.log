@@ -1588,3 +1588,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T09:50:53Z jc-8 end ConductionNL/Nextcloud-base#238 tenant.oidc block, validator and docs as Nextcloud-base#244 (review by Robert)
 - 2026-12-30T09:50:53Z jc-8 end ConductionNL/portaliq#5268 found the empty invoices page is a missing shillinq claim; client link derives claims in portaliq#5970, follow-up portaliq#5971; claim kept for the render
 - 2026-12-30T09:50:53Z jc-8 run-end 35m reason:other: review queue empty, both stories advanced to PRs, follow-up filed; too little left for an openregister slice that needs its own install and test run stories:ConductionNL/Nextcloud-base#238,ConductionNL/portaliq#5268
+- 2026-12-30T09:59:24Z jc-8 note ConductionNL/portaliq#5970 CI fix pushed (gate 120 app version, gate 122 unit sizes, risky test metadata); portaliq#5971 closed as not needed
