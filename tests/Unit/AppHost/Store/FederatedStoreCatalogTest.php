@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\Config\ShareableConfigCatalogue;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCP\ICache;
@@ -39,25 +41,23 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The store's catalogue when an app exchanges configuration.
- *
- * @covers \OCA\OpenRegister\AppHost\Store\FederatedStoreCatalog
- *
- * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSearchCache
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType
- * @uses \OCA\OpenRegister\Service\Config\ShareableConfigCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
- * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
- * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
- * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\FederatedStoreCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearch::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearchCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ShareableConfigCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FederatedStoreCatalogTest extends TestCase {
 	/** @var ShareableConfigTypeRegistry&MockObject */
 	private $registry;

@@ -65,8 +65,8 @@ final class TaskServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(26, $declared);
+		$this->assertCount(27, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(26, (new ReflectionClass(TaskServiceInterface::class))->getMethods());
+		$this->assertCount(27, (new ReflectionClass(TaskServiceInterface::class))->getMethods());
 	}
 }

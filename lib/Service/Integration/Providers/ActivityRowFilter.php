@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
  * Which Activity rows a caller's filters admit. An empty `type` or `actor`
  * and an `after` of 0 or less admit every row.
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 final class ActivityRowFilter {
 
