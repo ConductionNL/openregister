@@ -1775,3 +1775,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T17:02:04Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T17:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:44:50Z jc-7 end reviews: approved openregister#22002 #22401 #22395, pipelinq#6614, shillinq#5098 #5153 #5154, launchpad#5280, humaniq#2191, promotions keepiq#3111 decidiq#3619 humaniq#2197; fixed openregister#22396 (spec tags to apphost-settings-plane); accepted pipelinq#6636. Pushed an anchor fix to shillinq#5156 (1ab95f6) but the review post was refused, unclaimed; humaniq#2190 review post refused, unclaimed.
+- 2026-12-30T17:44:50Z jc-7 run-end 37m reason:other: two review posts refused by auto mode near the end, conflicts left in the queue too large for the time left stories:none
