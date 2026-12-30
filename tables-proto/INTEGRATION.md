@@ -76,4 +76,6 @@ On a detail page the data widget narrows the server page it read to the open row
 
 ## Example applications
 
-Not built yet. Everything they need from bucket A and the demo items is now merged (detail page, sidebar, lock and activity, form page, stages, stat widgets, file column, related rows, links); the two applications are next.
+Started at 5fe787b (bb-8, 30 Dec) in the shipped templates `templates/applications/case-management` and `asset-management`. Cases gain Documents (file), Parties (contact) and Department (groups); assets gain Photo (file, images only), Documents (file) and Category (selection). Both open on a Home page: a header, a stat widget (number of cases, total asset value) and the case list or the asset cards, with a menu to Home and the tables. Columns, pages and menus validate against the manifest schema; the import itself is not run yet (ApplicationTemplateServiceTest needs the scoped vendor build).
+
+Still to do: detail and form pages, open cases only (a selection filter needs the option ids remapped on import), value per category (chart), the import on the stack, screenshots and the exports under `examples/`. The card grid's `imageField` takes a link column, so a file-column photo is not shown on a card yet.
