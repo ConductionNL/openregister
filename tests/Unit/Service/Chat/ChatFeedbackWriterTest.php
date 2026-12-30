@@ -106,4 +106,15 @@ class ChatFeedbackWriterTest extends TestCase {
 		$this->assertTrue($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
 		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 2));
 	}//end testMessageInConversation()
+
+	/**
+	 * A message without a conversation is not in the conversation, and does not throw.
+	 *
+	 * @return void
+	 */
+	public function testMessageWithoutConversationIsNotInTheConversation(): void {
+		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), static fn (int $id): ?int => null, $this->createMock(LoggerInterface::class));
+
+		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
+	}//end testMessageWithoutConversationIsNotInTheConversation()
 }//end class

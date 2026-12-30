@@ -49,7 +49,7 @@ class ChatFeedbackWriter {
 	 * depend on the Integrations message storage (ComponentDependencyRulesTest, story 21505).
 	 *
 	 * @param FeedbackMapperInterface   $feedbackMapper       Feedback persistence.
-	 * @param Closure(int): int         $conversationOfMessage The conversation id of a message; throws DoesNotExistException for an unknown one.
+	 * @param Closure(int): ?int        $conversationOfMessage The conversation id of a message, null when it has none; throws DoesNotExistException for an unknown one.
 	 * @param LoggerInterface           $logger               Logger.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
