@@ -1865,3 +1865,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T11:56:29Z cc-8 end ConductionNL/.github#1382 all tasks built: stage stepper (tables#154), links, columns and groups in the manifest (tables#163); integration merge waits on .github#1335
 2026-12-30T11:56:29Z cc-8 end ConductionNL/.github#1363 PostgreSQL delete test on tables#124; json/file items wait on .github#1335
 - 2026-12-30T11:56:29Z cc-8 run-end 24m reason:other: both remaining stories wait on .github#1335 (bb-7), review queue empty stories:ConductionNL/.github#1382,ConductionNL/.github#1363
+2026-12-30T12:02:51Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:15:02Z cc-4 end ConductionNL/portaliq#5380 signed-in render done, data seeding next
+- 2026-12-30T12:15:02Z cc-4 run-end 38m reason:other: stack setup and render took the run; story kept for next run stories:ConductionNL/portaliq#5380
