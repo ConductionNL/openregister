@@ -1414,6 +1414,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/PlanExecutor[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/PlanExpand[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/PlanExtend[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/PlanFilterCompiler[.]php$'
@@ -4393,6 +4395,8 @@ deptrac:
           value: 'lib/Service/Schemas/ModelEdgeMatches[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PortalPropertyPolicy[.]php$'
+        - type: directory
+          value: 'lib/Service/Schemas/ProcessingAnnotationValidator[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/PropertyDeleteAndLanguageRules[.]php$'
         - type: directory
@@ -9879,6 +9883,10 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ScheduledMessageStoreInterface[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledMessageSweep[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/SmsMessage[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/SmsSender[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/SystemEntityChange[.]php$'
         - type: directory

@@ -48,4 +48,15 @@ interface MessageDispatcherInterface {
 	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	public function dispatch(string $source, OutboundMessage $message): array;
+
+	/**
+	 * The admin-owned configuration of one allowed source, such as the send path and sender id of an SMS source.
+	 *
+	 * @param string $source The seeded source slug (one of ALLOWED_SOURCES).
+	 *
+	 * @return array<string,mixed> The source's configuration, or an empty array for an unknown, missing or unreachable source.
+	 *
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
+	 */
+	public function configurationOf(string $source): array;
 }//end interface
