@@ -61,7 +61,7 @@ final class ContactLinkMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(14, $declared);
+		$this->assertCount(15, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
 	}
 }

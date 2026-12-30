@@ -30,6 +30,9 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RetentionRecordRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Archival\ArchiveReferenceReaderInterface;
 use OCA\OpenRegister\Service\Archival\DependantRetentionIndexInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -46,12 +49,25 @@ class RelatedRetentionBundlesBehaviourTest extends TestCase {
 		$this->assertSame([$objects, $schemas, $registers], [$lookup->objectMapper, $lookup->schemaMapper, $lookup->registerMapper]);
 	}
 
+	public function testTheLookupReachesTheRowsThroughTheKernelPorts(): void {
+		$constructor = (new \ReflectionClass(RelatedRetentionLookup::class))->getConstructor();
+		$property = new \ReflectionProperty(RelatedRetentionLookup::class, 'objectMapper');
+
+		$this->assertSame(RegisterSchemaCatalogInterface::class, (string)$constructor->getParameters()[0]->getType());
+		$this->assertSame(RetentionRecordRowsInterface::class, (string)$property->getType());
+		$this->assertTrue(is_subclass_of(MagicMapperInterface::class, RetentionRecordRowsInterface::class));
+	}
+
 	public function testTheRulesHandBackEachServiceUnderItsName(): void {
 		$index = $this->createMock(DependantRetentionIndexInterface::class);
 		$calculator = $this->createMock(ArchiveReferenceReaderInterface::class);
 		$retention = $this->createMock(RetentionServiceInterface::class);
-		$rules = new RelatedRetentionRules($index, $calculator, $retention);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$rules = new RelatedRetentionRules($index, $calculator, $retention, $objects);
 
-		$this->assertSame([$index, $calculator, $retention], [$rules->index, $rules->calculator, $rules->retention]);
+		$this->assertSame(
+			[$index, $calculator, $retention, $objects],
+			[$rules->index, $rules->calculator, $rules->retention, $rules->objects]
+		);
 	}
 }

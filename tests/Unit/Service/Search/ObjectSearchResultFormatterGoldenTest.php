@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class ObjectSearchResultFormatterGoldenTest extends TestCase {
 
 	/**
@@ -105,7 +107,7 @@ class ObjectSearchResultFormatterGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**

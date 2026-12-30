@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
  * @uses \OCA\OpenRegister\Db\CalendarLink
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
@@ -31,13 +32,11 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentInstall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateRefusals
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
@@ -64,7 +63,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkMint
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
  * @uses \OCA\OpenRegister\Db\Task

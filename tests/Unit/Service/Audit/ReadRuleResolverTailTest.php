@@ -26,30 +26,31 @@ use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * A `match` clause reads the plain object data of an object that has no match envelope.
- *
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleRequests
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
- * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCaller
- * @uses \OCA\OpenRegister\Service\Audit\RuleDigest
- * @uses \OCA\OpenRegister\Service\ConditionMatcher
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleRequests::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\RuleDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleCallers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ReadRuleResolverTailTest extends TestCase {
 
 	/**

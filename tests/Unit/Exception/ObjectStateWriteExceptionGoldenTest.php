@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The archived and frozen refusals, byte for byte.
- *
- * @covers \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
  */
+#[CoversClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
 class ObjectStateWriteExceptionGoldenTest extends TestCase {
 	/**
 	 * A fully stamped archive marker names actor, date and reason.
@@ -133,4 +134,34 @@ class ObjectStateWriteExceptionGoldenTest extends TestCase {
 		$this->assertNull($refusal->getState());
 		$this->assertNull($refusal->getActor());
 	}//end testThePlainConstructorKeepsItsDefaults()
+
+	/**
+	 * The templates the exception publishes are the sentences its refusals fill in.
+	 *
+	 * The error-message middleware lists these constants for translation, so
+	 * each must match the message a refusal actually carries.
+	 *
+	 * @return void
+	 */
+	public function testThePublishedTemplatesAreTheRefusalSentences(): void {
+		$object = new ObjectEntity();
+		$object->setArchived(['by' => 'anna', 'at' => '2026-01-02']);
+		$object->setFrozen(['by' => 'bob', 'at' => '2026-02-03', 'state' => 'closed']);
+
+		$this->assertSame(
+			sprintf(ObjectStateWriteException::ARCHIVED_TEMPLATE, 'anna', '2026-01-02'),
+			ObjectStateWriteException::archived($object)->getMessage()
+		);
+		$this->assertSame(
+			sprintf(ObjectStateWriteException::FROZEN_ON_STATE_TEMPLATE, 'bob', '2026-02-03', 'closed'),
+			ObjectStateWriteException::frozen($object)->getMessage()
+		);
+
+		$plain = new ObjectEntity();
+		$plain->setFrozen(['by' => 'bob', 'at' => '2026-02-03']);
+		$this->assertSame(
+			sprintf(ObjectStateWriteException::FROZEN_TEMPLATE, 'bob', '2026-02-03'),
+			ObjectStateWriteException::frozen($plain)->getMessage()
+		);
+	}//end testThePublishedTemplatesAreTheRefusalSentences()
 }//end class

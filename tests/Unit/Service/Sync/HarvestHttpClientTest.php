@@ -40,6 +40,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestHttpClient::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 class HarvestHttpClientTest extends TestCase {
 
 	private MockHandler $handler;

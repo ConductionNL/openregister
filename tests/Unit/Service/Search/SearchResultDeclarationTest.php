@@ -57,6 +57,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class SearchResultDeclarationTest extends TestCase {
 
 	/**
@@ -113,7 +115,7 @@ class SearchResultDeclarationTest extends TestCase {
 			$declarations = new SearchResultDeclarations($schemaMapper, $this->createMock(LoggerInterface::class));
 		}
 
-		return new ObjectSearchResultFormatter($urls, $deepLinks, $preview, $declarations);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview, $declarations);
 	}//end formatter()
 
 	/**

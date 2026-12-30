@@ -26,6 +26,7 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
@@ -99,7 +100,7 @@ class MagicTableIndexerFoldedIndexTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties($properties);
 
-		(new MagicTableIndexer($db, $logger, $trgmProbe, $unaccent))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
+		(new MagicTableIndexer($db, $logger, $trgmProbe, new MagicPostgresIndexes(db: $db, logger: $logger, trgm: $trgmProbe, unaccent: $unaccent)))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
 
 		return array_values(array_filter($this->statements, static fn (string $sql): bool => str_contains($sql, MagicTableIndexer::FOLDED_TRIGRAM_SUFFIX)));
 	}//end folded()

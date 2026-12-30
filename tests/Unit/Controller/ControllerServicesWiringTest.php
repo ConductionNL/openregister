@@ -34,6 +34,15 @@ use ReflectionNamedType;
  */
 class ControllerServicesWiringTest extends TestCase {
 	/**
+	 * Bundle arguments the bundle reads its services from in its constructor and does not keep.
+	 *
+	 * @var array<int, string>
+	 */
+	private const UNPACKED = [
+		'TablesControllerServices::$catalog',
+	];
+
+	/**
 	 * Controllers whose constructor takes a Support\*ControllerServices bundle.
 	 *
 	 * @return array<string, array{0: class-string}>
@@ -91,7 +100,7 @@ class ControllerServicesWiringTest extends TestCase {
 			}
 		}
 
-		foreach ($leaves as $name => $leaf) {
+		foreach (array_diff_key($leaves, array_flip(self::UNPACKED)) as $name => $leaf) {
 			$this->assertTrue($this->reaches(held: $held, leaf: $leaf), $class . ' loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesTheController()

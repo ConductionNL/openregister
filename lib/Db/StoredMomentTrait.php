@@ -40,7 +40,7 @@ trait StoredMomentTrait {
 	 *
 	 * @return DateTime|null The moment.
 	 */
-	private function storedMoment(mixed $value): ?DateTime {
+	private function storedMoment(mixed $value): DateTime|null {
 		if ($value instanceof DateTime) {
 			return $value;
 		}

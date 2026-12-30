@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * The concept read and the stored-value resolve of the concept repository, pinned.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRepository::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptResults::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

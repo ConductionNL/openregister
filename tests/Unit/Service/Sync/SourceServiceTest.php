@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SourceService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceWriteChecks::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]

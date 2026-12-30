@@ -1,0 +1,30 @@
+{
+    "computed": [
+        "formula",
+        "rollup",
+        "lookup",
+        "multipleLookupValues",
+        "count",
+        "createdTime",
+        "lastModifiedTime",
+        "createdBy",
+        "lastModifiedBy",
+        "autoNumber",
+        "button"
+    ],
+    "types": {
+        "multilineText": "text",
+        "richText": "text",
+        "email": "email",
+        "url": "url",
+        "checkbox": "boolean",
+        "date": "date",
+        "dateTime": "datetime",
+        "currency": "number",
+        "percent": "number",
+        "duration": "number",
+        "rating": "integer",
+        "multipleSelects": "list",
+        "multipleAttachments": "file"
+    }
+}

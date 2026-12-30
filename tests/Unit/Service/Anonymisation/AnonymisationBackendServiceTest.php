@@ -507,7 +507,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$this->withSettings();
 		$reports = [];
 		$service = $this->serviceReportingTo(reports: $reports);
-		$property = new \ReflectionProperty($service, 'connectionReport');
+		$property = new \ReflectionProperty($service, 'openAnonymiserReport');
 		$report   = $property->getValue($service);
 
 		$outcomes = [
