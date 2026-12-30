@@ -25,20 +25,22 @@ use OCA\OpenRegister\Db\Schema\DeclarationChecks;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bundle carries both checks to the configuration rules, and a rule
  * without a bundle checks the blocks' shape only.
  *
- * @covers \OCA\OpenRegister\Db\Schema\DeclarationChecks
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationRule
- * @uses \OCA\OpenRegister\Db\Schema\ShaclValuePath
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\DeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclValuePath::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 class DeclarationChecksTest extends TestCase
 {
 
