@@ -1699,3 +1699,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T19:06:07Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:13:52Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:38:36Z cb-6 progress: reviews approved openregister#21994, #22113, hermiq#3156, #3155; PRs stackiq#3697, design-system#1627 (ConductionNL/stackiq#3696, ConductionNL/design-system#1626); two review posts of openregister#21996 refused by auto mode, unclaimed
