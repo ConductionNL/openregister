@@ -90,7 +90,7 @@ final class ElevatedRunAndSmallFactoriesDirectTest extends TestCase {
 				$update = ObjectActionElevationScope::permits(new ElevatedWrite(9, 3, 'update'));
 				$delete = ObjectActionElevationScope::permits(new ElevatedWrite(9, 3, 'delete'));
 
-				return [$update, $delete, ObjectActionElevationScope::attributionFor(3, 9, 'update')];
+				return [$update, $delete, ObjectActionElevationScope::attributionFor(new ElevatedWrite(schemaId: 9, registerId: 3, verb: 'update'))];
 			}
 		);
 

@@ -339,7 +339,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		}
 
 		$op = (string)array_key_first($expr);
-		if (array_key_exists($op, CalculationEvaluator::operators()) === false) {
+		if (CalculationOperatorTable::has($op) === false) {
 			$walk->fail(code: 'calculation-unknown-op', message: sprintf('Calculation "%s": unknown operator "%s".', $walk->name, $op));
 			return null;
 		}

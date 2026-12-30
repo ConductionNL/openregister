@@ -149,7 +149,7 @@ class PartyAnnotationValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	private function validateProfile(array $annotation, array $schema): array {
 		if (array_key_exists('profile', $annotation) === false) {

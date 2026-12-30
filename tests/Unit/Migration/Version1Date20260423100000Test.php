@@ -11,6 +11,7 @@ use OCA\OpenRegister\Migration\Version1Date20260423100000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,10 +20,9 @@ use PHPUnit\Framework\TestCase;
  *
  * Only a column that exists and is still NOT NULL is changed; each change is reported.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260423100000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260423100000::class)]
 class Version1Date20260423100000Test extends TestCase {
 	use SchemaTableMockTrait;
 

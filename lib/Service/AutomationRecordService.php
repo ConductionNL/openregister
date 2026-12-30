@@ -88,7 +88,7 @@ class AutomationRecordService {
 	 *
 	 * @return array<int, AutomationRecord> The visible records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-dispatch-of-a-declared-notification-leaves-a-readable-record
 	 */
 	public function find(AutomationRecordFilter $filter): array {
 		$user = $this->userSession->getUser();
@@ -117,7 +117,7 @@ class AutomationRecordService {
 		$offset  = $filter->offset;
 		for ($page = 0; $page < self::MAX_SCANNED_PAGES && count($visible) < $filter->limit; $page++) {
 			$stored  = $this->mapper->findFiltered($filter->page(limit: $filter->limit, offset: $offset));
-			$visible = $this->withReadable(visible: $visible, stored: $stored, limit: $filter->limit);
+			$visible = array_merge($visible, $this->readableOf(stored: $stored, room: ($filter->limit - count($visible))));
 
 			if (count($stored) < $filter->limit) {
 				break;
@@ -130,25 +130,27 @@ class AutomationRecordService {
 	}//end visiblePage()
 
 	/**
-	 * The visible list with the readable records of one stored page added, up to the limit.
+	 * The readable records of one stored page, at most as many as there is room for.
 	 *
-	 * @param array<int, AutomationRecord> $visible The records visible so far.
-	 * @param array<int, AutomationRecord> $stored  One page of stored records.
-	 * @param int                          $limit   The page size asked for.
+	 * Once the room is filled no further record is looked up.
+	 *
+	 * @param array<int, AutomationRecord> $stored One page of stored records.
+	 * @param int                          $room   How many more records the page may take.
 	 *
 	 * @return array<int, AutomationRecord>
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list grows on every pass, so the count cannot be hoisted.
 	 */
-	private function withReadable(array $visible, array $stored, int $limit): array {
+	private function readableOf(array $stored, int $room): array {
+		$readable = [];
 		foreach ($stored as $record) {
-			if (count($visible) < $limit && $this->mayRead(record: $record) === true) {
-				$visible[] = $record;
+			if (count($readable) < $room && $this->mayRead(record: $record) === true) {
+				$readable[] = $record;
 			}
 		}
 
-		return $visible;
-	}//end withReadable()
+		return $readable;
+	}//end readableOf()
 
 	/**
 	 * Whether the caller may read a record's object.
