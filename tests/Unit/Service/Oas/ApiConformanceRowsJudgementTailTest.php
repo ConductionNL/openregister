@@ -19,7 +19,7 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
+use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasIssue;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
@@ -32,16 +32,16 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/oas-validation/spec.md
  */
-#[CoversClass(NlGovConformanceReport::class)]
+#[CoversClass(ApiConformanceRows::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(OasValidationReport::class)]
 #[UsesClass(OasIssue::class)]
-final class NlGovConformanceReportTailTest extends TestCase {
+final class ApiConformanceRowsJudgementTailTest extends TestCase {
 
 	public function testAPassingProbeLeavesAManualRuleManual(): void {
 		$probe = ['rules' => ['/core/naming-resources' => ['result' => 'pass', 'findings' => []]]];
 
-		$report = (new NlGovConformanceReport())->build(report: new OasValidationReport(), probe: $probe, generatedAt: 'now');
+		$report = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: $probe, generatedAt: 'now');
 		$rules  = array_column($report['rules'], null, 'id');
 
 		$this->assertSame('manual', $rules['/core/naming-resources']['result']);
@@ -51,7 +51,7 @@ final class NlGovConformanceReportTailTest extends TestCase {
 		$validation = new OasValidationReport();
 		$validation->addError(issue: new OasIssue(path: 'paths./x', message: 'something else', code: 'unrelated-code'));
 
-		$report = (new NlGovConformanceReport())->build(report: $validation, probe: null, generatedAt: 'now');
+		$report = (new ApiConformanceRows())->build(report: $validation, probe: null, generatedAt: 'now');
 
 		$this->assertSame(0, $report['counts']['fail']);
 		$this->assertSame([], array_merge(...array_column($report['rules'], 'findings')));

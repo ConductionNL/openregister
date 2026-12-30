@@ -33,7 +33,6 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -42,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReportTemplateGenerator::class)]
 #[UsesClass(ReportApiConformanceCounts::class)]
 #[UsesClass(ApiConformanceRows::class)]
-#[UsesClass(NlGovConformanceReport::class)]
+#[UsesClass(ApiConformanceRows::class)]
 #[UsesClass(OasValidationReport::class)]
 class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 	public function testAConformanceTemplateIsCountedByTheRuleResultsNotTheObjectQuery(): void {
@@ -87,7 +86,7 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 	}
 
 	public function testTheShippedTemplateGivesTheFiguresOfTheOldReport(): void {
-		$old   = (new NlGovConformanceReport())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
+		$old   = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
 		$rows  = ApiConformanceRows::fromReport(report: $old);
 		$port  = new class($rows) implements ApiConformanceRowsInterface {
 			public function __construct(private array $rows) {

@@ -25,14 +25,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\NlGovConformance;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
+use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A generated document runs through the document rules and the report, the path the conformance route takes.
  *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovConformanceReport
+ * @covers \OCA\OpenRegister\Service\Oas\ApiConformanceRows
  * @covers \OCA\OpenRegister\Service\Oas\NlGovConformance
  * @uses   \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
  * @uses   \OCA\OpenRegister\Service\Oas\NlGovErrorRules
@@ -87,7 +87,7 @@ class NlGovConformanceScenariosTest extends TestCase {
 		$validation = new OasValidationReport();
 		(new NlGovConformance())->check(report: $validation, oas: $oas);
 
-		return (new NlGovConformanceReport())->build(report: $validation, probe: null, generatedAt: '2026-12-23T09:00:00+00:00');
+		return (new ApiConformanceRows())->build(report: $validation, probe: null, generatedAt: '2026-12-23T09:00:00+00:00');
 	}//end report()
 
 	/**

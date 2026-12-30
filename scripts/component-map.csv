@@ -6269,7 +6269,6 @@ Service/Task/TaskParty.php,40,Service,Work,Work/Service/Task/TaskParty.php,0,,Pr
 Service/Task/TaskTargetResolver.php,160,Service,Work,Work/Service/Task/TaskTargetResolver.php,0,,Processes
 Kernel/Contracts/CsvCell.php,,Kernel,,,,,Kernel
 Command/ApiConformanceCommand.php,130,Command,Service,Service/Command/ApiConformanceCommand.php,0,,Core
-Service/Oas/NlGovConformanceReport.php,200,Service,Service,Service/Oas/NlGovConformanceReport.php,0,,Core
 Service/Oas/NlGovConformanceService.php,110,Service,Service,Service/Oas/NlGovConformanceService.php,0,,Core
 Service/Oas/ApiConformanceRows.php,60,Service,Service,Service/Oas/ApiConformanceRows.php,0,,Core
 Service/Oas/NlGovConformanceRows.php,60,Service,Service,Service/Oas/NlGovConformanceRows.php,0,,Core

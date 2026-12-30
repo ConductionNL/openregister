@@ -6,7 +6,7 @@
 - [x] Wire `apiConformance` into `ReportTemplateGenerator`; `NlGovConformanceRows` answers the port and is bound in `CoreServiceBindings`
 - [x] Define the template `nl-gov-conformance-report` in `lib/Settings/report_templates_register.json`
 - [ ] Parity test: golden figures against the template's render, rule by rule and in the counts
-- [ ] Point `OasController::conformanceAll`, `conformance`, `probe` and `NlGovConformanceDialog.vue` at the engine's render
-- [ ] Remove `NlGovConformanceReport`, its tests and routes' own assembly; keep the rule catalogue, rule classes and probe
+- [ ] Point `OasController::conformanceAll`, `conformance`, `probe` at the engine's render (done: `NlGovConformanceDialog.vue`, through the per-register template `nl-gov-conformance-register-report`)
+- [x] Remove `NlGovConformanceReport`: its result rules moved unchanged into `ApiConformanceRows`, its tests follow (`ApiConformanceRowsJudgementTest`). Still open: the routes' own assembly (the GET routes answering from the engine render)
 - [ ] Unit tests for every scenario; Playwright or Newman for the routes
 - [ ] Archive the change into the capability spec once merged

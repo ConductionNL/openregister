@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -31,7 +30,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ApiConformanceRows::class)]
-#[UsesClass(NlGovConformanceReport::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(OasValidationReport::class)]
 class ApiConformanceRowsTest extends TestCase {
@@ -62,7 +60,7 @@ class ApiConformanceRowsTest extends TestCase {
 	}
 
 	public function testRowsMatchTheOldReportRuleByRule(): void {
-		$old  = (new NlGovConformanceReport())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
+		$old  = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
 		$rows = ApiConformanceRows::fromReport(report: $old);
 
 		$this->assertSame(array_column($old['rules'], 'id'), array_column($rows, 'id'));
