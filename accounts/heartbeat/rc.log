@@ -2171,3 +2171,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T01:40:21Z rc-7 run-end 37m reason:other: review queue left only conflicts claimed by siblings or too large for the minutes left (openregister#21555, 2,400 lines) stories:ConductionNL/thematiq#3742,ConductionNL/thematiq#4174,ConductionNL/openregister#21916,ConductionNL/planninq#2008,ConductionNL/humaniq#2053
 - 2026-12-30T01:50:20Z rc-4 start
 pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL
+- 2026-12-30T02:18:04Z rc-4 end ConductionNL/openregister#19377 slice 2: PRs #21950 Rules, #21953 Vocabulary, #21960 Authorization, #21964 Aggregation, #21967 Relation; reviewed shillinq#4887
+- 2026-12-30T02:18:04Z rc-4 run-end 35m reason:other: stopped at 35 of 45 minutes, five slices done and the next needed more than the time left stories:ConductionNL/openregister#19377
