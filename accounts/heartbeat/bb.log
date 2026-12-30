@@ -2553,3 +2553,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1335 integration screenshots of both example apps, public intake form, department view, card photo fix (fork proto/integration 0b7b36f)
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1394 default-status count and detail fix, draft fork PR tables#164
 - 2026-12-30T13:06:40Z bb-7 run-end 41m reason:other: 45-minute run used stories:ConductionNL/.github#1335,ConductionNL/.github#1394
+2026-12-30T13:13:24Z bb-8 end ConductionNL/openregister#22416 PR #22499 open (run page names changes, outcomes, sub-runs, wall-clock duration); #22205 timed on SQLite (miss not slower); decidiq#3263 linked as blocked on openregister#22077; #22278 slices structured-tool-grants and register-i18n checked
+- 2026-12-30T13:13:24Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22416,ConductionNL/openregister#22205,ConductionNL/decidiq#3263,ConductionNL/openregister#22278
