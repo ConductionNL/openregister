@@ -1656,3 +1656,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T17:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:24:05Z cb-2 end ConductionNL/openregister#22340 reviewed promotion parts and the stream fix PRs: 13 approvals (22671 22576 22571 22564 22617 22643 22630 22612 22610 22627 22574 22633 22613 22620), 3 conflict fixes handed back (21761 22661 22646), CHANGES on opencatalogi#4194 (red PHPUnit test)
+- 2026-12-30T18:24:05Z cb-2 run-end 40m reason:other: review queue empty after the priority and stream fix PRs, no free story taken stories:ConductionNL/openregister#22340,ConductionNL/opencatalogi#4194
