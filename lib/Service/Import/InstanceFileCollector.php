@@ -34,7 +34,7 @@ use Throwable;
  * skipped rather than silently missing; an object whose files cannot be read
  * is reported as failed while the other objects' files are still collected.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceFileCollector {
 
@@ -63,7 +63,7 @@ class InstanceFileCollector {
 	 *
 	 * @return array{0: array<string, list<array{name: string, mimeType: string, size: int, content: string}>>, 1: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function collect(array $objects, string $register): array {
 		$collected = [];
@@ -88,7 +88,7 @@ class InstanceFileCollector {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExportedObjectUuid::of is a stateless reader over its argument.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	private function uuidsOf(array $objects): array {
 		$uuids = [];
@@ -111,7 +111,7 @@ class InstanceFileCollector {
 	 *
 	 * @return array{0: list<array{name: string, mimeType: string, size: int, content: string}>, 1: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	private function collectOne(string $uuid, string $register): array {
 		try {
@@ -131,7 +131,7 @@ class InstanceFileCollector {
 	 *
 	 * @return array{0: list<array{name: string, mimeType: string, size: int, content: string}>, 1: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	private function readAll(array $nodes, array $owner): array {
 		$entries = [];

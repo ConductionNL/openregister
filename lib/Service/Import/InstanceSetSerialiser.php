@@ -44,7 +44,7 @@ use Throwable;
  * attached to the exported objects travel under `files`, by register and
  * object uuid, each with its own outcome in `fileOutcome`.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceSetSerialiser {
 
@@ -131,7 +131,7 @@ class InstanceSetSerialiser {
 	 *     omittedFields: list<array{register: string, schema: string, property: string}>
 	 * }
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function serialise(): array {
 		return $this->build(fieldValues: self::FIELDS_OMITTED);

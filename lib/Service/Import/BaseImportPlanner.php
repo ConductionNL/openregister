@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use InvalidArgumentException;
  * and are named in `deferredLinks`, because their links are resolved only
  * once every table is written.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 class BaseImportPlanner {
 
@@ -48,7 +48,7 @@ class BaseImportPlanner {
 	 * @param BaseSetReader      $reader   Reads an export of a known product format.
 	 * @param BaseSchemaProposer $proposer Turns the set into a register proposal.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		private readonly BaseSetReader $reader,
@@ -66,7 +66,7 @@ class BaseImportPlanner {
 	 *
 	 * @throws InvalidArgumentException When the format or the file cannot be read.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function read(string $format, string $filePath): BaseSet {
 		return $this->reader->read(format: $format, filePath: $filePath);
@@ -77,7 +77,7 @@ class BaseImportPlanner {
 	 *
 	 * @return BaseSchemaProposer
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function proposer(): BaseSchemaProposer {
 		return $this->proposer;
@@ -88,7 +88,7 @@ class BaseImportPlanner {
 	 *
 	 * @return array<int, string> The formats.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function formats(): array {
 		return $this->reader->formats();
@@ -106,7 +106,7 @@ class BaseImportPlanner {
 	 *
 	 * @throws InvalidArgumentException When the format is unknown or the file is not an export of it.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function plan(string $format, string $filePath): array {
 		$read    = $this->reader->read(format: $format, filePath: $filePath);
@@ -147,7 +147,7 @@ class BaseImportPlanner {
 	 *
 	 * @return array{order: array<int, string>, deferred: array<int, string>} The order, and the tables whose links form a cycle.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function loadOrder(BaseSet $set): array {
 		$pending = $this->dependencies(set: $set);

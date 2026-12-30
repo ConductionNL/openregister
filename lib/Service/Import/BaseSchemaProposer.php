@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Import;
  *
  * Writes nothing.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 class BaseSchemaProposer {
 
@@ -69,7 +69,7 @@ class BaseSchemaProposer {
 	 *     outcomes: array<int, array{table: string, row: string, column: string, missing: string, message: string}>
 	 * } The proposal: schemas keyed by table name, `columns` maps column name to property name.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function propose(BaseSet $set): array {
 		$schemas = $this->schemas(set: $set, slugs: $this->schemaSlugs(set: $set));
@@ -111,7 +111,7 @@ class BaseSchemaProposer {
 	 *
 	 * @return array<int, array{table: string, row: string, column: string, missing: string, message: string}>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function danglingLinks(BaseSet $set): array {
 		$outcomes = [];

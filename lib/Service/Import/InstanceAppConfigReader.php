@@ -35,7 +35,7 @@ use Throwable;
  * A key whose sensitivity cannot be read is treated as sensitive, so a
  * failure leaves a value out rather than writing it into the set.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceAppConfigReader {
 
@@ -60,7 +60,7 @@ class InstanceAppConfigReader {
 	 *
 	 * @return array{0: array<string, mixed>, 1: list<string>} The values by key and the excluded paths.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function read(string $app): array {
 		$values   = [];

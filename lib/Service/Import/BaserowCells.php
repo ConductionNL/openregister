@@ -28,7 +28,7 @@ use OCA\OpenRegister\Support\NumericValue;
  * Converts the cells of a Baserow export: link ids as strings, select option
  * ids as their labels, decimals as numbers, files as attachments.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaserowCells {
 
@@ -40,7 +40,7 @@ final class BaserowCells {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function value(mixed $raw, array $field): mixed {
 		if ($raw === null || $raw === '') {
