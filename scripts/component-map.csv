@@ -7323,6 +7323,7 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
