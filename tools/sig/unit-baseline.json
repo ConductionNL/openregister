@@ -6289,7 +6289,7 @@
   "lib/Service/Calendar/FeedTokenMint.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "5cf3af9100c2"},
   "lib/Service/Calendar/FeedTokenMintingInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "415d5ff22bbc"},
   "lib/Service/Calendar/FeedTokenRegistryInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f3c836922e4c"},
-  "lib/Service/Calendar/IcalendarWriter.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 132, "s": [19, 0, 0], "sha": "deae9ceeae2e"},
+  "lib/Service/Calendar/IcalendarWriter.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 137, "s": [0, 0, 0], "sha": "7ae6eb2abcb5"},
   "lib/Service/Calendar/ObjectCalendarFeedRendering.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "9f7e0265d5ec"},
   "lib/Service/Calendar/ObjectCalendarFeedService.php": {"c": [0, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 199, "s": [0, 0, 0], "sha": "e5c3c64df26b"},
   "lib/Service/Calendar/ObjectCalendarFeedSources.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 10, "s": [0, 0, 0], "sha": "993ba4e58608"},
