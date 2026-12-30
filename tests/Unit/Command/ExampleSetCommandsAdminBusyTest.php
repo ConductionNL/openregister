@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
  */
 
 declare(strict_types=1);
@@ -34,6 +34,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetInstallCommand::class)]
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetRemoveCommand::class)]
 #[CoversClass(\OCA\OpenRegister\Command\ExampleSetListCommand::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallExtras::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\ExampleSetListSources::class)]
 class ExampleSetCommandsAdminBusyTest extends TestCase {
 	private ExampleSetCatalogueInterface&MockObject $catalogue;
 	private ExampleSetInstallerInterface&MockObject $installer;

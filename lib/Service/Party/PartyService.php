@@ -200,7 +200,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @return ObjectEntity|null The object.
 	 *
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	#[\Override]
 	public function findUnscoped(string $uuid): ?ObjectEntity {

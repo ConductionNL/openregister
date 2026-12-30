@@ -39,6 +39,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeContent::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue::class)]
 class NcNotificationSenderCharacterisationTest extends TestCase
 {
 

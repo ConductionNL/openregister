@@ -36,6 +36,8 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources::class)]
 class AccessLinkFileFinderTest extends TestCase {
 
 	private const RESTRICTED = 41;

@@ -26,6 +26,8 @@ use ReflectionProperty;
  * The counting itself is pinned by RegisterServiceSerializedGoldenTest and RegisterServiceSchemaObjectCountsGoldenTest.
  */
 #[CoversClass(RegisterPayload::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
 final class RegisterPayloadTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemaMapper;

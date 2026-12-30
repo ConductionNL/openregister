@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * One overview row per chunked-file summary.
  */
 #[CoversClass(FileExtractionRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectOwner::class)]
 final class FileExtractionRowsTest extends TestCase {
 
 	private const SUMMARIES = [

@@ -57,6 +57,8 @@ deptrac:
             - type: directory
               value: 'lib/Controller/Support/RequestListPage[.]php$'
             - type: directory
+              value: 'lib/Controller/Support/ResourceWrite[.]php$'
+            - type: directory
               value: 'lib/Controller/Support/RetentionPlatform[.]php$'
             - type: directory
               value: 'lib/Controller/Support/SessionPrincipal[.]php$'
@@ -489,6 +491,8 @@ deptrac:
           value: 'lib/Controller/Support/BulkSaveReport[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkSaveResponses[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkSaveSummaries[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkSaveSummary[.]php$'
         - type: directory
@@ -6070,6 +6074,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/ConfigurationImportRecords[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ConfigurationJsonImport[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/ConfigurationServiceFactories[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ConfigurationServicePlatform[.]php$'
@@ -6169,6 +6175,8 @@ deptrac:
           value: 'lib/Service/Configuration/ImportedConfigurationUpdate[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ImportedFlows[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/ImportedMappings[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ImportedSchemaChangeLog[.]php$'
         - type: directory
@@ -8120,7 +8128,7 @@ deptrac:
         - type: directory
           value: 'lib/Db/WebhookLog/[^/]*$'
         - type: directory
-          value: 'lib/Event/(AbstractConversationEvent|AppWebhookEvents|ConversationCreatedEvent|ConversationDeletedEvent|ConversationUpdatedEvent|CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent|WebhookDeliveryRequestedEvent)[.]php$'
+          value: 'lib/Event/(AbstractConversationEvent|AppWebhookEvents|ConversationCreatedEvent|ConversationDeletedEvent|ConversationUpdatedEvent|CredentialReferencesEvent|CredentialRelinkRequiredEvent|DeepLinkRegistrationEvent|HandoffExecutedEvent|HandoffExecutedSource|HandoffExecutedTarget|RegisterLeafProvidersEvent|ToolRegistrationEvent|WebhookCatalogueEntry|WebhookDeliveryRequestedEvent|WebhookEventDeclaration|WebhookEventLabel)[.]php$'
         - type: directory
           value: 'lib/Exception/(FederatedShareNotDeliveredException|NotImplementedException|ProviderUnavailableException)[.]php$'
         - type: directory
@@ -8406,7 +8414,7 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RedactionReviewMarkServices[.]php$'
         - type: directory
-          value: 'lib/Db/(DecisionMetadataChange|DecisionMetadataEdit|EntityRelation|EntityRelationDecisionNotices|EntityRelationDecisionRules|EntityRelationDecisionStore|EntityRelationDecisionWriter|EntityRelationLinkGuard|EntityRelationMapper|EntityRelationMentions|EntityRelationRows|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php$'
+          value: 'lib/Db/(DecisionMetadataChange|DecisionMetadataEdit|EntityRelation|EntityRelationAnonymiser|EntityRelationDecisionNotices|EntityRelationDecisionRules|EntityRelationDecisionStore|EntityRelationDecisionWriter|EntityRelationLinkGuard|EntityRelationMapper|EntityRelationMentions|EntityRelationPositions|EntityRelationRows|FileDigest|FileDigestMapper|FilesMapperBindings|FilesMapperRegistrar|OriginalCustody|OriginalCustodyMapper|RedactionReviewMark|RedactionReviewMarkMapper|UploadSession|UploadSessionMapper)[.]php$'
         - type: directory
           value: 'lib/Db/EntityRelation/[^/]*$'
         - type: directory

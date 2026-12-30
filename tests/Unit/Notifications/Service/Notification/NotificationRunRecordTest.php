@@ -100,6 +100,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Party\PartyMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
 final class NotificationRunRecordTest extends TestCase {
 
 	/**
