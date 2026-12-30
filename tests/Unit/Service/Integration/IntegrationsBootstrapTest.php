@@ -11,12 +11,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\IntegrationsBootstrap;
 use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\Federation\ICloudFederationProviderManager;
@@ -53,7 +53,7 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootAsksForTheIntegrationRegistry(): void {
-		$server = $this->createMock(ContainerInterface::class);
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
 		$server->expects($this->once())->method('get')
 			->with(IntegrationRegistry::class)
 			->willThrowException(new RuntimeException(message: 'no registry'));
@@ -67,18 +67,18 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootLeafRegistryInstallsTheLeafLoader(): void {
-		$leaves = $this->createMock(LeafRegistry::class);
+		$leaves = $this->createMock(originalClassName: LeafRegistry::class);
 		$leaves->expects($this->once())->method('getDescriptors')->willReturn([]);
 
 		$loader   = null;
-		$registry = $this->createMock(IntegrationRegistry::class);
+		$registry = $this->createMock(originalClassName: IntegrationRegistry::class);
 		$registry->expects($this->once())->method('setLeafLoader')->willReturnCallback(
 			function (callable $installed) use (&$loader): void {
 				$loader = $installed;
 			}
 		);
 
-		$server = $this->createMock(ContainerInterface::class);
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
 				[IntegrationRegistry::class, $registry],
@@ -87,7 +87,7 @@ final class IntegrationsBootstrapTest extends TestCase {
 		);
 
 		IntegrationsBootstrap::bootLeafRegistry(server: $server);
-		$this->assertIsCallable($loader);
+		$this->assertIsCallable(actual: $loader);
 		$loader();
 	}//end testBootLeafRegistryInstallsTheLeafLoader()
 
@@ -97,8 +97,8 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
-		$provider = $this->createMock(ObjectSourceProvider::class);
-		$registry = $this->createMock(ObjectSourceRegistry::class);
+		$provider = $this->createMock(originalClassName: ObjectSourceProvider::class);
+		$registry = $this->createMock(originalClassName: ObjectSourceProvidersInterface::class);
 		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
 		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
 			static function (callable $loader) use ($registry): void {
@@ -106,10 +106,10 @@ final class IntegrationsBootstrapTest extends TestCase {
 			}
 		);
 
-		$server = $this->createMock(ContainerInterface::class);
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
-				[ObjectSourceRegistry::class, $registry],
+				[ObjectSourceProvidersInterface::class, $registry],
 				[OpenConnectorHttpProvider::class, $provider],
 			]
 		);
@@ -123,10 +123,10 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootFederationAddsTheOcmProvider(): void {
-		$manager = $this->createMock(ICloudFederationProviderManager::class);
+		$manager = $this->createMock(originalClassName: ICloudFederationProviderManager::class);
 		$manager->expects($this->once())->method('addCloudFederationProvider')
-			->with('openregister', 'OpenRegister', $this->isInstanceOf(\Closure::class));
-		$server = $this->createMock(ContainerInterface::class);
+			->with('openregister', 'OpenRegister', $this->isInstanceOf(className: \Closure::class));
+		$server = $this->createMock(originalClassName: ContainerInterface::class);
 		$server->method('get')->with(ICloudFederationProviderManager::class)->willReturn($manager);
 
 		IntegrationsBootstrap::bootFederation(server: $server);
