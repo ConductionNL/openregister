@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -87,19 +89,18 @@ class NamedResolver implements IPrincipalResolver {
 
 /**
  * Tests for {@see TypePerformerReferences}.
- *
- * @covers \OCA\OpenRegister\Repair\TypePerformerReferences
- * @covers \OCA\OpenRegister\Repair\PerformerTyping
- * @covers \OCA\OpenRegister\Repair\PerformerField
- * @covers \OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Repair\Support\EveryFlow
  */
+#[CoversClass(\OCA\OpenRegister\Repair\TypePerformerReferences::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerTyping::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerField::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\EveryFlow::class)]
 final class TypePerformerReferencesTest extends TestCase {
 
 	/**

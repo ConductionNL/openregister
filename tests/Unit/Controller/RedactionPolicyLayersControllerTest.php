@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,11 +35,10 @@ use RuntimeException;
 
 /**
  * The layer report answers 200; an unreadable policy answers 503 and is logged.
- *
- * @covers \OCA\OpenRegister\Controller\RedactionPolicyLayersController
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RedactionPolicyLayersController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RedactionPolicyLayersControllerTest extends TestCase {
 
 	/**

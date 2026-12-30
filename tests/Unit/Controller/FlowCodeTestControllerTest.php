@@ -25,19 +25,20 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\FlowCodeTestController
- * @uses \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowCodeTestController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\CodeNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunFailedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowCodeTestControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -98,8 +99,8 @@ final class FlowCodeTestControllerTest extends TestCase {
 			$this->callback(
 				static fn (CodeRun $run): bool => $run->items === [['json' => ['postcode' => '1234ab']]]
 					&& $run->mode === 'perItem'
-					&& $run->timeoutMs === 10000
-					&& $run->egress === []
+					&& $run->limits->timeoutMs === 10000
+					&& $run->limits->egress === []
 			)
 		)->willReturn(new CodeRunAnswer(items: [['json' => ['postcode' => '1234AB']]], logs: ['ran'], durationMs: 7));
 
@@ -176,6 +177,27 @@ final class FlowCodeTestControllerTest extends TestCase {
 		$this->runner->expects($this->never())->method('run');
 
 		$this->assertSame(400, $this->controller()->test()->getStatus());
+	}
+
+	public function testExactlyTheMaximumNumberOfItemsIsAccepted(): void {
+		$items      = array_fill(0, FlowCodeTestController::MAX_ITEMS, ['a' => 1]);
+		$this->body = ['source' => 'return item;', 'items' => $items];
+		$this->runner->method('isAvailable')->willReturn(true);
+		$this->runner->expects($this->once())->method('run')->with(
+			$this->callback(static fn (CodeRun $run): bool => count($run->items) === FlowCodeTestController::MAX_ITEMS)
+		)->willReturn(new CodeRunAnswer(items: [], logs: [], durationMs: 1));
+
+		$this->assertSame(200, $this->controller()->test()->getStatus());
+	}
+
+	public function testAnEmptyObjectIsAUsableSampleItem(): void {
+		$this->body = ['source' => 'return item;', 'items' => [[]]];
+		$this->runner->method('isAvailable')->willReturn(true);
+		$this->runner->expects($this->once())->method('run')->with(
+			$this->callback(static fn (CodeRun $run): bool => $run->items === [['json' => []]])
+		)->willReturn(new CodeRunAnswer(items: [], logs: [], durationMs: 1));
+
+		$this->assertSame(200, $this->controller()->test()->getStatus());
 	}
 
 	/**

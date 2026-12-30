@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner
- * @uses \OCA\OpenRegister\Service\Schema\MigrationPlanResult
- * @uses \OCA\OpenRegister\Service\Schema\CastTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationPlanResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\CastTarget::class)]
 class SchemaMigrationPlannerFailureTest extends TestCase {
 
 	public function testAnUnknownOpFailsTheRunKeepingTheOriginalDataAndTheStepsAlreadyApplied(): void {

@@ -19,13 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemaCompositionPropertySourceTest extends TestCase {
 	private function composition(): SchemaComposition {
 		return new SchemaComposition(

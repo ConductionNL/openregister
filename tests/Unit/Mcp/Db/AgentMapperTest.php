@@ -2,6 +2,7 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Db;
 
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapperPlatform;
@@ -38,9 +39,7 @@ class AgentMapperTest extends TestCase {
 
 		$this->mapper = new AgentMapper(
 			new AgentMapperPlatform($this->db, $this->eventDispatcher),
-			$this->organisationMapper,
-			$this->userSession,
-			$this->groupManager
+			new MapperTenancy($this->db, $this->organisationMapper, $this->userSession, $this->groupManager)
 		);
 	}
 

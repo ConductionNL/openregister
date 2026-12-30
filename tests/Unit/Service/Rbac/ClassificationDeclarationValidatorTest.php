@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Schema save refuses a classification block that cannot be honoured.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator::class)]
 final class ClassificationDeclarationValidatorTest extends TestCase {
 
 	private const PROPERTIES = ['label' => ['type' => 'string'], 'type' => ['type' => 'string'], 'standaard' => ['type' => 'string']];

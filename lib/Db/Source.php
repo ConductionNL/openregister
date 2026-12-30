@@ -349,7 +349,7 @@ class Source extends Entity implements JsonSerializable, SourceInterface {
 	 * Sets up field types for all properties
 	 */
 	public function __construct() {
-		foreach (SourceFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SourceFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

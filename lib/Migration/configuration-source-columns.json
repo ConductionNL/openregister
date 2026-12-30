@@ -1,0 +1,121 @@
+{
+    "columns": {
+        "source_type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": "manual"
+            }
+        ],
+        "source_url": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "local_version": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "remote_version": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "last_checked": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "auto_update": [
+            "boolean",
+            {
+                "notnull": false,
+                "default": false
+            }
+        ],
+        "notification_groups": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "github_repo": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "github_branch": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": "main"
+            }
+        ],
+        "github_path": [
+            "string",
+            {
+                "notnull": false,
+                "length": 500,
+                "default": null
+            }
+        ],
+        "schemas": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "objects": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36,
+                "default": null
+            }
+        ],
+        "app": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "organisation": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ]
+    },
+    "indexes": {
+        "openregister_config_source_type_idx": "source_type",
+        "openregister_config_app_idx": "app"
+    }
+}

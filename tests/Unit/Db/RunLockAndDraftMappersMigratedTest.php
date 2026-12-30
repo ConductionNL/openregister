@@ -30,19 +30,19 @@ use OCA\OpenRegister\Db\RunObjectLockMapper;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RunObjectLockMapper
- * @covers \OCA\OpenRegister\Db\ConfigurationDraftMapper
- * @uses \OCA\OpenRegister\Db\RunObjectLock
- * @uses \OCA\OpenRegister\Db\ConfigurationDraft
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\RunObjectLockMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDraftMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class RunLockAndDraftMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

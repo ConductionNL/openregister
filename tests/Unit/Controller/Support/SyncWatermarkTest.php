@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\SyncWatermark
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SyncWatermark::class)]
 class SyncWatermarkTest extends TestCase {
 
 	public function testTheValueIsIso8601InUtcTruncatedToTheSecond(): void {

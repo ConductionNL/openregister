@@ -16,6 +16,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FileEntityRelationsController;
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller;
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsServices;
+use OCA\OpenRegister\Controller\Support\FileEntityRelationsStore;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
@@ -49,6 +52,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DecisionVisibilityPlatform::class)]
 #[UsesClass(ReviewPolicy::class)]
 #[UsesClass(Decision::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsStore::class)]
 final class FileEntityRelationsControllerTest extends TestCase {
 	/**
 	 * The controller, with `jan` signed in, whose folder holds the given files.
@@ -85,10 +91,16 @@ final class FileEntityRelationsControllerTest extends TestCase {
 
 		return new FileEntityRelationsController(
 			request: $this->createMock(IRequest::class),
-			relations: $relations,
-			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $session, rootFolder: $root),
-			decisionVisibility: $visibility,
-			userSession: $session
+			services: new FileEntityRelationsServices(
+				relations: new FileEntityRelationsStore(
+					relations: $relations,
+					decisionVisibility: $visibility
+				),
+				caller: new FileEntityRelationsCaller(
+					userSession: $session,
+					fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $session, rootFolder: $root)
+				)
+			)
 		);
 	}//end controller()
 

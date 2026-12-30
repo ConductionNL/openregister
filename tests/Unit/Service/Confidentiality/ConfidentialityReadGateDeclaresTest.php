@@ -28,18 +28,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whether a schema declares a confidentiality block.
- *
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfidentialityReadGateDeclaresTest extends TestCase {
 
 	/**

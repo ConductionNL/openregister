@@ -381,20 +381,32 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			'principal' => $grant->getPrincipal(),
 			'actingAs' => $grant->getActingAs(),
 			'scope' => ($grant->getScope() ?? []),
-			'expiresAt' => $grant->getExpiresAt()?->format('c'),
-			'requestedAt' => $grant->getRequestedAt()?->format('c'),
-			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
-			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+			...self::moments(grant: $grant),
 			'grantedBy' => $grant->getGrantedBy(),
 			// Quoted, attributed, and never interpolated into the sentence the
 			// system speaks in its own voice.
 			'statedReason' => $grant->getReason(),
-			'summary' => sprintf(
-				'%s is asking to act with your account\'s rights.',
-				(string)$grant->getPrincipal()
-			),
+			'summary' => sprintf('%s is asking to act with your account\'s rights.', (string)$grant->getPrincipal()),
 		];
 	}//end describe()
+
+	/**
+	 * When the request expires, was made, was answered and was revoked, as ISO 8601 or null.
+	 *
+	 * @param DelegationGrant $grant The request.
+	 *
+	 * @return array<string, string|null> The moments, keyed as describe() shows them.
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private static function moments(DelegationGrant $grant): array {
+		return [
+			'expiresAt' => $grant->getExpiresAt()?->format('c'),
+			'requestedAt' => $grant->getRequestedAt()?->format('c'),
+			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
+			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+		];
+	}//end moments()
 
 	/**
 	 * A fresh uuid.

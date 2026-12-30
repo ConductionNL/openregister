@@ -13,16 +13,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
+use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
 use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Steps, field scope, next rules and access of a stored journey.
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class JourneyDefinitionTest extends TestCase {
 
 	/**
@@ -212,4 +214,34 @@ class JourneyDefinitionTest extends TestCase {
 		$this->assertNull($journey->nextAfter(stepId: 'three', answers: [], conditions: new LocalConditionEvaluator()));
 		$this->assertNull($journey->nextAfter(stepId: 'nope', answers: [], conditions: new LocalConditionEvaluator()));
 	}//end testFieldDeclarationsEmptyIdsAndNonMapConditions()
+
+	/**
+	 * The journey asks the Kernel port whether a `next` rule holds: whatever the port answers
+	 * decides the branch, and the Processes evaluator is one such port.
+	 *
+	 * @return void
+	 */
+	public function testNextAfterAsksTheConditionPort(): void {
+		$journey = new JourneyDefinition(id: 'j', body: [
+			'steps' => [
+				['id' => 'one', 'type' => 'form', 'next' => [['when' => ['field' => 'x', 'value' => 'y'], 'step' => 'three']]],
+				['id' => 'two', 'type' => 'form'],
+				['id' => 'three', 'type' => 'review'],
+			],
+		]);
+		$always = new class implements ConditionHoldsInterface {
+			public function holds(array $condition, array $values): bool {
+				return true;
+			}
+		};
+		$never  = new class implements ConditionHoldsInterface {
+			public function holds(array $condition, array $values): bool {
+				return false;
+			}
+		};
+
+		$this->assertInstanceOf(ConditionHoldsInterface::class, new LocalConditionEvaluator());
+		$this->assertSame('three', $journey->nextAfter(stepId: 'one', answers: [], conditions: $always));
+		$this->assertSame('two', $journey->nextAfter(stepId: 'one', answers: ['x' => 'y'], conditions: $never));
+	}//end testNextAfterAsksTheConditionPort()
 }//end class

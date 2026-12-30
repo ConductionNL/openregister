@@ -18,15 +18,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Scans lib/ for local-path access to file bytes.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentBytePathTest extends TestCase {
 
 	/**

@@ -106,11 +106,7 @@ final class DeferredChangeEvents {
 	 * @return bool True when handed off.
 	 */
 	private function handOff(DeferredChange $change, callable $inline): bool {
-		if ($change->uuid === '' || $this->queue->available() === false || $this->deferral->defers() === false) {
-			return false;
-		}
-
-		if ($this->snapshots->available() === false) {
+		if ($this->canHandOff(change: $change) === false) {
 			return false;
 		}
 
@@ -125,4 +121,19 @@ final class DeferredChangeEvents {
 
 		return true;
 	}//end handOff()
+
+	/**
+	 * Whether the change can be deferred: it has a uuid, and the queue, the deferral and the snapshots are available.
+	 *
+	 * @param DeferredChange $change The change.
+	 *
+	 * @return bool True when it can be handed off.
+	 */
+	private function canHandOff(DeferredChange $change): bool {
+		if ($change->uuid === '' || $this->queue->available() === false || $this->deferral->defers() === false) {
+			return false;
+		}
+
+		return $this->snapshots->available();
+	}//end canHandOff()
 }//end class

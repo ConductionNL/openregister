@@ -29,12 +29,12 @@ use OCA\OpenRegister\Service\Rules\DependentValueDeclaration;
 use OCA\OpenRegister\Service\Rules\DependentValuePairCheck;
 use OCA\OpenRegister\Service\Rules\DependentValueTable;
 use OCA\OpenRegister\Service\Rules\DependentValueValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\DependentValuePairCheck
- * @uses   \OCA\OpenRegister\Service\Rules\DependentValueDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\DependentValuePairCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\DependentValueDeclaration::class)]
 class DependentValuePairCheckTest extends TestCase {
 
 	/**

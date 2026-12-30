@@ -28,22 +28,23 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for EmlRedactor.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\EmlRedactor
- * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure
- * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody
- * @covers \OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\EmlRedactor::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 class EmlRedactorTest extends TestCase {
 
 	/**
@@ -217,4 +218,30 @@ class EmlRedactorTest extends TestCase {
 		$json = json_decode((string)json_encode($result), true);
 		$this->assertSame(base64_encode('<p>[PERSON: 1]</p>'), $json['attachments'][0]['redactedContent']);
 	}//end testARedactedInlinePartEntersTheMapAndBytesAreBase64()
+
+	/**
+	 * An unsupported attachment is logged with its position, its message's depth and the reason.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsupportedAttachmentIsLoggedWithItsPositionDepthAndReason(): void {
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = $context;
+			}
+		);
+		$redactor = new EmlRedactor(self::MAP, static fn (EmlAttachment $attachment, int $index): ?string => null, $logger);
+
+		$redactor->redact(
+			$this->message([$this->attachment('a.txt', 'text/plain', 'x'), $this->attachment('lijst.xlsx', 'application/zip', 'PK')]),
+			2
+		);
+
+		$this->assertSame(
+			[['index' => 1, 'mimeType' => 'application/zip', 'depth' => 2, 'reason' => 'no redactor for this format']],
+			$logged
+		);
+	}//end testAnUnsupportedAttachmentIsLoggedWithItsPositionDepthAndReason()
 }//end class
