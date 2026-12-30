@@ -73,6 +73,8 @@ class ObjectScopeReachableRowGoldenTest extends TestCase {
 	 * Without grants the predicate is exactly the not-private term, on both platforms.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/private-object-scope/spec.md#scenario-the-same-verdict-on-find-and-on-list
 	 */
 	public function testWithoutGrantsTheNotPrivateTermStandsAlone(): void {
 		foreach ([true, false] as $isPostgres) {

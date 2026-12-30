@@ -395,6 +395,8 @@ class PermissionHandlerDenyOverGrantChainTest extends TestCase {
 	 * closing anything at all.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/private-object-scope/spec.md#scenario-the-same-verdict-on-find-and-on-list
 	 */
 	public function testAPrivateObjectRefusesACallerTheSchemaAdmits(): void {
 		$grants = $this->createMock(ObjectGrantResolver::class);
