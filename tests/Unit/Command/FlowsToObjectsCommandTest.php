@@ -37,7 +37,7 @@ class FlowsToObjectsCommandTest extends TestCase {
 	private CommandTester $tester;
 
 	protected function setUp(): void {
-		$this->copy = $this->createMock(originalClassName: FlowObjectCopy::class);
+		$this->copy = $this->createMock(type: FlowObjectCopy::class);
 		$one        = new Flow();
 		$one->setUuid('f1');
 		$two = new Flow();
@@ -85,7 +85,7 @@ class FlowsToObjectsCommandTest extends TestCase {
 	}
 
 	public function testAFailedReadStopsTheRun(): void {
-		$copy = $this->createMock(originalClassName: FlowObjectCopy::class);
+		$copy = $this->createMock(type: FlowObjectCopy::class);
 		$copy->method('flows')->willThrowException(new RuntimeException('no table'));
 		$copy->expects($this->never())->method('copy');
 		$tester = new CommandTester(new FlowsToObjectsCommand(copy: $copy));

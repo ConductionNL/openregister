@@ -262,21 +262,21 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	 * @return WebhookService
 	 */
 	private function service(bool $withhold): WebhookService {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(function (string $message): void {
 			$this->debug[] = $message;
 		});
 
-		$logMapper = $this->createMock(originalClassName: WebhookLogMapper::class);
+		$logMapper = $this->createMock(type: WebhookLogMapper::class);
 		$logMapper->method('insert')->willReturnCallback(function (WebhookLog $log): WebhookLog {
 			$this->logRows++;
 			return $log;
 		});
 
-		$webhookMapper = $this->createMock(originalClassName: WebhookMapper::class);
+		$webhookMapper = $this->createMock(type: WebhookMapper::class);
 		$webhookMapper->method('updateStatistics')->willReturnArgument(0);
 
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(type: IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			if ($event instanceof WebhookDeliveryRequestedEvent) {
 				$this->asked[] = $event;
@@ -303,14 +303,14 @@ class WebhookDeliveryWithholdTest extends TestCase {
 			stores: new WebhookStores(
 				webhookMapper: $webhookMapper,
 				webhookLogMapper: $logMapper,
-				mappingMapper: $this->createMock(originalClassName: MappingMapper::class),
-				mappingService: $this->createMock(originalClassName: MappingService::class)
+				mappingMapper: $this->createMock(type: MappingMapper::class),
+				mappingService: $this->createMock(type: MappingService::class)
 			),
-			dispatch: new WebhookDispatchServices(jobList: $this->createMock(originalClassName: IJobList::class), withhold: $hook),
+			dispatch: new WebhookDispatchServices(jobList: $this->createMock(type: IJobList::class), withhold: $hook),
 			logger: $logger
 		);
 
-		$client = $this->createMock(originalClassName: GuzzleClient::class);
+		$client = $this->createMock(type: GuzzleClient::class);
 		$client->method('request')->willReturnCallback(function (): GuzzleResponse {
 			$this->requests++;
 			return new GuzzleResponse(200, [], '{"ok":true}');

@@ -61,8 +61,8 @@ final class CaseItemTimerArmingTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->timers = $this->createMock(originalClassName: FlowTimerService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->timers = $this->createMock(type: FlowTimerService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**

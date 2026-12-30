@@ -60,7 +60,7 @@ final class ReportTemplateServicesTest extends TestCase {
 
 	public function testTheAudienceCheckDecidesForATemplateThatNamesAnAudience(): void {
 		$template = ['audience' => ['groups' => ['controllers']]];
-		$audience = $this->createMock(originalClassName: ReportTemplateAudience::class);
+		$audience = $this->createMock(type: ReportTemplateAudience::class);
 		$audience->expects($this->once())->method('assertAllowed')->with($template)
 			->willThrowException(new NotAuthorizedException(message: 'no'));
 
@@ -76,7 +76,7 @@ final class ReportTemplateServicesTest extends TestCase {
 	}
 
 	public function testEachPackageFormatPicksItsOwnRender(): void {
-		$package = new ReportExportPackageRender(rows: $this->createMock(originalClassName: ReportRowReader::class));
+		$package = new ReportExportPackageRender(rows: $this->createMock(type: ReportRowReader::class));
 		$services = new ReportTemplateServices(package: $package);
 
 		$xml = new ReflectionFunction($services->packageRender(format: ReportExportPackageRender::FORMAT_XML));

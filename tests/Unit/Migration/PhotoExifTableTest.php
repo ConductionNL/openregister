@@ -64,13 +64,13 @@ final class PhotoExifTableTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExistingTableIsLeftAlone(): void {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(type: ISchemaWrapper::class);
 		$schema->method('hasTable')->with(Version1Date20261228220000::TABLE)->willReturn(true);
 		$schema->expects($this->never())->method('createTable');
 
 		$step   = (new \ReflectionClass(Version1Date20261228220000::class))->newInstanceWithoutConstructor();
 		$result = (new \ReflectionMethod($step, 'changeTargetedSchema'))
-			->invoke($step, $this->createMock(originalClassName: IOutput::class), static fn (): ISchemaWrapper => $schema, []);
+			->invoke($step, $this->createMock(type: IOutput::class), static fn (): ISchemaWrapper => $schema, []);
 
 		$this->assertSame(expected: $schema, actual: $result);
 	}//end testAnExistingTableIsLeftAlone()

@@ -93,20 +93,20 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	 * @return PermissionHandler
 	 */
 	private function handlerFor(array $groups, string $organisation): PermissionHandler {
-		$user = $this->createStub(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createStub(originalClassName: IUserSession::class);
+		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$users = $this->createStub(originalClassName: IUserManager::class);
+		$users = $this->createStub(type: IUserManager::class);
 		$users->method('get')->willReturn($user);
-		$groupManager = $this->createStub(originalClassName: IGroupManager::class);
+		$groupManager = $this->createStub(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 		$groupManager->method('isAdmin')->willReturn(in_array('admin', $groups, true));
 		$groupManager->method('isInGroup')->willReturnCallback(
 			static fn (string $who, string $group): bool => in_array($group, $groups, true)
 		);
 
-		$appConfig = $this->createStub(originalClassName: IAppConfig::class);
+		$appConfig = $this->createStub(type: IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturnCallback(
 			static fn (string $app, string $key, bool $default=false): bool => $default
 		);
@@ -114,11 +114,11 @@ class ReportTemplateAudienceListingTest extends TestCase {
 			static fn (string $app, string $key, string $default=''): string => ($key === 'deny_enforcement' ? 'enforcing' : $default)
 		);
 
-		$schemas   = $this->createStub(originalClassName: SchemaMapper::class);
-		$registers = $this->createStub(originalClassName: RegisterMapper::class);
-		$objects   = $this->createStub(originalClassName: MagicMapper::class);
+		$schemas   = $this->createStub(type: SchemaMapper::class);
+		$registers = $this->createStub(type: RegisterMapper::class);
+		$objects   = $this->createStub(type: MagicMapper::class);
 		$evaluator = new OperatorEvaluator(logger: new NullLogger());
-		$container = $this->createStub(originalClassName: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$matcher   = new ConditionMatcher(
 			users: new ConditionUserResolvers(userSession: $session, groupManager: $groupManager, memberOfResolver: new MemberOfResolver(lookup: new SchemaRegisterLookup(schemas: $schemas, registers: $registers), container: $container, operators: $evaluator, logger: new NullLogger())),
 			container: $container,
@@ -140,7 +140,7 @@ class ReportTemplateAudienceListingTest extends TestCase {
 
 		$active = new Organisation();
 		$active->setUuid($organisation);
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willReturn($active);
 
 		$container->method('get')->willReturnCallback(

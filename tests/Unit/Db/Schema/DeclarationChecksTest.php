@@ -50,8 +50,8 @@ class DeclarationChecksTest extends TestCase
 	 * @return void
 	 */
 	public function testTheBundleCarriesBothChecks(): void {
-		$dates  = $this->createMock(originalClassName: CalendarDateDeclarationCheckInterface::class);
-		$bodies = $this->createMock(originalClassName: ShaclShapesBodyCheckInterface::class);
+		$dates  = $this->createMock(type: CalendarDateDeclarationCheckInterface::class);
+		$bodies = $this->createMock(type: ShaclShapesBodyCheckInterface::class);
 
 		$checks = new DeclarationChecks(calendarDates: $dates, shapesBodies: $bodies);
 
@@ -67,7 +67,7 @@ class DeclarationChecksTest extends TestCase
 	 * @return void
 	 */
 	public function testTheBodyCheckReachesTheShaclRule(): void {
-		$bodies = $this->createMock(originalClassName: ShaclShapesBodyCheckInterface::class);
+		$bodies = $this->createMock(type: ShaclShapesBodyCheckInterface::class);
 		$bodies->expects($this->once())->method('refuseUnparseable')
 			->with(['uuid' => 'a', 'title' => 'T', 'format' => 'turtle', 'body' => 'x', 'sha256' => str_repeat('a', 64), 'shapeCount' => 1, 'targetIris' => ['https://e.org/C'], 'source' => ['kind' => 'upload']], 'shapes.0')
 			->willThrowException(new ShaclConfigurationException(errorCode: 'shapes_parse_failed', why: ['message' => 'no']));

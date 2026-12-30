@@ -50,14 +50,14 @@ final class AuditTrailIdRangeTest extends TestCase {
 	 * @return AuditTrailIdRange
 	 */
 	private function range(array $answers): AuditTrailIdRange {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function () use (&$answers): IQueryBuilder {
-			$qb = $this->createMock(originalClassName: IQueryBuilder::class);
-			$functions = $this->createMock(originalClassName: IFunctionBuilder::class);
-			$functions->method('min')->willReturn($this->createMock(originalClassName: IQueryFunction::class));
-			$functions->method('max')->willReturn($this->createMock(originalClassName: IQueryFunction::class));
+			$qb = $this->createMock(type: IQueryBuilder::class);
+			$functions = $this->createMock(type: IFunctionBuilder::class);
+			$functions->method('min')->willReturn($this->createMock(type: IQueryFunction::class));
+			$functions->method('max')->willReturn($this->createMock(type: IQueryFunction::class));
 			$qb->method('func')->willReturn($functions);
-			$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+			$expr = $this->createMock(type: IExpressionBuilder::class);
 			$expr->method('in')->willReturn('object_uuid IN (:uuids)');
 			$qb->method('expr')->willReturn($expr);
 			$qb->method('createNamedParameter')->willReturnCallback(function (mixed $value): string {
@@ -67,7 +67,7 @@ final class AuditTrailIdRangeTest extends TestCase {
 			$qb->method('selectAlias')->willReturnSelf();
 			$qb->method('from')->willReturnSelf();
 			$qb->method('where')->willReturnSelf();
-			$result = $this->createMock(originalClassName: IResult::class);
+			$result = $this->createMock(type: IResult::class);
 			$result->method('fetch')->willReturn(array_shift($answers));
 			$qb->method('executeQuery')->willReturn($result);
 			return $qb;

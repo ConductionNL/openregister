@@ -47,8 +47,8 @@ final class SmsSenderTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher = $this->createMock(originalClassName: MessageDispatcherInterface::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(type: MessageDispatcherInterface::class);
+		$this->logger     = $this->createMock(type: LoggerInterface::class);
 		$this->sender     = new SmsSender(dispatcher: $this->dispatcher, logger: $this->logger);
 	}//end setUp()
 

@@ -89,7 +89,7 @@ class LifecycleFireMomentTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAZoneTheInstanceDefaultTimeZoneIsRead(): void {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->with('default_timezone', '')->willReturn('Europe/Amsterdam');
 
 		$moment = (new LifecycleFireMoment(config: $config))->of(value: '2027-03-15', format: 'date');
@@ -105,7 +105,7 @@ class LifecycleFireMomentTest extends TestCase {
 	public function testAnUnsetOrUnknownInstanceZoneFallsBackToTheServerZone(): void {
 		$server = date_default_timezone_get();
 		foreach (['', 'Not/AZone'] as $configured) {
-			$config = $this->createMock(originalClassName: IConfig::class);
+			$config = $this->createMock(type: IConfig::class);
 			$config->method('getSystemValueString')->willReturn($configured);
 
 			$moment = (new LifecycleFireMoment(config: $config))->of(value: '2027-03-15', format: 'date');

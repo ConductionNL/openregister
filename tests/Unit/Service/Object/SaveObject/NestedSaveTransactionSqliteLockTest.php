@@ -69,7 +69,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function connection(string $platform): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn($platform);
 		$db->method('inTransaction')->willReturnCallback(fn (): bool => $this->open > 0);
 		$db->method('beginTransaction')->willReturnCallback(function (): void {
@@ -172,7 +172,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 		$other->setAttribute(PDO::ATTR_TIMEOUT, 0);
 		$other->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
 		$db->method('inTransaction')->willReturnCallback(static fn (): bool => $own->inTransaction());
 		$db->method('beginTransaction')->willReturnCallback(static fn (): bool => $own->beginTransaction());

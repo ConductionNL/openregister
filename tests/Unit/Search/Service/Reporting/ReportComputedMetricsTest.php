@@ -39,13 +39,13 @@ final class ReportComputedMetricsTest extends TestCase {
 	 */
 	private function sectionQuery(callable $answer): ReportSectionQuery {
 		$this->sent = [];
-		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(function (string $register, string $schema, AggregationQuery $query) use ($answer): array {
 			$this->sent[] = $query;
 			return $answer($query);
 		});
 
-		return new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(originalClassName: TimeseriesRequestValidator::class)));
+		return new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)));
 	}//end sectionQuery()
 
 	private static function source(): ReportSectionSource {

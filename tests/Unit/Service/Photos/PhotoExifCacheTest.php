@@ -48,9 +48,9 @@ final class PhotoExifCacheTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store     = $this->createMock(originalClassName: PhotoExifStore::class);
-		$this->reader    = $this->createMock(originalClassName: PhotoExifReader::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->store     = $this->createMock(type: PhotoExifStore::class);
+		$this->reader    = $this->createMock(type: PhotoExifReader::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 	}//end setUp()
 
 	/**
@@ -192,7 +192,7 @@ final class PhotoExifCacheTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function file(int $id, string $etag): File&MockObject {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getId')->willReturn($id);
 		$file->method('getEtag')->willReturn($etag);
 

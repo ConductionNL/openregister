@@ -101,19 +101,19 @@ final class ReportTemplateAuditChainTest extends TestCase {
 	private function resolved(?ReportAuditChainSection $auditChain): array {
 		$schema = new Schema();
 		$schema->setProperties(['status' => ['type' => 'string']]);
-		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('findSchema')->willReturn($schema);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static fn (string $register, string $schemaRef, AggregationQuery $query): array => ['groups' => [['key' => 'paid', 'value' => 3]]]
 		);
 		$captured = [];
-		$render = $this->createMock(originalClassName: ReportRenderService::class);
+		$render = $this->createMock(type: ReportRenderService::class);
 		$render->method('renderContent')->willReturnCallback(static function (ReportContent $content) use (&$captured): array {
 			$captured = $content->resolvedWidgets;
 			return ['bytes' => '', 'mime' => 'text/html', 'filename' => 'report.html'];
 		});
 		$generator = new ReportTemplateGenerator(
-			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(originalClassName: TimeseriesRequestValidator::class)))),
+			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))),
 			renderService: $render,
 			services: new ReportTemplateServices(),
 			grouped: new ReportGroupedExtras(),
@@ -125,7 +125,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 	}//end resolved()
 
 	public function testTheChainSectionIsResolvedByTheChainCheckOverItsOwnFilter(): void {
-		$auditChain = $this->createMock(originalClassName: ReportAuditChainSection::class);
+		$auditChain = $this->createMock(type: ReportAuditChainSection::class);
 		$auditChain->expects($this->once())->method('data')->willReturnCallback(
 			function (ReportSectionSource $source, ReportPeriod $period): array {
 				$this->assertSame(expected: 'payroll', actual: $source->register);
@@ -145,7 +145,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 	}//end testTheChainSectionIsResolvedByTheChainCheckOverItsOwnFilter()
 
 	public function testARefusedChainSectionRefusesTheReport(): void {
-		$auditChain = $this->createMock(originalClassName: ReportAuditChainSection::class);
+		$auditChain = $this->createMock(type: ReportAuditChainSection::class);
 		$auditChain->method('data')->willThrowException(new NotAuthorizedException(message: 'no'));
 
 		$this->expectException(exception: NotAuthorizedException::class);

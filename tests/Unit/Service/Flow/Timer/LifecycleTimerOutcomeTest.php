@@ -48,9 +48,9 @@ class LifecycleTimerOutcomeTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->engine = $this->createMock(originalClassName: TransitionEngine::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->engine = $this->createMock(type: TransitionEngine::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(TransitionEngine::class)->willReturn($this->engine);
 		$this->outcome = new LifecycleTimerOutcome(container: $container, logger: $this->logger);
 	}//end setUp()

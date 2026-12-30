@@ -84,8 +84,8 @@ class ShapeSlicerTest extends TestCase
 
 		$this->assertSame(expected: [self::NUMMERAANDUIDING], actual: $slice['targetIris']);
 		$this->assertSame(expected: 23, actual: $slice['shapeCount'], message: 'measured on GGM v3.0.0: one node shape and 22 property shapes');
-		$this->assertLessThan(expected: 50, actual: $slice['shapeCount']);
-		$this->assertLessThan(expected: 65536, actual: strlen($slice['body']));
+		$this->assertLessThan(maximum: 50, actual: $slice['shapeCount']);
+		$this->assertLessThan(maximum: 65536, actual: strlen($slice['body']));
 		$this->assertSame(expected: ['https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/nummeraanduiding'], actual: self::namedSubjects(body: $slice['body']));
 		$this->assertStringContainsString(needle: '@prefix sh: <http://www.w3.org/ns/shacl#>', haystack: $slice['body']);
 		$this->assertStringNotContainsString(needle: 'shapes/kern/bag/woonplaats>', haystack: $slice['body'], message: 'the excerpt\'s other classes stay out');

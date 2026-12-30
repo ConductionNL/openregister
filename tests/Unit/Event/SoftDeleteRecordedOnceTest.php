@@ -56,7 +56,7 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$activity = $this->createMock(originalClassName: ActivityService::class);
+		$activity = $this->createMock(type: ActivityService::class);
 		foreach (['publishObjectUpdated', 'publishObjectDeleted'] as $method) {
 			$activity->method($method)->willReturnCallback(
 				function (ObjectEntity $object) use ($method): void {
@@ -65,7 +65,7 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 			);
 		}
 
-		$metrics = $this->createMock(originalClassName: MetricsService::class);
+		$metrics = $this->createMock(type: MetricsService::class);
 		$metrics->method('recordMetric')->willReturnCallback(
 			function (MetricRecord $record): void {
 				$this->metrics[] = $record->metricType . ' ' . $record->subject->entityId;
@@ -75,8 +75,8 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 		$this->activityListener = new ActivityEventListener(activityService: $activity);
 		$this->metricsListener  = new ObjectMetricsListener(
 			metricsService: $metrics,
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end setUp()
 

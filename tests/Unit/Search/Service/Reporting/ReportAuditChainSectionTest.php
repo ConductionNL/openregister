@@ -73,37 +73,37 @@ final class ReportAuditChainSectionTest extends TestCase {
 	 * @return ReportAuditChainSection
 	 */
 	private function section(array $rows, ?array $range, ?array $verdict, string $role = 'admin', array &$seen = []): ReportAuditChainSection {
-		$reader = $this->createMock(originalClassName: ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->method('pair')->willReturn([new Register(), new Schema()]);
 		$reader->method('rows')->willReturnCallback(function ($register, $schema, array $filter, array $fields) use ($rows): \Generator {
 			$this->filters[] = $filter;
 			yield from $rows;
 		});
 
-		$idRange = $this->createMock(originalClassName: AuditTrailIdRange::class);
+		$idRange = $this->createMock(type: AuditTrailIdRange::class);
 		$idRange->method('of')->willReturnCallback(static function (array $objectUuids) use ($range, &$seen): ?array {
 			$seen = $objectUuids;
 			return $range;
 		});
 
-		$chain = $this->createMock(originalClassName: AuditHashServiceInterface::class);
+		$chain = $this->createMock(type: AuditHashServiceInterface::class);
 		if ($verdict === null) {
 			$chain->expects($this->never())->method('verifyChain');
 		} else {
 			$chain->expects($this->once())->method('verifyChain')->with($range['from'], $range['to'])->willReturn($verdict);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($role !== 'anonymous') {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($role);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'admin');
-		$auditors = $this->createMock(originalClassName: AuditorGroupInterface::class);
+		$auditors = $this->createMock(type: AuditorGroupInterface::class);
 		$auditors->method('admits')->willReturnCallback(static fn (string $uid): bool => $uid === 'auditor');
 
 		return new ReportAuditChainSection(
@@ -194,15 +194,15 @@ final class ReportAuditChainSectionTest extends TestCase {
 	}//end testAnAnonymousCallerIsRefused()
 
 	public function testWithoutAnAuditorGroupOnlyAnAdministratorReadsTheTrail(): void {
-		$reader = $this->createMock(originalClassName: ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->expects($this->never())->method('rows');
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('auditor');
 		$session->method('getUser')->willReturn($user);
 		$section = new ReportAuditChainSection(
-			objects: new ReportAuditChainObjects(rows: $reader, reader: new ReportAuditUser(userSession: $session, readers: new AuditTrailReaders(groups: $this->createMock(originalClassName: IGroupManager::class)))),
-			check: new ObjectAuditChain(range: $this->createMock(originalClassName: AuditTrailIdRange::class), chain: $this->createMock(originalClassName: AuditHashServiceInterface::class))
+			objects: new ReportAuditChainObjects(rows: $reader, reader: new ReportAuditUser(userSession: $session, readers: new AuditTrailReaders(groups: $this->createMock(type: IGroupManager::class)))),
+			check: new ObjectAuditChain(range: $this->createMock(type: AuditTrailIdRange::class), chain: $this->createMock(type: AuditHashServiceInterface::class))
 		);
 
 		$this->expectException(exception: NotAuthorizedException::class);

@@ -48,18 +48,18 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	private MagicSearchHandler $handler;
 
 	protected function setUp(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$this->handler = new MagicSearchHandler(
 			core: new MagicSearchCore(
-				db: $this->createMock(originalClassName: IDBConnection::class),
+				db: $this->createMock(type: IDBConnection::class),
 				logger: $logger,
 				schemaTypeConverter: new SchemaTypeConverter(),
 				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
 			),
 			access: new MagicSearchAccess(
-				rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-				organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
-				relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+				rbacHandler: $this->createMock(type: MagicRbacHandler::class),
+				organizationHandler: $this->createMock(type: MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(type: RelatedRowQueryApplier::class)
 			)
 		);
 	}//end setUp()
@@ -70,12 +70,12 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	 * @return IQueryBuilder
 	 */
 	private function queryBuilder(): IQueryBuilder {
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(type: IQueryBuilder::class);
 		$qb->method('getColumnName')->willReturnCallback(
 			fn (string $column): string => implode('.', array_map(fn (string $part): string => '"'.$part.'"', explode('.', $column)))
 		);
 		$qb->method('createFunction')->willReturnCallback(function (string $sql): IQueryFunction {
-			$function = $this->createMock(originalClassName: IQueryFunction::class);
+			$function = $this->createMock(type: IQueryFunction::class);
 			$function->method('__toString')->willReturn($sql);
 			return $function;
 		});

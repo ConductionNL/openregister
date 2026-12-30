@@ -45,7 +45,7 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 	 * @return boolean What resolveSeedTargetRegister returned.
 	 */
 	private function resolve(array $recorded, array $known, LoggerInterface $logger, SeedImport $seed): bool {
-		$mapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$mapper = $this->createMock(type: RegisterMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			function ($id) use ($known) {
 				return ($known[$id] ?? throw new DoesNotExistException('Register ' . $id . ' is gone'));
@@ -72,7 +72,7 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 	public function testStaleFirstRegisterIdFallsThroughToTheValidOne(): void {
 		$register = new Register();
 		$register->setId(7);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'no longer exists'),
 			$this->callback(callback: fn(array $context) => $context['register_id'] === 3)
@@ -91,7 +91,7 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSurvivingRegisterWritesNoSeedObject(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$messages = [];
 		$logger->method('warning')->willReturnCallback(
 			function (string $message) use (&$messages): void {

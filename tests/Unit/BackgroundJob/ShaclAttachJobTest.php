@@ -81,9 +81,9 @@ class ShaclAttachJobTest extends TestCase
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(originalClassName: ShapesAttachRequest::class);
-		$this->pending = $this->createMock(originalClassName: ShaclAttachPending::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(type: ShapesAttachRequest::class);
+		$this->pending = $this->createMock(type: ShaclAttachPending::class);
+		$this->logger  = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -96,14 +96,14 @@ class ShaclAttachJobTest extends TestCase
 	private function runJob(mixed $argument): void {
 		$schema = new Schema();
 		$schema->setId(7);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
 		$run = new ShaclAttachRun(
 			step: new ShaclAttachStep(schemas: $schemas, request: $this->request),
 			outcome: new ShaclAttachOutcome(pending: $this->pending, logger: $this->logger)
 		);
-		$job = new ShaclAttachJob(time: $this->createMock(originalClassName: ITimeFactory::class), attachRun: $run);
+		$job = new ShaclAttachJob(time: $this->createMock(type: ITimeFactory::class), attachRun: $run);
 		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}//end runJob()
 

@@ -54,7 +54,7 @@ class FlowRunEventsTest extends TestCase {
 	 */
 	private function writeThroughDispatcher(array $context): ObjectCreatedEvent {
 		$made = null;
-		$node = $this->createMock(originalClassName: ICallFlowNode::class);
+		$node = $this->createMock(type: ICallFlowNode::class);
 		$node->method('execute')->willReturnCallback(
 			static function (FlowNodeCall $call) use (&$made): array {
 				$made = new ObjectCreatedEvent(object: new ObjectEntity());
@@ -63,7 +63,7 @@ class FlowRunEventsTest extends TestCase {
 			}
 		);
 
-		$registry = $this->createMock(originalClassName: FlowNodeRegistry::class);
+		$registry = $this->createMock(type: FlowNodeRegistry::class);
 		$registry->method('get')->willReturn($node);
 
 		(new RegistryStepDispatcher(registry: $registry))->dispatch(['id' => 'write', 'type' => 'test.node'], [], $context);

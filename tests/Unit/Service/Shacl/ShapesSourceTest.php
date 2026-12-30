@@ -64,7 +64,7 @@ class ShapesSourceTest extends TestCase
 	 * @return ShapesSource The subject.
 	 */
 	private function source(?string $contentType='text/turtle'): ShapesSource {
-		$fetcher = $this->createMock(originalClassName: SchemaDocumentFetcher::class);
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
 		$fetcher->method('get')->willReturnCallback(
 			function (SchemaProvider $provider, string $url) use ($contentType): FetchedDocument {
 				$this->fetchedThrough[$url] = $provider;
@@ -72,7 +72,7 @@ class ShapesSourceTest extends TestCase
 			}
 		);
 
-		$store = $this->createMock(originalClassName: SchemaProviderStore::class);
+		$store = $this->createMock(type: SchemaProviderStore::class);
 		$store->method('get')->willReturnCallback(static fn (string $id): ?SchemaProvider => (new SchemaProviderPresets())->get(id: $id));
 
 		return new ShapesSource(fetcher: $fetcher, providers: $store);

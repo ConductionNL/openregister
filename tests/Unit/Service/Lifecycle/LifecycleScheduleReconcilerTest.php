@@ -58,8 +58,8 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->timers = $this->createMock(originalClassName: FlowTimerService::class);
-		$this->store = $this->createMock(originalClassName: FlowTimerMapperInterface::class);
+		$this->timers = $this->createMock(type: FlowTimerService::class);
+		$this->store = $this->createMock(type: FlowTimerMapperInterface::class);
 		$this->reconciler = new LifecycleScheduleReconciler(timers: $this->timers, store: $this->store, moments: new LifecycleFireMoment(zone: self::ZONE));
 		$this->now = new DateTimeImmutable('2026-12-28 10:00:00', new DateTimeZone(self::ZONE));
 	}//end setUp()

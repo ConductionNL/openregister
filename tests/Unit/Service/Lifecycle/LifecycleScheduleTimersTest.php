@@ -58,8 +58,8 @@ class LifecycleScheduleTimersTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->engine = $this->createMock(originalClassName: FlowTimerService::class);
-		$this->store = $this->createMock(originalClassName: FlowTimerMapperInterface::class);
+		$this->engine = $this->createMock(type: FlowTimerService::class);
+		$this->store = $this->createMock(type: FlowTimerMapperInterface::class);
 		$this->timers = new LifecycleScheduleTimers(timers: $this->engine, store: $this->store);
 		$this->now = new DateTimeImmutable('2026-12-28 10:00:00', new DateTimeZone('Europe/Amsterdam'));
 	}//end setUp()

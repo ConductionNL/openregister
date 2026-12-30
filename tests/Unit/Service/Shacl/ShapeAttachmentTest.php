@@ -69,7 +69,7 @@ class ShapeAttachmentTest extends TestCase
 	 * @return ShapeAttachment The subject.
 	 */
 	private function attachment(): ShapeAttachment {
-		$writer = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$writer = $this->createMock(type: SchemaMapperInterface::class);
 		$writer->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $object): Schema {
 				$this->saved[] = ['id' => $id] + $object;
@@ -138,8 +138,8 @@ class ShapeAttachmentTest extends TestCase
 
 		$slice = $shacl['shapes'][0];
 		$this->assertContains(needle: self::NUMMERAANDUIDING, haystack: $slice['targetIris']);
-		$this->assertLessThan(expected: 50, actual: $slice['shapeCount']);
-		$this->assertLessThan(expected: 65536, actual: strlen($slice['body']));
+		$this->assertLessThan(maximum: 50, actual: $slice['shapeCount']);
+		$this->assertLessThan(maximum: 65536, actual: strlen($slice['body']));
 		$this->assertSame(expected: 'Nummeraanduiding', actual: $slice['title']);
 		$this->assertSame(expected: 'turtle', actual: $slice['format']);
 		$this->assertSame(expected: hash('sha256', $document->body), actual: $slice['sha256']);

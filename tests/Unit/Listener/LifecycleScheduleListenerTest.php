@@ -55,9 +55,9 @@ class LifecycleScheduleListenerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->reconciler = $this->createMock(originalClassName: LifecycleScheduleReconciler::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->schemas = $this->createMock(type: SchemaMapperInterface::class);
+		$this->reconciler = $this->createMock(type: LifecycleScheduleReconciler::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
 	}//end setUp()
 
@@ -151,7 +151,7 @@ class LifecycleScheduleListenerTest extends TestCase {
 	}//end testAFailureIsLoggedAndNeverReachesTheWrite()
 
 	public function testASchemaIsReadOncePerBulkWrite(): void {
-		$this->schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$this->schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schema = new Schema();
 		$schema->setConfiguration([]);
 		$this->schemas->expects(self::once())->method('find')->willReturn($schema);
@@ -165,7 +165,7 @@ class LifecycleScheduleListenerTest extends TestCase {
 
 	public function testACachedLifecycleStillReconcilesEveryWrite(): void {
 		$annotation = ['field' => 'status', 'transitions' => []];
-		$this->schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$this->schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$schema->setProperties(['bookingClosesAt' => ['type' => 'string']]);

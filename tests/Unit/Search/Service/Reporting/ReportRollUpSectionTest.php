@@ -70,13 +70,13 @@ final class ReportRollUpSectionTest extends TestCase {
 	 * @return ReportTemplateGenerator
 	 */
 	private function generator(array $groups, array $nodes): ReportTemplateGenerator {
-		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturn(['groups' => $groups]);
 
-		$reader = $this->createMock(originalClassName: ReportRowReader::class);
+		$reader = $this->createMock(type: ReportRowReader::class);
 		$reader->method('pair')->willReturnCallback(function (string $registerRef, string $schemaRef): array {
 			$this->read = [$registerRef, $schemaRef];
-			return [$this->createMock(originalClassName: Register::class), $this->createMock(originalClassName: Schema::class)];
+			return [$this->createMock(type: Register::class), $this->createMock(type: Schema::class)];
 		});
 		$reader->method('rows')->willReturnCallback(function ($register, $schema, array $filter, array $fields) use ($nodes): \Generator {
 			$this->read[] = $filter;
@@ -85,7 +85,7 @@ final class ReportRollUpSectionTest extends TestCase {
 		});
 
 		return new ReportTemplateGenerator(
-			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(originalClassName: TimeseriesRequestValidator::class)))),
+			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))),
 			renderService: $this->render(),
 			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection(reader: $reader))
 		);
@@ -97,7 +97,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	 * @return ReportRenderService
 	 */
 	private function render(): ReportRenderService {
-		$render = $this->createMock(originalClassName: ReportRenderService::class);
+		$render = $this->createMock(type: ReportRenderService::class);
 		$render->method('renderContent')->willReturnCallback(
 			static fn (ReportContent $content, string $format): array => ['bytes' => json_encode($content->resolvedWidgets[0]['data']['groups'])]
 		);
@@ -169,18 +169,18 @@ final class ReportRollUpSectionTest extends TestCase {
 	}//end testTheSectionPassesItsWholeSignToTheRollUp()
 
 	public function testARollUpWithoutTheTreeReaderIsRefused(): void {
-		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturn(['groups' => []]);
-		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(originalClassName: TimeseriesRequestValidator::class)))), renderService: $this->render());
+		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))), renderService: $this->render());
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		self::rolledGroups(generator: $generator, section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id']]);
 	}//end testARollUpWithoutTheTreeReaderIsRefused()
 
 	public function testAMalformedRollUpIsRefusedBeforeAnythingIsRead(): void {
-		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
-		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(originalClassName: TimeseriesRequestValidator::class)))), renderService: $this->render());
+		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))), renderService: $this->render());
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		self::rolledGroups(generator: $generator, section: ['groupBy' => 'node', 'rollUp' => ['parent' => 'up']]);

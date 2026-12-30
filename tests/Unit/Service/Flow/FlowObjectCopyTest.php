@@ -40,8 +40,8 @@ class FlowObjectCopyTest extends TestCase {
 	private FlowObjectCopy $copy;
 
 	protected function setUp(): void {
-		$this->flows   = $this->createMock(originalClassName: FlowMapperInterface::class);
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->flows   = $this->createMock(type: FlowMapperInterface::class);
+		$this->objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->copy    = new FlowObjectCopy(flows: $this->flows, objects: $this->objects);
 	}
 
