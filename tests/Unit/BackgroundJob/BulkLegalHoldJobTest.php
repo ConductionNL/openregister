@@ -176,7 +176,7 @@ final class BulkLegalHoldJobTest extends TestCase
     }//end testEveryObjectOfTheSchemaIsHeldAndSaved()
 
     /**
-     * A schema without objects logs only the start, and a missing reason becomes an empty one.
+     * A schema without objects holds nothing and logs only the start.
      *
      * @return void
      */
