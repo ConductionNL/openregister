@@ -36,14 +36,13 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing::class)]
 final class LifecycleActionListingTest extends TestCase {
 	private const LIFECYCLE = [
 		'field'       => 'status',

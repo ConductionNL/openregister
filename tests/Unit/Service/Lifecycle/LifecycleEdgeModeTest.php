@@ -23,13 +23,12 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputs;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode::class)]
 final class LifecycleEdgeModeTest extends TestCase {
 	private function session(): IUserSession {
 		$user = $this->createMock(originalClassName: IUser::class);

@@ -28,13 +28,12 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSave;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
 final class LifecycleGraphModeTest extends TestCase {
 	private const GRAPH = ['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case', 'allowedMoves' => 'forward'];
 
