@@ -1337,3 +1337,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:51:31Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:59:41Z cb-3 review-refused openregister#16642 (auto mode blocked post; unclaimed)
+2026-12-30T05:03:53Z cb-3 reviewed openregister#19370 APPROVE
+2026-12-30T04:52:11Z cb-7 end ConductionNL/pipelinq#5659 customer-360 template: overview, funnels and five trends answer from the engine (branch head 29c5e1bb, no PR yet)
+- 2026-12-30T04:52:11Z cb-7 run-end 33m reason:other: wrapped up with the story progress posted; review queue was all claimed by siblings stories:ConductionNL/pipelinq#5659,ConductionNL/openregister#22064
+2026-12-30T04:59:07Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
