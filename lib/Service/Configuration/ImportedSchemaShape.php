@@ -169,8 +169,21 @@ final class ImportedSchemaShape
 			$property['title'] = $key;
 		}
 
-		// An undeclared type stays undeclared, so a property whose values have several shapes is not narrowed.
-		// A null type declares nothing; a `format` is a string format, so it keeps implying `string`.
+		return $this->withCleanedItems(property: $this->cleanedDefinition(definition: self::withDeclaredType(property: $property)));
+	}//end normalisedProperty()
+
+	/**
+	 * A property's type as it declares it: an undeclared type stays undeclared, so a
+	 * property whose values have several shapes is not narrowed. A null type declares
+	 * nothing; a `format` is a string format, so it keeps implying `string`.
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return array The property, with a null type dropped and a format-only property typed `string`.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	private static function withDeclaredType(array $property): array {
 		if (array_key_exists('type', $property) === true && $property['type'] === null) {
 			unset($property['type']);
 		}
@@ -179,8 +192,8 @@ final class ImportedSchemaShape
 			$property['type'] = 'string';
 		}
 
-		return $this->withCleanedItems(property: $this->cleanedDefinition(definition: $property));
-	}//end normalisedProperty()
+		return $property;
+	}//end withDeclaredType()
 
 	/**
 	 * A property with its `items`, when it has any, in array form and cleaned.
