@@ -262,3 +262,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T03:56:56Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:28:29Z ag-6 end ConductionNL/hermiq#2940 PR #3040 (psalm baseline + duplicate UsesClass) opened; reviewed stackiq#3676, pipelinq#6563, openregister#22029 (approved), dossiq#10859/#10860, opencatalogi#4170 (conflict/fix handed back), buildiq#2902 (changes)
 - 2026-12-30T04:28:29Z ag-6 run-end 38m reason:other: ladder worked to the time budget; buildiq#2901 review post refused by auto mode, claim given back stories:ConductionNL/hermiq#2940
+2026-12-30T09:56:33Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:19:21Z ag-6 end ConductionNL/portaliq#5242 rendered environment page at 1440/390, found apps-table cell overlap, progress comment posted; approved shillinq#5073
+- 2026-12-30T10:19:21Z ag-6 run-end 33m reason:other: stack setup took most of the run; claim on portaliq#5242 kept, no code pushed stories:ConductionNL/portaliq#5242
