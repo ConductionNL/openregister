@@ -1921,6 +1921,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface",
 			"eager": false,

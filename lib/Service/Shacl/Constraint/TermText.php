@@ -41,6 +41,8 @@ final class TermText {
 	 * @param Resource|Literal $node The term.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function of(Resource|Literal $node): ?string {
 		if ($node instanceof Literal) {
