@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T08:53:24Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/decidiq#3587	dfe53018b220d3aee5f2ec534fd15ffd5ef00556	-	2026-12-30	feature/test-coverage<-feature/3238/cov-decidiq-n-z-voting-result-links	test(voting-result-publication): link four scenarios to their tests (slice)	review
-ConductionNL/decidiq#3588	fdbfde7cda726767bb903dc61686fd9ae73336dc	-	2026-12-30	feature/test-coverage<-feature/3238/cov-decidiq-n-z-ballot-distribution-links	test(real-time-ballot-distribution): link the notification scenarios (slice)	review
-ConductionNL/learniq#4317	bb854f5d87f8d7b6860ca21842310d85b074adb6	-	2026-12-30	feature/test-coverage<-feature/3614/cov-slice	test(portal): ParentPermissionSlips is covered (slice of #3614)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T09:21:38Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/shillinq#5086	e8ab4cc0eca2cdcc543203ee55b0644aa741c567	-	2026-12-30	feature/test-coverage<-feature/4222/cov-shillinq-journal-entries	docs(spec): the journal entry scenarios name their tests	review
+ConductionNL/shillinq#5087	3d0934178b88b99d25105f3cd9eefe5b5b0306e5	-	2026-12-30	feature/test-coverage<-feature/4222/cov-shillinq-vat-filing	docs(spec): the VAT filing scenarios name their tests	review
+ConductionNL/thematiq#4245	7ee5b611363adb41180bc571d39076480b72c45c	-	2026-12-30	feature/test-coverage<-feature/3757/component-tokens-scenario-links	docs(component-tokens): seven scenarios linked to the tests that prove them	review
