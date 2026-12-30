@@ -12,8 +12,8 @@
     - Done: the page's own index sidebar (`config.sidebar`) offers the deletion date as a `date-range` field, mapped by `searchFields.deleted` to `deletedSince` and `deletedUntil`. `SideBars.vue` no longer mounts the hand-written `DeletedSideBar` on `/deleted`, so the page shows one sidebar.
     - Done in the filter: `DeletedFilter::by()` admits only rows a given user deleted, read from the marker's `deletedBy` (`DeletionMoment::deleter()`).
     - Done: the deleted list takes `deletedBy` (one user id; anything else is a 400 naming it) and answers `facets.deletedBy`, so the page offers a Deleted by picker over the users who deleted something.
-    - Done: the four deletion statistics (total, today, this week, oldest in days) are a `stats-block` widget in the page's `footer` slot, each entry reading its field from `GET /api/v1/deleted/statistics` through `endpointSource`. Checked on the sandbox instance: the four values render.
-    - Open: the stats-block stacks its four entries under the list; a horizontal row would read better. The top deleters list, which only `DeletedSideBar` drew, has no home yet; then `DeletedSideBar` and its app-bus filter channel can go.
+    - Done: the four deletion statistics (total, today, this week, oldest in days) are four `stats-block` widgets side by side in the page's `footer` slot, each reading its field from `GET /api/v1/deleted/statistics` through `endpointSource`. Checked on the sandbox instance: the four values render.
+    - Open: the top deleters list, which only `DeletedSideBar` drew, has no home yet; then `DeletedSideBar` and its app-bus filter channel can go.
   - [x] 1.4d Register and schema names instead of ids, and the title fallback the old page had, as column formatters (`src/deletedCellFormatters.js`, passed to CnAppRoot as `formatters`).
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
 - [ ] 1.6 Delete `DeletedIndex`, `AvgIndex` and their CSS, or reduce them to the widgets a tab mounts; update registry entries and specs.

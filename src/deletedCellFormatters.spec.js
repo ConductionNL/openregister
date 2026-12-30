@@ -89,11 +89,11 @@ describe('deletedCellFormatters', () => {
 	})
 
 	it('keeps the deletion statistics on the page, read from the statistics endpoint', () => {
-		const widget = manifest.pages.find((entry) => entry.id === 'deleted').widgets
-			.find((entry) => entry.id === 'deleted-statistics')
+		const widgets = manifest.pages.find((entry) => entry.id === 'deleted').widgets
+			.filter((entry) => entry.id.startsWith('deleted-statistics-'))
 
-		expect(widget).toMatchObject({ widgetKey: 'stats-block', slot: 'footer' })
-		expect(widget.props.entries.map((entry) => [entry.valueField, entry.endpointSource.url])).toEqual([
+		expect(widgets.every((widget) => widget.widgetKey === 'stats-block' && widget.slot === 'footer')).toBe(true)
+		expect(widgets.map((widget) => [widget.props.entries[0].valueField, widget.props.entries[0].endpointSource.url])).toEqual([
 			['totalDeleted', '/apps/openregister/api/v1/deleted/statistics'],
 			['deletedToday', '/apps/openregister/api/v1/deleted/statistics'],
 			['deletedThisWeek', '/apps/openregister/api/v1/deleted/statistics'],

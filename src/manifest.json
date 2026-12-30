@@ -205,12 +205,12 @@
       "_note": "Index over the app's own GET /api/deleted through the `endpoint` named source (story #21667), which replaces the hand-written DeletedIndex view. The endpoint applies the rights check, so the page passes no scope. Restore and Delete permanently, per row and for a selection, are named handlers in src/deletedRowActions.js that open the same review dialogs the old page opened (RestoreMultiple, PurgeMultiple); when a dialog is done, the app event it emits becomes cn:page:refresh and the list is read again.",
       "widgets": [
         {
-          "id": "deleted-statistics",
+          "id": "deleted-statistics-total",
           "widgetKey": "stats-block",
           "slot": "footer",
           "gridX": 0,
           "gridY": 0,
-          "gridWidth": 12,
+          "gridWidth": 3,
           "gridHeight": 2,
           "props": {
             "entries": [
@@ -218,17 +218,56 @@
                 "title": "Total deleted items",
                 "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
                 "valueField": "totalDeleted"
-              },
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-statistics-today",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 3,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
               {
                 "title": "Deleted today",
                 "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
                 "valueField": "deletedToday"
-              },
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-statistics-week",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 6,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
               {
                 "title": "Deleted this week",
                 "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
                 "valueField": "deletedThisWeek"
-              },
+              }
+            ]
+          }
+        },
+        {
+          "id": "deleted-statistics-oldest",
+          "widgetKey": "stats-block",
+          "slot": "footer",
+          "gridX": 9,
+          "gridY": 0,
+          "gridWidth": 3,
+          "gridHeight": 2,
+          "props": {
+            "entries": [
               {
                 "title": "Oldest item (days)",
                 "endpointSource": { "url": "/apps/openregister/api/v1/deleted/statistics" },
