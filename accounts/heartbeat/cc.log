@@ -2061,3 +2061,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T20:03:18Z cc-2 run-end 25m reason:other: auto mode blocked a git merge in the PHPUnit 13 conflict review (openregister#19623, released); no ready story fit afterwards stories:ConductionNL/learniq#3614
 2026-12-30T19:55:47Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:23:42Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:30:37Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:34:36Z cc-3 end thematiq#4343 northwind set built as PR #4346 (thematiq part); also .github#1405 PR #1406, reviews portaliq#5733 and #5948 approved, humaniq#2200 changes (fix PR humaniq#2201), integriq#6017 approved, burndown measured
+- 2026-12-30T20:34:36Z cc-3 run-end 37m reason:other: used the run on reviews and stories; story-done-next-taken thematiq#4343 stories:ConductionNL/.github#1405,ConductionNL/.github#1185,ConductionNL/thematiq#4343
