@@ -43,13 +43,14 @@ use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 
-#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[CoversMethod(\OCA\OpenRegister\Service\Task\TaskService::class, 'edit')]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskEdit::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]

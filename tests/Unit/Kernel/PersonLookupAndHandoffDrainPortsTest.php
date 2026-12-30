@@ -31,14 +31,14 @@ final class PersonLookupAndHandoffDrainPortsTest extends TestCase {
 	public function testTheBrpLeafAnswersThePersonLookupPort(): void {
 		$this->assertSame(['lookupByBsn'], get_class_methods(PersonByBsnLookupInterface::class));
 		$this->assertTrue(is_subclass_of(BrpPersonProviderInterface::class, PersonByBsnLookupInterface::class));
-		$this->assertSame(BrpPersonProvider::class, IntegrationWiring::BINDINGS[PersonByBsnLookupInterface::class]);
-		$this->assertSame(BrpPersonProvider::class, IntegrationWiring::BINDINGS[BrpPersonProviderInterface::class]);
+		$this->assertSame(BrpPersonProvider::class, IntegrationWiring::bindings()[PersonByBsnLookupInterface::class]);
+		$this->assertSame(BrpPersonProvider::class, IntegrationWiring::bindings()[BrpPersonProviderInterface::class]);
 	}
 
 	public function testTheHandoffEngineAnswersTheDrainPort(): void {
 		$this->assertSame(['drainParked'], get_class_methods(ParkedHandoffDrainInterface::class));
 		$this->assertTrue(is_subclass_of(HandoffServiceInterface::class, ParkedHandoffDrainInterface::class));
-		$this->assertSame(HandoffService::class, IntegrationWiring::BINDINGS[ParkedHandoffDrainInterface::class]);
+		$this->assertSame(HandoffService::class, IntegrationWiring::bindings()[ParkedHandoffDrainInterface::class]);
 	}
 
 	public function testTheCallersTypeAgainstThePorts(): void {

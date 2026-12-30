@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Survey\FatigueLimit;
 use OCA\OpenRegister\Service\Survey\SurveyInvitationRequest;
+use OCA\OpenRegister\Service\Survey\SurveySubject;
 use OCA\OpenRegister\Service\Survey\SurveyInvitations;
 use OCA\OpenRegister\Service\Survey\SurveyRecords;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
@@ -49,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyFatigueConfig::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyInvitationOutlets::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
+#[UsesClass(SurveySubject::class)]
 #[UsesClass(SurveyRules::class)]
 #[UsesClass(FatigueLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
@@ -175,9 +177,7 @@ class SurveyInvitationsTest extends TestCase {
 	 */
 	private static function request(string $respondent = 'jan@example.org', string $expiresAt = '2026-12-25T10:00:00+00:00'): SurveyInvitationRequest {
 		return new SurveyInvitationRequest(
-			register: '7',
-			survey: 's-1',
-			subjectObject: 'case-1',
+			subject: new SurveySubject(register: '7', survey: 's-1', subjectObject: 'case-1'),
 			respondent: $respondent,
 			expiresAt: $expiresAt,
 			minter: 'flow-owner'

@@ -146,7 +146,10 @@ class CrossRegisterReportController extends Controller {
 		}
 
 		try {
-			$totals = $this->report->totals(metric: $metric, field: $field, registerRefs: $registers);
+			$totals = $this->report->totals(
+				query: AggregationQuery::create(metric: $metric, field: $field),
+				registerRefs: $registers
+			);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

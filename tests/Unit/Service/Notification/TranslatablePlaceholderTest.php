@@ -42,6 +42,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceContext;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
@@ -152,7 +153,7 @@ class TranslatablePlaceholderTest extends TestCase {
 					logger: $this->createMock(LoggerInterface::class),
 					serverContainer: $this->createMock(IServerContainer::class)
 				),
-				registerMapper: $registerMapper
+				context: new AudienceContext(registerMapper: $registerMapper)
 			),
 			rendering: new MessageRendering(
 				templating: $this->templating()

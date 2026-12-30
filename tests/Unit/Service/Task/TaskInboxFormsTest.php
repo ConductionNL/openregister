@@ -44,6 +44,7 @@ use RuntimeException;
 /**
  * The form surface on inbox rows.
  *
+ *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]

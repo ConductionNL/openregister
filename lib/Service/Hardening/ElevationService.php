@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
  */
 
 declare(strict_types=1);
@@ -87,7 +87,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @return int The period, in seconds.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	#[\Override]
 	public function periodSeconds(): int {
@@ -107,7 +107,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @return bool True when the session is now elevated.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	#[\Override]
 	public function elevate(string $password): bool {
@@ -168,7 +168,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	public function drop(): void {
 		$this->identity->session->remove(self::SESSION_KEY);
@@ -180,7 +180,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @return bool True while the period is running.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	public function isElevated(): bool {
 		return $this->remainingSeconds() > 0;
@@ -192,7 +192,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @return int The seconds left, and zero when the session is not elevated.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	#[\Override]
 	public function remainingSeconds(): int {
@@ -243,7 +243,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @throws ElevationRequiredException When the session is not elevated.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
 	#[\Override]
 	public function requireElevated(): void {

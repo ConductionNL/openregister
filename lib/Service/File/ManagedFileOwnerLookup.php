@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -81,7 +82,7 @@ class ManagedFileOwnerLookup {
 	 */
 	private function objectNamed(string $name): ?ObjectEntity {
 		try {
-			$found = $this->objects->findAcrossAllSources(identifier: $name, _rbac: false, _multitenancy: false);
+			$found = $this->objects->findAcross(find: new MagicIdentifierFind(identifier: $name), _rbac: false, _multitenancy: false);
 		} catch (DoesNotExistException $e) {
 			return null;
 		}

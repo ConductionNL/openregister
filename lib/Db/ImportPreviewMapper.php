@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -38,6 +38,11 @@ use Symfony\Component\Uid\Uuid;
  * @template-extends QBMapper<ImportPreview>
  */
 class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterface, ImportPreviewMapperInterface {
+	/**
+	 * The states of a preview still in use, whose rows are never pruned.
+	 */
+	private const IN_FLIGHT = [ImportPreview::STATE_PREVIEWING, ImportPreview::STATE_COMMITTING];
+
 	/**
 	 * Constructor.
 	 *
@@ -178,15 +183,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 			->from($this->getTableName())
 			->where($qb->expr()->lt('created', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->andWhere($qb->expr()->isNull('rows_pruned_at'))
-			->andWhere(
-				$qb->expr()->notIn(
-					'state',
-					$qb->createNamedParameter(
-						[ImportPreview::STATE_PREVIEWING, ImportPreview::STATE_COMMITTING],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			)
+			->andWhere($qb->expr()->notIn('state', $qb->createNamedParameter(self::IN_FLIGHT, IQueryBuilder::PARAM_STR_ARRAY)))
 			->orderBy('created', 'ASC')
 			->setMaxResults(max(1, $limit));
 

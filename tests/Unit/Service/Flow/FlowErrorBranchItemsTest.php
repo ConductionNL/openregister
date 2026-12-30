@@ -83,7 +83,8 @@ class FlowErrorBranchItemsTest extends TestCase {
 
 	public function testTheCounterLivesInItsOwnSlotAndSurvivesARoundTrip(): void {
 		$state = new FlowResumeState();
-		FlowStepAttempts::record(state: $state, step: 'call', failed: 2);
+		FlowStepAttempts::recordFailure(state: $state, step: 'call');
+		self::assertSame(2, FlowStepAttempts::recordFailure(state: $state, step: 'call'), 'each failure adds one');
 
 		self::assertSame([], $state->read(nodeId: 'call'), 'the node\'s own slot is untouched');
 		$stored = FlowResumeState::fromArray(json_decode((string)json_encode($state->all()), true));

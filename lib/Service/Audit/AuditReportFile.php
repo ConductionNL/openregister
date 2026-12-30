@@ -126,6 +126,18 @@ final class AuditReportFile {
 		$summary->setTitle('Summary');
 		$summary->fromArray($this->summaryRows(report: $report), null, 'A1', true);
 
+		return $this->bytesOf(book: $book, format: $format);
+	}//end spreadsheet()
+
+	/**
+	 * The workbook written as xlsx or ods bytes; the workbook is released afterwards.
+	 *
+	 * @param Spreadsheet $book   The workbook.
+	 * @param string      $format `xlsx` or `ods`.
+	 *
+	 * @return string
+	 */
+	private function bytesOf(Spreadsheet $book, string $format): string {
 		$writer = new Xlsx($book);
 		if ($format === 'ods') {
 			$writer = new Ods($book);
@@ -139,7 +151,7 @@ final class AuditReportFile {
 		$book->disconnectWorksheets();
 
 		return $bytes;
-	}//end spreadsheet()
+	}//end bytesOf()
 
 	/**
 	 * One entry's cells, in COLUMNS order. A value that starts like a formula is kept as text.
