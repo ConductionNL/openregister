@@ -2921,3 +2921,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T01:37:18Z dd-8 review openregister#21911 APPROVE; conflicts #20193 #20540 #19707 #19725 #17942 #18444 #18672 #18736 all held by other reviewers
 2026-12-30T01:37:18Z dd-8 coverage slices of openregister#17037: #21930 ObjectReadState, #21931 RegulatorEscalateResult; locks released
 - 2026-12-30T01:37:18Z dd-8 run-end 37m reason:other: story done and in review, review queue held by siblings, two coverage slices up; next slice (MapperWiring) is DI wiring already pinned by a registrar test stories:ConductionNL/openregister#21667,ConductionNL/openregister#21926,ConductionNL/openregister#21911,ConductionNL/openregister#17037
+2026-12-30T01:35:26Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
