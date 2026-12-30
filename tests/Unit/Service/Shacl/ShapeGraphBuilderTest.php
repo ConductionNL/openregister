@@ -170,4 +170,29 @@ final class ShapeGraphBuilderTest extends TestCase {
 		self::assertSame(expected: 'https://data.example/def/Adres', actual: $address->getResource(property: '<'.self::SH.'class'.'>')->getUri());
 		self::assertNull(actual: $address->getResource(property: '<'.self::SH.'datatype'.'>'));
 	}//end testARelationIsAnIriNodeOfTheTargetSchemasClass()
+
+	public function testDeclaredMessagesBecomeShMessagesPerLanguage(): void {
+		$schema = self::persoon();
+		$schema->setProperties(
+			[
+				'givenName' => [
+					'type'             => 'string',
+					'pattern'          => '^[A-Z]',
+					'x-error-messages' => [
+						'pattern'   => ['nl' => 'Begin met een hoofdletter.', 'en' => 'Start with a capital.'],
+						'maxLength' => 'Te lang.',
+					],
+				],
+			]
+		);
+
+		$node     = self::propertyShape(graph: self::build(schema: $schema), path: 'https://schema.org/givenName');
+		$messages = [];
+		foreach ($node->allLiterals(property: '<'.self::SH.'message'.'>') as $literal) {
+			$messages[] = ($literal->getLang() ?? '-').': '.$literal->getValue();
+		}
+
+		sort($messages);
+		self::assertSame(expected: ['-: Te lang.', 'en: Start with a capital.', 'nl: Begin met een hoofdletter.'], actual: $messages);
+	}//end testDeclaredMessagesBecomeShMessagesPerLanguage()
 }//end class

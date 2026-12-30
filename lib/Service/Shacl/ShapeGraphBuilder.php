@@ -146,10 +146,54 @@ final class ShapeGraphBuilder {
 			}
 		}
 
+		self::messages(node: $node, declared: ($property['x-error-messages'] ?? null));
+
 		foreach ($terms['notExpressed'] as $reason) {
 			$node->addLiteral(property: self::OR.'notExpressed', values: $reason);
 		}
 	}//end propertyShape()
+
+	/**
+	 * The property's declared validation messages (`x-error-messages`) as `sh:message`, one per language.
+	 *
+	 * A message is a string, written without a language, or a map from a BCP 47 tag to a string.
+	 *
+	 * @param Resource $node     The property shape.
+	 * @param mixed    $declared The `x-error-messages` map, keyword to message.
+	 *
+	 * @return void
+	 */
+	private static function messages(Resource $node, mixed $declared): void {
+		if (is_array($declared) === false) {
+			return;
+		}
+
+		foreach ($declared as $message) {
+			if (is_string($message) === true && $message !== '') {
+				$node->addLiteral(property: PropertyShapeTerms::SH.'message', values: $message);
+			}
+
+			if (is_array($message) === true) {
+				self::languageMessages(node: $node, message: $message);
+			}
+		}
+	}//end messages()
+
+	/**
+	 * One `sh:message` per language of a message map.
+	 *
+	 * @param Resource             $node    The property shape.
+	 * @param array<mixed, mixed>  $message The BCP 47 tag to text map.
+	 *
+	 * @return void
+	 */
+	private static function languageMessages(Resource $node, array $message): void {
+		foreach ($message as $language => $text) {
+			if (is_string($language) === true && is_string($text) === true && $text !== '') {
+				$node->addLiteral(property: PropertyShapeTerms::SH.'message', values: $text, lang: $language);
+			}
+		}
+	}//end languageMessages()
 
 	/**
 	 * `sh:closed true` and its ignored properties, only when the schema opts in.
