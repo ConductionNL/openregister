@@ -503,12 +503,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function inventoryRow(?array $row, IJob $job): array {
-		$class = $job::class;
 		if ($row !== null) {
 			$row['queued'] = ((int)$row['queued'] + 1);
 			$row['lastRun'] = max((int)$row['lastRun'], $job->getLastRun());
 			return $row;
 		}
+
+		return $this->firstInventoryRow(job: $job);
+	}//end inventoryRow()
+
+	/**
+	 * The inventory row of the first queued job of a class.
+	 *
+	 * @param IJob $job The queued job.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function firstInventoryRow(IJob $job): array {
+		$class = $job::class;
 
 		return [
 			'class' => $class,
@@ -518,7 +532,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'observed' => $this->isObserved(class: $class),
 			'recordedIn' => $this->recordedIn(class: $class),
 		];
-	}//end inventoryRow()
+	}//end firstInventoryRow()
 
 	/**
 	 * Does this job leave a run row behind.
