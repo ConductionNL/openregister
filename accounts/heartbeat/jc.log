@@ -1484,6 +1484,17 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T05:17:23Z jc-3 end ConductionNL/openregister#21914 PR #22086 opened (refusal of a condition on a missing field), story keeps its claim until merge
 - 2026-12-30T05:17:23Z jc-3 run-end 45m reason:other: review queue and slice locks mostly held by sibling workers; reviewed learniq#4281, openregister#22073, thematiq#4198, humaniq#2122, portaliq#5935, shillinq#5065, filinq#3465 stories:ConductionNL/openregister#21914
 2026-12-30T04:40:48Z jc-2 run-end 12m reason:other: auto mode refused review post on learniq#4280 (unclaimed); no further GitHub writes attempted stories:ConductionNL/learniq#4280
+2026-12-30T04:55:22Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:36:56Z jc-5 run-end 42m reason:other: all review items claimed by siblings, one coverage slice opened stories:ConductionNL/launchpad#4672
 2026-12-30T05:00:11Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:29:46Z jc-6 end review-round approved portaliq#5021 portaliq#4972 learniq#4285 launchpad#5243 launchpad#5242 hermiq#3042 opencatalogi#4174 thematiq#4199 portaliq#5936; shillinq#4823 unclaimed (post refused by safety check)
+- 2026-12-30T05:29:46Z jc-6 run-end 41m reason:other: review queue emptied by sibling claims; one post refused by auto mode stories:none
 2026-12-30T05:07:15Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:47:55Z jc-7 end ConductionNL/planninq#1979 reviewed its two library PRs (nextcloud-vue#3806 approved, #3811 changes); 17 reviews posted this run (16 approve/fixed incl. openregister#22002 FIXED, 1 changes)
+- 2026-12-30T05:47:55Z jc-7 run-end 41m reason:other: review queue worked down to claimed or conflict-only items stories:ConductionNL/planninq#1979
 2026-12-30T05:14:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:32:10Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:43:06Z jc-2 end ConductionNL/thematiq#3757 two scenario-link slices, PRs #4200 #4201
+- 2026-12-30T05:43:06Z jc-2 run-end 25m reason:context-budget stories:ConductionNL/thematiq#3757
+- 2026-12-30T05:39:25Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
