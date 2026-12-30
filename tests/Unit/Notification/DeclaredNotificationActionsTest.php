@@ -21,11 +21,10 @@ use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notification\DeclaredNotificationActions
- */
+#[CoversClass(\OCA\OpenRegister\Notification\DeclaredNotificationActions::class)]
 final class DeclaredNotificationActionsTest extends TestCase {
 
 	/**

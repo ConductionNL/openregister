@@ -26,6 +26,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,11 +36,11 @@ use Psr\Log\LoggerInterface;
  * A schema's authorization block names the four verbs create, read, update and delete; a group named on
  * every verb may use all four and a user outside it is refused on each, with the message the scenarios name.
  *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  *
  * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-define-full-crud-access-for-a-group-on-a-zaaktype
  * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-deny-access-to-unauthorized-users-for-a-zaaktype
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 
 	private const VERBS = ['create', 'read', 'update', 'delete'];

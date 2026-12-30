@@ -28,12 +28,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\DbRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
 class RegisterSchemaPairsBindingTest extends TestCase {
 	public function testThePairListingIsBoundToTheMagicMapper(): void {
 		$bindings = DbBindingMaps::all();
