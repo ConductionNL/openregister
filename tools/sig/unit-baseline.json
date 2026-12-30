@@ -5652,7 +5652,7 @@
   "lib/Search/Service/Reporting/ReportRenderService.php": {"c": [0, 0, 0], "i": [8, 8, 0], "lang": "php", "loc": 139, "s": [0, 0, 0], "sha": "ce3390a5fceb"},
   "lib/Search/Service/Reporting/ReportRenderState.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 29, "s": [0, 0, 0], "sha": "8d182d90a304"},
   "lib/Search/Service/Reporting/ReportRollUp.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 102, "s": [0, 0, 0], "sha": "49b9188196a6"},
-  "lib/Search/Service/Reporting/ReportRollUpSection.php": {"c": [13, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 67, "s": [0, 0, 0], "sha": "acbefd2eddce"},
+  "lib/Search/Service/Reporting/ReportRollUpSection.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 70, "s": [0, 0, 0], "sha": "3eb53fb56775"},
   "lib/Search/Service/Reporting/ReportRowFields.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 38, "s": [0, 0, 0], "sha": "dda55fdd63fd"},
   "lib/Search/Service/Reporting/ReportRowItems.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 68, "s": [0, 0, 0], "sha": "526c80f8b5c5"},
   "lib/Search/Service/Reporting/ReportRowList.php": {"c": [12, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 148, "s": [0, 0, 0], "sha": "fb0de683f824"},
