@@ -664,6 +664,7 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 When the runner uses the Postgres backend, it MUST translate `in`/`gte`/`lte`/`gt`/`lt`/`ne` operators to SQL clauses (`IN (...)`, `>= ?`, `<= ?`, `> ?`, `< ?`, `<> ?`) and bind concrete values for placeholder strings (`$now`, `$startOfMonth`, etc.) at query time. v1 only supported equality filters and fell back to the PHP runner for everything else.
 
 #### Scenario: Range filter with placeholder binding
+- @e2e exclude query-builder output with no screen of its own (a declared `gte: $startOfMonth` is resolved and bound as the first day of the month on the column); asserted by phpunit:Service\Aggregation\AggregationRunnerNativePredicateTest::testARangeFilterBindsThePlaceholderToTheStartOfTheMonth
 - GIVEN an aggregation declared with `filters: { createdAt: { gte: "$startOfMonth" } }`
 - WHEN the runner executes against the Postgres backend
 - THEN the SQL emitted carries `created_at >= ?` with `$startOfMonth` bound to the current month's first-day timestamp at query time
