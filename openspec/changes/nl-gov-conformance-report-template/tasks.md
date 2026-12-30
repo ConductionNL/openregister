@@ -2,7 +2,7 @@
 
 - [x] Write the OpenSpec change for this report (proposal, spec delta with these scenarios, tasks)
 - [ ] Capture the old report's output for a fixture document and probe as a golden file (before the class is removed)
-- [ ] Add `Kernel\Contracts\ApiConformanceRowsInterface` and `Service\Oas\ApiConformanceRows` (rule results moved from `NlGovConformanceReport`)
+- [ ] Add `Kernel\Contracts\ApiConformanceRowsInterface`; `Service\Oas\ApiConformanceRows` (rows and filters, built in 7f0cc43..) is done, the result rules still move from `NlGovConformanceReport`
 - [ ] Add `apiConformance` as a data source type to the engine (filters `register`, `result`, `level`; sections grouped, rows, metric)
 - [ ] Define the template `nl-gov-conformance-report` in `lib/Settings/report_templates_register.json`
 - [ ] Parity test: golden figures against the template's render, rule by rule and in the counts
