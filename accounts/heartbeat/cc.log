@@ -1790,3 +1790,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:11:26Z cc-8 end ConductionNL/openregister#16984 three phpmd slices up for review (#22216, #22219, #22225); hotfix openregister#22180 opened for the tests phpcs on main
 - 2026-12-30T09:11:26Z cc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16984,ConductionNL/openregister#21996
+2026-12-30T09:16:54Z cc-6 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
