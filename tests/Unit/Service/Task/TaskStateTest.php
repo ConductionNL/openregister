@@ -30,16 +30,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The legacy-status mapping table, and its refusals.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskState
- * @covers \OCA\OpenRegister\Exception\TaskValidationException
- * @covers \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskStateTest extends TestCase {
 
 	/**

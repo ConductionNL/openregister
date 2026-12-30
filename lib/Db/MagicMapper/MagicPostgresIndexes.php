@@ -49,9 +49,9 @@ class MagicPostgresIndexes
 	 * @param string|null             $textSearchConfig The text search configuration `_search` stems with, or null for no stemmed-match index.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly MagicPgTrgmProbe $trgm,
+		public readonly IDBConnection $db,
+		public readonly LoggerInterface $logger,
+		public readonly MagicPgTrgmProbe $trgm,
 		?MagicUnaccentProbe $unaccent = null,
 		private readonly ?string $textSearchConfig = null,
 	) {

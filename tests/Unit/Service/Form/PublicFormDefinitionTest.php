@@ -27,16 +27,17 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Form\PublicFormDefinition;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A form opens to visitors only when it says so, and its fields come from the form or its destination.
- *
- * @covers \OCA\OpenRegister\Service\Form\PublicFormDefinition
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\PublicFormDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class PublicFormDefinitionTest extends TestCase {
 
 	/**

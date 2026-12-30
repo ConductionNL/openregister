@@ -45,7 +45,6 @@ namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
 use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
-use OCA\OpenRegister\AppHost\Controller\Support\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchFallback;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchKinds;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
@@ -56,6 +55,7 @@ use OCA\OpenRegister\AppHost\Service\StoreSharing;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -124,7 +124,7 @@ class GenericStoreController extends Controller {
 	 *   another tenant's to reach by guessing an identifier.
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-leaf-app-must-declare-its-store-rather-than-implement-one
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	#[NoAdminRequired]
 	public function search(): JSONResponse {
@@ -177,7 +177,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return JSONResponse 200 with `{outcome, cards, kinds, kindNames, builtIn, installed}`.
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	private function searchAnswer(StoreManifest $store, array $result): JSONResponse {
 		// `kinds` rides back with the cards so the page can offer the filters the
@@ -292,7 +292,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return JSONResponse|null 400 for an undeclared or malformed target; null otherwise.
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private function targetRefusal(StoreManifest $store, string $target): ?JSONResponse {
 		if ($target === '') {
@@ -376,7 +376,7 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the install report; 404 when unresolved.
 	 *
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	private function installItem(StoreInstallPlan $plan): JSONResponse {
 		$descriptor = $this->descriptor(store: $plan->store);
@@ -408,15 +408,15 @@ class GenericStoreController extends Controller {
 	 *
 	 * @return array<string, mixed> The install report.
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private function installReport(StoreInstallPlan $plan, ResolvedStoreItem $resolved): array {
-		$target = $plan->choice->target;
 		if ($resolved->isFederated() === true) {
-			return $this->services->sources->catalog->install(ref: $resolved->item, stamp: $plan->store->installTarget->stampFor(target: $target));
+			$stamp = $plan->store->installTarget->stampFor(target: $plan->choice->target);
+			return $this->services->sources->catalog->install(ref: $resolved->item, stamp: $stamp);
 		}
 
-		return $this->services->install->installer->install(store: $plan->store, item: $resolved->item, target: $target);
+		return $this->services->install->installer->install(plan: $plan, item: $resolved->item);
 	}//end installReport()
 
 	/**

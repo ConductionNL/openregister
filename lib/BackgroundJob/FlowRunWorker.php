@@ -197,28 +197,28 @@ class FlowRunWorker extends TimedJob {
 	 *
 	 * @var FlowClaimMapperInterface|null
 	 */
-	private readonly ?FlowClaimMapperInterface $claims;
+	private ?FlowClaimMapperInterface $claims;
 
 	/**
 	 * Run streams, for failing an abandoned branch.
 	 *
 	 * @var FlowStreamMapperInterface|null
 	 */
-	private readonly ?FlowStreamMapperInterface $streams;
+	private ?FlowStreamMapperInterface $streams;
 
 	/**
 	 * Resolves the run's flow, for the abandoned step's `onError` policy.
 	 *
 	 * @var FlowLocatorInterface|null
 	 */
-	private readonly ?FlowLocatorInterface $flows;
+	private ?FlowLocatorInterface $flows;
 
 	/**
 	 * Run-held object locks, for the orphaned-lock sweep.
 	 *
 	 * @var ObjectRunLocksInterface|null
 	 */
-	private readonly ?ObjectRunLocksInterface $locks;
+	private ?ObjectRunLocksInterface $locks;
 
 	/**
 	 * Constructor.

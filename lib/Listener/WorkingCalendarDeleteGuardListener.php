@@ -132,8 +132,13 @@ class WorkingCalendarDeleteGuardListener implements IEventListener {
 
 		$this->vetoAsConflict(
 			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $this->guard->blockedMessage(calendarSlug: $slug, blockers: $blockers)],
-			detail: ['calendar' => $slug, 'openTimers' => $blockers['count'], 'timers' => $blockers['timers']]
+			refusal: [
+				'code' => self::ERROR_CODE,
+				'message' => $this->guard->blockedMessage(calendarSlug: $slug, blockers: $blockers),
+				'calendar' => $slug,
+				'openTimers' => $blockers['count'],
+				'timers' => $blockers['timers'],
+			]
 		);
 	}//end refuseWhenTimersNameIt()
 

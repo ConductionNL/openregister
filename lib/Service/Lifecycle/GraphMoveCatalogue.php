@@ -30,8 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Exception\InvalidTransitionInputException;
-use RuntimeException;
 
 /**
  * Forms, side moves and reopen on a graph-mode lifecycle.
@@ -65,6 +63,16 @@ final class GraphMoveCatalogue {
 	];
 
 	/**
+	 * Constructor.
+	 *
+	 * @param GraphMoveForms $forms Publishes a move's form and checks the values posted to it.
+	 */
+	public function __construct(
+		private readonly GraphMoveForms $forms = new GraphMoveForms()
+	) {
+	}//end __construct()
+
+	/**
 	 * A declared form as `{properties, required}`, or null when none (or a malformed one) is declared.
 	 *
 	 * @param mixed $form The `form` declaration.
@@ -78,13 +86,24 @@ final class GraphMoveCatalogue {
 			return null;
 		}
 
+		return self::formOf(form: $form);
+	}//end form()
+
+	/**
+	 * A declared form's properties and required list, or null when it names no property.
+	 *
+	 * @param array<array-key, mixed> $form The declared form.
+	 *
+	 * @return array{properties: list<string>, required: list<string>}|null
+	 */
+	private static function formOf(array $form): ?array {
 		$properties = self::names(values: ($form['properties'] ?? null));
 		if ($properties === []) {
 			return null;
 		}
 
 		return ['properties' => $properties, 'required' => self::requiredOf(required: ($form['required'] ?? []), properties: $properties)];
-	}//end form()
+	}//end formOf()
 
 	/**
 	 * The non-empty strings of a declared list, in order; none when it is not a list.
@@ -175,7 +194,7 @@ final class GraphMoveCatalogue {
 	 */
 	public function moveForm(array $graph, bool $targetFinal): ?array {
 		$declared = ($graph['form'] ?? null);
-		if (is_array($declared) === true && ($declared['on'] ?? 'any') === 'final' && $targetFinal === false) {
+		if (self::isFinalOnly(declared: $declared) === true && $targetFinal === false) {
 			return null;
 		}
 
@@ -183,97 +202,15 @@ final class GraphMoveCatalogue {
 	}//end moveForm()
 
 	/**
-	 * A published action with its form: the `form` itself, and its properties as `inputs`.
+	 * Whether a declared form is asked for on a final target only.
 	 *
-	 * An action without a form is answered unchanged, so a graph that declares
-	 * none publishes exactly what it did before.
+	 * @param mixed $declared The declared form.
 	 *
-	 * @param array<string, mixed>                                       $action The published action.
-	 * @param array{properties: list<string>, required: list<string>}|null $form   The action's form.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @return bool
 	 */
-	public function withForm(array $action, ?array $form): array {
-		if ($form === null) {
-			return $action;
-		}
-
-		$inputs = [];
-		foreach ($form['properties'] as $property) {
-			$inputs[] = ['field' => $property, 'required' => in_array($property, $form['required'], true)];
-		}
-
-		$action['inputs'] = $inputs;
-		$action['form'] = $form;
-		return $action;
-	}//end withForm()
-
-	/**
-	 * The posted values a form accepts.
-	 *
-	 * A key the form does not name is a malformed request; a required value
-	 * that is absent or empty refuses the move, naming the property.
-	 *
-	 * @param array{properties: list<string>, required: list<string>}|null $form   The action's form.
-	 * @param array<string, mixed>                                       $data   The posted values.
-	 * @param string                                                     $action The action name.
-	 *
-	 * @return array<string, mixed> The values to write with the move.
-	 *
-	 * @throws InvalidTransitionInputException When a key is not in the form.
-	 * @throws RuntimeException When a required value is missing.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function acceptedValues(?array $form, array $data, string $action): array {
-		$unknown = self::unknownKeys(data: $data, properties: ($form['properties'] ?? []));
-		if ($unknown !== []) {
-			throw new InvalidTransitionInputException(
-				message: sprintf('Transition "%s" does not accept input field(s): "%s".', $action, implode('", "', $unknown)),
-				fields: $unknown
-			);
-		}
-
-		$missing = self::missingValues(data: $data, required: ($form['required'] ?? []));
-		if ($missing !== []) {
-			throw new RuntimeException(
-				sprintf('Transition "%s" is missing required form value(s): "%s".', $action, implode('", "', $missing))
-			);
-		}
-
-		return $data;
-	}//end acceptedValues()
-
-	/**
-	 * The posted keys a form does not name.
-	 *
-	 * @param array<string, mixed> $data       The posted values.
-	 * @param list<string>         $properties The form's properties.
-	 *
-	 * @return list<string>
-	 */
-	private static function unknownKeys(array $data, array $properties): array {
-		return array_values(array_map('strval', array_diff(array_keys($data), $properties)));
-	}//end unknownKeys()
-
-	/**
-	 * The required properties whose posted value is absent, null or empty.
-	 *
-	 * @param array<string, mixed> $data     The posted values.
-	 * @param list<string>         $required The form's required properties.
-	 *
-	 * @return list<string>
-	 */
-	private static function missingValues(array $data, array $required): array {
-		return array_values(
-			array_filter(
-				$required,
-				static fn (string $property): bool => array_key_exists($property, $data) === false || $data[$property] === null || $data[$property] === ''
-			)
-		);
-	}//end missingValues()
+	private static function isFinalOnly(mixed $declared): bool {
+		return is_array($declared) === true && ($declared['on'] ?? 'any') === 'final';
+	}//end isFinalOnly()
 
 	/**
 	 * Whether a side move that sets its field to true holds it there: the ordered graph is frozen.
@@ -287,13 +224,25 @@ final class GraphMoveCatalogue {
 	 */
 	public function frozen(array $graph, array $data): bool {
 		foreach ($this->sideMoves(graph: $graph) as $sideMove) {
-			if ($sideMove['field'] !== null && $sideMove['set'] === true && ($data[$sideMove['field']] ?? false) === true) {
+			if (self::freezes(sideMove: $sideMove, data: $data) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end frozen()
+
+	/**
+	 * Whether a side move has been taken: it sets a field to true and the object's field is true.
+	 *
+	 * @param array<string, mixed> $sideMove The normalised side move.
+	 * @param array<string, mixed> $data     The object's data.
+	 *
+	 * @return bool
+	 */
+	private static function freezes(array $sideMove, array $data): bool {
+		return $sideMove['field'] !== null && $sideMove['set'] === true && ($data[$sideMove['field']] ?? false) === true;
+	}//end freezes()
 
 	/**
 	 * The side moves offered on an object in a non-terminal state.
@@ -315,7 +264,7 @@ final class GraphMoveCatalogue {
 		foreach ($this->offeredSideMoves(graph: $graph, data: $data) as $name => $sideMove) {
 			$published    = ['action' => $name, 'to' => $current, 'label' => $sideMove['label']] + self::SIDE_MOVE_EXTRAS;
 			$candidates[] = [
-				'published' => $this->withForm(action: $published, form: $sideMove['form']),
+				'published' => $this->forms->withForm(action: $published, form: $sideMove['form']),
 				'write'     => $sideMove['write'],
 				'form'      => $sideMove['form'],
 			];
@@ -389,13 +338,24 @@ final class GraphMoveCatalogue {
 			return null;
 		}
 
+		return $this->reopenAction(reopen: $reopen);
+	}//end reopen()
+
+	/**
+	 * The reopen action a graph declares: its target, required action, label and form.
+	 *
+	 * @param array<array-key, mixed> $reopen The `reopen` declaration.
+	 *
+	 * @return array{to: mixed, requires: string, label: string, form: array|null}
+	 */
+	private function reopenAction(array $reopen): array {
 		return [
 			'to' => ($reopen['to'] ?? 'first'),
 			'requires' => self::requirement(reopen: $reopen),
 			'label' => (self::text(declaration: $reopen, key: 'label') ?? 'Reopen'),
 			'form' => $this->form(form: ($reopen['form'] ?? null)),
 		];
-	}//end reopen()
+	}//end reopenAction()
 
 	/**
 	 * The action a reopen requires: its declared one, or REOPEN_REQUIRES when it names none (or a blank one).
@@ -428,6 +388,18 @@ final class GraphMoveCatalogue {
 			return ($siblings[0] ?? null);
 		}
 
+		return $this->firstMatching(siblings: $siblings, target: $target);
+	}//end reopenTarget()
+
+	/**
+	 * The first sibling that is the reopen target, or null.
+	 *
+	 * @param array<int, ObjectEntity> $siblings The siblings, in order.
+	 * @param mixed                    $target   A sibling uuid or a `{property: value}` filter.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function firstMatching(array $siblings, mixed $target): ?ObjectEntity {
 		foreach ($siblings as $sibling) {
 			if ($this->matches(sibling: $sibling, target: $target) === true) {
 				return $sibling;
@@ -435,7 +407,7 @@ final class GraphMoveCatalogue {
 		}
 
 		return null;
-	}//end reopenTarget()
+	}//end firstMatching()
 
 	/**
 	 * Whether a sibling is the reopen target: its uuid, or every filter value equal.
@@ -490,13 +462,25 @@ final class GraphMoveCatalogue {
 
 		$sideMoves = [];
 		foreach ($declared as $name => $sideMove) {
-			if (self::isName(value: $name) === true && is_array($sideMove) === true) {
+			if (self::isDeclaredSideMove(name: $name, sideMove: $sideMove) === true) {
 				$sideMoves[$name] = $this->sideMove(name: (string)$name, declared: $sideMove);
 			}
 		}
 
 		return $sideMoves;
 	}//end sideMoves()
+
+	/**
+	 * Whether a declared side move has a valid name and a declaration to read.
+	 *
+	 * @param mixed $name     The side move's key.
+	 * @param mixed $sideMove The side move's declaration.
+	 *
+	 * @return bool
+	 */
+	private static function isDeclaredSideMove(mixed $name, mixed $sideMove): bool {
+		return self::isName(value: $name) === true && is_array($sideMove) === true;
+	}//end isDeclaredSideMove()
 
 	/**
 	 * One well-formed side move, normalised: a blank field is none, a blank label is the name.

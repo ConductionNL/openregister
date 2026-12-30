@@ -77,7 +77,7 @@ final class UserTaskAgentRequest {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function ask(UserTaskStep $step, Task $task): void {
 		if ($this->events === null) {

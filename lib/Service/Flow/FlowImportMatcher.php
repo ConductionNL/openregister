@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -89,7 +90,9 @@ class FlowImportMatcher {
 			return [null, ''];
 		}
 
-		$holder = $this->identity->findBySlug(organisation: $organisation, app: $app, slug: $slug);
+		$holder = $this->identity->findBySlug(
+			selection: new FlowSelection(app: $app, organisation: $organisation, slug: $slug)
+		);
 		if ($holder === null) {
 			return [null, ''];
 		}

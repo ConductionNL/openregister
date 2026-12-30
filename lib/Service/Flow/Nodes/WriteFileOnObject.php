@@ -58,6 +58,10 @@ final class WriteFileOnObject {
 	public function put(array $write): File {
 		$object = $this->objects->findSilent(id: $write['uuid']);
 
-		return $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content'], share: $write['share']);
+		if ($write['share'] === true) {
+			return $this->files->writeSharedObjectFile(object: $object, fileName: $write['name'], content: $write['content']);
+		}
+
+		return $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content']);
 	}//end put()
 }//end class

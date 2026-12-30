@@ -12,6 +12,8 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Repair\PerformerTyping;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalKindsInterface;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,12 +23,11 @@ use PHPUnit\Framework\TestCase;
  * assignee and routingFallback are typed by what answers to the name, and left as they are
  * (with a warning) when nothing or more than one kind does.
  *
- * @covers \OCA\OpenRegister\Repair\PerformerTyping
- * @uses   \OCA\OpenRegister\Repair\PerformerField
- * @uses   \OCA\OpenRegister\Db\Flow
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerTyping::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\PerformerField::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 class PerformerTypingTest extends TestCase {
 
 	/**

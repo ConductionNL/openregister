@@ -113,7 +113,7 @@ final class EffectivePreferenceListing {
 		$kept = [];
 		foreach ($schemas as $schema) {
 			$key = self::slugKeyOf(schema: $schema);
-			if (isset($kept[$key]) === false || $this->outranks(schema: $schema, than: $kept[$key], activeIds: $activeIds) === true) {
+			if (isset($kept[$key]) === false || $this->outranks(rows: ['schema' => $schema, 'than' => $kept[$key]], activeIds: $activeIds) === true) {
 				$kept[$key] = $schema;
 			}
 		}
@@ -126,20 +126,19 @@ final class EffectivePreferenceListing {
 	 * A row the active organisation reads wins over one only another of the
 	 * reader's organisations holds; between equals, the later version wins.
 	 *
-	 * @param Schema $schema The candidate.
-	 * @param Schema $than The row kept so far.
-	 * @param array<int, bool> $activeIds Ids of the rows the active organisation reads.
+	 * @param array{schema: Schema, than: Schema} $rows      The candidate and the row kept so far.
+	 * @param array<int, bool>                    $activeIds Ids of the rows the active organisation reads.
 	 *
 	 * @return bool
 	 */
-	private function outranks(Schema $schema, Schema $than, array $activeIds): bool {
-		$candidateActive = isset($activeIds[(int)$schema->getId()]);
-		$keptActive = isset($activeIds[(int)$than->getId()]);
+	private function outranks(array $rows, array $activeIds): bool {
+		$candidateActive = isset($activeIds[(int)$rows['schema']->getId()]);
+		$keptActive = isset($activeIds[(int)$rows['than']->getId()]);
 		if ($candidateActive !== $keptActive) {
 			return $candidateActive;
 		}
 
-		return $this->isNewer(schema: $schema, than: $than);
+		return $this->isNewer(schema: $rows['schema'], than: $rows['than']);
 	}//end outranks()
 	/**
 	 * The schemas the reader's other organisations hold, beyond the active one's.

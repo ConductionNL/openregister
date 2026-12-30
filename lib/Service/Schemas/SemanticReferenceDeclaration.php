@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\JsonLd\AbsoluteIri;
  * which reads exactly like the provider app not being installed. So it is
  * refused at save, where the author can still fix it.
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 final class SemanticReferenceDeclaration {
 
@@ -84,12 +84,12 @@ final class SemanticReferenceDeclaration {
 	 *
 	 * @throws SemanticReferenceException When the type is not an absolute IRI or the app hint is not a string.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function assert(array $property, string $path = ''): void {
 		if (self::hasBadAppHint(property: $property) === true) {
-			throw self::refusal(message: sprintf(self::MSG_BAD_APP, self::APP_HINT, $path), key: self::APP_HINT, path: $path);
+			throw self::refusal(template: self::MSG_BAD_APP, values: [self::APP_HINT, $path]);
 		}
 
 		if (array_key_exists(self::ANNOTATION, $property) === false || $property[self::ANNOTATION] === null) {
@@ -111,11 +111,11 @@ final class SemanticReferenceDeclaration {
 	 */
 	private static function assertIri(mixed $type, string $path): void {
 		if (is_string($type) === false || $type === '') {
-			throw self::refusal(message: sprintf(self::MSG_NOT_A_STRING, self::ANNOTATION, $path), key: self::ANNOTATION, path: $path);
+			throw self::refusal(template: self::MSG_NOT_A_STRING, values: [self::ANNOTATION, $path]);
 		}
 
 		if (AbsoluteIri::matches(value: $type) === false) {
-			throw self::refusal(message: sprintf(self::MSG_NOT_AN_IRI, self::ANNOTATION, $path, $type), key: self::ANNOTATION, path: $path);
+			throw self::refusal(template: self::MSG_NOT_AN_IRI, values: [self::ANNOTATION, $path, $type]);
 		}
 	}//end assertIri()
 
@@ -135,16 +135,16 @@ final class SemanticReferenceDeclaration {
 	/**
 	 * The refusal, carrying one error a client can point at.
 	 *
-	 * @param string $message The sentence.
-	 * @param string $key     The refused key.
-	 * @param string $path    Where the property sits.
+	 * @param string       $template The sentence, a MSG_ constant.
+	 * @param list<string> $values   Its values: the refused key, where the property sits, and any more the sentence names.
 	 *
 	 * @return SemanticReferenceException The refusal.
 	 */
-	private static function refusal(string $message, string $key, string $path): SemanticReferenceException {
+	private static function refusal(string $template, array $values): SemanticReferenceException {
+		$message = vsprintf($template, $values);
 		return new SemanticReferenceException(
 			$message,
-			[['code' => 'invalid_semantic_reference', 'key' => $key, 'path' => $path, 'message' => $message]]
+			[['code' => 'invalid_semantic_reference', 'key' => $values[0], 'path' => $values[1], 'message' => $message]]
 		);
 	}//end refusal()
 }//end class

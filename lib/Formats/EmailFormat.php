@@ -39,7 +39,7 @@ use Opis\JsonSchema\Format;
  * built-in, so a form field and a direct API save are judged alike.
  *
  * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 class EmailFormat implements Format {
 

@@ -38,19 +38,19 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\DelegatedRun
- * @covers \OCA\OpenRegister\Service\Flow\FlowAccess
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateStep
- * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate
- * @covers \OCA\OpenRegister\Service\Rbac\LinkInvitation
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\DelegatedRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateStep::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\LinkInvitation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]
 final class FlowAccessAndRetentionObjectsTest extends TestCase {
 
 	public function testARunDelegatesOnlyToSomeoneElse(): void {

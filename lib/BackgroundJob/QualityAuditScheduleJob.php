@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -40,13 +40,13 @@ class QualityAuditScheduleJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory        $time    The clock.
-	 * @param QualityAuditService $audits  The audits.
-	 * @param LoggerInterface     $logger  The logger.
+	 * @param ITimeFactory                 $time   The clock.
+	 * @param QualityAuditServiceInterface $audits The audits.
+	 * @param LoggerInterface              $logger The logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly QualityAuditService $audits,
+		private readonly QualityAuditServiceInterface $audits,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);

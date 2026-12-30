@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -150,8 +151,7 @@ class MagicMapperCrossTableCountTest extends TestCase {
 				return ['_deleted IS NULL', "status = 'open'"];
 			}
 		);
-		$property = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$property->setValue($mapper, $search);
+		MagicMapperFields::set('searchHandler', $mapper, $search);
 
 		return $mapper;
 	}//end mapper()

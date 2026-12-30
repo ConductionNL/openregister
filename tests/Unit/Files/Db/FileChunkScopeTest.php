@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 
 use OCA\OpenRegister\Files\Db\FileChunkScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A chunk search's scope keeps its file ids and limit, and lists the ids for the ranked statement.
- *
- * @covers \OCA\OpenRegister\Files\Db\FileChunkScope
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\FileChunkScope::class)]
 class FileChunkScopeTest extends TestCase {
 
 	public function testItKeepsTheIdsAndTheLimit(): void {

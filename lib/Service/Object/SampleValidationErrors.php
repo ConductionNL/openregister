@@ -150,6 +150,23 @@ final class SampleValidationErrors {
 			$rule = 'unique';
 		}
 
+		$errors = self::perProperty(exception: $exception, rule: $rule);
+		if ($errors === []) {
+			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => $rule]];
+		}
+
+		return $errors;
+	}//end fromCustom()
+
+	/**
+	 * One error per message the refusal holds for a property, all under the same rule.
+	 *
+	 * @param CustomValidationException $exception The refusal.
+	 * @param string                    $rule      The rule the refusal broke.
+	 *
+	 * @return array<int, array{property: string, message: string, rule: string}>
+	 */
+	private static function perProperty(CustomValidationException $exception, string $rule): array {
 		$errors = [];
 		foreach ($exception->getErrors() as $property => $messages) {
 			foreach ((array) $messages as $message) {
@@ -157,12 +174,8 @@ final class SampleValidationErrors {
 			}
 		}
 
-		if ($errors === []) {
-			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => $rule]];
-		}
-
 		return $errors;
-	}//end fromCustom()
+	}//end perProperty()
 
 	/**
 	 * The property a JSON pointer names: the pointer without its leading slash, null for the root.

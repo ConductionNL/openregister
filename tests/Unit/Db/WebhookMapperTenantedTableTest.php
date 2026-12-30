@@ -26,10 +26,12 @@ use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 #[CoversClass(WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class WebhookMapperTenantedTableTest extends TestCase {
 
 	/**

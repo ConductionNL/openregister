@@ -131,7 +131,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
 	 */
 	private function applyInitial(LifecycleCreate $create): void {
 		if ($create->declaresInitial() === false) {
@@ -159,7 +159,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
 	 */
 	private function createStates(array $annotation): array {
 		$declared = ($annotation['createStates'] ?? []);
@@ -180,7 +180,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker; a static read is the whole point of it.
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
 	 */
 	private function mayStartIn(mixed $chosen, array $states): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
@@ -197,7 +197,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
 	 */
 	private function refusal(LifecycleCreate $create, ?string $initial): array {
 		$chosen = 'a non-text value';

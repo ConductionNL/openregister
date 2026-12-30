@@ -17,6 +17,7 @@ use OCA\OpenRegister\BackgroundJob\FormUploadPurgeJob;
 use OCA\OpenRegister\Service\Form\FormIdempotencyStore;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -24,9 +25,8 @@ use RuntimeException;
 
 /**
  * Hourly, counted, and a failure surfaces instead of reading as success.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\FormUploadPurgeJob
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\FormUploadPurgeJob::class)]
 class FormUploadPurgeJobTest extends TestCase {
 
 	/**

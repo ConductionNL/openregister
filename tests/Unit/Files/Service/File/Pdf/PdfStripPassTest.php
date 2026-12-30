@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 use ddn\sapp\PDFDoc;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass::class)]
 class PdfStripPassTest extends TestCase {
 
 	public function testANewPassCountsNothingAndKeepsTheDocumentAndAssociatedIds(): void {

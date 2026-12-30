@@ -29,15 +29,15 @@ use OCA\OpenRegister\Repair\CreateMissingRegisterFolders;
 use OCA\OpenRegister\Files\Service\File\RegisterFolderProvisioner;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\CreateMissingRegisterFolders
- * @uses \OCA\OpenRegister\Db\Register
- */
+#[CoversClass(\OCA\OpenRegister\Repair\CreateMissingRegisterFolders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class CreateMissingRegisterFoldersTest extends TestCase {
 
 	/**
