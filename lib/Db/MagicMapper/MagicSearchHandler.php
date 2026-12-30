@@ -189,11 +189,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private array $ignoredFilters = [];
 
 	/**
-	 * The organisation boundary decisions, created on first use (see getOrganisationBoundary()).
+	 * The organisation boundary decisions, created with the handler (see getOrganisationBoundary()).
 	 *
-	 * @var OrganisationBoundaryRules|null
+	 * @var OrganisationBoundaryRules
 	 */
-	private ?OrganisationBoundaryRules $organisationBoundary = null;
+	private readonly OrganisationBoundaryRules $organisationBoundary;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -280,6 +280,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private NestedPathFilter $nestedPaths;
 
 	/**
+	 * Writes filters and sorts on calculations that are not stored, at one current time per request.
+	 *
+	 * @var VirtualCalculationQuery|null
+	 */
+	private ?VirtualCalculationQuery $virtualCalculations = null;
+
+	/**
 	 * Constructor for MagicSearchHandler
 	 *
 	 * @param MagicSearchCore                $core                 The connection, logger and value converters
@@ -289,18 +296,14 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
 	 *                                                             cache; none folds wherever the database can and
 	 *                                                             probes every request
-	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
-	 *                                                             reads, so both share one state; none creates them
-	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
-		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
-		$this->organisationBoundary = $organisationBoundary;
+		$this->organisationBoundary = new OrganisationBoundaryRules(access: $access);
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -1192,18 +1195,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The organisation boundary decisions this handler's reads take.
 	 *
 	 * The handler's own SQL is built from these decisions. MagicMapper
-	 * creates the rules and passes them in, so it reads the same decision
-	 * without going through this handler.
+	 * reads the same rules from here, so both share one state.
 	 *
-	 * @return OrganisationBoundaryRules The rules, given or created on first use.
+	 * @return OrganisationBoundaryRules The rules, created with the handler.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getOrganisationBoundary(): OrganisationBoundaryRules {
-		if ($this->organisationBoundary === null) {
-			$this->organisationBoundary = new OrganisationBoundaryRules(access: $this->access);
-		}
-
 		return $this->organisationBoundary;
 	}//end getOrganisationBoundary()
 
@@ -1735,7 +1733,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $schema->getId()
 		);
 		if ($this->organisationlessRowsAdmitted(schema: $schema, posture: $posture) === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -4322,7 +4320,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function resolveArchivedMode(array $query): string {
 		return (new ArchivedLens())->modeOf(query: $query);
@@ -4410,7 +4408,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $boundary->schemaId
 		);
 		if ($boundary->withOrgless === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -4952,6 +4950,18 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end refuseEncryptedFieldFilters()
 
 	/**
+	 * The writer of filters and sorts on calculations that are not stored, made once per request.
+	 *
+	 * @return VirtualCalculationQuery
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
+	 */
+	private function virtualCalculations(): VirtualCalculationQuery {
+		$this->virtualCalculations ??= new VirtualCalculationQuery();
+		return $this->virtualCalculations;
+	}//end virtualCalculations()
+
+	/**
 	 * Apply every plain object-field filter on the QueryBuilder path
 	 *
 	 * @param ObjectFilterRun      $fields  The object-filter pass: filter pass, declared properties, platform.
@@ -4959,11 +4969,17 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When a filter on a
+	 *                                                                                       virtual calculation has no query form.
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyFieldFilters(ObjectFilterRun $fields, array $filters): void {
 		$qb = $fields->table->qb;
 		foreach ($filters as $field => $value) {
+			if ($this->virtualCalculations()->filter(fields: $fields, filter: [$field, $value]) === true) {
+				continue;
+			}
+
 			$filter = $fields->fieldFilter(field: $field);
 			if ($filter === null) {
 				$this->ignoreUndeclaredFieldFilter(qb: $qb, field: $field);
@@ -6771,6 +6787,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 *
 	 * @throws EncryptedFieldSortException When the order names an encrypted property.
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the order names a
+	 *                                                                                       virtual calculation without a query form.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
@@ -6818,12 +6836,33 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return true;
 		}
 
-		if ($this->applyPropertyOrder(sort: $sort, term: $term) === true) {
+		if ($this->applyCalculationOrPropertyOrder(sort: $sort, term: $term) === true) {
 			return true;
 		}
 
 		return $this->applyReferenceOrder(sort: $sort, term: $term);
 	}//end applyFieldOrder()
+
+	/**
+	 * Order by a calculation that is not stored, through the dates it reads, or else by a schema property.
+	 *
+	 * @param SortRequest $sort The requested order.
+	 * @param FieldOrder  $term The field and its direction.
+	 *
+	 * @return bool Whether an order term was added
+	 *
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the field is a
+	 *                                                                                       calculation without a query form.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
+	 */
+	private function applyCalculationOrPropertyOrder(SortRequest $sort, FieldOrder $term): bool {
+		if ($this->virtualCalculations()->order(properties: $sort->schema->getProperties(), term: $term) === true) {
+			return true;
+		}
+
+		return $this->applyPropertyOrder(sort: $sort, term: $term);
+	}//end applyCalculationOrPropertyOrder()
 
 	/**
 	 * Order by relevance when the search can score it; otherwise add nothing.

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * `_updated = NOW()` on every conflicting row (MagicBulkUpsertSql::touchClause)
  * and the read-back classifies by `_updated`.
  */
+
 import type { SeededTarget } from '../_fixtures.ts'
 
 import { expect, test } from '@playwright/test'

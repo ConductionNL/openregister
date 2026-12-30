@@ -699,9 +699,14 @@ final class ListenerRegistrar {
 		// would otherwise sit unread for ever pointing at nothing.
 		$context->registerEventListener(ObjectUpdatedEvent::class, ReadStateInvalidationListener::class);
 		$context->registerEventListener(ObjectDeletedEvent::class, ReadStatePruneListener::class);
+		// Its content-search chunks go with it, so a search never finds the text of a deleted object.
+		$context->registerEventListener(ObjectDeletedEvent::class, ObjectChunksPruneListener::class);
 
 		// Threshold trigger evaluator: re-runs aggregations on writes and dispatches when thresholds are crossed.
 		SearchListenerRegistrar::thresholds(context: $context);
+
+		// Geo-fences: a new object fires one event per geo-fence of its schema it lands in.
+		SearchListenerRegistrar::geoFences(context: $context);
 	}//end registerPruneAndFollowListeners()
 
 	/**
@@ -785,7 +790,7 @@ final class ListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
+	 * @spec openspec/specs/object-events/spec.md#requirement-a-draft-must-have-events-of-its-own-on-a-separate-path
 	 */
 	private static function registerDraftListeners(IRegistrationContext $context): void {
 		$saved = [DraftCreatedEvent::class, DraftUpdatedEvent::class];
@@ -818,7 +823,7 @@ final class ListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-every-lifecycle-action-reached-leaves-an-outcome-record
 	 */
 	private static function registerAutomationRecordListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleActionRecordListener::class);

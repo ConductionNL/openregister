@@ -2069,7 +2069,7 @@ class ImportService implements ObjectImporterInterface {
 			$summary['invalidRows']++;
 			// A row that would be refused is an error of the check too, so the
 			// import dialog's Errors column counts it and names its row.
-			$summary['errors'][] = $this->dryRunError(batch: $batch, index: $index, message: $row['errors'][0]);
+			$summary['errors'][] = $batch->errorFor(index: $index, message: $row['errors'][0]);
 		}
 
 		$summary['performance'] = self::dryRunPerformance(batch: $batch, found: $summary['found']);
@@ -2119,30 +2119,6 @@ class ImportService implements ObjectImporterInterface {
 	}//end dryRunRow()
 
 	/**
-	 * The error entry for a row a dry run would refuse, shaped like a real import's validation error.
-	 *
-	 * @param DryRunBatch $batch   The batch the row is in.
-	 * @param int         $index   The row's index in the batch.
-	 * @param string      $message Why it would be refused.
-	 *
-	 * @return array<string, mixed> The error, with `row` when the source has rows.
-	 *
-	 * @spec openspec/specs/migration-mapping-packs/spec.md#dry-run
-	 */
-	private function dryRunError(DryRunBatch $batch, int $index, string $message): array {
-		$error = [
-			'object' => $batch->objects[$index] ?? [],
-			'error'  => $message,
-			'type'   => 'ValidationException',
-		];
-		if (isset($batch->rows[$index]) === true) {
-			$error = ['row' => $batch->rows[$index]] + $error;
-		}
-
-		return $error;
-	}//end dryRunError()
-
-	/**
 	 * Transform a CSV row to object format for batch saving, for one register and schema.
 	 *
 	 * Public because the previewed import maps its rows through this exact
@@ -2155,7 +2131,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return array<string, mixed> The object, with its `@self` section
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function transformCsvRow(array $rowData, RowImportTarget $target): array {
 		$isAdmin = $this->isRowImporterAdmin(user: $target->importer);

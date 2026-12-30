@@ -39,6 +39,8 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,9 +48,14 @@ use Psr\Log\LoggerInterface;
 /**
  * A plan whose scan names a register the caller cannot read is not run: executePlan returns
  * null, for the caller to fall back, and sends no statement to the database.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper::executePlan
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
 final class MagicMapperExecutePlanTest extends TestCase {
 
 	/**

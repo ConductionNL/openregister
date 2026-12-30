@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -31,12 +31,15 @@ use OCA\OpenRegister\Lifecycle\Action\SetFieldsAction;
 use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\OpenRegister\Listener\LifecycleActionRecordListener;
+use OCA\OpenRegister\Service\AutomationRecordDraft;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,23 +48,22 @@ use RuntimeException;
 /**
  * Succeeded, skipped, failed and rolled back: one record per action reached,
  * written only once the save resolved, never `succeeded` for a transition that failed.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder
- * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
- * @covers \OCA\OpenRegister\Listener\LifecycleActionRecordListener
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionPayload
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses   \OCA\OpenRegister\Lifecycle\Action\SetFieldsAction
- * @uses   \OCA\OpenRegister\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
- * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionInvoker
- * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleActionRecordListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\Action\SetFieldsAction::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 final class LifecycleActionRecordsTest extends TestCase {
 
 	/**
@@ -232,7 +234,7 @@ final class LifecycleActionRecordsTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[AutomationRecordWriter] could not record lifecycle-action "x" for object obj-1: table missing'
 		);
-		$record = AutomationRecordWriter::draft(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: $this->object());
+		$record = AutomationRecordDraft::of(kind: AutomationRecord::KIND_LIFECYCLE_ACTION, key: 'k', name: 'x', object: $this->object());
 
 		(new AutomationRecordWriter($mapper, $this->logger))->write($record);
 

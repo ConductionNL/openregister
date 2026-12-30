@@ -37,11 +37,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Api;
 
 use GuzzleHttp\Client;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class RegisterRoundTripTest extends TestCase {
 
 	/**

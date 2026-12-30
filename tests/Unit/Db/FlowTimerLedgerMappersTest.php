@@ -29,16 +29,16 @@ use OCA\OpenRegister\Db\FlowTimerEvent;
 use OCA\OpenRegister\Db\FlowTimerEventMapper;
 use OCA\OpenRegister\Db\FlowTimerFire;
 use OCA\OpenRegister\Db\FlowTimerFireMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerEventMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerFire
- * @covers \OCA\OpenRegister\Db\FlowTimerEvent
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @uses   \OCA\OpenRegister\Db\LinkColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEventMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
 class FlowTimerLedgerMappersTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

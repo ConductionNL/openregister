@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\PageWidgetRegistryInterface;
 use OCA\OpenRegister\Service\Integration\Providers\KvkLookupInterface;
 use OCA\OpenRegister\Service\Integration\Providers\KvkProvider;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
@@ -81,12 +81,12 @@ final class A14InterfaceBindingsTest extends TestCase {
 	 */
 	private const CALLERS = [
 		IntegrationCatalogueInterface::class => [
-			'Capabilities/CapabilityRegistrar.php',
 			'Capabilities/IntegrationsCapability.php',
 			'Controller/IntegrationsController.php',
 			'Controller/Support/IntegrationDispatch.php',
 			'Controller/Support/ObjectIntegrationsDomain.php',
 			'Mcp/BuiltIn/IntegrationsToolProvider.php',
+			'Service/Integration/IntegrationsCapabilityFactory.php',
 			'Settings/IntegrationRegistryRows.php',
 		],
 		IntegrationIdIndexInterface::class => [

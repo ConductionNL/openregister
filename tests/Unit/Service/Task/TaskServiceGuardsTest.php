@@ -15,13 +15,13 @@ use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskSubstitution;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @uses   \OCA\OpenRegister\Db\TaskAudit
- * @uses   \OCA\OpenRegister\Exception\TaskValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 final class TaskServiceGuardsTest extends TestCase {
 
 	/**

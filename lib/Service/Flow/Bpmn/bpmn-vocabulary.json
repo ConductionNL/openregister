@@ -19,7 +19,8 @@
         "intermediateCatchEvent:message": "openregister.await-signal",
         "intermediateCatchEvent:timer": "openregister.wait",
         "callActivity": "openregister.sub-flow",
-        "endEvent": "openregister.end"
+        "endEvent": "openregister.end",
+        "errorEndEvent": "openregister.end"
     },
     "approximated": {
         "userTask": {

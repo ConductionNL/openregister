@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 #[CoversClass(PublishedDigestRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PublishedDigestRecordsTest extends TestCase {
 
 	/**

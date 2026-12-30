@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * flow gets a draft first, then is validated, updated and published again. A stored flow keeps
  * its owner.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class StoredFlowWriter implements StoredFlowWriterInterface {
 
@@ -70,7 +70,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function put(string $uuid, array $definition, string $owner): string {
@@ -98,7 +98,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function remove(string $uuid): void {
@@ -117,7 +117,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow is stored.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function startManual(string $uuid): string {

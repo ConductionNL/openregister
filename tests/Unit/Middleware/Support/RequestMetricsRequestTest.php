@@ -22,11 +22,10 @@ use OCA\OpenRegister\Middleware\Support\RequestMetricsRequest;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\RequestMetricsRequest
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\RequestMetricsRequest::class)]
 final class RequestMetricsRequestTest extends TestCase {
 
 	/**

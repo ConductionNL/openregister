@@ -54,7 +54,7 @@ final class SearchResponseReports {
 	 *
 	 * @return array
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function searchReports(array $query, ?DictionaryExpansion $expansion): array {
 		$reports = [];
@@ -76,7 +76,7 @@ final class SearchResponseReports {
 	 *
 	 * @return array<string, mixed> The report, empty when it has nothing to say.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function historyReport(HistoryPredicate $historyPredicate): array {
 		if ($historyPredicate->narrows() === true || $historyPredicate->unparsed() !== []) {

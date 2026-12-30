@@ -93,6 +93,17 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	public const STATUS_DISPATCHED = 'dispatched';
 
 	/**
+	 * The dispatch statuses that record a choice, not a failure.
+	 *
+	 * A recipient who opted out, a notice folded into an earlier one and a notice held for
+	 * the digest all did what was asked of them, so none of them wants a look. Any other
+	 * status is still counted, so a reason invented later is not hidden.
+	 *
+	 * @var list<string>
+	 */
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest'];
+
+	/**
 	 * The job-list page the console reads.
 	 *
 	 * An instance carries tens of registered jobs, not thousands, and a
@@ -234,6 +245,19 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end jobsPane()
 
 	/**
+	 * Dispatches that neither reached anybody nor were held back by choice.
+	 *
+	 * @param array<string, int> $statuses The dispatch count by status.
+	 *
+	 * @return int The count.
+	 */
+	private static function needingALook(array $statuses): int {
+		$ignored = array_flip(array: [self::STATUS_DISPATCHED, ...self::STATUSES_BY_CHOICE]);
+
+		return (int) array_sum(array: array_diff_key($statuses, $ignored));
+	}//end needingALook()
+
+	/**
 	 * The notification pane: dispatches by outcome, the queue, the gaps.
 	 *
 	 * @param DateTime $since The start of the window.
@@ -251,10 +275,9 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		return [
 			'id' => 'notifications',
 			'total' => $total,
-			// Anything the dispatcher did not send, plus every platform event
-			// that would have no words if it fired. Both are things a reader
-			// has to decide about; neither is an error in the log.
-			'attention' => (($total - $delivered) + count($gaps)),
+			// Anything the dispatcher did not send for a reason other than a choice, plus
+			// every platform event that would have no words if it fired.
+			'attention' => (self::needingALook(statuses: $statuses) + count($gaps)),
 			'counts' => $statuses,
 			'delivered' => $delivered,
 			'queued' => $this->queueDepth(),

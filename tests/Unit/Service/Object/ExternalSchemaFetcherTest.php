@@ -30,6 +30,8 @@ use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Object\ExternalSchemaFetcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -37,12 +39,11 @@ use RuntimeException;
  * The client is Guzzle over a MockHandler, so redirects run through the real redirect middleware;
  * the address guard is the real one, on IP literals so no DNS is needed.
  *
- * @covers \OCA\OpenRegister\Service\Object\ExternalSchemaFetcher
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- *
  * @spec openspec/specs/object-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ExternalSchemaFetcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class ExternalSchemaFetcherTest extends TestCase {
 
 	private const PUBLIC_URL = 'http://93.184.215.14/schemas/person.json';

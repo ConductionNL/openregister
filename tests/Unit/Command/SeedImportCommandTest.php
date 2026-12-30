@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\SeedImportCommand;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -54,7 +55,7 @@ class SeedImportCommandTest extends TestCase {
 		$this->importer->expects(self::once())->method('import')->willReturn(
 			$this->report(
 				files: [
-					SeedReport::fileFromResult(file: '10-seed.json', result: ['schemas' => ['s'], 'objects' => array_fill(0, 10, 'o'), 'failed' => ['schemas' => [['key' => 'Untitled', 'slug' => '', 'error' => 'a schema needs a slug']]]]),
+					SeedFileEntry::fromResult(file: '10-seed.json', result: ['schemas' => ['s'], 'objects' => array_fill(0, 10, 'o'), 'failed' => ['schemas' => [['key' => 'Untitled', 'slug' => '', 'error' => 'a schema needs a slug']]]]),
 				]
 			)
 		);
@@ -70,7 +71,7 @@ class SeedImportCommandTest extends TestCase {
 
 	public function testAFailedRunExitsOne(): void {
 		$this->importer->method('import')->willReturn(
-			$this->report(files: [SeedReport::failedFile(file: 'a.json', reason: 'a.json is not valid JSON: Syntax error')])
+			$this->report(files: [SeedFileEntry::failed(file: 'a.json', reason: 'a.json is not valid JSON: Syntax error')])
 		);
 
 		self::assertSame(1, $this->execute()->getStatusCode());
@@ -78,7 +79,7 @@ class SeedImportCommandTest extends TestCase {
 
 	public function testASuccessfulRunExitsZero(): void {
 		$this->importer->method('import')->willReturn(
-			$this->report(files: [SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r']])])
+			$this->report(files: [SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r']])])
 		);
 
 		$tester = $this->execute();
@@ -91,8 +92,8 @@ class SeedImportCommandTest extends TestCase {
 		$this->importer->method('import')->willReturn(
 			$this->report(
 				files: [
-					SeedReport::fileFromResult(file: 'a.json', result: ['registers' => ['r', 'r'], 'skipped' => ['schemas' => 3]]),
-					SeedReport::failedFile(file: 'b.json', reason: 'b.json is not valid JSON: Syntax error'),
+					SeedFileEntry::fromResult(file: 'a.json', result: ['registers' => ['r', 'r'], 'skipped' => ['schemas' => 3]]),
+					SeedFileEntry::failed(file: 'b.json', reason: 'b.json is not valid JSON: Syntax error'),
 				]
 			)
 		);

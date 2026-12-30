@@ -96,24 +96,52 @@ final class ReportDistributionTest extends TestCase {
 		$this->assertNull($none['groups'][0]['value']);
 	}//end testAPercentileOfANumericFieldAndOfNoValues()
 
+	/**
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
 	public function testAgeBucketsCountEveryObjectOnceAndAddUpToTheTotal(): void {
-		$ages = [0.0, 3.5, 7.0, 7.2, 8.0, 30.0, 31.0, 45.0, 90.0, 90.5, 365.0];
+		$ages = [0.0, 3.5, 6.9, 7.0, 7.2, 29.9, 30.0, 45.0, 89.99, 90.0, 365.0];
 		$section = ['type' => 'histogram', 'dates' => ['later' => 'TODAY', 'earlier' => 'startedAt', 'unit' => 'days'], 'buckets' => [7, 30, 90]];
 		$data = $this->sectionQuery($ages)->data(self::source(), $section, self::period());
 
+		// Rounded down to whole days: 6.9 is 6 (under 7), 7.2 is 7 and 29.9 is 29 (7-29), 89.99 is 89 (30-89).
 		$this->assertSame(
-			[['key' => '≤ 7', 'value' => 3], ['key' => '8-30', 'value' => 3], ['key' => '31-90', 'value' => 3], ['key' => '> 90', 'value' => 2]],
+			[['key' => 'under 7', 'value' => 3], ['key' => '7-29', 'value' => 3], ['key' => '30-89', 'value' => 3], ['key' => '90+', 'value' => 2]],
 			$data['groups']
 		);
 		$this->assertSame(count($ages), array_sum(array_column($data['groups'], 'value')));
 		$this->assertSame([null, ['later' => 'TODAY', 'earlier' => 'startedAt', 'unit' => 'days']], $this->asked[0]);
 	}//end testAgeBucketsCountEveryObjectOnceAndAddUpToTheTotal()
 
+	/**
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAFieldHistogramKeepsFractionsAndLabelsItsBucketsToUnder(): void {
+		$section = ['type' => 'histogram', 'field' => 'score', 'buckets' => [7, 30, 90]];
+		$data = $this->sectionQuery([6.99, 7.0, 29.99, 30.0, 90.0])->data(self::source(), $section, self::period());
+
+		$this->assertSame(
+			[['key' => 'under 7', 'value' => 1], ['key' => '7 to under 30', 'value' => 2], ['key' => '30 to under 90', 'value' => 1], ['key' => '90+', 'value' => 1]],
+			$data['groups']
+		);
+	}//end testAFieldHistogramKeepsFractionsAndLabelsItsBucketsToUnder()
+
 	public function testAHistogramOverAFieldWithBoundsThatAreNotWhole(): void {
 		$section = ['type' => 'histogram', 'field' => 'score', 'buckets' => [1, 2.5]];
 		$data = $this->sectionQuery([0.5, 1.5, 2.5])->data(self::source(), $section, self::period());
-		$this->assertSame([['key' => '≤ 1', 'value' => 1], ['key' => '1-2.5', 'value' => 2], ['key' => '> 2.5', 'value' => 0]], $data['groups']);
+		$this->assertSame([['key' => 'under 1', 'value' => 1], ['key' => '1 to under 2.5', 'value' => 1], ['key' => '2.5+', 'value' => 1]], $data['groups']);
 	}//end testAHistogramOverAFieldWithBoundsThatAreNotWhole()
+
+	public function testWholeBucketsWithBoundsThatAreNotWholeNameTheDaysTheyHold(): void {
+		$groups = (new ReportDistribution())->wholeHistogram([7.0, 7.9, 8.0, 9.0], [7.5, 8.5, 9.5]);
+
+		// 7.9 is 7 (under 7.5); 8 is the only whole day from 7.5 to under 8.5; 9 from 8.5 to under 9.5.
+		$this->assertSame(
+			[['key' => 'under 7.5', 'value' => 2], ['key' => '8', 'value' => 1], ['key' => '9', 'value' => 1], ['key' => '9.5+', 'value' => 0]],
+			$groups
+		);
+		$this->assertSame('7.2 to under 7.5', (new ReportDistribution())->wholeHistogram([], [7.2, 7.5, 8])[1]['key'], 'a bucket with no whole day keeps its bounds');
+	}//end testWholeBucketsWithBoundsThatAreNotWholeNameTheDaysTheyHold()
 
 	public function testAHistogramNeedsAscendingBucketsAndAValueToCount(): void {
 		foreach ([[], [30, 7], ['7'], null] as $buckets) {
@@ -121,7 +149,7 @@ final class ReportDistributionTest extends TestCase {
 				(new ReportDistribution())->bounds($buckets);
 				$this->fail('bounds accepted');
 			} catch (InvalidArgumentException $refused) {
-				$this->assertStringContainsString('ascending upper bounds', $refused->getMessage());
+				$this->assertStringContainsString('ascending numbers', $refused->getMessage());
 			}
 		}
 
@@ -162,4 +190,32 @@ final class ReportDistributionTest extends TestCase {
 		$this->assertSame(4.0, (new ReportDistribution())->percentile([4.0], 90));
 		$this->assertNull((new ReportDistribution())->percentile([], 50));
 	}//end testThePercentileOfOneValueIsThatValue()
+
+	/**
+	 * The early histogram check refuses what cannot be counted and lets every other section type pass.
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testTheEarlyCheckRefusesOnlyMalformedHistograms(): void {
+		$distribution = new ReportDistribution();
+		$refused      = [
+			['type' => 'histogram', 'field' => 'a', 'buckets' => [30, 7]],
+			['type' => 'histogram', 'buckets' => [7]],
+			['type' => 'histogram', 'field' => '', 'buckets' => [7]],
+			['type' => 'histogram', 'dates' => 'TODAY', 'buckets' => [7]],
+		];
+		foreach ($refused as $section) {
+			try {
+				$distribution->assertHistogram($section);
+				$this->fail('accepted: '.json_encode($section));
+			} catch (InvalidArgumentException $refusal) {
+				$this->assertNotSame('', $refusal->getMessage());
+			}
+		}
+
+		$distribution->assertHistogram(['type' => 'histogram', 'field' => 'a', 'buckets' => [7, 30]]);
+		$distribution->assertHistogram(['type' => 'histogram', 'dates' => ['later' => 'TODAY', 'earlier' => 'startedAt'], 'buckets' => [7]]);
+		$distribution->assertHistogram(['type' => 'metric', 'expression' => 'COUNT(*)']);
+		$distribution->assertHistogram(['groupBy' => 'x']);
+	}//end testTheEarlyCheckRefusesOnlyMalformedHistograms()
 }//end class

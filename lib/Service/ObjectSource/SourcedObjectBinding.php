@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The register + schema pair a provider projects its rows into.
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 final class SourcedObjectBinding {
 
@@ -57,7 +57,7 @@ final class SourcedObjectBinding {
 	 *
 	 * @return ObjectEntity The virtual object (never saved).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public function toEntity(string $uuid, array $data): ObjectEntity {
 		$entity = new ObjectEntity();

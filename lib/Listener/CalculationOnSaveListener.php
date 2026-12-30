@@ -76,8 +76,8 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(

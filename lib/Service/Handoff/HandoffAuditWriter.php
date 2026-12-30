@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\HandoffQueueEntry;
 use OCA\OpenRegister\Service\AppPrincipalContext;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
 
 /**
  * Writes the handoff audit rows.

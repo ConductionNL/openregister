@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ChunkDetection::class)]
 #[UsesClass(ChunkEntityScan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 final class ChunkDetectionTest extends TestCase {
 	/**
 	 * One detection keeps its fields and the scan it came from.

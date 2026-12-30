@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class UserTaskPerformers {
 	 * @param UserTaskConfig $config Reads the step's performer fields.
 	 * @param UserTaskHooks  $hooks  The principal resolvers and the event dispatcher an agent's turn is asked on.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly UserTaskConfig $config,
@@ -102,7 +102,7 @@ class UserTaskPerformers {
 	 *
 	 * @throws RuntimeException When every named performer resolves to nobody.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseIfNobodyHoldsThem(array $config): void {
 		if ($this->principals === null) {
@@ -197,7 +197,7 @@ class UserTaskPerformers {
 	 * @return array{resolvedAt: string, principals: list<string>, users: list<string>}|null
 	 *   Null when nothing can resolve or the step names no performer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/tasks.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
 	 */
 	public function resolutionEvidence(array $config): ?array {
 		if ($this->principals === null) {
@@ -226,7 +226,7 @@ class UserTaskPerformers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function askAnyAgent(UserTaskStep $step, Task $task): void {
 		$this->agents->ask(step: $step, task: $task);
@@ -255,7 +255,7 @@ class UserTaskPerformers {
 	 *
 	 * @return string One of Task::PERFORMER_TYPES.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function kindFor(array $config, array $performers): string {
 		$authored = trim((string)($config['performerType'] ?? ''));
@@ -294,7 +294,7 @@ class UserTaskPerformers {
 	 *
 	 * @throws UnexpectedValueException When a performer names an unknown type.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseUnknownTypes(array $config, IL10N $l10n): void {
 		if ($this->principals === null) {

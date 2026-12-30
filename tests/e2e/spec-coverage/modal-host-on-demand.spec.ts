@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  * EditSource chunk and mount its dialog, and Cancel must take the dialog
  * out of the DOM again.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -63,7 +64,7 @@ final class PersonalTokenGrantPreviewer {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	public function respond(): JSONResponse {
-		$grant = TokenGrant::fromStored(stored: $this->request->getParam(TokenGrant::KEY));
+		$grant = StoredTokenGrant::read(stored: $this->request->getParam(TokenGrant::KEY));
 		$ref   = $this->objectRef();
 		if ($grant === null || $ref === null) {
 			return new JSONResponse(
@@ -100,7 +101,10 @@ final class PersonalTokenGrantPreviewer {
 			return null;
 		}
 
-		return $this->services->previewing->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable());
+		return $this->services->previewing->preview->preview(
+			grant: $grant,
+			target: ['schema' => $schema, 'object' => $object, 'now' => new DateTimeImmutable()]
+		);
 	}//end previewOf()
 
 	/**

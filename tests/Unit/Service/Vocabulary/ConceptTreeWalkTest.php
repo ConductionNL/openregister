@@ -26,15 +26,16 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\Vocabulary\ConceptReading;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRelations;
 use OCA\OpenRegister\Service\Vocabulary\ConceptTreeWalk;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A bounded tree walk: each step down costs one level and remembers where it has been.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptTreeWalk
- * @uses   \OCA\OpenRegister\Service\Vocabulary\ConceptReading
- * @uses   \OCA\OpenRegister\Service\Vocabulary\ConceptRelations
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptTreeWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRelations::class)]
 class ConceptTreeWalkTest extends TestCase {
 
 	/**

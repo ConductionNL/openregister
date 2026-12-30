@@ -36,13 +36,14 @@ use OCA\OpenRegister\Service\PropertyWriteCheck;
 use OCA\OpenRegister\Service\PropertyWriteRefusals;
 use OCA\OpenRegister\Service\ProtectedCarryForward;
 use OCA\OpenRegister\Service\SchemaProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\PropertyWriteRefusals
  *
  * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
  */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
 class PropertyWriteRefusalsTest extends TestCase {
 
 	/**

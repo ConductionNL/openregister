@@ -28,12 +28,12 @@ use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowStateMapper
- * @uses   \OCA\OpenRegister\Db\FlowState
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowStateMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
 class FlowStateMapperTest extends TestCase {
 	use RecordsQueries;
 

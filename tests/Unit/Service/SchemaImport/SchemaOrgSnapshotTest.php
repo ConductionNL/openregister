@@ -21,12 +21,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot
- * @uses \OCA\OpenRegister\Exception\SchemaImportException
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
 final class SchemaOrgSnapshotTest extends TestCase {
 
 	/**

@@ -26,11 +26,10 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\TenancyServices
- */
+#[CoversClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 final class TenancyServicesTest extends TestCase {
 	/**
 	 * The bundle hands back exactly the services it was built with.

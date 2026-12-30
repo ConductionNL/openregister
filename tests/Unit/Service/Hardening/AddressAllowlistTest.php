@@ -14,12 +14,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use OCA\OpenRegister\Service\Hardening\AddressAllowlist;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\AddressAllowlist
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\AddressAllowlist::class)]
 class AddressAllowlistTest extends TestCase {
 
 	/**
