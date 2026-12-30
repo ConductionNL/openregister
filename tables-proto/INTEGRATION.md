@@ -102,3 +102,13 @@ What the merges decided:
 - Base code that still said Context (ContextService, ContextSetting, Context::isDefaultSlug, RowObjectInputConverter::nameOf) now uses the Application names and `Column::objectShapeName()`.
 
 Checks: `npm run build` passes. The PHP unit files that need no database and no server container pass; what fails without a Nextcloud server tree (`Class "OC" not found`, the database test case) was not run here. psalm is clean on the touched controllers and services.
+
+## Integration screenshots (bb-7, 30 Dec 2026, fork head 4ff99c7)
+
+Both example applications were imported from the shipped templates on the sandbox Nextcloud 35 and photographed at 1280 and 360 px: `screenshots/integration/` on `proto/integration`, with a README that maps every need of the use-case table to its files and says what is faked.
+
+- Case management gained a public intake form: a Description and a Reporter's email column and a "Report a case" form page with no user, group or relation column, so it can be shared by link. A logged-out visitor submitted it and the report arrived as a case (ApplicationTemplateServiceTest checks the form's columns are public-safe).
+- A card grid never showed a file column's photo: the rows listing gives a file cell as `{id, name, mimetype}` and the card only took a bare id. Fixed in `listWidget.js` (`cardOf.cy.js` +1, passes), and the asset template's cards now name the photo column.
+- `examples/*.manifest.json` re-exported from the imported templates (slugs now use underscores, as base's slug rule writes them).
+- Still open: the Home's open-case count skips cases on the default status (3 instead of 6), ConductionNL/.github#1394. Access by department is shown as a group share of the whole application, not per-department rows. Parties needs the Contacts app.
+- Access by department (bf3b038): the case template ships the view "My department's cases" (Department contains @me, sorted by deadline); a member of Permits sees only the permit cases. The application share still reaches the whole table.
