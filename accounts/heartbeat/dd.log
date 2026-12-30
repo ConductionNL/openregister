@@ -2981,3 +2981,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:49:18Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T03:56:17Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:38:01Z dd-7 end ConductionNL/openregister#17037 seven coverage slice PRs (#22044 #22048 #22052 #22056 #22059 #22062 #22063), reviews: approved #22053 #22057; #17188 relabelled in-review (PR #22032)
+- 2026-12-30T04:38:01Z dd-7 run-end 42m reason:other: time used, ladder at cleanup slices after review queue stories:ConductionNL/openregister#17037,ConductionNL/openregister#17188
