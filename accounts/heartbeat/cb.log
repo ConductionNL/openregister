@@ -1695,3 +1695,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T18:59:19Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:06:07Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:41:01Z cb-5 run-end 35m reason:other: auto mode refused pushing a conflict-resolution merge on openregister#22447 (unclaimed with its two siblings) stories:review-only (approved openregister#22683,#22427,#22681; thematiq#4308; launchpad#5317; learniq#4393,#4332,#4320; keepiq#3140; pipelinq#6594; changes openregister#22340; fixed thematiq#4237,#4261)
