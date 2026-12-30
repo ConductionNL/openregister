@@ -173,3 +173,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T05:55:07Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:35:23Z rn-4 end ConductionNL/decidiq#3238 slices ParticipationWindowClosedException (PR decidiq#3576) and RoomSystemRefusal (PR decidiq#3577)
 - 2026-12-30T06:35:23Z rn-4 run-end 42m reason:other: reviews posted on hermiq#3047 launchpad#5256 openregister#22116 openregister#22134 humaniq#2126 versioniq#1548 pipelinq#6568; the safety check refused the openregister#21767 promotion review (unclaimed); two coverage slices stories:ConductionNL/decidiq#3238
+2026-12-30T16:56:05Z rn-4 start
+- 2026-12-30T16:56:05Z rn-4 budget-stop n/a/99
+- 2026-12-30T16:56:05Z rn-4 run-end 0m reason:other: budget-stop week 99% stories:none
