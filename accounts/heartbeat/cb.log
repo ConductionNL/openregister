@@ -1220,3 +1220,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T23:20:01Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:26:16Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:38:21Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:45:14Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:18:40Z cb-2 end ConductionNL/openregister#19451 PR #21885 (39 schema strings translated in 36 locales, ratchet back at baseline)
+- 2026-12-30T00:18:40Z cb-2 end ConductionNL/openregister#17191 openspec change, conformance rows and port, template and parity test pushed on feature/17191/nl-gov-conformance-template, claim kept
+- 2026-12-30T00:18:40Z cb-2 run-end 34m reason:other: ladder 1-3 had nothing for cb-2 (own PRs red only on main-wide checks, review queue entries held by siblings); two stories worked stories:ConductionNL/openregister#19451,ConductionNL/openregister#17191
