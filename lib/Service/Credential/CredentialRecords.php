@@ -92,66 +92,110 @@ final class CredentialRecords {
 			return null;
 		}
 
-		try {
-			$objects = (new WriteCause())->asLookup(fn () => $this->objectService->findAll(
-				config: [
-					'register' => CredentialBrokerStoreInterface::REGISTER,
-					'schema'   => CredentialBrokerStoreInterface::SCHEMA,
-					'filters'  => ['provider' => $provider],
-				],
-				_rbac: false,
-				_multitenancy: false
-			));
-		} catch (Throwable $e) {
-			return null;
-		}
+		$own = array_filter(
+			array_map(fn (mixed $object): mixed => $this->serialised(object: $object), $this->listedFor(provider: $provider)),
+			fn (mixed $data): bool => $this->isOwnPersonal(data: $data, uid: $uid) === true && ($data['provider'] ?? null) === $provider
+		);
 
-		$found = [];
-		foreach ((array) $objects as $object) {
-			$data = $object;
-			if ($object instanceof \JsonSerializable) {
-				$data = $object->jsonSerialize();
-			}
-
-			$match = $this->ownPersonalMatch(data: $data, uid: $uid, provider: $provider);
-			if ($match !== null) {
-				$found[] = $match;
-			}
-		}
-
-		usort($found, static fn (array $left, array $right): int => strcmp($left['created'], $right['created']));
-
-		return $found[0]['id'] ?? null;
+		return $this->oldestId(credentials: $own);
 	}//end personalCredentialFor()
 
 	/**
-	 * The id and creation time of a serialised credential when it is the user's own personal one for the provider.
+	 * The credential objects for a provider, or none when they cannot be read.
 	 *
-	 * @param mixed  $data     The serialised credential object.
-	 * @param string $uid      The user.
 	 * @param string $provider The provider id.
 	 *
-	 * @return array{id: string, created: string}|null The match, or null.
+	 * @return array<int, mixed> The credential objects.
 	 *
 	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
 	 */
-	private function ownPersonalMatch(mixed $data, string $uid, string $provider): ?array {
+	private function listedFor(string $provider): array {
+		$config = [
+			'register' => CredentialBrokerStoreInterface::REGISTER,
+			'schema'   => CredentialBrokerStoreInterface::SCHEMA,
+			'filters'  => ['provider' => $provider],
+		];
+		try {
+			return (array) (new WriteCause())->asLookup(fn () => $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false));
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end listedFor()
+
+	/**
+	 * A credential object as its serialised array, or the value itself when it is not an object.
+	 *
+	 * @param mixed $object The credential object.
+	 *
+	 * @return mixed The serialised credential.
+	 *
+	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
+	 */
+	private function serialised(mixed $object): mixed {
+		if ($object instanceof \JsonSerializable) {
+			return $object->jsonSerialize();
+		}
+
+		return $object;
+	}//end serialised()
+
+	/**
+	 * Whether a serialised credential is the user's own personal one with an id.
+	 *
+	 * @param mixed  $data The serialised credential.
+	 * @param string $uid  The user.
+	 *
+	 * @return bool True for the user's own personal credential.
+	 *
+	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
+	 */
+	private function isOwnPersonal(mixed $data, string $uid): bool {
 		if (is_array($data) === false || ($data['scope'] ?? 'personal') === 'organisation') {
+			return false;
+		}
+
+		return ($data['@self']['owner'] ?? null) === $uid && $this->idOf(data: $data) !== null;
+	}//end isOwnPersonal()
+
+	/**
+	 * The id of a serialised credential, or null when it has none.
+	 *
+	 * @param array<string, mixed> $data The serialised credential.
+	 *
+	 * @return string|null The id.
+	 *
+	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
+	 */
+	private function idOf(array $data): ?string {
+		$id = $data['@self']['id'] ?? ($data['id'] ?? null);
+		if (is_string($id) === false || $id === '') {
 			return null;
 		}
 
-		$self = $data['@self'] ?? [];
-		if (is_array($self) === false) {
+		return $id;
+	}//end idOf()
+
+	/**
+	 * The id of the oldest credential by its creation time.
+	 *
+	 * @param array<int, array<string, mixed>> $credentials The serialised credentials.
+	 *
+	 * @return string|null The id, or null when there are none.
+	 *
+	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
+	 */
+	private function oldestId(array $credentials): ?string {
+		usort(
+			$credentials,
+			static fn (array $left, array $right): int => strcmp((string) ($left['@self']['created'] ?? ''), (string) ($right['@self']['created'] ?? ''))
+		);
+
+		if ($credentials === []) {
 			return null;
 		}
 
-		$id   = $self['id'] ?? ($data['id'] ?? null);
-		if (($self['owner'] ?? null) !== $uid || ($data['provider'] ?? null) !== $provider || is_string($id) === false || $id === '') {
-			return null;
-		}
-
-		return ['id' => $id, 'created' => (string) ($self['created'] ?? '')];
-	}//end ownPersonalMatch()
+		return $this->idOf(data: $credentials[0]);
+	}//end oldestId()
 
 	/**
 	 * Remove a credential's object and its stored secret; both are tried, and a failure of either is reported.
