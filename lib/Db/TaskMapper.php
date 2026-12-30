@@ -210,6 +210,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#requirement-the-timer-sweep-enforces-a-declared-task-expiry
 	 */
+	#[\Override]
 	public function findDueTimeouts(\DateTimeInterface $now, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -235,6 +236,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function findBySequence(string $sequenceUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -256,6 +258,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Task {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -277,6 +280,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function findByKey(string $key): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -299,6 +303,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
+	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -329,6 +334,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function updateIfOpen(Task $task): bool {
 		$id = $task->getId();
 		if ($id === null) {
@@ -430,6 +436,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function watchersAsText(): string {
 		$column = $this->quote(identifier: 'watchers');
 		if ($this->isPostgres() === true) {
@@ -458,6 +465,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function candidateMembershipSql(string $uidPlaceholder, ?string $groupsPlaceholder): string {
 		return sprintf(
 			'EXISTS (SELECT 1 FROM %s %s WHERE %s = %s AND (%s))',
@@ -536,6 +544,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function claim(int $taskId, string $uid): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
@@ -579,6 +588,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
 	 */
+	#[\Override]
 	public function findOpenByRunUuid(string $runUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -604,6 +614,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
 	 */
+	#[\Override]
 	public function findOpenByKind(string $kind, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -628,8 +639,9 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<int, Task> The open tasks, ascending by id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
+	#[\Override]
 	public function findOpenAssignedTo(string $uid, int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -653,6 +665,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
+	#[\Override]
 	public function countOpenAssigned(array $uids): array {
 		if ($uids === []) {
 			return [];
@@ -700,6 +713,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
+	#[\Override]
 	public function latestAssignedAt(array $uids): array {
 		if ($uids === []) {
 			return [];
@@ -725,6 +739,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function findInbox(TaskInboxCriteria $criteria, ListQuery $page = new ListQuery(limit: 25, offset: 0)): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
@@ -748,6 +763,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function countInbox(TaskInboxCriteria $criteria): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->func()->count('id'), 'total')->from($this->getTableName());
@@ -897,6 +913,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function findOpenExternalForParty(string $partyReference, ListQuery $page = new ListQuery(limit: 25, offset: 0)): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
@@ -916,6 +933,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function countOpenExternalForParty(string $partyReference): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->func()->count('id'), 'total')->from($this->getTableName());
@@ -1089,8 +1107,9 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, int> Task count keyed by node id; nodes without tasks are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
+	#[\Override]
 	public function countInboxByNode(TaskInboxCriteria $criteria, string $organisation): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('node_id')
@@ -1113,8 +1132,9 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, int> Task count keyed by flow id; flows without tasks are absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-all-flows-can-be-compared-on-one-list
 	 */
+	#[\Override]
 	public function countInboxByFlow(TaskInboxCriteria $criteria, array $flowIds, string $organisation): array {
 		if ($flowIds === []) {
 			return [];
@@ -1144,8 +1164,9 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, array{done: int, averageSeconds: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
+	#[\Override]
 	public function finishedByNodeInWindow(string $flowId, FlowRunWindow $window): array {
 
 		$qb = $this->db->getQueryBuilder();
@@ -1257,7 +1278,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	private function applyFlowFilter(IQueryBuilder $qb, ?string $flowId): void {
 		if ($flowId === null) {
@@ -1392,6 +1413,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-overdue-is-derived-and-must-not-be-stored
 	 */
+	#[\Override]
 	public function countOverdueOpen(DateTime $now): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->func()->count('id'), 'total')->from($this->getTableName());
@@ -1412,8 +1434,9 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @return array<string, int> Open task count keyed by flow id, the largest first.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
+	#[\Override]
 	public function countOpenByFlow(?DateTime $overdueAt): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('progressrun.flow_id')

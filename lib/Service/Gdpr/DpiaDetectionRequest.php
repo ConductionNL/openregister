@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use DateTimeImmutable;
  * The cases to group, the configuration that says how, and the instant the
  * rolling window ends.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 final class DpiaDetectionRequest {
 	/**
@@ -40,7 +40,7 @@ final class DpiaDetectionRequest {
 	 * @param array<string, mixed> $config The pack's `dpiaDetection` block (threshold, windowDays, groupBy).
 	 * @param DateTimeImmutable    $now    The evaluation clock.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 */
 	public function __construct(
 		public readonly array $cases,

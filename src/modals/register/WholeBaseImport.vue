@@ -521,7 +521,7 @@ import { getCurrentUser } from '@nextcloud/auth'
  * the product, read the base, see what each table becomes, choose the
  * options and follow the import task per table.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 import axios from '@nextcloud/axios'

@@ -372,7 +372,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
 	 */
 	private function guardRefusal(LifecycleAttempt $attempt): ?array {
 		$requires = ($attempt->spec['requires'] ?? null);
@@ -412,7 +412,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @return LifecycleGuardContext
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
 	 */
 	private function guardContext(LifecycleAttempt $attempt): LifecycleGuardContext {
 		return new LifecycleGuardContext(
@@ -431,7 +431,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-transition-guard-can-judge-the-stored-object
 	 */
 	private function runGuard(string $requires, LifecycleGuardContext $context): GuardResult {
 		$guard = $this->checks->guardRegistry->resolve($requires);

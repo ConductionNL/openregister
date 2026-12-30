@@ -202,11 +202,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
 	private function rollBack(array $rows, AdoptionRun $run): int {
-		$uuids = self::rowUuids(rows: $rows);
-		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
-		if ($uuids !== []) {
-			$tally = $this->rollbackFor(run: $run)->run(uuids: $uuids, output: $run->output);
-		}
+		$tally = $this->rollbackTally(uuids: self::rowUuids(rows: $rows), run: $run);
 
 		$run->output->writeln(
 			sprintf(
@@ -220,17 +216,27 @@ class AdoptLeafOrganisationsCommand extends Command {
 	}//end rollBack()
 
 	/**
-	 * The rollback of an adoption, writing only when the run is not dry.
+	 * Remove (or, in a dry run, count) the adopted organisations, and tally what happened.
 	 *
-	 * @param AdoptionRun $run Whether the run only reports.
+	 * @param array<int, string> $uuids The adopted organisations' uuids.
+	 * @param AdoptionRun        $run   The console output stream and whether the run only reports.
 	 *
-	 * @return AdoptionRollback The rollback.
+	 * @return array{removed: int, kept: int, failed: int} The tally; all zero when there is nothing to roll back.
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
-	private function rollbackFor(AdoptionRun $run): AdoptionRollback {
-		return new AdoptionRollback(organisationMapper: $this->stores->organisationMapper, dryRun: $run->dryRun);
-	}//end rollbackFor()
+	private function rollbackTally(array $uuids, AdoptionRun $run): array {
+		if ($uuids === []) {
+			return ['removed' => 0, 'kept' => 0, 'failed' => 0];
+		}
+
+		$rollback = new AdoptionRollback(organisationMapper: $this->stores->organisationMapper);
+
+		return match ($run->dryRun) {
+			true => $rollback->preview(uuids: $uuids, output: $run->output),
+			false => $rollback->run(uuids: $uuids, output: $run->output),
+		};
+	}//end rollbackTally()
 
 	/**
 	 * The non-empty uuids of the given leaf rows, in order.

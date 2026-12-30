@@ -68,6 +68,7 @@ final class JsonLdPropertyTermTest extends TestCase {
 	 * @param array<string, mixed> $definition The property definition.
 	 * @param string               $coercion   The expected @type.
 	 *
+	 *
 	 * @return void
 	 */
 	#[DataProvider('coercions')]

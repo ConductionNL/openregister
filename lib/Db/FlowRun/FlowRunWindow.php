@@ -28,7 +28,7 @@ use DateTime;
  * The run, step and task mappers' progress reads take it instead of the
  * organisation and both moments as separate parameters.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 final class FlowRunWindow {
 

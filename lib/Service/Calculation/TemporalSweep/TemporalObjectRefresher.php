@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,7 @@ final class TemporalObjectRefresher {
 	 *
 	 * @return string|null The summary counter to bump ({@see self::REWRITTEN}, {@see self::FAILED}), or null when unchanged.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Tier crossing notifies exactly once)
 	 */
 	public function refresh(ObjectEntity $object, SweepTarget $target): ?string {

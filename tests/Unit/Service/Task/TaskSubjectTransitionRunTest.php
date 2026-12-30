@@ -37,12 +37,12 @@ use Throwable;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransitionRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransition::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class TaskSubjectTransitionRunTest extends TestCase {
 
 	private static function target(): TaskSubjectTransition {
@@ -61,7 +61,7 @@ class TaskSubjectTransitionRunTest extends TestCase {
 		$engine->method('transition')->willThrowException($thrown);
 
 		try {
-			TaskSubjectTransitionRun::run($engine, self::target(), []);
+			(new TaskSubjectTransitionRun(engine: $engine))->run(self::target(), []);
 		} catch (Throwable $caught) {
 			return $caught;
 		}
@@ -73,7 +73,7 @@ class TaskSubjectTransitionRunTest extends TestCase {
 		$engine = $this->createMock(TransitionEngineInterface::class);
 		$engine->expects($this->once())->method('transition')->with('obj-1', 'approve', ['note' => 'ok'])->willReturn(new ObjectEntity());
 
-		TaskSubjectTransitionRun::run($engine, self::target(), ['note' => 'ok']);
+		(new TaskSubjectTransitionRun(engine: $engine))->run(self::target(), ['note' => 'ok']);
 	}
 
 	public function testANotAuthorizedTransitionIsAccessDenied(): void {

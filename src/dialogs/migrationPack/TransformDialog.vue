@@ -9,8 +9,8 @@
   no for its values and its default, because the engine casts them to a
   boolean and the text "false" would become true.
 
-  @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
-  @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+  @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+  @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -356,7 +356,7 @@ export default {
 		 *
 		 * @return {Array<{value: string, label: string}>} The options.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		typeOptions() {
 			const labels = typeLabels()
@@ -375,7 +375,7 @@ export default {
 		 *
 		 * @return {boolean} True for an unknown type.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
 		 */
 		unknownType() {
 			return Boolean(
@@ -405,7 +405,7 @@ export default {
 		 *
 		 * @return {Array<{value: string, label: string}>} The choices.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
 		 */
 		defaultModes() {
 			return [
@@ -423,7 +423,7 @@ export default {
 		 *
 		 * @return {string} 'true', 'false', or '' while none is chosen.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		defaultChoice() {
 			if (!this.draft || !isBooleanCell(this.draft.defaultCell)) {
@@ -437,7 +437,7 @@ export default {
 		 *
 		 * @return {Array<string>} The keys.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
 		 */
 		unknownKeys() {
 			return this.draft ? unknownTransformKeys(this.draft) : []
@@ -451,7 +451,7 @@ export default {
 		 *
 		 * @param {string} type The new type, or '' for none.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		setType(type) {
 			this.errors = []
@@ -469,7 +469,7 @@ export default {
 		 *
 		 * @param {object} changes The changed fields.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		patch(changes) {
 			this.draft = { ...this.draft, ...changes }
@@ -480,7 +480,7 @@ export default {
 		 *
 		 * @param {string} choice 'true' or 'false'.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		setDefaultChoice(choice) {
 			this.patch({ defaultCell: { text: choice, json: true } })
@@ -492,7 +492,7 @@ export default {
 		 * @param {number} index The column.
 		 * @param {string} value The column name.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		setField(index, value) {
 			this.patch({
@@ -503,7 +503,7 @@ export default {
 		/**
 		 * Add a column to a join.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		addField() {
 			this.patch({ fields: [...this.draft.fields, ''] })
@@ -514,7 +514,7 @@ export default {
 		 *
 		 * @param {number} index The column.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		removeField(index) {
 			this.patch({ fields: this.draft.fields.filter((_, i) => i !== index) })
@@ -523,7 +523,7 @@ export default {
 		/**
 		 * Hand the transform back when it can be saved; none hands back null.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		apply() {
 			if (!this.draft || this.draft.type === '') {
@@ -541,7 +541,7 @@ export default {
 		 *
 		 * @param {boolean} open Whether the dialog stays open.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		onOpenChange(open) {
 			if (!open) {

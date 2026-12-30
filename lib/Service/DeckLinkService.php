@@ -80,13 +80,13 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 * Constructor.
 	 *
 	 * @param DeckLinkMapperInterface $deckLinkMapper Persistence for link rows.
-	 * @param LinkServiceRuntime      $runtime        App manager, active session and logger.
+	 * @param LinkServiceRuntimeInterface      $runtime        App manager, active session and logger.
 	 * @param IUserManager            $userManager    User lookup for assignee displayName.
 	 * @param ContainerInterface      $container      App container Deck's services are resolved from.
 	 */
 	public function __construct(
 		private readonly DeckLinkMapperInterface $deckLinkMapper,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IUserManager $userManager,
 		private readonly ContainerInterface $container,
 	) {

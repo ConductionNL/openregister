@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
@@ -318,9 +319,7 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 		);
 
 		foreach (['tableHandler' => $tables, 'searchHandler' => $search] as $name => $value) {
-			$property = new \ReflectionProperty(MagicMapper::class, $name);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

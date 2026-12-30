@@ -249,6 +249,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller', 'OCA\\OpenRegister\\Service\\Credential\\BrokerCaller');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall', 'OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'OCA\\OpenRegister\\Service\\Credential\\CredentialMint');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\DashboardService', 'OCA\\OpenRegister\\Service\\DashboardService');
@@ -318,6 +320,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Service\\GraphQL\\SchemaGenerator\\CompositionHandler', 'OCA\\OpenRegister\\Service\\GraphQL\\SchemaGenerator\\CompositionHandler');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\GraphQL\\SchemaGenerator\\TypeMapperHandler', 'OCA\\OpenRegister\\Service\\GraphQL\\SchemaGenerator\\TypeMapperHandler');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\GraphQL\\SubscriptionService', 'OCA\\OpenRegister\\Service\\GraphQL\\SubscriptionService');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest', 'OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef', 'OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\AttachTargetFilter', 'OCA\\OpenRegister\\Service\\Integration\\AttachTargetFilter');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Integration\\ContactSearch', 'OCA\\OpenRegister\\Service\\Integration\\ContactSearch');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage');

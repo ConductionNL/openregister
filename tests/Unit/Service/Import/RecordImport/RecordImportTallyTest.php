@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
+use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 use OCA\OpenRegister\Service\Object\RowFailure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -94,4 +95,35 @@ final class RecordImportTallyTest extends TestCase {
 		$this->assertSame([], $report['created']);
 		$this->assertSame(['old-1'], $report['updated']);
 	}//end testADryRunCountsButNamesNoCreatedObjects()
+	/**
+	 * The report reads only the status contract, so any status that keeps it is reported the same way.
+	 *
+	 * @return void
+	 */
+	public function testTheReportReadsAnyStatusThatKeepsTheContract(): void {
+		$status = $this->createMock(BatchOperationStatusInterface::class);
+		$status->method('getCreatedCount')->willReturn(1);
+		$status->method('getUpdatedCount')->willReturn(0);
+		$status->method('getUnchangedCount')->willReturn(2);
+		$status->method('getCreated')->willReturn(['new-1']);
+		$status->method('getUpdated')->willReturn([]);
+		$status->method('getUnchanged')->willReturn(['same-1', 'same-2']);
+		$status->method('getFailed')->willReturn([['uuid' => null, 'message' => 'bad value', 'exceptionClass' => 'Exception', 'index' => 0]]);
+		$status->method('getReferenceCacheHits')->willReturn(4);
+		$status->method('getReferenceCacheMisses')->willReturn(1);
+		$status->method('getDurationSeconds')->willReturn(0.5);
+
+		$tally = new RecordImportTally(statement: 'ref -> reference', dryRun: false);
+		$tally->place(line: 7);
+		$report = $tally->report(status: $status);
+
+		$this->assertSame(['new-1'], $report['created']);
+		$this->assertSame(['same-1', 'same-2'], $report['unchanged']);
+		$this->assertSame(2, $report['unchangedCount']);
+		$this->assertSame([['line' => 7, 'reason' => 'bad value']], $report['failures']);
+		$this->assertSame(1, $report['failedCount']);
+		$this->assertSame(4, $report['referenceCacheHits']);
+		$this->assertSame(1, $report['referenceCacheMisses']);
+		$this->assertSame(0.5, $report['durationSeconds']);
+	}//end testTheReportReadsAnyStatusThatKeepsTheContract()
 }//end class

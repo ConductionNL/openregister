@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Flow\Oversight;
 /**
  * What engaging a halt asks for; {@see self::trimmed()} is the form a halt stores.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class HaltRequest {
 	/**
@@ -37,7 +37,7 @@ final class HaltRequest {
 	 * @param string $reason         Why, in words a person reads later.
 	 * @param string $nodeTypePrefix The node types it stops; '' means "<app>.".
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		public readonly string $organisation,
@@ -52,7 +52,7 @@ final class HaltRequest {
 	 *
 	 * @return self The trimmed request.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function trimmed(): self {
 		return new self(
@@ -68,7 +68,7 @@ final class HaltRequest {
 	 *
 	 * @return string The prefix.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function prefix(): string {
 		if ($this->nodeTypePrefix === '') {
