@@ -33,6 +33,8 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  * The database cannot filter or date a row by its related object, so these sections are answered by the
  * relation reader (ReportRelationGroups) from the rows it reads, fills and keeps.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationAggregates holds pure helpers.
+ *
  * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
  */
 final class ReportRelationFilteredSection {

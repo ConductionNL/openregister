@@ -321,22 +321,10 @@ final class ReportRelationRowMetrics {
 		$paths = array_values(array_filter([$columnBy, $metricField], 'is_string'));
 		$read = ['paths' => $paths, 'field' => $plainDate, 'filter' => $call['filter']] + ReportRelationAggregates::relationFilter(call: $call);
 
-		$totals = [];
-		$cells = [];
-		foreach ($this->groups->filledRows(source: $source, read: $read) as $row) {
-			$date = ($row[$dateField] ?? null);
-			if (is_string($date) === false || $date === '') {
-				continue;
-			}
-
-			$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
-			$own = ReportRelationAggregates::valueOf(row: $row, field: $metricField);
-			$totals[$label] = array_merge(($totals[$label] ?? []), $own);
-			if ($columnBy !== null) {
-				$column = ReportRelationAggregates::groupKey(value: ($row[$columnBy] ?? null));
-				$cells[$label][$column] = array_merge(($cells[$label][$column] ?? []), $own);
-			}
-		}
+		[$totals, $cells] = self::bucketValues(
+			rows: $this->groups->filledRows(source: $source, read: $read),
+			call: ['dateField' => $dateField, 'gap' => (string)$call['gap'], 'field' => $metricField, 'columnBy' => $columnBy]
+		);
 
 		$metric = (string)$call['metric'];
 		$flat = [];
@@ -348,6 +336,39 @@ final class ReportRelationRowMetrics {
 
 		return ['totals' => ReportRelationAggregates::aggregated(metric: $metric, values: $totals), 'cells' => $flat];
 	}//end seriesMetric()
+
+	/**
+	 * The metric's values per bucket label, and per bucket and column value, rows without a date left out.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The filled, kept rows.
+	 * @param array<string, mixed>             $call `{dateField, gap, field, columnBy}`.
+	 *
+	 * @return array{0: array<string, list<int|float>>, 1: array<string, array<string, list<int|float>>>}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() is pure.
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private static function bucketValues(array $rows, array $call): array {
+		$totals = [];
+		$cells = [];
+		foreach ($rows as $row) {
+			$date = ($row[(string)$call['dateField']] ?? null);
+			if (is_string($date) === false || $date === '') {
+				continue;
+			}
+
+			$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
+			$own = ReportRelationAggregates::valueOf(row: $row, field: $call['field']);
+			$totals[$label] = array_merge(($totals[$label] ?? []), $own);
+			if ($call['columnBy'] !== null) {
+				$column = ReportRelationAggregates::groupKey(value: ($row[$call['columnBy']] ?? null));
+				$cells[$label][$column] = array_merge(($cells[$label][$column] ?? []), $own);
+			}
+		}
+
+		return [$totals, $cells];
+	}//end bucketValues()
 
 	/**
 	 * The rows counted per bucket label of their date, rows without a date left out.
