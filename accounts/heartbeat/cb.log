@@ -1603,4 +1603,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T15:28:07Z cb-6 run-end 40m reason:other: ladder reached cleanup slice; one slice PR opened, 1 review posted stories:ConductionNL/pipelinq#6588,ConductionNL/integriq#5385
 2026-12-30T15:20:50Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:26:38Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:44:17Z cb-4 end ConductionNL/pipelinq#6588,#6589 ConductionNL/integriq#5159 7 test-slice PRs opened (pipelinq #6664-#6668, integriq #5993-#5994)
+- 2026-12-30T15:44:17Z cb-4 run-end 30m reason:other: no buildable story left in reach (stack stories need /opt/stack, cleanup slices mostly unbuilt in code) stories:ConductionNL/pipelinq#6588,ConductionNL/pipelinq#6589,ConductionNL/integriq#5159
 2026-12-30T15:38:41Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
