@@ -1607,3 +1607,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T15:44:17Z cb-4 run-end 30m reason:other: no buildable story left in reach (stack stories need /opt/stack, cleanup slices mostly unbuilt in code) stories:ConductionNL/pipelinq#6588,ConductionNL/pipelinq#6589,ConductionNL/integriq#5159
 2026-12-30T15:38:41Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T15:45:09Z cb-1 run-end 14m reason:other: auto mode refused the review post for openregister#20131 (review claim released); no story built this run stories:none
+2026-12-30T15:46:24Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
