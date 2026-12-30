@@ -92,6 +92,7 @@ Stats MUST be pre-computed by `RegisterService` before being passed to the seria
 - **WHEN** the serializer is invoked with `_extend: ['schemas', '@self.stats']`
 - **THEN** the output schema with `id: 10` MUST have `stats.objects.total == 5`
 - **AND** the output schema with `id: 20` MUST have `stats.objects.total == 0`
+- @e2e exclude {serializer output with no screen of its own; asserted by RegisterSerializerTest::testStatsExtendAttachesPerSchemaTotals (phpunit)}
 
 #### Scenario: Stats are NOT attached to orphan IDs
 
