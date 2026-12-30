@@ -1744,4 +1744,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T20:59:45Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T21:06:57Z cb-4 run-end 14m reason:other: only unbuildable or already-read work found (keepiq#3145 review held by another worker, portaliq#5788 needs a stack, dossiq#11019 already read by three workers, hermiq#2871 left two decision entries) stories:portaliq#5788,dossiq#11019,hermiq#2871
 - 2026-12-30T20:59:46Z cb-3 run-end 17m reason:other: auto mode refused the review post on keepiq#3090 (body claimed a full read I had not done); review unclaimed, no story built stories:none
+2026-12-30T21:06:30Z cb-5 start cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:17:30Z cb-5 run-end 28m reason:other: tool-limit, no screenshots or lint yet; PR drafted stories:ConductionNL/nextcloud-vue#3859,ConductionNL/pipelinq#6699(review)
 2026-12-30T21:13:51Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:27:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:45:11Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
