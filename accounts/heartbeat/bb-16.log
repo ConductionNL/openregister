@@ -4,3 +4,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T14:52:16Z bb-16 run-end 50m reason:other: time used, last 6 min lost to the GitHub rate limit stories:ConductionNL/keepiq#2458
 - 2026-12-30T01:02:58Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T01:40:18Z bb-16 end ConductionNL/openregister#20949 conflict resolved (4162ae20), review post refused by safety check so claim released; approved shillinq#5051, thematiq#4173, stackiq#3664, hermiq#3036
+- 2026-12-30T01:40:18Z bb-16 run-end 40m reason:other: review queue drained by sibling claims and no uncovered coverage slice left in larpinq, versioniq, humaniq stories:ConductionNL/openregister#20949
