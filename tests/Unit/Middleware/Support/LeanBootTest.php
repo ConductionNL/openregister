@@ -18,13 +18,13 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanBoot;
 use OCA\OpenRegister\Middleware\Support\LeanServerRoot;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanBoot
- * @uses \OCA\OpenRegister\Middleware\Support\LeanPreflight
- * @covers \OCA\OpenRegister\Middleware\Support\LeanServerRoot
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanBoot::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\LeanPreflight::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanServerRoot::class)]
 class LeanBootTest extends TestCase {
 
 	private const BASE = "<?php\nclass OC {\n\tpublic static function init(): void {\n\t}\n}\n\nOC::init();\n";
@@ -91,6 +91,17 @@ class LeanBootTest extends TestCase {
 		);
 		$this->assertNull(LeanServerRoot::writeOut(source: "<?php\n\$CONFIG = ['x' => OC::\$WEBROOT];\n", root: '/r'));
 	}//end testWithServerRootWritesTheRootOut()
+
+	/**
+	 * An OC that no `::` follows, here before a comma and at the very end, is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnOcWithoutDoubleColonStays(): void {
+		$rendered = LeanServerRoot::writeOut(source: "<?php\n\$CONFIG = ['x' => OC, 'y' => OC::\$SERVERROOT];\nOC", root: '/r');
+
+		$this->assertSame("<?php\n\$CONFIG = ['x' => OC, 'y' => '/r'];\nOC", $rendered);
+	}//end testAnOcWithoutDoubleColonStays()
 
 	/**
 	 * The official image's apps.config.php is read from a copy in the data directory, with the real root.

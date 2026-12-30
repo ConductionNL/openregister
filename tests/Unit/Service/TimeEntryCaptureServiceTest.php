@@ -38,17 +38,17 @@ use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeEntryCaptureService
- * @uses \OCA\OpenRegister\Service\CapturedTime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\TimeManagerRows
- * @uses \OCA\OpenRegister\Db\TimeTrackerLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeEntryCaptureService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CapturedTime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TimeManagerRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
 class TimeEntryCaptureServiceTest extends TestCase {
 
 	private TimeTrackerLinkMapperInterface&MockObject $links;
@@ -79,8 +79,11 @@ class TimeEntryCaptureServiceTest extends TestCase {
 		parent::setUp();
 		$this->links       = $this->createMock(TimeTrackerLinkMapperInterface::class);
 		$this->linkService = $this->createMock(TimeTrackerLinkServiceInterface::class);
-		$this->rows        = $this->createMock(TimeManagerRows::class);
 		$this->db          = $this->createMock(IDBConnection::class);
+		$this->rows        = $this->getMockBuilder(TimeManagerRows::class)
+			->setConstructorArgs([$this->db])
+			->onlyMethods(['isLive', 'projectNamed', 'newCommit', 'insert'])
+			->getMock();
 		$this->userSession = $this->createMock(IUserSession::class);
 
 		$user = $this->createMock(IUser::class);
@@ -101,7 +104,7 @@ class TimeEntryCaptureServiceTest extends TestCase {
 	}
 
 	private function service(): TimeEntryCaptureService {
-		return new TimeEntryCaptureService($this->links, $this->linkService, $this->rows, $this->db, $this->userSession);
+		return new TimeEntryCaptureService($this->links, $this->linkService, $this->rows, $this->userSession);
 	}
 
 	private function target(): LinkTarget {

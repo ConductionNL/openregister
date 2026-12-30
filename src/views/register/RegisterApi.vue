@@ -182,6 +182,47 @@ export async function fetchRegisterOas(registerId) {
 }
 
 /**
+ * The axios request for an operation: its method, its address with the path
+ * values filled in, and its body when it has one.
+ *
+ * @param {object} operation The operation.
+ * @param {object|undefined} pathValues The values for the path's placeholders.
+ * @param {object|Array|string|number|boolean|null|undefined} body The parsed body, undefined for none.
+ * @return {object} The request.
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ */
+function apiRequest(operation, pathValues, body) {
+	const request = {
+		method: operation.method.toLowerCase(),
+		url: generateUrl(API_BASE + operation.path, pathValues ?? {}),
+	}
+	if (body !== undefined) {
+		request.data = body
+	}
+	return request
+}
+
+/**
+ * Send a request and return its status and body. An error answer is a result
+ * too: its status and body are returned, never thrown.
+ *
+ * @param {object} request The axios request.
+ * @return {Promise<{status: number|string, body: string}>} The result.
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ */
+async function sendRequest(request) {
+	try {
+		const response = await axios.request(request)
+		return { status: response.status, body: responseText(response.data) }
+	} catch (error) {
+		return {
+			status: error?.response?.status ?? '—',
+			body: responseText(error?.response?.data ?? error?.message ?? ''),
+		}
+	}
+}
+
+/**
  * The API page of a register: try its operations as the signed-in user.
  *
  * @visual exclude {Covered by tests/e2e/ci/api-explorer.spec.ts, which drives the page against a live instance.}
@@ -329,42 +370,34 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async run(operation) {
+			const body = this.checkedBody(operation)
+			if (!body.ok || !this.canRun(operation)) return
+			const key = operation.key
+			const request = apiRequest(operation, this.pathValues[key], body.value)
+			this.running = { ...this.running, [key]: true }
+			let result
+			try {
+				result = await sendRequest(request)
+			} finally {
+				this.running = { ...this.running, [key]: false }
+			}
+			this.results = { ...this.results, [key]: result }
+		},
+
+		/**
+		 * Parse an operation's body, if it takes one, and mark the field when
+		 * the text is not valid JSON.
+		 *
+		 * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+		 * @param {object} operation The operation.
+		 * @return {{ok: boolean, value: *}} The parse result.
+		 */
+		checkedBody(operation) {
 			const body = operation.hasBody
 				? parseBody(this.bodies[operation.key])
 				: { ok: true, value: undefined }
 			this.bodyErrors = { ...this.bodyErrors, [operation.key]: !body.ok }
-			if (!body.ok || !this.canRun(operation)) {
-				return
-			}
-			this.running = { ...this.running, [operation.key]: true }
-			const request = {
-				method: operation.method.toLowerCase(),
-				url: generateUrl(
-					API_BASE + operation.path,
-					this.pathValues[operation.key] ?? {},
-				),
-			}
-			if (body.value !== undefined) {
-				request.data = body.value
-			}
-			let result
-			try {
-				const response = await axios.request(request)
-				result = {
-					status: response.status,
-					body: responseText(response.data),
-				}
-			} catch (error) {
-				result = {
-					status: error?.response?.status ?? '—',
-					body: responseText(
-						error?.response?.data ?? error?.message ?? '',
-					),
-				}
-			} finally {
-				this.running = { ...this.running, [operation.key]: false }
-			}
-			this.results = { ...this.results, [operation.key]: result }
+			return body
 		},
 	},
 }

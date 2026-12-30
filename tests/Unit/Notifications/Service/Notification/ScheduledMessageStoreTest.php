@@ -30,11 +30,10 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStore::class)]
 class ScheduledMessageStoreTest extends TestCase {
 
 	/**

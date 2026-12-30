@@ -41,6 +41,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
@@ -209,4 +210,34 @@ class ScheduledMessagePolicyTest extends TestCase {
 		$this->assertSame('<abc@example.org>', $after['messageId']);
 		$this->assertSame('', $after['lastError']);
 	}//end testASuccessRecordsTheMessageIdAndClearsTheError()
+
+	public function testAFutureSendAtIsAnsweredInUtc(): void {
+		$now    = new DateTimeImmutable('2026-11-16T07:00:00+00:00');
+		$sendAt = $this->policy->futureSendAt('2026-11-16T09:30:00+01:00', $now);
+
+		$this->assertSame('2026-11-16T08:30:00+00:00', $sendAt->format(DATE_ATOM));
+	}//end testAFutureSendAtIsAnsweredInUtc()
+
+	/**
+	 * Requested moments that are refused, with the message the caller gets.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Cases.
+	 */
+	public static function refusedSendAts(): array {
+		$notADate = 'sendAt must be a date and time, such as 2026-11-16T08:00:00+01:00';
+		return [
+			'blank'          => ['  ', $notADate],
+			'not a date'     => ['next tuesday-ish', $notADate],
+			'exactly now'    => ['2026-11-16T07:00:00+00:00', 'sendAt must be in the future'],
+			'in the past'    => ['2026-11-15T23:59:59+00:00', 'sendAt must be in the future'],
+		];
+	}//end refusedSendAts()
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedSendAts')]
+	public function testASendAtThatIsNotAFutureMomentIsRefused(string $value, string $message): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
+
+		$this->policy->futureSendAt($value, new DateTimeImmutable('2026-11-16T07:00:00+00:00'));
+	}//end testASendAtThatIsNotAFutureMomentIsRefused()
 }//end class

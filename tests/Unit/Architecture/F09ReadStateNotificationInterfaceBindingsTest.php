@@ -110,7 +110,7 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 			return;
 		}
 
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
@@ -209,7 +209,7 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 	 */
 	public function testCoreBindsTheUnreadMarkerPortToItsReadState(): void {
 		$this->assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectUnreadMarkerInterface::class] ?? null);
-		$this->assertArrayNotHasKey(ObjectUnreadMarkerInterface::class, FlowWiring::BINDINGS);
+		$this->assertArrayNotHasKey(ObjectUnreadMarkerInterface::class, FlowWiring::bindings());
 		$this->assertContains(ObjectUnreadMarkerInterface::class, class_implements(ReadStateService::class));
 	}//end testCoreBindsTheUnreadMarkerPortToItsReadState()
 }//end class

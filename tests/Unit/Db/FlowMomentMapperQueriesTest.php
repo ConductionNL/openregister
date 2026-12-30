@@ -31,15 +31,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowMoment;
+use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowMomentMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\FlowMoment
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMomentMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
 final class FlowMomentMapperQueriesTest extends TestCase {
 
 	private const TABLE = 'openregister_flow_moments';
@@ -91,10 +93,10 @@ final class FlowMomentMapperQueriesTest extends TestCase {
 	}//end row()
 
 	public function testFindMomentMatchesFlowNodeAndObjectTogether(): void {
-		$this->assertSame(3, $this->mapper->findMoment('flow-a', 'escalate', 'obj-1')?->getId());
-		$this->assertSame(4, $this->mapper->findMoment('flow-b', 'remind', 'obj-1')?->getId());
-		$this->assertNull($this->mapper->findMoment('flow-b', 'escalate', 'obj-1'));
-		$this->assertNull($this->mapper->findMoment('flow-a', 'remind', 'obj-9'));
+		$this->assertSame(3, $this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-a', nodeId: 'escalate'), 'obj-1')?->getId());
+		$this->assertSame(4, $this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-b', nodeId: 'remind'), 'obj-1')?->getId());
+		$this->assertNull($this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-b', nodeId: 'escalate'), 'obj-1'));
+		$this->assertNull($this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-a', nodeId: 'remind'), 'obj-9'));
 	}//end testFindMomentMatchesFlowNodeAndObjectTogether()
 
 	public function testFindDueReadsUnfiredMomentsUpToNowOldestFirst(): void {
@@ -112,7 +114,7 @@ final class FlowMomentMapperQueriesTest extends TestCase {
 	}//end testFindDueStopsAtTheLimit()
 
 	public function testAMomentIsClaimedOnceAndMarkedSkippedWhenAsked(): void {
-		$moment = $this->mapper->findMoment('flow-a', 'remind', 'obj-1');
+		$moment = $this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-a', nodeId: 'remind'), 'obj-1');
 
 		$this->assertTrue($this->mapper->claimSkipped($moment, new DateTime('2026-12-05 12:00:00')));
 		$this->assertFalse($this->mapper->claim($moment, new DateTime('2026-12-05 12:05:00')), 'a second claim finds it fired');
@@ -124,13 +126,13 @@ final class FlowMomentMapperQueriesTest extends TestCase {
 	}//end testAMomentIsClaimedOnceAndMarkedSkippedWhenAsked()
 
 	public function testAClaimWithoutSkipLeavesTheMomentNotSkipped(): void {
-		$this->assertTrue($this->mapper->claim($this->mapper->findMoment('flow-a', 'remind', 'obj-2'), new DateTime('2026-12-05')));
+		$this->assertTrue($this->mapper->claim($this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-a', nodeId: 'remind'), 'obj-2'), new DateTime('2026-12-05')));
 
 		$this->assertSame(0, (int) $this->row(2)['skipped']);
 	}//end testAClaimWithoutSkipLeavesTheMomentNotSkipped()
 
 	public function testRecordRunStoresTheRunOnThatMomentOnly(): void {
-		$this->mapper->recordRun($this->mapper->findMoment('flow-a', 'remind', 'obj-1'), 'run-new');
+		$this->mapper->recordRun($this->mapper->findMoment(new FlowMomentKey(flowUuid: 'flow-a', nodeId: 'remind'), 'obj-1'), 'run-new');
 
 		$this->assertSame('run-new', $this->row(1)['run_uuid']);
 		$this->assertNull($this->row(3)['run_uuid']);

@@ -35,6 +35,27 @@ use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 interface SharePrincipalsInterface {
 
 	/**
+	 * The rich share list property.
+	 *
+	 * @var string
+	 */
+	public const PROP_SHARED_WITH = 'sharedWith';
+
+	/**
+	 * The derived user-principal list property.
+	 *
+	 * @var string
+	 */
+	public const PROP_SHARED_USERS = 'sharedUsers';
+
+	/**
+	 * The derived group-principal list property.
+	 *
+	 * @var string
+	 */
+	public const PROP_SHARED_GROUPS = 'sharedGroups';
+
+	/**
 	 * Recompute the derived principal lists on an object body.
 	 *
 	 * Call this on EVERY write. Any `sharedUsers` / `sharedGroups` the caller

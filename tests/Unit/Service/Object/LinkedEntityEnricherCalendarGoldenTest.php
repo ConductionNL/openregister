@@ -18,6 +18,8 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -26,10 +28,9 @@ use RuntimeException;
  * Pins what LinkedEntityEnricher returns for `_todos` and `_calendar` ids, and the
  * queries it runs for them, against fixtures/linked-entity-enricher-calendar-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\LinkedEntityEnricher
- * @uses \OCA\OpenRegister\Service\Object\LinkedEntityQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LinkedEntityEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LinkedEntityQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LinkedEntityEnricherCalendarGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/linked-entity-enricher-calendar-golden.json';

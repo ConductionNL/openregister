@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft;
 use OCA\OpenRegister\Service\Object\DraftOwner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetDraftSplitTest extends TestCase {
 
 	public function testDataWithoutSelfIsKeptWholeWithNoOwner(): void {

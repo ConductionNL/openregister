@@ -230,15 +230,12 @@ class DoriathApplicationRegistrar implements DoriathApplicationRegistrarInterfac
 		try {
 			// Admin-scoped in-process read; throws when the row no longer exists.
 			$applicationService->get($applicationId, '', true);
+			return true;
 		} catch (Throwable $e) {
-			$this->settings->logger->info(
-				sprintf('[DoriathApplicationRegistrar:%s] persisted application UUID is stale — re-registering', $appId),
-				['error' => $e->getMessage()]
-			);
+			$message = sprintf('[DoriathApplicationRegistrar:%s] persisted application UUID is stale — re-registering', $appId);
+			$this->settings->logger->info($message, ['error' => $e->getMessage()]);
 			return false;
 		}
-
-		return true;
 	}//end applicationExists()
 
 	/**

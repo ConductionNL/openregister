@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
@@ -51,101 +52,73 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\MoveObject
- * @covers \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses   \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\ObjectDeletingEvent
- * @uses   \OCA\OpenRegister\Event\ObjectLeavingEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses   \OCA\OpenRegister\Exception\HookStoppedException
- * @uses   \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- *
  * @spec openspec/specs/objects-crud/spec.md
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @uses   \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
- * @uses   \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
- * @uses   \OCA\OpenRegister\Db\MagicMapper\EmptyTables
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectLeavingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EmptyTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MoveObjectUpdateGuardsTest extends TestCase {
 
 	/**
@@ -239,11 +212,11 @@ class MoveObjectUpdateGuardsTest extends TestCase {
 
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->setConstructorArgs($this->mapperArguments(events: $events))
-			->onlyMethods(['ensureTableForRegisterSchema', 'getTableNameForRegisterSchema', 'saveObjectToRegisterSchemaTable', 'slugForMove', 'deleteObjectEntity'])
+			->onlyMethods(['ensureTableForRegisterSchema', 'getTableNameForRegisterSchema', 'saveObjectToRegisterSchemaTable', 'slugForMove', 'deleteObjectIn'])
 			->getMock();
 		$mapper->method('getTableNameForRegisterSchema')->willReturn('openregister_table_2_20');
 		$mapper->expects($this->exactly($writes))->method('saveObjectToRegisterSchemaTable');
-		$mapper->expects($this->exactly($writes))->method('deleteObjectEntity');
+		$mapper->expects($this->exactly($writes))->method('deleteObjectIn');
 
 		$valid = $this->createMock(ValidationResult::class);
 		$valid->method('isValid')->willReturn(true);

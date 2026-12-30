@@ -15,7 +15,7 @@
  * `/Info` reference; we reach in via Reflection to read the protected
  * `_pdf_trailer_object` property. Upstream PR target: add a public
  * `get_info_object()` accessor — until then, the Reflection access is
- * contained to this single class.
+ * contained to PdfMetadataObjects.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -44,7 +44,6 @@ use ddn\sapp\pdfvalue\PDFValueString;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 use Throwable;
 
 /**
@@ -128,17 +127,6 @@ class PdfMetadataSanitizer {
 	private const INFO_ACTION_KEEP  = 'keep';
 	private const INFO_ACTION_STRIP = 'strip';
 	private const INFO_ACTION_MASK  = 'mask';
-
-	/**
-	 * XMP namespace prefixes whose elements MUST be stripped.
-	 *
-	 * @var string[]
-	 */
-	private const XMP_NAMESPACES_TO_STRIP = [
-		'dc',
-		'xmp',
-		'pdf',
-	];
 
 	/**
 	 * Constructor.
@@ -244,7 +232,7 @@ class PdfMetadataSanitizer {
 	 */
 	private function reachInfoObject(PDFDoc $doc): ?\ddn\sapp\PDFObject {
 		try {
-			return $this->locateInfoObject(doc: $doc);
+			return (new PdfMetadataObjects(doc: $doc))->info();
 		} catch (Throwable $e) {
 			throw new PdfAnonymisationException(
 				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
@@ -266,7 +254,7 @@ class PdfMetadataSanitizer {
 	 */
 	private function stripXmp(PDFDoc $doc): bool {
 		try {
-			return $this->sanitizeXmp(doc: $doc);
+			return (new PdfMetadataObjects(doc: $doc))->stripXmp(sentinel: self::SENTINEL);
 		} catch (Throwable $e) {
 			throw new PdfAnonymisationException(
 				reason: PdfAnonymisationException::REASON_INTERNAL_ERROR,
@@ -288,7 +276,7 @@ class PdfMetadataSanitizer {
 		$stripped = 0;
 		foreach (self::INFO_FIELDS_TO_STRIP as $field) {
 			if (isset($infoValue[$field]) === true) {
-				$stripped += self::stripInfoField(infoValue: $infoValue, field: $field);
+				$stripped += self::stripInfoField(field: new PdfInfoField(info: $infoValue, name: $field));
 			}
 		}
 
@@ -314,7 +302,7 @@ class PdfMetadataSanitizer {
 
 		$changed = 0;
 		foreach ($keys as $field) {
-			$changed += $this->maskInfoField(infoValue: $infoValue, field: (string) $field, mask: $mask);
+			$changed += $this->maskInfoField(field: new PdfInfoField(info: $infoValue, name: (string) $field), mask: $mask);
 		}
 
 		return $changed;
@@ -345,30 +333,28 @@ class PdfMetadataSanitizer {
 	/**
 	 * Apply an anonymisation run to one /Info field.
 	 *
-	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
-	 * @param string         $field     The /Info key.
-	 * @param MetadataMask   $mask      The run's substitution map.
+	 * @param PdfInfoField $field The /Info entry, changed in place.
+	 * @param MetadataMask $mask  The run's substitution map.
 	 *
 	 * @return int 1 when the field was stripped, masked or removed, else 0.
 	 */
-	private function maskInfoField(PDFValue $infoValue, string $field, MetadataMask $mask): int {
-		return match (self::infoFieldAction(field: $field)) {
+	private function maskInfoField(PdfInfoField $field, MetadataMask $mask): int {
+		return match (self::infoFieldAction(field: $field->name)) {
 			self::INFO_ACTION_KEEP => 0,
-			self::INFO_ACTION_STRIP => self::stripInfoField(infoValue: $infoValue, field: $field),
-			default => self::maskInfoText(infoValue: $infoValue, field: $field, mask: $mask),
+			self::INFO_ACTION_STRIP => self::stripInfoField(field: $field),
+			default => self::maskInfoText(field: $field, mask: $mask),
 		};
 	}//end maskInfoField()
 
 	/**
 	 * Replace one /Info field with the sentinel.
 	 *
-	 * @param PDFValue $infoValue The /Info dictionary, changed in place.
-	 * @param string   $field     The /Info key.
+	 * @param PdfInfoField $field The /Info entry, changed in place.
 	 *
 	 * @return int Always 1: the field was stripped.
 	 */
-	private static function stripInfoField(PDFValue $infoValue, string $field): int {
-		$infoValue[$field] = new PDFValueString(self::SENTINEL);
+	private static function stripInfoField(PdfInfoField $field): int {
+		$field->replace(value: new PDFValueString(self::SENTINEL));
 		return 1;
 	}//end stripInfoField()
 
@@ -376,17 +362,16 @@ class PdfMetadataSanitizer {
 	 * Mask the text of one /Info field with the run's map; an entry that is
 	 * not text is removed and named on the mask.
 	 *
-	 * @param PDFValue     $infoValue The /Info dictionary, changed in place.
-	 * @param string       $field     The /Info key.
-	 * @param MetadataMask $mask      The run's substitution map.
+	 * @param PdfInfoField $field The /Info entry, changed in place.
+	 * @param MetadataMask $mask  The run's substitution map.
 	 *
 	 * @return int 1 when the field was masked or removed, 0 when the mask left it as it was.
 	 */
-	private static function maskInfoText(PDFValue $infoValue, string $field, MetadataMask $mask): int {
-		$text = PdfInfoText::read(value: $infoValue[$field]);
+	private static function maskInfoText(PdfInfoField $field, MetadataMask $mask): int {
+		$text = PdfInfoText::read(value: $field->value());
 		if ($text === null) {
-			$mask->noteUnmaskable(field: $field, reason: 'not a text string');
-			unset($infoValue[$field]);
+			$mask->noteUnmaskable(field: $field->name, reason: 'not a text string');
+			$field->remove();
 			return 1;
 		}
 
@@ -395,191 +380,7 @@ class PdfMetadataSanitizer {
 			return 0;
 		}
 
-		$infoValue[$field] = PdfInfoText::write(text: $masked);
+		$field->replace(value: PdfInfoText::write(text: $masked));
 		return 1;
 	}//end maskInfoText()
-
-	/**
-	 * Read the trailer dictionary.
-	 *
-	 * SAPP holds the trailer on a protected property. Until a public
-	 * accessor lands upstream we use Reflection — contained to this
-	 * method so the rest of the class reads naturally. Reflection
-	 * setAccessible() is a no-op since PHP 8.1; protected/private property
-	 * access is always allowed by getValue() now without explicit unlocking.
-	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 *
-	 * @return mixed The trailer object, or null when there is none.
-	 */
-	private function readTrailer(PDFDoc $doc): mixed {
-		$ref = new ReflectionClass(PDFDoc::class);
-		$property = $ref->getProperty('_pdf_trailer_object');
-		return $property->getValue($doc);
-	}//end readTrailer()
-
-	/**
-	 * Resolve an indirect reference to its object.
-	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 * @param mixed $reference The reference value (e.g. trailer /Info).
-	 *
-	 * @return \ddn\sapp\PDFObject|null The object, or null when the
-	 *                                  value references none or it is missing.
-	 */
-	private function referencedObject(PDFDoc $doc, mixed $reference): ?\ddn\sapp\PDFObject {
-		$oid = $reference->get_object_referenced();
-		if ($oid === false || is_array($oid) === true) {
-			return null;
-		}
-
-		$object = $doc->get_object(oid: (int)$oid);
-		if ($object === false) {
-			return null;
-		}
-
-		return $object;
-	}//end referencedObject()
-
-	/**
-	 * Resolve the /Info object reference from the trailer.
-	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 *
-	 * @return \ddn\sapp\PDFObject|null The /Info object, or null when
-	 *                                  the trailer doesn't reference one.
-	 */
-	private function locateInfoObject(PDFDoc $doc): ?\ddn\sapp\PDFObject {
-		$trailer = $this->readTrailer(doc: $doc);
-		if ($trailer === null || isset($trailer['Info']) === false) {
-			return null;
-		}
-
-		return $this->referencedObject(doc: $doc, reference: $trailer['Info']);
-	}//end locateInfoObject()
-
-	/**
-	 * Resolve the catalog (/Root) object from the trailer.
-	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 *
-	 * @return \ddn\sapp\PDFObject|null The catalog object, or null when absent.
-	 */
-	private function locateRootObject(PDFDoc $doc): ?\ddn\sapp\PDFObject {
-		$trailer = $this->readTrailer(doc: $doc);
-		if ($trailer === null || isset($trailer['Root']) === false) {
-			return null;
-		}
-
-		return $this->referencedObject(doc: $doc, reference: $trailer['Root']);
-	}//end locateRootObject()
-
-	/**
-	 * Resolve the catalog's /Metadata stream object.
-	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 *
-	 * @return \ddn\sapp\PDFObject|null The metadata object, or null when absent.
-	 */
-	private function locateMetadataObject(PDFDoc $doc): ?\ddn\sapp\PDFObject {
-		$rootObj = $this->locateRootObject(doc: $doc);
-		if ($rootObj === null) {
-			return null;
-		}
-
-		$rootValue = $rootObj->get_value();
-		if (isset($rootValue['Metadata']) === false) {
-			return null;
-		}
-
-		return $this->referencedObject(doc: $doc, reference: $rootValue['Metadata']);
-	}//end locateMetadataObject()
-
-	/**
-	 * Strip dc:* / xmp:* / pdf:* fields from the XMP /Metadata stream.
-	 *
-	 * Preserves custom namespaces (Conduction-internal workflow
-	 * metadata, government-template tags etc.). Returns true if a
-	 * mutation was performed.
-	 *
-	 * @param PDFDoc $doc The loaded PDF document.
-	 *
-	 * @return bool True when the XMP stream was mutated.
-	 */
-	private function sanitizeXmp(PDFDoc $doc): bool {
-		$metaObj = $this->locateMetadataObject(doc: $doc);
-		$xmp     = self::xmpPacket(metaObj: $metaObj);
-		if ($metaObj === null || $xmp === '') {
-			return false;
-		}
-
-		$strippedXmp = $this->stripXmpNamespaces(xmp: $xmp);
-		if ($strippedXmp === $xmp) {
-			return false;
-		}
-
-		$metaObj->set_stream(stream: $strippedXmp, raw: false);
-		$doc->add_object(pdf_object: $metaObj);
-		return true;
-	}//end sanitizeXmp()
-
-	/**
-	 * The decoded XMP packet of the /Metadata stream, or '' when there is none.
-	 *
-	 * @param \ddn\sapp\PDFObject|null $metaObj The /Metadata stream object.
-	 *
-	 * @return string The packet, or '' when absent.
-	 */
-	private static function xmpPacket(?\ddn\sapp\PDFObject $metaObj): string {
-		$xmp = $metaObj?->get_stream(raw: false);
-		if (is_string($xmp) === false) {
-			return '';
-		}
-
-		return $xmp;
-	}//end xmpPacket()
-
-	/**
-	 * Replace the element bodies of the stripped XMP namespaces with the sentinel.
-	 *
-	 * `<dc:Foo>...</dc:Foo>` / `<xmp:Foo>...</xmp:Foo>` / `<pdf:Foo>...</pdf:Foo>`
-	 * bodies become the sentinel; custom namespaces (e.g. `<wcm:foo>`) are
-	 * untouched.
-	 *
-	 * @param string $xmp The XMP packet.
-	 *
-	 * @return string The stripped packet, or the original on a PCRE failure.
-	 */
-	private function stripXmpNamespaces(string $xmp): string {
-		$stripped = $xmp;
-		foreach (self::XMP_NAMESPACES_TO_STRIP as $prefix) {
-			$stripped = self::stripXmpNamespace(xmp: $stripped, namespacePrefix: $prefix);
-			if ($stripped === null) {
-				// PCRE failure — fall back to the original. The /Info
-				// strip above already removed the bulk of PII; XMP
-				// stripping is a defence-in-depth measure.
-				return $xmp;
-			}
-		}
-
-		return $stripped;
-	}//end stripXmpNamespaces()
-
-	/**
-	 * Replace the element bodies of one XMP namespace with the sentinel.
-	 *
-	 * @param string $xmp             The XMP packet.
-	 * @param string $namespacePrefix The namespace prefix.
-	 *
-	 * @return string|null The packet, or null on a PCRE failure.
-	 */
-	private static function stripXmpNamespace(string $xmp, string $namespacePrefix): ?string {
-		// Self-closing tags: `<dc:foo/>` — leave as-is (no body to strip).
-		// Open-close pair: `<dc:foo>...</dc:foo>` — replace inner text.
-		$quoted  = preg_quote($namespacePrefix, '#');
-		$pattern = sprintf('#<%s:([A-Za-z][A-Za-z0-9_-]*)([^/>]*)>.*?</%s:\1>#s', $quoted, $quoted);
-		$body    = htmlspecialchars(self::SENTINEL, ENT_XML1, 'UTF-8');
-
-		return preg_replace(pattern: $pattern, replacement: '<' . $namespacePrefix . ':\1\2>' . $body . '</' . $namespacePrefix . ':\1>', subject: $xmp);
-	}//end stripXmpNamespace()
 }//end class

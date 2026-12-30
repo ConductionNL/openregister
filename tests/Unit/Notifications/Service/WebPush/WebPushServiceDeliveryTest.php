@@ -26,15 +26,15 @@ use OCA\OpenRegister\Notifications\Db\PushSubscriptionMapper;
 use OCA\OpenRegister\Notifications\Service\WebPush\WebPushService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\WebPush\WebPushService
- * @uses   \OCA\OpenRegister\Notifications\Db\PushSubscription
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\WebPush\WebPushService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\PushSubscription::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class WebPushServiceDeliveryTest extends TestCase {
 
 	/** @var PushSubscriptionMapper&MockObject */

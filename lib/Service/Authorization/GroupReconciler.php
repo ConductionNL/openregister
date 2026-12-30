@@ -58,21 +58,27 @@ class GroupReconciler implements GroupReconcilerInterface {
 	public const DECLARED_GROUPS_PREFIX = 'declared_groups_';
 
 	/**
+	 * Declared-group extraction. It holds no state, so the reconciler builds it.
+	 *
+	 * @var RbacGroupCollector
+	 */
+	private readonly RbacGroupCollector $collector;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GroupDeclarationSources $sources Live registers, live schemas and stored declarations.
-	 * @param RbacGroupCollector $collector Declared-group extraction.
 	 * @param GroupProvisioner $provisioner Create-only group provisioning.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param GroupRightsReconciler|null $rightsReconciler Restores product-owned groups' rights (REQ-RAH-003); null skips that.
 	 */
 	public function __construct(
 		private readonly GroupDeclarationSources $sources,
-		private readonly RbacGroupCollector $collector,
 		private readonly GroupProvisioner $provisioner,
 		private readonly LoggerInterface $logger,
 		private readonly ?GroupRightsReconciler $rightsReconciler = null,
 	) {
+		$this->collector = new RbacGroupCollector();
 	}//end __construct()
 
 	/**

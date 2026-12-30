@@ -24,20 +24,21 @@ use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The viewer filter (applyViewer through findAllFlows), findScheduled, findByUuid,
  * findDeclared and findWithRetentionOverride.
- *
- * @covers \OCA\OpenRegister\Db\FlowMapper
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Db\Flow\FlowShares
- * @uses   \OCA\OpenRegister\Db\Flow\FlowViewer
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
 final class FlowMapperViewerAndScheduleTest extends TestCase {
 	use RecordsQueries;
 

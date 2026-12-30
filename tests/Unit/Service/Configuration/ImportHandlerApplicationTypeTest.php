@@ -37,6 +37,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
+use OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport;
+use OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate;
 use OCA\OpenRegister\Service\ObjectService;
@@ -119,7 +121,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Invoke the private autoCreateRegisterIfApplication helper.
+	 * Run the application register step of an app import (ApplicationRegisterImport::apply).
 	 *
 	 * @param array $data OAS document.
 	 * @param string $appId App identifier.
@@ -134,16 +136,13 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		Configuration $configuration,
 		array &$result,
 	): void {
-		$ref = new ReflectionClass($this->handler);
-		$method = $ref->getMethod('autoCreateRegisterIfApplication');
-		$method->setAccessible(true);
-
-		// Reflection cannot pass a non-array by reference through invokeArgs in
-		// a way that mutates the caller; use the underlying closure binding to
-		// preserve pass-by-reference semantics for $result.
-		$closure = $method->getClosure($this->handler);
+		$import = new ApplicationRegisterImport(
+			store: new ApplicationRegisterStore(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $this->logger),
+			configurationMapper: $this->configurationMapper,
+			logger: $this->logger
+		);
 		$update = new ImportedConfigurationUpdate(configuration: $configuration, result: ['schemas' => $schemas] + $result);
-		$closure(new AppImport(appId: $appId, data: $data, version: '1.0.0', force: false), $update);
+		$import->apply(import: new AppImport(appId: $appId, data: $data, version: '1.0.0', force: false), update: $update, magicMapper: null);
 		$result = array_diff_key($update->result, ['schemas' => true]);
 
 	}//end invokeAutoCreate()

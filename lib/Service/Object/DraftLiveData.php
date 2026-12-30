@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTime;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use Symfony\Component\Uid\Uuid;
 
 final class DraftLiveData {
@@ -63,12 +64,8 @@ final class DraftLiveData {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
 	 */
 	public function newDraft(NewDraft $new, string $key): DraftVersion {
-		$now = new DateTime();
-		$draft = new DraftVersion();
-		$draft->setUuid(Uuid::v4()->toRfc4122());
-		$draft->setObjectUuid((string) $this->object->getUuid());
-		$draft->setObjectRegister($this->idOrNull(value: $this->object->getRegister()));
-		$draft->setObjectSchema($this->idOrNull(value: $this->object->getSchema()));
+		$now   = new DateTime();
+		$draft = $this->objectDraft();
 		$draft->setDraftKey($key);
 		$draft->setName(trim($new->name));
 		if (trim($new->name) === '') {
@@ -76,13 +73,42 @@ final class DraftLiveData {
 		}
 
 		$draft->setCreatedBy($new->actor);
-		$draft->setBaseVersion($this->idOrNull(value: $this->object->getVersion()));
 		$draft->setDelta($this->delta(changes: $new->changes));
 		$draft->setCreated($now);
 		$draft->setUpdated($now);
 
 		return $draft;
 	}//end newDraft()
+
+	/**
+	 * A fresh draft tied to the object: a new uuid, the object's ids and the version it starts from.
+	 *
+	 * @return DraftVersion The draft, without key, name, delta or times.
+	 */
+	private function objectDraft(): DraftVersion {
+		$draft = new DraftVersion();
+		$draft->setUuid(Uuid::v4()->toRfc4122());
+		$draft->setObjectUuid((string) $this->object->getUuid());
+		$draft->setObjectRegister($this->idOrNull(value: $this->object->getRegister()));
+		$draft->setObjectSchema($this->idOrNull(value: $this->object->getSchema()));
+		$draft->setBaseVersion($this->idOrNull(value: $this->object->getVersion()));
+
+		return $draft;
+	}//end objectDraft()
+
+	/**
+	 * Apply further changes to a draft: its delta is rebuilt against the live object and its update time set.
+	 *
+	 * @param DraftVersion         $draft   The draft.
+	 * @param array<string, mixed> $changes The changed fields.
+	 *
+	 * @return void
+	 */
+	public function revise(DraftVersion $draft, array $changes): void {
+		$merged = array_replace(($draft->getDelta() ?? []), $changes);
+		$draft->setDelta($this->delta(changes: $merged));
+		$draft->setUpdated(new DateTime());
+	}//end revise()
 
 	/**
 	 * The fields of `changes` whose value differs from the live data.
@@ -100,7 +126,7 @@ final class DraftLiveData {
 		$delta = [];
 		foreach ($changes as $field => $value) {
 			$field = (string) $field;
-			if ($field === '' || $field[0] === '@' || in_array($field, ['id', 'uuid'], true) === true) {
+			if (self::isExcludedField(field: $field) === true) {
 				continue;
 			}
 
@@ -113,6 +139,18 @@ final class DraftLiveData {
 
 		return $delta;
 	}//end delta()
+
+	/**
+	 * Whether a field never enters a delta: empty, metadata (`@...`), `id` or `uuid`.
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return bool
+	 */
+	private static function isExcludedField(string $field): bool
+	{
+		return $field === '' || $field[0] === '@' || in_array($field, ['id', 'uuid'], true) === true;
+	}//end isExcludedField()
 
 	/**
 	 * The live data with a draft's delta laid over it.

@@ -35,14 +35,14 @@ final class FlowTimerSweepTimers {
 	 *
 	 * @param FlowTimerMapperInterface        $timers    The two timer range scans.
 	 * @param FlowTimerService       $service   Fires expiries and rungs.
-	 * @param WorkingCalendarService $calendars Reset once per pass so memoisation is per pass.
+	 * @param WorkingCalendarServiceInterface $calendars Reset once per pass so memoisation is per pass.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
 	public function __construct(
 		public readonly FlowTimerMapperInterface $timers,
 		public readonly FlowTimerService $service,
-		public readonly WorkingCalendarService $calendars,
+		public readonly WorkingCalendarServiceInterface $calendars,
 	) {
 	}//end __construct()
 }//end class

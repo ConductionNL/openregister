@@ -25,20 +25,22 @@ use OCA\OpenRegister\Service\Object\CascadingHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * Which nested objects the pre-validation cascade creates, and what it puts in their place.
- *
- * @covers \OCA\OpenRegister\Service\Object\CascadingHandler
- * @covers \OCA\OpenRegister\Service\Object\CascadeCreator
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\CascadeTarget
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeSaves::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\CascadeCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 class CascadingHandlerPreValidationGoldenTest extends TestCase {
 
 	private const UUID_A = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';

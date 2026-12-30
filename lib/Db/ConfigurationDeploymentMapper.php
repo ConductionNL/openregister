@@ -111,15 +111,12 @@ class ConfigurationDeploymentMapper extends QBMapper implements ConfigurationDep
 		$this->fillIdentity(deployment: $deployment);
 
 		$now = new DateTime();
-		if ($deployment->getDeployedAt() === null) {
-			$deployment->setDeployedAt($now);
-		}
+		$deployment->setDeployedAt($deployment->getDeployedAt() ?? $now);
 
 		$deployment->setCreated($now);
 		$deployment->setChangeCount(count($deployment->readChanges()));
 
 		return $this->insert(entity: $deployment);
-
 	}//end createFromArray()
 
 	/**

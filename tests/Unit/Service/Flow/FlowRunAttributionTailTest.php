@@ -47,6 +47,7 @@ class FlowRunAttributionTailTest extends TestCase {
 		return [
 			'no nodes stored' => [null],
 			'a schedule trigger whose config is not an object' => [[['id' => 'cron', 'type' => 'openregister.trigger-schedule', 'config' => 'every hour']]],
+			'nodes that are not objects' => [['openregister.trigger-schedule', null, 7]],
 		];
 	}//end undeclaringNodes()
 

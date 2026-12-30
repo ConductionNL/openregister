@@ -39,14 +39,28 @@ use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Story scenario "Other tenant's objects are absent", on a one-scan plan: jan of tenant A
  * selects every zaak and gets only tenant A's live objects and his own draft.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanExecutor
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanExecutor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Sort::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ResolvedScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanCompiler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanListLenses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
 final class PlanExecutorTest extends TestCase {
 
 	/**

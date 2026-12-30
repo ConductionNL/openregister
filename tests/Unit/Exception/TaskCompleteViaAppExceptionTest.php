@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\TaskCompleteViaAppException;
 use OCA\OpenRegister\Exception\TaskConflictException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see TaskCompleteViaAppException}.
- *
- * @covers \OCA\OpenRegister\Exception\TaskCompleteViaAppException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\TaskCompleteViaAppException::class)]
 class TaskCompleteViaAppExceptionTest extends TestCase {
 
 	/**

@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,17 +44,12 @@ use RuntimeException;
 
 /**
  * dispatch() of the messaging provider.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider
- * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses \OCA\OpenRegister\Exception\ProviderUnavailableException
- * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses \OCA\OpenRegister\Service\Integration\UpstreamRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 class MessageDispatchGoldenTest extends TestCase {
 
 	/**

@@ -25,6 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use DateTime;
 use OCA\OpenRegister\Controller\PermissionsAuditController;
 use OCA\OpenRegister\Controller\Support\PermissionsAuditMatrix;
+use OCA\OpenRegister\Controller\Support\PermissionsAuditDispatch;
+use OCA\OpenRegister\Controller\Support\PermissionsAuditRows;
+use OCA\OpenRegister\Controller\Support\PermissionsAuditStamp;
+use OCA\OpenRegister\Controller\Support\PermissionsAuditTrail;
 use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -91,6 +95,10 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ScopeAudit::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv::class)]
 #[UsesClass(DenyEntryMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditStamp::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditTrail::class)]
 class PermissionMatrixControllerTest extends TestCase {
 
 	/**
@@ -273,12 +281,20 @@ class PermissionMatrixControllerTest extends TestCase {
 			audit: new \OCA\OpenRegister\Service\Rbac\ScopeAudit(),
 			adminGate: new AdminGate(userSession: $session, groupManager: $groupManager),
 			matrix: new PermissionsAuditMatrix(
-				exporter: new PermissionMatrixExporter(catalogue: $catalogue),
-				subjects: new PermissionMatrixSubjects(groupManager: $groupManager, userManager: $userManager),
-				dispatcher: $dispatcher,
-				userSession: $session,
-				config: $config,
-				time: $time
+				rows: new PermissionsAuditRows(
+					exporter: new PermissionMatrixExporter(catalogue: $catalogue),
+					subjects: new PermissionMatrixSubjects(groupManager: $groupManager, userManager: $userManager)
+				),
+				audit: new PermissionsAuditTrail(
+					dispatch: new PermissionsAuditDispatch(
+						dispatcher: $dispatcher,
+						userSession: $session
+					),
+					stamp: new PermissionsAuditStamp(
+						config: $config,
+						time: $time
+					)
+				)
 			)
 		);
 	}//end controller()

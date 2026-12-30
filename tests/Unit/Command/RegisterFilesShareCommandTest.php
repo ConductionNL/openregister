@@ -23,6 +23,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,15 +34,15 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Switching a register's Files share on, off, or only re-checking it from the command line.
- *
- * @covers \OCA\OpenRegister\Command\RegisterFilesShareCommand
- * @uses   \OCA\OpenRegister\Service\File\RegisterFilesShare
- * @uses   \OCA\OpenRegister\Service\File\RegisterFilesSharePolicy
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
+#[CoversClass(\OCA\OpenRegister\Command\RegisterFilesShareCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShare::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesSharePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareCommandTest extends TestCase {
 
 	/**
@@ -108,10 +110,12 @@ class RegisterFilesShareCommandTest extends TestCase {
 
 		$share = new RegisterFilesShare(
 			folders: $folders,
-			schemas: $schemas,
-			appConfig: $appConfig,
+			refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+				schemas: $schemas,
+				appConfig: $appConfig,
+				groupManager: $groups
+			),
 			shareManager: $manager,
-			groupManager: $groups,
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
@@ -156,10 +160,12 @@ class RegisterFilesShareCommandTest extends TestCase {
 			registers: $this->registers,
 			share: new RegisterFilesShare(
 				folders: $this->createMock(FolderManagementHandler::class),
-				schemas: $this->createMock(SchemaMapper::class),
-				appConfig: $this->createMock(IAppConfig::class),
+				refusals: new \OCA\OpenRegister\Service\File\RegisterFilesShareRefusals(
+					schemas: $this->createMock(SchemaMapper::class),
+					appConfig: $this->createMock(IAppConfig::class),
+					groupManager: $this->createMock(IGroupManager::class)
+				),
 				shareManager: $this->createMock(IShareManager::class),
-				groupManager: $this->createMock(IGroupManager::class),
 				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
