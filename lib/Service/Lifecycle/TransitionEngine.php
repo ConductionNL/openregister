@@ -1188,20 +1188,21 @@ class TransitionEngine implements TransitionEngineInterface {
 			return [];
 		}
 
-		return $this->actionsFromAnnotation(annotation: $annotation, object: $object);
+		return $this->actionsFromAnnotation(annotation: $annotation, schema: $schema, object: $object);
 	}//end availableActions()
 
 	/**
 	 * The actions a lifecycle annotation offers on an object the caller may read.
 	 *
 	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
+	 * @param Schema               $schema     The object's schema, which the transitions' authorization is checked against.
 	 * @param ObjectEntity         $object     The object the actions are asked for.
 	 *
 	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function actionsFromAnnotation(array $annotation, ObjectEntity $object): array {
+	private function actionsFromAnnotation(array $annotation, Schema $schema, ObjectEntity $object): array {
 		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$transitions = (array)($annotation['transitions'] ?? []);
 
