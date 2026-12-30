@@ -663,3 +663,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T02:10:46Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:22:43Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:39:54Z ag-1 end ConductionNL/openregister#17037 coverage slice PR #21980; approved thematiq#4183, openregister#21969, #21901
+- 2026-12-30T02:39:54Z ag-1 run-end 38m reason:other: ladder reached the cleanup stream, reviews done, queue left only conflicts held by others stories:ConductionNL/openregister#17037
