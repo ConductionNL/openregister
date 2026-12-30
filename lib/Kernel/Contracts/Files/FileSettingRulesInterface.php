@@ -49,7 +49,7 @@ interface FileSettingRulesInterface {
 	 *
 	 * @return array{maxMembers: int, maxTotalBytes: int, maxRatio: int, maxDepth: int}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function archiveBounds(array $fileSettings): array;
 
@@ -58,7 +58,7 @@ interface FileSettingRulesInterface {
 	 *
 	 * @return array{maxMembers: int, maxTotalBytes: int, maxRatio: int, maxDepth: int}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function archiveDefaults(): array;
 

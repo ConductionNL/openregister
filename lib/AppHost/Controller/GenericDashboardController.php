@@ -57,7 +57,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Canonical Route Table
  */
 class GenericDashboardController extends Controller {
@@ -110,7 +110,7 @@ class GenericDashboardController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function provideFeatures(): void {
 		if ($this->settings === null || $this->initialState === null) {
@@ -162,7 +162,7 @@ class GenericDashboardController extends Controller {
 	 *
 	 * @return Response The public shell, the ordinary shell, or the login page.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-a-page-opens-without-a-session-only-when-the-app-declares-it-public-req-pub-001
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

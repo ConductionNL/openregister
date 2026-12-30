@@ -20,10 +20,10 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.2
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.2
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 class AuditQueryController extends Controller {
 	/**
@@ -137,7 +137,7 @@ class AuditQueryController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	public function query(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -157,9 +157,9 @@ class AuditQueryController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.2
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	public function export(): JSONResponse|DataDownloadResponse {
 		$denial = $this->requireAdmin();
@@ -222,7 +222,7 @@ class AuditQueryController extends Controller {
 	 *
 	 * @return string The CSV document (including header row).
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	private function buildCsvFromAuditEntries(array $entries): string {
 		$handle = fopen('php://temp', 'r+');
@@ -250,7 +250,7 @@ class AuditQueryController extends Controller {
 	 *
 	 * @return array<int, mixed> The cells, in CSV_COLUMNS order, made safe for a spreadsheet.
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	private static function csvRowFor(array $entry): array {
 		$row = [];

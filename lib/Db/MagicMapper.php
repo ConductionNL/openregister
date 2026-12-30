@@ -3015,7 +3015,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array The rows without it.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
-	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {

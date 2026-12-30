@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\TranslationStatusService;
@@ -247,7 +249,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	 */
 	private function renderedChildren(RenderObject $renderer, bool $rbac = true): array {
 		$entity = $this->object(self::PARENT, '1', ['name' => 'parent']);
-		$rendered = $renderer->renderEntity(entity: $entity, _extend: ['children'], _rbac: $rbac)->getObject();
+		$rendered = $renderer->render(entity: $entity, request: RenderRequest::nested(extend: ['children'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: $rbac)->getObject();
 
 		return array_map(static fn (array $child): string => $child['@self']['id'] ?? $child['id'], $rendered['children'] ?? []);
 	}

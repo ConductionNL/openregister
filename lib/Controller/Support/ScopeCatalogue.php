@@ -141,7 +141,7 @@ final class ScopeCatalogue {
 	 *
 	 * @return Schema|null The schema, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-rbac-department-role-matrix/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function schema(string $id): ?Schema {
 		try {

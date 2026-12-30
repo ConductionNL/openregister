@@ -87,28 +87,30 @@ class ConnectionRegistryReader {
 			config: ['limit' => $limit, 'sort' => $sort]
 		);
 
-		$rows = [];
-		foreach ($found as $row) {
-			$rows[] = $this->asArray(row: $row);
-		}
-
-		return array_values(array_filter($rows, 'is_array'));
+		return $this->asRows(found: $found);
 	}//end rows()
 
 	/**
-	 * One found object as an array; anything that is neither an array nor serialisable stays as it is.
+	 * The found objects as plain rows, dropping anything that is not an array once serialised.
 	 *
-	 * @param mixed $row The found object.
+	 * @param iterable<mixed> $found What the object lookup returned.
 	 *
-	 * @return mixed The array form, or the row unchanged.
+	 * @return array<int, array<string, mixed>> The rows.
 	 */
-	private function asArray(mixed $row): mixed {
-		if ($row instanceof JsonSerializable) {
-			return $row->jsonSerialize();
+	private function asRows(iterable $found): array {
+		$rows = [];
+		foreach ($found as $row) {
+			if ($row instanceof JsonSerializable) {
+				$row = $row->jsonSerialize();
+			}
+
+			if (is_array($row) === true) {
+				$rows[] = $row;
+			}
 		}
 
-		return $row;
-	}//end asArray()
+		return $rows;
+	}//end asRows()
 
 	/**
 	 * The connection registry's register.

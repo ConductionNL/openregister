@@ -205,7 +205,7 @@ final class SchemaMigrationActions {
 	 *
 	 * @return array<mixed> The warnings.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	private function renameWarnings(array $plan): array {
 		if ($this->domain->renameWarnings === null) {

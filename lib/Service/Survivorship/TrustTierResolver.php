@@ -37,7 +37,7 @@ use DateTimeImmutable;
  * Resolves the effective trust tier for an (entityType, attribute, sourceSystem)
  * tuple, honouring `effectiveFrom` versioning and freshness decay.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 class TrustTierResolver implements TrustTierResolverInterface {
 	/**
@@ -56,7 +56,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @return string|null The effective tier, or null when no row applies.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	#[\Override]
 	public function resolveTier(TierResolutionRun $run, array $trustRows): ?string {
@@ -175,7 +175,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @return string The (possibly stepped-down) tier.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	#[\Override]
 	public function applyFreshnessDecay(TierPosition $position, SourceFreshness $freshness): string {
@@ -225,7 +225,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @return string The stepped-down tier.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	#[\Override]
 	public function stepDown(string $tier, array $tierOrder): string {
@@ -246,7 +246,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @return int Rank (0 = weakest declared tier; -1 = unknown).
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	#[\Override]
 	public function tierRank(string $tier, array $tierOrder): int {

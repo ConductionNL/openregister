@@ -27,7 +27,7 @@ import '@conduction/nextcloud-vue/dist/esm/library-style.js'
 /**
  * Register translations and integrations, then mount the widget grid.
  *
- * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @spec openspec/specs/frontend-store-client-state/spec.md
  * @param {HTMLElement} el The dashboard tile to mount into
  * @return {object} The mounted app
  */

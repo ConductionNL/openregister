@@ -30,7 +30,7 @@ use OCA\OpenRegister\Listener\Support\SourceRecordChangeServices;
  * The reverse-FK index behind the source-record listener: how it is built,
  * cached, invalidated, and which declarations count.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 class SourceRecordChangeListenerIndexTest extends TestCase {
 

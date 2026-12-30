@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Configuration;
  * issue listing, the request each label sends, and the OR-merge of the
  * pages several labels return. Each wither returns a changed copy.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssueQuery {
 
@@ -72,7 +72,7 @@ final class GitHubIssueQuery {
 	 * @param string $owner The repository owner (validated by the caller).
 	 * @param string $repo  The repository name (validated by the caller).
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		public readonly string $owner,
@@ -89,7 +89,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function filteredBy(string $state, string $sort): self {
 		$copy = clone $this;
@@ -105,7 +105,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function pagedBy(int $perPage): self {
 		$copy = clone $this;
@@ -120,7 +120,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function withLabels(?array $labels): self {
 		$copy = clone $this;
@@ -139,7 +139,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return self The copy.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function withToken(string $token): self {
 		$copy = clone $this;
@@ -152,7 +152,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return array<int, string> The labels.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function labels(): array {
 		return $this->labels;
@@ -165,7 +165,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return string The URL.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function url(string $apiBase): string {
 		return $apiBase . '/repos/' . rawurlencode($this->owner) . '/' . rawurlencode($this->repo) . '/issues';
@@ -178,7 +178,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return array{query: array<string, mixed>, headers: array<string, string>} The request options.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function requestOptions(?string $label): array {
 		return [
@@ -233,7 +233,7 @@ final class GitHubIssueQuery {
 	 *
 	 * @return array<int, array> The merged issues.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function merge(array $pages): array {
 		$items = array_values($this->firstByNumber(pages: $pages));
