@@ -1,5 +1,6 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/openregister#22340  # FIRST (Ruben 30 Dec: land the test-coverage promotion like the refactoring one). Approved at be998904 by cb; ClaudiaCode's CHANGES_REQUESTED at c7da4f0b is stale and still blocks: a cc worker re-reviews head be998904 by its parts (promo-check) and approves if green
 ConductionNL/integriq#5995  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/buildiq#2924  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/keepiq#3110  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
@@ -8,7 +9,6 @@ ConductionNL/pipelinq#6604  # snapshot promotion (Ruben 30 Dec): review by its p
 ConductionNL/hermiq#3080  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#22639  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/launchpad#5310  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/openregister#22340  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/filinq#3450  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/filinq#3441  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#21826  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
