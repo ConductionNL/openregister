@@ -1740,3 +1740,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T15:42:10Z jc-1 run-end 27m reason:other: review queue empty, coverage slices opened, remaining scenarios of the three stories do not match the code (named in story comments) stories:ConductionNL/pipelinq#6585,ConductionNL/shillinq#5107,ConductionNL/dossiq#11015
 - 2026-12-30T15:32:22Z jc-2 start
 2026-12-30T15:46:46Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:25:54Z jc-4 end reviews: approved keepiq#3103 openregister#22622 hermiq#3127 hermiq#3126 learniq#4371 learniq#4370 versioniq#1569 openregister#22639 launchpad#5283 launchpad#5286 pipelinq#6581 pipelinq#6583 openregister#22246 openregister#22243 openregister#22584 openregister#22582 buildiq#2923 openregister#22583 openregister#22664 openregister#22663 openregister#22665; keepiq#3102 (342 files) released unreviewed after auto mode refused the post
+- 2026-12-30T16:25:54Z jc-4 run-end 40m reason:other: review queue worked, keepiq#3102 too large to read in full stories:none
