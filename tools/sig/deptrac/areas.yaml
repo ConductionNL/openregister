@@ -8532,6 +8532,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/NoteMetadata[.]php$'
         - type: directory
+          value: 'lib/Files/Service/NoteObjectSweep[.]php$'
+        - type: directory
           value: 'lib/Files/Service/NotePoster[.]php$'
         - type: directory
           value: 'lib/Files/Service/NoteReplies[.]php$'

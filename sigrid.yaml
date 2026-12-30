@@ -4287,6 +4287,7 @@ components:
       - ".*/lib/Files/Service/NoteExternalId[.]php"
       - ".*/lib/Files/Service/NoteLockService[.]php"
       - ".*/lib/Files/Service/NoteMetadata[.]php"
+      - ".*/lib/Files/Service/NoteObjectSweep[.]php"
       - ".*/lib/Files/Service/NotePoster[.]php"
       - ".*/lib/Files/Service/NoteReplies[.]php"
       - ".*/lib/Files/Service/NoteService[.]php"
