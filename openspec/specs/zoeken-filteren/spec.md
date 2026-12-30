@@ -1181,6 +1181,7 @@ Matching terms in search results MUST be visually highlightable. The database ba
 The system MUST support Dutch language search capabilities. Stemming and stop-word analysis are not provided (they were Solr-only). The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
 
 #### Scenario: Case-insensitive diacritics in database backend
+- @e2e exclude a query-building rule with no screen of its own (a search term matches a string property with ILIKE on PostgreSQL and LOWER() on both sides of LIKE on MariaDB); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerTest::testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms
 - **GIVEN** the database search backend
 - **AND** an object has location `Cafe de Flore` (without accent)
 - **WHEN** the user searches for `cafe`
