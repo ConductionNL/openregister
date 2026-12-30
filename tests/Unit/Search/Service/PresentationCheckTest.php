@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use OCA\OpenRegister\Search\Service\PresentationCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reading declared presentation values by "section.key" path.
- *
- * @covers \OCA\OpenRegister\Search\Service\PresentationCheck
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\PresentationCheck::class)]
 class PresentationCheckTest extends TestCase {
 
 	/**

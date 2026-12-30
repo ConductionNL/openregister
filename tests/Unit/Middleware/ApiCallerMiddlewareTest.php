@@ -17,6 +17,7 @@ use OCA\OpenRegister\Middleware\Support\ApiCallerServices;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
 use OCA\OpenRegister\Service\ApiCaller\CallerPolicy;
+use OCA\OpenRegister\Middleware\Exception\CallerRefusedException;
 use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle;
@@ -149,5 +150,73 @@ final class ApiCallerMiddlewareTest extends TestCase {
 		$middleware->beforeController(null, 'index');
 		$response = new Response();
 		$this->assertSame($response, $middleware->afterController(null, 'index', $response));
+	}
+
+	/**
+	 * A caller over its ceiling is refused with 429, naming the window its ceiling sets, or 60 seconds when it sets none.
+	 *
+	 * @return void
+	 */
+	public function testACallerOverItsCeilingIsRefusedWithItsWindow(): void {
+		$this->assertSame(3600, $this->overCeilingBody(ceiling: ['limit' => 5, 'windowSeconds' => 3600])['windowSeconds']);
+		$body = $this->overCeilingBody(ceiling: null);
+		$this->assertSame(60, $body['windowSeconds']);
+		$this->assertSame(5, $body['limit']);
+		$this->assertSame(0, $body['remaining']);
+	}
+
+	public function testACallerWithinItsCeilingPasses(): void {
+		$limiter = $this->createMock(CallerRateLimiter::class);
+		$limiter->method('consume')->willReturn(['allowed' => true, 'limit' => 5, 'remaining' => 4, 'resetAt' => time() + 60]);
+		$policy = $this->createMock(CallerPolicy::class);
+		$policy->method('allowsAddress')->willReturn(true);
+		$policy->expects($this->never())->method('limitFor');
+
+		$this->middlewareFor(limiter: $limiter, policy: $policy)->beforeController(null, 'index');
+	}
+
+	/**
+	 * The refusal body of a call the limiter refuses, under the given ceiling.
+	 *
+	 * @param array|null $ceiling What the policy holds for the caller.
+	 *
+	 * @return array The refusal's JSON body.
+	 */
+	private function overCeilingBody(?array $ceiling): array {
+		$limiter = $this->createMock(CallerRateLimiter::class);
+		$limiter->method('consume')->willReturn(['allowed' => false, 'limit' => 5, 'remaining' => 0, 'resetAt' => time() + 60]);
+		$policy = $this->createMock(CallerPolicy::class);
+		$policy->method('allowsAddress')->willReturn(true);
+		$policy->method('limitFor')->with('leverancier')->willReturn($ceiling);
+
+		$middleware = $this->middlewareFor(limiter: $limiter, policy: $policy);
+		try {
+			$middleware->beforeController(null, 'index');
+		} catch (CallerRefusedException $refused) {
+			$response = $middleware->afterException(null, 'index', $refused);
+			$this->assertSame(429, $response->getStatus());
+
+			return $response->getData();
+		}
+
+		$this->fail('A caller over its ceiling must be refused.');
+	}
+
+	/**
+	 * A middleware over an API request from caller `leverancier`.
+	 *
+	 * @param CallerRateLimiter $limiter The limiter.
+	 * @param CallerPolicy      $policy  The policy.
+	 *
+	 * @return ApiCallerMiddleware
+	 */
+	private function middlewareFor(CallerRateLimiter $limiter, CallerPolicy $policy): ApiCallerMiddleware {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getPathInfo')->willReturn('/api/objects/zaken/zaak');
+		$request->method('getRemoteAddress')->willReturn('10.0.0.9');
+		$recorder = $this->createMock(ApiCallRecorder::class);
+		$recorder->method('principal')->willReturn('leverancier');
+
+		return new ApiCallerMiddleware($request, new ApiCallerServices($recorder, $this->createMock(ApiVersionsInterface::class)), $limiter, $policy);
 	}
 }

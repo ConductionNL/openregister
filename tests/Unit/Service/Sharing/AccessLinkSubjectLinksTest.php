@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 use DateTime;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectLinks;
 use PHPUnit\Framework\MockObject\MockObject;

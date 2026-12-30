@@ -1,0 +1,39 @@
+{
+    "app": {
+        "mode": [
+            "required"
+        ],
+        "description": "The owning application id, exactly as it appears in the schema's `application` column (for example `filinq`). Scoping is mandatory: it is what stops this command reaching a same-slug schema another app owns."
+    },
+    "slug": {
+        "mode": [
+            "required",
+            "array"
+        ],
+        "description": "A retired schema slug. Repeat the option to prune several."
+    },
+    "apply": {
+        "mode": [
+            "none"
+        ],
+        "description": "Actually delete. Without this flag the command reports what it WOULD delete."
+    },
+    "force": {
+        "mode": [
+            "none"
+        ],
+        "description": "Also delete a schema that still owns objects. DANGEROUS: it drops those objects. Has no effect without --apply."
+    },
+    "force-archival": {
+        "mode": [
+            "none"
+        ],
+        "description": "Also delete a schema declaring x-openregister-archival, destroying records the operator may be legally required to retain. Deliberately separate from --force: an operator pruning a retired schema that happens to hold a few leftover rows has said nothing about retained records, and this flag is where they say it. Requires --force and --apply."
+    },
+    "force-kept-rows": {
+        "mode": [
+            "none"
+        ],
+        "description": "Also delete a schema holding frozen, archived or locked rows, or rows of a register that no longer exists. Deliberately separate from --force, and written to the audit trail as a forced removal. Requires --force and --apply."
+    }
+}

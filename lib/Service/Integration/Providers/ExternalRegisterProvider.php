@@ -55,36 +55,11 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	public const ID = 'external-register';
 
 	/**
-	 * What a placement of this leaf declares.
+	 * What a placement of this leaf declares, as a JSON Schema in a file beside this provider.
 	 *
-	 * @var array<string, mixed>
+	 * @var string
 	 */
-	public const PLACEMENT_SCHEMA = [
-		'type' => 'object',
-		'required' => ['schema', 'key'],
-		'additionalProperties' => false,
-		'properties' => [
-			'register' => [
-				'type' => 'string',
-				'description' => 'The register of the sourced schema; the host object\'s register when absent.',
-			],
-			'schema' => [
-				'type' => 'string',
-				'minLength' => 1,
-				'description' => 'The sourced schema (x-openregister-object-source) whose record is shown.',
-			],
-			'key' => [
-				'type' => 'string',
-				'minLength' => 1,
-				'description' => 'The host object\'s property holding the key, as a dot path.',
-			],
-			'display' => [
-				'type' => 'array',
-				'items' => ['type' => 'string', 'minLength' => 1],
-				'description' => 'The record fields to show, in this order; all of them when absent.',
-			],
-		],
-	];
+	private const PLACEMENT_SCHEMA_FILE = __DIR__ . '/external-register-placement-schema.json';
 
 	/**
 	 * Constructor.
@@ -99,6 +74,18 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
+
+	/**
+	 * What a placement of this leaf declares: the sourced schema, the host property
+	 * holding the key, and optionally the register and the fields to show.
+	 *
+	 * @return array<string, mixed> The placement's JSON Schema.
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md
+	 */
+	public static function placementSchema(): array {
+		return json_decode((string) file_get_contents(self::PLACEMENT_SCHEMA_FILE), true, 8, JSON_THROW_ON_ERROR);
+	}//end placementSchema()
 
 	/**
 	 * {@inheritDoc}

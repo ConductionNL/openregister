@@ -25,7 +25,7 @@ use OCP\Files\File;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\IPreview;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PreviewDimensionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\PreviewDimensionsInterface;
 
 /**
  * Handles file preview and thumbnail generation.

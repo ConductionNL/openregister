@@ -121,7 +121,7 @@ class FlowTriggerIndexSlugNormalisationTest extends TestCase {
 
 		return new FlowTriggerIndex(
 			$mapper,
-			new FlowTriggerSources(new FlowTriggerDerivation(), new FlowTriggerSlugs(new RegisterScopedSchemaResolver($registers, $schemas), new NullLogger()), $published),
+			new FlowTriggerSources(new FlowTriggerSlugs(new RegisterScopedSchemaResolver($registers, $schemas), new NullLogger()), $published),
 			new NullLogger()
 		);
 	}

@@ -29,7 +29,7 @@ class EmailServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->emailLinkMapper = $this->getMockBuilder(EmailLinkMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findByObjectUuid', 'countByObjectUuid', 'findBySender', 'findByObjectAndMessage', 'deleteByObjectUuid', 'insert', 'delete', 'find'])
+			->onlyMethods(['findByObject', 'countByObjectUuid', 'findBySender', 'findByObjectAndMessage', 'deleteByObjectUuid', 'insert', 'delete', 'find'])
 			->getMock();
 		$this->appManager = $this->createMock(IAppManager::class);
 		$this->db = $this->createMock(IDBConnection::class);
@@ -68,7 +68,7 @@ class EmailServiceTest extends TestCase {
 		$link->setObjectUuid('abc-123');
 		$link->setSubject('Test');
 
-		$this->emailLinkMapper->method('findByObjectUuid')->with('abc-123', 10, 0)->willReturn([$link]);
+		$this->emailLinkMapper->method('findByObject')->with('abc-123', new ListQuery(limit: 10, offset: 0))->willReturn([$link]);
 		$this->emailLinkMapper->method('countByObjectUuid')->with('abc-123')->willReturn(1);
 
 		$result = $this->service->getEmailsForObject('abc-123', new ListQuery(limit: 10, offset: 0));
@@ -79,7 +79,7 @@ class EmailServiceTest extends TestCase {
 	}
 
 	public function testGetEmailsForObjectReturnsEmpty(): void {
-		$this->emailLinkMapper->method('findByObjectUuid')->willReturn([]);
+		$this->emailLinkMapper->method('findByObject')->willReturn([]);
 		$this->emailLinkMapper->method('countByObjectUuid')->willReturn(0);
 
 		$result = $this->service->getEmailsForObject('nonexistent');

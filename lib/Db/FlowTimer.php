@@ -529,7 +529,7 @@ class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface {
 	 * Constructor: declares the column types.
 	 */
 	public function __construct() {
-		foreach (FlowTimerFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowTimerFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

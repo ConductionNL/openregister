@@ -45,7 +45,7 @@ class LifecycleFinalStateResolverSchemaTest extends TestCase {
 		$row->setObject(['isFinal' => true]);
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
 		$objects->expects($this->once())
-			->method('findAcrossAllSources')
+			->method('findAcross')
 			->willReturn(['object' => $row, 'schema' => null, 'register' => null]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())

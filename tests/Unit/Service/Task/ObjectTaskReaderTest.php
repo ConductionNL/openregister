@@ -30,16 +30,17 @@ use OCA\OpenRegister\Contract\ObjectTaskRecord;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\ObjectTaskReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The published read: a delegated decision, a direct one, an open step, and no tasks.
- *
- * @covers \OCA\OpenRegister\Service\Task\ObjectTaskReader
- * @covers \OCA\OpenRegister\Contract\ObjectTaskRecord
- * @uses \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\ObjectTaskReader::class)]
+#[CoversClass(\OCA\OpenRegister\Contract\ObjectTaskRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class ObjectTaskReaderTest extends TestCase {
 
 	private TaskMapper&MockObject $mapper;
