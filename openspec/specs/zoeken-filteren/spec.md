@@ -765,6 +765,7 @@ The flag MUST be exposed at the `SearchBackendInterface` seam so alternate backe
 - THEN the response MUST include every object whose chunk `text_content` contains the query as a substring,
 - AND the response ordering MAY differ from the PostgreSQL `ts_rank` ordering,
 - AND the response MUST NOT error or return HTTP 500.
+- @e2e exclude a search-backend rule with no screen of its own; covered by Db\ChunkMapperKeywordSearchTest::testSearchByKeywordUnrankedFallbackRunsLikeQueryOnMariaDbWhenRequested and ::testSearchByKeywordUnrankedFallbackDegradesGracefullyOnQueryFailure (phpunit)
 
 ### Requirement: Chunk hits are mapped back to their owning object (ZKN-CONTENT-002)
 
