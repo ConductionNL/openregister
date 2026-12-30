@@ -1622,3 +1622,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 2026-12-30T11:14:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:25:33Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:31:43Z jc-1 end ConductionNL/openregister#22278 PR #22428 schema-import re-import scenario names its two tests
+- 2026-12-30T11:31:43Z jc-1 run-end 20m reason:other: remaining coverage scenarios in story are not built or need a stack; one slice PR opened stories:ConductionNL/openregister#22278
