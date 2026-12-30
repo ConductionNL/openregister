@@ -351,7 +351,7 @@ class ExampleSetCatalogueTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wilgenboom-example-set/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	public function testTheShippedWilgenboomSetCreatesNoAccounts(): void {
 		$this->apps['openregister'] = dirname(__DIR__, 4);

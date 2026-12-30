@@ -42,7 +42,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Handoff;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\HandoffExecutedEvent;
 use OCA\OpenRegister\Event\HandoffExecutedSource;
@@ -372,30 +371,37 @@ class HandoffService implements HandoffServiceInterface {
 			return $this->parking->park(plan: $plan);
 		}
 
-		$targetRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $provider);
-		if ($targetRegister === null) {
+		$handoff = $this->createTarget(plan: $plan, provider: $provider);
+		if ($handoff === null) {
 			// An orphaned provider schema cannot receive objects — same degradation path.
 			return $this->parking->park(plan: $plan);
 		}
-
-		// 4. RBAC pre-check: create on the resolved target schema, as the caller — typed 403 before any write.
-		$this->objects->permissionHandler->checkPermission(schema: $provider, action: 'create');
-
-		$handoff = $this->createTarget(plan: $plan, provider: $provider, targetRegister: $targetRegister);
 
 		return $this->completeRun(run: $handoff);
 	}//end run()
 
 	/**
-	 * Create the target object from the evaluated mapping (steps 5 and 6a of {@see self::run()}).
+	 * Create the target object in the provider schema's register (steps 4 to 6a of {@see self::run()}).
 	 *
-	 * @param HandoffPlan $plan           The plan.
-	 * @param Schema      $provider       The resolved provider schema.
-	 * @param Register    $targetRegister The register of the provider schema.
+	 * The caller's create permission on the provider schema is checked once its
+	 * register is known and before any write, so a refusal is a typed 403.
 	 *
-	 * @return HandoffRun The plan and the created target object.
+	 * @param HandoffPlan $plan     The plan.
+	 * @param Schema      $provider The resolved provider schema.
+	 *
+	 * @return HandoffRun|null The plan and the created target object; null when the provider schema has no register.
+	 *
+	 * @throws NotAuthorizedException When the caller may not create on the provider schema.
 	 */
-	private function createTarget(HandoffPlan $plan, Schema $provider, Register $targetRegister): HandoffRun {
+	private function createTarget(HandoffPlan $plan, Schema $provider): ?HandoffRun {
+		$targetRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $provider);
+		if ($targetRegister === null) {
+			return null;
+		}
+
+		// 4. RBAC pre-check: create on the resolved target schema, as the caller — typed 403 before any write.
+		$this->objects->permissionHandler->checkPermission(schema: $provider, action: 'create');
+
 		// 5. Evaluate the mapping and translate contract fields → provider properties via the binding.
 		$targetData = $this->targetData(plan: $plan, provider: $provider);
 

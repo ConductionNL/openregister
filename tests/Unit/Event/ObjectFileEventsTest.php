@@ -30,21 +30,21 @@ use OCA\OpenRegister\Event\FileRenamedEvent;
 use OCA\OpenRegister\Event\FileUnlockedEvent;
 use OCA\OpenRegister\Event\FileVersionRestoredEvent;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each file-action event is an Event that hands back the object, file and data it was given.
- *
- * @covers \OCA\OpenRegister\Event\AbstractObjectFileEvent
- * @covers \OCA\OpenRegister\Event\FileAddedEvent
- * @covers \OCA\OpenRegister\Event\FileCopiedEvent
- * @covers \OCA\OpenRegister\Event\FileLockedEvent
- * @covers \OCA\OpenRegister\Event\FileMovedEvent
- * @covers \OCA\OpenRegister\Event\FileRenamedEvent
- * @covers \OCA\OpenRegister\Event\FileUnlockedEvent
- * @covers \OCA\OpenRegister\Event\FileVersionRestoredEvent
  */
+#[CoversClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileAddedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileCopiedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileLockedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileMovedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileRenamedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileUnlockedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileVersionRestoredEvent::class)]
 class ObjectFileEventsTest extends TestCase {
 
 	/**

@@ -193,8 +193,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	private function calendarFor(array $schemaData, string $principalUri): ICalendar {
 		if ($this->declaredDates->declaresDates(schema: $schemaData['schema'], config: $schemaData['config']) === true) {
 			return $this->declaredDates->schemaCalendar(
-				schema: $schemaData['schema'],
-				config: $schemaData['config'],
+				definition: new CalendarDefinition(schema: $schemaData['schema'], config: $schemaData['config']),
 				principalUri: $principalUri
 			);
 		}

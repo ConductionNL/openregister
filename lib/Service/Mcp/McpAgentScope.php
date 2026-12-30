@@ -277,7 +277,7 @@ class McpAgentScope {
 	 * What the audit trail keeps about a refused call: the refusal, the agent and why it was refused.
 	 *
 	 * @param InvalidArgumentException $refusal The refusal about to be thrown
-	 * @param array<string, string>    $detail  The agent's uuid and why it was refused (and the argument and constraint)
+	 * @param array<string, string>    $detail  The agent's uuid under `agent`, then why it was refused (and the argument and constraint)
 	 *
 	 * @return array<string, mixed> The result summary of the refused call
 	 *

@@ -577,7 +577,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
 	 */
 	private function withExtendingValues(array $object, Schema $schema): array {
 		$values = ExtendingFormValues::fromProperties(properties: $schema->getProperties());
