@@ -5662,6 +5662,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return true;
         }
 
+        return $this->anyRowStoredUnder(uuid: $uuid);
+    }//end appendOnlyTargetExists()
+
+    /**
+     * Whether any row, deleted or not and whoever owns it, is stored under this uuid in the current register and schema.
+     *
+     * @param string $uuid The uuid the write carries.
+     *
+     * @return bool True when the unfiltered lookup finds a row.
+     *
+     * @spec exclude bug fix: append-only refused every insert carrying a caller-chosen uuid
+     */
+    private function anyRowStoredUnder(string $uuid): bool
+    {
         try {
             $this->objectMapper->find(
                 identifier: $uuid,
@@ -5676,7 +5690,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         return true;
-    }//end appendOnlyTargetExists()
+    }//end anyRowStoredUnder()
 
     /**
      * The stored row this save already found, when it is the row the identifier names.
@@ -5695,16 +5709,34 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         // Reuse it only in the register and schema the later lookups scope to.
-        if ($this->currentRegister !== null && (string) $stored->getRegister() !== (string) $this->currentRegister->getId()) {
-            return null;
-        }
-
-        if ($this->currentSchema !== null && (string) $stored->getSchema() !== (string) $this->currentSchema->getId()) {
+        if ($this->inCurrentScope(stored: $stored) === false) {
             return null;
         }
 
         return $stored;
     }//end storedRowFor()
+
+    /**
+     * Whether a stored row lies in the register and schema this save is scoped to, where those are set.
+     *
+     * @param ObjectEntity $stored The row the permission check of this save found.
+     *
+     * @return bool True when neither the current register nor the current schema rules the row out.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function inCurrentScope(ObjectEntity $stored): bool
+    {
+        if ($this->currentRegister !== null && (string) $stored->getRegister() !== (string) $this->currentRegister->getId()) {
+            return false;
+        }
+
+        if ($this->currentSchema !== null && (string) $stored->getSchema() !== (string) $this->currentSchema->getId()) {
+            return false;
+        }
+
+        return true;
+    }//end inCurrentScope()
 
     /**
      * Build a search query from request parameters for faceting-enabled methods
