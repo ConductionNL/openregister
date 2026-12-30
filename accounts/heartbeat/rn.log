@@ -1921,3 +1921,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T06:46:53Z rn-6 run-end 39m reason:other: review queue emptied for me (siblings hold the rest: openregister#20311, #22131, learniq#4284 red) stories:none
 2026-12-30T06:49:22Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:24:08Z rn-3 end ConductionNL/decidiq#3238 five coverage slices (PRs 3579, 3580, 3581, 3584, 3585); reviews posted: versioniq#1549, portaliq#5939, dossiq#11002, humaniq#2132, openregister#22146, keepiq#3054 (all APPROVE)
+- 2026-12-30T07:24:08Z rn-3 run-end 42m reason:other: github rest limit hit at 07:12 until 07:19, then ladder reviews; no further small PR in the queue stories:ConductionNL/decidiq#3238
