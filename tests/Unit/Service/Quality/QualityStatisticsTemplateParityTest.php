@@ -1,8 +1,9 @@
 <?php
 
 /**
- * Parity: the `quality-statistics` template on the report engine gives the same figures as
- * QualityStatisticsService::statisticsFor() on the same objects and thresholds.
+ * Parity: the `quality-statistics` template on the report engine gives the figures the removed
+ * QualityStatisticsService::statisticsFor() gave on the same objects and thresholds. Those figures
+ * were read from the old code before it was removed and are fixed here.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,10 +17,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportClassifier;
@@ -33,15 +30,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportValueSpan;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
-use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
-use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsDocument;
 use OCA\OpenRegister\Service\Quality\QualityEnvelopeBackfill;
-use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -105,35 +97,28 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	}//end objects()
 
 	/**
-	 * The figures of the old code.
+	 * The figures the old code gave on the fixture, per annotation: the response of the stats route.
+	 *
+	 * Every annotation sees the same 19 scores (18 in the envelope, one in the body only), so only the
+	 * status buckets differ. Sum of the scores 10.19, average 10.19 / 19 = 0.5363.
 	 *
 	 * @param array<string, mixed> $annotation The schema's quality annotation.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{average: float, total: int, buckets: array<string, int>, histogram: array<int, array{min: float, max: float, count: int}>}
 	 */
-	private function oldFigures(array $annotation): array {
-		$schema = new Schema();
-		$schema->setConfiguration(['x-openregister-quality' => $annotation]);
-		$register = new Register();
-		$register->setId(1);
-		$register->setSlug('reg');
-		$register->setSchemas([1]);
+	private static function oldFigures(array $annotation): array {
+		$buckets = match ($annotation['thresholds']['good'] ?? null) {
+			0.9 => ['good' => 3, 'fair' => 7, 'poor' => 9],
+			0.3 => ['good' => 15, 'fair' => 2, 'poor' => 2],
+			default => ['good' => 5, 'fair' => 6, 'poor' => 8],
+		};
 
-		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('find')->willReturn($register);
-		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('findInIds')->willReturn($schema);
-		$objectService = $this->createMock(ObjectService::class);
-		$objectService->method('findAll')->willReturn(self::objects());
+		$histogram = [];
+		foreach ([2, 1, 1, 2, 2, 1, 3, 2, 2, 3] as $index => $count) {
+			$histogram[] = ['min' => round(($index / 10), 4), 'max' => round((($index + 1) / 10), 4), 'count' => $count];
+		}
 
-		$service = new QualityStatisticsService(
-			$objectService,
-			new QualityScopeMappers($schemaMapper, $registerMapper),
-			new QualityScorer(),
-			$this->createMock(LoggerInterface::class)
-		);
-
-		return $service->statisticsFor('reg', 'sch');
+		return ['average' => 0.5363, 'total' => 19, 'buckets' => $buckets, 'histogram' => $histogram];
 	}//end oldFigures()
 
 	/**
@@ -159,7 +144,7 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBodyOnlyObjectIsCountedByBothAfterTheBackfill(): void {
-		$old = $this->oldFigures(annotation: []);
+		$old = self::oldFigures(annotation: []);
 		$new = $this->templateFigures(annotation: []);
 
 		self::assertSame(19, $old['total']);
@@ -258,7 +243,7 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	 */
 	#[DataProvider('annotations')]
 	public function testTemplateGivesTheSameFiguresAsTheOldCode(array $annotation): void {
-		$old = $this->oldFigures(annotation: $annotation);
+		$old = self::oldFigures(annotation: $annotation);
 		$new = $this->templateFigures(annotation: $annotation);
 
 		self::assertSame($old['average'], $new['average']);
@@ -276,9 +261,10 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	 */
 	#[DataProvider('annotations')]
 	public function testTheRouteShapeReadFromTheDocumentEqualsTheOldResponse(array $annotation): void {
-		$old = $this->oldFigures(annotation: $annotation);
+		$old = self::oldFigures(annotation: $annotation);
 		$new = (new QualityStatisticsDocument())->statistics(document: $this->templateFigures(annotation: $annotation)['document']);
 
 		self::assertSame($old, $new);
 	}//end testTheRouteShapeReadFromTheDocumentEqualsTheOldResponse()
+
 }//end class

@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Party\PartyAddressLookup;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyQueryRun;
 use OCA\OpenRegister\Service\Quality\QualityScoreReading;
-use OCA\OpenRegister\Service\Quality\QualityStatisticsRun;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantStoreInterface;
 use OCA\OpenRegister\Service\Rbac\MemberOfLookup;
@@ -97,15 +96,9 @@ class ScatteredCarriersTest extends TestCase
         self::assertSame('o-1', (new RuleTrialRun($rule, [], 'o-1'))->objectUuid);
     }
 
-    public function testAQualityStatisticsRunStartsEmpty(): void
+    public function testAQualityScoreReadingCarriesTheFieldAndThresholds(): void
     {
         $reading = new QualityScoreReading('score', ['good' => 80, 'fair' => 50]);
-        $run     = new QualityStatisticsRun($reading);
-        self::assertSame($reading, $run->reading);
-        self::assertSame(['good' => 0, 'fair' => 0, 'poor' => 0], $run->buckets);
-        self::assertSame([], $run->histogram);
-        self::assertSame(0.0, $run->sum);
-        self::assertSame(0, $run->total);
         self::assertSame(['score', ['good' => 80, 'fair' => 50]], [$reading->field, $reading->thresholds]);
     }
 

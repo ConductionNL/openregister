@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Quality statistics and the lowest-quality listing for a register and schema, as the quality API reads them.
+ * The lowest-quality listing for a register and schema, as the quality API reads it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -25,7 +25,7 @@ use OCA\OpenRegister\Service\Quality\QualityListingRequest;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 
 /**
- * Quality statistics and the lowest-quality listing for a register and schema, as the quality API reads them.
+ * The lowest-quality listing for a register and schema, as the quality API reads it.
  *
  * Declares only what callers outside lib/Service use; the container binds it
  * to {@see QualityStatisticsService} in ContractBindings.
@@ -38,24 +38,6 @@ interface QualityStatisticsServiceInterface {
 	 * @var int
 	 */
 	public const DEFAULT_LIMIT = QualityListingWindow::DEFAULT_LIMIT;
-
-	/**
-	 * Compute quality statistics for a register/schema.
-	 *
-	 * @param int|string $register Register id, uuid or slug.
-	 * @param int|string $schema Schema id, uuid or slug.
-	 *
-	 * @return array{
-	 *   average: float|null,
-	 *   total: int,
-	 *   buckets: array{good: int, fair: int, poor: int},
-	 *   histogram: array<int, array{min: float, max: float, count: int}>
-	 * } Statistics envelope. Zeroed (null average, zero counts) when the
-	 *   scoped set is empty.
-	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
-	 */
-	public function statisticsFor($register, $schema): array;
 
 	/**
 	 * List objects of a register/schema ascending by quality score.

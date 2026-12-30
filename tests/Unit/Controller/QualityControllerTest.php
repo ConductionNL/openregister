@@ -88,7 +88,7 @@ class QualityControllerTest extends TestCase {
 	}//end testStatsAndIndexCarryAuthAnnotations()
 
 	public function testStatsRendersTheEngineReportForRegisterSchemaAndToday(): void {
-		$this->statistics->expects($this->never())->method('statisticsFor');
+		$this->statistics->expects($this->never())->method('lowestQuality');
 		$this->report->expects($this->once())
 			->method('statisticsFor')
 			->with(

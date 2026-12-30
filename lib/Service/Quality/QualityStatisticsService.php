@@ -3,13 +3,13 @@
 /**
  * OpenRegister QualityStatisticsService
  *
- * Read-only aggregation/query surface over the already-materialised
+ * Read-only query surface over the already-materialised
  * `qualityScore` / `qualityStatus` fields written by
- * {@see \OCA\OpenRegister\Listener\QualityScoreOnSaveListener}. Computes, for
- * a `(register, schema)` pair: an average score, per-status bucket counts, a
- * fixed 10-bucket score-distribution histogram over `[0,1]`, and a total; and
- * serves a lowest-quality (ascending score) listing with optional
- * `qualityStatus` filtering, sort, and pagination.
+ * {@see \OCA\OpenRegister\Listener\QualityScoreOnSaveListener}. Serves, for
+ * a `(register, schema)` pair, a lowest-quality (ascending score) listing with
+ * optional `qualityStatus` filtering, sort, and pagination. The statistics
+ * (average, buckets, histogram) come from the `quality-statistics` engine
+ * template through {@see QualityStatisticsReport}.
  *
  * This service never re-scores objects and never reimplements the
  * good/fair/poor boundaries — bucket assignment is delegated verbatim to
@@ -53,7 +53,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Computes read-time quality statistics and serves the lowest-quality listing.
+ * Serves the lowest-quality listing.
  *
  * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
  */
@@ -77,13 +77,6 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 * @var int
 	 */
 	private const MAX_OBJECTS = 1000;
-
-	/**
-	 * Number of equal-width histogram buckets spanning `[0, 1]`.
-	 *
-	 * @var int
-	 */
-	private const HISTOGRAM_BUCKETS = 10;
 
 	/**
 	 * The shared register-scoped schema resolver.
@@ -122,86 +115,6 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 		);
 	}//end __construct()
 
-
-	/**
-	 * Compute quality statistics for a register/schema.
-	 *
-	 * @param int|string $register Register id, uuid or slug.
-	 * @param int|string $schema Schema id, uuid or slug.
-	 *
-	 * @return array{
-	 *   average: float|null,
-	 *   total: int,
-	 *   buckets: array{good: int, fair: int, poor: int},
-	 *   histogram: array<int, array{min: float, max: float, count: int}>
-	 * } Statistics envelope. Zeroed (null average, zero counts) when the
-	 *   scoped set is empty.
-	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
-	 */
-	#[\Override]
-	public function statisticsFor($register, $schema): array {
-		$quality = $this->loadAnnotation(register: $register, schema: $schema);
-		$run = new QualityStatisticsRun(
-			reading: new QualityScoreReading(field: $this->scoreField(quality: $quality), thresholds: $this->thresholds(quality: $quality))
-		);
-
-		$objects = $this->loadObjects(register: $register, schema: $schema);
-
-		$run->histogram = $this->emptyHistogram();
-		foreach ($objects as $object) {
-			$this->tally(run: $run, object: $object);
-		}
-
-		return self::summary(run: $run);
-	}//end statisticsFor()
-
-	/**
-	 * Count one object's score into the run, when it has one.
-	 *
-	 * @param QualityStatisticsRun $run    The pass being counted.
-	 * @param ObjectEntity         $object The object.
-	 *
-	 * @return void
-	 */
-	private function tally(QualityStatisticsRun $run, ObjectEntity $object): void {
-		$score = $this->scoreOf(object: $object, field: $run->reading->field);
-		if ($score === null) {
-			return;
-		}
-
-		$run->total++;
-		$run->sum += $score;
-
-		$status = $this->scorer->status(score: $score, thresholds: $run->reading->thresholds);
-		if (isset($run->buckets[$status]) === true) {
-			$run->buckets[$status]++;
-		}
-
-		$index = $this->histogramIndex(score: $score);
-		$run->histogram[$index]['count']++;
-	}//end tally()
-
-	/**
-	 * The statistics a finished run reports.
-	 *
-	 * @param QualityStatisticsRun $run The counted pass.
-	 *
-	 * @return array{average: float|null, total: int, buckets: array<string, int>, histogram: array<int, array<string, mixed>>}
-	 */
-	private static function summary(QualityStatisticsRun $run): array {
-		$average = null;
-		if ($run->total > 0) {
-			$average = round(((float)$run->sum / (float)$run->total), 4);
-		}
-
-		return [
-			'average' => $average,
-			'total' => $run->total,
-			'buckets' => $run->buckets,
-			'histogram' => array_values($run->histogram),
-		];
-	}//end summary()
 
 	/**
 	 * List objects of a register/schema ascending by quality score.
@@ -567,44 +480,4 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 		return null;
 	}//end scoreOf()
 
-	/**
-	 * Build an empty 10-bucket histogram scaffold over `[0, 1]`.
-	 *
-	 * @return array<int, array{min: float, max: float, count: int}>
-	 */
-	private function emptyHistogram(): array {
-		$histogram = [];
-		$width = (1.0 / (float)self::HISTOGRAM_BUCKETS);
-
-		for ($i = 0; $i < self::HISTOGRAM_BUCKETS; $i++) {
-			$histogram[$i] = [
-				'min' => round(((float)$i * $width), 4),
-				'max' => round(((float)($i + 1) * $width), 4),
-				'count' => 0,
-			];
-		}
-
-		return $histogram;
-	}//end emptyHistogram()
-
-	/**
-	 * Resolve which histogram bucket a score falls into.
-	 *
-	 * Buckets are `[min, max)` half-open, except the final bucket which is
-	 * closed on both ends so a perfect `1.0` score is not dropped.
-	 *
-	 * @param float $score Score in `[0, 1]`.
-	 *
-	 * @return int Bucket index in `[0, HISTOGRAM_BUCKETS - 1]`.
-	 */
-	private function histogramIndex(float $score): int {
-		$clamped = max(0.0, min(1.0, $score));
-		$index = (int)floor((float)$clamped * (float)self::HISTOGRAM_BUCKETS);
-
-		if ($index >= self::HISTOGRAM_BUCKETS) {
-			$index = (self::HISTOGRAM_BUCKETS - 1);
-		}
-
-		return $index;
-	}//end histogramIndex()
 }//end class

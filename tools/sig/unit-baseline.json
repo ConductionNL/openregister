@@ -9088,7 +9088,6 @@
   "lib/Service/Quality/QualityScoreReading.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "01b7f71944a4"},
   "lib/Service/Quality/QualityScoreRun.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "c369214e36e0"},
   "lib/Service/Quality/QualityScorer.php": {"c": [0, 0, 0], "i": [3, 0, 0], "lang": "php", "loc": 164, "s": [18, 0, 0], "sha": "890b126db62b"},
-  "lib/Service/Quality/QualityStatisticsRun.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 4, "s": [0, 0, 0], "sha": "3663b2df6ca9"},
   "lib/Service/Quality/QualityStatisticsService.php": {"c": [0, 0, 0], "i": [11, 0, 0], "lang": "php", "loc": 215, "s": [16, 0, 0], "sha": "ea6d3cd8942c"},
   "lib/Service/Quality/TextSignature.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 71, "s": [0, 0, 0], "sha": "1be7b710454d"},
   "lib/Service/Quality/TextSignatureStore.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 31, "s": [0, 0, 0], "sha": "03a8e6784c98"},

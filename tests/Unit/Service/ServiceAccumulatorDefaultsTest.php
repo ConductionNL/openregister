@@ -21,13 +21,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use Error;
 use OCA\OpenRegister\Service\Authorization\GroupProvisionRun;
 use OCA\OpenRegister\Service\Credential\BrokerCallRun;
 use OCA\OpenRegister\Service\Dbal\SchemaPersistRun;
 use OCA\OpenRegister\Service\Dmn\DecisionTableBatchRun;
-use OCA\OpenRegister\Service\Quality\QualityScoreReading;
-use OCA\OpenRegister\Service\Quality\QualityStatisticsRun;
 use OCA\OpenRegister\Service\Relation\GraphWalk;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -131,31 +128,5 @@ class ServiceAccumulatorDefaultsTest extends TestCase
         }
 
         $this->assertNotSame($expected, get_object_vars($run));
-    }
-
-    public function testAQualityStatisticsRunStartsWithTheThreeBucketsAtZero(): void
-    {
-        $reading = new QualityScoreReading(field: 'score', thresholds: ['good' => 80, 'fair' => 50]);
-        $run     = new QualityStatisticsRun(reading: $reading);
-
-        $this->assertSame(
-            [
-                'buckets'   => ['good' => 0, 'fair' => 0, 'poor' => 0],
-                'histogram' => [],
-                'sum'       => 0.0,
-                'total'     => 0,
-                'reading'   => $reading,
-            ],
-            get_object_vars($run)
-        );
-
-        $run->buckets['good']++;
-        $run->sum  += 91.5;
-        $run->total = 1;
-        $this->assertSame(1, $run->buckets['good']);
-        $this->assertSame(91.5, $run->sum);
-
-        $this->expectException(Error::class);
-        $run->reading = $reading;
     }
 }

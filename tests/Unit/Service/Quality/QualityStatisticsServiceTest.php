@@ -122,157 +122,45 @@ class QualityStatisticsServiceTest extends TestCase {
 	}//end stubQualityAnnotation()
 
 	/**
-	 * @spec openspec/specs/mdm-quality-api/spec.md#requirement-schema-scoped-quality-statistics
+	 * The listing buckets each object with the annotation's own field and thresholds.
 	 */
-	public function testAverageAndBucketsOverScoredSchema(): void {
-		$this->stubQualityAnnotation(['thresholds' => ['good' => 0.8, 'fair' => 0.5]]);
-
-		$this->objectService->method('findAll')->willReturn(
-			[
-				$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.9]),
-				$this->makeObject('00000000-0000-0000-0000-000000000002', ['qualityScore' => 0.6]),
-				$this->makeObject('00000000-0000-0000-0000-000000000003', ['qualityScore' => 0.2]),
-			]
-		);
-
-		$stats = $this->service->statisticsFor('reg', 'sch');
-
-		$this->assertSame(3, $stats['total']);
-		$this->assertEqualsWithDelta((0.9 + 0.6 + 0.2) / 3, $stats['average'], 0.0001);
-		$this->assertSame(1, $stats['buckets']['good']);
-		$this->assertSame(1, $stats['buckets']['fair']);
-		$this->assertSame(1, $stats['buckets']['poor']);
-
-		$bucketSum = array_sum($stats['buckets']);
-		$this->assertSame($stats['total'], $bucketSum);
-	}//end testAverageAndBucketsOverScoredSchema()
-
-	/**
-	 * @spec openspec/specs/mdm-quality-api/spec.md#requirement-schema-scoped-quality-statistics
-	 */
-	public function testStatusBucketsHonourSchemaThresholds(): void {
-		$this->stubQualityAnnotation(['thresholds' => ['good' => 0.8, 'fair' => 0.5]]);
-
-		$this->objectService->method('findAll')->willReturn(
-			[
-				$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.9]),
-				$this->makeObject('00000000-0000-0000-0000-000000000002', ['qualityScore' => 0.6]),
-				$this->makeObject('00000000-0000-0000-0000-000000000003', ['qualityScore' => 0.2]),
-			]
-		);
-
-		$stats = $this->service->statisticsFor('reg', 'sch');
-
-		$this->assertSame(1, $stats['buckets']['good']);
-		$this->assertSame(1, $stats['buckets']['fair']);
-		$this->assertSame(1, $stats['buckets']['poor']);
-	}//end testStatusBucketsHonourSchemaThresholds()
-
-	/**
-	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-score-distribution-histogram
-	 */
-	public function testHistogramSumsToTotal(): void {
-		$this->stubQualityAnnotation([]);
-
-		$this->objectService->method('findAll')->willReturn(
-			[
-				$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.05]),
-				$this->makeObject('00000000-0000-0000-0000-000000000002', ['qualityScore' => 0.55]),
-				$this->makeObject('00000000-0000-0000-0000-000000000003', ['qualityScore' => 1.0]),
-				$this->makeObject('00000000-0000-0000-0000-000000000004', ['qualityScore' => 0.0]),
-			]
-		);
-
-		$stats = $this->service->statisticsFor('reg', 'sch');
-
-		$this->assertCount(10, $stats['histogram']);
-		$this->assertEqualsWithDelta(0.0, $stats['histogram'][0]['min'], 1e-9, 'the first bucket starts at 0');
-		$this->assertEqualsWithDelta(1.0, $stats['histogram'][9]['max'], 1e-9, 'the last bucket ends at 1');
-		for ($i = 1; $i < 10; $i++) {
-			$this->assertEqualsWithDelta($stats['histogram'][$i - 1]['max'], $stats['histogram'][$i]['min'], 1e-9, 'the buckets are contiguous');
-		}
-
-		$histogramSum = 0;
-		foreach ($stats['histogram'] as $bucket) {
-			$histogramSum += $bucket['count'];
-		}
-
-		$this->assertSame($stats['total'], $histogramSum);
-
-		// 0.05 -> bucket 0, 0.55 -> bucket 5, 1.0 -> bucket 9 (closed on both ends), 0.0 -> bucket 0.
-		$this->assertSame(2, $stats['histogram'][0]['count']);
-		$this->assertSame(1, $stats['histogram'][5]['count']);
-		$this->assertSame(1, $stats['histogram'][9]['count']);
-	}//end testHistogramSumsToTotal()
-
-	/**
-	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-empty-schema-returns-zeroed-statistics
-	 */
-	public function testEmptySetReturnsZeroedStatistics(): void {
-		$this->stubQualityAnnotation([]);
-		$this->objectService->method('findAll')->willReturn([]);
-
-		$stats = $this->service->statisticsFor('reg', 'sch');
-
-		$this->assertSame(0, $stats['total']);
-		$this->assertNull($stats['average']);
-		$this->assertSame(['good' => 0, 'fair' => 0, 'poor' => 0], $stats['buckets']);
-
-		$histogramSum = 0;
-		foreach ($stats['histogram'] as $bucket) {
-			$histogramSum += $bucket['count'];
-		}
-
-		$this->assertSame(0, $histogramSum);
-	}//end testEmptySetReturnsZeroedStatistics()
-
 	public function testThresholdDrivenBucketingUsesAnnotationField(): void {
-		// Score materialised at a custom field name, annotation declares custom thresholds.
 		$this->stubQualityAnnotation(
 			[
 				'field' => 'dqScore',
 				'thresholds' => ['good' => 0.95, 'fair' => 0.7],
 			]
 		);
-
+		// 0.9 would be "good" under default thresholds but is "fair" under 0.95/0.7.
 		$this->objectService->method('findAll')->willReturn(
-			[
-				// 0.9 would be "good" under default thresholds but is "fair" under 0.95/0.7.
-				$this->makeObject('00000000-0000-0000-0000-000000000001', ['dqScore' => 0.9]),
-			]
+			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['dqScore' => 0.9])]
 		);
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
 
-		$this->assertSame(1, $stats['total']);
-		$this->assertSame(0, $stats['buckets']['good']);
-		$this->assertSame(1, $stats['buckets']['fair']);
-		$this->assertSame(0, $stats['buckets']['poor']);
+		$this->assertSame(1, $listing['total']);
+		$this->assertSame(0.9, $listing['items'][0]['qualityScore']);
+		$this->assertSame('fair', $listing['items'][0]['qualityStatus']);
 	}//end testThresholdDrivenBucketingUsesAnnotationField()
 
 	/**
 	 * A schema scored without a `qualityScore` property carries the score in
-	 * `@self.quality` only; the statistics and the listing must read it there.
+	 * `@self.quality` only; the listing must read it there.
 	 */
-	public function testAScoreInTheEnvelopeIsCountedAndListed(): void {
+	public function testAScoreInTheEnvelopeIsListed(): void {
 		$this->stubQualityAnnotation(['thresholds' => ['good' => 0.8, 'fair' => 0.5]]);
 		$envelopeOnly = $this->makeObject('00000000-0000-0000-0000-000000000001', ['name' => 'Alleen naam']);
 		$envelopeOnly->setQuality(['score' => 0.75, 'status' => 'fair']);
 		$this->objectService->method('findAll')->willReturn([$envelopeOnly]);
 		$this->objectService->method('count')->willReturn(1);
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
-
-		$this->assertSame(1, $stats['total']);
-		$this->assertEqualsWithDelta(0.75, $stats['average'], 0.0001);
-		$this->assertSame(1, $stats['buckets']['fair']);
-
 		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
+
 		$this->assertSame(0.75, $listing['items'][0]['qualityScore']);
 		$this->assertSame('fair', $listing['items'][0]['qualityStatus']);
-	}//end testAScoreInTheEnvelopeIsCountedAndListed()
+	}//end testAScoreInTheEnvelopeIsListed()
 
-	public function testAnObjectWithoutAScoreIsNotCounted(): void {
+	public function testAnObjectWithoutAScoreIsListedWithoutOne(): void {
 		$this->stubQualityAnnotation([]);
 		$this->objectService->method('findAll')->willReturn(
 			[
@@ -281,21 +169,24 @@ class QualityStatisticsServiceTest extends TestCase {
 			]
 		);
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
 
-		$this->assertSame(1, $stats['total'], 'an unscored object neither counts nor drags the average to zero');
-		$this->assertEqualsWithDelta(0.9, $stats['average'], 0.0001);
-	}//end testAnObjectWithoutAScoreIsNotCounted()
+		$byId = array_column($listing['items'], null, 'id');
+		$this->assertSame(2, $listing['total']);
+		$this->assertSame(0.9, $byId['00000000-0000-0000-0000-000000000001']['qualityScore']);
+		$this->assertNull($byId['00000000-0000-0000-0000-000000000002']['qualityScore'], 'an unscored object has no score, not a zero');
+		$this->assertNull($byId['00000000-0000-0000-0000-000000000002']['qualityStatus']);
+	}//end testAnObjectWithoutAScoreIsListedWithoutOne()
 
-	public function testObjectsThatCannotBeLoadedReadAsAnEmptySet(): void {
+	public function testObjectsThatCannotBeLoadedReadAsAnEmptyListing(): void {
 		$this->stubQualityAnnotation([]);
 		$this->objectService->method('findAll')->willThrowException(new \RuntimeException('table offline'));
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
 
-		$this->assertSame(0, $stats['total']);
-		$this->assertNull($stats['average']);
-	}//end testObjectsThatCannotBeLoadedReadAsAnEmptySet()
+		$this->assertSame(0, $listing['total']);
+		$this->assertSame([], $listing['items']);
+	}//end testObjectsThatCannotBeLoadedReadAsAnEmptyListing()
 
 	public function testAnUnresolvableSchemaFallsBackToTheDefaultScoreField(): void {
 		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('register gone'));
@@ -303,10 +194,9 @@ class QualityStatisticsServiceTest extends TestCase {
 			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.7, 'score' => 0.1])]
 		);
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
 
-		$this->assertSame(1, $stats['total']);
-		$this->assertEqualsWithDelta(0.7, $stats['average'], 0.0001, 'qualityScore is read when no annotation can be');
+		$this->assertSame(0.7, $listing['items'][0]['qualityScore'], 'qualityScore is read when no annotation can be');
 	}//end testAnUnresolvableSchemaFallsBackToTheDefaultScoreField()
 
 	public function testAnEmptyFieldNameAndNonListThresholdsFallBackToTheDefaults(): void {
@@ -315,10 +205,10 @@ class QualityStatisticsServiceTest extends TestCase {
 			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.95])]
 		);
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
 
-		$this->assertSame(1, $stats['total']);
-		$this->assertSame(1, $stats['buckets']['good'], 'the scorer\'s own thresholds bucket it');
+		$this->assertSame(0.95, $listing['items'][0]['qualityScore']);
+		$this->assertSame('good', $listing['items'][0]['qualityStatus'], 'the scorer\'s own thresholds bucket it');
 	}//end testAnEmptyFieldNameAndNonListThresholdsFallBackToTheDefaults()
 
 	public function testAnAnnotationThatIsNoObjectIsIgnored(): void {
@@ -329,10 +219,10 @@ class QualityStatisticsServiceTest extends TestCase {
 			[$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.4])]
 		);
 
-		$stats = $this->service->statisticsFor('reg', 'sch');
+		$listing = $this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
 
-		$this->assertSame(1, $stats['total']);
-		$this->assertSame(1, $stats['buckets']['poor']);
+		$this->assertSame(0.4, $listing['items'][0]['qualityScore']);
+		$this->assertSame('poor', $listing['items'][0]['qualityStatus']);
 	}//end testAnAnnotationThatIsNoObjectIsIgnored()
 
 	/**
