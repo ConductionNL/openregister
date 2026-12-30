@@ -3080,13 +3080,30 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T07:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#22089 merged main in (class-alias conflict resolved, compiled alias file regenerated)
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/learniq#3641 export slice up as PR learniq#4307 (csv/xlsx/ods/html/pdf from the engine, unit and Playwright tests pass); claim kept until #4280 and #4307 merge
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/learniq#4308 new story and PR learniq#4309: stale listViewLoads assertion that is red on main
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#20623 conflict resolved, reviewed, FIXED
+- 2026-12-30T08:04:29Z dd-3 end ConductionNL/openregister#20668 conflict resolved, reviewed, FIXED
+- 2026-12-30T08:04:29Z dd-3 run-end 37m reason:other: stopped 8 minutes early after two full reviews, too little time left for a full review of the next queue item; claims kept stories:ConductionNL/learniq#3641,ConductionNL/learniq#4308,ConductionNL/openregister#22089,ConductionNL/openregister#20623,ConductionNL/openregister#20668
 - 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5264 built open-invoice cards in parallel with dd-8 (#5944); dropped mine, gave #5944 the shillinq PDF/UBL field names
 - 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5772 server side on feature/5772/client-sign-in-link-settings (90a88929): operator-only GET/PUT client-signin, 9 unit tests; screen and Playwright next, claim kept
 - 2026-12-30T07:32:03Z dd-1 run-end 18m reason:other: 45-minute run used, story continued with claim kept stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772
 - 2026-12-30T07:28:59Z dd-7 end ConductionNL/.github#1340 week strip of tables#3473 built (draft PR ConductionNL/tables#156); reviewed openregister#21998 and #21803 (approved), merged main into the #19871 promotion
 - 2026-12-30T07:32:51Z dd-7 run-end 38m reason:other: 45-minute run used; claim on .github#1340 kept for the timeline renderer stories:ConductionNL/.github#1340,ConductionNL/openregister#21998,ConductionNL/openregister#21803,ConductionNL/openregister#19871
 - 2026-12-30T07:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:05:28Z dd-4 end ConductionNL/openregister#19436 read side built on feature/19436/flows-read-from-objects (fd3cd2092): cached object trigger lookup, FlowLookupSource behind flows_read_from_objects, FlowService find/list/count through object RBAC, verified live; e2e test for the other-organisation 404 next, claim kept
+- 2026-12-30T08:05:28Z dd-4 run-end 30m reason:other: run time used, story continued with claim kept stories:ConductionNL/openregister#19436
 2026-12-30T07:37:33Z dd-8 end ConductionNL/portaliq#5264 PR #5944 open-invoice cards (Refs, claim kept)
 2026-12-30T07:37:33Z dd-8 end ConductionNL/pipelinq#5660 branch feature/5660/loyalty-report-template at 0cc0191: change, ledger programmeId + backfill, template shipped; engine-backed routes next (claim kept)
 - 2026-12-30T07:37:33Z dd-8 run-end 36m reason:other: both stories progressed and pushed, review queue empty stories:ConductionNL/portaliq#5264,ConductionNL/pipelinq#5660
 2026-12-30T07:42:14Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:48:55Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:50:05Z dd-1 end ConductionNL/portaliq#5772 PR portaliq#5945 builds the whole story (routes, Settings-tab screen, unit, node and Playwright specs; Playwright not run, no stack)
+- 2026-12-30T07:50:05Z dd-1 end ConductionNL/stackiq#3027 slice ProgressStreamRun, PR stackiq#3692 into feature/test-coverage; lib/Service has no unreferenced class left
+- 2026-12-30T07:50:05Z dd-1 run-end 36m reason:other: 45-minute run used (the 07:32 run-end line above was written early by mistake) stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772,ConductionNL/stackiq#3027
+- 2026-12-30T07:53:20Z dd-1 run-end 39m reason:other: run used; review queue held by siblings, the last item (openregister#20623 conflict) left for a fresh run; this line replaces the two earlier run-end lines of dd-1 stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772,ConductionNL/stackiq#3027
+2026-12-30T07:56:18Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:03:14Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:02:54Z dd-2 end ConductionNL/.github#1333 #3476 shell (menu, phases, page renderer, admin section; draft tables#157) and #3471 user layout (own layout, hide/move by keyboard, reset; draft tables#158) pushed, insights partial, claim kept; reviewed openregister#20623 APPROVE
+- 2026-12-30T08:02:54Z dd-2 run-end 41m reason:other: run time used, story continued with claim kept stories:ConductionNL/.github#1333,ConductionNL/openregister#20623
