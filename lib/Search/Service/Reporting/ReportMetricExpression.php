@@ -204,6 +204,42 @@ final class ReportMetricExpression {
 	}//end evaluate()
 
 	/**
+	 * The fields the conditions of its SUM, AVG, MIN and MAX read, such as `status` in `SUM(total, status='paid')`.
+	 *
+	 * COUNT's condition is left out: it has always been passed on as written.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function conditionFields(): array {
+		return self::filterFields(node: $this->tree);
+	}//end conditionFields()
+
+	/**
+	 * The condition fields in a parsed node and everything under it.
+	 *
+	 * @param array<mixed> $node The node.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function filterFields(array $node): array {
+		$fields = [];
+		foreach ($node as $key => $child) {
+			if ($key === 'filter' && is_array($child) === true && ($node['metric'] ?? null) !== 'count') {
+				$fields = array_merge($fields, array_map('strval', array_keys($child)));
+				continue;
+			}
+
+			if ($key !== 'filter' && is_array($child) === true) {
+				$fields = array_merge($fields, self::filterFields(node: $child));
+			}
+		}
+
+		return array_values(array_unique($fields));
+	}//end filterFields()
+
+	/**
 	 * The value per group of `groupBy`, each aggregation run once, grouped.
 	 *
 	 * @param callable             $run     `fn(string $metric, ?string $field, array $extraFilter, string $groupBy): array`, a grouped run's groups.
