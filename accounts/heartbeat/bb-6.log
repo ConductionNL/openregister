@@ -68,3 +68,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T02:19:08Z bb-6 budget-stop 5h n/a/week 99%
 - 2026-12-30T02:19:08Z bb-6 run-end 1m reason:other: budget-stop, week 99% (resets Dec 30 6am) stories:none
 2026-12-30T14:18:49Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:26:54Z bb-6 end ConductionNL/openregister#22271 slice PoiDraft test, PR #22558
+- 2026-12-30T14:26:54Z bb-6 run-end 11m reason:other: only one small slice found; remaining time not used, review queue empty stories:ConductionNL/openregister#22271
