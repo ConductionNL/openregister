@@ -28,6 +28,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **GIVEN** two consuming apps each register a subclass of `AbstractSchemaReferenceProvider` for two different (register, schema) pairs
 - **WHEN** the Smart Picker modal is opened
 - **THEN** both entries appear alongside each other and alongside OpenRegister's generic "Register Objects" entry, each with its own computed id, title, and icon
+- @e2e exclude covered in part by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity (phpunit): two subclasses for different (register, schema) pairs each get their own computed id, search-provider id and title; the Smart Picker listing and the icon are not asserted there
 
 ### Requirement: The provider id and supported search-provider id MUST be computed deterministically by the base class, not supplied by the subclass
 
