@@ -128,4 +128,25 @@ class EffectivePreferenceListingTest extends TestCase {
 
 		$this->assertSame([], $this->listing(active: [$schema])->entries(schemas: [$schema], reader: self::READER));
 	}
+
+	public function testSchemasOrNoneListsTheSchemasWhenTheyCanBeRead(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$schemas = $this->listing(active: [$this->schema(1, 'melding')])->schemasOrNone(logger: $logger);
+
+		$this->assertCount(1, $schemas);
+		$this->assertSame('melding', $schemas[0]->getSlug());
+	}
+
+	public function testSchemasOrNoneLogsAFailedEnumerationAndListsNothing(): void {
+		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper->method('findAll')->willThrowException(new \RuntimeException('database gone'));
+		$preferences = new NotificationPreferenceService($this->createMock(IConfig::class), $mapper, $this->createMock(LoggerInterface::class));
+		$listing = new EffectivePreferenceListing(schemaMapper: $mapper, preferences: $preferences);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[NotificationPreferenceService] schema enumeration failed: database gone');
+
+		$this->assertSame([], $listing->schemasOrNone(logger: $logger));
+	}
 }
