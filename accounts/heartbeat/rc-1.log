@@ -310,3 +310,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T01:28:06Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T01:44:50Z rc-1 end openregister#21767 promotion conflict resolved (36c6e26421), closed no-op duplicates stackiq#3635 and openregister#21681, openregister#21932 APPROVE; launchpad#5184 merge resolved locally but push refused by the session safety check, claim released and resolution described on the PR
 - 2026-12-30T01:44:50Z rc-1 run-end 23m reason:other: auto mode refused the push of a PR-branch merge (launchpad#5184) and kept refusing; stopped rather than retry stories:ConductionNL/openregister#21767,ConductionNL/launchpad#5184
+- 2026-12-30T04:28:02Z rc-1 start
+- 2026-12-30T04:28:02Z rc-1 budget-stop n/a/99
+- 2026-12-30T04:28:02Z rc-1 run-end 1m reason:other: budget-stop, week 99% (resets Dec 31 10pm) stories:
