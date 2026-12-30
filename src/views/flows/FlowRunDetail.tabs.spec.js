@@ -349,6 +349,35 @@ describe('FlowRunDetail tabs', () => {
 		})
 	})
 
+	it('links a "Run a flow" step to the runs it started', async () => {
+		const wrapper = await mounted({
+			run: { ...RUN, log: [{ transition: 'call', status: 'completed' }] },
+			flow: {
+				id: 'flow-1',
+				name: 'Enquiry',
+				nodes: [{ id: 'call', type: 'openregister.sub-flow' }],
+				edges: [],
+			},
+			childRuns: [
+				{
+					uuid: 'child-1',
+					flowId: 'flow-2',
+					parentRunUuid: RUN.uuid,
+					status: 'completed',
+				},
+			],
+		})
+		const link = wrapper.find('[data-testid="run-step-children"]')
+		expect(link.exists()).toBe(true)
+		expect(link.attributes('href')).toBe('#run-children-heading')
+		expect(link.text()).toContain('(1)')
+		const list = wrapper.find('[data-testid="run-detail-children"]')
+		expect(JSON.parse(list.find('a').attributes('data-to'))).toEqual({
+			name: 'flow-run-detail',
+			params: { uuid: 'child-1' },
+		})
+	})
+
 	it('names the register and schema, and keeps plain reads out of the changes', async () => {
 		const changed = [
 			{

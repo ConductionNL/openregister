@@ -330,6 +330,21 @@
 														)
 													}}</span
 												>
+												<a
+													v-if="
+														isSubFlowStep(step)
+														&& childRuns.length > 0
+													"
+													href="#run-children-heading"
+													data-testid="run-step-children"
+													>{{
+														t(
+															'openregister',
+															'Runs it started',
+														)
+													}}
+													({{ childRuns.length }})</a
+												>
 												<span
 													v-if="
 														outcomes
@@ -1304,6 +1319,20 @@ export default {
 					id: String(object.objectUuid),
 				},
 			}
+		},
+
+		/**
+		 * Whether a step is a "Run a flow" step, which starts other runs.
+		 *
+		 * @param {{nodeId: string}} step The step row.
+		 * @return {boolean} True for a sub-flow node.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		isSubFlowStep(step) {
+			const node = (this.flow?.nodes || []).find(
+				(candidate) => candidate?.id === step?.nodeId,
+			)
+			return node?.type === 'openregister.sub-flow'
 		},
 
 		/**
