@@ -2373,6 +2373,8 @@ class ImportHandler {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Full configuration import involves many entity types
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call importConfiguration() with a ConfigurationJsonImport instead.
 	 */
 	public function importFromJson(
 		array $data,
@@ -2382,19 +2384,40 @@ class ImportHandler {
 		?string $version = null,
 		bool $force = false,
 	): array {
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))
+			->ownedBy(owner: $owner)->forApp(appId: $appId)->atVersion(version: $version)->forced(force: $force);
+		return $this->importConfiguration(import: $import);
+	}//end importFromJson()
+
+	/**
+	 * Import configuration data from JSON structure, given as one value.
+	 *
+	 * The core import: schemas, registers, objects and the OpenConnector parts,
+	 * with version checking and entity mapping. The app ID and version are read
+	 * from the data when the import does not name them.
+	 *
+	 * @param ConfigurationJsonImport $import The data, the configuration it is tracked on (required), the owner, app, version and force flag.
+	 *
+	 * @return array The import results containing created/updated entities (see importFromJson()).
+	 *
+	 * @throws Exception If configuration entity is missing or import fails.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function importConfiguration(ConfigurationJsonImport $import): array {
 		// Ensure data is consistently an array by converting any stdClass objects.
 		$run = new ImportRun(
-			data: (new ArrayStructure())->toArrays(data: $data),
-			configuration: self::requiredConfiguration(configuration: $configuration)
+			data: (new ArrayStructure())->toArrays(data: $import->data),
+			configuration: self::requiredConfiguration(configuration: $import->configuration)
 		);
-		$run->owner = $owner;
-		// Extract appId and version from data if not provided as parameters.
-		$run->identify(appId: $appId, version: $version);
-		$run->force = $force;
+		$run->owner = $import->owner();
+		// Extract appId and version from data if not provided.
+		$run->identify(appId: $import->appId(), version: $import->version());
+		$run->force = $import->force();
 
 		// Every frame from here down holds the configuration; see TraceArguments for what that cost.
 		return (new TraceArguments())->withheldDuring(operation: fn (): array => $this->runImport(run: $run));
-	}//end importFromJson()
+	}//end importConfiguration()
 
 	/**
 	 * The configuration an import is tracked on; an import without one is refused.
