@@ -66,6 +66,7 @@ class MiddlewareRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware',
 				'OCA\OpenRegister\Middleware\ApiCallerMiddleware',
 				'OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware',
+				'OCA\OpenRegister\Middleware\ShapesGraphLinkMiddleware',
 				'OCA\OpenRegister\Middleware\PersonalTokenGrantMiddleware',
 				'OCA\OpenRegister\Middleware\SaveWarningsMiddleware',
 				'OCA\OpenRegister\Middleware\RequestMetricsMiddleware',

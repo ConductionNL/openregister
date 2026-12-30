@@ -41,7 +41,7 @@ final class MiddlewareSurfaceWiringTest extends TestCase {
 		$this->register();
 
 		$this->assertSame(
-			array_slice(MiddlewareReplay::order(), 20, 10),
+			array_slice(MiddlewareReplay::order(), 20, 11),
 			array_column($this->registered, 0)
 		);
 		$this->assertSame('MaintenanceModeMiddleware', substr((string)strrchr($this->registered[0][0], '\\'), 1));
