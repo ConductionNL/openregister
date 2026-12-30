@@ -1,1 +1,0 @@
-- 2026-12-30T04:53:26Z portal-boards-commonground-1220 (pool ag-8) READY portaliq#4972 again at 5ddf58aa1: it was clean and green at 48b10fe with 3 approvals, then main took its register 0.276.0 and app 0.3.0-beta.70; now register 0.277.0 / portal 0.157.0 and app 0.3.0-beta.71 (rc-7's gate-120 fix kept). PHPUnit 794, check:specs 511 green locally. Please merge on its next green.
