@@ -1045,7 +1045,7 @@ export default {
 		 * the new presentation is fetched again.
 		 *
 		 * @param {object|null} presentation The session presentation, or null
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {void}
 		 */
 		handleSessionPresentation(presentation) {
