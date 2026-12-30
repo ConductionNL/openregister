@@ -1943,5 +1943,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T15:23:15Z cc-6 run-end 25m reason:other: one coverage slice opened; review queue empty, own PRs need only a reviewer stories:ConductionNL/openregister#22279
 - 2026-12-30T15:26:02Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:31:03Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:51:52Z cc-2 end ConductionNL/buildiq#2746 slices AppRepoSerializer (PR 2922) and ApplicationDeletionService (PR 2923); ConductionNL/openregister#22340 seven stale-test fixes (PRs 22602, 22608, 22610, 22612, 22617, 22622, 22624)
+- 2026-12-30T15:51:52Z cc-2 run-end 44m reason:context-full stories:ConductionNL/buildiq#2746,ConductionNL/openregister#22340
 2026-12-30T15:42:42Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
