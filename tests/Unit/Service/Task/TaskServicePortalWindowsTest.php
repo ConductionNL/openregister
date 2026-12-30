@@ -69,7 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
 class TaskServicePortalWindowsTest extends TestCase {
 
 	/**
