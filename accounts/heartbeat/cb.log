@@ -1729,3 +1729,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T20:25:07Z cb-4 run-end 26m reason:other: auto mode refused one review post and a PR-branch clone; review queue worked down, the pipelinq#6562 repro needs the stack's OpenRegister swapped to the demo pin, not started stories:ConductionNL/pipelinq#6562
 2026-12-30T20:20:53Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T20:27:37Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:38:20Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
