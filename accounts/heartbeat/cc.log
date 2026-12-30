@@ -1989,6 +1989,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T17:51:34Z cc-5 run-end 42m reason:other: review ladder (promotion integriq#5997, shillinq#5083/#5098, hermiq#3089, launchpad#5296, pipelinq#6601, dossiq#11028, openregister#22655, thematiq#4243 approved); portaliq#5978 post refused by safety check and unclaimed; no story built stories:none
 2026-12-30T17:19:43Z cc-6 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:03:55Z cc-6 end reviews: decidiq#3615, thematiq#4233 #4238 #4241 #4305, openregister#22588 #22587 #22591 #22595 #16642, hermiq#3120 #3115 #3114 approved; humaniq#2183 conflict fixed and handed back
+- 2026-12-30T18:03:55Z cc-6 run-end 45m reason:other: review queue worked down to empty (remaining conflicts claimed by siblings or too large) stories:none
 - 2026-12-30T17:24:14Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:30:01Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:42:11Z cc-1 start
