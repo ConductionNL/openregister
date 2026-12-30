@@ -1849,3 +1849,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T11:17:22Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:22:41Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/portaliq#5972 PR #5976 (11 of 17 scenarios proven)
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/pipelinq#6587 PR #6609 (12 of 17 scenarios proven)
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/shillinq#5116 PR #5146 (3 of 4 scenarios proven)
+- 2026-12-30T11:25:59Z cc-2 end ConductionNL/shillinq#5109 PR #5150 (slice: 2 scenarios), ConductionNL/shillinq#5110 PR #5152 (slice: 2 scenarios)
+- 2026-12-30T11:25:59Z cc-2 run-end 38m reason:tool-limit: coverage slices opened as PRs, every ready coverage story left was claimed or needed a longer read stories:ConductionNL/portaliq#5972,ConductionNL/pipelinq#6587,ConductionNL/shillinq#5116,ConductionNL/shillinq#5109,ConductionNL/shillinq#5110
