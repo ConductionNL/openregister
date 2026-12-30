@@ -89,6 +89,7 @@ When the `web-push` channel is active for a recipient AND a Nextcloud tab is ope
 
 - **WHEN** a `web-push` rule fires for a recipient with at least one open Nextcloud tab who would otherwise also get a plain popup
 - **THEN** the engine suppresses the plain popup (documented mechanism — shared notification tag / foreground-client flag) and the recipient sees only the rich web-push notification
+- @e2e exclude a foreground browser popup no Playwright run can observe; asserted by jest:src/services/webPushClient.spec.js::swallows the stock popup of an OpenRegister notification once push is on, and only that one (the client drops the stock popup whose icon is the OpenRegister hex icon and passes every other notification through); the engine side of the rule is the service worker and is not asserted here
 
 #### Scenario: No tab open — no suppression
 

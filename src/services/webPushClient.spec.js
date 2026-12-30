@@ -106,4 +106,29 @@ describe('Web Push client', () => {
 		expect(del[0]).toBe('/index.php/apps/openregister/webpush/subscription')
 		expect(JSON.parse(del[1].body)).toEqual({ endpoint: 'https://push.example/abc' })
 	})
+
+	it('swallows the stock popup of an OpenRegister notification once push is on, and only that one', async () => {
+		const { client } = loadClient()
+		const Native = window.Notification
+		const shown = []
+		const Recording = function(title, options) {
+			shown.push([title, options])
+		}
+		Recording.requestPermission = Native.requestPermission
+		Recording.permission = 'granted'
+		window.Notification = Recording
+		jest.isolateModules(() => {
+			require(CLIENT)
+		})
+		const fresh = window.OCA.OpenRegister.WebPush
+		await fresh.enablePush()
+
+		// eslint-disable-next-line no-new
+		new window.Notification('Own', { icon: '/apps/openregister/webpush/icon' })
+		// eslint-disable-next-line no-new
+		new window.Notification('Other app', { icon: '/apps/files/icon' })
+
+		expect(client).toBeDefined()
+		expect(shown).toEqual([['Other app', { icon: '/apps/files/icon' }]])
+	})
 })
