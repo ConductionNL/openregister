@@ -215,17 +215,18 @@ class HierarchyTableReaderTest extends TestCase {
 	/**
 	 * The instance's tables and their columns, as information_schema answers them.
 	 *
-	 * @param list<array<string, string>> $rows The information_schema rows.
+	 * @param list<array<string, string>> $rows  The information_schema rows.
+	 * @param int                         $reads How many catalogue reads are expected: one per table asked about.
 	 *
 	 * @return void
 	 */
-	private function catalogueHolds(array $rows): void {
+	private function catalogueHolds(array $rows, int $reads = 1): void {
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn($rows);
 		$statement = $this->createMock(IPreparedStatement::class);
 		$statement->method('execute')->willReturn($result);
-		$this->db->expects($this->once())->method('prepare')
+		$this->db->expects($this->exactly($reads))->method('prepare')
 			->with($this->stringContains('table_schema = current_schema()'))
 			->willReturn($statement);
 	}
@@ -236,7 +237,8 @@ class HierarchyTableReaderTest extends TestCase {
 				['table_name' => 'oc_openregister_table_1_2', 'column_name' => 'Parent'],
 				['TABLE_NAME' => 'oc_openregister_table_1_2', 'COLUMN_NAME' => '_uuid'],
 				['table_name' => 'oc_openregister_table_1_3', 'column_name' => 'other'],
-			]
+			],
+			reads: 2
 		);
 		$reader = $this->reader();
 
@@ -246,21 +248,22 @@ class HierarchyTableReaderTest extends TestCase {
 		$this->assertFalse($reader->tableHasColumn(table: 'openregister_table_9_9', column: 'parent'));
 	}
 
-	public function testTheCatalogueIsReadOnceAndForgettingColumnsKeepsTheTables(): void {
-		$this->catalogueHolds([['table_name' => 'openregister_table_1_2', 'column_name' => 'parent']]);
+	public function testATablesColumnsAreReadOnceUntilTheyAreForgotten(): void {
+		$this->catalogueHolds([['table_name' => 'openregister_table_1_2', 'column_name' => 'parent']], reads: 2);
 		$reader = $this->reader();
 
 		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
+		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'), 'the second ask is answered from the memo');
 		$reader->forgetColumns();
-		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
+		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'), 'a forgotten table is read again');
 	}
 
-	public function testACatalogueThatCannotBeReadIsLoggedAndHasNoColumns(): void {
+	public function testACatalogueThatCannotBeReadIsLoggedOnceAndHasNoColumns(): void {
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$this->db->expects($this->once())->method('prepare')->willThrowException(new RuntimeException('no access'));
 		$this->logger->expects($this->once())->method('warning')->with(
-			'[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request',
-			$this->callback(static fn (array $context): bool => $context['exception'] === 'no access')
+			'[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request',
+			$this->callback(static fn (array $context): bool => $context['exception'] === 'no access' && $context['table'] === 'openregister_table_1_2')
 		);
 		$reader = $this->reader();
 
