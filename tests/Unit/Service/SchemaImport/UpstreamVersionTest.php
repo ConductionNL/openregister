@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\UpstreamVersion::class)]
 class UpstreamVersionTest extends TestCase {
 
 	public function testAVersionAloneFillsTheOptionalFieldsWithTheirDefaults(): void {

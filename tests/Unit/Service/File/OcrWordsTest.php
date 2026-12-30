@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\File\OcrWords;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Words need a text, an optional page from 1, and a box of four fractions inside the image.
- *
- * @covers \OCA\OpenRegister\Service\File\OcrWords
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
 final class OcrWordsTest extends TestCase {
 	/**
 	 * A word with a box inside the image.

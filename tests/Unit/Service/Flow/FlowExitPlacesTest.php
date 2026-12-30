@@ -22,15 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowExitPlaces;
 use OCA\OpenRegister\Service\Flow\FlowNodeExits;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowExitPlaces
  * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeExits
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowExitPlaces::class)]
 class FlowExitPlacesTest extends TestCase {
 
 	/**

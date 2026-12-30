@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\FormLinkScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\FormLinkScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkScope::class)]
 class FormLinkScopeTest extends TestCase
 {
     public function testNewLinkCarriesTheScopeAndTheLinkingUserWithoutASchema(): void

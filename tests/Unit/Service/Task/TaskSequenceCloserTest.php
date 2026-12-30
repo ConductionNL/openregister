@@ -23,19 +23,20 @@ use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceCloser
  * @uses   \OCA\OpenRegister\Service\Task\TaskSequenceServices
  * @uses   \OCA\OpenRegister\Service\Task\SequenceClosure
  * @uses   \OCA\OpenRegister\Service\Task\TaskTrigger
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Db\TaskSequence
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
 final class TaskSequenceCloserTest extends TestCase {
 
 	/** @var TaskSequenceMapperInterface&MockObject */

@@ -17,11 +17,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ObjectSource\TablesReadScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\TablesReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesReadScope::class)]
 final class TablesReadScopeTest extends TestCase {
 
 	public function testWithoutAViewTheTableItselfIsReadWithoutAPage(): void {
