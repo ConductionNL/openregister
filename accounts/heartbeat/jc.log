@@ -1805,6 +1805,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3858 PR #3860 straight accent bars
 2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3838 PR #3861 server rank order
 2026-12-30T18:32:34Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:13:37Z jc-2 end ConductionNL/openregister#20852 reviews done: 16 PRs approved, handed back or changed (learniq 4388/4391/4390/4384, humaniq 2198/2151/2184, dossiq 11061/11060, opencatalogi 4187, openregister 20743/20719/22678/22686/20852, integriq 5981/6001, decidiq 3591, launchpad 5306)
+- 2026-12-30T19:13:37Z jc-2 run-end 42m reason:other: review queue emptied except conflicts held by siblings or too large for the time left; launchpad#5292 CHANGES post was refused by the safety check and unclaimed (its review is still owed) stories:none
 2026-12-30T18:39:45Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:09:47Z jc-3 end review round: approved openregister#22639, buildiq#2928, keepiq#3134, opencatalogi#4194, shillinq#5218, shillinq#5198, hermiq#3154, hermiq#3105, learniq#4385; pipelinq#6688 conflict merged (b78be8e3) but FIXED post refused; integriq#5031 and launchpad#5301 reviews refused by the auto-mode check and unclaimed
 - 2026-12-30T19:09:47Z jc-3 run-end 33m reason:other: auto mode refused three review posts (pipelinq#6688 FIXED, integriq#5031 APPROVE, launchpad#5301 APPROVE); remaining time not used stories:none
