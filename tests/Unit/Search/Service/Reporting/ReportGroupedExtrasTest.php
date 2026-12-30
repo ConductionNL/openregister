@@ -90,4 +90,16 @@ class ReportGroupedExtrasTest extends TestCase {
 		$this->assertNull($extras->multiValue);
 		$this->assertSame($rollUps, $extras->rollUps);
 	}//end testOneHelperAloneLeavesTheOthersAbsent()
+
+	/**
+	 * The slots cannot be reassigned after the holder is built.
+	 *
+	 * @return void
+	 */
+	public function testTheSlotsAreReadOnly(): void {
+		$extras = new ReportGroupedExtras();
+
+		$this->expectException(exception: \Error::class);
+		$extras->vocabulary = null;
+	}//end testTheSlotsAreReadOnly()
 }//end class
