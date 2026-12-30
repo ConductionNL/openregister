@@ -7305,6 +7305,8 @@ Service/Shacl/UnsupportedPatternException.php,,Service,,,,,Core
 Service/Shacl/PatternEscapes.php,,Service,,,,,Core
 Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
+Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
@@ -7314,6 +7316,8 @@ Service/Sparql/,,Service,,,,,Core
 Service/Sparql/Parser/TokenStream.php,138,Service,Service,Service/Sparql/Parser/TokenStream.php,0,,Core
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
+Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
 Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
