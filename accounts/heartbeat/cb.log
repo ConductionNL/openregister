@@ -1463,3 +1463,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T09:39:19Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T09:47:36Z cb-6 run-end 37m reason:other: next candidates (HealthPingService coupling, PlacementService bookmark cluster) need a measured multi-class split that did not fit the time left; one auto-mode refusal (review posts on 14 workflow-sync PRs) stories:ConductionNL/launchpad#4810
 2026-12-30T09:51:18Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:59:06Z cb-3 end ConductionNL/launchpad#4672 slice PR #5293 (talk-leaf scenario links + permission test)
+- 2026-12-30T09:59:06Z cb-3 run-end 8m reason:other: ended early on my own judgement; no budget stop or tool failure; stories:ConductionNL/launchpad#4672
