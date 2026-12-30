@@ -1651,9 +1651,14 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T17:41:04Z cb-5 run-end 33m reason:other: push to buildiq branch refused by safety check, queue otherwise taken by siblings stories:none
 2026-12-30T17:18:14Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:00:11Z cb-6 end review-only run: approved humaniq#2150, openregister#22387 #22383 #22380 #22371 #22356 #22321, planninq#2036 #2035 #2032 #2031 #2030, hermiq#3092 #3087 #3085, learniq#4355 #4354
+- 2026-12-30T18:00:11Z cb-6 run-end 41m reason:other: review queue emptied (17 PRs approved); under 5 minutes left for a story stories:none
 2026-12-30T17:19:42Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:01:43Z cb-7 end reviews: 11 APPROVE (learniq#4327,#4333 thematiq#4261 hermiq#3088 decidiq#3596 humaniq#2144 dossiq#11043 openregister#22371,#22373,#22372,#22390,#22393), 3 FIXED (openregister#20777 conflict, #22358 duplicate spec tag, #22391 stale task title)
+- 2026-12-30T18:01:43Z cb-7 run-end 43m reason:other: 45-minute run used, review queue worked down stories:none
 2026-12-30T17:28:07Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:03:39Z cb-2 end ConductionNL/openregister#18115 merged 66dc2401, archive PR opened
+2026-12-30T17:58:35Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

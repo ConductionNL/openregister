@@ -2657,3 +2657,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T17:40:06Z bb-4 end ConductionNL/larpinq#1453 slice data-portability, PR larpinq#1692; reviewed openregister#20746 (FIXED), #20167 (APPROVE), promotions larpinq#1691 and dossiq#11106 (APPROVE)
 - 2026-12-30T17:40:06Z bb-4 run-end 38m reason:other: ladder items held by other workers, review/claim contention; time used stories:ConductionNL/larpinq#1453
 2026-12-30T17:44:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:00:34Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:03:21Z bb-3 end ConductionNL/openregister#22271 slice MappedSheet PR #22680
+- 2026-12-30T18:03:21Z bb-3 run-end 20m reason:other: tool refusals and slow queue stages:ConductionNL/openregister#22271
