@@ -20,15 +20,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
+use OCA\OpenRegister\Service\Security\UnresolvedHostException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class SafeFetchUrlTest extends TestCase {
 
 	/**
@@ -69,6 +73,27 @@ class SafeFetchUrlTest extends TestCase {
 	}
 
 	/**
+	 * A host that gives no address is refused as unresolved, which a caller can tell apart from an unsafe address.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableHostIsRefusedAsUnresolved(): void {
+		try {
+			SafeFetchUrl::assert(url: 'https://nothing-here.invalid/');
+			$this->fail('An unresolvable host was let through');
+		} catch (UnresolvedHostException $exception) {
+			$this->assertInstanceOf(InvalidArgumentException::class, $exception);
+		}
+
+		$this->expectException(InvalidArgumentException::class);
+		try {
+			SafeFetchUrl::assert(url: 'http://127.0.0.1/');
+		} catch (UnresolvedHostException $exception) {
+			$this->fail('A loopback address was refused as unresolved');
+		}
+	}
+
+	/**
 	 * A public address over http or https, in any letter case of the scheme, passes.
 	 *
 	 * @return void
@@ -79,5 +104,21 @@ class SafeFetchUrlTest extends TestCase {
 		SafeFetchUrl::assert(url: 'http://[2606:2800:220:1:248:1893:25c8:1946]/');
 
 		$this->addToAssertionCount(3);
+	}
+	/**
+	 * The address guard handed out is the Kernel contract and classifies like the guard itself.
+	 *
+	 * @return void
+	 */
+	public function testAddressGuardAnswersThroughTheKernelContract(): void {
+		$guard = SafeFetchUrl::addressGuard();
+
+		$this->assertInstanceOf(OutboundAddressesInterface::class, $guard);
+		$this->assertSame(['10.0.0.1'], $guard->addressesOf('10.0.0.1'));
+		$this->assertSame(['::1'], $guard->addressesOf('[::1]'));
+		$this->assertTrue($guard->isInternal('169.254.169.254'));
+		$this->assertTrue($guard->isInternal('::ffff:127.0.0.1'));
+		$this->assertFalse($guard->isInternal('93.184.216.34'));
+		$this->assertNotSame($guard, SafeFetchUrl::addressGuard());
 	}
 }

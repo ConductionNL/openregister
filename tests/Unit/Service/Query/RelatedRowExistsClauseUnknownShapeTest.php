@@ -24,18 +24,24 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowBoundCondition;
+use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
+use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
 final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 
 	/**
@@ -44,12 +50,13 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 	 * @param string $method  The helper name
 	 * @param array  $args    Named arguments
 	 * @param string $message The expected refusal
+	 * @param string $class   The class that holds the helper
 	 *
 	 * @return void
 	 */
-	private function assertRefused(string $method, array $args, string $message): void {
+	private function assertRefused(string $method, array $args, string $message, string $class=RelatedRowExistsClause::class): void {
 		try {
-			(new ReflectionMethod(RelatedRowExistsClause::class, $method))->invokeArgs(new RelatedRowExistsClause(), $args);
+			(new ReflectionMethod($class, $method))->invokeArgs(new $class(), $args);
 			$this->fail($method . ' accepted an unknown shape.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame($message, $e->getMessage());
@@ -78,8 +85,8 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 		$target = new RelatedRowSqlTarget(RelatedRowExistsClause::ENGINE_POSTGRES, 'oc_t', 'o', 'blob');
 		$field = new RelatedRowField('r', 'name');
 
-		$this->assertRefused('fieldExpression', ['target' => $target, 'field' => $field], "No related-row SQL for storage 'blob'.");
-		$this->assertRefused('listExpression', ['target' => $target, 'field' => $field], "No related-row SQL for storage 'blob'.");
+		$this->assertRefused('field', ['target' => $target, 'field' => $field], "No related-row SQL for storage 'blob'.", RelatedRowColumnSql::class);
+		$this->assertRefused('list', ['target' => $target, 'field' => $field], "No related-row SQL for storage 'blob'.", RelatedRowColumnSql::class);
 	}//end testAnUnknownStorageIsRefused()
 
 	/**
@@ -91,11 +98,13 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 		$target = new RelatedRowSqlTarget('sqlite', 'oc_t', 'o', RelatedRowExistsClause::STORAGE_JSON);
 		$field = new RelatedRowField('r', 'tags');
 
+		$inner = new RelatedRowInnerRow(alias: 'i', accessPredicate: '1 = 1', parameterPrefix: 'rr0');
+
 		$this->assertRefused(
 			'listContains',
-			['target' => $target, 'outerField' => $field, 'innerUuid' => 'i.uuid'],
+			['subquery' => new RelatedRowSubquery(target: $target, inner: $inner), 'outerField' => $field],
 			"No related-row SQL for engine 'sqlite'."
 		);
-		$this->assertRefused('jsonField', ['engine' => 'sqlite', 'field' => $field], "No related-row SQL for engine 'sqlite'.");
+		$this->assertRefused('jsonField', ['engine' => 'sqlite', 'field' => $field], "No related-row SQL for engine 'sqlite'.", RelatedRowColumnSql::class);
 	}//end testAnUnknownEngineIsRefusedForListsAndJsonFields()
 }//end class

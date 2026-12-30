@@ -24,19 +24,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\CsvCell;
-use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
+use OCA\OpenRegister\Controller\Support\SurveyReadGate;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Survey\SurveyAnswerCsv;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * GET a survey's results (count always, answers once they may be shown) and its CSV export.
@@ -48,20 +46,16 @@ class SurveyResultsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param string        $appName      The app name.
-	 * @param IRequest      $request      The request.
-	 * @param SurveyResults $results      The survey's records and rules.
-	 * @param IUserSession  $userSession  The caller.
-	 * @param IGroupManager $groupManager The caller's groups and the admin check.
+	 * @param IRequest       $request The request.
+	 * @param SurveyResults  $results The survey's records and rules.
+	 * @param SurveyReadGate $gate    Whether the caller may read a survey's answers.
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly SurveyResults $results,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
+		private readonly SurveyReadGate $gate,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -76,7 +70,7 @@ class SurveyResultsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function results(string $register, string $survey): JSONResponse {
-		$readable = $this->readableSurvey(register: $register, surveyUuid: $survey);
+		$readable = $this->gate->readableSurvey(register: $register, surveyUuid: $survey);
 		if ($readable instanceof JSONResponse) {
 			return $readable;
 		}
@@ -96,7 +90,7 @@ class SurveyResultsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function export(string $register, string $survey): DataDownloadResponse|JSONResponse {
-		$readable = $this->readableSurvey(register: $register, surveyUuid: $survey);
+		$readable = $this->gate->readableSurvey(register: $register, surveyUuid: $survey);
 		if ($readable instanceof JSONResponse) {
 			return $readable;
 		}
@@ -104,99 +98,23 @@ class SurveyResultsController extends Controller {
 		try {
 			$table = $this->results->exportTable(register: $register, survey: $readable);
 		} catch (SurveyResultsWithheldException $withheld) {
-			return new JSONResponse(
-				data: ['error' => $withheld->getMessage(), 'withheld' => true, 'count' => $withheld->count],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
+			return self::withheldRefusal(withheld: $withheld);
 		}
 
-		return new DataDownloadResponse(
-			data: self::csvOf(table: $table),
-			filename: 'survey-' . $survey . '.csv',
-			contentType: 'text/csv'
-		);
+		return new DataDownloadResponse(data: (new SurveyAnswerCsv())->of(table: $table), filename: 'survey-' . $survey . '.csv', contentType: 'text/csv');
 	}//end export()
 
 	/**
-	 * The survey when the caller may read its answers, else the refusal.
+	 * The 403 of results withheld because too few answers are in, naming the count.
 	 *
-	 * @param string $register   The register holding the survey.
-	 * @param string $surveyUuid The survey uuid.
+	 * @param SurveyResultsWithheldException $withheld Why the results are withheld.
 	 *
-	 * @return array<string, mixed>|JSONResponse The survey, or 401/403/404.
+	 * @return JSONResponse
 	 */
-	private function readableSurvey(string $register, string $surveyUuid): array|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$survey = $this->results->survey(register: $register, surveyUuid: $surveyUuid);
-		} catch (DoesNotExistException) {
-			$survey = null;
-		}
-
-		if ($survey === null) {
-			return new JSONResponse(data: ['error' => 'Survey not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		$uid = $user->getUID();
-		$mayRead = $this->results->mayRead(
-			survey: $survey,
-			groupIds: $this->groupManager->getUserGroupIds($user),
-			isAdmin: $this->groupManager->isAdmin($uid)
+	private static function withheldRefusal(SurveyResultsWithheldException $withheld): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => $withheld->getMessage(), 'withheld' => true, 'count' => $withheld->count],
+			statusCode: Http::STATUS_FORBIDDEN
 		);
-		if ($mayRead === false) {
-			return new JSONResponse(data: ['error' => 'You are not among the readers of this survey'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		return $survey;
-	}//end readableSurvey()
-
-	/**
-	 * A table as CSV, its column labels as the header row; every cell made CSV-safe
-	 * (a value that would start a spreadsheet formula gets a leading apostrophe).
-	 *
-	 * @param SurveyAnswerTable $table The table.
-	 *
-	 * @return string The CSV.
-	 */
-	private static function csvOf(SurveyAnswerTable $table): string {
-		$handle = fopen('php://temp', 'r+');
-		fputcsv($handle, CsvCell::row(row: $table->columns), ',', '"', '');
-		foreach ($table->rows as $row) {
-			$line = [];
-			foreach ($table->columns as $key) {
-				$line[] = self::cell(value: ($row[$key] ?? null));
-			}
-
-			fputcsv($handle, CsvCell::row(row: $line), ',', '"', '');
-		}
-
-		rewind($handle);
-		$csv = (string)stream_get_contents($handle);
-		fclose($handle);
-
-		return $csv;
-	}//end csvOf()
-
-	/**
-	 * One cell as text: scalars as written, anything else as JSON.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The cell.
-	 */
-	private static function cell(mixed $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value);
-	}//end cell()
+	}//end withheldRefusal()
 }//end class

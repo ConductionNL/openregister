@@ -33,21 +33,23 @@ use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\Nodes\EndNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\EndNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\EndNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
 final class EndNodeTest extends TestCase {
 
 	/**

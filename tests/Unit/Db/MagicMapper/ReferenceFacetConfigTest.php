@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The three spellings of a facet through a reference read the same; a
  * malformed block or a type other than terms is refused naming the part.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig::class)]
 class ReferenceFacetConfigTest extends TestCase {
 
 	/**

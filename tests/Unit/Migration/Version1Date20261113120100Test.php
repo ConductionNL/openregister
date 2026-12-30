@@ -12,6 +12,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,10 +21,9 @@ use PHPUnit\Framework\TestCase;
  * Called outside Nextcloud's migration service, so the targeted step runs its schema change
  * directly on the schema handed in.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113120100
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113120100::class)]
 class Version1Date20261113120100Test extends TestCase {
 	use SchemaTableMockTrait;
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
  * Reads and stores the choice through AccentFoldingSetting and asks MagicUnaccentProbe, built on first use,
  * exactly as the settings handler did before it reached them through the port.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  */
 final class AccentFoldingState implements AccentFoldingStateInterface {
 
@@ -62,7 +62,7 @@ final class AccentFoldingState implements AccentFoldingStateInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
 	public function enabled(): bool {
@@ -76,7 +76,7 @@ final class AccentFoldingState implements AccentFoldingStateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
 	public function store(bool $enabled): void {
@@ -88,7 +88,7 @@ final class AccentFoldingState implements AccentFoldingStateInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
 	public function unavailableReason(): string {

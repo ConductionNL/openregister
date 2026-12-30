@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads the cases panel of one contact.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 class ContactCasesReader {
 	/**
@@ -54,7 +54,7 @@ class ContactCasesReader {
 	 * @param MagicObjectFinderInterface $objects  Reads a linked object with the caller's rights.
 	 * @param SchemaMapperInterface      $schemas  Names a group by its schema's title.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
 	public function __construct(
 		private readonly ContactService $contacts,
@@ -71,7 +71,7 @@ class ContactCasesReader {
 	 *
 	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int,truncated:bool}
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
 	public function forContact(string $contactUid): array {
 		$links = array_map(
@@ -81,7 +81,10 @@ class ContactCasesReader {
 
 		return $this->resolver->panelFor(
 			links: $links,
-			resolve: fn (string $register, string $schema, string $uuid): ?array => $this->read(register: $register, schema: $schema, uuid: $uuid)
+			resolve: fn (string $register, string $schema, string $uuid): ?array => $this->read(
+				uuid: $uuid,
+				linked: ['register' => $register, 'schema' => $schema]
+			)
 		);
 	}//end forContact()
 
@@ -99,17 +102,7 @@ class ContactCasesReader {
 		}
 
 		if (array_key_exists($schemaId, $this->schemaLabels) === false) {
-			$this->schemaLabels[$schemaId] = $schemaId;
-			try {
-				$schema = $this->schemas->find($schemaId, _rbac: false, _multitenancy: false);
-				$title = trim((string)($schema->getTitle() ?? ''));
-				if ($title !== '') {
-					$this->schemaLabels[$schemaId] = $title;
-				}
-			} catch (Throwable) {
-				// A schema that cannot be named keeps its id as the heading.
-				$this->schemaLabels[$schemaId] = $schemaId;
-			}
+			$this->schemaLabels[$schemaId] = $this->schemaTitle(schemaId: $schemaId);
 		}
 
 		$link['schemaLabel'] = $this->schemaLabels[$schemaId];
@@ -118,17 +111,39 @@ class ContactCasesReader {
 	}//end withSchemaLabel()
 
 	/**
+	 * The title of a schema, or its id when it has none or cannot be read.
+	 *
+	 * @param string $schemaId The schema id.
+	 *
+	 * @return string The heading to group by.
+	 */
+	private function schemaTitle(string $schemaId): string {
+		try {
+			$schema = $this->schemas->find($schemaId, _rbac: false, _multitenancy: false);
+			$title  = trim((string)($schema->getTitle() ?? ''));
+		} catch (Throwable) {
+			// A schema that cannot be named keeps its id as the heading.
+			return $schemaId;
+		}
+
+		if ($title !== '') {
+			return $title;
+		}
+
+		return $schemaId;
+	}//end schemaTitle()
+
+	/**
 	 * Read one linked object with the caller's rights.
 	 *
 	 * A refusal throws, and the resolver counts the row as unreadable.
 	 *
-	 * @param string $register The register id.
-	 * @param string $schema   The schema id.
-	 * @param string $uuid     The object's uuid.
+	 * @param string                                $uuid   The object's uuid.
+	 * @param array{register: string, schema: string} $linked The register and schema ids the link names, for a deep link the object does not fill.
 	 *
 	 * @return array<string,mixed>|null The object's data with its deep link, or null when it is gone.
 	 */
-	private function read(string $register, string $schema, string $uuid): ?array {
+	private function read(string $uuid, array $linked): ?array {
 		$object = $this->objects->find($uuid, _rbac: true, _multitenancy: true);
 		$data = $object->getObject();
 		if ($data === []) {
@@ -137,8 +152,8 @@ class ContactCasesReader {
 
 		$data['url'] = sprintf(
 			'/apps/openregister/objects/%s/%s/%s',
-			(string)($object->getRegister() ?? $register),
-			(string)($object->getSchema() ?? $schema),
+			(string)($object->getRegister() ?? $linked['register']),
+			(string)($object->getSchema() ?? $linked['schema']),
 			(string)$object->getUuid()
 		);
 

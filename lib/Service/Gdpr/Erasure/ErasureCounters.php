@@ -29,16 +29,22 @@ namespace OCA\OpenRegister\Service\Gdpr\Erasure;
  */
 final class ErasureCounters {
 	/**
+	 * Party records naming the subject. Stateless, so the bundle builds it itself.
+	 *
+	 * @var SubjectPartyCounter
+	 */
+	public readonly SubjectPartyCounter $parties;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param CoSubjectProbe      $coSubjects   Other subjects on a record, from the PII index.
 	 * @param ErasureScopeCounter $scopeCounter What goes with an erasable object.
-	 * @param SubjectPartyCounter $parties      Party records naming the subject.
 	 */
 	public function __construct(
 		public readonly CoSubjectProbe $coSubjects,
 		public readonly ErasureScopeCounter $scopeCounter,
-		public readonly SubjectPartyCounter $parties,
 	) {
+		$this->parties = new SubjectPartyCounter();
 	}//end __construct()
 }//end class

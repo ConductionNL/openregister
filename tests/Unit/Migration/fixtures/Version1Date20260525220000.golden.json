@@ -1,0 +1,271 @@
+{
+    "create": [
+        [
+            "openregister_timetracker_links",
+            "createTable"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "object_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "register_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "entry_type",
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "client_id",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "task_id",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "time_id",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "duration",
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "billable",
+            "boolean",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "started_at",
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "linked_by",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "linked_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_timetracker_links",
+            "addUniqueIndex",
+            [
+                "object_uuid",
+                "entry_type",
+                "client_id",
+                "task_id",
+                "time_id"
+            ],
+            "idx_tt_object_entry"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addIndex",
+            [
+                "object_uuid"
+            ],
+            "idx_tt_object"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addIndex",
+            [
+                "register_id"
+            ],
+            "idx_tt_register"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_tt_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Created openregister_timetracker_links table (Tier-2 schema)"
+        ]
+    ],
+    "extend": [
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_timetracker_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_tt_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Added schema_id column to openregister_timetracker_links"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "duration",
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added duration column to openregister_timetracker_links"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "billable",
+            "boolean",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added billable column to openregister_timetracker_links"
+        ],
+        [
+            "openregister_timetracker_links",
+            "addColumn",
+            "started_at",
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added started_at column to openregister_timetracker_links"
+        ]
+    ]
+}

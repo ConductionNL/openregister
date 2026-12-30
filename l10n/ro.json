@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug sau uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Sarcina {id} așteaptă să o confirmi, pe pagina de sarcini în masă.",
         "Last run": "Ultima rulare",
+        "Runs this week": "Rulări săptămâna aceasta",
         "Leave empty to search every register": "Lasă gol pentru a căuta în fiecare registru",
         "Never": "Niciodată",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Niciun motor nu suportă operatorul \"{op}\". Salvarea schemei ar refuza acest lucru.",

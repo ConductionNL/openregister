@@ -62,7 +62,7 @@ final class ReportMetricTree {
 	 * @return float|null The value, or null when the aggregation has none.
 	 */
 	private static function aggregated(array $node, callable $aggregate): ?float {
-		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
+		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []), ($node['rank'] ?? null));
 		if ($result === null) {
 			return null;
 		}

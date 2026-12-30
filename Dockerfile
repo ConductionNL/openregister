@@ -33,7 +33,7 @@ RUN set -eu; \
     rm -rf node_modules
 
 # ── Backend: runtime composer dependencies only ──
-FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS vendor
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS vendor
 WORKDIR /app
 COPY --from=frontend /app /app
 # The lock was resolved for the app's own platform; the composer image does not

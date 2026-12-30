@@ -17,16 +17,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\CalendarEvent;
 
 use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
 use OCA\OpenRegister\Service\CalendarEvent\VeventCodec;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\Reader;
 
 /**
  * The reminder is read from the first DISPLAY alarm; others are passed over.
- *
- * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\VeventCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class VeventCodecTailTest extends TestCase {
 
 	/**

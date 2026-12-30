@@ -192,6 +192,22 @@ class AuditTombstoneLedgerTest extends TestCase {
 		);
 	}//end testRecordedEntriesChainAndVerify()
 
+	public function testVerifyWalksOnIntoTheNextWindow(): void {
+		$ledger = $this->ledger();
+		$hashes = [];
+		for ($id = 1; $id <= 501; $id++) {
+			$hashes[$id] = 'h'.$id;
+		}
+
+		$ledger->record($hashes, AuditTombstoneLedgerInterface::REASON_RETENTION);
+
+		// 501 entries take two windows of 500: the second must start after the last id of the first.
+		$report = $ledger->verify();
+		$this->assertTrue($report['valid']);
+		$this->assertSame(501, $report['entriesVerified']);
+		$this->assertNull($report['brokenAt']);
+	}//end testVerifyWalksOnIntoTheNextWindow()
+
 	public function testAnEditedEntryBreaksTheLedger(): void {
 		$ledger = $this->ledger();
 		$ledger->record([1 => 'h1', 2 => 'h2', 3 => 'h3'], AuditTombstoneLedgerInterface::REASON_RETENTION);

@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses   \OCA\OpenRegister\Service\Oas\OasNames
- * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
 class OasPropertySanitizerTest extends TestCase {
 
 	/**

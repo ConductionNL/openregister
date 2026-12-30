@@ -1,0 +1,83 @@
+<?php
+
+/**
+ * OpenRegister MaxCountConstraint
+ *
+ * Component sh:maxCount: the number of value nodes.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Shacl\Constraint
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Shacl\Constraint;
+
+use EasyRdf\Graph;
+use EasyRdf\Literal;
+use EasyRdf\Resource;
+
+/**
+ * `sh:maxCount`: one result, without a value, when there are more value nodes.
+ *
+ * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+ */
+final class MaxCountConstraint implements ConstraintComponent {
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	#[\Override]
+	public function iri(): string {
+		return 'http://www.w3.org/ns/shacl#MaxCountConstraintComponent';
+	}//end iri()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	#[\Override]
+	public function parameters(): array {
+		return ['http://www.w3.org/ns/shacl#maxCount'];
+	}//end parameters()
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @param Graph                                            $data       The data graph.
+	 * @param Resource|Literal                                 $focus      The focus node.
+	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 *
+	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	#[\Override]
+	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+		$bound = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
+		if (count($values) > $bound) {
+			return [null];
+		}
+
+		return [];
+	}//end validate()
+}//end class

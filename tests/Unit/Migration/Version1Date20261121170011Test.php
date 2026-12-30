@@ -12,16 +12,17 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Adding the `crosses` column to the federated shares table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121170011
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
- *
  * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261121170011::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class Version1Date20261121170011Test extends TestCase {
 	use SchemaTableMockTrait;
 

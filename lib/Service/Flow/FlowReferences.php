@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+ * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowIdentity::slugify() and isUuid() are pure functions.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+ * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
  */
 class FlowReferences {
 
@@ -82,7 +82,7 @@ class FlowReferences {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function resolve(string $reference, ?string $organisation, ?string $preferApp=null): ?string {
 		$reference = trim($reference);
@@ -145,7 +145,7 @@ class FlowReferences {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function resolveFrom(string $reference, ?string $fromFlowId): ?string {
 		$from = $this->flow(uuid: (string)$fromFlowId);
@@ -162,7 +162,7 @@ class FlowReferences {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function refersTo(string $flowUuid, array $references, ?string $fromFlowId): bool {
 		$flowUuid = strtolower(trim($flowUuid));
@@ -189,7 +189,7 @@ class FlowReferences {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function asSlugs(array $nodes, Flow $from): array {
 		foreach ($nodes as $position => $node) {

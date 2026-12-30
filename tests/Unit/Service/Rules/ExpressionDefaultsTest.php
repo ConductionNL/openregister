@@ -28,21 +28,22 @@ use OCA\OpenRegister\Service\Rules\ExpressionDefaultException;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The port derives a schema's expression defaults exactly as the save path did before.
- *
- * @covers \OCA\OpenRegister\Service\Rules\ExpressionDefaults
- * @uses   \OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver
- * @uses   \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
- * @uses   \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rules\AnnotatedProperties
- * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultEvaluation
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\AnnotatedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultEvaluation::class)]
 final class ExpressionDefaultsTest extends TestCase {
 
 	/**

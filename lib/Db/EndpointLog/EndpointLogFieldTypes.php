@@ -20,6 +20,8 @@
 
 namespace OCA\OpenRegister\Db\EndpointLog;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of an endpoint log, in registration order.
  *
@@ -30,21 +32,13 @@ namespace OCA\OpenRegister\Db\EndpointLog;
 final class EndpointLogFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from endpoint-log-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'statusCode' => 'integer',
-		'statusMessage' => 'string',
-		'request' => 'json',
-		'response' => 'json',
-		'endpointId' => 'integer',
-		'userId' => 'string',
-		'sessionId' => 'string',
-		'expires' => 'datetime',
-		'created' => 'datetime',
-		'size' => 'integer',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/endpoint-log-field-types.json');
+	}//end types()
 }//end class

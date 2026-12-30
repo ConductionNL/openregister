@@ -38,9 +38,6 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\QualityController
- */
 class QualityControllerTest extends TestCase {
 
 	private QualityStatisticsService&MockObject $statistics;

@@ -28,16 +28,17 @@ use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * MagicTableTarget.
- *
- * @covers \OCA\OpenRegister\Command\MagicTableTarget
- * @covers \OCA\OpenRegister\Repair\AddUniqueUuidIndex
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\AddUniqueUuidIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicTableTargetTest extends TestCase {
 
 	private function target(?string $registerSlug, ?string $schemaSlug): MagicTableTarget {

@@ -93,6 +93,17 @@ class ObjectOwnerWriter {
 			->where($qb->expr()->eq('_uuid', $qb->createNamedParameter($assignment->objectUuid)));
 		$qb->executeStatement();
 
+		$this->logOwnerWritten(assignment: $assignment);
+	}//end writeOwnerTo()
+
+	/**
+	 * Log that an object's owner was written.
+	 *
+	 * @param OwnerAssignment $assignment The object and its new owner.
+	 *
+	 * @return void
+	 */
+	private function logOwnerWritten(OwnerAssignment $assignment): void {
 		$this->logger->info(
 			message: '[ObjectOwnerWriter] Wrote the owner of an object',
 			context: [
@@ -102,6 +113,6 @@ class ObjectOwnerWriter {
 				'owner' => $assignment->owner,
 			]
 		);
-	}//end writeOwnerTo()
+	}//end logOwnerWritten()
 
 }//end class

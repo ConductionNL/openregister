@@ -48,9 +48,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineProviderTest extends TestCase {
 	private const CASE = '00000000-0000-0000-0000-0000000000aa';
 

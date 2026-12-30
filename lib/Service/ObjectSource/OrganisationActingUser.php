@@ -26,7 +26,7 @@ use OCP\IUserSession;
 /**
  * The acting user's session and the group manager the admin check asks.
  *
- * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
  */
 final readonly class OrganisationActingUser {
 

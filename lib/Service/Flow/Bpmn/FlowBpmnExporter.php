@@ -263,7 +263,13 @@ class FlowBpmnExporter {
 	 * @return array{0: string, 1: string|null} The element name and the definition.
 	 */
 	private function kindOf(array $node): array {
-		return $this->resolve(kind: $this->vocabulary->elementFor(nodeType: (string)($node['type'] ?? '')));
+		$kind = $this->vocabulary->elementFor(nodeType: (string)($node['type'] ?? ''));
+		// An end node marked `config.error` is the failing path: an error end event.
+		if ($kind === 'endEvent' && ($this->configOf(node: $node)['error'] ?? false) === true) {
+			$kind = 'errorEndEvent';
+		}
+
+		return $this->resolve(kind: $kind);
 	}//end kindOf()
 
 	/**

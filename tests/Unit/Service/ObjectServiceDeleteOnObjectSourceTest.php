@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -258,7 +259,7 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 				throw new RuntimeException('insert is not part of this test');
 			}
 
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				throw new RuntimeException('update is not part of this test');
 			}
 

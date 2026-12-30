@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\AppPrincipalContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -26,10 +27,9 @@ use RuntimeException;
 /**
  * The app principal scope: nesting, restore after a throw, invalid app ids.
  *
- * @covers \OCA\OpenRegister\Service\AppPrincipalContext
- *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\AppPrincipalContext::class)]
 class AppPrincipalContextTest extends TestCase {
 
 	public function testOutsideAContextNoAppActs(): void {

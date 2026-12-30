@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see PortalTaskDeliveryMapper}.
- *
- * @covers \OCA\OpenRegister\Db\PortalTaskDeliveryMapper
- * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
  */
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
 class PortalTaskDeliveryMapperTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

@@ -27,20 +27,21 @@ use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalSubjectClaims;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see PortalPartyResolver}.
- *
- * @covers \OCA\OpenRegister\Service\Portal\PortalPartyResolver
- * @covers \OCA\OpenRegister\Service\Portal\PortalSubject
- * @covers \OCA\OpenRegister\Exception\PortalPartyNotFoundException
- * @uses \OCA\OpenRegister\Service\Portal\PortalCase
- * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalPartyResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalSubject::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\PortalPartyNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalCase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalSubjectClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class PortalPartyResolverTest extends TestCase {
 
 	/**

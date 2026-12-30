@@ -22,8 +22,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
@@ -75,7 +75,6 @@ use OCA\OpenRegister\Service\WriteCause;
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(InjectableSecretRequest::class)]
 #[UsesClass(WriteCause::class)]
-#[UsesClass(CredentialTokenSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
@@ -180,6 +179,14 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 				'custody' => 'outside',
 				'vaultRef' => ['connection' => 'conn-1', 'path' => 'integriq/zaaksysteem', 'key' => 'password'],
 			],
+			'cred-token-set' => [
+				'name' => 'GitHub token set from the vault',
+				'provider' => 'github-token-set',
+				'owner' => 'alice',
+				'allowedApps' => ['integriq'],
+				'custody' => 'outside',
+				'vaultRef' => ['connection' => 'conn-1', 'path' => 'integriq/github', 'key' => 'tokens'],
+			],
 		];
 
 		$this->store = $this->createMock(CredentialStore::class);
@@ -236,6 +243,13 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 					'identifier' => 'github',
 					'baseUrl' => 'https://api.github.com',
 					'authScheme' => ['header' => 'Authorization', 'template' => 'token {secret}'],
+					'allowRules' => [['method' => 'GET', 'pathPattern' => '/user/repos']],
+				],
+				'github-token-set' => [
+					'identifier' => 'github-token-set',
+					'kind' => 'oauth2-token-set',
+					'baseUrl' => 'https://api.github.com',
+					'authScheme' => ['header' => 'Authorization', 'template' => 'Bearer {secret}'],
 					'allowRules' => [['method' => 'GET', 'pathPattern' => '/user/repos']],
 				],
 				default => null,
@@ -374,6 +388,15 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 			} catch (CredentialAccessDeniedException $e) {
 				$this->assertSame([], $this->http);
 			}
+		}
+	}
+
+	public function testOnlyASecretKindCredentialIsReadFromAnOutsideVault(): void {
+		try {
+			$this->broker()->request(credentialId: 'cred-token-set', appId: 'integriq', method: 'GET', path: '/user/repos');
+			$this->fail('A token-set credential was read from an outside vault.');
+		} catch (CredentialAccessDeniedException $e) {
+			$this->assertSame([], $this->http);
 		}
 	}
 
