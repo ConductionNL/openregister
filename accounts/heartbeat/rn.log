@@ -2118,3 +2118,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T14:41:36Z rn-2 start
 2026-12-30T14:41:36Z rn-2 budget-stop n/a/98
 - 2026-12-30T14:41:36Z rn-2 run-end 1m reason:other: budget-stop week at 98% stories:
+2026-12-30T14:48:21Z rn-3 budget-stop n/a/98
