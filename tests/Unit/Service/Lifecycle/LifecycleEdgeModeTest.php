@@ -31,9 +31,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode::class)]
 final class LifecycleEdgeModeTest extends TestCase {
 	private function session(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -61,7 +61,7 @@ final class LifecycleEdgeModeTest extends TestCase {
 
 	public function testWithoutEdgesOrVerdictsTheActionsAreUnmarked(): void {
 		$available = [['action' => 'close', 'to' => 'closed']];
-		$verdicts = $this->createMock(originalClassName: LifecycleEdgeVerdicts::class);
+		$verdicts = $this->createMock(type: LifecycleEdgeVerdicts::class);
 		$verdicts->expects($this->never())->method('mark');
 
 		$withVerdicts = new LifecycleEdgeMode(resolver: null, verdicts: $verdicts, userSession: $this->session(), inputs: new TransitionInputs());
@@ -75,7 +75,7 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$available = [['action' => 'close', 'to' => 'closed']];
 		$marked = [['action' => 'close', 'to' => 'closed', 'blocked' => true]];
 		$asked = null;
-		$verdicts = $this->createMock(originalClassName: LifecycleEdgeVerdicts::class);
+		$verdicts = $this->createMock(type: LifecycleEdgeVerdicts::class);
 		$verdicts->expects($this->once())->method('mark')
 			->willReturnCallback(static function (array $items, LifecycleEdgeQuestion $question) use (&$asked, $marked): array {
 				$asked = $question;
@@ -106,11 +106,11 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$template->setRegister('5');
 		$template->setObject(['caseType' => 'ct-1', 'transitions' => json_encode([['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b']])]);
 
-		$store = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$store = $this->createMock(type: ObjectOperationsInterface::class);
 		$store->method('findAll')->willReturn([$template]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($store);
-		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 
 		$case = new ObjectEntity();
 		$case->setRegister('5');

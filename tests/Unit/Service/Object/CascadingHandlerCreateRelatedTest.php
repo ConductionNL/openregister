@@ -148,7 +148,7 @@ class CascadingHandlerCreateRelatedTest extends TestCase {
 				new ObjectSaveGuards()
 			)
 			->willReturn($created);
-		$this->save->expects($this->once())->method('trackCreatedSubObject')->with('child-1', $this->isType('array'));
+		$this->save->expects($this->once())->method('trackCreatedSubObject')->with('child-1', $this->isArray());
 
 		$uuid = $this->handler()->createRelatedObject(objectData: ['id' => 'x', 'street' => 'Main', '@self' => ['id' => 'x', 'uuid' => 'y', 'register' => 4]], target: (new CascadeTarget(parentUuid: 'parent-1', register: 4))->with(definition: ['$ref' => '#/components/schemas/address', 'inversedBy' => 'owner']));
 
@@ -196,7 +196,7 @@ class CascadingHandlerCreateRelatedTest extends TestCase {
 	public function testARefusalEscapesAndOtherFailuresAreLogged(): void {
 		$this->save->method('saveObject')->willThrowException(new RuntimeException('constraint'));
 		$this->logger->expects($this->once())->method('error')
-			->with('[CascadingHandler] Failed to create related object: constraint', $this->isType('array'));
+			->with('[CascadingHandler] Failed to create related object: constraint', $this->isArray());
 		$definition = ['$ref' => '#/components/schemas/address'];
 
 		$this->assertNull($this->handler()->createRelatedObject(objectData: ['a' => 1], target: (new CascadeTarget(parentUuid: 'parent-1', register: 4))->with(definition: $definition)));

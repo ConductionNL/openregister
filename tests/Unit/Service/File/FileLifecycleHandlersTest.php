@@ -45,14 +45,14 @@ final class FileLifecycleHandlersTest extends TestCase {
 	 * @return void
 	 */
 	public function testGettersReturnTheWiredHandlers(): void {
-		$versioning = $this->createMock(originalClassName: FileVersioningHandler::class);
-		$batch = $this->createMock(originalClassName: FileBatchHandler::class);
-		$preview = $this->createMock(originalClassName: FilePreviewHandler::class);
+		$versioning = $this->createMock(type: FileVersioningHandler::class);
+		$batch = $this->createMock(type: FileBatchHandler::class);
+		$preview = $this->createMock(type: FilePreviewHandler::class);
 		$handlers = new FileLifecycleHandlers(
 			history: new FileHistoryHandlers(
 				fileVerHandler: $versioning,
-				fileLockHandler: $this->createMock(originalClassName: FileLockHandler::class),
-				fileAuditHandler: $this->createMock(originalClassName: FileAuditHandlerInterface::class),
+				fileLockHandler: $this->createMock(type: FileLockHandler::class),
+				fileAuditHandler: $this->createMock(type: FileAuditHandlerInterface::class),
 			),
 			fileBatchHandler: $batch,
 			filePreviewHandler: $preview,

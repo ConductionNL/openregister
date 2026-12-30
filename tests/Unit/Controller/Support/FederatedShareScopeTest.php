@@ -65,21 +65,21 @@ class FederatedShareScopeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->scope   = new FederatedShareScope(
 			services: new FederationControllerServices(
 				shares: new FederationShares(
 					store: new FederationShareStore(
-						shareMapper: $this->createMock(originalClassName: FederatedShareMapperInterface::class),
-						shareService: $this->createMock(originalClassName: FederationShareServiceInterface::class)
+						shareMapper: $this->createMock(type: FederatedShareMapperInterface::class),
+						shareService: $this->createMock(type: FederationShareServiceInterface::class)
 					),
 					objectService: $this->objects
 				),
 				limits: new FederationShareLimits(
-					throttler: $this->createMock(originalClassName: IThrottler::class),
+					throttler: $this->createMock(type: IThrottler::class),
 					principals: new FederationSharePrincipals(
-						creatorProperties: $this->createMock(originalClassName: SharedObjectPropertiesInterface::class),
-						remoteRecipients: $this->createMock(originalClassName: RemoteRecipientGate::class)
+						creatorProperties: $this->createMock(type: SharedObjectPropertiesInterface::class),
+						remoteRecipients: $this->createMock(type: RemoteRecipientGate::class)
 					)
 				)
 			)

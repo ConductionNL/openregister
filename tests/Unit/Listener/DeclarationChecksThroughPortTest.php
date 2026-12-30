@@ -73,14 +73,14 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 	 * @return IEventListener<Event>
 	 */
 	private function listener(string $which): IEventListener {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		return match ($which) {
 			'archival'       => new ArchivalDeclarationChecksListener(logger: $logger, retention: new RetentionAnnotationValidator()),
 			'reference-card' => new ReferenceCardDeclarationCheckListener(),
 			'unique-hint'    => new UniqueHintDeclarationCheckListener(),
 			'mcp'            => new McpDeclarationChecksListener(),
 			'aggregations'   => new AggregationDeclarationCheckListener(logger: $logger),
-			'widgets'        => new SearchDeclarationChecksListener(widgets: $this->createMock(originalClassName: WidgetAnnotationValidatorInterface::class)),
+			'widgets'        => new SearchDeclarationChecksListener(widgets: $this->createMock(type: WidgetAnnotationValidatorInterface::class)),
 		};
 	}//end listener()
 
@@ -172,7 +172,7 @@ final class DeclarationChecksThroughPortTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('listeners')]
-	public function testAnEventWithoutThePortIsIgnored(string $which): void {
+	public function testAnEventWithoutThePortIsIgnored(string $which, array $positions): void {
 		$this->listener(which: $which)->handle(new Event());
 
 		$this->addToAssertionCount(count: 1);

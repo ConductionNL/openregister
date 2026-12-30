@@ -36,8 +36,8 @@ class RouteTemplateSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCacheIsTheNamedDistributedCache(): void {
-		$cache   = $this->createMock(originalClassName: ICache::class);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cache   = $this->createMock(type: ICache::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->expects($this->once())
 			->method('createDistributed')
 			->with('openregister-route-templates')
@@ -54,7 +54,7 @@ class RouteTemplateSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeIsOpenRegistersVersion(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->expects($this->once())
 			->method('getAppVersion')
 			->with('openregister')
