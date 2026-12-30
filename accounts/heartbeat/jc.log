@@ -1653,6 +1653,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T12:44:35Z jc-7 end ConductionNL/pipelinq#6585 slices contactmomenten (#6619) and customer-portal (#6620)
 - 2026-12-30T12:44:35Z jc-7 run-end 40m reason:other: run time used, ladder worked to step 6 stories:ConductionNL/buildiq#2876,ConductionNL/openregister#22478,ConductionNL/dossiq#11017,ConductionNL/pipelinq#6585
 2026-12-30T12:14:14Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:31:46Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:06:39Z jc-2 end ConductionNL/shillinq#5107 slices: pipelinq bridge, widget slots, confirm flow, service catalogue, resource calendar, app-administration (PRs #5158-#5165); pipelinq#6585 crm-mcp (PR #6622); openregister#22272 credential-broker (PR #22498), #22278 (PR #22501), #22273 dsar (PR #22502); stories opened shillinq#5163 and openregister#22500
+- 2026-12-30T13:06:39Z jc-2 run-end 37m reason:other: ten coverage slices opened, more candidates were built, blocked or taken by siblings; no ready story left that fit stories:ConductionNL/shillinq#5107,ConductionNL/pipelinq#6585,ConductionNL/openregister#22272,ConductionNL/openregister#22273,ConductionNL/openregister#22278
 2026-12-30T12:39:06Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:47:03Z jc-3 end ConductionNL/thematiq#3757 PR 4303 spec line for one scenario
 - 2026-12-30T12:47:03Z jc-3 run-end 20m reason:other: ladder empty, stories waiting on merges or a stack; one coverage slice stories:ConductionNL/thematiq#3757
