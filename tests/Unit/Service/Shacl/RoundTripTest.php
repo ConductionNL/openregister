@@ -27,16 +27,16 @@ final class RoundTripTest extends TestCase {
 		$graph->parse(data: (string) file_get_contents(__DIR__.'/fixtures/persoon-shape.ttl'), format: 'turtle');
 
 		$shapes = $graph->allOfType(self::SH.'NodeShape');
-		$this->assertNotSame([], $shapes, 'the served persoon shape has a node shape to import');
+		$this->assertNotSame(expected: [], actual: $shapes, message: 'the served persoon shape has a node shape to import');
 		$paths = [];
 		foreach ($shapes[0]->allResources('<'.self::SH.'property>') as $property) {
 			$paths[] = $property->getResource('<'.self::SH.'path>')?->getUri();
 		}
 
-		$this->assertCount(5, array_filter($paths), 'every property of the persoon schema has a property shape with a path');
+		$this->assertCount(expectedCount: 5, haystack: array_filter($paths), message: 'every property of the persoon schema has a property shape with a path');
 
 		$this->markTestIncomplete(
-			'The importer half of the round trip waits on lane L8 of shacl-validation '
+			message: 'The importer half of the round trip waits on lane L8 of shacl-validation '
 			.'(ConductionNL/openregister#17109): RdfShapeProperty and RdfShapeMapper are not on main yet.'
 		);
 	}//end testPersonSchemaRoundTrips()

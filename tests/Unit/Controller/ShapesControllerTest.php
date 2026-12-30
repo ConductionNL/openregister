@@ -61,14 +61,14 @@ final class ShapesControllerTest extends TestCase {
 	private array $headers = [];
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(IRequest::class);
+		$this->request = $this->createMock(originalClassName: IRequest::class);
 		$this->request->method('getParam')->willReturnCallback(fn (string $key): mixed => ($this->params[$key] ?? null));
 		$this->request->method('getHeader')->willReturnCallback(fn (string $name): string => ($this->headers[$name] ?? ''));
-		$this->registerMapper = $this->createMock(RegisterMapper::class);
-		$this->schemaMapper   = $this->createMock(SchemaMapper::class);
-		$this->userSession    = $this->createMock(IUserSession::class);
-		$this->permissions    = $this->createMock(PermissionCheckInterface::class);
-		$this->generator      = $this->createMock(ShapeGenerator::class);
+		$this->registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$this->schemaMapper   = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->userSession    = $this->createMock(originalClassName: IUserSession::class);
+		$this->permissions    = $this->createMock(originalClassName: PermissionCheckInterface::class);
+		$this->generator      = $this->createMock(originalClassName: ShapeGenerator::class);
 		$this->generator->method('forSchema')->willReturnCallback(static function (Schema $schema, Register $register, string $shapeUrl): Graph {
 			$graph = new Graph(uri: $shapeUrl);
 			$graph->addResource($shapeUrl.'#Shape', 'rdf:type', 'http://www.w3.org/ns/shacl#NodeShape');
@@ -90,13 +90,13 @@ final class ShapesControllerTest extends TestCase {
 	}//end setUp()
 
 	private function controller(): ShapesController {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn(self::URL);
 
 		return new ShapesController(
-			$this->request,
-			new ShapesControllerServices(
-				catalog: new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)),
+			request: $this->request,
+			services: new ShapesControllerServices(
+				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(originalClassName: MagicMapperInterface::class)),
 				userSession: $this->userSession,
 				permissions: $this->permissions,
 				generator: $this->generator,
@@ -125,35 +125,35 @@ final class ShapesControllerTest extends TestCase {
 
 		$response = $this->controller()->show('personen', 'persoon');
 
-		$this->assertInstanceOf(DataDisplayResponse::class, $response);
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$headers = self::headersOf($response);
-		$this->assertSame('text/turtle', $headers['Content-Type']);
-		$this->assertSame('Accept', $headers['Vary']);
-		$this->assertSame('public, max-age=3600', $headers['Cache-Control']);
-		$this->assertMatchesRegularExpression('/^"[0-9a-f]{32}"$/', $headers['ETag']);
-		$this->assertStringContainsString('<http://www.w3.org/ns/shacl#NodeShape>', $response->getData());
-		$this->assertStringContainsString('<'.self::URL.'#Shape>', $response->getData());
+		$this->assertInstanceOf(expected: DataDisplayResponse::class, actual: $response);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$headers = self::headersOf(response: $response);
+		$this->assertSame(expected: 'text/turtle', actual: $headers['Content-Type']);
+		$this->assertSame(expected: 'Accept', actual: $headers['Vary']);
+		$this->assertSame(expected: 'public, max-age=3600', actual: $headers['Cache-Control']);
+		$this->assertMatchesRegularExpression(pattern: '/^"[0-9a-f]{32}"$/', string: $headers['ETag']);
+		$this->assertStringContainsString(needle: '<http://www.w3.org/ns/shacl#NodeShape>', haystack: $response->getData());
+		$this->assertStringContainsString(needle: '<'.self::URL.'#Shape>', haystack: $response->getData());
 	}//end testAPublishedSchemaDereferencesAsTurtleForAnAnonymousCaller()
 
 	public function testLinkHeaderAndDereference(): void {
 		$this->anonymous(published: true);
 		$this->params = ['register' => 'personen', 'schema' => 'persoon'];
-		$urls         = $this->createMock(IURLGenerator::class);
+		$urls         = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => '/index.php/apps/openregister/api/shapes/'.$parameters['register'].'/'.$parameters['schema']
 		);
 		$objectRead = (new ShapesGraphLinkMiddleware(request: $this->request, urls: $urls))
-			->afterController($this->createPartialMock(ObjectsController::class, []), 'show', new DataResponse(['id' => 'abc']));
+			->afterController($this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'show', new DataResponse(['id' => 'abc']));
 
-		$link = self::headersOf($objectRead)['Link'];
-		$this->assertMatchesRegularExpression('~^<([^>]+)>; rel="http://www\\.w3\\.org/ns/shacl\\#shapesGraph"$~', $link);
+		$link = self::headersOf(response: $objectRead)['Link'];
+		$this->assertMatchesRegularExpression(pattern: '~^<([^>]+)>; rel="http://www\\.w3\\.org/ns/shacl\\#shapesGraph"$~', string: $link);
 		preg_match('~/api/shapes/([^/>]+)/([^/>]+)>~', $link, $target);
 		$this->params = [];
 		$shapes       = $this->controller()->show($target[1], $target[2]);
 
-		$this->assertSame(Http::STATUS_OK, $shapes->getStatus());
-		$this->assertSame('text/turtle', self::headersOf($shapes)['Content-Type']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $shapes->getStatus());
+		$this->assertSame(expected: 'text/turtle', actual: self::headersOf(response: $shapes)['Content-Type']);
 	}//end testLinkHeaderAndDereference()
 
 	public function testUnpublishedIs404ForAnonymous(): void {
@@ -161,22 +161,22 @@ final class ShapesControllerTest extends TestCase {
 
 		$response = $this->controller()->show('personen', 'persoon');
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 	}//end testUnpublishedIs404ForAnonymous()
 
 	public function testASignedInCallerSeesAnUnpublishedSchemaPrivately(): void {
-		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->permissions->expects($this->never())->method('hasPermission');
 
 		$response = $this->controller()->show('personen', 'persoon');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('private, max-age=3600', self::headersOf($response)['Cache-Control']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'private, max-age=3600', actual: self::headersOf(response: $response)['Cache-Control']);
 	}//end testASignedInCallerSeesAnUnpublishedSchemaPrivately()
 
 	public function testJsonLdIsServedByFormatOrAccept(): void {
 		$this->anonymous(published: true);
-		$turtleEtag = self::headersOf($this->controller()->show('personen', 'persoon'))['ETag'];
+		$turtleEtag = self::headersOf(response: $this->controller()->show('personen', 'persoon'))['ETag'];
 
 		$this->params = ['_format' => 'jsonld'];
 		$byFormat     = $this->controller()->show('personen', 'persoon');
@@ -185,25 +185,25 @@ final class ShapesControllerTest extends TestCase {
 		$byAccept      = $this->controller()->show('personen', 'persoon');
 
 		foreach ([$byFormat, $byAccept] as $response) {
-			$headers = self::headersOf($response);
-			$this->assertSame('application/ld+json', $headers['Content-Type']);
-			$this->assertNotSame($turtleEtag, $headers['ETag'], 'each serialisation has its own ETag');
+			$headers = self::headersOf(response: $response);
+			$this->assertSame(expected: 'application/ld+json', actual: $headers['Content-Type']);
+			$this->assertNotSame(expected: $turtleEtag, actual: $headers['ETag'], message: 'each serialisation has its own ETag');
 			$decoded = json_decode($response->getData(), true);
-			$this->assertIsArray($decoded);
-			$this->assertStringContainsString('http://www.w3.org/ns/shacl#NodeShape', $response->getData());
+			$this->assertIsArray(actual: $decoded);
+			$this->assertStringContainsString(needle: 'http://www.w3.org/ns/shacl#NodeShape', haystack: $response->getData());
 		}
 	}//end testJsonLdIsServedByFormatOrAccept()
 
 	public function testAMatchingEtagAnswers304WithoutGenerating(): void {
 		$this->anonymous(published: true);
-		$etag = self::headersOf($this->controller()->show('personen', 'persoon'))['ETag'];
+		$etag = self::headersOf(response: $this->controller()->show('personen', 'persoon'))['ETag'];
 
 		$this->headers = ['If-None-Match' => $etag];
 		$response      = $this->controller()->show('personen', 'persoon');
 
-		$this->assertSame(Http::STATUS_NOT_MODIFIED, $response->getStatus());
-		$this->assertSame($etag, self::headersOf($response)['ETag']);
-		$this->assertSame('Accept', self::headersOf($response)['Vary']);
+		$this->assertSame(expected: Http::STATUS_NOT_MODIFIED, actual: $response->getStatus());
+		$this->assertSame(expected: $etag, actual: self::headersOf(response: $response)['ETag']);
+		$this->assertSame(expected: 'Accept', actual: self::headersOf(response: $response)['Vary']);
 	}//end testAMatchingEtagAnswers304WithoutGenerating()
 
 	private const SLICE_TURTLE = '@prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -223,9 +223,9 @@ final class ShapesControllerTest extends TestCase {
 	}//end schemaWithSlice()
 
 	private function sliceController(Schema $schema, bool $mayRead): ShapesController {
-		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
+		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
 		$this->permissions->method('hasPermission')->willReturn($mayRead);
 
 		return $this->controller();
@@ -234,11 +234,11 @@ final class ShapesControllerTest extends TestCase {
 	public function testASliceDownloadsAsStoredTurtle(): void {
 		$response = $this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'slice-1');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(self::SLICE_TURTLE, $response->getData());
-		$headers = self::headersOf($response);
-		$this->assertSame('text/turtle', $headers['Content-Type']);
-		$this->assertSame('attachment; filename="slice-1.ttl"', $headers['Content-Disposition']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: self::SLICE_TURTLE, actual: $response->getData());
+		$headers = self::headersOf(response: $response);
+		$this->assertSame(expected: 'text/turtle', actual: $headers['Content-Type']);
+		$this->assertSame(expected: 'attachment; filename="slice-1.ttl"', actual: $headers['Content-Disposition']);
 	}//end testASliceDownloadsAsStoredTurtle()
 
 	public function testASliceIsWrittenAsJsonLdOnRequest(): void {
@@ -246,34 +246,34 @@ final class ShapesControllerTest extends TestCase {
 
 		$response = $this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'slice-1');
 
-		$this->assertSame('application/ld+json', self::headersOf($response)['Content-Type']);
+		$this->assertSame(expected: 'application/ld+json', actual: self::headersOf(response: $response)['Content-Type']);
 		$decoded = json_decode($response->getData(), true);
-		$this->assertIsArray($decoded);
-		$this->assertStringContainsString('https://data.example/shapes#Adres', $response->getData());
-		$this->assertStringContainsString('https://data.example/def/Adres', $response->getData());
+		$this->assertIsArray(actual: $decoded);
+		$this->assertStringContainsString(needle: 'https://data.example/shapes#Adres', haystack: $response->getData());
+		$this->assertStringContainsString(needle: 'https://data.example/def/Adres', haystack: $response->getData());
 	}//end testASliceIsWrittenAsJsonLdOnRequest()
 
 	public function testAnUnknownSliceOrAnUnreadableSchemaIs404(): void {
 		$this->assertSame(
-			Http::STATUS_NOT_FOUND,
-			$this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'missing')->getStatus()
+			expected: Http::STATUS_NOT_FOUND,
+			actual: $this->sliceController(schema: $this->schemaWithSlice(), mayRead: true)->slice(1, 'missing')->getStatus()
 		);
 
 		$this->setUp();
 		$this->assertSame(
-			Http::STATUS_NOT_FOUND,
-			$this->sliceController(schema: $this->schemaWithSlice(), mayRead: false)->slice(1, 'slice-1')->getStatus()
+			expected: Http::STATUS_NOT_FOUND,
+			actual: $this->sliceController(schema: $this->schemaWithSlice(), mayRead: false)->slice(1, 'slice-1')->getStatus()
 		);
 	}//end testAnUnknownSliceOrAnUnreadableSchemaIs404()
 
 	public function testAnUnknownRegisterIs404(): void {
 		$this->anonymous(published: true);
-		$registers = $this->createMock(RegisterMapper::class);
+		$registers = $this->createMock(originalClassName: RegisterMapper::class);
 		$registers->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 		$this->registerMapper = $registers;
 
 		$response = $this->controller()->show('nope', 'persoon');
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 	}//end testAnUnknownRegisterIs404()
 }//end class

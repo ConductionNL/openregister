@@ -32,9 +32,9 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	private array $params = ['register' => 'personen', 'schema' => 'persoon'];
 
 	private function middleware(): ShapesGraphLinkMiddleware {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key): mixed => ($this->params[$key] ?? null));
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createMock(originalClassName: IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $parameters): string => ($route === 'openregister.shapes.show')
 				? '/index.php/apps/openregister/api/shapes/'.$parameters['register'].'/'.$parameters['schema']
@@ -54,32 +54,32 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 	public function testObjectReadListAndContextCarryTheShapesLink(): void {
 		$expected = '<'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"';
 		$cases    = [
-			[$this->createPartialMock(ObjectsController::class, []), 'show'],
-			[$this->createPartialMock(ObjectsController::class, []), 'index'],
-			[$this->createPartialMock(ContextsController::class, []), 'schema'],
+			[$this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'show'],
+			[$this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'index'],
+			[$this->createPartialMock(originalClassName: ContextsController::class, methods: []), 'schema'],
 		];
 		foreach ($cases as [$controller, $method]) {
 			$response = $this->middleware()->afterController($controller, $method, new DataResponse([]));
 
-			$this->assertSame($expected, self::headersOf($response)['Link'] ?? null, $method);
+			$this->assertSame(expected: $expected, actual: self::headersOf(response: $response)['Link'] ?? null, message: $method);
 		}
 	}//end testObjectReadListAndContextCarryTheShapesLink()
 
 	public function testOtherActionsFailuresAndMissingParametersCarryNoLink(): void {
-		$objects = $this->createPartialMock(ObjectsController::class, []);
+		$objects = $this->createPartialMock(originalClassName: ObjectsController::class, methods: []);
 		$cases   = [
 			[$objects, 'update', new DataResponse([])],
-			[$this->createPartialMock(ContextsController::class, []), 'register', new DataResponse([])],
-			[$this->createMock(SchemasController::class), 'show', new DataResponse([])],
+			[$this->createPartialMock(originalClassName: ContextsController::class, methods: []), 'register', new DataResponse([])],
+			[$this->createMock(originalClassName: SchemasController::class), 'show', new DataResponse([])],
 			[$objects, 'show', new DataResponse([], Http::STATUS_NOT_FOUND)],
 		];
 		foreach ($cases as [$controller, $method, $response]) {
-			$this->assertArrayNotHasKey('Link', self::headersOf($this->middleware()->afterController($controller, $method, $response)));
+			$this->assertArrayNotHasKey(key: 'Link', array: self::headersOf(response: $this->middleware()->afterController($controller, $method, $response)));
 		}
 
 		$this->params = ['register' => 'personen'];
 		$response     = $this->middleware()->afterController($objects, 'show', new DataResponse([]));
-		$this->assertArrayNotHasKey('Link', self::headersOf($response));
+		$this->assertArrayNotHasKey(key: 'Link', array: self::headersOf(response: $response));
 	}//end testOtherActionsFailuresAndMissingParametersCarryNoLink()
 
 	public function testALinkTheResponseAlreadyCarriesIsKept(): void {
@@ -89,11 +89,11 @@ final class ShapesGraphLinkMiddlewareTest extends TestCase {
 			}
 		};
 
-		$this->middleware()->afterController($this->createPartialMock(ObjectsController::class, []), 'index', $response);
+		$this->middleware()->afterController($this->createPartialMock(originalClassName: ObjectsController::class, methods: []), 'index', $response);
 
 		$this->assertSame(
-			'</next>; rel="next", <'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"',
-			self::headersOf($response)['Link']
+			expected: '</next>; rel="next", <'.self::SHAPES.'>; rel="http://www.w3.org/ns/shacl#shapesGraph"',
+			actual: self::headersOf(response: $response)['Link']
 		);
 	}//end testALinkTheResponseAlreadyCarriesIsKept()
 }//end class

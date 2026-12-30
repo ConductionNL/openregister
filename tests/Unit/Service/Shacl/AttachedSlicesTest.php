@@ -27,33 +27,33 @@ final class AttachedSlicesTest extends TestCase {
 	}//end schema()
 
 	public function testTheStoredFormatIsReturnedAsStored(): void {
-		$schema = self::schema([['uuid' => 'a', 'format' => 'turtle', 'body' => self::TURTLE]]);
+		$schema = self::schema(shapes: [['uuid' => 'a', 'format' => 'turtle', 'body' => self::TURTLE]]);
 
-		$this->assertSame(self::TURTLE, (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'turtle'));
+		$this->assertSame(expected: self::TURTLE, actual: (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'turtle'));
 	}//end testTheStoredFormatIsReturnedAsStored()
 
 	public function testAnotherFormatIsRewrittenFromTheParsedSlice(): void {
-		$schema = self::schema([['uuid' => 'a', 'format' => 'turtle', 'body' => self::TURTLE]]);
+		$schema = self::schema(shapes: [['uuid' => 'a', 'format' => 'turtle', 'body' => self::TURTLE]]);
 
 		$body = (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'jsonld');
 
 		$decoded = json_decode((string) $body, true);
-		$this->assertIsArray($decoded);
-		$this->assertStringContainsString('https://data.example/shapes#Adres', (string) $body);
-		$this->assertStringContainsString('http://www.w3.org/ns/shacl#NodeShape', (string) $body);
+		$this->assertIsArray(actual: $decoded);
+		$this->assertStringContainsString(needle: 'https://data.example/shapes#Adres', haystack: (string) $body);
+		$this->assertStringContainsString(needle: 'http://www.w3.org/ns/shacl#NodeShape', haystack: (string) $body);
 	}//end testAnotherFormatIsRewrittenFromTheParsedSlice()
 
 	public function testAnUnknownUuidASliceWithoutBodyAndNoShapesGiveNull(): void {
 		$slices = new AttachedSlices();
 
-		$this->assertNull($slices->bodyOf(schema: self::schema([['uuid' => 'a', 'body' => self::TURTLE]]), uuid: 'b', format: 'turtle'));
-		$this->assertNull($slices->bodyOf(schema: self::schema([['uuid' => 'a', 'format' => 'turtle']]), uuid: 'a', format: 'turtle'));
-		$this->assertNull($slices->bodyOf(schema: new Schema(), uuid: 'a', format: 'turtle'));
+		$this->assertNull(actual: $slices->bodyOf(schema: self::schema(shapes: [['uuid' => 'a', 'body' => self::TURTLE]]), uuid: 'b', format: 'turtle'));
+		$this->assertNull(actual: $slices->bodyOf(schema: self::schema(shapes: [['uuid' => 'a', 'format' => 'turtle']]), uuid: 'a', format: 'turtle'));
+		$this->assertNull(actual: $slices->bodyOf(schema: new Schema(), uuid: 'a', format: 'turtle'));
 	}//end testAnUnknownUuidASliceWithoutBodyAndNoShapesGiveNull()
 
 	public function testAnUndeclaredFormatIsReadAsTurtle(): void {
-		$schema = self::schema([['uuid' => 'a', 'body' => self::TURTLE]]);
+		$schema = self::schema(shapes: [['uuid' => 'a', 'body' => self::TURTLE]]);
 
-		$this->assertSame(self::TURTLE, (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'turtle'));
+		$this->assertSame(expected: self::TURTLE, actual: (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'turtle'));
 	}//end testAnUndeclaredFormatIsReadAsTurtle()
 }//end class
