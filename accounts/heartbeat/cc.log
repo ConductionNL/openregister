@@ -1782,3 +1782,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T08:45:31Z cc-5 run-end 38m reason:other: ladder worked, queue and ready stories exhausted for sonnet; stopped short of 45m stories:ConductionNL/dossiq#10711,ConductionNL/learniq#3614,ConductionNL/launchpad#4810,ConductionNL/humaniq#1749
 2026-12-30T08:48:09Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:01:32Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
