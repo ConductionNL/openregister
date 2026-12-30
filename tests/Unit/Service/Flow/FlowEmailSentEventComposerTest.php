@@ -41,10 +41,13 @@ final class FlowEmailSentEventComposerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEventCarriesTheItemTheRunAndTheSender(): void {
-		$event = (new FlowEmailSentEventComposer())->compose(
+		$composer = new FlowEmailSentEventComposer();
+		$event    = $composer->compose(
 			item: $this->item(json: ['@self' => ['register' => ' 5 ', 'schema' => 7, 'id' => 'u-1'], 'uuid' => 'u-2']),
-			context: [FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY => 'f-1', FlowRunContextInterface::CONTEXT_RUN => 'r-1', 'runUuid' => 'r-2'],
-			sender: new FlowEmailSender(stepName: 'mail-node', actingUser: 'alice')
+			origin: $composer->origin(
+				context: [FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY => 'f-1', FlowRunContextInterface::CONTEXT_RUN => 'r-1', 'runUuid' => 'r-2'],
+				sender: new FlowEmailSender(stepName: 'mail-node', actingUser: 'alice')
+			)
 		);
 
 		$this->assertSame('a@example.org', $event->getRecipient());
@@ -62,10 +65,10 @@ final class FlowEmailSentEventComposerTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallbacksForTheObjectAndTheRun(): void {
-		$event = (new FlowEmailSentEventComposer())->compose(
+		$composer = new FlowEmailSentEventComposer();
+		$event    = $composer->compose(
 			item: $this->item(json: ['uuid' => 'u-2']),
-			context: ['runUuid' => 'r-2'],
-			sender: new FlowEmailSender(stepName: 'step', actingUser: 'bob')
+			origin: $composer->origin(context: ['runUuid' => 'r-2'], sender: new FlowEmailSender(stepName: 'step', actingUser: 'bob'))
 		);
 
 		$this->assertSame([null, null, 'u-2'], [$event->getRegister(), $event->getSchema(), $event->getObjectUuid()]);
