@@ -189,11 +189,10 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	private function rewriteRow(MagicTableTarget $target, array $row, array $reveal): int {
-		$relations = RevealRelations::withoutRevealValues(
-			relations: self::decode(value: $row['_relations'] ?? null),
+		$relations = (new RevealRelations(
 			properties: array_map('strval', array_keys($reveal)),
 			values: self::revealValues(row: $row, columns: array_values($reveal))
-		);
+		))->withoutRevealValues(relations: self::decode(value: $row['_relations'] ?? null));
 		if ($relations === null) {
 			return 0;
 		}

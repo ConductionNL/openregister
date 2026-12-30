@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\ReferrerRecipients;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -241,8 +242,8 @@ class ReferrerRecipientsResolveTest extends TestCase
 
         /** @var ReadableRecipients&MockObject $readable */
         $readable = $this->createMock(ReadableRecipients::class);
-        $readable->method('filter')->willReturnCallback(function (array $uids, ObjectEntity $object, Schema $schema): array {
-            $this->filtered = ['uids' => $uids, 'object' => $object];
+        $readable->method('filter')->willReturnCallback(function (array $uids, ReadTarget $target): array {
+            $this->filtered = ['uids' => $uids, 'object' => $target->object];
             return $uids;
         });
 

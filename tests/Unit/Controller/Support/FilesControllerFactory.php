@@ -57,6 +57,7 @@ final class FilesControllerFactory {
 		?\OCA\OpenRegister\Service\File\PublishedDigestReader $publishedDigests = null,
 		?\OCA\OpenRegister\Service\File\PublishedDownloadGuard $publishedDownloads = null,
 		?\OCA\OpenRegister\Service\File\UploadMalwareCheck $malwareCheck = null,
+		?\OCA\OpenRegister\Service\FileActionHandlersInterface $handlers = null,
 	): array {
 		return [
 			$request,
@@ -66,6 +67,7 @@ final class FilesControllerFactory {
 					objectService: $objectService,
 					rootFolder: $rootFolder,
 					fileMapper: $fileMapper,
+					handlers: $handlers,
 				),
 				platform: new \OCA\OpenRegister\Files\Controller\Support\FilePlatform(
 					userManager: $userManager,

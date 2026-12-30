@@ -26,13 +26,18 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * Creates the custody table of unredacted originals.
  */
 class Version1Date20261114100300 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/custody-table.json';
 
 	/**
 	 * Create `openregister_custody`.
@@ -49,30 +54,16 @@ class Version1Date20261114100300 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_custody') === false) {
-			$table = $schema->createTable('openregister_custody');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('original_file_id', Types::BIGINT, ['notnull' => true]);
-			$table->addColumn('copy_file_id', Types::BIGINT, ['notnull' => true]);
-			$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 255, 'default' => '']);
-			$table->addColumn('retention', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('published_at', Types::DATETIME, ['notnull' => true]);
-			$table->addColumn('delete_after', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'scheduled']);
-			$table->addColumn('outcome_at', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('outcome_reason', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['original_file_id'], 'idx_or_custody_original');
-			$table->addIndex(['copy_file_id'], 'idx_or_custody_copy');
-			$table->addIndex(['status', 'delete_after'], 'idx_or_custody_due');
-			$output->info('Created openregister_custody table');
+		if ($schema->hasTable('openregister_custody') === true) {
+			return $schema;
 		}
+
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_custody');
+		$output->info('Created openregister_custody table');
 
 		return $schema;
 	}//end changeTargetedSchema()

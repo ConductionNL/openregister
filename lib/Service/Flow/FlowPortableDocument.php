@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\Flow;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowIdentity::slugify() and FlowWebhookTokens are pure functions.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 final class FlowPortableDocument {
 
@@ -91,7 +91,7 @@ final class FlowPortableDocument {
 	 *
 	 * @return array<string, mixed> Identity, metadata, graph, and the source's version for information.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public static function fromFlow(Flow $flow): array {
 		$serialised = $flow->jsonSerialize();
@@ -136,7 +136,7 @@ final class FlowPortableDocument {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
 	 */
 	public static function wrap(array $flows): array {
 		return [
@@ -156,7 +156,7 @@ final class FlowPortableDocument {
 	 *
 	 * @throws InvalidArgumentException When the document is not a flow document.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function flowsOf(mixed $document): array {
 		$document = self::unwrapped(document: $document);
@@ -204,7 +204,7 @@ final class FlowPortableDocument {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function writable(array $entry): array {
 		$fields = array_merge(self::IDENTITY_FIELDS, self::METADATA_FIELDS, self::GRAPH_FIELDS);

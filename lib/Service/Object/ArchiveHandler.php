@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 * @param ObjectChangeRecording          $recording         Object lookup and persistence, and the audit
 	 *                                                          trail and the log each transition is recorded in.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly PermissionEnforcementInterface $permissionHandler,
@@ -91,7 +91,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: array|null} The uuid and the archive marker.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function archiveWith(ObjectStateRequest $request): array {
@@ -125,7 +125,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, archived: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function unarchiveWith(ObjectStateRequest $request): array {
@@ -164,7 +164,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: array|null} The uuid and the freeze marker.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function freeze(ObjectStateRequest $request, ?string $state = null): array {
@@ -194,7 +194,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @return array{uuid: string|null, frozen: null} The uuid; the marker is gone.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function unfreezeWith(ObjectStateRequest $request): array {
@@ -333,7 +333,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When either is missing.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertResolved(mixed $register, mixed $schema): void {
 		if ($schema instanceof Schema === false || $register instanceof Register === false) {
@@ -352,7 +352,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @throws ArchiveNotOfferedException When the schema offers no archive.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function assertArchivingOffered(Schema $schema): void {
 		if ($schema->isArchivingEnabled() === false) {

@@ -35,11 +35,11 @@ use Exception;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
 use OCA\OpenRegister\Service\Oas\OasIntegrityValidator;
 use OCA\OpenRegister\Service\Oas\OasIssueLog;
-use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
+use OCA\OpenRegister\Service\Oas\OasMetaChecks;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
 use OCA\OpenRegister\Service\Oas\OasRbacAnnotator;
-use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * OasService generates OpenAPI Specification documentation
@@ -205,22 +205,20 @@ class OasService implements OasServiceInterface {
 	 * Constructor for OasService
 	 *
 	 * @param OasSources $sources Register and schema mappers, URL generator and the optional logger
-	 * @param ?OasRequestValidator $metaValidator Optional validator for the vendored OAS 3.1 meta-schema check.
-	 * @param PropertyRbacHandlerInterface|null $propertyRbac Withholds a property the caller may not read. Nullable and
-	 *                                               last so no construction site shifts; absent, a governed
+	 * @param OasMetaChecks|null $metaChecks The validator for the vendored OAS 3.1 meta-schema check and its
+	 *                                       per-document verdict cache; null skips the meta-schema check.
+	 * @param PropertyRbacHandlerInterface|null $propertyRbac Withholds a property the caller may not read. Nullable
+	 *                                               so no construction site shifts; absent, a governed
 	 *                                               property is withheld, which is the safe direction.
-	 * @param OasMetaSchemaCheck|null $metaSchemaCheck Remembers the meta-schema verdict per document; null judges every time.
 	 * @param OasIssueLog|null        $issueLog        Logs a set of validation issues once within the hour; null logs every time.
 	 */
 	public function __construct(
 		OasSources $sources,
-		private readonly ?OasRequestValidator $metaValidator = null,
-		// LAST AND NULLABLE so every existing construction keeps working. The
+		private readonly ?OasMetaChecks $metaChecks = null,
+		// NULLABLE so every existing construction keeps working. The
 		// container always supplies it; null happens only in a hand-built test,
 		// and then a GOVERNED property is withheld, which is the safe direction.
 		?PropertyRbacHandlerInterface $propertyRbac = null,
-		// Remembers the meta-schema verdict per document; null judges every time.
-		private readonly ?OasMetaSchemaCheck $metaSchemaCheck = null,
 		// Logs an unchanged document's issues once within the hour, not on every request; null logs every time.
 		private readonly ?OasIssueLog $issueLog = null,
 	) {
@@ -240,7 +238,7 @@ class OasService implements OasServiceInterface {
 	 */
 	private function wireCollaborators(?PropertyRbacHandlerInterface $propertyRbac): void {
 		$this->report = new OasValidationReport();
-		$this->integrityValidator = new OasIntegrityValidator(metaValidator: $this->metaValidator, metaSchemaCheck: $this->metaSchemaCheck);
+		$this->integrityValidator = ($this->metaChecks ?? new OasMetaChecks())->integrityValidator();
 		$this->rbacAnnotator = new OasRbacAnnotator(
 			registerMapper: $this->sources->registerMapper,
 			logger: $this->sources->logger,

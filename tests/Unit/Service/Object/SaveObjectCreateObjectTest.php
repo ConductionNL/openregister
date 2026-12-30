@@ -231,7 +231,7 @@ final class SaveObjectCreateObjectTest extends TestCase {
 			return ['trace' => $this->trace, 'thrown' => $e->getMessage()];
 		}
 
-		$outcome = (new \ReflectionClass(SaveObject::class))->getProperty('lastSaveOutcome')->getValue($handler);
+		$outcome = (new \ReflectionClass(SaveObject::class))->getProperty('verdict')->getValue($handler)?->outcome;
 		return [
 			'trace' => $this->trace,
 			'entity' => [

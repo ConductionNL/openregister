@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\AppHost\Store;
  * The remote schema and register a store reads, and the local register it writes.
  *
  * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-leaf-app-must-declare-its-store-rather-than-implement-one
- * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
  */
 final class StoreManifestTarget {
 

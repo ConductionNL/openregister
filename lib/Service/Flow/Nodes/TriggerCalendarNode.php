@@ -223,7 +223,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @throws InvalidArgumentException With a message naming what is wrong.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {

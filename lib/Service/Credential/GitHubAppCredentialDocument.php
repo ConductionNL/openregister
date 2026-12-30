@@ -179,7 +179,7 @@ class GitHubAppCredentialDocument {
 
 		$permissions = [];
 		foreach ($value as $name => $level) {
-			$this->assertPermission(name: (string)$name, level: $level, credentialId: $credentialId);
+			$this->assertPermission(entry: [(string)$name => $level], credentialId: $credentialId);
 			$permissions[(string)$name] = $level;
 		}
 
@@ -189,15 +189,16 @@ class GitHubAppCredentialDocument {
 	/**
 	 * Refuse a permission entry that is forbidden or not `name => read|write`.
 	 *
-	 * @param string $name         The permission name.
-	 * @param mixed  $level        Its level.
-	 * @param string $credentialId The credential uuid (log context).
+	 * @param array<string, mixed> $entry        One permission: its name as key, its level as value.
+	 * @param string               $credentialId The credential uuid (log context).
 	 *
 	 * @return void
 	 *
 	 * @throws CredentialAccessDeniedException When the entry is not allowed.
 	 */
-	private function assertPermission(string $name, mixed $level, string $credentialId): void {
+	private function assertPermission(array $entry, string $credentialId): void {
+		$name  = (string)array_key_first($entry);
+		$level = $entry[$name];
 		if (in_array($name, self::FORBIDDEN_PERMISSIONS, true) === true) {
 			$this->refuse(reason: 'the ' . $name . ' permission is never minted', credentialId: $credentialId);
 		}

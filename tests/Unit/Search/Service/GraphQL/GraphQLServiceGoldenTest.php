@@ -41,7 +41,7 @@ use OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;

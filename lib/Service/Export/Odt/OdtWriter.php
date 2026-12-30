@@ -47,9 +47,8 @@ class OdtWriter implements OdtWriterInterface {
 	/**
 	 * Write the ODT for an HTML document.
 	 *
-	 * @param string             $html       Export section or report HTML.
-	 * @param bool               $landscape  Landscape A4 when true, portrait A4 otherwise.
-	 * @param OdtHouseStyle|null $houseStyle The organisation's house style, or null for the plain layout.
+	 * @param string    $html   Export section or report HTML.
+	 * @param OdtLayout $layout Landscape or portrait A4, and the organisation's house style or none.
 	 *
 	 * @return string The ODT bytes.
 	 *
@@ -59,8 +58,9 @@ class OdtWriter implements OdtWriterInterface {
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	#[\Override]
-	public function fromHtml(string $html, bool $landscape, ?OdtHouseStyle $houseStyle = null): string {
-		$converter = new HtmlToOdt();
+	public function fromHtml(string $html, OdtLayout $layout): string {
+		$houseStyle = $layout->houseStyle;
+		$converter  = new HtmlToOdt();
 		$text = $converter->convert(html: $html);
 		$title = $converter->title();
 		if ($title === '') {
@@ -69,7 +69,7 @@ class OdtWriter implements OdtWriterInterface {
 
 		$parts = [
 			'content.xml' => $this->contentPart(text: $text, houseStyle: $houseStyle),
-			'styles.xml' => $this->styles(landscape: $landscape, houseStyle: $houseStyle),
+			'styles.xml' => $this->styles(landscape: $layout->landscape, houseStyle: $houseStyle),
 			'meta.xml' => $this->metaPart(title: $title),
 			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];

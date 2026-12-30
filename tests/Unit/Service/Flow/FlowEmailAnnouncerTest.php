@@ -45,6 +45,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailOrigin::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailRecipient::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailRunRef::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailSender::class)]
 class FlowEmailAnnouncerTest extends TestCase {
 
 	/**

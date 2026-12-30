@@ -188,7 +188,7 @@ class ActionAuthEveryoneTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function testTheShippedSeedGrantsWebhookOwnToAdministratorsOnly(): void {
 		$seed = json_decode(file_get_contents(__DIR__ . '/../../../lib/actions.seed.json'), true);
