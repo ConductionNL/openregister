@@ -1355,12 +1355,24 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T00:32:24Z jc-2 start
 2026-12-30T00:40:10Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:31:01Z jc-3 end ConductionNL/openregister#16959 10 refactoring slices into feature/refactoring (PRs 21903-21929); reviews posted: openregister#21895, #21124, opencatalogi#4165; closed openregister#21587
+- 2026-12-30T01:31:01Z jc-3 run-end 51m reason:other: time used; one review post on humaniq#2117 was refused by auto mode and unclaimed stories:ConductionNL/openregister#16959,ConductionNL/openregister#21587
 - 2026-12-30T00:47:18Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:47:48Z jc-7 end reviews: portaliq#5924 openregister#21847 learniq#4251 openregister#21893 learniq#4254 thematiq#4171 filinq#3452 launchpad#5225 integriq#5910 integriq#5908 approved; portaliq#5610 conflict fixed and handed back
 - 2026-12-30T00:47:48Z jc-7 run-end 41m reason:other: review queue worked until the run window closed; integriq#5907 unclaimed (too large for the time left) stories:none
 - 2026-12-30T00:56:20Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:00:12Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:36:28Z jc-6 end reviews: shillinq#4889 approve, openregister#21908 approve, shillinq#5054 approve, shillinq#5055 approve, stackiq#3592 changes, stackiq#3659 changes, openregister#18672 fixed, hermiq#2994 changes
+- 2026-12-30T01:36:28Z jc-6 run-end 40m reason:other: review queue worked down, remaining items held by sibling workers; no story built stories:none
+- 2026-12-30T01:12:49Z jc-4 end ConductionNL/shillinq#4691 PR shillinq#5053 open
+- 2026-12-30T01:12:49Z jc-4 run-end 28m reason:other: auto mode refused two review posts (APPROVE launchpad#5109, CHANGES learniq#4138); claims released stories:ConductionNL/shillinq#4691
 2026-12-30T01:07:22Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:08:21Z jc-2 end ConductionNL/openregister#21767 reviews: approved keepiq#3029 filinq#3452 integriq#5654 thematiq#4011 openregister#21225 stackiq#3540 openregister#20620; fixed openregister#21221 (merge); changes openregister#21767 (modularity ratchet red), stackiq#3552 #3539, openregister#21272 (superseded); main-conflict on promotion #21767 resolved
 - 2026-12-30T01:08:21Z jc-2 run-end 37m reason:other: review ladder worked until no further claimable review within time; one review post (openregister#19214) was refused by the safety check and unclaimed stories:none
+2026-12-30T01:14:33Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:24:23Z jc-1 start
+- pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T01:31:17Z jc-1 note: pushed merge-of-main to feature/19377/phpunit-13-service-object (9788c23d); review post refused by auto mode, unclaimed 19699/19702; needs a reviewer
+- 2026-12-30T01:31:17Z jc-1 run-end 12m reason:other: auto mode refused the review post; no other safe work taken stories:openregister#19699
