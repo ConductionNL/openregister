@@ -37,6 +37,12 @@ use Throwable;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransitionRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectTransition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class TaskSubjectTransitionRunTest extends TestCase {
 
 	private static function target(): TaskSubjectTransition {

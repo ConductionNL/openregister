@@ -38,6 +38,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 final class CredentialMetadataMirrorTest extends TestCase {
 
 	/**
