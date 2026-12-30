@@ -1706,3 +1706,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T14:35:35Z jc-1 run-end 15m reason:other: auto mode refused the review post on openregister#22340 (read-only review done, claim released); stopped without building stories:ConductionNL/openregister#22340
 2026-12-30T14:40:08Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:58:52Z jc-3 end ConductionNL/learniq#3615 two refactor slices (PRs #4374, #4375); approved promotions dossiq#11076, shillinq#5177, portaliq#5984
+- 2026-12-30T14:58:52Z jc-3 run-end 18m reason:other: auto mode refused one review post at first; ended after two slices stories:ConductionNL/learniq#3615
