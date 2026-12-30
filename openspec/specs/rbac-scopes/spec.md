@@ -1912,6 +1912,7 @@ produces.
 - **GIVEN** a saved matrix and an admin who picks user A in the preview
 - **WHEN** the preview loads
 - **THEN** it lists one scope per action group with the condition on the field and A's resolved values
+- @e2e exclude an admin API read with no screen of its own; covered by tests/Unit/Controller/ScopesControllerMatrixPreviewTest.php::testAnAdministratorGetsThePreviewForTheNamedUser (the response carries the user's resolved values and the compiled scopes) and tests/Unit/Service/Object/PermissionHandlerMatrixPreviewTest.php::testThePreviewCompilesForTheChosenUser (phpunit)
 
 ### Requirement: A property's existence is described only to a caller who may read it (REQ-RBAC-141)
 
