@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * The report sections that read objects row by row: a metric or grouped section
@@ -198,7 +199,8 @@ class ReportRowSections {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
 		}
 
-		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
+		// The groups are counts whatever metric the section names, so the rest row sums them.
+		return ['groups' => (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section)];
 	}//end conditionData()
 
 	/**

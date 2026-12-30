@@ -31,24 +31,24 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CalendarEventsControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\CalendarEventsController
- * @uses   \OCA\OpenRegister\Controller\Support\CalendarEventsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\CalendarPickerWindow
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\CalendarEventsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CalendarEventsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CalendarEventsControllerFailuresTest extends TestCase {
 
 	/**

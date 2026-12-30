@@ -335,4 +335,32 @@ class ViewAlertSweepJobTest extends TestCase {
 
 		$this->pass($job);
 	}//end testAPassThatCannotListItsViewsWarnsAndDispatchesNothing()
+
+	/**
+	 * The sweep reads each view's alert through the Core port it is given, not a Core class.
+	 *
+	 * A port that reads no alert means the view is not counted at all.
+	 *
+	 * @return void
+	 */
+	public function testTheAlertIsReadThroughTheInjectedPort(): void {
+		$alerts = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class);
+		$alerts->expects($this->once())->method('parse')->with($this->alert())->willReturn(null);
+
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->never())->method('countSearchObjects');
+
+		$views = $this->createMock(ViewMapper::class);
+		$views->method('findWithAlerts')->willReturn([$this->view($this->alert())]);
+
+		$this->pass(
+			new ViewAlertSweepJob(
+				$this->createMock(ITimeFactory::class),
+				new ViewAlertSweepSources($views, $objects, new ViewObjectQuery(), $alerts),
+				new ViewAlertSweepPlatform($this->users, $this->createMock(IEventDispatcher::class), new NullLogger())
+			)
+		);
+
+		$this->assertSame([], $this->dispatched);
+	}//end testTheAlertIsReadThroughTheInjectedPort()
 }//end class

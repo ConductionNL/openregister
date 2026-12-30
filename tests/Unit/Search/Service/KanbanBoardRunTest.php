@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use OCA\OpenRegister\Search\Service\KanbanBoardRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One kanban board fan-out: one paged query per column.
- *
- * @covers \OCA\OpenRegister\Search\Service\KanbanBoardRun
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\KanbanBoardRun::class)]
 class KanbanBoardRunTest extends TestCase {
 
 	/**

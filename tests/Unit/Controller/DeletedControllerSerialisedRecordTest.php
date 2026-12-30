@@ -21,12 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\DeletedDestructionSteps;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\DeletedDestructionSteps
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DeletedDestructionSteps::class)]
 class DeletedControllerSerialisedRecordTest extends TestCase {
 
 	/**

@@ -38,22 +38,22 @@ use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Service\WholeTableRows;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\WholeTableRows
- * @covers \OCA\OpenRegister\Service\WholeTableRowLock
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\LockedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- */
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRowLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
 class WholeTableRowsPagingTest extends TestCase {
 
 	private MagicMapper&MockObject $mapper;

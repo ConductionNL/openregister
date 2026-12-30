@@ -36,19 +36,20 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Gate, content and idempotency of the seed step.
- *
- * @covers \OCA\OpenRegister\Repair\SeedTaskFixtures
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
- * @uses \OCA\OpenRegister\Repair\Support\RepairPlatform
  */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedTaskFixtures::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskStores::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
 class SeedTaskFixturesTest extends TestCase {
 
 	/**

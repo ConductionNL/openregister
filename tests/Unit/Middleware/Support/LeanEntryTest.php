@@ -17,12 +17,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanEntry
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanEntry::class)]
 class LeanEntryTest extends TestCase {
 
 	/**

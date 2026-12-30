@@ -22,22 +22,22 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
- * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyAnnotationValidator
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyAnnotationValidator::class)]
 final class AccessDeclarationChecksTest extends TestCase {
 
 	private function schema(array $properties = [], array $configuration = [], ?array $authorization = null): Schema {

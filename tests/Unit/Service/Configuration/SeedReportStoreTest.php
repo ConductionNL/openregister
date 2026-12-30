@@ -30,12 +30,12 @@ use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCA\OpenRegister\Service\Configuration\SeedReportStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\SeedReportStore
- * @uses \OCA\OpenRegister\Service\Configuration\SeedReport
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReport::class)]
 final class SeedReportStoreTest extends TestCase {
 
 	/**

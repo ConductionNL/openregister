@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Serializer;
 
 use OCA\OpenRegister\Service\Serializer\SchemaObjectCounts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Serializer\SchemaObjectCounts::class)]
 class SchemaObjectCountsTest extends TestCase {
 
 	public function testACountedSchemaAnswersItsTotal(): void {

@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,13 +38,12 @@ use RuntimeException;
 
 /**
  * Tests for SubjectDeclaredFieldIndex.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex
- * @uses   \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
- * @uses   \OCA\OpenRegister\Service\Gdpr\SubjectQuery
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SubjectDeclaredFieldIndexTest extends TestCase {
 
 	/**

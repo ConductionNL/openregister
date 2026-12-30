@@ -15,6 +15,8 @@ use OCA\OpenRegister\AppHost\Observability\ManifestLoader;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -23,19 +25,19 @@ use RuntimeException;
  * Pins how the observability and schedule loaders read an app's bundled
  * src/manifest.json: decoded when valid, absent when unreadable or not a
  * JSON object (with a warning), absent when the app has no path.
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\ManifestLoader
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader
- * @uses \OCA\OpenRegister\AppHost\Observability\BundledManifestFile
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses \OCA\OpenRegister\AppHost\Observability\ManifestLookup
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleManifest
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\ManifestLoader::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestLoader::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\BundledManifestFile::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ManifestLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleManifest::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\CronScheduleEvaluator::class)]
 class BundledManifestReadGoldenTest extends TestCase
 {
 

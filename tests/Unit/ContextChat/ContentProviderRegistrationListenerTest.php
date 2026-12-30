@@ -24,11 +24,10 @@ use OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener;
 use OCP\ContextChat\Events\ContentProviderRegisterEvent;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener
- */
+#[CoversClass(\OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener::class)]
 class ContentProviderRegistrationListenerTest extends TestCase {
 	/**
 	 * 6.1: registration fires only when `isContextChatAvailable()` is true.

@@ -12,8 +12,9 @@ Depends on: nothing.
 - [x] A.2 Recursive-descent parser for Query and Update producing an algebra tree (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Group, Aggregate, OrderBy, Slice, Distinct, Reduced, Project, Graph, Service, Path, subquery; InsertData, DeleteData, Modify, graph management) (REQ-SPQ-002, REQ-SPU-001). 4 pt
   - [x] A.2a The Query form: SELECT, ASK, CONSTRUCT and DESCRIBE, group graph patterns translated as SPARQL 1.1 section 18.2 (BGP, Join, LeftJoin, Union, Minus, Filter, Extend, Values, Graph, Service, subquery), solution modifiers (Group, OrderBy, Project, Distinct, Reduced, Slice) and the expression grammar with aggregates (`QueryParser`).
   - [x] A.2b Property paths (sequence, alternative, inverse, negated set, `*`, `+`, `?`) as `path` nodes, and the Update form (`QueryParser::parseUpdate`): InsertData, DeleteData, Modify with WITH and USING, DELETE WHERE, LOAD, CLEAR, DROP, CREATE, ADD, MOVE, COPY.
-- [ ] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
-- [ ] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
+- [x] A.3 Normalisation: filter placement, pattern count, fixed-length path expansion, feature detection for `unsupported_feature` (REQ-SPQ-004). 1 pt
+- [x] A.4 W3C SPARQL 1.1 syntax test harness (positive and negative) with a committed pass list. 1 pt
+  - Harness `W3cSyntaxSuiteTest` over `tests/fixtures/sparql11-syntax/`: 109 of 110 positive tests on the pass list (`syn-pp-in-collection` needs RDF collections), and all 45 negative tests refused: `ScopeRules` checks BIND, SELECT expression and GROUP BY scope after parsing; the parser refuses variables in DATA, blank nodes in deletes and blank node labels shared across update operations (#17545).
 
 ## Lane B: engine extension X1 and X2, predicate map and IRI resolver (6 points)
 
@@ -37,9 +38,9 @@ Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cr
 
 Unlocks: `?s ?p ?o`, `SELECT DISTINCT ?p`, patterns into nested objects and arrays of objects. Depends on: C.
 
-- [ ] D.1 Verify `JSON_TABLE` availability on the minimum supported MariaDB; choose the fallback (design 10.1). 1 pt
+- [x] D.1 Verify `JSON_TABLE` availability on the minimum supported MariaDB; choose the fallback (design 10.1). 1 pt
 - [ ] D.2 Unpivot `Scan` mode: `UNION ALL` over the caller's visible columns producing `(subject, predicate, object, datatype, lang)`, column cap 2,000 (REQ-SEA-004). 3 pt
-- [ ] D.3 Nested expansion: `JSON_TABLE`, `jsonb_array_elements`, `json_each` per dialect, skolem subjects, filters on nested fields (REQ-SEA-005). 2 pt
+- [x] D.3 Nested expansion: `JSON_TABLE`, `jsonb_array_elements`, `json_each` per dialect, skolem subjects, filters on nested fields (REQ-SEA-005). 2 pt
 - [ ] D.4 Tests for both, including the cap. 1 pt
 
 ## Lane E: engine extension X6 and X7, recursion and aggregation (7 points)

@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
 class ExampleSetTaskChecksGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-task-checks-golden.json';
 

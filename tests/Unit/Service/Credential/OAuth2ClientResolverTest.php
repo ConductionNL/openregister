@@ -38,15 +38,15 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInjectionInte
 use OCA\OpenRegister\Service\Credential\OAuth2ClientNotConfiguredException;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ClientResolver
- * @uses \OCA\OpenRegister\Service\Credential\InjectableSecretRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 class OAuth2ClientResolverTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every resolveInjectable() the resolver made. */
 	private array $resolutions = [];

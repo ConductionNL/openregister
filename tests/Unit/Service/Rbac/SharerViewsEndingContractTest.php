@@ -25,14 +25,14 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCA\OpenRegister\Listener\SharerViewsEndWithUserListener;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Pins the contract the sweep job (Compliance) and the user-removal listener (Processes) ask for.
- *
- * @covers \OCA\OpenRegister\Service\CoreServiceBindings
  */
+#[CoversClass(\OCA\OpenRegister\Service\CoreServiceBindings::class)]
 final class SharerViewsEndingContractTest extends TestCase {
 
 	public function testTheContractIsBoundToTheCoreClass(): void {

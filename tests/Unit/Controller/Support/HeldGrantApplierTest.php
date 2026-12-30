@@ -24,15 +24,16 @@ use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\HeldGrantApplier
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\AuthorizationChange
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HeldGrantApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HeldGrantChangeLog::class)]
 class HeldGrantApplierTest extends TestCase {
 
 	/**

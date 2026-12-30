@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\VocabularyLanguage;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which language a vocabulary request asks for.
- *
- * @covers \OCA\OpenRegister\Controller\Support\VocabularyLanguage
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\VocabularyLanguage::class)]
 class VocabularyLanguageTest extends TestCase {
 	private function language(string $param, string $header): VocabularyLanguage {
 		$request = $this->createMock(IRequest::class);

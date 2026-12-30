@@ -22,19 +22,19 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowItemsFailed;
 use OCA\OpenRegister\Service\Flow\FlowResumeState;
 use OCA\OpenRegister\Service\Flow\FlowStepAttempts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowErrorBranch
- * @covers \OCA\OpenRegister\Service\Flow\FlowItemsFailed
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowErrorBranch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowItemsFailed::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
 class FlowErrorBranchItemsTest extends TestCase {
 	private static function branch(): FlowErrorBranch {
 		return new FlowErrorBranch(step: 'map', attempt: 3, at: new DateTimeImmutable('2026-11-24T10:00:00+00:00'));

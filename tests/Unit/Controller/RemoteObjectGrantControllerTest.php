@@ -30,11 +30,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RemoteObjectGrantController
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RemoteObjectGrantController::class)]
 class RemoteObjectGrantControllerTest extends TestCase {
 
 	private function controller(RemoteGrantObjectReader $origin, RemoteSharedObjects $incoming, ?string $uid = null, string $token = ''): RemoteObjectGrantController {

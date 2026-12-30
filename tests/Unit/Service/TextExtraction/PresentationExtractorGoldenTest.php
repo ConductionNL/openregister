@@ -30,27 +30,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\PresentationExtractor;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ZipArchive;
 
 /**
  * Pins PresentationExtractor::extract().
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PresentationExtractor
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlFormatFilter
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PresentationRead
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\SlideParagraphReader
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\SlideWalk
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlFormatFilter
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PresentationRead
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SlideParagraphReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SlideWalk
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresentationExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlFormatFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresentationRead::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PresentationSlideParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SlideParagraphReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SlideWalk::class)]
 class PresentationExtractorGoldenTest extends TestCase {
 
 	private const MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';

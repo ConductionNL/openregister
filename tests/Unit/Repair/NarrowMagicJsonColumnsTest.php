@@ -25,15 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Db\MagicMapper\MagicJsonColumnNarrower;
 use OCA\OpenRegister\Repair\NarrowMagicJsonColumns;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Repair\NarrowMagicJsonColumns
- *
  * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
  */
+#[CoversClass(\OCA\OpenRegister\Repair\NarrowMagicJsonColumns::class)]
 class NarrowMagicJsonColumnsTest extends TestCase {
 
 	/**

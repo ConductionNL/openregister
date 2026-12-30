@@ -29,18 +29,20 @@ use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * findBySourceUrl(), findBySyncEnabled() and updateSyncStatus().
- *
- * @covers \OCA\OpenRegister\Db\ConfigurationMapper
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Db\ConfigurationSyncResult
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationSyncResult::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 final class ConfigurationMapperSyncReadsTest extends TestCase {
 	use RecordsQueries;
 

@@ -55,12 +55,12 @@ final class ViewPaging {
 	 * @param array<string, mixed> $params The request parameters.
 	 * @param int                  $limit  The page size.
 	 *
-	 * @return int The slice offset.
+	 * @return int The slice offset, never below 0: a page below 1 or a negative offset starts at the first view.
 	 */
 	private function offsetFor(array $params, int $limit): int {
 		$page = $this->intParam(params: $params, key: '_page');
 		if ($page !== null) {
-			return ($page - 1) * $limit;
+			return max(0, ($page - 1) * $limit);
 		}
 
 		$offset = $this->intParam(params: $params, key: '_offset');
@@ -68,7 +68,7 @@ final class ViewPaging {
 			return 0;
 		}
 
-		return $offset;
+		return max(0, $offset);
 	}//end offsetFor()
 
 	/**

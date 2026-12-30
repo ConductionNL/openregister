@@ -28,13 +28,12 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService::class)]
 class McpProtocolServiceBehaviourTest extends TestCase {
 
 	private ICache&MockObject $cache;

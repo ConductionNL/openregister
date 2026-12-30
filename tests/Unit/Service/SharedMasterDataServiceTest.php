@@ -35,15 +35,15 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SharedMasterDataService
- * @covers \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses \OCA\OpenRegister\Service\DeclaredPair
- * @uses \OCA\OpenRegister\Service\DeclaredRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
 class SharedMasterDataServiceTest extends TestCase {
 
 	/**
