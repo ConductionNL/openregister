@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 
 /**
  * Evaluates a rule entry's `match` clause against a record for the grants list.
@@ -53,10 +53,10 @@ class GrantRuleFit {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher the single-object decision uses.
+	 * @param ConditionMatcherInterface $matcher The matcher the single-object decision uses.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 	) {
 	}//end __construct()
 
@@ -86,7 +86,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 */
-	private function fitOfMatch(mixed $match, array $envelope): ?array {
+	private function fitOfMatch(mixed $match, array $envelope): array|null {
 		if (self::isEmptyMatch(match: $match) === true) {
 			return ['matchedOn' => [], 'relative' => false];
 		}

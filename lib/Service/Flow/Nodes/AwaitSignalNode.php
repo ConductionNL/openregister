@@ -314,22 +314,43 @@ class AwaitSignalNode implements IFlowNode, AwaitSignalNodeInterface, IFlowNodeC
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
 	private function refuseIfRejected(array $signal, array $config): void {
-		$decision = strtolower(trim((string)($signal['decision'] ?? '')));
-		if ($decision !== 'reject' && $decision !== 'rejected') {
+		if ($this->isRejection(signal: $signal) === false) {
 			return;
 		}
 
 		if (($config['failOnReject'] ?? false) === true) {
 			throw new FlowStop(
-				reason: sprintf(
-					'Rejected: %s',
-					trim((string)($signal['reason'] ?? $config['question'] ?? 'no reason given'))
-				),
+				reason: sprintf('Rejected: %s', $this->rejectionReason(signal: $signal, config: $config)),
 				isError: true
 			);
 		}
 
 	}//end refuseIfRejected()
+
+	/**
+	 * Whether the signal's decision is a rejection.
+	 *
+	 * @param array<string, mixed> $signal The answer received.
+	 *
+	 * @return bool
+	 */
+	private function isRejection(array $signal): bool {
+		$decision = strtolower(trim((string)($signal['decision'] ?? '')));
+
+		return $decision === 'reject' || $decision === 'rejected';
+	}//end isRejection()
+
+	/**
+	 * The reason a rejection gives: the signal's, else the node's question, else a stock phrase.
+	 *
+	 * @param array<string, mixed> $signal The answer received.
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return string
+	 */
+	private function rejectionReason(array $signal, array $config): string {
+		return trim((string)($signal['reason'] ?? $config['question'] ?? 'no reason given'));
+	}//end rejectionReason()
 
 	/**
 	 * The item key the answer lands under: `signalKey`, or `signal` when unset.

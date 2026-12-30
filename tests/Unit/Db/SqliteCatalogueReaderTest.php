@@ -50,7 +50,7 @@ class SqliteCatalogueReaderTest extends TestCase {
 	private PDO $pdo;
 
 	/**
-	 * Create two magic tables and an unrelated table.
+	 * Create two magic tables, an index and an unrelated table.
 	 *
 	 * @return void
 	 */
@@ -62,6 +62,7 @@ class SqliteCatalogueReaderTest extends TestCase {
 		$this->pdo = new PDO('sqlite::memory:');
 		$this->pdo->exec('CREATE TABLE oc_openregister_table_3_7 (_ID INTEGER PRIMARY KEY, _uuid VARCHAR(255) NOT NULL, Titel CLOB DEFAULT NULL)');
 		$this->pdo->exec('CREATE TABLE oc_openregister_table_3_8 (_id INTEGER PRIMARY KEY, bedrag NUMERIC(20, 6))');
+		$this->pdo->exec('CREATE INDEX oc_or_3_7_uuid ON oc_openregister_table_3_7 (_uuid)');
 		$this->pdo->exec('CREATE TABLE oc_openregister_registers (id INTEGER)');
 	}//end setUp()
 
@@ -129,7 +130,7 @@ class SqliteCatalogueReaderTest extends TestCase {
 	}//end testItAppliesToSqliteOnly()
 
 	/**
-	 * A table exists only under its exact prefixed name.
+	 * A table exists only under its exact prefixed name; an index of that name does not count.
 	 *
 	 * @return void
 	 */
@@ -139,6 +140,7 @@ class SqliteCatalogueReaderTest extends TestCase {
 		$this->assertTrue($reader->tableExists(fullTableName: 'oc_openregister_table_3_7'));
 		$this->assertFalse($reader->tableExists(fullTableName: 'openregister_table_3_7'));
 		$this->assertFalse($reader->tableExists(fullTableName: 'oc_openregister_table_9_9'));
+		$this->assertFalse($reader->tableExists(fullTableName: 'oc_or_3_7_uuid'));
 	}//end testATableExistsOnlyUnderItsFullName()
 
 	/**

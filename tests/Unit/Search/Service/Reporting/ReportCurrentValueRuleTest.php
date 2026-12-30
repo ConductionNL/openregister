@@ -19,9 +19,14 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCurrentValueRule;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(ReportCurrentValueRule::class)]
+#[UsesClass(ReportRowFields::class)]
 final class ReportCurrentValueRuleTest extends TestCase {
 	private const DECLARATION = [
 		'schema' => 'lesson',

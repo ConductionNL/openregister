@@ -138,19 +138,31 @@ class QueryPreviewService implements QueryPreviewInterface {
 
 		$columns = [];
 		foreach (array_keys($rows[0]) as $name) {
-			$types = [];
-			foreach ($rows as $row) {
-				$type = self::typeOf(value: ($row[$name] ?? null));
-				if ($type !== null) {
-					$types[$type] = true;
-				}
-			}
-
-			$columns[] = ['name' => (string)$name, 'type' => self::merged(types: array_keys($types))];
+			$columns[] = ['name' => (string)$name, 'type' => self::columnType(rows: $rows, name: $name)];
 		}
 
 		return $columns;
 	}//end columnsOf()
+
+	/**
+	 * The type of one column, merged over the types its values have in every row.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 * @param int|string                       $name The column name.
+	 *
+	 * @return string The merged type.
+	 */
+	private static function columnType(array $rows, int|string $name): string {
+		$types = [];
+		foreach ($rows as $row) {
+			$type = self::typeOf(value: ($row[$name] ?? null));
+			if ($type !== null) {
+				$types[$type] = true;
+			}
+		}
+
+		return self::merged(types: array_keys($types));
+	}//end columnType()
 
 	/**
 	 * The type of one value, or null for null.

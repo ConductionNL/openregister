@@ -66,13 +66,8 @@ final class ObjectWriteTypes {
 	 * @return mixed The value, cast or unchanged.
 	 */
 	private static function castValue(mixed $value, array $definition): mixed {
-		$type = self::scalarType(definition: $definition);
 		if (is_array($value) === true) {
-			if ($type === 'object' && is_array($definition['properties'] ?? null) === true) {
-				return self::cast(payload: $value, properties: $definition['properties']);
-			}
-
-			return $value;
+			return self::castArray(value: $value, definition: $definition);
 		}
 
 		if (is_string($value) === false) {
@@ -80,13 +75,29 @@ final class ObjectWriteTypes {
 		}
 
 		$text = trim($value);
-		return match ($type) {
+		return match (self::scalarType(definition: $definition)) {
 			'integer' => self::toInteger(text: $text, original: $value),
 			'number'  => self::toNumber(text: $text, original: $value),
 			'boolean' => self::toBoolean(text: $text, original: $value),
 			default   => $value,
 		};
 	}//end castValue()
+
+	/**
+	 * An array value: an object with declared properties is cast field by field, anything else is kept.
+	 *
+	 * @param array<mixed>         $value      The value.
+	 * @param array<string, mixed> $definition The property's definition.
+	 *
+	 * @return array<mixed> The value, cast where the definition says how.
+	 */
+	private static function castArray(array $value, array $definition): array {
+		if (self::scalarType(definition: $definition) === 'object' && is_array($definition['properties'] ?? null) === true) {
+			return self::cast(payload: $value, properties: $definition['properties']);
+		}
+
+		return $value;
+	}//end castArray()
 
 	/**
 	 * The definition's single type; for `["integer", "null"]` the non-null one.

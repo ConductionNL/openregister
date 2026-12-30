@@ -75,7 +75,7 @@ final class FileVerbCheck {
 	 */
 	private static function blockNamesFileVerbs(mixed $block): bool {
 		return is_array($block) === true
-			&& array_intersect(ObjectFileAccess::FILE_VERBS, array_keys($block)) !== [];
+			&& array_intersect(ObjectFileAccessInterface::FILE_VERBS, array_keys($block)) !== [];
 	}//end blockNamesFileVerbs()
 
 	/**
@@ -118,8 +118,8 @@ final class FileVerbCheck {
 	 * @return bool|null True when in the regime; null when the rows decide.
 	 */
 	private static function fileVerbsDeclared(array $matrix): ?bool {
-		if (array_key_exists(ObjectFileAccess::MATRIX_FILE_VERBS, $matrix) === true) {
-			if ($matrix[ObjectFileAccess::MATRIX_FILE_VERBS] !== false) {
+		if (array_key_exists(ObjectFileAccessInterface::MATRIX_FILE_VERBS, $matrix) === true) {
+			if ($matrix[ObjectFileAccessInterface::MATRIX_FILE_VERBS] !== false) {
 				return true;
 			}
 
@@ -167,6 +167,6 @@ final class FileVerbCheck {
 			$actions = ($row['actions'] ?? []);
 		}
 
-		return is_array($actions) === true && array_intersect(ObjectFileAccess::FILE_VERBS, $actions) !== [];
+		return is_array($actions) === true && array_intersect(ObjectFileAccessInterface::FILE_VERBS, $actions) !== [];
 	}//end rowNamesFileVerbs()
 }//end class

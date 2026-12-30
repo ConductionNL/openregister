@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -203,6 +204,6 @@ class MagicTableCompositeIndexTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAnnotationIsADeclaredKey(): void {
-		$this->assertContains('x-openregister-indexes', Schema::ANNOTATION_VOCABULARY);
+		$this->assertContains('x-openregister-indexes', AnnotationVocabulary::keys());
 	}//end testTheAnnotationIsADeclaredKey()
 }//end class

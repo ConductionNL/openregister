@@ -59,8 +59,8 @@ final class ConfigurationExplainerDivergenceTest extends TestCase {
 	 */
 	private function explainer(bool $withSource = true): ConfigurationExplainer {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $ref, string $key): ConfigurationSnapshot => ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $ref, $key))
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot => ConfigurationSnapshot::absent($address)
 		);
 
 		$source = null;

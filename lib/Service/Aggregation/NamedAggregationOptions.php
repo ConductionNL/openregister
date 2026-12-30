@@ -40,6 +40,8 @@ final class NamedAggregationOptions {
 	 * @param array<string, mixed> $parentRow   Parent object's values for `@self.<field>` references in a
 	 *                                          cross-schema `where`; ignored without a `from` key.
 	 * @param array<string, mixed> $extraFilter Constraints that narrow, never relax, the declared filter.
+	 * @param array<string, mixed> $period      The caller's `from` and `to`, bound into `@period.from` and
+	 *                                          `@period.to` in the declared filter.
 	 *
 	 * @return void
 	 *
@@ -49,6 +51,7 @@ final class NamedAggregationOptions {
 		public readonly bool $bypassRbac,
 		public readonly array $parentRow = [],
 		public readonly array $extraFilter = [],
+		public readonly array $period = [],
 	) {
 	}//end __construct()
 }//end class
