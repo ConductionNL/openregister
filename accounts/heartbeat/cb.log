@@ -1472,3 +1472,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T10:10:33Z cb-1 end ConductionNL/launchpad#4810 slices as PRs #5291 (RoleFeaturePermissionService) and #5292 (WidgetApiController) into feature/refactoring; pipelinq#5659 still waits on openregister#22142
 - 2026-12-30T10:10:33Z cb-1 run-end 35m reason:other: no further slice buildable in the time left (remaining launchpad entries held by siblings or too large; decidiq psalm entries are false positives) stories:ConductionNL/launchpad#4810,ConductionNL/pipelinq#5659
 - 2026-12-30T09:59:41Z cb-3 run-end 8m reason:other: stopped well short of 45 minutes on my own judgement, no budget stop or tool failure (supersedes the run-end line above); stories:ConductionNL/launchpad#4672 (PRs #5293, #5294)
+2026-12-30T10:13:30Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:43:51Z cb-6 end ConductionNL/launchpad#4672 slices: PRs 5295 5296 5298 5299 (spec links, one unit test), story 5297 opened, openregister#21761 updated with main
+- 2026-12-30T10:43:51Z cb-6 run-end 36m reason:other: no testable slice left that fits the time without a seeded stack stories:ConductionNL/launchpad#4672,ConductionNL/openregister#21663
