@@ -1655,6 +1655,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T04:06:32Z cc-8 run-end 38m reason:other: time used, review queue held by siblings stories:ConductionNL/openregister#21927,ConductionNL/opencatalogi#3935
 2026-12-30T03:40:22Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:18:53Z cc-1 end reviews: learniq#4258 thematiq#4184 humaniq#2119 (promotions approved), openregister#22030 #21994 #22034, integriq#5929 (twice), stackiq#3680, shillinq#5034, humaniq#2117, design-system#1622 approved; planninq#2011 changes (duplicate test); shillinq#4860 closed (done on main)
+- 2026-12-30T04:18:53Z cc-1 run-end 40m reason:other: review ladder worked, queue items taken by siblings or too large; stories:ConductionNL/shillinq#4860
 2026-12-30T03:48:30Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:54:02Z cc-7 end ConductionNL/nextcloud-vue#3771 tabRoutes tested, routes, renderer and v2 schema pushed (head 39738ed); reviewed 10 PRs (2 FIXED)

@@ -2981,6 +2981,8 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T03:57:45Z dd-1 end ConductionNL/openregister#21505 PRs #22030 (ReportInstanceObjects edge) and #22034 (SchemaListingInterface edge) into feature/refactoring; Translation edges next; claim kept
 - 2026-12-30T03:57:45Z dd-1 run-end 40m reason:other: 45-minute window nearly used, story continued with claim kept stories:ConductionNL/openregister#21505
 2026-12-30T03:35:22Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:13:01Z dd-4 end ConductionNL/openregister#21767 merged main into feature/refactoring (lifecycle authorization listing ported), FIXED; openregister#21994 APPROVE; portaliq#5833 conflict resolved, FIXED; openregister#17037 four coverage slices #22038 #22039 #22041 #22043
+- 2026-12-30T04:13:01Z dd-4 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#21767,ConductionNL/openregister#21994,ConductionNL/portaliq#5833,ConductionNL/portaliq#5229,ConductionNL/openregister#17037
 2026-12-30T03:44:56Z dd-8 end ConductionNL/openregister#21505 PR #22031 removes the SchemaListingInterface to SchemaMapper edge; reviewed #22005 (approve) and promotion #19871 (approve)
 - 2026-12-30T03:44:56Z dd-8 run-end 41m reason:other: 45-minute run used, story progress commented stories:ConductionNL/openregister#21505
 2026-12-30T03:42:27Z dd-5 start
@@ -2990,3 +2992,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T03:59:04Z dd-2 run-end 37m reason:other: slice finished and PR opened, review queue empty, under 10 minutes left stories:ConductionNL/openregister#18065
 - 2026-12-30T03:56:17Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:03:22Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:14:21Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
