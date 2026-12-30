@@ -94,6 +94,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 - **WHEN** the callback receives a code with a valid state
 - **THEN** exactly one credential exists for that provider and account, with status `active`
 - **AND** the browser is redirected to the return URL declared at start
+- @e2e exclude the connection is made at the provider and in the vault, not on a screen of ours; asserted by OAuth2ConnectServiceGoldenTest::testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential (one credential minted, status active) and CredentialOauth2ControllerTest::testASuccessfulCallbackRedirectsToTheReturnUrlDeclaredAtStart (the redirect)
 
 #### Scenario: A failed exchange leaves nothing behind
 
@@ -142,6 +143,7 @@ A start that names an existing credential the caller may manage SHALL, on a succ
 - **WHEN** a credential in `relink_needed` is re-authorised
 - **THEN** the same credential id is now `active` with a fresh token set
 - **AND** no second credential was created for the same account
+- @e2e exclude re-authorisation needs a provider that answers; asserted by OAuth2ConnectServiceGoldenTest::testAReauthorisationOverwritesInPlaceAndKeepsTheStoredClient (the same id is persisted active, nothing is minted)
 
 #### Scenario: A caller cannot re-authorise a credential they do not manage
 
