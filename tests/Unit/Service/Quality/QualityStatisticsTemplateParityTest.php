@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsDocument;
+use OCA\OpenRegister\Service\Quality\QualityEnvelopeBackfill;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -67,7 +68,15 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	}//end annotations()
 
 	/**
-	 * The fixture's objects: the score in the quality envelope, as the on-save listener writes it.
+	 * The body score of the one object saved before the quality envelope existed.
+	 *
+	 * @var float
+	 */
+	private const BODY_ONLY_SCORE = 0.65;
+
+	/**
+	 * The fixture's objects: the score in the quality envelope, as the on-save listener writes it,
+	 * plus one object saved before the envelope existed, whose score is only in its body.
 	 *
 	 * @return array<int, ObjectEntity>
 	 */
@@ -85,6 +94,12 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 			$object->setQuality($quality);
 			$objects[] = $object;
 		}
+
+		$bodyOnly = new ObjectEntity();
+		$bodyOnly->setUuid('00000000-0000-0000-0000-000000000999');
+		$bodyOnly->setObject(['title' => 'Saved before the envelope', 'qualityScore' => self::BODY_ONLY_SCORE]);
+		$bodyOnly->setQuality([]);
+		$objects[] = $bodyOnly;
 
 		return $objects;
 	}//end objects()
@@ -122,14 +137,36 @@ final class QualityStatisticsTemplateParityTest extends TestCase {
 	}//end oldFigures()
 
 	/**
-	 * The fixture's objects as the report engine's row reader gives them.
+	 * The fixture's objects as the report engine's row reader gives them, after the envelope
+	 * backfill ran: the engine reads only the envelope, so an object with only a body score
+	 * is counted once the backfill copied that score into its envelope.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function rows(): array {
-		$row = static fn (ObjectEntity $object): array => $object->getObject() + ['@self' => ['quality' => $object->getQuality()]];
+		$backfill = new QualityEnvelopeBackfill();
+		$row = static function (ObjectEntity $object) use ($backfill): array {
+			$backfill->fill(object: $object, quality: [], now: new DateTimeImmutable('2026-12-30'));
+			return $object->getObject() + ['@self' => ['quality' => $object->getQuality()]];
+		};
 		return array_map($row, self::objects());
 	}//end rows()
+
+	/**
+	 * The object with only a body score is counted by the old code and, once the backfill
+	 * filled its envelope, by the template: 18 envelope scores plus the body-only one.
+	 *
+	 * @return void
+	 */
+	public function testTheBodyOnlyObjectIsCountedByBothAfterTheBackfill(): void {
+		$old = $this->oldFigures(annotation: []);
+		$new = $this->templateFigures(annotation: []);
+
+		self::assertSame(19, $old['total']);
+		self::assertSame($old['total'], array_sum($new['histogram']));
+		// Bucket [0.6, 0.7): the two envelope scores of 0.6 and the body-only 0.65.
+		self::assertSame(3, $new['histogram'][6]);
+	}//end testTheBodyOnlyObjectIsCountedByBothAfterTheBackfill()
 
 	/**
 	 * The template's figures on the engine, with the thresholds the stats route reads from the annotation.
