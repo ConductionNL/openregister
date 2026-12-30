@@ -28,15 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Resolver;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Resolver\ActiveTenantWatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Resolver\ActiveTenantWatch
- * @uses   \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\ActiveTenantWatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 final class ActiveTenantWatchTest extends TestCase {
 
 	/**

@@ -1205,6 +1205,7 @@ Event/IdentityClaimsCollectingEvent.php,29,Event,Event,Event/IdentityClaimsColle
 Event/MatrixRowsRequestedEvent.php,35,Event,Event,Event/MatrixRowsRequestedEvent.php,2,,Core
 Event/ObjectActivatedEvent.php,20,Event,Event,Event/ObjectActivatedEvent.php,20,,Core
 Event/ObjectCreatedEvent.php,14,Event,Event,Event/ObjectCreatedEvent.php,1028,,Kernel
+Event/ObjectCreatedInGeoFenceEvent.php,40,Event,Event,Event/ObjectCreatedInGeoFenceEvent.php,0,,Kernel
 Event/ObjectCreatingEvent.php,4,Event,Event,Event/ObjectCreatingEvent.php,1363,,Kernel
 Event/ObjectDeletedEvent.php,14,Event,Event,Event/ObjectDeletedEvent.php,250,,Kernel
 Event/ObjectDeletingEvent.php,4,Event,Event,Event/ObjectDeletingEvent.php,179,,Kernel
@@ -1415,6 +1416,7 @@ Files/Db/RegisterFolderRecorder.php,37,Files,Files,Files/Db/RegisterFolderRecord
 Files/FilesBootstrap.php,,Files,,,,,Files
 Files/FilesRegistrar.php,37,Files,Files,Files/FilesRegistrar.php,0,,Files
 Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,43,Files,Files,Files/Repair/MoveObjectFilesToOpenRegisterAccount.php,0,,Files
+Files/Service/File/AnonymisationLogWriter.php,213,Files,Files,Files/Service/File/AnonymisationLogWriter.php,0,,Files
 Files/Service/File/AttachNodeHandler.php,46,Files,Files,Files/Service/File/AttachNodeHandler.php,0,,Files
 Files/Service/File/ChunkTextMatcher.php,137,Files,Files,Files/Service/File/ChunkTextMatcher.php,0,,Files
 Files/Service/File/DocumentProcessingHandler.php,556,Files,Files,Files/Service/File/DocumentProcessingHandler.php,4,34,Files
@@ -2717,6 +2719,7 @@ Service/Deletion/CascadeRestoreContext.php,,Service,,,,,Core
 Service/Deletion/CascadeEvidenceReader.php,,Service,,,,,Core
 Service/Deletion/CascadeItemFactory.php,,Service,,,,,Core
 Service/Deletion/CascadeRestoreClassifier.php,,Service,,,,,Core
+Service/Deletion/CascadeDependantTiming.php,,Service,,,,,Core
 Service/Deletion/CascadeRestoreWriter.php,,Service,,,,,Core
 Service/Deletion/DeletedObjectAuthorizer.php,103,Service,Service,Service/Deletion/DeletedObjectAuthorizer.php,0,,Core
 Service/Deletion/DeletionServiceBundle.php,13,Service,Service,Service/Deletion/DeletionServiceBundle.php,0,,Core
@@ -3103,6 +3106,7 @@ Service/Flow/Nodes/MapNode.php,111,Service,Flows,Flows/Service/Flow/Nodes/MapNod
 Service/Flow/Nodes/MergeNode.php,110,Service,Flows,Flows/Service/Flow/Nodes/MergeNode.php,0,,Processes
 Service/Flow/Nodes/ObjectReadNode.php,235,Service,Flows,Flows/Service/Flow/Nodes/ObjectReadNode.php,0,,Processes
 Service/Flow/Nodes/ObjectWriteItem.php,16,Service,Flows,Flows/Service/Flow/Nodes/ObjectWriteItem.php,0,,Processes
+Service/Flow/Nodes/ObjectWriteItemOwner.php,,Service,,,,,Processes
 Service/Flow/Nodes/ObjectWriteNode.php,1172,Service,Flows,Flows/Service/Flow/Nodes/ObjectWriteNode.php,0,,Processes
 Service/Flow/Nodes/ObjectWritePlan.php,28,Service,Flows,Flows/Service/Flow/Nodes/ObjectWritePlan.php,0,,Processes
 Service/Flow/Nodes/PortalTaskConfig.php,227,Service,Flows,Flows/Service/Flow/Nodes/PortalTaskConfig.php,0,,Processes
@@ -3302,6 +3306,7 @@ Service/Integration/ExternalIntegrationRouterInterface.php,10,Service,Integratio
 Service/Integration/ExternalRegisterDegrade.php,70,Service,Integrations,Integrations/Service/Integration/ExternalRegisterDegrade.php,0,,Integrations
 Service/Integration/IntegrationProvider.php,21,Service,Integrations,Integrations/Service/Integration/IntegrationProvider.php,45,,Integrations
 Service/Integration/IntegrationRegistrar.php,194,Service,Integrations,Integrations/Service/Integration/IntegrationRegistrar.php,0,,Integrations
+Service/Integration/IntegrationsBootstrap.php,,Service,,,,,Integrations
 Service/Integration/IntegrationRegistry.php,118,Service,Integrations,Integrations/Service/Integration/IntegrationRegistry.php,22,256,Integrations
 Service/Integration/LeafBundle.php,29,Service,Integrations,Integrations/Service/Integration/LeafBundle.php,0,454,Integrations
 Service/Integration/LeafDescriptor.php,98,Service,Integrations,Integrations/Service/Integration/LeafDescriptor.php,180,299,Integrations
@@ -7523,6 +7528,7 @@ Service/Shacl/Constraint/ShippedConstraints.php,,Service,,,,,Core
 Service/Shacl/,,Service,,,,,Core
 BackgroundJob/ShaclAttachJob.php,,BackgroundJob,,,,,Core
 Db/MagicMapper/MagicSqliteUpsertStatement.php,,Db,,,,,Core
+Db/MagicMapper/PlanGroupClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
@@ -7553,3 +7559,4 @@ Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Files/Service/NoteObjectSweep.php,,Files,,,,,Files
+Service/File/PdfTextLineWidths.php,,Service,,,,,Files

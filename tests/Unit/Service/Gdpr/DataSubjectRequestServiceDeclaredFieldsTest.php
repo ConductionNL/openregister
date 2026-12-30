@@ -63,7 +63,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for discovery through schema-declared subject id fields.
  *
- * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Subject\SubjectDeclaredFieldIndex::class)]

@@ -169,8 +169,19 @@ final class ReportRowList {
 			return null;
 		}
 
-		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => is_array($column) && isset($column['object'])];
+		return ['title' => (string) $title, 'field' => $field, 'classifier' => null, 'object' => self::namesObjectField(column: $column)];
 	}//end fieldColumn()
+
+	/**
+	 * Whether a column is `{object, title}`: a field of the object an item sits in.
+	 *
+	 * @param mixed $column The column.
+	 *
+	 * @return bool
+	 */
+	private static function namesObjectField(mixed $column): bool {
+		return is_array($column) === true && isset($column['object']) === true;
+	}//end namesObjectField()
 
 	/**
 	 * Read `sort`: a field name, or `{field, direction}` with `asc` or `desc`.

@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit page's settings view: the settings changes, each with the setting
  * it names and what changed, and an export of the same rows.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailIndex from './AuditTrailIndex.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

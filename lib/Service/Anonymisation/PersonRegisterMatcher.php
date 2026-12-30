@@ -37,7 +37,7 @@ use Throwable;
  * names: the run then changes no confidence for it, drops nothing, and the
  * failure is logged.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 class PersonRegisterMatcher {
 

@@ -2412,7 +2412,7 @@ class SchemasControllerTest extends TestCase {
 	// SchemaMapper::find / findAll. The three mutation-path methods after
 	// them MUST keep the safe default (`_multitenancy: true`).
 	//
-	// openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	// openspec/specs/auth-system/spec.md
 	// ---------------------------------------------------------------------
 
 	/**

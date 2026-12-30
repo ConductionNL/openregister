@@ -177,6 +177,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
@@ -1072,11 +1073,12 @@
   "lib/Service/File/ManagedFileOwnerLookup.php",
   "lib/Service/File/ObjectFolderOptions.php",
   "lib/Service/File/OcrWords.php",
+  "lib/Service/File/PdfTextLineWidths.php",
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/JourneyDefinition.php",
   "lib/Service/Hardening/AllowedOriginsInterface.php",
-  "lib/Service/Integration/IntegrationRegistrar.php",
+  "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldRulesInterface.php",
@@ -1179,12 +1181,12 @@
   "Configuration": 46,
   "Core": 3065,
   "Files": 70,
-  "Integrations": 728,
-  "Kernel": 13334,
+  "Integrations": 717,
+  "Kernel": 13338,
   "Notifications": 279,
   "Platform": 0,
   "Processes": 184,
-  "Search": 192
+  "Search": 196
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1397,6 +1399,7 @@
   "lib/Event/FlowRunTerminalEvent.php",
   "lib/Event/FolderAccessDeniedEvent.php",
   "lib/Event/ObjectCreatedEvent.php",
+  "lib/Event/ObjectCreatedInGeoFenceEvent.php",
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
@@ -2037,7 +2040,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16313,
- "total_loc": 630792,
+ "kernel_loc": 16317,
+ "total_loc": 631710,
  "violation_degree": 0.0013
 }

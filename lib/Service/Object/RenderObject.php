@@ -4983,7 +4983,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposuresFor(?Schema $schema): array {
 		if ($schema === null) {
@@ -5007,7 +5007,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return LinkExposure
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposureRules(): LinkExposure {
 		$this->linkExposure ??= new LinkExposure();
@@ -5034,7 +5034,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, mixed> The projection.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function applyLinkExposure(array $rendered, ?array $descriptor): array {
 		if ($descriptor === null) {
@@ -5062,7 +5062,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The envelope and the body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function splitEnvelope(array $rendered): array {
 		$envelope = [];

@@ -11,7 +11,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
