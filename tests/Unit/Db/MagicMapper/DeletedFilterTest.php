@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
+use OCA\OpenRegister\Db\MagicMapper\DeletionMoment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -77,5 +78,33 @@ class DeletedFilterTest extends TestCase {
 		$this->assertTrue($onlyEnd->readsMarkers());
 		$this->assertTrue($onlyEnd->admitsMarker('{"deletedAt":"2020-01-01T00:00:00+00:00"}'));
 		$this->assertFalse($onlyEnd->admitsMarker(null));
+	}
+
+	public function testADeleterAdmitsOnlyThatUsersDeletionsAndLeavesTheOriginalOpen(): void {
+		$open = new DeletedFilter();
+		$byAnna = $open->by(user: 'anna');
+
+		$this->assertTrue($byAnna->readsMarkers());
+		$this->assertTrue($byAnna->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00","deletedBy":"anna"}'));
+		$this->assertFalse($byAnna->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00","deletedBy":"bert"}'));
+		$this->assertFalse($byAnna->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00"}'));
+		$this->assertFalse($byAnna->admitsMarker('2026-10-05 10:00:00'));
+		$this->assertFalse($open->readsMarkers());
+	}
+
+	public function testADeleterAndAWindowMustBothHold(): void {
+		$filter = (new DeletedFilter(deletedSince: new \DateTimeImmutable('2026-10-05T00:00:00+00:00')))->by(user: 'anna');
+
+		$this->assertTrue($filter->admitsMarker('{"deletedAt":"2026-10-06T00:00:00+00:00","deletedBy":"anna"}'));
+		$this->assertFalse($filter->admitsMarker('{"deletedAt":"2026-10-04T00:00:00+00:00","deletedBy":"anna"}'));
+		$this->assertFalse($filter->admitsMarker('{"deletedAt":"2026-10-06T00:00:00+00:00","deletedBy":"bert"}'));
+	}
+
+	public function testTheDeleterIsReadFromTheMarker(): void {
+		$this->assertSame('anna', DeletionMoment::deleter('{"deletedBy":"anna"}'));
+		$this->assertSame('anna', DeletionMoment::deleter(['deletedBy' => 'anna']));
+		$this->assertNull(DeletionMoment::deleter('{"deletedBy":""}'));
+		$this->assertNull(DeletionMoment::deleter('2026-10-05 10:00:00'));
+		$this->assertNull(DeletionMoment::deleter(null));
 	}
 }

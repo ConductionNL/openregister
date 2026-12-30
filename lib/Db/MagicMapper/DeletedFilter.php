@@ -43,6 +43,13 @@ final class DeletedFilter {
 	private ?DateTimeImmutable $deletedUntil = null;
 
 	/**
+	 * Only rows this user deleted, or every row; set with by().
+	 *
+	 * @var string|null
+	 */
+	private ?string $deletedBy = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int|null               $registerId   Only this register's tables, or every register.
@@ -93,6 +100,14 @@ final class DeletedFilter {
 
 		$deletedAt = self::deletedAt(marker: $marker);
 
+		if ($this->deletedBy !== null && DeletionMoment::deleter(marker: $marker) !== $this->deletedBy) {
+			return false;
+		}
+
+		if ($this->deletedSince === null && $this->deletedUntil === null) {
+			return true;
+		}
+
 		return $deletedAt !== null
 			&& ($this->deletedSince === null || $deletedAt >= $this->deletedSince)
 			&& ($this->deletedUntil === null || $deletedAt <= $this->deletedUntil);
@@ -115,6 +130,22 @@ final class DeletedFilter {
 	}//end until()
 
 	/**
+	 * This filter, admitting only rows a given user deleted.
+	 *
+	 * @param string $user The deleter's user id.
+	 *
+	 * @return self A copy that admits only that user's deletions.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	public function by(string $user): self {
+		$bounded = clone $this;
+		$bounded->deletedBy = $user;
+
+		return $bounded;
+	}//end by()
+
+	/**
 	 * The last deletion moment admitted, or null for an open window.
 	 *
 	 * @return DateTimeImmutable|null
@@ -133,7 +164,7 @@ final class DeletedFilter {
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function readsMarkers(): bool {
-		return $this->deletedSince !== null || $this->deletedUntil !== null;
+		return $this->deletedSince !== null || $this->deletedUntil !== null || $this->deletedBy !== null;
 	}//end readsMarkers()
 
 	/**
