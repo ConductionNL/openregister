@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use JsonException;
 use OCA\OpenRegister\Migration\MigrationData;
@@ -17,10 +18,9 @@ use PHPUnit\Framework\TestCase;
  * A migration's data file is decoded as it is written, read once per request, and refused when it is not JSON.
  * The migrations that keep their tables in such a file find them there in the shape they use.
  *
- * @covers \OCA\OpenRegister\Migration\MigrationData
- *
  * @spec exclude Refactoring helper without behaviour of its own (#19399).
  */
+#[CoversClass(\OCA\OpenRegister\Migration\MigrationData::class)]
 class MigrationDataTest extends TestCase {
 	/**
 	 * Temporary files written by a test.

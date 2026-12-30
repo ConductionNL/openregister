@@ -10,15 +10,15 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\CreateOrExtendTable;
 use OCA\OpenRegister\Tests\Support\RecordsSchemaCalls;
 use OCP\DB\ISchemaWrapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing table is created from its definition; an older one gets only the columns it lacks.
  *
- * @covers \OCA\OpenRegister\Migration\CreateOrExtendTable
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\CreateOrExtendTable::class)]
 class CreateOrExtendTableTest extends TestCase {
 	use RecordsSchemaCalls;
 

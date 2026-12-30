@@ -12,15 +12,15 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The lock, owner, authorization and folder columns on objects and the folder column on registers.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250115230511
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250115230511::class)]
 class Version1Date20250115230511Test extends TestCase {
 	use SchemaTableMockTrait;
 

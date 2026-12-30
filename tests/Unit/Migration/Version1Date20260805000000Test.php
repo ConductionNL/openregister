@@ -12,15 +12,15 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The purged_at tombstone column and its index on audit trails.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260805000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260805000000::class)]
 class Version1Date20260805000000Test extends TestCase {
 	use SchemaTableMockTrait;
 

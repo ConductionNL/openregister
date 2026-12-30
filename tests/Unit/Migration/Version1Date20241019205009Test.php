@@ -11,15 +11,15 @@ use OCA\OpenRegister\Migration\Version1Date20241019205009;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The uuid and version columns on sources, schemas, registers and objects.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20241019205009
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241019205009::class)]
 class Version1Date20241019205009Test extends TestCase {
 	use SchemaTableMockTrait;
 

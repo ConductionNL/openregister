@@ -9,6 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\Version002005000Date20251013000000;
 use OCA\OpenRegister\Tests\Support\RecordsSchemaCalls;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -20,10 +21,9 @@ use PHPUnit\Framework\TestCase;
  * column's type and options, the primary key, every index, the output messages and the order of all of
  * them stay exactly as they were.
  *
- * @covers \OCA\OpenRegister\Migration\Version002005000Date20251013000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version002005000Date20251013000000::class)]
 class Version002005000Date20251013000000GoldenTest extends TestCase {
 	use RecordsSchemaCalls;
 

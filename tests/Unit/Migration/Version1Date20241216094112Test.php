@@ -11,15 +11,15 @@ use OCA\OpenRegister\Migration\Version1Date20241216094112;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The files table: created with its columns and key when absent, left alone when present.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20241216094112
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241216094112::class)]
 class Version1Date20241216094112Test extends TestCase {
 	use SchemaTableMockTrait;
 
