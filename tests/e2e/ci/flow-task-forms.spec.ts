@@ -23,6 +23,7 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
  * @e2e flow-task-forms::a-field-the-schema-dropped-later-is-visible-as-broken
  * @e2e flow-task-forms::an-unchecked-mandatory-item-refuses-the-completion
  * @e2e flow-task-forms::editing-the-flow-leaves-an-open-tasks-form-alone
+ * @e2e flow-task-forms::a-new-task-gets-the-new-form
  * @e2e flow-task-forms::subject-fields-and-answers-in-one-form
  * @e2e flow-task-forms::an-answer-field-steers-the-flow-without-touching-the-subject
  *
