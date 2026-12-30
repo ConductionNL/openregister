@@ -87,6 +87,7 @@ Each schema in OpenRegister that contains personal data MUST be linked to one or
 - **WHEN** a user accesses a klantcontact object
 - **THEN** the user's role MUST be associated with at least one of the linked verwerkingsactiviteiten
 - **AND** the audit trail entry MUST record which specific verwerkingsactiviteit justified the access
+- @e2e exclude covered by tests/Unit/Service/ProcessingLogMultipleActivitiesScenarioTest.php::testEachActionIsLoggedUnderTheActivityTheSchemaNamesForIt (phpunit)
 
 #### Scenario: Warn on schema without processing activity link
 - **GIVEN** schema `sollicitanten` is marked as `containsPersonalData: true`
