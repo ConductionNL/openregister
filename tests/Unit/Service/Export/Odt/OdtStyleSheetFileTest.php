@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Export\Odt;
 
 use OCA\OpenRegister\Service\Export\Odt\OdtFont;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The style sheet file holds exactly what OdtWriter's constants held before it moved to JSON.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OdtStyleSheetFileTest extends TestCase {
 
 	/**
