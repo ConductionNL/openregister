@@ -323,6 +323,34 @@ class DsarRegisterJsonTest extends TestCase {
 	}//end testTheCaseLifecycleKeepsItsInitialAndFinalStates()
 
 	/**
+	 * A case advanced by `assign` and then `collectEvidence` ends in the declared target states.
+	 *
+	 * The graph is read from the shipped register and walked the way the lifecycle engine
+	 * does: a transition applies only from a state it lists, and moves the case to its `to`.
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-case-advances-through-declared-transitions
+	 *
+	 * @return void
+	 */
+	public function testAssignThenCollectEvidenceAdvancesTheCaseThroughItsDeclaredStates(): void {
+		$lifecycle   = ($this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest')['x-openregister-lifecycle'] ?? []);
+		$transitions = ($lifecycle['transitions'] ?? []);
+		$state       = $lifecycle['initial'] ?? null;
+		$this->assertSame('received', $state);
+
+		$visited = [];
+		foreach (['assign', 'collectEvidence'] as $name) {
+			$this->assertArrayHasKey($name, $transitions, 'the lifecycle must declare '.$name);
+			$this->assertContains($state, $transitions[$name]['from'], $name.' must be allowed from '.$state);
+			$state     = $transitions[$name]['to'];
+			$visited[] = $state;
+		}
+
+		$this->assertSame(['verifying', 'evidence-collection'], $visited);
+		$this->assertNotContains('received', $transitions['collectEvidence']['from'], 'a case that was only received cannot collect evidence before it is assigned');
+	}//end testAssignThenCollectEvidenceAdvancesTheCaseThroughItsDeclaredStates()
+
+	/**
 	 * Finalising a drafted denial is the one way into `refused` from a draft, and it runs behind the denial guard.
 	 *
 	 * The guard itself allows the transition once a regulatorReference is recorded

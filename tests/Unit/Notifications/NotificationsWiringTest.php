@@ -69,9 +69,9 @@ final class NotificationsWiringTest extends TestCase {
 	}
 
 	public function testEveryBindingNamesAnInterfaceItsTargetImplements(): void {
-		$this->assertNotEmpty(NotificationsWiring::BINDINGS);
+		$this->assertNotEmpty(NotificationsWiring::bindings());
 
-		foreach (NotificationsWiring::BINDINGS as $interface => $target) {
+		foreach (NotificationsWiring::bindings() as $interface => $target) {
 			$this->assertTrue(interface_exists($interface), $interface.' is an interface');
 			$this->assertTrue(class_exists($target), $target.' is a class');
 			$this->assertContains($interface, class_implements($target), $target.' implements '.$interface);
@@ -79,7 +79,7 @@ final class NotificationsWiringTest extends TestCase {
 	}
 
 	public function testEveryBindingBecomesAnAlias(): void {
-		$this->assertSame(NotificationsWiring::BINDINGS, $this->aliases);
+		$this->assertSame(NotificationsWiring::bindings(), $this->aliases);
 	}
 
 	public function testTheHandBuiltServicesAreRegisteredAndTheRecorderIsShared(): void {

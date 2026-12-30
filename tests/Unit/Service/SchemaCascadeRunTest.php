@@ -25,8 +25,10 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\SchemaCascadeRun;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionService;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaTableEmptier;
 use OCA\OpenRegister\Service\TableDeletionRun;
 use OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess;
@@ -79,11 +81,8 @@ final class SchemaCascadeRunTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$stores = new SchemaDeletionStores(
-			tables: $this->tables,
-			reader: $this->tables,
-			access: new FileGuardOnlyAccess(),
-			registerMapper: $registers,
-			schemaMapper: $this->createMock(SchemaMapper::class),
+			objects: new SchemaObjectPorts(tables: $this->tables, reader: $this->tables, access: new FileGuardOnlyAccess()),
+			definitions: new SchemaDefinitionMappers(registerMapper: $registers, schemaMapper: $this->createMock(SchemaMapper::class)),
 			auditTrailMapper: $this->createMock(AuditTrailMapper::class)
 		);
 
@@ -140,11 +139,8 @@ final class SchemaCascadeRunTest extends TestCase {
 		$tables = $this->createMock(MagicMapper::class);
 		$tables->method('getAllRegisterSchemaPairs')->willThrowException(new RuntimeException('catalogue down'));
 		$stores = new SchemaDeletionStores(
-			tables: $tables,
-			reader: $tables,
-			access: new FileGuardOnlyAccess(),
-			registerMapper: $this->createMock(RegisterMapper::class),
-			schemaMapper: $this->createMock(SchemaMapper::class),
+			objects: new SchemaObjectPorts(tables: $tables, reader: $tables, access: new FileGuardOnlyAccess()),
+			definitions: new SchemaDefinitionMappers(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)),
 			auditTrailMapper: $this->createMock(AuditTrailMapper::class)
 		);
 		$logger = $this->createMock(LoggerInterface::class);

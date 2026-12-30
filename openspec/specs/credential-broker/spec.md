@@ -246,6 +246,7 @@ string array). The addition MUST be back-compatible — existing manifests witho
 - **THEN** `npm run check:manifest` validates the manifest successfully
 
 #### Scenario: Manifest without credentials still validates
+@e2e exclude a schema check with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Settings\ManifestCredentialsOptionalTest::testAManifestWithoutCredentialsValidates (a manifest with no `credentials` field validates against the vendored v2 schema; a non-list `credentials` is refused)
 
 - **WHEN** an existing app manifest has no `credentials` field
 - **THEN** the manifest continues to validate against the updated schema
@@ -536,6 +537,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** a caller supplies a token endpoint in a request body
 - **THEN** the broker ignores it and uses the catalogue's value
+- @e2e exclude a broker rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerOAuth2Test::testATokenEndpointSuppliedByTheCallerOrTheObjectIsIgnored (the refresh target carries the catalogue's endpoint, not the object's or the request's)
 
 #### Scenario: An entry missing its oauth2 block cannot act as a token set
 

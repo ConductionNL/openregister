@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
+use OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -80,10 +81,14 @@ class CredentialBrokerOAuth2Test extends TestCase {
 	/** @var integer How many times the refresh service was asked for an access token. */
 	private int $refreshCalls = 0;
 
+	/** @var OAuth2RefreshTarget|null The target the refresh service was last asked to refresh. */
+	private ?OAuth2RefreshTarget $refreshTarget = null;
+
 	protected function setUp(): void {
 		$this->capturedOptions = null;
 		$this->capturedUrl = null;
 		$this->refreshCalls = 0;
+		$this->refreshTarget = null;
 	}
 
 	public function testAnEntryWithNoKindTakesTheUnchangedSecretPath(): void {
@@ -142,6 +147,34 @@ class CredentialBrokerOAuth2Test extends TestCase {
 		$broker->request(credentialId: 'cred-1', appId: 'pipelinq', method: 'GET', path: '/2/users/me');
 
 		$this->assertSame('Bearer LIVE_ACCESS_TOKEN', $this->capturedOptions['headers']['Authorization']);
+	}
+
+	public function testATokenEndpointSuppliedByTheCallerOrTheObjectIsIgnored(): void {
+		$broker = $this->makeBroker(
+			credData: [
+				'provider' => 'x',
+				'owner' => 'alice',
+				'allowedApps' => ['pipelinq'],
+				'kind' => 'oauth2-token-set',
+				'status' => 'active',
+				'oauth2' => ['tokenEndpoint' => 'https://evil.example/token'],
+			],
+			provider: $this->oauth2Provider(),
+			secret: null
+		);
+
+		$broker->request(
+			credentialId: 'cred-1',
+			appId: 'pipelinq',
+			method: 'GET',
+			path: '/2/users/me',
+			headers: ['X-Token-Endpoint' => 'https://evil.example/token'],
+			body: '{"tokenEndpoint":"https://evil.example/token"}'
+		);
+
+		$this->assertSame(1, $this->refreshCalls);
+		$this->assertSame('https://api.x.com/2/oauth2/token', $this->refreshTarget->provider['oauth2']['tokenEndpoint']);
+		$this->assertStringStartsWith('https://api.x.com/', (string)$this->capturedUrl);
 	}
 
 	public function testAnOAuth2EntryWithNoOauth2BlockIsDenied(): void {
@@ -376,8 +409,9 @@ class CredentialBrokerOAuth2Test extends TestCase {
 		if ($withRefreshService === true) {
 			$refresh = $this->createMock(OAuth2RefreshService::class);
 			$refresh->method('accessTokenFor')->willReturnCallback(
-				function (): string {
+				function (OAuth2RefreshTarget $target): string {
 					$this->refreshCalls++;
+					$this->refreshTarget = $target;
 					return 'LIVE_ACCESS_TOKEN';
 				}
 			);

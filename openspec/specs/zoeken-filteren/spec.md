@@ -309,6 +309,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=true` parameter is explicitly set AND the PostgreSQL `pg_trgm` extension is available. Fuzzy search MUST use the `similarity()` function on the `_name` column with a threshold of `0.1`. When fuzzy search is active, a `_relevance` score column MUST be available for sorting. Every magic table's `_name` column MUST additionally be backed by a `pg_trgm` GIN index (`USING GIN (_name gin_trgm_ops)`), created automatically at table-creation and sync time whenever the platform is PostgreSQL and the `pg_trgm` extension is available. The index serves a query that matches `_name` itself (`_name ILIKE '%term%'`, `similarity(_name, …)`). The query logic (`MagicSearchHandler.buildSearchConditionSql()` / `applyFullTextSearch()`) is unchanged by this change: `_search` still ORs `LOWER(col) LIKE` over every string property plus the tsvector branches, so it does not use the index yet (measured 2026-11-25, see tasks 5.4). Making `_search` index-backed changes either what it reads or what every string column costs to write; that is a follow-up change, not this one.
 
 #### Scenario: Fuzzy search enabled with pg_trgm
+- @e2e exclude a search-handler decision with no screen of its own (a fuzzy search on PostgreSQL with pg_trgm adds similarity() on `_name` above 0.1 next to the substring match, and none without `_fuzzy`); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerTest::testBuildSearchConditionSqlWithFuzzyOnPostgresAddsASimilarityOnTheName
 - **GIVEN** PostgreSQL database with `pg_trgm` extension installed
 - **AND** an object with `_name = "Geluidsoverlast"`
 - **WHEN** the user searches with `?_search=Geluidoverlast&_fuzzy=true` (missing 's')
@@ -320,6 +321,7 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** search results are returned
 - **THEN** each result MUST include a `_relevance` field computed as `ROUND(similarity(_name::text, searchTerm) * 100)::integer`
 - **AND** results MUST be sortable by `_relevance DESC` via `?_order={"_relevance":"DESC"}`
+- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform) and tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchSelectsAndSortsByTheRelevanceScore (phpunit; the score is selected and ordered by)
 
 #### Scenario: Fuzzy search disabled by default
 - **GIVEN** a search request without `_fuzzy=true`
@@ -663,6 +665,7 @@ The search-trail sidebar (`SearchTrailSideBar.vue`) MUST render a read-only anal
 When the runner uses the Postgres backend, it MUST translate `in`/`gte`/`lte`/`gt`/`lt`/`ne` operators to SQL clauses (`IN (...)`, `>= ?`, `<= ?`, `> ?`, `< ?`, `<> ?`) and bind concrete values for placeholder strings (`$now`, `$startOfMonth`, etc.) at query time. v1 only supported equality filters and fell back to the PHP runner for everything else.
 
 #### Scenario: Range filter with placeholder binding
+- @e2e exclude query-builder output with no screen of its own (a declared `gte: $startOfMonth` is resolved and bound as the first day of the month on the column); asserted by phpunit:Service\Aggregation\AggregationRunnerNativePredicateTest::testARangeFilterBindsThePlaceholderToTheStartOfTheMonth
 - GIVEN an aggregation declared with `filters: { createdAt: { gte: "$startOfMonth" } }`
 - WHEN the runner executes against the Postgres backend
 - THEN the SQL emitted carries `created_at >= ?` with `$startOfMonth` bound to the current month's first-day timestamp at query time
@@ -762,6 +765,7 @@ The flag MUST be exposed at the `SearchBackendInterface` seam so alternate backe
 - THEN the response MUST include every object whose chunk `text_content` contains the query as a substring,
 - AND the response ordering MAY differ from the PostgreSQL `ts_rank` ordering,
 - AND the response MUST NOT error or return HTTP 500.
+- @e2e exclude a search-backend rule with no screen of its own; covered by Db\ChunkMapperKeywordSearchTest::testSearchByKeywordUnrankedFallbackRunsLikeQueryOnMariaDbWhenRequested and ::testSearchByKeywordUnrankedFallbackDegradesGracefullyOnQueryFailure (phpunit)
 
 ### Requirement: Chunk hits are mapped back to their owning object (ZKN-CONTENT-002)
 
@@ -1612,6 +1616,7 @@ dictionary SHALL take effect on the next query, with no index rebuild.
 - **GIVEN** a search that returns nothing for a term
 - **WHEN** an administrator adds that term to a synonym group and the search is repeated
 - **THEN** the results include the group's other members
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryProviderTest.php::testAnEditTakesEffectOnTheNextRequest (phpunit; the dictionary is read once per request and kept nowhere longer, so an edit is searched with on the next request)
 
 #### Scenario: the dictionary is per language
 
@@ -1789,9 +1794,11 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 `POST /api/operations/reindex` SHALL be administrator only and SHALL accept exactly one selection: a register and schema, a register and schema with object list filters, or a list of object ids. It SHALL resolve the selection, refuse more than 50,000 objects with 400, and queue one recorded run that re-extracts each object's text chunks and each attached file's text and embeddings. The run SHALL appear in `GET /api/operations/runs` with `processed`, `total`, `failed` and the failed ids with reasons, updated at least every 100 objects while it runs, and the operations console SHALL show it live.
 
 #### Scenario: an administrator reindexes one request's documents
+- @e2e exclude the run's total, progress reports every 100 objects and named failures are asserted at the service; the operations console only renders that run row (processed / total) and its live view is not proven here; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\ReindexSelectionTest::testTheRunReportsProgressAndFailures
 - **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
 - **WHEN** an administrator starts a reindex of that selection from the operations console
 - **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
+- @e2e exclude the run is a background job whose counts are asserted without a screen; covered by tests/Unit/Service/Operations/ReindexSelectionTest.php::testAFilterSelectionOfOneRequestIsQueuedWithItsTotalAndRunsToTheEnd (phpunit)
 
 #### Scenario: a selection too large is refused
 

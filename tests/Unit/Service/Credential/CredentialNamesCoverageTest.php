@@ -46,13 +46,6 @@ class CredentialNamesCoverageTest extends TestCase {
 	private ObjectOperationsInterface&MockObject $objects;
 
 	/**
-	 * The resolver under test.
-	 *
-	 * @var CredentialNames
-	 */
-	private CredentialNames $names;
-
-	/**
 	 * Wire the resolver over a mocked object service.
 	 *
 	 * @return void
@@ -60,8 +53,18 @@ class CredentialNamesCoverageTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
-		$this->names   = new CredentialNames($this->objects);
 	}//end setUp()
+
+	/**
+	 * The resolver over the mocked object service, with multi-tenancy on or off.
+	 *
+	 * @param bool $multitenancy Whether the lookup filters by organisation.
+	 *
+	 * @return CredentialNames
+	 */
+	private function names(bool $multitenancy): CredentialNames {
+		return new CredentialNames(objectService: $this->objects, multitenancy: $multitenancy);
+	}//end names()
 
 	/**
 	 * A credential object with the given uuid and name.
@@ -96,8 +99,8 @@ class CredentialNamesCoverageTest extends TestCase {
 		$this->objects->expects($this->never())->method('searchObjectsBySlug');
 
 		$uuid = 'ABCDEF01-2345-6789-abcd-ef0123456789';
-		$this->assertSame($uuid, $this->names->uuidOf($uuid, true, $this->admitsAll()));
-		$this->assertSame('  ', $this->names->uuidOf('  ', true, $this->admitsAll()));
+		$this->assertSame($uuid, $this->names(true)->uuidOf($uuid, $this->admitsAll()));
+		$this->assertSame('  ', $this->names(true)->uuidOf('  ', $this->admitsAll()));
 	}//end testUuidAndBlankAreNotLookedUp()
 
 	/**
@@ -124,7 +127,7 @@ class CredentialNamesCoverageTest extends TestCase {
 				}
 			);
 
-		$this->assertSame('u-1', $this->names->uuidOf(' github ', false, $this->admitsAll()));
+		$this->assertSame('u-1', $this->names(false)->uuidOf(' github ', $this->admitsAll()));
 	}//end testNameResolvesToTheOneExactMatch()
 
 	/**
@@ -141,7 +144,7 @@ class CredentialNamesCoverageTest extends TestCase {
 		);
 
 		$admits = static fn (string $uuid): bool => $uuid === 'u-2';
-		$this->assertSame('u-2', $this->names->uuidOf('github', true, $admits));
+		$this->assertSame('u-2', $this->names(true)->uuidOf('github', $admits));
 	}//end testOnlyAdmittedCredentialsCount()
 
 	/**
@@ -158,7 +161,7 @@ class CredentialNamesCoverageTest extends TestCase {
 		);
 
 		$this->expectException(CredentialAccessDeniedException::class);
-		$this->names->uuidOf('github', true, $this->admitsAll());
+		$this->names(true)->uuidOf('github', $this->admitsAll());
 	}//end testTwoAdmittedMatchesAreRefused()
 
 	/**
@@ -174,7 +177,7 @@ class CredentialNamesCoverageTest extends TestCase {
 			]
 		);
 
-		$this->assertSame('u-1', $this->names->uuidOf('github', true, $this->admitsAll()));
+		$this->assertSame('u-1', $this->names(true)->uuidOf('github', $this->admitsAll()));
 	}//end testDuplicateRowsCountOnce()
 
 	/**
@@ -195,8 +198,8 @@ class CredentialNamesCoverageTest extends TestCase {
 			}
 		);
 
-		$this->assertSame('github', $this->names->uuidOf('github', true, $this->admitsAll()));
-		$this->assertSame('github', $this->names->uuidOf('github', true, $this->admitsAll()));
-		$this->assertSame('github', $this->names->uuidOf('github', true, $this->admitsAll()));
+		$this->assertSame('github', $this->names(true)->uuidOf('github', $this->admitsAll()));
+		$this->assertSame('github', $this->names(true)->uuidOf('github', $this->admitsAll()));
+		$this->assertSame('github', $this->names(true)->uuidOf('github', $this->admitsAll()));
 	}//end testNoMatchLeavesTheReference()
 }//end class

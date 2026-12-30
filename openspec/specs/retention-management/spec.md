@@ -352,11 +352,13 @@ them.
 #### Scenario: Read retention settings
 - **WHEN** `getRetentionSettings` is called
 - **THEN** it MUST return the retention settings from `SettingsService::getRetentionSettingsOnly()`
+- @e2e exclude a settings read the admin page only displays; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess (the `retention` case: the answer is what `getRetentionSettingsOnly` returned)
 
 #### Scenario: Update retention settings
 - **GIVEN** an admin posts updated retention values
 - **WHEN** `updateRetentionSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateRetentionSettingsOnly()` and return the result
+- @e2e exclude a settings write with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerUpdatesTest::testParamsReachTheSectionsOwnMethod (the `retention` case: the request params reach `updateRetentionSettingsOnly` once and its result is the answer)
 
 #### Scenario: Rebase recalculates deletion times
 @e2e exclude a PHP controller call (SettingsController::rebase delegates to SettingsService::rebase and maps failure to HTTP 500) with no screen of its own; asserted by PHPUnit

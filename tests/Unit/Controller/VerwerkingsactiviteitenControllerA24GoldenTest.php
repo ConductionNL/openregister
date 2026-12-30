@@ -333,6 +333,13 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 		$this->assertSame('archived', $this->catalog[1]->getStatus());
 	}//end testUpdateAndDestroy()
 
+	/**
+	 * The Art. 30 report holds only the caller's organisation's activities; an admin sees all, and a caller without an organisation sees none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-the-register-must-support-org-level-art-30-export-and-a-per-subject-extract-scoped-and-pii-safe-or-pa-7
+	 */
 	public function testTheAccountabilityReportIsTenantScoped(): void {
 		$counts = ['totalEvents' => 5, 'byAction' => ['read' => 4, 'update' => 1]];
 

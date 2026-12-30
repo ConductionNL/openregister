@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarErasureRun;
 use OCA\OpenRegister\Service\DsarErasureStep;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -89,8 +90,7 @@ final class DsarErasureStepTest extends TestCase {
 
 		$stores = new DsarStores(
 			db: $this->createMock(IDBConnection::class),
-			objects: $this->objects,
-			writer: $this->writer,
+			access: new DsarObjectAccess(objects: $this->objects, writer: $this->writer),
 			vrwMapper: $this->createMock(VerwerkingsactiviteitMapperInterface::class),
 			appConfig: $this->createMock(IAppConfig::class)
 		);

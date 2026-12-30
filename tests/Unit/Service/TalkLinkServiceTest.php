@@ -47,6 +47,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\TalkLink\ExternalInvitation;
+use OCA\OpenRegister\Service\TalkLink\LinkedRoom;
+use OCA\OpenRegister\Service\TalkLink\TalkInvitee;
 
 /**
  * Minimal Talk `Manager`/`ParticipantService` stubs, aliased under Talk's own
@@ -325,7 +327,7 @@ class TalkLinkServiceTest extends TestCase {
 		$this->expectExceptionCode(404);
 		$this->expectExceptionMessage('Talk link not found');
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 	}
 
 	/**
@@ -345,7 +347,7 @@ class TalkLinkServiceTest extends TestCase {
 		$this->talkAvailable(manager: $manager, participantService: $participantService);
 
 		try {
-			$this->service->invite(new ExternalInvitation('learner-record-7', 'room-xyz', 'guardian@example.test'));
+			$this->service->invite(new ExternalInvitation(new LinkedRoom('learner-record-7', 'room-xyz'), new TalkInvitee('guardian@example.test')));
 			$this->fail('an invite into an unlinked room must be refused');
 		} catch (Exception $e) {
 			$this->assertSame(404, $e->getCode());
@@ -370,7 +372,7 @@ class TalkLinkServiceTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(403);
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 	}
 
 	/**
@@ -388,7 +390,7 @@ class TalkLinkServiceTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(400);
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'not-an-email'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('not-an-email')));
 	}
 
 	/**
@@ -407,7 +409,7 @@ class TalkLinkServiceTest extends TestCase {
 
 		$this->expectException(Exception::class);
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 	}
 
 	/**
@@ -429,7 +431,7 @@ class TalkLinkServiceTest extends TestCase {
 		// independent of whether OCA\Talk\Manager is aliased for other tests.
 		$this->appManager->method('isEnabledForUser')->with('spreed')->willReturn(false);
 
-		$result = $this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$result = $this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 
 		$this->assertFalse($result['invited']);
 		$this->assertTrue($result['unavailable']);
@@ -462,6 +464,64 @@ class TalkLinkServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Creating and linking a room for a schema that has not opted into external participants
+	 * still makes the acting user the room's creator and owner participant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/guardian-participant-messaging-leaf/spec.md#scenario-a-staff-member-is-still-added-the-existing-way
+	 */
+	public function testCreateAndLinkRoomStillAddsTheActingUserAsOwner(): void {
+		$this->setupUser(uid: 'jan');
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$manager = new class extends TalkLinkServiceTestManagerStub {
+			/**
+			 * The rooms created, as type, name and owner.
+			 *
+			 * @var array<int, array{0: int, 1: string, 2: string}>
+			 */
+			public array $created = [];
+
+			/**
+			 * Record the creation and answer a room with a token.
+			 *
+			 * @param int    $type  The room type.
+			 * @param string $name  The room name.
+			 * @param string $owner The creating user.
+			 *
+			 * @return object The room.
+			 */
+			public function createRoom(int $type, string $name, string $owner): object {
+				$this->created[] = [$type, $name, $owner];
+				return new class {
+					/**
+					 * The token of the new room.
+					 *
+					 * @return string The token.
+					 */
+					public function getToken(): string {
+						return 'new-room-token';
+					}
+				};
+			}
+		};
+		$participantService = new TalkLinkServiceTestParticipantServiceStub();
+		$this->talkAvailable(manager: $manager, participantService: $participantService);
+
+		$object   = new LinkedObject(objectUuid: 'abc-123', registerId: 1, schemaId: 2);
+		$creation = new RoomCreation(object: $object, roomName: 'Intake', description: null, roomType: 2);
+		$link     = $this->service->createAndLinkRoom(creation: $creation);
+
+		$this->assertSame(expected: 'new-room-token', actual: $link->getRoomToken());
+		$this->assertCount(expectedCount: 1, haystack: $manager->created);
+		$this->assertSame(expected: 'jan', actual: $manager->created[0][2]);
+		$this->assertCount(expectedCount: 1, haystack: $participantService->calls);
+		$this->assertSame(expected: 'users', actual: $participantService->calls[0][1][0]['actorType']);
+		$this->assertSame(expected: 'jan', actual: $participantService->calls[0][1][0]['actorId']);
+	}//end testCreateAndLinkRoomStillAddsTheActingUserAsOwner()
+
 	private function opaqueRoom(): object {
 		return new class {
 		};
@@ -486,7 +546,7 @@ class TalkLinkServiceTest extends TestCase {
 		// stub declares no getRoomByToken() fallback — findRoom() returns null.
 		$this->talkAvailable(manager: $manager, participantService: null);
 
-		$result = $this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$result = $this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 
 		$this->assertFalse($result['invited']);
 		$this->assertTrue($result['unavailable']);
@@ -511,7 +571,7 @@ class TalkLinkServiceTest extends TestCase {
 		$manager->room = $this->opaqueRoom();
 		$this->talkAvailable(manager: $manager, participantService: null);
 
-		$result = $this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$result = $this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 
 		$this->assertFalse($result['invited']);
 		$this->assertTrue($result['unavailable']);
@@ -537,7 +597,7 @@ class TalkLinkServiceTest extends TestCase {
 		$participantService = new TalkLinkServiceTestParticipantServiceStub();
 		$this->talkAvailable(manager: $manager, participantService: $participantService);
 
-		$result = $this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test', 'Jan de Vries'));
+		$result = $this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test', 'Jan de Vries')));
 
 		$this->assertTrue($result['invited']);
 		$this->assertSame('emails', $result['actorType']);
@@ -567,7 +627,7 @@ class TalkLinkServiceTest extends TestCase {
 		$participantService = new TalkLinkServiceTestParticipantServiceStub();
 		$this->talkAvailable(manager: $manager, participantService: $participantService);
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 
 		$this->assertSame('guardian@example.test', $participantService->calls[0][1][0]['displayName']);
 	}
@@ -591,7 +651,7 @@ class TalkLinkServiceTest extends TestCase {
 		$participantService->throwsOnAddUsers = true;
 		$this->talkAvailable(manager: $manager, participantService: $participantService);
 
-		$result = $this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$result = $this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 
 		$this->assertFalse($result['invited']);
 		$this->assertTrue($result['unavailable']);
@@ -614,7 +674,7 @@ class TalkLinkServiceTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(403);
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 	}
 
 	/**
@@ -630,6 +690,6 @@ class TalkLinkServiceTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(403);
 
-		$this->service->invite(new ExternalInvitation('abc-123', 'room-tok', 'guardian@example.test'));
+		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
 	}
 }
