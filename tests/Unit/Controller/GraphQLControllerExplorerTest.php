@@ -24,7 +24,6 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/graphql-api/spec.md
- * @spec openspec/specs/graphql-api/spec.md
  */
 
 declare(strict_types=1);

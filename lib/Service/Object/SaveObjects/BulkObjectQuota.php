@@ -128,11 +128,7 @@ final class BulkObjectQuota {
 	 */
 	private static function scopeOf(array $row, array $storedUuids): ?array {
 		$self = ($row['@self'] ?? []);
-		if (is_array($self) === false) {
-			return null;
-		}
-
-		if (self::updatesStored(self: $self, storedUuids: $storedUuids) === true) {
+		if (is_array($self) === false || self::updatesStored(self: $self, storedUuids: $storedUuids) === true) {
 			return null;
 		}
 
@@ -180,15 +176,9 @@ final class BulkObjectQuota {
 			return null;
 		}
 
-		return new BulkQuotaTally(
-			schemaRef: $scope['schema'],
-			schemaSlug: (string)$schema->getSlug(),
-			limit: $limit,
-			stored: $this->stored(
-				scope: $scope,
-				count: $this->counter(scope: $scope, schema: $schema, registerOf: $resolvers['registerOf'])
-			)
-		);
+		$count = $this->counter(scope: $scope, schema: $schema, registerOf: $resolvers['registerOf']);
+		$slug  = (string)$schema->getSlug();
+		return new BulkQuotaTally(schemaRef: $scope['schema'], schemaSlug: $slug, limit: $limit, stored: $this->stored(scope: $scope, count: $count));
 	}//end open()
 
 	/**
