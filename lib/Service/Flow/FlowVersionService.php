@@ -35,14 +35,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use Closure;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -119,18 +116,11 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly ?FlowTriggerFieldsCheck $fields;
 
 	/**
-	 * Wraps each transition in one transaction.
+	 * Runs each transition in one transaction, logging a failure.
 	 *
-	 * @var IDBConnection
+	 * @var FlowVersionTransaction
 	 */
-	private readonly IDBConnection $db;
-
-	/**
-	 * Diagnostics.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly FlowVersionTransaction $transaction;
 
 	/**
 	 * Reads the published graph and decides whether a shipped update is held.
@@ -148,14 +138,13 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	public function __construct(FlowVersionRows $rows, FlowVersionGraphs $graphs) {
 		$this->versions  = $rows->versions;
 		$this->flows     = $rows->flows;
-		$this->db        = $rows->db;
-		$this->logger    = $rows->logger;
+		$this->transaction = new FlowVersionTransaction(db: $rows->db, logger: $rows->logger);
 		$this->pin       = $graphs->pin;
 		$this->guard     = $graphs->guard;
 		$this->triggers  = $graphs->triggers;
 		$this->semver    = $graphs->semver;
 		$this->fields    = $graphs->fields;
-		$this->published = new FlowPublishedState(pin: $this->pin, logger: $this->logger);
+		$this->published = new FlowPublishedState(pin: $this->pin, logger: $rows->logger);
 	}//end __construct()
 
 	/**
@@ -258,7 +247,13 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$run->graph = $this->graphOf(flow: $flow);
 		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
 
-		return $this->commitPublish(run: $run);
+		$flowId = (string)$flow->getUuid();
+
+		return $this->transaction->run(
+			work: fn (): FlowVersion => $this->publishRun(run: $run),
+			flowId: $flowId,
+			failure: 'Publish failed for flow "' . $flowId . '"'
+		);
 	}//end publish()
 
 	/**
@@ -275,29 +270,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $options;
 	}//end positionalPublisher()
-
-	/**
-	 * Run a publish in one transaction, rolling it back and logging when it fails.
-	 *
-	 * @param FlowPublishRun $run The publish.
-	 *
-	 * @throws Throwable When the transaction could not be committed.
-	 *
-	 * @return FlowVersion The now-published version.
-	 */
-	private function commitPublish(FlowPublishRun $run): FlowVersion {
-		$this->db->beginTransaction();
-
-		try {
-			$stored = $this->publishRun(run: $run);
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->rollBackPublish(flow: $run->flow, failure: $e);
-			throw $e;
-		}
-
-		return $stored;
-	}//end commitPublish()
 
 	/**
 	 * Inside the transaction: deprecate the old published version and store the head as published.
@@ -355,25 +327,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $version;
 	}//end publishedHead()
-
-	/**
-	 * Roll a failed publish back and say why.
-	 *
-	 * @param Flow      $flow    The flow whose publish failed.
-	 * @param Throwable $failure What went wrong.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function rollBackPublish(Flow $flow, Throwable $failure): void {
-		$flowId = (string)$flow->getUuid();
-		$this->db->rollBack();
-		$this->logger->error(
-			message: '[FlowVersionService] Publish failed for flow "' . $flowId . '": ' . $failure->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
-		);
-	}//end rollBackPublish()
 
 	/**
 	 * Publish an app's changed flow declaration as the next version.
@@ -441,9 +394,12 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
-		return $this->transactional(
+		$flowId = (string)$flow->getUuid();
+
+		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
-			failure: ['action' => 'create a draft of', 'flow' => (string)$flow->getUuid()]
+			flowId: $flowId,
+			failure: 'Could not create a draft of flow "' . $flowId . '"'
 		);
 
 	}//end createDraft()
@@ -494,34 +450,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	}//end draftRow()
 
 	/**
-	 * Run one version change in a transaction; a failure is rolled back, logged naming the flow, and rethrown.
-	 *
-	 * @param Closure                              $work    The change, returning the stored version row.
-	 * @param array{action: string, flow: string}  $failure What the change does to which flow, for the log.
-	 *
-	 * @return FlowVersion The stored version row.
-	 *
-	 * @throws Throwable When the transaction could not be committed.
-	 */
-	private function transactional(Closure $work, array $failure): FlowVersion {
-		$this->db->beginTransaction();
-
-		try {
-			$stored = $work();
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			$this->logger->error(
-				message: '[FlowVersionService] Could not ' . $failure['action'] . ' flow "' . $failure['flow'] . '": ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $failure['flow']]
-			);
-			throw $e;
-		}//end try
-
-		return $stored;
-	}//end transactional()
-
-	/**
 	 * Retire the published version, leaving the flow backing no new runs.
 	 *
 	 * Runs already pinned to it keep running: deprecation is about what may
@@ -546,9 +474,10 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			state: $published?->getStatus()
 		);
 
-		return $this->transactional(
+		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDeprecation(flow: $flow, published: $published),
-			failure: ['action' => 'deprecate', 'flow' => $flowId]
+			flowId: $flowId,
+			failure: 'Could not deprecate flow "' . $flowId . '"'
 		);
 
 	}//end deprecate()
