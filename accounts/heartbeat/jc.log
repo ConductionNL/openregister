@@ -1680,6 +1680,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T13:29:47Z jc-1 run-end 25m reason:other: review queue empty; buildiq#2876 blocked on unreleased nextcloud-vue#3846/#3849; keepiq SecretController slice already within thresholds stories:ConductionNL/buildiq#2876
 2026-12-30T13:33:24Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:09:21Z jc-2 end ConductionNL/openregister#22535 PR #22539 (processing-log deferred flush) plus pipelinq#6633, #6635, shillinq#5176, openregister#22541, #22544, #22545, #22551 (coverage slices)
+- 2026-12-30T14:09:21Z jc-2 run-end 36m reason:other: ladder worked through slices; review post of promotion openregister#22340 refused by auto mode (unclaimed) stories:openregister#22535,pipelinq#6585,shillinq#5107,openregister#22272,openregister#22277
 2026-12-30T13:41:00Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:01:00Z jc-3 end openregister#22340 promo-check: every open priority promotion is blocked by others' change requests (#22340 PHPUnit ~100 test classes red, #6604, #3080); nothing of mine to review; could not reproduce info.xml failure locally (parses fine), CI logs unavailable
 - 2026-12-30T14:01:00Z jc-3 run-end 20m reason:other: review queue empty, priority promotions blocked by red PHPUnit needing CI logs I cannot read stories:none
@@ -1695,3 +1697,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T13:47:20Z jc-7 run-end 39m reason:other: under 5 minutes left; this is the final line of the run (replaces both earlier run-end lines). Review queue empty all run; daily coverage measured; ten coverage PRs into feature/test-coverage (pipelinq #6627 #6629-#6633 #6636-#6640); story pipelinq#6628 opened stories:ConductionNL/.github#1173,ConductionNL/pipelinq#6590,ConductionNL/pipelinq#6584
 2026-12-30T13:58:03Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T14:03:55Z jc-5 run-end 14m reason:other: auto mode refused the review post on openregister#22340 (promo-check clean, 4 non-PR commits read); claim released stories:none
+2026-12-30T14:08:04Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
