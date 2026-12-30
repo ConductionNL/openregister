@@ -44,6 +44,8 @@ final readonly class FlowRunFilter {
 	 * @param string|null        $parentRunUuid Restrict to the runs this run started; null means no restriction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 	 */
 	public function __construct(
 		public ?string $flowId = null,

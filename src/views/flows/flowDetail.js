@@ -304,6 +304,7 @@ export function runDuration(run) {
  *
  * @param {object} run The run record.
  * @return {number|null} Milliseconds, or null for a run still going or without both times.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
 function wallClock(run) {
 	if (!RUN_TERMINAL_STATUSES.includes(run?.status)) {
@@ -334,6 +335,7 @@ const OUTCOME_LABELS = [
  *
  * @param {object} counts Outcome key to count.
  * @return {Array<{key: string, label: string, count: number}>} The rows.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
 function outcomeRows(counts) {
 	return OUTCOME_LABELS.map(([key, label]) => ({
@@ -768,6 +770,7 @@ export function placeLabel(object, names = {}) {
  * @param {Object<string, string>|undefined} names Id to name.
  * @param {string|number|null|undefined} id The id.
  * @return {string} The name, the id, or "" without an id.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
 function nameOf(names, id) {
 	if (id === undefined || id === null || id === '') {

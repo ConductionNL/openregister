@@ -667,6 +667,23 @@ import { flowPageMethods } from './flowPageMethods.js'
 import { anySubStepFailed, subStepsByNode } from './flowRunSubSteps.js'
 
 /**
+ * The empty state of what the run page reads beside the run itself: the runs
+ * it started, the flow names, and the names and titles of its objects.
+ *
+ * @return {object} The data fields.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function relatedState() {
+	return {
+		childRuns: [],
+		flowNames: {},
+		parentFlowName: '',
+		placeNames: { registers: {}, schemas: {} },
+		objectTitles: {},
+	}
+}
+
+/**
  * The most changed objects whose titles the run page reads.
  */
 const OBJECT_TITLE_LIMIT = 25
@@ -740,11 +757,7 @@ export default {
 			names: {},
 			changed: [],
 			tasks: [],
-			childRuns: [],
-			placeNames: { registers: {}, schemas: {} },
-			objectTitles: {},
-			flowNames: {},
-			parentFlowName: '',
+			...relatedState(),
 			activeTab: 'steps',
 			actionError: '',
 		}
@@ -1193,7 +1206,7 @@ export default {
 		 *
 		 * @param {Array<string|undefined>} flowIds The flows.
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
-		 * @return {Promise<Object<string, string>>} Flow id to name.
+		 * @return {Promise<{[key: string]: string}>} Flow id to name.
 		 */
 		async readFlowNames(flowIds) {
 			const names = { ...this.flowNames }
