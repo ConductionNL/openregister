@@ -124,6 +124,29 @@ final class FilterNodeTest extends TestCase {
 	}//end testMatchingNothingEndsTheBranchData()
 
 	/**
+	 * A numeric comparison keeps only the items above the bound, and nothing when no item is above it.
+	 *
+	 * @spec openspec/specs/flow-expressions/spec.md#requirement-filter-keeps-only-matching-items-req-fx-005
+	 *
+	 * @return void
+	 */
+	public function testANumericComparisonKeepsOnlyTheItemsAboveTheBound(): void {
+		$items = [['json' => ['n' => 1]], ['json' => ['n' => 2]], ['json' => ['n' => 3]]];
+
+		$above = $this->node->execute(
+			new FlowNodeCall(items: $items, config: ['condition' => ['>' => [['var' => 'json.n'], 1]]], context: [])
+		);
+		$none  = $this->node->execute(
+			new FlowNodeCall(items: $items, config: ['condition' => ['>' => [['var' => 'json.n'], 99]]], context: [])
+		);
+
+		$this->assertSame([2, 3], array_column(array_column($above, 'json'), 'n'));
+		$this->assertSame(['item' => 1], $above[0]['pairedItem']);
+		$this->assertSame([], $none);
+
+	}//end testANumericComparisonKeepsOnlyTheItemsAboveTheBound()
+
+	/**
 	 * The condition reads each item's position, so `itemIndex` filters by place in the stream.
 	 *
 	 * @spec openspec/specs/flow-expressions/spec.md#requirement-expressions-evaluate-against-the-current-item-req-fx-001
