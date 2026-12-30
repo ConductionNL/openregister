@@ -25,15 +25,15 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionNamedType;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
 class SaveObjectRuntimeTest extends TestCase {
 
 	public function testTheRunContextIsTypedToTheCorePort(): void {

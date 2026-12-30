@@ -16,15 +16,15 @@ use Exception;
 use OCA\OpenRegister\Service\Object\SaveObject\FileInputReader;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileFormat
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileFormat::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileInputReaderTest extends TestCase {
 
 	/**

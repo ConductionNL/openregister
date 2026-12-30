@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RenderReadExtensions;
 use OCA\OpenRegister\Service\Object\RenderRuntime;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,13 +36,12 @@ use RuntimeException;
  * A marker lookup never takes out rendering: without a container or a uuid nothing is asked, and a
  * lookup that throws is logged at debug level and leaves the entity unmarked.
  *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses   \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses   \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- *
  * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class RenderObjectMarkerGuardsTest extends TestCase {
 
 	/**

@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\Object\TranslationScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -30,10 +32,12 @@ use Psr\Log\LoggerInterface;
  *
  * The Content-Language and X-Content-Language-Fallback headers are set from the service's state by the
  * middleware, which tests/Unit/Middleware/LanguageMiddlewareBehaviourTest.php covers.
- *
- * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
- * @covers \OCA\OpenRegister\Service\LanguageService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
 class TranslationScenarioTest extends TestCase {
 
 	/**
