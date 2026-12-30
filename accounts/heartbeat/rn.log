@@ -2040,3 +2040,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T11:09:33Z rn-6 start
 2026-12-30T11:16:17Z rn-6 end ConductionNL/openregister#22278 PR 22388 coverage slice
 - 2026-12-30T11:16:17Z rn-6 run-end 27m reason:other: slow tooling, one slice done stories:ConductionNL/openregister#22278
+2026-12-30T11:20:55Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
