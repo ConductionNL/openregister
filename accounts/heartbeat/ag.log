@@ -1128,3 +1128,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T23:05:01Z ag-7 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:11:28Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:48:38Z ag-8 end ConductionNL/openregister#21506 approved openregister#22809; thematiq#4403 review post refused and unclaimed; phpmd candidate list posted on #21506
+- 2026-12-30T23:48:38Z ag-8 run-end 47m reason:other: 45 minutes used stories:ConductionNL/openregister#21506
