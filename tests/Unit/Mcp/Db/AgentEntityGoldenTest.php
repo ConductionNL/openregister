@@ -11,16 +11,17 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Db;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\Conversation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the column types, hydration and serialisation of the Agent and
  * Conversation entities, so moving their maps into collaborators keeps them.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\Agent
- * @covers \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses \OCA\OpenRegister\Mcp\Db\AgentColumns
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
 class AgentEntityGoldenTest extends TestCase
 {
     private const AGENT_TYPES = [

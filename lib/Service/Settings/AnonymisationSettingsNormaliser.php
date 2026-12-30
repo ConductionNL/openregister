@@ -41,7 +41,7 @@ use Throwable;
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
  */
 final class AnonymisationSettingsNormaliser
 {
@@ -56,7 +56,7 @@ final class AnonymisationSettingsNormaliser
 	 *
 	 * @throws PersonRegisterPurposeMissingException When a persons register is named without a purpose.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	public static function normalised(array $settings): array {
 		return self::withNormalisedSources(settings: self::withNormalisedFlags(settings: $settings));
@@ -72,7 +72,7 @@ final class AnonymisationSettingsNormaliser
 	 *
 	 * @return array<string, array{trainingUse: string, retention: string}>
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
 	public static function statedBackends(mixed $statements): array {
 		if (is_array($statements) === false) {

@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
-use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -45,10 +44,6 @@ use Psr\Log\LoggerInterface;
  * @category Service
  * @package  OCA\OpenRegister\Service\Vectorization\Handlers
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The class deliberately carries BOTH
- *   ranking paths (index-backed SQL KNN primary + PHP-cosine fallback) plus RRF fusion;
- *   splitting them would separate two implementations of one contract that must stay
- *   result-shape-identical.
  */
 class VectorSearchHandler {
 
@@ -334,28 +329,28 @@ class VectorSearchHandler {
 		$weight = $this->normalisedWeights(keyword: $keyword);
 
 		// Combine results using Reciprocal Rank Fusion (RRF).
-		return (new ReciprocalRankFusion())->fuse(
-			vector: $this->vectorSide(query: $query, weight: $weight['vector']),
-			keyword: new RankedResults(results: $keyword->results, weight: $weight['keyword'])
+		return (new ReciprocalRankFusion())->fuseWeighted(
+			sides: ['vector' => $this->vectorSide(query: $query, weight: $weight['vector']), 'keyword' => $keyword->results],
+			weights: $weight
 		);
 	}//end fusedResults()
 
 	/**
-	 * The vector side of a hybrid search, ranked with its weight; none when its weight is zero.
+	 * The vector results of a hybrid search; none when its weight is zero.
 	 *
 	 * @param VectorQuery $query  Query embedding vector and the hybrid limit.
 	 * @param mixed       $weight The normalised vector weight.
 	 *
-	 * @return RankedResults The vector results and their weight.
+	 * @return array<int, array<string, mixed>> The vector results.
 	 */
-	private function vectorSide(VectorQuery $query, mixed $weight): RankedResults {
+	private function vectorSide(VectorQuery $query, mixed $weight): array {
 		// No vector side when its weight is zero.
 		$vectorResults = [];
 		if ($weight > 0) {
 			$vectorResults = $this->hybridVectorResults(query: $query);
 		}
 
-		return new RankedResults(results: $vectorResults, weight: $weight);
+		return $vectorResults;
 	}//end vectorSide()
 
 	/**
@@ -399,7 +394,7 @@ class VectorSearchHandler {
 	}//end normalisedWeights()
 
 	/**
-	 * The vector side of a hybrid search: the limit times HybridSearchRequest::CANDIDATE_FACTOR
+	 * The vector side of a hybrid search: the query widened by VectorQuery::hybridCandidates()
 	 * (the same widening the keyword half gets), and none (logged) when the search fails.
 	 *
 	 * @param VectorQuery $query Query embedding vector and the hybrid limit.
@@ -408,21 +403,11 @@ class VectorSearchHandler {
 	 */
 	private function hybridVectorResults(VectorQuery $query): array {
 		try {
-			return $this->semanticSearch(
-				query: new VectorQuery(
-					embedding: $query->embedding,
-					limit: $query->limit * HybridSearchRequest::CANDIDATE_FACTOR,
-					filters: $query->filters
-				)
-			);
+			return $this->semanticSearch(query: $query->hybridCandidates());
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[VectorSearchHandler] Vector search failed in hybrid search',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 			return [];
 		}

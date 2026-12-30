@@ -27,14 +27,17 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The administrator report reads every live outgoing share, across organisations.
- *
- * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses \OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy
  */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class FederatedShareMapperLiveOutgoingTest extends TestCase {
 
 	public function testOnlyLiveOutgoingSharesAreReadWithoutTheOrganisationFilter(): void {
@@ -67,7 +70,7 @@ class FederatedShareMapperLiveOutgoingTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		$tenancy = new RecordingMapperTenancy();
-		$mapper  = new FederatedShareMapper($db, $tenancy, $this->createMock(IAppConfig::class));
+		$mapper  = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($db, $tenancy), $this->createMock(IAppConfig::class));
 
 		$this->assertSame([], $mapper->findLiveOutgoingAcrossOrganisations());
 		$this->assertSame([], $tenancy->calls());

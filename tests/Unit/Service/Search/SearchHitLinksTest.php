@@ -18,14 +18,14 @@ use OCA\OpenRegister\Service\Search\ObjectSearchHit;
 use OCA\OpenRegister\Service\Search\SearchHitExcerpt;
 use OCA\OpenRegister\Service\Search\SearchHitLinks;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchHitLinks
- * @uses \OCA\OpenRegister\Service\Search\SearchHitExcerpt
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
 final class SearchHitLinksTest extends TestCase {
 
 	/**
@@ -62,7 +62,7 @@ final class SearchHitLinksTest extends TestCase {
 			fn (string $route, array $parameters): string => '/own/' . $parameters['register'] . '/' . $parameters['schema'] . '/' . $parameters['id']
 		);
 
-		return new SearchHitLinks($router, $registry, new SearchHitExcerpt());
+		return new SearchHitLinks($router, $registry);
 	}//end links()
 
 	/**

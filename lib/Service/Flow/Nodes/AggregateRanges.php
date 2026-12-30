@@ -52,26 +52,47 @@ final class AggregateRanges {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
 	 */
 	public function ranges(array $records, array $reducer): array {
-		$valueField = self::valueField(reducer: $reducer);
-		$gapDays    = (int)($reducer['gapDays'] ?? 0);
-		$ranges     = [];
+		$gapDays = (int)($reducer['gapDays'] ?? 0);
+		$ranges  = [];
 		foreach (self::dated(records: $records, reducer: $reducer) as [$day, $value]) {
 			$last = array_key_last($ranges);
 			if ($last !== null && self::daysBetween(from: $ranges[$last]['end'], to: $day) <= $gapDays) {
-				$ranges[$last]['end'] = max($ranges[$last]['end'], $day);
-				$ranges[$last]['count']++;
-				$ranges[$last]['sum'] += $value;
+				$ranges[$last] = self::extended(range: $ranges[$last], dated: [$day, $value]);
 				continue;
 			}
 
 			$ranges[] = ['start' => $day, 'end' => $day, 'count' => 1, 'sum' => $value];
 		}
 
-		return array_map(
-			static fn (array $range): array => self::finish(range: $range, valueField: $valueField, decimals: $reducer['round'] ?? null),
-			$ranges
-		);
+		return self::finished(ranges: $ranges, reducer: $reducer);
 	}//end ranges()
+
+	/**
+	 * Finish every range: its value field gets the sum, rounded as the reducer asks.
+	 *
+	 * @param list<array{start: string, end: string, count: int, sum: float}> $ranges  The merged ranges.
+	 * @param array<string, mixed>                                            $reducer The reducer.
+	 *
+	 * @return list<array{start: string, end: string, count: int, sum?: float}> The finished ranges.
+	 */
+	private static function finished(array $ranges, array $reducer): array {
+		return array_map(static fn (array $range): array => self::finish(range: $range, reducer: $reducer), $ranges);
+	}//end finished()
+
+	/**
+	 * Grow a range by one dated value.
+	 *
+	 * @param array{start: string, end: string, count: int, sum: float} $range The range so far.
+	 * @param array{0: string, 1: float}                                 $dated The day and the value.
+	 *
+	 * @return array{start: string, end: string, count: int, sum: float} The range with the value added.
+	 */
+	private static function extended(array $range, array $dated): array {
+		$range['end'] = max($range['end'], $dated[0]);
+		$range['count']++;
+		$range['sum'] += $dated[1];
+		return $range;
+	}//end extended()
 
 	/**
 	 * The records as [day, value] pairs, sorted by day then value.
@@ -163,18 +184,18 @@ final class AggregateRanges {
 	/**
 	 * A range as the step emits it: the sum only when a value field is named.
 	 *
-	 * @param array{start: string, end: string, count: int, sum: float} $range      The range.
-	 * @param string                                                         $valueField The value path, or empty.
-	 * @param mixed                                                          $decimals   The decimals to round the sum to, or null.
+	 * @param array{start: string, end: string, count: int, sum: float} $range   The range.
+	 * @param array<string, mixed>                                       $reducer The reducer: its value field and the decimals to round the sum to.
 	 *
 	 * @return array{start: string, end: string, count: int, sum?: float} The range.
 	 */
-	private static function finish(array $range, string $valueField, mixed $decimals): array {
-		if ($valueField === '') {
+	private static function finish(array $range, array $reducer): array {
+		if (self::valueField(reducer: $reducer) === '') {
 			unset($range['sum']);
 			return $range;
 		}
 
+		$decimals = ($reducer['round'] ?? null);
 		if (is_int($decimals) === true) {
 			$range['sum'] = round($range['sum'], $decimals);
 		}

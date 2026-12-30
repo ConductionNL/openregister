@@ -132,11 +132,11 @@ final class MassValidationRun {
 
 		$this->processJobs(batchJobs: $batchJobs);
 
-		return $this->outcome->finish();
+		return $this->outcome->finish(start: $this->start);
 	}//end run()
 
 	/**
-	 * The outcome this run reports into, for the configuration and start already read.
+	 * The outcome this run reports into, for the configuration already read.
 	 *
 	 * @param int $totalObjects The number of objects the run covers.
 	 *
@@ -147,7 +147,6 @@ final class MassValidationRun {
 			settings: $this->settings,
 			logger: $this->logger,
 			config: $this->config,
-			start: $this->start,
 			totalObjects: $totalObjects
 		);
 	}//end newOutcome()
@@ -218,7 +217,7 @@ final class MassValidationRun {
 		foreach ($batchJobs as $job) {
 			$batch = $this->saveBatch(job: $job);
 			$this->outcome->addBatch(batch: $batch);
-			$this->log->progress(job: $job, batch: $batch, totals: $this->totals());
+			$this->log->progress(batch: (['batchNumber' => $job['batchNumber']] + $batch), totals: $this->totals());
 			if ($job['batchNumber'] % 10 === 0) {
 				$this->log->cleanupMemory();
 			}

@@ -13,13 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
 final class McpStepConfigTest extends TestCase {
 
 	/**

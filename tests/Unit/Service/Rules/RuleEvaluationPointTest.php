@@ -227,7 +227,7 @@ class RuleEvaluationPointTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheAdministeredValidationsAreSubscribedToThoseEvents(): void {
 		$application = (string)file_get_contents($this->lib() . '/Listener/ListenerRegistrar.php');
@@ -253,7 +253,7 @@ class RuleEvaluationPointTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheAdministeredValidationsRecordTheirVerdict(): void {
 		// The decision moved out of the listener into the enforcer, and the
@@ -296,8 +296,16 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testBothListenersRecordTheirVerdict(): void {
-		foreach (['CalculationOnSaveListener', 'LifecycleValidationListener'] as $listener) {
-			$source = (string)file_get_contents($this->lib() . '/Listener/' . $listener . '.php');
+		// The lifecycle listener records through LifecycleConditionCheck, which it builds itself.
+		$files = [
+			'CalculationOnSaveListener'   => ['CalculationOnSaveListener'],
+			'LifecycleValidationListener' => ['LifecycleValidationListener', 'LifecycleConditionCheck'],
+		];
+		foreach ($files as $listener => $classes) {
+			$source = '';
+			foreach ($classes as $class) {
+				$source .= (string)file_get_contents($this->lib() . '/Listener/' . $class . '.php');
+			}
 
 			$this->assertStringContainsString(
 				'RuleRunRecorder',

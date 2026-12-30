@@ -21,9 +21,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone;
+use OCA\OpenRegister\Repair\Support\SpecialRightsStore;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,10 +34,11 @@ use RuntimeException;
 /**
  * The step opens every default-open right once, reports it, and never throws.
  *
- * @covers \OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone
  *
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\SpecialRightsStore::class)]
 class OpenSpecialRightsToEveryoneRunTest extends TestCase {
 
 	/**
@@ -52,7 +56,7 @@ class OpenSpecialRightsToEveryoneRunTest extends TestCase {
 		$count  = count(OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT);
 		$output->expects($this->once())->method('info')->with($this->stringContains(sprintf('under %d special right list(s) across 3 organisation(s)', 2 * $count)));
 
-		(new OpenSpecialRightsToEveryone($rights, $config, $this->createMock(LoggerInterface::class)))->run($output);
+		(new OpenSpecialRightsToEveryone(new SpecialRightsStore($rights, $config), $this->createMock(LoggerInterface::class)))->run($output);
 	}
 
 	/**
@@ -72,7 +76,7 @@ class OpenSpecialRightsToEveryoneRunTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		(new OpenSpecialRightsToEveryone($rights, $config, $logger))->run($output);
+		(new OpenSpecialRightsToEveryone(new SpecialRightsStore($rights, $config), $logger))->run($output);
 	}
 
 	/**
@@ -86,6 +90,6 @@ class OpenSpecialRightsToEveryoneRunTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueBool')->willReturn(true);
 
-		(new OpenSpecialRightsToEveryone($rights, $config, $this->createMock(LoggerInterface::class)))->run($this->createMock(IOutput::class));
+		(new OpenSpecialRightsToEveryone(new SpecialRightsStore($rights, $config), $this->createMock(LoggerInterface::class)))->run($this->createMock(IOutput::class));
 	}
 }

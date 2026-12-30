@@ -37,19 +37,25 @@ use OCP\IURLGenerator;
  */
 final class SearchHitLinks {
 	/**
+	 * Says which keys are the object's own. Stateless, so this class builds it itself.
+	 *
+	 * @var SearchHitExcerpt
+	 */
+	public readonly SearchHitExcerpt $excerpt;
+
+	/**
 	 * Use the router, the apps' deep links and the own-key rule of the excerpt.
 	 *
 	 * @param IURLGenerator         $urlGenerator     Builds OpenRegister's own object page link.
 	 * @param AppDeepLinksInterface $deepLinkRegistry The owning apps' registered links.
-	 * @param SearchHitExcerpt      $excerpt          Says which keys are the object's own.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
-		private readonly AppDeepLinksInterface $deepLinkRegistry,
-		private readonly SearchHitExcerpt $excerpt,
+		public readonly AppDeepLinksInterface $deepLinkRegistry,
 	) {
+		$this->excerpt = new SearchHitExcerpt();
 	}//end __construct()
 
 	/**

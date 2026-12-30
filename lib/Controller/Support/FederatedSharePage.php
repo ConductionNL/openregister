@@ -30,11 +30,11 @@ use OCA\OpenRegister\Db\FederatedShare;
  */
 final class FederatedSharePage {
 	/**
-	 * What a share reaches; it sets the serve context on the shared object service.
+	 * A share's scope config; it sets the serve context on the shared object service.
 	 *
-	 * @var FederatedShareReach
+	 * @var FederatedShareScope
 	 */
-	private readonly FederatedShareReach $reach;
+	private readonly FederatedShareScope $scope;
 
 	/**
 	 * Constructor.
@@ -44,16 +44,15 @@ final class FederatedSharePage {
 	 * @return void
 	 */
 	public function __construct(private readonly FederationControllerServices $services) {
-		$this->reach = new FederatedShareReach(services: $services);
+		$this->scope = new FederatedShareScope(services: $services);
 	}//end __construct()
 
 	/**
 	 * One page of the objects in a share's scope, before share visibility is applied.
 	 *
-	 * @param FederatedShare $share  The accepted share.
-	 * @param int            $limit  The page size.
-	 * @param int            $offset The number of objects to skip.
-	 * @param mixed          $search The request's search term; null or empty searches nothing.
+	 * @param FederatedShare                                $share The accepted share.
+	 * @param array{limit: int, offset: int, search: mixed} $page  The page size, the number of objects to skip and the
+	 *                                                             request's search term (null or empty searches nothing).
 	 *
 	 * @return array The objects findAll returned.
 	 *
@@ -61,10 +60,10 @@ final class FederatedSharePage {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
-	public function served(FederatedShare $share, int $limit, int $offset, mixed $search): array {
-		$this->reach->setServeContext(share: $share);
+	public function served(FederatedShare $share, array $page): array {
+		$this->scope->setServeContext(share: $share);
 		return $this->services->objectService->findAll(
-			config: $this->pageConfig(share: $share, limit: $limit, offset: $offset, search: $search),
+			config: $this->pageConfig(share: $share, page: $page),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -73,17 +72,17 @@ final class FederatedSharePage {
 	/**
 	 * The findAll config for one page of a share's objects: its scope plus the paging and search.
 	 *
-	 * @param FederatedShare $share  The accepted share.
-	 * @param int            $limit  The page size.
-	 * @param int            $offset The number of objects to skip.
-	 * @param mixed          $search The request's search term.
+	 * @param FederatedShare                                $share The accepted share.
+	 * @param array{limit: int, offset: int, search: mixed} $page  The page size, the number of objects to skip and the
+	 *                                                             request's search term.
 	 *
 	 * @return array<string, mixed> The config for ObjectService::findAll().
 	 */
-	private function pageConfig(FederatedShare $share, int $limit, int $offset, mixed $search): array {
-		$config           = $this->reach->scopeConfig(share: $share);
-		$config['limit']  = $limit;
-		$config['offset'] = $offset;
+	private function pageConfig(FederatedShare $share, array $page): array {
+		$config           = $this->scope->scopeConfig(share: $share);
+		$config['limit']  = $page['limit'];
+		$config['offset'] = $page['offset'];
+		$search           = $page['search'];
 
 		if ($search !== null && $search !== '') {
 			$config['search'] = (string) $search;

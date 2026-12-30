@@ -33,20 +33,23 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden outcomes of ObjectSearchResultFormatter::format().
- *
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 class ObjectSearchResultSublineGoldenTest extends TestCase {
 
 	/**
@@ -96,7 +99,7 @@ class ObjectSearchResultSublineGoldenTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ObjectSearchResultFormatter($urlGenerator, $this->deepLinkRegistry, $preview);
+		return new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($urlGenerator, $this->deepLinkRegistry, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $preview);
 	}//end formatter()
 
 	/**

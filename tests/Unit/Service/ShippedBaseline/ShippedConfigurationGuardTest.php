@@ -159,7 +159,6 @@ class ShippedConfigurationGuardTest extends TestCase {
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator, decision: $decision),
-			comparator: $comparator,
 			trail: $trail,
 			logger: $this->createMock(LoggerInterface::class)
 		);
@@ -541,7 +540,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnAdministratorsReimportTakesTheShippedAuthorization(): void {
 		$baseline = ['authorization' => ['read' => ['authenticated']]];

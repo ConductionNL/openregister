@@ -29,18 +29,18 @@ use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\AuditTrailQuery;
 use OCA\OpenRegister\Service\LogService;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\AuditTrailPageService
- * @uses \OCA\OpenRegister\BackgroundJob\AuditExportSource
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailExport
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailPageService::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\AuditExportSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuditTrailPageServiceTest extends TestCase {
 
 	private AuditTrailPageQueryInterface&MockObject $pageQuery;

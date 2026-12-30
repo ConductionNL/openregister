@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -24,11 +24,8 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
-use OCA\OpenRegister\Service\Flow\FlowIdentity;
 use OCA\OpenRegister\Service\Flow\FlowImportDrafts;
-use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowPortability;
-use OCA\OpenRegister\Service\Flow\FlowReferences;
 use OCA\OpenRegister\Service\Flow\FlowPortableDocument;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -128,9 +125,8 @@ class FlowPortabilityTest extends TestCase {
 		return new FlowPortability(
 			flows: $this->flows,
 			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(originalClassName: IDBConnection::class))),
-			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
-			logger: new NullLogger(),
-			references: new FlowReferences(mapper: $this->mapper)
+			mapper: $this->mapper,
+			logger: new NullLogger()
 		);
 	}//end portability()
 

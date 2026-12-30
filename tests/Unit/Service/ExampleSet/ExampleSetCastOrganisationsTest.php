@@ -26,14 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations
- * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- * @uses   \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
 class ExampleSetCastOrganisationsTest extends TestCase {
 	/**
 	 * A declared organisation is read with its quota and its members' accounts.

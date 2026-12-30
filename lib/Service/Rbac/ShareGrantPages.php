@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
  * Split out of ObjectGrantResolver so the resolver keeps the grant map and this
  * class keeps the paging. It writes only `candidates` on the run.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ShareGrantPages {
 
@@ -53,7 +53,7 @@ final class ShareGrantPages {
 	 * @param LoggerInterface      $logger     Warnings about unread shares.
 	 * @param ShareGrantAttributes $attributes Reads the object a share names.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -68,7 +68,7 @@ final class ShareGrantPages {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function collect(ShareGrantRun $run): void {
 		$page = 0;

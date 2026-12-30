@@ -27,18 +27,18 @@ use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserObjectRows
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses   \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserObjectRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
 class ExampleSetReadStatesBehaviourTest extends TestCase {
 
 	/**
@@ -98,10 +98,11 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 */
 	public function testAWriteMarksTheSighting(): void {
 		$this->mapper->expects($this->once())->method('markSeen')->with(
-			$this->callback(
-				fn (ObjectReadState $sighting): bool => [$sighting->getUserId(), $sighting->getObjectUuid(), $sighting->getRegister(), $sighting->getSchema()] === ['anna', 'o-1', '5', null]
-					&& $sighting->getLastSeenAt()?->format('Y-m-d') === '2026-01-02'
-			)
+			'anna',
+			'o-1',
+			'5',
+			null,
+			$this->callback(fn (?\DateTime $seenAt): bool => $seenAt?->format('Y-m-d') === '2026-01-02')
 		);
 
 		$result = $this->subject->write(row: new ExampleSetRow(app: 'alpha', key: 'r', data: ['user' => 'anna', 'objectUuid' => 'o-1', 'register' => 5, 'seenAt' => '2026-01-02T10:00:00Z']));
@@ -116,12 +117,12 @@ class ExampleSetReadStatesBehaviourTest extends TestCase {
 	 */
 	public function testAWriteWithoutAMomentAndAFailedWrite(): void {
 		$this->mapper->method('markSeen')->willReturnCallback(
-			function (ObjectReadState $sighting): void {
-				if ($sighting->getObjectUuid() === 'broken') {
+			function (string $userId, string $objectUuid, ?string $register, ?string $schema, ?\DateTime $seenAt): void {
+				if ($objectUuid === 'broken') {
 					throw new RuntimeException('duplicate');
 				}
 
-				$this->assertNull($sighting->getLastSeenAt());
+				$this->assertNull($seenAt);
 			}
 		);
 

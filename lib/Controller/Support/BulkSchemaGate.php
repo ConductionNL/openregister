@@ -33,13 +33,15 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
- * The refusals of the bulk routes: schema manage rights, administrator-only
- * operations, and a register or schema that does not exist.
+ * The refusals of the bulk routes: schema manage rights, deletes that empty
+ * whole tables, and a schema that does not exist.
  *
  * Bulk-writing objects is a high-impact write, so it is gated on the manage
  * right of the target schema (default secure: administrators only when no
  * manage rule exists). Mixed-schema batches name their schema per row, and
  * every schema the rows name passes the same gate.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
  */
 final class BulkSchemaGate {
 	/**
@@ -77,30 +79,19 @@ final class BulkSchemaGate {
 	 * Whether the caller is an administrator.
 	 *
 	 * @return bool True for an administrator.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function callerIsAdministrator(): bool {
 		return $this->manageGate()->callerIsAdministrator();
 	}//end callerIsAdministrator()
 
 	/**
-	 * The refusal of an administrator-only operation for anyone else, or null.
-	 *
-	 * @param string $error The message of the refusal.
-	 *
-	 * @return JSONResponse|null A 403, or null for an administrator.
-	 */
-	public function adminOnly(string $error): ?JSONResponse {
-		if ($this->callerIsAdministrator() === true) {
-			return null;
-		}
-
-		return BulkRefusals::forbidden(error: $error);
-	}//end adminOnly()
-
-	/**
 	 * The refusal of a whole-table delete for anyone but an administrator, or null.
 	 *
 	 * @return JSONResponse|null A 403, or null for an administrator.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function wholeTableDeleteRefusal(): ?JSONResponse {
 		if ($this->callerIsAdministrator() === true) {
@@ -121,6 +112,8 @@ final class BulkSchemaGate {
 	 * @param int $schemaId The resolved schema id, 0 for a mixed-schema batch.
 	 *
 	 * @return JSONResponse|null A 404 or 403, or null when the write may go ahead.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function refusedSchema(int $schemaId): ?JSONResponse {
 		if ($schemaId === 0) {
@@ -147,6 +140,8 @@ final class BulkSchemaGate {
 	 * @param array $objects       The rows, already scoped to the register.
 	 *
 	 * @return JSONResponse|null A 400 or 403, or null when every row may be written.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-mixed-schema-bulk-route-checks-every-schema-its-rows-name
 	 */
 	public function refusedRowSchemas(bool $isMixedSchema, array $objects): ?JSONResponse {
 		if ($isMixedSchema === false) {
@@ -172,6 +167,8 @@ final class BulkSchemaGate {
 	 * @param array $resolved The resolved register and schema ids.
 	 *
 	 * @return array The rows, unchanged for a single-schema batch.
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function scopedRows(array $objects, array $resolved): array {
 		if ($resolved['schema'] !== 0) {
@@ -185,37 +182,4 @@ final class BulkSchemaGate {
 		return $refs->scope(objects: $objects, register: $resolved['register']);
 	}//end scopedRows()
 
-	/**
-	 * A 404 when the schema does not exist, or null.
-	 *
-	 * @param mixed $schemaId The schema id.
-	 *
-	 * @return JSONResponse|null A 404, or null when it exists.
-	 */
-	public function schemaNotFound(mixed $schemaId): ?JSONResponse {
-		try {
-			$this->services->store->schemaMapper->find($schemaId);
-		} catch (\Throwable $e) {
-			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return null;
-	}//end schemaNotFound()
-
-	/**
-	 * A 404 when the register does not exist, or null.
-	 *
-	 * @param int $registerId The register id.
-	 *
-	 * @return JSONResponse|null A 404, or null when it exists.
-	 */
-	public function registerNotFound(int $registerId): ?JSONResponse {
-		try {
-			$this->services->store->registerMapper->find($registerId);
-		} catch (\Throwable $e) {
-			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return null;
-	}//end registerNotFound()
 }//end class

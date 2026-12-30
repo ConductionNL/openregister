@@ -33,7 +33,9 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -349,12 +351,8 @@ class ReferentialIntegrityService {
 		$reported = [];
 
 		foreach ($cascadeTargets as $target) {
-			$uuid = (string)($target['objectUuid'] ?? '');
-			if (isset($reported[$uuid]) === true) {
-				continue;
-			}
-
-			$refusal = $this->retentionRefusal(uuid: $uuid, target: $target);
+			$uuid    = (string)($target['objectUuid'] ?? '');
+			$refusal = ($reported[$uuid] ?? $this->retentionRefusal(uuid: $uuid, target: $target));
 			if ($refusal === null) {
 				$proceed[] = $target;
 				continue;
@@ -528,25 +526,57 @@ class ReferentialIntegrityService {
 			return $owner;
 		}
 
-		$this->ensureSchemaDetail();
-		$schemaId = $this->resolveSchemaRef(ref: $targetRef, allSchemas: ($this->schemaCache ?? []));
-		$schema   = ($this->schemaCache[$schemaId ?? ''] ?? null);
-		if ($schema === null) {
+		$resolved = $this->cascadeTargetSchema(targetRef: $targetRef);
+		if ($resolved === null) {
 			return null;
 		}
 
-		$ownerSchemas = array_map('strval', array_filter($owner->register->getSchemas(), 'is_scalar'));
-		$register     = ($this->schemaRegisterMap[$schemaId] ?? null);
-		if (in_array($schemaId, $ownerSchemas, true) === true) {
-			$register = $owner->register;
-		}
-
+		$register = $this->registerHoldingSchema(schemaId: $resolved['id'], owner: $owner);
 		if ($register === null) {
 			return null;
 		}
 
-		return new RegisterSchema(register: $register, schema: $schema);
+		return new RegisterSchema(register: $register, schema: $resolved['schema']);
 	}//end cascadePropertyTable()
+
+	/**
+	 * The schema a cascade property's `$ref` names, with its id.
+	 *
+	 * @param string $targetRef The property's `$ref`.
+	 *
+	 * @return array{id: string, schema: \OCA\OpenRegister\Db\Schema}|null The schema, or null when the ref does not resolve.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function cascadeTargetSchema(string $targetRef): array|null {
+		$this->ensureSchemaDetail();
+		$schemaId = ($this->resolveSchemaRef(ref: $targetRef, allSchemas: ($this->schemaCache ?? [])) ?? '');
+		$schema   = ($this->schemaCache[$schemaId] ?? null);
+		if ($schema === null) {
+			return null;
+		}
+
+		return ['id' => $schemaId, 'schema' => $schema];
+	}//end cascadeTargetSchema()
+
+	/**
+	 * The register whose table holds a schema: the owner's own register when it lists the schema.
+	 *
+	 * @param string         $schemaId The schema id.
+	 * @param RegisterSchema $owner    The register and schema of the object holding the property.
+	 *
+	 * @return Register|null The register, or null when none holds the schema.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function registerHoldingSchema(string $schemaId, RegisterSchema $owner): Register|null {
+		$ownerSchemas = array_map('strval', array_filter($owner->register->getSchemas(), 'is_scalar'));
+		if (in_array($schemaId, $ownerSchemas, true) === true) {
+			return $owner->register;
+		}
+
+		return ($this->schemaRegisterMap[$schemaId] ?? null);
+	}//end registerHoldingSchema()
 
 	/**
 	 * Build the relation index from all schemas if not already cached.
@@ -2021,9 +2051,8 @@ class ReferentialIntegrityService {
 	 */
 	private function integrityAuditLookup(string $objectUuid): array {
 		try {
-			return $this->storage->objectEntityMapper->findAcrossAllSources(
-				identifier: $objectUuid,
-				includeDeleted: true,
+			return $this->storage->objectEntityMapper->findAcross(
+				find: new MagicIdentifierFind(identifier: $objectUuid, includeDeleted: true),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -2096,9 +2125,8 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function rewriteDependent(array $target, \Closure $rewrite): ObjectEntity {
-		$context = $this->storage->objectEntityMapper->findAcrossAllSources(
-			identifier: $target['objectUuid'],
-			includeDeleted: false,
+		$context = $this->storage->objectEntityMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $target['objectUuid']),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -2154,7 +2182,7 @@ class ReferentialIntegrityService {
 	 *
 	 * PERF: the previous implementation fed every target through
 	 * MagicMapper::deleteObjects(), which runs a full cross-magic-table scan
-	 * (findAcrossAllSources) PER UUID, and wrote one single-row audit INSERT per
+	 * (findAcross) PER UUID, and wrote one single-row audit INSERT per
 	 * target. For N cascade targets that is ~N cross-table scans + N INSERTs
 	 * inside the delete transaction. This method mirrors the legacy-cascade
 	 * batch path (DeleteObject::cascadeDeleteObjects): ONE batched cross-table

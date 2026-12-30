@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -52,41 +52,41 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
- * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorRecord
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
- * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymisationLogVersionTest extends TestCase {
 
 	/**

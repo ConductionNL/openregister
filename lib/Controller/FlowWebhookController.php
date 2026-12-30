@@ -30,7 +30,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\FlowWebhookCall;
 use OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices;
+use OCA\OpenRegister\Controller\Support\FlowWebhookDelivery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -78,7 +80,7 @@ class FlowWebhookController extends Controller {
 	 * @return JSONResponse 202 with `runId`; 401 for a missing or wrong shared secret or profile signature; 404 for
 	 *                      anything else refused; 413 for an oversize body; 400 for a body that is not JSON.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -92,10 +94,7 @@ class FlowWebhookController extends Controller {
 
 		return $this->services->queueing->accept(
 			target: $admitted,
-			token: $token,
-			path: $path,
-			input: json_decode($raw, true),
-			headers: $this->services->admission->headers()
+			received: new FlowWebhookCall(token: $token, path: $path, input: json_decode($raw, true), headers: $this->services->admission->headers())
 		);
 	}//end receive()
 
@@ -112,7 +111,7 @@ class FlowWebhookController extends Controller {
 			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
 		}
 
-		$admitted = $this->services->admission->admitted(token: $token, raw: $raw, request: $this->request);
+		$admitted = $this->services->admission->admitted(token: $token, delivery: new FlowWebhookDelivery(raw: $raw, request: $this->request));
 		if ($admitted instanceof JSONResponse) {
 			return $admitted;
 		}

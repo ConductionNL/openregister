@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\TmloService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,14 +42,12 @@ use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Service\ComplianceServiceRegistrar
- * @covers \OCA\OpenRegister\Service\ComplianceServiceBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses   \OCA\OpenRegister\Service\Gdpr\GdprRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
- * @uses \OCA\OpenRegister\Service\TenantKeyService
- */
+#[CoversClass(\OCA\OpenRegister\Service\ComplianceServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ComplianceServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\GdprRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantKeyService::class)]
 final class ComplianceServiceRegistrarTest extends TestCase {
 
 	/**
@@ -80,7 +80,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
@@ -193,7 +193,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 */
 	public function testTheAuditResealPortIsAnsweredByTheAuditHashService(): void {
 		$this->assertSame(AuditHashService::class, (ComplianceServiceRegistrar::BINDINGS[AuditResealInterface::class] ?? null));
-		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::bindings());
 		$this->assertTrue(is_subclass_of(object_or_class: AuditHashService::class, class: AuditResealInterface::class));
 	}//end testTheAuditResealPortIsAnsweredByTheAuditHashService()
 }//end class

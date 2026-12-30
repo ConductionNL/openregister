@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Organisation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Db\Organisation::class)]
 class OrganisationJsonGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/organisation-json-golden.json';

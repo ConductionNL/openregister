@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task\Authorization;
 
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 
 /**
  * Matches a stored assignee against a caller, fail-closed.
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
  * `agent:` is deliberately not matched: an agent's task is not answerable
  * by a person, exactly as it is absent from a person's inbox.
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 final class TaskAssigneeMatch {
 
@@ -64,11 +64,11 @@ final class TaskAssigneeMatch {
 	 * Constructor.
 	 *
 	 * @param FailClosedGroups               $groups     The group backend, read fail-closed.
-	 * @param PrincipalResolverRegistry|null $principals Resolves other typed assignees; absent, they match nobody.
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves other typed assignees; absent, they match nobody.
 	 */
 	public function __construct(
 		private readonly FailClosedGroups $groups,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 
 	}//end __construct()
@@ -81,7 +81,7 @@ final class TaskAssigneeMatch {
 	 *
 	 * @return boolean False for an empty assignee, another person, another group or an unreadable backend.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function matches(string|null $assignee, string $uid): bool {
 		$assignee = trim((string)$assignee);
@@ -105,7 +105,7 @@ final class TaskAssigneeMatch {
 	 *
 	 * @return boolean True when the group holds the caller or the type resolves to them.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function groupOrResolvedMatches(string $assignee, string $uid): bool {
 		if (str_starts_with($assignee, self::GROUP_PREFIX) === true) {
@@ -123,7 +123,7 @@ final class TaskAssigneeMatch {
 	 *
 	 * @return boolean False without a registry, for an unregistered type or a bare uid.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) PrincipalReference::from() is the value object's only public constructor.
 	 */
@@ -149,7 +149,7 @@ final class TaskAssigneeMatch {
 	 *
 	 * @return string|null The trimmed type, or null for a bare uid, `agent`, no registry or an unregistered type.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function registeredType(array $parts): string|null {
 		$type = trim($parts[0]);

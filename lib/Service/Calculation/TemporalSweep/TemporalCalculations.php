@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Detect the `now`-dependent materialised calculations of a schema.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 final class TemporalCalculations {
@@ -47,14 +47,8 @@ final class TemporalCalculations {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function materialised(Schema $schema): array {
-		$config = ($schema->getConfiguration() ?? []);
-		$calcs = ($config['x-openregister-calculations'] ?? null);
-		if (is_array($calcs) === false) {
-			return [];
-		}
-
 		$materialised = [];
-		foreach ($calcs as $name => $spec) {
+		foreach ($this->declaredCalculations(schema: $schema) as $name => $spec) {
 			if (is_array($spec) === true && ($spec['materialise'] ?? false) === true) {
 				$materialised[(string)$name] = $spec;
 			}
@@ -62,6 +56,23 @@ final class TemporalCalculations {
 
 		return $materialised;
 	}//end materialised()
+
+	/**
+	 * The calculations a schema declares, or none when it declares none in a list.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	private function declaredCalculations(Schema $schema): array {
+		$config = ($schema->getConfiguration() ?? []);
+		$calcs  = ($config['x-openregister-calculations'] ?? null);
+		if (is_array($calcs) === false) {
+			return [];
+		}
+
+		return $calcs;
+	}//end declaredCalculations()
 
 	/**
 	 * Whether any calculation's expression references the evaluation clock.

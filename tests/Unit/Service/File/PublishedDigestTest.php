@@ -57,48 +57,50 @@ use OCP\IRequest;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\PublishedDigestService
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @covers \OCA\OpenRegister\Db\FileDigestMapper
- * @covers \OCA\OpenRegister\Db\FileDigest
- * @uses   \OCA\OpenRegister\Db\AuditFlowAttribution
- * @uses   \OCA\OpenRegister\Files\Db\PublicShareRequest
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
- * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
- * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
- * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FileDigestMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

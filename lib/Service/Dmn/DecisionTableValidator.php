@@ -142,25 +142,50 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 
 		$columns = [];
 		foreach (array_values($raw) as $position => $column) {
-			$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
-			$name = trim((string)($column['name'] ?? ''));
-			if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
-				$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
-			}
-
+			$problem = $this->entryProblem(column: $column, where: [$side, $position, array_column($columns, 'name')]);
 			if ($problem !== null) {
 				$run->problems[] = $problem;
 				continue;
 			}
 
 			$columns[] = [
-				'name' => $name,
+				'name' => self::nameOf(column: $column),
 				'type' => DecisionTableEvaluator::effectiveType(type: (string)($column['type'] ?? 'string')),
 			];
 		}//end foreach
 
 		return $columns;
 	}//end validateColumns()
+
+	/**
+	 * Why one column entry is dropped: malformed, or a name the side already declares; null when it is kept.
+	 *
+	 * @param mixed                                      $column The column entry.
+	 * @param array{0: string, 1: int, 2: array<int, string>} $where  The side, the entry's position and the names kept so far on this side.
+	 *
+	 * @return string|null
+	 */
+	private function entryProblem(mixed $column, array $where): string|null {
+		[$side, $position, $kept] = $where;
+		$name    = self::nameOf(column: $column);
+		$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
+		if ($problem === null && in_array($name, $kept, true) === true) {
+			$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
+		}
+
+		return $problem;
+	}//end entryProblem()
+
+	/**
+	 * A column entry's trimmed name; empty when it has none.
+	 *
+	 * @param mixed $column The column entry.
+	 *
+	 * @return string
+	 */
+	private static function nameOf(mixed $column): string {
+		return trim((string)($column['name'] ?? ''));
+	}//end nameOf()
 
 	/**
 	 * Why one column entry is dropped (not an object, or unnamed), or null
@@ -177,7 +202,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 			return sprintf('%s is not an object', $where);
 		}
 
-		if (trim((string)($column['name'] ?? '')) === '') {
+		if (self::nameOf(column: $column) === '') {
 			return sprintf('%s has no name', $where);
 		}
 
@@ -353,12 +378,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 				subject: new UnaryTestValue(value: self::PROBES[$column['type']], type: $column['type'])
 			);
 		} catch (DecisionEvaluationException $e) {
-			return sprintf(
-				'column "%s": the cell "%s" cannot be executed (%s)',
-				$column['name'],
-				$expression,
-				$e->getErrorCode()
-			);
+			return sprintf('column "%s": the cell "%s" cannot be executed (%s)', $column['name'], $expression, $e->getErrorCode());
 		}
 
 		return null;

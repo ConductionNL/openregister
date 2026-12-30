@@ -300,28 +300,40 @@ class FormFieldRules {
 	 */
 	private function isOutsideBounds(mixed $value, array $property): bool {
 		if (is_string($value) === true) {
-			return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+			return $this->lengthBreaks(value: $value, property: $property);
 		}
 
 		if (is_int($value) === true || is_float($value) === true) {
-			return $this->breaks(measure: $value, low: ($property['minimum'] ?? null), high: ($property['maximum'] ?? null));
+			return $this->breaks(measure: $value, bounds: [($property['minimum'] ?? null), ($property['maximum'] ?? null)]);
 		}
 
 		return false;
 	}//end isOutsideBounds()
 
 	/**
+	 * Whether a string is shorter than `minLength` or longer than `maxLength`.
+	 *
+	 * @param string               $value    The string.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool
+	 */
+	private function lengthBreaks(string $value, array $property): bool {
+		return $this->breaks(measure: mb_strlen($value), bounds: [($property['minLength'] ?? null), ($property['maxLength'] ?? null)]);
+	}//end lengthBreaks()
+
+	/**
 	 * Whether a measure is below a numeric low bound or above a numeric high bound.
 	 *
-	 * @param int|float $measure The length or the number.
-	 * @param mixed     $low     The lower bound, or anything that is not a number.
-	 * @param mixed     $high    The upper bound, or anything that is not a number.
+	 * @param int|float          $measure The length or the number.
+	 * @param array{mixed, mixed} $bounds  The lower and upper bound; one that is not a number is no bound.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-the-validator-must-report-bounds-and-fixed-values-the-property-refuses
 	 */
-	private function breaks(int|float $measure, mixed $low, mixed $high): bool {
+	private function breaks(int|float $measure, array $bounds): bool {
+		[$low, $high] = $bounds;
 		if (is_numeric($low) === true && $measure < (float) $low) {
 			return true;
 		}

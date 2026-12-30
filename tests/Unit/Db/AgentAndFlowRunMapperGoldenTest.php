@@ -36,24 +36,24 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Db\AgentMapper
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Mcp\Db\AgentMapperPlatform
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\AgentMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentMapperPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AgentAndFlowRunMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

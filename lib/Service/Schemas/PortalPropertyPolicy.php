@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface;
 /**
  * The read and write rules of the `portal` property key.
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 
@@ -90,7 +90,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return string One of LEVELS.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public static function levelOf(mixed $definition): string {
 		if (is_array($definition) === false || is_string($definition[self::KEY] ?? null) === false) {
@@ -116,7 +116,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<string, mixed> The object without the properties the portal may not see.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-an-internal-note-stays-off-the-portal
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function readable(array $properties, array $object): array {
@@ -145,11 +145,13 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function refusedChanges(array $properties, array $incoming, ?array $existing): array {
-		return $this->refusedAmong(candidates: array_keys($incoming), properties: $properties, incoming: $incoming, existing: $existing);
+		$guarded = self::guardedKeys(candidates: array_keys($incoming), properties: $properties);
+
+		return self::changedKeys(keys: $guarded, write: ['incoming' => $incoming, 'stored' => ($existing ?? [])]);
 	}//end refusedChanges()
 
 	/**
@@ -164,54 +166,63 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function refusedReplaceChanges(array $properties, array $incoming, ?array $existing): array {
 		$candidates = array_values(array_unique(array_merge(array_keys($properties), array_keys($incoming))));
+		$guarded    = self::guardedKeys(candidates: $candidates, properties: $properties);
 
-		return $this->refusedAmong(candidates: $candidates, properties: $properties, incoming: $incoming, existing: $existing);
+		return self::changedKeys(keys: $guarded, write: ['incoming' => $incoming, 'stored' => ($existing ?? [])]);
 	}//end refusedReplaceChanges()
 
 	/**
-	 * The candidate keys the write would change although their `portal` is not `edit`.
+	 * The candidate keys that are schema properties whose `portal` is not `edit`.
 	 *
-	 * @param array<int, int|string>    $candidates The keys to judge.
-	 * @param array<string, mixed>      $properties The schema's property definitions by name.
-	 * @param array<string, mixed>      $incoming   The values the write sends.
-	 * @param array<string, mixed>|null $existing   The stored values, null for a create.
+	 * @param array<int, int|string> $candidates The keys to judge.
+	 * @param array<string, mixed>   $properties The schema's property definitions by name.
 	 *
-	 * @return array<int, string> The refused property names.
+	 * @return array<int, string> The guarded keys, in candidate order.
 	 */
-	private function refusedAmong(array $candidates, array $properties, array $incoming, array|null $existing): array {
-		$stored = ($existing ?? []);
-
-		$refused = [];
+	private static function guardedKeys(array $candidates, array $properties): array {
+		$guarded = [];
 		foreach ($candidates as $key) {
 			$key = (string)$key;
-			if (self::isPropertyKey(key: $key) === false
-				|| self::levelOf(definition: ($properties[$key] ?? null)) === self::EDIT
-				|| self::changes(key: $key, incoming: $incoming, stored: $stored) === false
-			) {
-				continue;
+			if (self::isPropertyKey(key: $key) === true && self::levelOf(definition: ($properties[$key] ?? null)) !== self::EDIT) {
+				$guarded[] = $key;
 			}
-
-			$refused[] = $key;
 		}
 
-		return $refused;
-	}//end refusedAmong()
+		return $guarded;
+	}//end guardedKeys()
+
+	/**
+	 * The keys whose value the write would change.
+	 *
+	 * The write holds the values it sends and the stored values (none for a create).
+	 *
+	 * @param array<int, string>                                                  $keys  The keys to judge.
+	 * @param array{incoming: array<string, mixed>, stored: array<string, mixed>} $write The sent and the stored values.
+	 *
+	 * @return array<int, string> The changed keys, in the given order.
+	 */
+	private static function changedKeys(array $keys, array $write): array {
+		return array_values(
+			array_filter($keys, static fn (string $key): bool => self::changes(key: $key, write: $write))
+		);
+	}//end changedKeys()
 
 	/**
 	 * Whether the write changes one key: a sent value that differs from the stored one, or a stored value a replace drops.
 	 *
-	 * @param string               $key      The key.
-	 * @param array<string, mixed> $incoming The sent values.
-	 * @param array<string, mixed> $stored   The stored values.
+	 * @param string                                                              $key   The key.
+	 * @param array{incoming: array<string, mixed>, stored: array<string, mixed>} $write The sent values and the stored values.
 	 *
 	 * @return bool True when the key's value would change.
 	 */
-	private static function changes(string $key, array $incoming, array $stored): bool {
+	private static function changes(string $key, array $write): bool {
+		['incoming' => $incoming, 'stored' => $stored] = $write;
+
 		$sent = array_key_exists($key, $incoming);
 		$had  = (array_key_exists($key, $stored) === true && $stored[$key] !== null);
 		if ($sent === false) {

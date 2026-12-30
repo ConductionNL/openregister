@@ -26,14 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search;
 
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Vector search as the calling user: every row is one the caller can open.
@@ -58,89 +55,37 @@ class VectorSearchFacade {
 	 * @param VectorizationServiceInterface $vectors  Semantic and hybrid search, and embeddings.
 	 * @param VectorResultFilter       $filter   Keeps the rows the caller may open, inside the views.
 	 * @param ChunkMapperInterface     $chunks   The keyword arm of hybrid search.
-	 * @param AppSettingsInterface     $settings Whether an embedding provider is configured.
-	 * @param LoggerInterface          $logger   Logs why the facade reports itself unavailable.
+	 * @param VectorSearchAvailability $availability Whether an embedding provider is configured, and which model.
 	 */
 	public function __construct(
 		private readonly VectorizationServiceInterface $vectors,
 		private readonly VectorResultFilter $filter,
 		private readonly ChunkMapperInterface $chunks,
-		private readonly AppSettingsInterface $settings,
-		private readonly LoggerInterface $logger,
+		private readonly VectorSearchAvailability $availability,
 	) {
 	}//end __construct()
 
 	/**
 	 * Whether vector search can answer: LLM features on and an embedding provider set.
 	 *
-	 * False lets a caller keep its own keyword search.
-	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function isAvailable(): bool {
-		try {
-			$llm = $this->settings->getLLMSettingsOnly();
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[VectorSearchFacade] LLM settings unreadable, vector search unavailable',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-
-		$provider = ($llm['embeddingProvider'] ?? null);
-
-		return ($llm['enabled'] ?? false) === true && is_string($provider) === true && $provider !== '';
+		return $this->availability->isAvailable();
 	}//end isAvailable()
 
 	/**
-	 * The id of the model embeddings are made with now: `<provider>:<model>`.
+	 * The embedding model vector search uses, or an empty string when it is not available.
 	 *
-	 * Vectors from two models cannot be compared, so a consumer that caches
-	 * embeddings (hermiq's tool search) keys its cache on this. The model is the
-	 * one the embedding service uses for the configured provider, its default
-	 * included. Empty while no embedding provider is available.
-	 *
-	 * @return string The model id, or '' when vector search is unavailable.
+	 * @return string
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function embeddingModelId(): string {
-		if ($this->isAvailable() === false) {
-			return '';
-		}
-
-		try {
-			$llm = $this->settings->getLLMSettingsOnly();
-		} catch (Throwable $e) {
-			return '';
-		}
-
-		return self::modelIdOf(llm: $llm);
+		return $this->availability->embeddingModelId();
 	}//end embeddingModelId()
-
-	/**
-	 * The `<provider>:<model>` id of the embedding model the LLM settings configure.
-	 *
-	 * @param array<string, mixed> $llm The LLM settings.
-	 *
-	 * @return string The id.
-	 *
-	 * @spec openspec/specs/vector-embeddings/spec.md
-	 */
-	private static function modelIdOf(array $llm): string {
-		$provider = (string)$llm['embeddingProvider'];
-		$model    = match ($provider) {
-			'fireworks' => $llm['fireworksConfig']['embeddingModel'] ?? 'thenlper/gte-base',
-			'ollama' => $llm['ollamaConfig']['model'] ?? 'nomic-embed-text',
-			'openai' => $llm['openaiConfig']['model'] ?? 'text-embedding-ada-002',
-			default => 'text-embedding-ada-002',
-		};
-
-		return $provider . ':' . (string)$model;
-	}//end modelIdOf()
 
 	/**
 	 * The passages most similar to a query, as the caller.
@@ -155,21 +100,15 @@ class VectorSearchFacade {
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function searchSemantic(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
-		$limit = self::cappedLimit(limit: $limit);
-		$candidates = $this->vectors->semanticSearch(
-			request: new SemanticSearchRequest(
-				query: $query,
-				limit: $limit * VectorResultFilter::OVER_FETCH,
-				filters: self::fileFilters(fileIds: $fileIds)
-			)
+		$limit   = self::cappedLimit(limit: $limit);
+		$request = new SemanticSearchRequest(
+			query: $query,
+			limit: $limit * VectorResultFilter::OVER_FETCH,
+			filters: self::fileFilters(fileIds: $fileIds)
 		);
+		$candidates = self::inFiles(results: $this->vectors->semanticSearch(request: $request), fileIds: $fileIds);
 
-		return $this->rows(
-			candidates: self::inFiles(results: $candidates, fileIds: $fileIds),
-			views: $views,
-			limit: $limit,
-			score: 'similarity'
-		);
+		return self::rows(kept: array_slice($this->readable(candidates: $candidates, views: $views), 0, $limit), score: 'similarity');
 	}//end searchSemantic()
 
 	/**
@@ -188,28 +127,37 @@ class VectorSearchFacade {
 	 */
 	public function searchHybrid(string $query, int $limit = 10, array $views = [], array $fileIds = []): array {
 		$limit = self::cappedLimit(limit: $limit);
-		$pool = $limit * VectorResultFilter::OVER_FETCH;
+		$pool  = $limit * VectorResultFilter::OVER_FETCH;
 
 		// Scoped before fusion, so an unreadable hit (or one outside the file
 		// scope) cannot lift a readable one's rank.
-		$keyword = $this->filter->readable(
-			results: self::inFiles(
-				results: $this->chunks->searchByKeyword(search: new KeywordChunkSearch(query: $query, limit: $pool * HybridSearchRequest::CANDIDATE_FACTOR)),
-				fileIds: $fileIds
-			)
+		$keyword = $this->keywordHits(
+			search: new KeywordChunkSearch(query: $query, limit: $pool * HybridSearchRequest::CANDIDATE_FACTOR),
+			fileIds: $fileIds
 		);
-		$fused = $this->vectors->hybridSearch(
-			request: (new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool))
-				->withFilters(filters: self::fileFilters(fileIds: $fileIds))
-		);
+		$request = (new HybridSearchRequest(query: $query, keywordResults: $keyword, limit: $pool))
+			->withFilters(filters: self::fileFilters(fileIds: $fileIds));
+		$fused = $this->vectors->hybridSearch(request: $request);
+		$candidates = self::inFiles(results: ($fused['results'] ?? []), fileIds: $fileIds);
 
-		return $this->rows(
-			candidates: self::inFiles(results: ($fused['results'] ?? []), fileIds: $fileIds),
-			views: $views,
-			limit: $limit,
-			score: 'combined_score'
-		);
+		return self::rows(kept: array_slice($this->readable(candidates: $candidates, views: $views), 0, $limit), score: 'combined_score');
 	}//end searchHybrid()
+
+	/**
+	 * The readable keyword hits of a search, within a file scope.
+	 *
+	 * @param KeywordChunkSearch     $search  The keyword search.
+	 * @param array<int, int|string> $fileIds The files in scope; empty for no file scope.
+	 *
+	 * @return array<int, mixed> The hits the caller may open.
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private function keywordHits(KeywordChunkSearch $search, array $fileIds): array {
+		return $this->filter->readable(
+			results: self::inFiles(results: $this->chunks->searchByKeyword(search: $search), fileIds: $fileIds)
+		);
+	}//end keywordHits()
 
 	/**
 	 * Embed texts with the configured provider, one vector per text, in order.
@@ -230,20 +178,28 @@ class VectorSearchFacade {
 	}//end embedTexts()
 
 	/**
-	 * Candidates narrowed to the views and to what the caller may open, as rows.
+	 * Candidates narrowed to the views and to what the caller may open, still ranked.
 	 *
 	 * @param array<int, array<string, mixed>> $candidates Ranked candidates.
 	 * @param array<int, int|string>           $views      View ids.
-	 * @param int                              $limit      How many rows to keep.
-	 * @param string                           $score      The candidate key holding the score.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function readable(array $candidates, array $views): array {
+		return $this->filter->readable(results: $this->filter->inViews(results: $candidates, viewIds: $views));
+	}//end readable()
+
+	/**
+	 * The kept hits as result rows.
+	 *
+	 * @param array<int, array<string, mixed>> $kept  The hits to report, in rank order.
+	 * @param string                           $score The candidate key holding the score.
 	 *
 	 * @return array<int, array{entity_id: int|string, entity_type: string, chunk_text: string|null, similarity: float, metadata: array}>
 	 */
-	private function rows(array $candidates, array $views, int $limit, string $score): array {
-		$kept = $this->filter->readable(results: $this->filter->inViews(results: $candidates, viewIds: $views));
-
+	private static function rows(array $kept, string $score): array {
 		$rows = [];
-		foreach (array_slice($kept, 0, $limit) as $hit) {
+		foreach ($kept as $hit) {
 			$rows[] = self::rowOf(hit: $hit, score: $score);
 		}
 

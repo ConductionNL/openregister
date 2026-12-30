@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * effect, and it must name a replacement who is a different, enabled user.
  * The absence message is never read: it is the user's personal text.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 class TaskSubstitution {
 
@@ -82,14 +82,14 @@ class TaskSubstitution {
 	 * @param IConfig|null                  $config       The absent person's timezone, for the period's dates.
 	 * @param LoggerInterface|null          $logger       Where an absence read that broke is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
-		private readonly ?IAvailabilityCoordinator $availability = null,
-		private readonly ?IUserManager $users = null,
-		private readonly ?TaskMandateGuard $mandates = null,
-		private readonly ?IConfig $config = null,
-		private readonly ?LoggerInterface $logger = null,
+		private readonly IAvailabilityCoordinator|null $availability = null,
+		private readonly IUserManager|null $users = null,
+		private readonly TaskMandateGuard|null $mandates = null,
+		private readonly IConfig|null $config = null,
+		private readonly LoggerInterface|null $logger = null,
 	) {
 	}//end __construct()
 
@@ -105,7 +105,7 @@ class TaskSubstitution {
 	 *
 	 * @return TaskAct|null The act to audit, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function routeIfAbsent(Task $task): ?TaskAct {
 		$absence = $this->substitutableAbsence(task: $task);
@@ -213,7 +213,7 @@ class TaskSubstitution {
 	 *
 	 * @return bool True when away.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function isAbsent(string $uid): bool {
 		return $this->absenceOf(uid: $uid) !== null;
@@ -227,7 +227,7 @@ class TaskSubstitution {
 	 *
 	 * @return array{id: string, start: string, end: string, replacement: string|null}|null The absence, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function absenceOf(string $uid): ?array {
 		if ($uid === '') {
@@ -235,12 +235,7 @@ class TaskSubstitution {
 		}
 
 		try {
-			$data = $this->currentAbsence(uid: $uid);
-			if ($data === null) {
-				return null;
-			}
-
-			return $this->describeAbsence(data: $data, uid: $uid);
+			return $this->readAbsence(uid: $uid);
 		} catch (Throwable $failure) {
 			// An absence that cannot be read is treated as no absence: the task
 			// stays with the person it was given to, which is what happened
@@ -253,6 +248,24 @@ class TaskSubstitution {
 			return null;
 		}
 	}//end absenceOf()
+
+	/**
+	 * The current absence of a user, described; null when the user is not absent.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @throws Throwable When the absence cannot be read, for absenceOf() to log.
+	 *
+	 * @return array{id: string, start: string, end: string, replacement: string|null}|null The absence, or null.
+	 */
+	private function readAbsence(string $uid): ?array {
+		$data = $this->currentAbsence(uid: $uid);
+		if ($data === null) {
+			return null;
+		}
+
+		return $this->describeAbsence(data: $data, uid: $uid);
+	}//end readAbsence()
 
 	/**
 	 * The absence in effect for a user, or null.

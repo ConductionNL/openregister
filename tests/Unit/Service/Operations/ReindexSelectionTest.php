@@ -33,10 +33,15 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexProgress;
 use OCA\OpenRegister\Service\Operations\ReindexRefusedException;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
+use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
+use OCA\OpenRegister\Service\Operations\ObjectReextraction;
+use OCA\OpenRegister\Service\Operations\ReindexRunStore;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
@@ -50,9 +55,13 @@ use RuntimeException;
 
 #[CoversClass(ReindexSelectionService::class)]
 #[CoversClass(ReindexSelection::class)]
+#[UsesClass(ReindexScope::class)]
 #[CoversClass(ReindexProgress::class)]
 #[CoversClass(ReindexRefusedException::class)]
 #[UsesClass(SearchOptions::class)]
+#[UsesClass(ReindexRunStore::class)]
+#[UsesClass(ReindexRun::class)]
+#[UsesClass(ObjectReextraction::class)]
 #[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
 final class ReindexSelectionTest extends TestCase {
@@ -60,6 +69,8 @@ final class ReindexSelectionTest extends TestCase {
 	private ObjectOperationsInterface&MockObject $objects;
 
 	private TextExtractionServiceInterface&MockObject $extractor;
+
+	private ObjectTextReextractorInterface&MockObject $reextractor;
 
 	private ObjectFileRecordsInterface&MockObject $files;
 
@@ -72,6 +83,7 @@ final class ReindexSelectionTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->extractor = $this->createMock(TextExtractionServiceInterface::class);
+		$this->reextractor = $this->createMock(ObjectTextReextractorInterface::class);
 		$this->files = $this->createMock(ObjectFileRecordsInterface::class);
 		$this->config = $this->createMock(IAppConfig::class);
 		$this->jobs = $this->createMock(IJobList::class);
@@ -81,10 +93,8 @@ final class ReindexSelectionTest extends TestCase {
 	private function service(): ReindexSelectionService {
 		return new ReindexSelectionService(
 			$this->objects,
-			$this->extractor,
-			$this->files,
-			$this->config,
-			$this->jobs,
+			new ReindexRunStore($this->config, $this->jobs),
+			new ObjectReextraction($this->extractor, $this->files, $this->reextractor),
 			$this->users
 		);
 	}
@@ -236,8 +246,8 @@ final class ReindexSelectionTest extends TestCase {
 			return $this->entities(uuids: [$id])[0];
 		});
 		// Object 7 fails to extract; object 1 has two files, re-extracted with force.
-		$this->extractor->method('extractObject')->willReturnCallback(function (int $objectId, bool $forceReExtract): void {
-			$this->assertTrue($forceReExtract);
+		$this->extractor->expects($this->never())->method('extractObject');
+		$this->reextractor->method('reextractObject')->willReturnCallback(function (int $objectId): void {
 			if ($objectId === 7) {
 				throw new RuntimeException('the reader gave up');
 			}
@@ -251,7 +261,7 @@ final class ReindexSelectionTest extends TestCase {
 		});
 
 		$reports = [];
-		$progress = $this->service()->run(runKey: 'run1', actor: 'admin', onProgress: function (array $details) use (&$reports): void {
+		$progress = $this->service()->run(run: new ReindexRun(argument: ['run' => 'run1', 'actor' => 'admin']), onProgress: function (array $details) use (&$reports): void {
 			$reports[] = $details;
 		});
 
@@ -280,7 +290,7 @@ final class ReindexSelectionTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no longer stored');
-		$this->service()->run(runKey: 'gone', actor: 'admin', onProgress: static function (): void {
+		$this->service()->run(run: new ReindexRun(argument: ['run' => 'gone', 'actor' => 'admin']), onProgress: static function (): void {
 		});
 	}
 
@@ -292,17 +302,17 @@ final class ReindexSelectionTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no longer exists');
-		$this->service()->run(runKey: 'r', actor: 'gone', onProgress: static function (): void {
+		$this->service()->run(run: new ReindexRun(argument: ['run' => 'r', 'actor' => 'gone']), onProgress: static function (): void {
 		});
 	}
 
 	public function testAStoredSelectionReadsBackAsTheSameSelection(): void {
-		$selection = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 7, filters: ['a' => 'b']);
+		$selection = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 7), filters: ['a' => 'b']);
 		$this->assertEquals($selection, ReindexSelection::fromArray(stored: $selection->toArray()));
 
 		$this->assertSame(['a' => 'b', '@self' => ['register' => 3, 'schema' => 7]], $selection->query());
 		$this->assertSame(['@self' => ['register' => 3, 'schema' => 7]], $selection->scope());
-		$paged = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, registerId: 3, schemaId: 7, filters: ['_limit' => 5, '_extend' => ['x'], '@self' => ['owner' => 'bea', 'register' => 9]]);
+		$paged = new ReindexSelection(kind: ReindexSelection::KIND_FILTER, scope: new ReindexScope(registerId: 3, schemaId: 7), filters: ['_limit' => 5, '_extend' => ['x'], '@self' => ['owner' => 'bea', 'register' => 9]]);
 		$this->assertSame(['@self' => ['owner' => 'bea', 'register' => 3, 'schema' => 7]], $paged->query());
 		$ids = new ReindexSelection(kind: ReindexSelection::KIND_IDS, ids: ['x']);
 		$this->assertSame([], $ids->query());

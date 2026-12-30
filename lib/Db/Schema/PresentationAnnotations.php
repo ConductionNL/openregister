@@ -55,6 +55,17 @@ final class PresentationAnnotations {
 			return [];
 		}
 
+		return $this->lensEntries(lenses: $lenses);
+	}//end lenses()
+
+	/**
+	 * Every complete lens of a declared lens map, keyed by property name.
+	 *
+	 * @param array $lenses The declared lens map.
+	 *
+	 * @return array<string, array{through: string, property: string, label?: string}>
+	 */
+	private function lensEntries(array $lenses): array {
 		$declared = [];
 		foreach ($lenses as $name => $spec) {
 			$entry = $this->lensEntry(name: (string)$name, spec: $spec);
@@ -64,7 +75,7 @@ final class PresentationAnnotations {
 		}
 
 		return $declared;
-	}//end lenses()
+	}//end lensEntries()
 
 	/**
 	 * One declared lens, or null when it is nameless or half a lens.

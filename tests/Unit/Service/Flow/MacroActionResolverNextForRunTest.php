@@ -18,17 +18,17 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\MacroActionResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\MacroActionResolver
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNextHint
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\MacroActionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNextHint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MacroActionResolverNextForRunTest extends TestCase {
 
 	private const TRIGGER = ['id' => 't', 'type' => 'openregister.trigger-manual', 'config' => ['next' => 'next']];

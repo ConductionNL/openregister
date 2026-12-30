@@ -73,17 +73,7 @@ class RetentionMagicSources {
 	public function all(): array {
 		$sources   = [];
 		$registers = $this->registers();
-		// One read for every schema magicTableSource() finds below. A failing bulk
-		// read leaves each schema to its own find(), as before the preload: one
-		// unreadable schema skips its pair, it does not fail the whole scan.
-		try {
-			$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
-		} catch (Exception $e) {
-			$this->logger->debug(
-				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
-				['app' => 'openregister']
-			);
-		}
+		$this->preloadSchemasOf(registers: $registers);
 
 		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {
@@ -98,6 +88,27 @@ class RetentionMagicSources {
 
 		return array_values($sources);
 	}//end all()
+
+	/**
+	 * Read every schema the registers name in one go, for magicTableSource() to find.
+	 *
+	 * A failing bulk read leaves each schema to its own find(), as before the
+	 * preload: one unreadable schema skips its pair, it does not fail the whole scan.
+	 *
+	 * @param array<int, mixed> $registers The registers.
+	 *
+	 * @return void
+	 */
+	private function preloadSchemasOf(array $registers): void {
+		try {
+			$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
+		} catch (Exception $e) {
+			$this->logger->debug(
+				'[RetentionRowScanner] Schema bulk read failed, reading each schema on its own: ' . $e->getMessage(),
+				['app' => 'openregister']
+			);
+		}
+	}//end preloadSchemasOf()
 
 	/**
 	 * The schema ids the registers name, each once.
@@ -200,7 +211,7 @@ class RetentionMagicSources {
 
 			$table = $this->tables->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		} catch (Exception $e) {
-			$this->skipPair(register: (string)$register->getId(), schema: $schemaId, error: $e);
+			$this->skipPair(pair: 'register #'.$register->getId().' schema #'.$schemaId, error: $e);
 			return null;
 		}
 
@@ -210,20 +221,14 @@ class RetentionMagicSources {
 	/**
 	 * Say that one (register, schema) pair is left out of the scan.
 	 *
-	 * @param string     $register The register id that was skipped.
-	 * @param string|int $schema   The schema id that was skipped.
-	 * @param Exception  $error    Why.
+	 * @param string    $pair  The pair that was skipped, as `register #<id> schema #<id>`.
+	 * @param Exception $error Why.
 	 *
 	 * @return void
 	 */
-	private function skipPair(string $register, string|int $schema, Exception $error): void {
+	private function skipPair(string $pair, Exception $error): void {
 		$this->logger->warning(
-			sprintf(
-				'[RetentionRowScanner] Skipping register #%s schema #%s in the retention scan: %s',
-				$register,
-				(string)$schema,
-				$error->getMessage()
-			),
+			sprintf('[RetentionRowScanner] Skipping %s in the retention scan: %s', $pair, $error->getMessage()),
 			['app' => 'openregister']
 		);
 	}//end skipPair()

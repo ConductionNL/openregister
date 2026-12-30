@@ -29,13 +29,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
-use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\AlwaysMatchRelease;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCP\IUser;
 use Throwable;
 
@@ -70,15 +68,13 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param RelationDecisionStores $stores    The relation store, the decision store and the transaction.
 	 * @param DecisionOwnership      $ownership The ownership rule.
 	 * @param ReviewPolicyResolver   $policies  The relation's policy.
-	 * @param CapacityPolicyReaderInterface|null $fileSettings The organisation's capacity policy (REQ-DKP-002); the shipped default without it.
-	 * @param AlwaysMatchOverrideInterface|null $alwaysMatches Who may release an always-rule match (REQ-RPD-001); unguarded without it.
+	 * @param RelationDecisionGuards $guards    The capacity policy and the always-match release rule, each optional.
 	 */
 	public function __construct(
 		private readonly RelationDecisionStores $stores,
 		private readonly DecisionOwnership $ownership,
 		private readonly ReviewPolicyResolver $policies,
-		private readonly ?CapacityPolicyReaderInterface $fileSettings=null,
-		private readonly ?AlwaysMatchOverrideInterface $alwaysMatches=null,
+		private readonly RelationDecisionGuards $guards=new RelationDecisionGuards(),
 	) {
 	}//end __construct()
 
@@ -91,11 +87,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * when anything changed a new decision object is recorded, superseding
 	 * the old one, and linked from the relation, all in one transaction.
 	 *
-	 * @param EntityRelation       $relation The relation.
+	 * @param EntityRelationInterface       $relation The relation.
 	 * @param array<string, mixed> $body     bases, skipAnonymization, capacity and decisionNote.
 	 * @param IUser                $actor    The reviewer.
 	 *
-	 * @return array{relation: EntityRelation, decision: Decision|null} The relation and its current decision.
+	 * @return array{relation: EntityRelationInterface, decision: Decision|null} The relation and its current decision.
 	 *
 	 * @throws DecisionOwnedException When the decision belongs to someone else, its record is missing, or another reviewer decided first.
 	 * @throws CustomValidationException When the body is malformed.
@@ -103,7 +99,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
-	public function decide(EntityRelation $relation, array $body, IUser $actor): array {
+	public function decide(EntityRelationInterface $relation, array $body, IUser $actor): array {
 		$given      = $this->givenOf(body: $body);
 		$linkedUuid = $relation->getDecisionUuid();
 		$current    = $this->stores->decisions->find(uuid: $linkedUuid);
@@ -158,11 +154,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @return CapacityPolicy
 	 */
 	private function capacityPolicy(): CapacityPolicy {
-		if ($this->fileSettings === null) {
+		if ($this->guards->fileSettings === null) {
 			return CapacityPolicy::fromStored(stored: null);
 		}
 
-		return $this->fileSettings->capacityPolicy();
+		return $this->guards->fileSettings->capacityPolicy();
 	}//end capacityPolicy()
 
 	/**
@@ -191,7 +187,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionRun   $run   The decide pass, its relation replaced by each write.
 	 * @param GivenDecision $given What the body gives.
 	 *
-	 * @return array{relation: EntityRelation, decision: Decision|null} The relation and its current decision.
+	 * @return array{relation: EntityRelationInterface, decision: Decision|null} The relation and its current decision.
 	 *
 	 * @throws DecisionOwnedException When another reviewer linked a first decision first.
 	 */
@@ -225,8 +221,6 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 		$before = [$run->relation->getBases(), $run->relation->getSkipAnonymization()];
 		// The relation store's one implementation writes the row it is given and returns the stored row.
 		// Positional: the Files mapper interface names the first parameter `$edit`, the port `$relation`.
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-		/** @var EntityRelation $updated */
 		$updated       = $this->stores->relationMapper->updateDecisionMetadata($run->relation, $given->fields, $run->actor);
 		$run->relation = $updated;
 		if ($this->changedVerdict(run: $run, before: $before) === false && $this->isNewDecision(current: $run->current, given: $given) === false) {
@@ -248,13 +242,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param DecisionRun $run      The decide pass.
 	 * @param Decision    $decision The decision just recorded.
 	 *
-	 * @return EntityRelation The relation as stored with the new link.
+	 * @return EntityRelationInterface The relation as stored with the new link.
 	 *
 	 * @throws DecisionConflictException When another reviewer linked a first decision first.
 	 */
-	private function linkNew(DecisionRun $run, Decision $decision): EntityRelation {
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-		/** @var EntityRelation $linked */
+	private function linkNew(DecisionRun $run, Decision $decision): EntityRelationInterface {
 		$linked = $this->stores->relationMapper->linkDecision(
 			relation: $run->relation,
 			decisionUuid: (string)$decision->getUuid(),
@@ -345,11 +337,12 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
 	 */
 	private function assertMayOverridePolicy(DecisionRun $run, GivenDecision $given): void {
-		if ($this->alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {
+		$alwaysMatches = $this->guards->alwaysMatches;
+		if ($alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {
 			return;
 		}
 
-		$refusal = $this->alwaysMatches->refusal(
+		$refusal = $alwaysMatches->refusal(
 			release: new AlwaysMatchRelease(policyMatch: $run->relation->getPolicyMatch(), fields: $given->fields, note: $given->note),
 			actorId: $run->actor->getUID(),
 			policy: $this->policies->forRelation(relation: $run->relation)['policy']
@@ -408,11 +401,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	/**
 	 * The verdict a relation's state expresses.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 *
 	 * @return string `release` when it is skipped from the anonymise pass, else `redact`.
 	 */
-	private function verdictOf(EntityRelation $relation): string {
+	private function verdictOf(EntityRelationInterface $relation): string {
 		if ($relation->getSkipAnonymization() === true) {
 			return self::VERDICT_RELEASE;
 		}

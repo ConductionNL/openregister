@@ -38,26 +38,27 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Validation windows, result paging, route scope, rendered uuids, publish requests, object targets and magic mapping.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ValidationWindow
- * @covers \OCA\OpenRegister\Controller\Support\ResultWindow
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
- * @covers \OCA\OpenRegister\Controller\Support\RenderedObjectUuids
- * @covers \OCA\OpenRegister\Controller\Support\ConfigPublishRequest
- * @covers \OCA\OpenRegister\Controller\Support\ObjectTarget
- * @covers \OCA\OpenRegister\Controller\Support\MagicMappedTable
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRequestParams
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ValidationWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ResultWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsRouteScope::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RenderedObjectUuids::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigPublishRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MagicMappedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ControllerSupportWindowsDirectTest extends TestCase {
 	private const UUID_A = '0f8fad5b-d9cb-469f-a165-70867728950e';
 	private const UUID_B = '7c9e6679-7425-40de-944b-e07fc1f90ae7';

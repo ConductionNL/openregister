@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Service\JsonLd\JsonLdMappingValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A valid block has no errors; each bad part gives its own error, in a fixed order.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdMappingValidator
- * @uses   \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdMappingValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 final class JsonLdMappingValidatorTest extends TestCase {
 
 	/**
@@ -88,4 +89,20 @@ final class JsonLdMappingValidatorTest extends TestCase {
 			JsonLdMappingValidator::errors(jsonld: ['properties' => 'https://schema.org/name'])
 		);
 	}//end testPropertiesMustBeAnObject()
+
+	/**
+	 * An empty @vocab is refused, and a bare term does not resolve against it.
+	 *
+	 * @return void
+	 */
+	public function testEmptyVocabResolvesNoBareTerm(): void {
+		$this->assertSame(
+			[
+				'@vocab must be an absolute IRI',
+				'type must be an absolute IRI or a term resolvable against @vocab',
+				'properties.name must be an absolute IRI or a term resolvable against @vocab',
+			],
+			JsonLdMappingValidator::errors(jsonld: ['@vocab' => '', 'type' => 'Person', 'properties' => ['name' => 'name', 'id' => 'https://schema.org/identifier']])
+		);
+	}//end testEmptyVocabResolvesNoBareTerm()
 }//end class

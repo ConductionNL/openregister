@@ -12,11 +12,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 
 	/**
@@ -25,16 +27,14 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	 * @return ObjectSearchResultFormatter
 	 */
 	private function formatter(): ObjectSearchResultFormatter {
-		$args = [];
-		foreach ((new \ReflectionClass(ObjectSearchResultFormatter::class))->getConstructor()->getParameters() as $parameter) {
-			if ($parameter->isOptional() === true) {
-				break;
-			}
-
-			$args[] = $this->createMock((string)$parameter->getType());
-		}
-
-		return new ObjectSearchResultFormatter(...$args);
+		return new ObjectSearchResultFormatter(
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks(
+				$this->createMock(\OCP\IURLGenerator::class),
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class),
+				new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()
+			),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)
+		);
 	}//end formatter()
 
 	/**

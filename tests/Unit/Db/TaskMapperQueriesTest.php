@@ -39,23 +39,24 @@ use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mapper's builder code paths.
- *
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TaskMapperQueriesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -215,6 +216,27 @@ class TaskMapperQueriesTest extends TestCase {
 		$this->assertTrue($this->saw('expr.eq', 'run_uuid'));
 		$this->assertTrue($this->saw('expr.eq', 'is_terminal'));
 	}//end testFindOpenByRunUuidSelectsByRunAndOpenness()
+
+	/**
+	 * The kind read selects by kind AND openness, oldest first, and is bounded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function testFindOpenByKindSelectsByKindAndOpennessBoundedAndOrdered(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));
+		$open   = $mapper->findOpenByKind(kind: 'mandate-decision', limit: 50);
+		$this->assertCount(1, $open);
+		$this->assertTrue($this->saw('expr.eq', 'kind'));
+		$this->assertTrue($this->saw('expr.eq', 'is_terminal'));
+		$this->assertTrue($this->saw('orderBy', 'id'));
+		$this->assertTrue($this->saw('setMaxResults', 50));
+
+		// The limit is floored at one, never zero or negative.
+		(new TaskMapper(db: $this->connectionWith(rows: [])))->findOpenByKind(kind: 'mandate-decision', limit: 0);
+		$this->assertTrue($this->saw('setMaxResults', 1));
+	}//end testFindOpenByKindSelectsByKindAndOpennessBoundedAndOrdered()
 
 	/**
 	 * The two routing reads: open counts and latest assignment per uid, and

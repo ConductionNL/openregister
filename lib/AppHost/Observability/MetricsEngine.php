@@ -44,11 +44,18 @@ class MetricsEngine {
 	 * @var MetricSampleCache
 	 */
 	private readonly MetricSampleCache $sampleCache;
+
+	/**
+	 * Renders the samples as Prometheus text; stateless, so the engine builds its own.
+	 *
+	 * @var PrometheusRenderer
+	 */
+	private readonly PrometheusRenderer $renderer;
+
 	/**
 	 * Constructor.
 	 *
 	 * @param MetricSources      $sources  One source per declarative metric kind.
-	 * @param PrometheusRenderer $renderer Text renderer.
 	 * @param MetricsRuntime     $runtime  App versions, cache and NC version.
 	 * @param LoggerInterface    $logger   PSR logger.
 	 * @param HealthCheckExecutor|null $health Runs the health checks for an app whose
@@ -56,12 +63,12 @@ class MetricsEngine {
 	 */
 	public function __construct(
 		private readonly MetricSources $sources,
-		private readonly PrometheusRenderer $renderer,
 		private readonly MetricsRuntime $runtime,
 		private readonly LoggerInterface $logger,
 		private readonly ?HealthCheckExecutor $health = null,
 	) {
 		$this->sampleCache = new MetricSampleCache();
+		$this->renderer    = new PrometheusRenderer();
 	}//end __construct()
 
 	/**
@@ -76,25 +83,45 @@ class MetricsEngine {
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
-		$rendered = [];
-		foreach ($samples as $sample) {
-			$rendered[$sample->name] = true;
-		}
-
+		$collected = [];
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
-				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
-				if (isset($rendered[$sample->name]) === true) {
-					continue;
-				}
-
-				$rendered[$sample->name] = true;
-				$samples[] = $sample;
+				$collected[] = $sample;
 			}
 		}
 
+		$samples = array_merge($samples, self::newFamilies(known: $samples, candidates: $collected));
 		return $this->renderer->render(appId: $manifest->appId, samples: $samples);
 	}//end render()
+
+	/**
+	 * The candidates whose family is not rendered yet, the first of each family only.
+	 *
+	 * A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
+	 *
+	 * @param MetricSample[] $known      The samples already rendered.
+	 * @param MetricSample[] $candidates The samples to add.
+	 *
+	 * @return MetricSample[]
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	private static function newFamilies(array $known, array $candidates): array {
+		$rendered = [];
+		foreach ($known as $sample) {
+			$rendered[$sample->name] = true;
+		}
+
+		$added = [];
+		foreach ($candidates as $sample) {
+			if (isset($rendered[$sample->name]) === false) {
+				$rendered[$sample->name] = true;
+				$added[] = $sample;
+			}
+		}
+
+		return $added;
+	}//end newFamilies()
 
 	/**
 	 * Collect one descriptor, honouring cacheTtl.

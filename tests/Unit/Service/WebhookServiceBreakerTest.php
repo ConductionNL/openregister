@@ -39,6 +39,8 @@ use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\DependencyBreaker;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
@@ -48,38 +50,41 @@ use OCA\OpenRegister\Service\WebhookStores;
 use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
 
 require_once __DIR__ . '/Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @uses   \OCA\OpenRegister\Service\WebhookDeliveryRecorder
- * @uses   \OCA\OpenRegister\Service\WebhookDeliveryAttempt
- * @uses   \OCA\OpenRegister\Service\WebhookDelivery
- * @uses   \OCA\OpenRegister\Service\WebhookEvent
- * @uses   \OCA\OpenRegister\Service\WebhookStores
- * @uses   \OCA\OpenRegister\Service\WebhookDispatchServices
- * @uses   \OCA\OpenRegister\Service\WebhookRequestOptions
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses   \OCA\OpenRegister\Db\Webhook
- * @uses   \OCA\OpenRegister\Db\WebhookLog
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses \OCA\OpenRegister\Db\Support\SealedSecret
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDispatchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookRequestOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class WebhookServiceBreakerTest extends TestCase {
 
 	private const KEY = 'webhook:93.184.216.34';
@@ -103,7 +108,7 @@ class WebhookServiceBreakerTest extends TestCase {
 		parent::setUp();
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
-		$this->breaker = new CircuitBreaker(cache: new FakeMemcache(), thresholds: new BreakerThresholds(), clock: $clock, logger: new NullLogger(), shared: true);
+		$this->breaker = new CircuitBreaker(store: new BreakerStore(cache: new FakeMemcache(), shared: true), thresholds: new BreakerThresholds(), clock: $clock, reporting: new BreakerReporting(logger: new NullLogger()));
 	}
 
 	private function service(): WebhookService {

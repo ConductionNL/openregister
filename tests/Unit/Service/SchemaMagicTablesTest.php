@@ -32,7 +32,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCA\OpenRegister\Service\SchemaDefinitionMappers;
 use OCA\OpenRegister\Service\SchemaDeletionStores;
+use OCA\OpenRegister\Service\SchemaObjectPorts;
 use OCA\OpenRegister\Service\SchemaMagicTables;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -45,6 +47,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Schema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 class SchemaMagicTablesTest extends TestCase {
 
 	private ObjectTablesInterface&MockObject $tables;
@@ -63,11 +67,8 @@ class SchemaMagicTablesTest extends TestCase {
 
 		return new SchemaMagicTables(
 			new SchemaDeletionStores(
-				$this->tables,
-				$this->reader,
-				$this->createMock(ObjectAccessInterface::class),
-				$this->registers,
-				$this->createMock(SchemaMapperInterface::class),
+				new SchemaObjectPorts($this->tables, $this->reader, $this->createMock(ObjectAccessInterface::class)),
+				new SchemaDefinitionMappers($this->registers, $this->createMock(SchemaMapperInterface::class)),
 				$this->createMock(AuditTrailMapper::class)
 			),
 			$this->logger

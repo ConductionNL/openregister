@@ -31,22 +31,22 @@ use OCA\OpenRegister\Db\QueryPage;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\BulkJobMapper
- * @covers \OCA\OpenRegister\Db\BulkJobMemberMapper
- * @uses \OCA\OpenRegister\Db\BulkJob
- * @uses \OCA\OpenRegister\Db\BulkJobMember
- * @uses \OCA\OpenRegister\Db\IdCursor
- * @uses \OCA\OpenRegister\Db\OutcomeFilter
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\BulkJobMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\BulkJobMemberMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OutcomeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class BulkJobMappersMigratedTest extends TestCase {
 
 	private BulkJobMapper $jobs;
@@ -144,9 +144,9 @@ class BulkJobMappersMigratedTest extends TestCase {
 		$this->job(startedBy: 'ines', state: BulkJob::STATE_RUNNING, action: 'c');
 		$this->job(startedBy: 'ines', state: BulkJob::STATE_COMPLETED, action: 'd');
 
-		$this->assertSame(['d', 'c', 'a'], self::actions($this->jobs->findByActor(startedBy: 'ines')));
-		$this->assertSame(['d', 'a'], self::actions($this->jobs->findByActor(startedBy: 'ines', state: BulkJob::STATE_COMPLETED)));
-		$this->assertSame(['c'], self::actions($this->jobs->findByActor(startedBy: 'ines', limit: 1, offset: 1)));
+		$this->assertSame(['d', 'c', 'a'], self::actions($this->jobs->findJobsOf(startedBy: 'ines', query: new ListQuery(limit: ListQuery::UNBOUNDED))));
+		$this->assertSame(['d', 'a'], self::actions($this->jobs->findJobsOf(startedBy: 'ines', query: new ListQuery(limit: ListQuery::UNBOUNDED, filters: ['state' => BulkJob::STATE_COMPLETED]))));
+		$this->assertSame(['c'], self::actions($this->jobs->findJobsOf(startedBy: 'ines', query: new ListQuery(limit: 1, offset: 1))));
 		$this->assertSame(['d', 'c', 'b', 'a'], self::actions($this->jobs->findJobs(query: new ListQuery(limit: ListQuery::UNBOUNDED))));
 		$this->assertSame(['c', 'b'], self::actions($this->jobs->findJobs(query: new ListQuery(limit: 10, filters: ['state' => BulkJob::STATE_RUNNING]))));
 

@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Middleware;
 use Exception;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface;
+use OCA\OpenRegister\Middleware\Support\RequestMetricsRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -56,18 +55,16 @@ class RequestMetricsMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest               $request  The request.
+	 * @param RequestMetricsRequest   $request  The request and the signed-in user it is logged with.
 	 * @param RequestMetricsInterface $recorder The request metrics.
-	 * @param ITimeFactory           $time     The clock.
-	 * @param LoggerInterface        $logger   The logger.
-	 * @param IUserSession|null      $session  The signed-in user, for the request log entry.
+	 * @param ITimeFactory            $time     The clock.
+	 * @param LoggerInterface         $logger   The logger.
 	 */
 	public function __construct(
-		private readonly IRequest $request,
+		private readonly RequestMetricsRequest $request,
 		private readonly RequestMetricsInterface $recorder,
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
-		private readonly ?IUserSession $session = null,
 	) {
 	}//end __construct()
 
@@ -106,7 +103,7 @@ class RequestMetricsMiddleware extends Middleware {
 	private function recordMetric(string $route, array $answer): void {
 		try {
 			$this->recorder->record(
-				method: $this->request->getMethod(),
+				method: $this->request->method(),
 				route: $route,
 				status: $answer['status_code'],
 				durationMs: $answer['duration_ms']
@@ -128,52 +125,12 @@ class RequestMetricsMiddleware extends Middleware {
 	 */
 	private function logAnswer(array $answer): void {
 		try {
-			$context = [...$this->requestContext(), ...$answer];
+			$context = [...$this->request->context(), ...$answer];
 			$this->logger->info('[OpenRegister] {method} {path} answered {status_code} in {duration_ms} ms', $context);
 		} catch (Throwable $e) {
 			$this->logger->debug('[Observability] request log entry not written: '.$e->getMessage());
 		}
 	}//end logAnswer()
-
-	/**
-	 * The structured fields of the request, the same on its answer and on its error entry.
-	 *
-	 * `request_id` is Nextcloud's request id, which Nextcloud also writes as `reqId` on every
-	 * other log entry of the request, so all entries of one request correlate. Only the route's
-	 * `register` and `schema` parameters are taken from the request: never its body, query
-	 * values or object data, so no personal data reaches the log.
-	 *
-	 * @return array{request_id: string, user: string|null, method: string, path: string, register: string|null, schema: string|null}
-	 *
-	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
-	 */
-	private function requestContext(): array {
-		$path = (string) parse_url((string) $this->request->getRequestUri(), PHP_URL_PATH);
-
-		return [
-			'request_id' => (string) $this->request->getId(),
-			'user' => $this->session?->getUser()?->getUID(),
-			'method' => (string) $this->request->getMethod(),
-			'path' => $path,
-			'register' => self::scalarParam(value: $this->request->getParam('register')),
-			'schema' => self::scalarParam(value: $this->request->getParam('schema')),
-		];
-	}//end requestContext()
-
-	/**
-	 * A route parameter as a string of at most 64 characters, or null when absent or not scalar.
-	 *
-	 * @param mixed $value The parameter.
-	 *
-	 * @return string|null
-	 */
-	private static function scalarParam(mixed $value): ?string {
-		if (is_scalar($value) === false || (string) $value === '') {
-			return null;
-		}
-
-		return substr((string) $value, 0, 64);
-	}//end scalarParam()
 
 	/**
 	 * Count the exception by type and rethrow it.
@@ -243,7 +200,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
 	 */
 	private function errorContext(string $action, Exception $exception): array {
-		$request = $this->requestContext();
+		$request = $this->request->context();
 
 		return [
 			...$request,
@@ -345,8 +302,8 @@ class RequestMetricsMiddleware extends Middleware {
 	 * @return string
 	 */
 	private function routeOf($controller, string $methodName): string {
-		$route = $this->request->getParam('_route');
-		if (is_string($route) === true && str_starts_with($route, self::ROUTE_PREFIX) === true) {
+		$route = $this->request->routeName();
+		if ($route !== null && str_starts_with($route, self::ROUTE_PREFIX) === true) {
 			return substr($route, strlen(self::ROUTE_PREFIX));
 		}
 

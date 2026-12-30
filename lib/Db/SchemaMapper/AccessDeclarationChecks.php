@@ -65,7 +65,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When a property audits a reveal it cannot restrict.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function checkRevealAudit(Schema $schema): void {
 		$offenders = array_filter($schema->getProperties(), fn (mixed $config): bool => $this->auditsWithoutRead(config: $config));
@@ -188,7 +188,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration names no usable property.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function checkOrganisation(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: OrganisationAnnotation::ANNOTATION);
@@ -217,7 +217,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function checkBreakGlass(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: BreakGlassDeclaration::ANNOTATION);
@@ -244,7 +244,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function checkRelationshipGrants(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: RelationshipGrantDeclaration::ANNOTATION);
@@ -278,10 +278,7 @@ final class AccessDeclarationChecks {
 			return;
 		}
 
-		$errors = (new ConfidentialityAnnotationValidator())->validate(
-			block: $annotation->value(),
-			properties: $schema->getProperties()
-		);
+		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $annotation->value(), properties: $schema->getProperties());
 		if ($errors === []) {
 			return;
 		}

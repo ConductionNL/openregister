@@ -30,15 +30,16 @@ use OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Config\BundleCrossingGuard
- * @uses   \OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Config\BundleCrossingGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class)]
 class BundleCrossingGuardTest extends TestCase {
 
 	private const MARKED = ['read' => [['group' => 'public', 'crossOrganisation' => true]]];

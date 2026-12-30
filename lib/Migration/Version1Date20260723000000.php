@@ -88,7 +88,7 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 
 		// Registers and schemas: (organisation, slug) -> (organisation, application, slug).
 		foreach (array_keys(self::SLUG_INDEXES) as $tableName) {
-			$this->widenSlugUniqueIndex(schema: $schema, output: $output, tableName: $tableName);
+			$this->widenSlugUniqueIndex(output: $output, target: ['schema' => $schema, 'table' => $tableName]);
 		}
 
 		return $schema;
@@ -101,37 +101,42 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 	 * columns exist. Drops the old index only when present, and adds the new one
 	 * only when absent, so re-runs and partially-applied states converge safely.
 	 *
-	 * @param ISchemaWrapper $schema The schema wrapper.
-	 * @param IOutput $output Migration output.
-	 * @param string $tableName The table to alter; SLUG_INDEXES names its old and new index.
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The schema wrapper (`schema`) and the table to alter (`table`); SLUG_INDEXES
+	 *                                     names its old and new index.
+	 *
+	 * @psalm-param array{schema: ISchemaWrapper, table: string} $target
 	 *
 	 * @return void
 	 */
-	private function widenSlugUniqueIndex(
-		ISchemaWrapper $schema,
-		IOutput $output,
-		string $tableName,
-	): void {
+	private function widenSlugUniqueIndex(IOutput $output, array $target): void {
+		[$schema, $tableName] = [$target['schema'], $target['table']];
 		if ($schema->hasTable($tableName) === false) {
 			return;
 		}
 
-		[$oldIndexName, $newIndexName] = self::SLUG_INDEXES[$tableName];
-
 		$table = $schema->getTable($tableName);
-
 		// Need all three columns to build the wider key.
-		if ($table->hasColumn('organisation') === false
-			|| $table->hasColumn('application') === false
-			|| $table->hasColumn('slug') === false
-		) {
-			$output->warning(
-				"Cannot widen slug-uniqueness on {$tableName}: organisation, application or slug column missing"
-			);
+		if ($this->hasSlugKeyColumns(table: $table) === false) {
+			$output->warning("Cannot widen slug-uniqueness on {$tableName}: organisation, application or slug column missing");
 			return;
 		}
 
-		// Drop the narrow (organisation, slug) index if it is still present.
+		$this->swapSlugIndex(output: $output, target: ['table' => $table, 'name' => $tableName]);
+	}//end widenSlugUniqueIndex()
+
+	/**
+	 * Drop the narrow (organisation, slug) index when present and add the wider one when absent.
+	 *
+	 * @param IOutput              $output Migration output.
+	 * @param array<string, mixed> $target The table to alter (`table`) and its name (`name`); SLUG_INDEXES names its
+	 *                                     old and new index.
+	 *
+	 * @return void
+	 */
+	private function swapSlugIndex(IOutput $output, array $target): void {
+		[$table, $tableName]           = [$target['table'], $target['name']];
+		[$oldIndexName, $newIndexName] = self::SLUG_INDEXES[$tableName];
 		if ($table->hasIndex($oldIndexName) === true) {
 			$table->dropIndex($oldIndexName);
 			$output->info("Dropped narrow unique index {$oldIndexName} on {$tableName}");
@@ -142,5 +147,24 @@ class Version1Date20260723000000 extends SimpleMigrationStep {
 			$table->addUniqueIndex(['organisation', 'application', 'slug'], $newIndexName);
 			$output->info("Added unique index {$newIndexName} on (organisation, application, slug) for {$tableName}");
 		}
-	}//end widenSlugUniqueIndex()
+	}//end swapSlugIndex()
+
+	/**
+	 * Whether the table has organisation, application and slug, the columns of the wider key.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table The table (ITable or Doctrine Table).
+	 *
+	 * @return bool True when all three columns are there.
+	 */
+	private function hasSlugKeyColumns(object $table): bool {
+		foreach (['organisation', 'application', 'slug'] as $column) {
+			if ($table->hasColumn($column) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end hasSlugKeyColumns()
 }//end class

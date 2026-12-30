@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +34,9 @@ use PHPUnit\Framework\TestCase;
  * One fixed plan: stages whose children cover every combination of active,
  * required, optional, terminal and repeated rows. The answers were recorded
  * from the code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses   \OCA\OpenRegister\Db\CaseItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
 class CasePlanTreeGoldenTest extends TestCase {
 
 	/**

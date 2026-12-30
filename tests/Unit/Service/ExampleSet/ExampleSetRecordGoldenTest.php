@@ -30,16 +30,16 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart;
 use OCA\OpenRegister\Service\ExampleSet\FragmentPart;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
 class ExampleSetRecordGoldenTest extends TestCase {
 	/**
 	 * What is stored, by case: a record with a malformed entry in every part, nothing, text that is no JSON, JSON

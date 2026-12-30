@@ -283,30 +283,15 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * @throws RuntimeException         When the right side is empty and `refuseEmptyRight` is true.
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-item-aggregation/spec.md
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
 		$this->validateConfig(config: $config);
 
 		[$left, $rightKeys, $rightCount] = $this->sides(items: $call->items, config: $config);
-		$this->refuseEmptyRight(config: $config, rightCount: $rightCount, leftCount: count($left));
-		$emit    = (string)($config['emit'] ?? 'unmatched');
-		$mark    = self::orDefault(value: ($config['matchedField'] ?? ''), default: 'matched');
-		$leftKey = trim((string)$config['leftKey']);
-		$out     = [];
-		foreach ($left as $index => $json) {
-			$matched = isset($rightKeys[self::keyOf(json: $json, path: $leftKey) ?? "\0none"]);
-			if ($emit === 'all') {
-				$json[$mark] = $matched;
-			}
-
-			if ($emit === 'all' || ($emit === 'matched') === $matched) {
-				$out[] = FlowItems::item(json: $json, options: new FlowItemOptions(fromItemIndex: $index));
-			}
-		}
-
-		return $out;
+		$this->refuseEmptyRight(config: $config, counts: ['left' => count($left), 'right' => $rightCount]);
+		return $this->emitted(left: $left, plan: self::emitPlan(config: $config, rightKeys: $rightKeys));
 	}//end execute()
 
 	/**
@@ -316,18 +301,17 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * what a source still has, that reads as "the source lost everything", which
 	 * is far more often a read that returned nothing than the truth.
 	 *
-	 * @param array $config     The validated configuration.
-	 * @param int   $rightCount The number of right items.
-	 * @param int   $leftCount  The number of left items.
+	 * @param array                        $config The validated configuration.
+	 * @param array{left: int, right: int} $counts The number of left items and of right items.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When the right side is empty and `refuseEmptyRight` is true.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
-	private function refuseEmptyRight(array $config, int $rightCount, int $leftCount): void {
-		if ($rightCount > 0 || ($config['refuseEmptyRight'] ?? false) !== true) {
+	private function refuseEmptyRight(array $config, array $counts): void {
+		if ($counts['right'] > 0 || ($config['refuseEmptyRight'] ?? false) !== true) {
 			return;
 		}
 
@@ -335,7 +319,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 			$this->l10n->t(
 				'The anti-join refused to run: no right item (side field "%1$s" = "%2$s") arrived, '
 					. 'so all %3$d left items would count as missing. Check the step that reads the right side.',
-				[self::orDefault(value: ($config['sideField'] ?? ''), default: 'branch'), (string)$config['rightValue'], $leftCount]
+				[self::orDefault(value: ($config['sideField'] ?? ''), default: 'branch'), (string)$config['rightValue'], $counts['left']]
 			)
 		);
 	}//end refuseEmptyRight()
@@ -349,30 +333,96 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 * @return array{0: array<int, array>, 1: array<string, true>, 2: int} The left records, the right keys and the right count.
 	 */
 	private function sides(array $items, array $config): array {
-		$sideField  = trim((string)($config['sideField'] ?? ''));
-		$rightValue = (string)$config['rightValue'];
-		$rightKey   = self::orDefault(value: ($config['rightKey'] ?? ''), default: trim((string)$config['leftKey']));
-		$left       = [];
-		$rightKeys  = [];
-		$rightCount = 0;
+		$left  = [];
+		$right = [];
 		foreach (array_values($items) as $index => $item) {
 			$json = (array)($item[FlowItems::JSON] ?? []);
-			$side = self::sideOf(item: (array)$item, sideField: $sideField);
-			if (is_scalar($side) === true && (string)$side === $rightValue) {
-				$rightCount++;
-				$key = self::keyOf(json: $json, path: $rightKey);
-				if ($key !== null) {
-					$rightKeys[$key] = true;
-				}
-
+			if (self::isRight(item: (array)$item, config: $config) === true) {
+				$right[] = $json;
 				continue;
 			}
 
 			$left[$index] = $json;
 		}
 
-		return [$left, $rightKeys, $rightCount];
+		return [$left, self::rightKeys(right: $right, config: $config), count($right)];
 	}//end sides()
+
+	/**
+	 * Whether an item belongs to the right side.
+	 *
+	 * @param array<string, mixed> $item   The item.
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return bool True when its side value is the configured right value.
+	 */
+	private static function isRight(array $item, array $config): bool {
+		$side = self::sideOf(item: $item, sideField: trim((string)($config['sideField'] ?? '')));
+		return is_scalar($side) === true && (string)$side === (string)$config['rightValue'];
+	}//end isRight()
+
+	/**
+	 * The join keys the right side carries, as a set.
+	 *
+	 * @param array<int, array<string, mixed>> $right  The right-side items' JSON.
+	 * @param array<string, mixed>             $config The step configuration.
+	 *
+	 * @return array<string, true> The keys.
+	 */
+	private static function rightKeys(array $right, array $config): array {
+		$rightKey = self::orDefault(value: ($config['rightKey'] ?? ''), default: trim((string)$config['leftKey']));
+		$keys     = [];
+		foreach ($right as $json) {
+			$key = self::keyOf(json: $json, path: $rightKey);
+			if ($key !== null) {
+				$keys[$key] = true;
+			}
+		}
+
+		return $keys;
+	}//end rightKeys()
+
+	/**
+	 * What to emit and how to mark it.
+	 *
+	 * @param array<string, mixed> $config    The step configuration.
+	 * @param array<string, true>  $rightKeys The join keys of the right side.
+	 *
+	 * @return array{emit: string, mark: string, leftKey: string, rightKeys: array<string, true>} The plan.
+	 */
+	private static function emitPlan(array $config, array $rightKeys): array {
+		return [
+			'emit'      => (string)($config['emit'] ?? 'unmatched'),
+			'mark'      => self::orDefault(value: ($config['matchedField'] ?? ''), default: 'matched'),
+			'leftKey'   => trim((string)$config['leftKey']),
+			'rightKeys' => $rightKeys,
+		];
+	}//end emitPlan()
+
+	/**
+	 * The left items the plan emits: the unmatched, the matched, or all of them marked.
+	 *
+	 * @param array<int, array<string, mixed>>                                                  $left The left-side items' JSON, by input index.
+	 * @param array{emit: string, mark: string, leftKey: string, rightKeys: array<string, true>} $plan What to emit.
+	 *
+	 * @return array<int, array<string, mixed>> The output items.
+	 */
+	private function emitted(array $left, array $plan): array {
+		$emit = $plan['emit'];
+		$out  = [];
+		foreach ($left as $index => $json) {
+			$matched = isset($plan['rightKeys'][self::keyOf(json: $json, path: $plan['leftKey']) ?? "\0none"]);
+			if ($emit === 'all') {
+				$json[$plan['mark']] = $matched;
+			}
+
+			if ($emit === 'all' || ($emit === 'matched') === $matched) {
+				$out[] = FlowItems::item(json: $json, options: new FlowItemOptions(fromItemIndex: $index));
+			}
+		}
+
+		return $out;
+	}//end emitted()
 
 	/**
 	 * The side an item is on: its side field, or, without one, the branch it
@@ -383,7 +433,7 @@ class AntiJoinNode extends LogicNodeBase implements IFlowNode, AntiJoinNodeInter
 	 *
 	 * @return mixed The side.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	private static function sideOf(array $item, string $sideField): mixed {
 		if ($sideField === '') {

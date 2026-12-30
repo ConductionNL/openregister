@@ -117,7 +117,7 @@ class LogServiceTest extends TestCase {
 		$object = $this->createObjectEntity(42, '1', '2');
 		$object->setUuid('obj-uuid-42');
 
-		$this->objectEntityMapper->method('findAcrossAllSources')->willReturn(['object' => $object]);
+		$this->objectEntityMapper->method('findAcross')->willReturn(['object' => $object]);
 		$this->registerMapper->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Not found'));
 
 		$this->auditTrailMapper->expects($this->once())
@@ -134,7 +134,7 @@ class LogServiceTest extends TestCase {
 		// Only a register or schema that is gone drops the scope; another failure must
 		// not fall back to the cross-table lookup, where another schema's slug could win.
 		$this->registerMapper->method('find')->willThrowException(new \RuntimeException('database gone'));
-		$this->objectEntityMapper->expects($this->never())->method('findAcrossAllSources');
+		$this->objectEntityMapper->expects($this->never())->method('findAcross');
 
 		$this->expectException(\RuntimeException::class);
 		$this->service->getLogs('1', '2', 'hello-world');
@@ -148,7 +148,7 @@ class LogServiceTest extends TestCase {
 		$schema = $this->createSchema(2);
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('find')->willReturn($schema);
-		$this->objectEntityMapper->expects($this->never())->method('findAcrossAllSources');
+		$this->objectEntityMapper->expects($this->never())->method('findAcross');
 		$this->objectEntityMapper->expects($this->once())
 			->method('findInTable')
 			->with(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: 'hello-world', includeDeleted: true), false, false)
@@ -158,6 +158,9 @@ class LogServiceTest extends TestCase {
 		$this->assertSame(['log1'], $this->service->getLogs('1', '2', 'hello-world'));
 	}
 
+	/**
+	 * @spec openspec/specs/orphan-auth-remediation/spec.md#scenario-audit-log-ownership-is-enforced-on-the-live-path-after-the-duplicate-is-removed
+	 */
 	public function testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound(): void {
 		$this->registerMapper->method('find')->willReturn($this->createRegister(1));
 		$this->schemaMapper->method('find')->willReturn($this->createSchema(2));

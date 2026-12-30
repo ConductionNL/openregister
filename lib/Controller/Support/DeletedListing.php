@@ -79,19 +79,20 @@ final class DeletedListing {
 	 * The deleted list's body: the bin rows of the page, the tombstones that
 	 * follow them when asked for, and the page fields.
 	 *
+	 * Read-scoped for a non-administrator, as the object list is (openregister#4078).
+	 *
 	 * @param array<string, mixed> $params The page parameters.
 	 * @param DeletedFilter        $filter The deleted list's filters.
-	 * @param bool                 $scoped Whether the caller is read-scoped (not an administrator).
 	 *
 	 * @return array<string, mixed> The response body, in response order.
 	 *
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
-	public function listing(array $params, DeletedFilter $filter, bool $scoped): array {
-		['results' => $results, 'total' => $total] = $this->trashPage(params: $params, filter: $filter, scoped: $scoped);
+	public function listing(array $params, DeletedFilter $filter): array {
+		['results' => $results, 'total' => $total] = $this->trashPage(params: $params, filter: $filter);
 		$coverage = [];
 		if ($this->includeDestroyed() === true) {
-			$destroyed = $this->destroyedListing(filter: $filter, scoped: $scoped, deletedTotal: $total, params: $params);
+			$destroyed = $this->destroyedListing(filter: $filter, page: ['scoped' => $this->scoped(), 'deletedTotal' => $total, 'params' => $params]);
 			$results   = array_merge($results, $destroyed['results']);
 			$total    += $destroyed['total'];
 			$coverage  = ['destroyedCoverageFrom' => $destroyed['destroyedCoverageFrom']];
@@ -110,13 +111,13 @@ final class DeletedListing {
 	 *
 	 * @param array<string, mixed> $params The page parameters.
 	 * @param DeletedFilter        $filter The deleted list's filters.
-	 * @param bool                 $scoped Whether the caller is read-scoped (not an administrator).
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int} The page.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
-	private function trashPage(array $params, DeletedFilter $filter, bool $scoped): array {
+	private function trashPage(array $params, DeletedFilter $filter): array {
+		$scoped  = $this->scoped();
 		$deleted = $this->services->store->objectEntityMapper->findDeletedPageAcrossAllMagicTables(
 			page: new ListQuery(limit: ($params['limit'] ?? ListQuery::UNBOUNDED), offset: $params['offset']),
 			access: ['rbac' => $scoped, 'multitenancy' => $scoped],
@@ -125,6 +126,17 @@ final class DeletedListing {
 
 		return ['results' => $this->renderedRows(objects: $deleted['objects'], scoped: $scoped), 'total' => $deleted['total']];
 	}//end trashPage()
+
+	/**
+	 * Whether the caller is read-scoped: anyone but an administrator.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
+	 */
+	private function scoped(): bool {
+		return $this->services->access->authorizer->isCurrentUserAdmin() === false;
+	}//end scoped()
 
 	/**
 	 * Whether tombstones are asked for without a `deletedSince` bound: an
@@ -247,16 +259,17 @@ final class DeletedListing {
 	/**
 	 * The tombstones of destroyed objects that follow the bin rows on this page.
 	 *
-	 * @param DeletedFilter        $filter       The deleted list's filters, with `deletedSince`.
-	 * @param bool                 $scoped       Whether the caller is read-scoped (not an administrator).
-	 * @param int                  $deletedTotal How many bin rows the filter matches.
-	 * @param array<string, mixed> $params       The page parameters.
+	 * @param DeletedFilter                                                     $filter The deleted list's filters, with `deletedSince`.
+	 * @param array{scoped: bool, deletedTotal: int, params: array<string, mixed>} $page   Whether the caller is read-scoped (not an
+	 *                                                                                    administrator), how many bin rows the filter
+	 *                                                                                    matches, and the page parameters.
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, destroyedCoverageFrom: string|null}
 	 *
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
-	private function destroyedListing(DeletedFilter $filter, bool $scoped, int $deletedTotal, array $params): array {
+	private function destroyedListing(DeletedFilter $filter, array $page): array {
+		['scoped' => $scoped, 'deletedTotal' => $deletedTotal, 'params' => $params] = $page;
 		$actor = $this->scopedActor(scoped: $scoped);
 		$tombstones = $this->destroyedTombstones();
 

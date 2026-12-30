@@ -21,19 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use InvalidArgumentException;
-use DateTime;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
-use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCP\IUser;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -55,61 +50,6 @@ use Psr\Log\LoggerInterface;
 class EntityRelationMapper extends QBMapper implements EntityRelationMapperInterface {
 
 	/**
-	 * The relation and entity columns a per-file entity read returns.
-	 */
-	private const FILE_ENTITY_COLUMNS = [
-		'r.id as relation_id',
-		'r.entity_id',
-		'r.position_start',
-		'r.position_end',
-		'r.confidence',
-		'e.type as entity_type',
-		'e.value as entity_value',
-		'e.category',
-	];
-
-	/**
-	 * The columns findAnonymisedEntitiesWithBasesForFile() reads: the file
-	 * entity columns plus the relation's bases and anonymisation flags.
-	 */
-	private const ANONYMISED_ENTITY_COLUMNS = [
-		'r.id as relation_id',
-		'r.entity_id',
-		'r.position_start',
-		'r.position_end',
-		'r.confidence',
-		'r.bases',
-		'r.skip_anonymization',
-		'r.anonymized',
-		'r.anonymized_value',
-		'e.type as entity_type',
-		'e.value as entity_value',
-		'e.category',
-	];
-
-	/**
-	 * The optional fields buildRelationFromRow() sets from a row, in order:
-	 * [setter, cast, whether a null value leaves the field unset].
-	 */
-	private const ROW_FIELDS = [
-		'fileId' => ['setFileId', 'int', true],
-		'chunkId' => ['setChunkId', 'int', true],
-		'objectId' => ['setObjectId', 'int', true],
-		'emailId' => ['setEmailId', 'int', true],
-		'positionStart' => ['setPositionStart', 'int', false],
-		'positionEnd' => ['setPositionEnd', 'int', false],
-		'confidence' => ['setConfidence', 'float', false],
-		'detectionMethod' => ['setDetectionMethod', 'string', true],
-		'context' => ['setContext', '?string', false],
-		'role' => ['setRole', '?string', false],
-		'anonymized' => ['setAnonymized', 'bool', false],
-		'skipAnonymization' => ['setSkipAnonymization', 'bool', false],
-		'bases' => ['setBases', 'raw', false],
-		'capacity' => ['setCapacity', '?string', true],
-		'capacitySource' => ['setCapacitySource', '?string', true],
-	];
-
-	/**
 	 * Maximum number of expressions allowed in a single SQL IN() list.
 	 *
 	 * Nextcloud's QueryBuilder refuses more than 1000 expressions in an IN()
@@ -128,24 +68,55 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationDecisionRules $decisionRules;
 
 	/**
+	 * Stores a validated decision-metadata edit with its audit entry and event.
+	 *
+	 * @var EntityRelationDecisionWriter
+	 */
+	private readonly EntityRelationDecisionWriter $decisionWriter;
+
+	/**
+	 * Reads the relation positions of files.
+	 *
+	 * @var EntityRelationPositions
+	 */
+	private readonly EntityRelationPositions $positions;
+
+	/**
+	 * Marks rows anonymized and selects a file's anonymised rows.
+	 *
+	 * @var EntityRelationAnonymiser
+	 */
+	private readonly EntityRelationAnonymiser $anonymiser;
+
+	/**
+	 * Shapes insert rows and the raw rows of the per-file reads.
+	 *
+	 * @var EntityRelationRows
+	 */
+	private readonly EntityRelationRows $rows;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
-	 * @param RetainedAuditRowInterface $auditTrailMapper Core's audit-row port (used by updateDecisionMetadata).
-	 * @param IUserSession $userSession Session user lookup for audit-trail actor.
-	 * @param RecordEventsInterface $entityEvents Announces the decision-metadata write to listeners
-	 *                                           (used by updateDecisionMetadata).
-	 * @param LoggerInterface $logger Structured log sink.
+	 * @param IDBConnection                 $db          Database connection.
+	 * @param EntityRelationDecisionNotices $notices     Core's audit-row port and the announcer of the
+	 *                                                   decision-metadata write (used by updateDecisionMetadata).
+	 * @param IUserSession                  $userSession Session user lookup for audit-trail actor.
+	 * @param LoggerInterface               $logger      Structured log sink.
 	 */
 	public function __construct(
 		IDBConnection $db,
-		private readonly RetainedAuditRowInterface $auditTrailMapper,
-		private readonly IUserSession $userSession,
-		private readonly RecordEventsInterface $entityEvents,
-		private readonly LoggerInterface $logger,
+		EntityRelationDecisionNotices $notices,
+		IUserSession $userSession,
+		LoggerInterface $logger,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
-		$this->decisionRules = new EntityRelationDecisionRules();
+		$this->decisionRules  = new EntityRelationDecisionRules();
+		$this->rows           = new EntityRelationRows();
+		$this->positions      = new EntityRelationPositions(db: $db, tableName: $this->getTableName());
+		$this->anonymiser     = new EntityRelationAnonymiser(db: $db, tableName: $this->getTableName());
+		$store                = new EntityRelationDecisionStore(mapper: $this, db: $db);
+		$this->decisionWriter = new EntityRelationDecisionWriter(store: $store, notices: $notices, userSession: $userSession, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -329,37 +300,18 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *                                          `{relation_id, entity_id, position_start, position_end, confidence,
 	 *                                          entity_type, entity_value, category, bases (array|null),
 	 *                                          skip_anonymization (bool), anonymized (bool), anonymized_value (string|null)}`.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
-			fn (array $row): array => $this->normaliseAnonymisedRow(row: $row),
-			$this->fetchAllRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
+			fn (array $row): array => $this->rows->normaliseAnonymised(row: $row),
+			$this->fetchAllRows(
+				qb: $this->anonymiser->anonymisedRowsQuery(fileId: $fileId, columns: self::selectColumns(key: 'anonymisedEntity'))
+			)
 		);
 	}//end findAnonymisedEntitiesWithBasesForFile()
-
-	/**
-	 * The query for a file's anonymised relation rows with their entities, in position order.
-	 *
-	 * @param int $fileId Nextcloud file ID.
-	 *
-	 * @return IQueryBuilder
-	 */
-	private function anonymisedEntitiesQuery(int $fileId): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select(...self::ANONYMISED_ENTITY_COLUMNS)
-			->from($this->getTableName(), 'r')
-			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
-			->where(
-				$qb->expr()->andX(
-					$qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					$qb->expr()->eq('r.anonymized', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-				)
-			)
-			->orderBy('r.position_start', 'ASC');
-
-		return $qb;
-	}//end anonymisedEntitiesQuery()
 
 	/**
 	 * Run a select and return all its rows, closing the cursor.
@@ -375,48 +327,6 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $rows;
 	}//end fetchAllRows()
-
-	/**
-	 * Decode the `bases` column and the boolean flags of one anonymised-entity row.
-	 *
-	 * Doctrine returns `bases` as a JSON string; callers expect an array, or null
-	 * when no bases were recorded or the value does not decode to an array. Some
-	 * DB drivers return the flags as integers or strings.
-	 *
-	 * @param array<string, mixed> $row The raw row.
-	 *
-	 * @return array<string, mixed> The normalised row.
-	 */
-	private function normaliseAnonymisedRow(array $row): array {
-		if (isset($row['bases']) === true && is_string($row['bases']) === true) {
-			$row['bases'] = $this->decodeBasesColumn(json: $row['bases']);
-		}
-
-		// Normalise boolean-as-int values returned by some DB drivers.
-		foreach (['skip_anonymization', 'anonymized'] as $flag) {
-			if (isset($row[$flag]) === true) {
-				$row[$flag] = (bool)$row[$flag];
-			}
-		}
-
-		return $row;
-	}//end normaliseAnonymisedRow()
-
-	/**
-	 * The decoded `bases` column, or null when it is not a JSON array or object.
-	 *
-	 * @param string $json The stored column value.
-	 *
-	 * @return array|null The decoded bases.
-	 */
-	private function decodeBasesColumn(string $json): ?array {
-		$decoded = json_decode($json, associative: true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
-	}//end decodeBasesColumn()
 
 	/**
 	 * Build a `(entity_value → {id, type})` map for every entity relation on a file.
@@ -437,6 +347,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @param int $fileId The Nextcloud file ID whose entity relations are mapped.
 	 *
 	 * @return array<string, array{id: int, type: string}> Map keyed by entity value.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
 	public function findEntityIdsByValueForFile(int $fileId): array {
@@ -446,33 +358,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
 
-		return self::entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
+		return $this->rows->entityIdsByValue(rows: $this->fetchAllRows(qb: $qb));
 	}//end findEntityIdsByValueForFile()
-
-	/**
-	 * Map entity rows by value to their id and type; the first row of a value wins
-	 * and rows without a value are left out.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The `e.id`, `e.type`, `e.value` rows.
-	 *
-	 * @return array<string, array{id: int, type: string}> Map keyed by entity value.
-	 */
-	private static function entityIdsByValue(array $rows): array {
-		$map = [];
-		foreach ($rows as $row) {
-			$value = (string)($row['value'] ?? '');
-			if ($value === '' || isset($map[$value]) === true) {
-				continue;
-			}
-
-			$map[$value] = [
-				'id' => (int)($row['id'] ?? 0),
-				'type' => (string)($row['type'] ?? ''),
-			];
-		}
-
-		return $map;
-	}//end entityIdsByValue()
 
 	/**
 	 * Load the entity-relation rows for several files in one query — the
@@ -492,6 +379,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return array<int, array{entity_id: int, file_id: int, position_start: int}>
 	 *                                                                              One record per relation row across all given files (unordered;
 	 *                                                                              the caller imposes the ranking order).
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
 	public function findEntityIdsByValueForFiles(array $fileIds): array {
@@ -499,55 +388,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			return [];
 		}
 
-		$ids = array_values(array_unique(array_map('intval', $fileIds)));
+		// Chunked below the 1000-expression IN() ceiling (Oracle limit enforced by
+		// Nextcloud's QueryBuilder): a dossier can legitimately hold more than 1000 files.
+		$rows = $this->positions->rowsOnFiles(fileIds: $fileIds);
 
-		// Chunk below the 1000-expression IN() ceiling (Oracle limit enforced by
-		// Nextcloud's QueryBuilder): a dossier can legitimately hold more than
-		// 1000 files.
-		$rows = [];
-		foreach (array_chunk($ids, self::MAX_IN_LIST_SIZE) as $chunk) {
-			$rows = array_merge($rows, $this->relationPositionRows(fileIds: $chunk));
-		}
-
-		return array_map(self::positionRecord(...), $rows);
+		return array_map($this->rows->positionRecord(...), $rows);
 	}//end findEntityIdsByValueForFiles()
-
-	/**
-	 * One relation position row as integers.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array{entity_id: int, file_id: int, position_start: int}
-	 */
-	private static function positionRecord(array $row): array {
-		return [
-			'entity_id' => (int)($row['entity_id'] ?? 0),
-			'file_id' => (int)($row['file_id'] ?? 0),
-			'position_start' => (int)($row['position_start'] ?? 0),
-		];
-	}//end positionRecord()
-
-	/**
-	 * The `(entity_id, file_id, position_start)` rows of the relations on at most
-	 * MAX_IN_LIST_SIZE files.
-	 *
-	 * @param array<int, int> $fileIds The file ids, one IN() list.
-	 *
-	 * @return array<int, array<string, mixed>> The raw rows.
-	 */
-	private function relationPositionRows(array $fileIds): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('entity_id', 'file_id', 'position_start')
-			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'file_id',
-					$qb->createNamedParameter($fileIds, IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			);
-
-		return $this->fetchAllRows(qb: $qb);
-	}//end relationPositionRows()
 
 	/**
 	 * Probe whether a relation already exists at a specific position
@@ -568,57 +414,10 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	#[\Override]
 	public function existsForFileAtPosition(int $fileId, EntityMention $mention): bool {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')
-			->from($this->getTableName())
-			->where(
-				$qb->expr()->andX(
-					$qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					...$this->mentionConditions(qb: $qb, mention: $mention)
-				)
-			)
-			->setMaxResults(1);
+		$mentions = new EntityRelationMentions(db: $this->db, table: $this->getTableName());
 
-		return self::findsAnyRow(qb: $qb);
+		return $mentions->existsForFileAtPosition(fileId: $fileId, mention: $mention);
 	}//end existsForFileAtPosition()
-
-	/**
-	 * Whether a query finds at least one row.
-	 *
-	 * @param IQueryBuilder $qb The query.
-	 *
-	 * @return bool
-	 */
-	private static function findsAnyRow(IQueryBuilder $qb): bool {
-		$result = $qb->executeQuery();
-		$row = $result->fetch();
-		$result->closeCursor();
-
-		return ($row !== false);
-	}//end findsAnyRow()
-
-	/**
-	 * The equality conditions on a mention's entity, chunk and span, in that order.
-	 *
-	 * @param IQueryBuilder $qb      The query the conditions are for.
-	 * @param EntityMention $mention The entity, chunk and span within the chunk.
-	 *
-	 * @return array<int, mixed> The four conditions.
-	 */
-	private function mentionConditions(IQueryBuilder $qb, EntityMention $mention): array {
-		$columns = [
-			'entity_id' => $mention->entityId,
-			'chunk_id' => $mention->chunkId,
-			'position_start' => $mention->positionStart,
-			'position_end' => $mention->positionEnd,
-		];
-		$conditions = [];
-		foreach ($columns as $column => $value) {
-			$conditions[] = $qb->expr()->eq($column, $qb->createNamedParameter($value, IQueryBuilder::PARAM_INT));
-		}
-
-		return $conditions;
-	}//end mentionConditions()
 
 	/**
 	 * Insert multiple relation rows in a single pass.
@@ -655,89 +454,19 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws \Throwable Any DB error is re-thrown verbatim so the caller's
 	 *                    transaction can roll back.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
 	public function insertBatch(array $rows): array {
 		$inserted = [];
 		foreach ($rows as $row) {
-			$relation = $this->buildRelationFromRow(row: $row);
+			$relation = $this->rows->fromInsertRow(row: $row);
 			$inserted[] = $this->insert(entity: $relation);
 		}
 
 		return $inserted;
 	}//end insertBatch()
-
-	/**
-	 * Materialise an EntityRelation entity from a raw row array.
-	 *
-	 * Pulled out of `insertBatch` so the field-by-field setter mapping
-	 * lives in one place. Unknown keys are silently ignored; missing
-	 * required key (`entityId`) trigger an exception via the setter
-	 * type-hint. The `openregister_entity_relations` table has no uuid
-	 * column — relations are identified by their auto-increment `id`.
-	 *
-	 * @param array<string, mixed> $row Field values keyed by camelCase setter name.
-	 *
-	 * @return EntityRelation Populated, ready to insert.
-	 */
-	private function buildRelationFromRow(array $row): EntityRelation {
-		$relation = new EntityRelation();
-		$relation->setEntityId((int)$row['entityId']);
-		// phpcs:disable CustomSniffs.Functions.NamedParameters -- Entity __call breaks with named args.
-		foreach (self::ROW_FIELDS as $field => [$setter, $cast]) {
-			if ($this->rowFieldIsSkipped(row: $row, field: $field) === true) {
-				continue;
-			}
-
-			$relation->$setter($this->castRowValue(value: $row[$field], cast: $cast));
-		}
-
-		// phpcs:enable
-		$relation->setCreatedAt(new DateTime());
-		if (($row['createdAt'] ?? null) !== null) {
-			$relation->setCreatedAt($row['createdAt']);
-		}
-
-		return $relation;
-	}//end buildRelationFromRow()
-
-	/**
-	 * Whether a row field is left unset: it is absent, or null where ROW_FIELDS says null means "skip".
-	 *
-	 * @param array<string, mixed> $row Field values keyed by camelCase setter name.
-	 * @param string $field A ROW_FIELDS key.
-	 *
-	 * @return bool True when the setter is not called.
-	 */
-	private function rowFieldIsSkipped(array $row, string $field): bool {
-		return array_key_exists($field, $row) === false || (self::ROW_FIELDS[$field][2] === true && $row[$field] === null);
-	}//end rowFieldIsSkipped()
-
-	/**
-	 * A row value cast for its field.
-	 *
-	 * @param mixed $value The value.
-	 * @param string $cast One of int, float, string, ?string, bool or raw.
-	 *
-	 * @return mixed
-	 */
-	private function castRowValue(mixed $value, string $cast): mixed {
-		if ($value === null && $cast === '?string') {
-			return null;
-		}
-
-		if ($cast === '?string') {
-			return (string)$value;
-		}
-
-		return match ($cast) {
-			'int' => (int)$value,
-			'float' => (float)$value,
-			'string' => (string)$value,
-			'bool' => (bool)$value,
-			default => $value,
-		};
-	}//end castRowValue()
 
 	/**
 	 * Mark entity relations as anonymized, persisting each entity's EXACT
@@ -779,35 +508,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		int $fileId,
 		array $placeholders,
 	): int {
-		$total = 0;
-		foreach ($placeholders as $entityId => $placeholder) {
-			$qb = $this->anonymizeUpdate(fileId: $fileId, entityId: (int)$entityId);
-			$qb->set('anonymized_value', $qb->createNamedParameter((string)$placeholder));
-			$total += $qb->executeStatement();
-		}
-
-		return $total;
+		return $this->anonymiser->markWithPlaceholders(fileId: $fileId, placeholders: $placeholders);
 	}//end markAsAnonymizedWithPlaceholders()
-
-	/**
-	 * The update that marks one entity's relation rows in a file anonymized, sparing rows marked skip.
-	 *
-	 * @param int $fileId   Nextcloud file ID.
-	 * @param int $entityId The entity whose rows are marked.
-	 *
-	 * @return IQueryBuilder The update, without the placeholder it stores.
-	 */
-	private function anonymizeUpdate(int $fileId, int $entityId): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('anonymized', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('entity_id', $qb->createNamedParameter($entityId, IQueryBuilder::PARAM_INT)))
-			->andWhere(
-				$qb->expr()->eq('skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL))
-			);
-		return $qb;
-	}//end anonymizeUpdate()
 
 	/**
 	 * Find entity relations for the anonymise pass — skip-aware.
@@ -849,7 +551,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	private function selectFileEntities(int $fileId): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select(...self::FILE_ENTITY_COLUMNS)
+		$qb->select(...self::selectColumns(key: 'fileEntity'))
 			->from($this->getTableName(), 'r')
 			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
 			->where($qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)));
@@ -925,6 +627,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *                                   is detected.
 	 *
 	 * @throws InvalidArgumentException When neither an edit nor a relation and fields is given.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
 	public function updateDecisionMetadata(
@@ -942,140 +646,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		}
 
 		$this->decisionRules->assertDecisionFieldsValid(fields: $edit->fields);
-		return $this->applyDecisionEdit(edit: $edit);
+		return $this->decisionWriter->apply(edit: $edit);
 	}//end updateDecisionMetadata()
-
-	/**
-	 * Apply a validated decision-metadata edit: change the row, stamp the decider when
-	 * the decision changed, and store it with its audit entry. Nothing is written when
-	 * nothing changed.
-	 *
-	 * @param DecisionMetadataEdit $edit The stored relation, the validated fields and the acting user.
-	 *
-	 * @return EntityRelation The (possibly unchanged) row.
-	 */
-	private function applyDecisionEdit(DecisionMetadataEdit $edit): EntityRelation {
-		$actingUser    = ($edit->actingUser ?? $this->userSession->getUser());
-		$changedFields = $this->decisionRules->applyDecisionChanges(relation: $edit->relation, fields: $edit->fields);
-		$changedFields += $this->decisionRules->applyCapacityConfirmation(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
-		if (count($changedFields) === 0) {
-			return $edit->relation;
-		}
-
-		if (array_key_exists('decision', $changedFields) === true || array_key_exists('skipAnonymization', $changedFields) === true) {
-			$this->decisionRules->stampDecider(relation: $edit->relation, actingUser: $actingUser);
-		}
-		$change     = new DecisionMetadataChange(relation: $edit->relation, changedFields: $changedFields, actingUser: $actingUser);
-		return $this->recordDecisionChange(change: $change);
-	}//end applyDecisionEdit()
-
-	/**
-	 * Store a decision-metadata change with its audit entry, then notify listeners.
-	 *
-	 * Audit-invariant: every persisted state change MUST have an audit-trail
-	 * entry. Both writes go in a single transaction so a failed audit INSERT
-	 * rolls back the row UPDATE: clients see HTTP 500 instead of an
-	 * undetectable audit gap. The event dispatch stays OUTSIDE the
-	 * transaction (post-commit, informational; listener failures must not
-	 * roll back).
-	 *
-	 * @param DecisionMetadataChange $change The relation, its changed fields and the acting user.
-	 *
-	 * @return EntityRelation The stored relation.
-	 */
-	private function recordDecisionChange(DecisionMetadataChange $change): EntityRelation {
-		$this->db->beginTransaction();
-		try {
-			$relation = $this->update(entity: $change->relation);
-			$this->emitDecisionMetadataAuditEntry(relation: $relation, change: $change);
-			$this->db->commit();
-		} catch (\Throwable $writeError) {
-			$this->db->rollBack();
-			$message = '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back';
-			$this->logDecisionFailure(message: $message, change: $change, error: $writeError);
-			throw $writeError;
-		}
-
-		$this->notifyDecisionUpdated(relation: $relation, change: $change);
-		return $relation;
-	}//end recordDecisionChange()
-
-	/**
-	 * Tell listeners a relation's decision metadata changed.
-	 *
-	 * Downstream apps subscribe here (DocuDesk's publication-clearance-via-
-	 * anonymise change creates a publicationConsent record whenever
-	 * skipAnonymization flips false to true, so the 28-day Woo clock starts at
-	 * decision time). A dispatch or listener failure MUST NOT roll back the
-	 * persisted change: it is logged and the write stands, same contract as audit.
-	 *
-	 * @param EntityRelation         $relation The stored relation.
-	 * @param DecisionMetadataChange $change   The change that was stored.
-	 *
-	 * @return void
-	 */
-	private function notifyDecisionUpdated(EntityRelation $relation, DecisionMetadataChange $change): void {
-		try {
-			$this->entityEvents->entityRelationDecisionUpdated(
-				update: new RelationDecisionUpdate(relation: $relation, changedFields: $change->changedFields, actingUser: $change->actingUser)
-			);
-		} catch (\Throwable $dispatchError) {
-			$message = '[EntityRelationMapper] Failed to dispatch EntityRelationDecisionUpdatedEvent';
-			$this->logDecisionFailure(message: $message, change: $change, error: $dispatchError);
-		}
-	}//end notifyDecisionUpdated()
-
-	/**
-	 * Log a failed decision-metadata write or dispatch with the relation and the changed keys.
-	 *
-	 * @param string                 $message The log message.
-	 * @param DecisionMetadataChange $change  The change being stored.
-	 * @param \Throwable             $error   The failure.
-	 *
-	 * @return void
-	 */
-	private function logDecisionFailure(string $message, DecisionMetadataChange $change, \Throwable $error): void {
-		$this->logger->error(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'relation_id' => (int)$change->relation->getId(),
-				'changedKeys' => array_keys($change->changedFields),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logDecisionFailure()
-
-	/**
-	 * Emit one audit-trail entry summarising a decision-metadata write.
-	 *
-	 * The AuditTrail entity's `object`, `objectUuid`, `register`, `schema`
-	 * fields are designed around ObjectEntity rows; EntityRelation is a
-	 * non-ObjectEntity table, so we set those nullable fields to null and
-	 * encode the subject (table + row id) inside the `changed` JSON
-	 * payload alongside the per-field diff.
-	 *
-	 * @param EntityRelation         $relation The relation as stored now.
-	 * @param DecisionMetadataChange $change   The changed fields and the acting user (already resolved to the session user).
-	 *
-	 * @return void
-	 */
-	private function emitDecisionMetadataAuditEntry(EntityRelation $relation, DecisionMetadataChange $change): void {
-		$userId = ($change->actingUser?->getUID() ?? 'system');
-
-		$auditTrail = new AuditTrail();
-		$auditTrail->setUuid(\Symfony\Component\Uid\Uuid::v4()->toRfc4122());
-		$auditTrail->setAction('entity_relation_decision_updated');
-		$auditTrail->setUser($userId);
-		// ADR-005: actor is the UID only. Display name is PII; do not
-		// persist it on entity-relation decision audit entries.
-		$auditTrail->setUserName(null);
-		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setChanged($this->decisionRules->decisionAuditChanged(relation: $relation, change: $change));
-
-		$this->auditTrailMapper->insert($auditTrail);
-	}//end emitDecisionMetadataAuditEntry()
 
 	/**
 	 * Link a relation to its current decision object.
@@ -1114,7 +686,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	): EntityRelation {
 		$relation = $this->storedRow(relation: $relation);
 		if ($guarded === true) {
-			$this->swapStoredLink(qb: $this->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
+			$guard = new EntityRelationLinkGuard(db: $this->db, table: $this->getTableName());
+			$guard->swapStoredLink(qb: $guard->decisionLinkUpdate(relation: $relation, decisionUuid: $decisionUuid), expectedUuid: $expectedUuid);
 		}
 
 		$relation->setDecisionUuid($decisionUuid);
@@ -1140,53 +713,21 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	}//end storedRow()
 
 	/**
-	 * The update that points one relation at a decision, before its guard.
+	 * One column list of entity-relation-columns.json beside this class, read once
+	 * per process: fileEntity (the relation and entity columns a per-file entity
+	 * read returns) or anonymisedEntity (what findAnonymisedEntitiesWithBasesForFile()
+	 * reads: the file entity columns plus the relation's bases and anonymisation flags).
 	 *
-	 * @param EntityRelation $relation     The relation.
-	 * @param string         $decisionUuid The decision's uuid.
+	 * @param string $key The list's name.
 	 *
-	 * @return IQueryBuilder The update.
+	 * @return list<string> The select expressions.
 	 */
-	private function decisionLinkUpdate(EntityRelation $relation, string $decisionUuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('decision_uuid', $qb->createNamedParameter($decisionUuid))
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($relation->getId(), IQueryBuilder::PARAM_INT)));
-
-		return $qb;
-	}//end decisionLinkUpdate()
-
-	/**
-	 * Run a link update only while the stored link is still the expected one.
-	 *
-	 * @param IQueryBuilder $qb           The link update.
-	 * @param string|null   $expectedUuid The link the caller read before deciding (null: none).
-	 *
-	 * @return void
-	 *
-	 * @throws DecisionConflictException When the stored link changed in the meantime.
-	 */
-	private function swapStoredLink(IQueryBuilder $qb, ?string $expectedUuid): void {
-		$qb->andWhere($this->storedLinkIs(qb: $qb, expectedUuid: $expectedUuid));
-
-		if ($qb->executeStatement() === 0) {
-			throw new DecisionConflictException(message: 'The relation was decided by somebody else in the meantime.');
-		}
-	}//end swapStoredLink()
-
-	/**
-	 * The condition "the stored decision link is still what the caller read".
-	 *
-	 * @param IQueryBuilder $qb The query builder the condition is for.
-	 * @param string|null $expectedUuid The link the caller read; null or empty means none.
-	 *
-	 * @return ICompositeExpression|string The condition for `andWhere()`.
-	 */
-	private function storedLinkIs(IQueryBuilder $qb, ?string $expectedUuid): ICompositeExpression|string {
-		if ($expectedUuid !== null && $expectedUuid !== '') {
-			return $qb->expr()->eq('decision_uuid', $qb->createNamedParameter($expectedUuid));
+	private static function selectColumns(string $key): array {
+		static $lists = null;
+		if ($lists === null) {
+			$lists = json_decode((string) file_get_contents(__DIR__ . '/entity-relation-columns.json'), true, 3, JSON_THROW_ON_ERROR);
 		}
 
-		return $qb->expr()->orX($qb->expr()->isNull('decision_uuid'), $qb->expr()->eq('decision_uuid', $qb->createNamedParameter('')));
-	}//end storedLinkIs()
+		return $lists[$key];
+	}//end selectColumns()
 }//end class

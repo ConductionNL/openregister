@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -103,7 +104,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 */
 	private function revertAt(ObjectRef $ref, RevertPoint $point): ObjectEntity {
 		// Get the object with RBAC and multitenancy enforced (tenant-scoped find).
-		$context = $this->stores->objectEntityMapper->findAcrossAllSources(identifier: $ref->id, includeDeleted: false);
+		$context = $this->stores->objectEntityMapper->findAcross(find: new MagicIdentifierFind(identifier: $ref->id));
 		$this->assertAddressed(ref: $ref, context: $context);
 		$this->assertMayRevert(context: $context);
 
@@ -112,7 +113,7 @@ class RevertHandler implements RevertHandlerInterface {
 			identifier: $context['object'],
 			options: RevertOptions::forPoint(until: $point->until, overwriteVersion: $point->overwriteVersion)
 		);
-		$savedObject = $this->saveReverted(reverted: $revertedObject, context: $context, point: $point);
+		$savedObject = $this->saveReverted(reverted: $revertedObject, context: ['point' => $point] + $context);
 
 		$this->eventDispatcher->dispatchTyped(new ObjectRevertedEvent(object: $savedObject, until: $point->until));
 
@@ -196,8 +197,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 * restored to (when audit trails are on).
 	 *
 	 * @param ObjectEntity $reverted The restored state
-	 * @param array        $context  The object, register and schema from the lookup
-	 * @param RevertPoint  $point    The point restored to
+	 * @param array        $context  The object, register and schema from the lookup, and the point restored to
 	 *
 	 * @return ObjectEntity The saved object
 	 *
@@ -205,7 +205,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
-	private function saveReverted(ObjectEntity $reverted, array $context, RevertPoint $point): ObjectEntity {
+	private function saveReverted(ObjectEntity $reverted, array $context): ObjectEntity {
 		$this->validateAgainstCurrentSchema(object: $reverted, schema: $context['schema']);
 
 		$stored  = $context['object'];
@@ -215,7 +215,7 @@ class RevertHandler implements RevertHandlerInterface {
 			data: $reverted->getObject(),
 			existingObject: $stored
 		);
-		$options = new ObjectUpdateOptions(oldObject: clone $stored, origin: 'revert', marks: self::revertMarks(point: $point));
+		$options = new ObjectUpdateOptions(oldObject: clone $stored, origin: 'revert', marks: self::revertMarks(point: $context['point']));
 
 		return $this->stores->saveObject->updateObject(update: $update, options: $options);
 	}//end saveReverted()

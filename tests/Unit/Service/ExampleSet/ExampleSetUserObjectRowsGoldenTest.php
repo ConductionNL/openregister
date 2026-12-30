@@ -34,21 +34,21 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	private const USERS = ['alice', 'bob'];
 
@@ -173,11 +173,10 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	public function testReadStateWrite(): void {
 		$mapper = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$mapper->expects($this->exactly(2))->method('markSeen')->willReturnCallback(
-			function (\OCA\OpenRegister\Db\ObjectReadState $sighting): void {
+			function (string $userId, string $objectUuid, ?string $register, ?string $schema, ?DateTime $seenAt): void {
 				static $call = 0;
 				$call++;
-				$args   = [$sighting->getUserId(), $sighting->getObjectUuid(), $sighting->getRegister(), $sighting->getSchema()];
-				$seenAt = $sighting->getLastSeenAt();
+				$args = [$userId, $objectUuid, $register, $schema];
 				if ($call === 1) {
 					$this->assertSame(['alice', 'o-1', 'r', 's'], $args);
 					$this->assertInstanceOf(DateTime::class, $seenAt);

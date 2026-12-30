@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Controller\BulkController;
 use OCA\OpenRegister\Controller\ObjectsController;
-use OCA\OpenRegister\Controller\Support\BulkRowWrites;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -46,8 +46,7 @@ class RegisterSchemaResolutionParityTest extends TestCase {
 	public static function controllerProvider(): array {
 		return [
 			'ObjectsController' => [ObjectsController::class],
-			// The bulk routes resolve through BulkRowWrites since BulkController was split under the coupling limit.
-			'BulkController (through BulkRowWrites)' => [BulkRowWrites::class],
+			'BulkController' => [BulkController::class],
 		];
 	}
 

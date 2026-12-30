@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -25,12 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantServices;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
-use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -45,31 +46,52 @@ use OCP\IUserSession;
  * access change log like any authorization edit; the hold, the confirmation
  * and the rejection are on the audit trail (GrantHold).
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Applies a grant to either kind of definition and logs it.
  */
 class HardeningHeldGrantController extends Controller {
 
 	/**
+	 * The held grants.
+	 *
+	 * @var GrantHold
+	 */
+	private readonly GrantHold $holds;
+
+	/**
+	 * Guards the writes with a fresh sign-in.
+	 *
+	 * @var ElevationServiceInterface
+	 */
+	private readonly ElevationServiceInterface $elevation;
+
+	/**
+	 * The administrator.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Reads and writes the grant's register or schema.
+	 *
+	 * @var HeldGrantApplier
+	 */
+	private readonly HeldGrantApplier $applier;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request     The incoming request.
-	 * @param GrantHold                 $holds       The held grants.
-	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
-	 * @param IUserSession              $userSession The administrator.
-	 * @param HeldGrantApplier          $applier     Reads and writes the grant's register or schema.
-	 *
-	 * @return void
+	 * @param IRequest                   $request  The HTTP request.
+	 * @param HardeningHeldGrantServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly GrantHold $holds,
-		private readonly ElevationServiceInterface $elevation,
-		private readonly IUserSession $userSession,
-		private readonly HeldGrantApplier $applier,
-	) {
+	public function __construct(IRequest $request, HardeningHeldGrantServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->holds       = $services->holds;
+		$this->elevation   = $services->elevation;
+		$this->userSession = $services->userSession;
+		$this->applier     = $services->applier;
 	}//end __construct()
 
 	/**
@@ -77,7 +99,7 @@ class HardeningHeldGrantController extends Controller {
 	 *
 	 * @return JSONResponse The held grants, by id.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
@@ -93,7 +115,7 @@ class HardeningHeldGrantController extends Controller {
 	 *
 	 * @return JSONResponse The applied grant, or the refusal.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 *
@@ -181,7 +203,7 @@ class HardeningHeldGrantController extends Controller {
 	 *
 	 * @return JSONResponse The rejection, or the refusal.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter.
 	 *
@@ -241,9 +263,7 @@ class HardeningHeldGrantController extends Controller {
 	 */
 	private function lastAdministratorRefusal(array $held): ?array {
 		return LastAdministratorGuard::refusal(
-			kind: $held['kind'],
-			name: (string) $held['name'],
-			stored: $this->applier->storedAuthorization(held: $held),
+			definition: ['kind' => $held['kind'], 'name' => (string) $held['name'], 'stored' => $this->applier->storedAuthorization(held: $held)],
 			document: ['authorization' => $held['authorization']]
 		);
 	}//end lastAdministratorRefusal()

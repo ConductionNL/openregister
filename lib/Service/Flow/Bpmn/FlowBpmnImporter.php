@@ -195,7 +195,7 @@ class FlowBpmnImporter {
 		}
 
 		if ($processes->length > 1) {
-			throw new BpmnImportRefused(message: BpmnVocabulary::REFUSED['process:multiple']);
+			throw new BpmnImportRefused(message: BpmnVocabulary::refusal(construct: 'process:multiple'));
 		}
 
 		return $processes->item(0);
@@ -340,8 +340,28 @@ class FlowBpmnImporter {
 
 		$node = ['id' => $id, 'name' => trim($element->getAttribute('name')), 'type' => $mapping['type']];
 
-		return $this->withConfig(node: $node, config: $pass->extensionConfig(element: $element));
+		$config = self::failingWhenErrorEnd(kind: $mapping['kind'], config: $pass->extensionConfig(element: $element));
+
+		return $this->withConfig(node: $node, config: $config);
 	}//end nodeFrom()
+
+	/**
+	 * The declared config, marked failing for an error end event.
+	 *
+	 * A foreign error end event is a failing end whatever config it carries.
+	 *
+	 * @param string                    $kind   The element's vocabulary kind.
+	 * @param array<string, mixed>|null $config The declared config, or null.
+	 *
+	 * @return array<string, mixed>|null The config to keep.
+	 */
+	private static function failingWhenErrorEnd(string $kind, ?array $config): ?array {
+		if ($kind !== 'errorEndEvent') {
+			return $config;
+		}
+
+		return array_merge(($config ?? []), ['error' => true]);
+	}//end failingWhenErrorEnd()
 
 	/**
 	 * The node with its declared config, when the element declares one.

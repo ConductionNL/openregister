@@ -26,14 +26,26 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Exception;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
-use OCA\OpenRegister\Controller\Support\BulkRowWrites;
-use OCA\OpenRegister\Controller\Support\BulkSchemaGate;
-use OCA\OpenRegister\Controller\Support\BulkTableDeletes;
+use OCA\OpenRegister\Controller\Support\BulkBatchWriter;
+use OCA\OpenRegister\Controller\Support\BulkRefusals;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
+use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
+use OCA\OpenRegister\Controller\Support\BulkSchemaGate;
+use OCA\OpenRegister\Controller\Support\BulkTableDeletion;
+use OCA\OpenRegister\Controller\Support\BulkTableIds;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
+use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
+use OCA\OpenRegister\Exception\RegisterNotFoundException;
+use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -47,12 +59,15 @@ use OCA\OpenRegister\Service\Resilience\Sheddable;
  *
  * @psalm-suppress UnusedClass
  *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ *
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 class BulkController extends Controller {
 	use HandlesExceptionsTrait;
-	
+	use ResolvesRegisterAndSchemaTrait;
+
 	/**
 	 * Logger, read by HandlesExceptionsTrait to log the detail of a failure.
 	 *
@@ -67,51 +82,96 @@ class BulkController extends Controller {
 	 */
 	public const ATOMIC_BATCH_LIMIT = BulkSaveResponses::ATOMIC_BATCH_LIMIT;
 
+	/**
+	 * The object service
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objectService;
 
 	/**
-	 * Who may run which bulk operation
+	 * Mapper for resolving registers (RBAC gates)
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * Mapper for resolving schemas (RBAC gates)
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemaMapper;
+
+	/**
+	 * Who may write to which schema, and who may empty whole tables
 	 *
 	 * @var BulkSchemaGate
 	 */
 	private readonly BulkSchemaGate $gate;
 
 	/**
-	 * Saves a batch of objects and deletes objects by uuid
+	 * Writes an accepted batch
 	 *
-	 * @var BulkRowWrites
+	 * @var BulkBatchWriter
 	 */
-	private readonly BulkRowWrites $rowWrites;
+	private readonly BulkBatchWriter $writer;
 
 	/**
-	 * Deletes and validates every object of a schema or register
+	 * Constructor for the BulkController
 	 *
-	 * @var BulkTableDeletes
-	 */
-	private readonly BulkTableDeletes $tableDeletes;
-
-	/**
-	 * Constructor for BulkController
+	 * @param IRequest $request The request object
+	 * @param BulkControllerServices $services The bulk controller services.
 	 *
-	 * @param IRequest               $request  The request object
-	 * @param BulkControllerServices $services The bulk store, the platform services and the logger
+	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		BulkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->gate         = new BulkSchemaGate(services: $services);
-		$this->rowWrites    = new BulkRowWrites(services: $services, gate: $this->gate);
-		$this->tableDeletes = new BulkTableDeletes(services: $services, gate: $this->gate);
-		$this->logger        = $services->logger;
+		$this->objectService = $services->store->objectService;
+		$this->registerMapper = $services->store->registerMapper;
+		$this->schemaMapper = $services->store->schemaMapper;
+		$this->gate = new BulkSchemaGate(services: $services);
+		$this->logger = $services->logger;
+		$this->writer = new BulkBatchWriter(store: $services->store, db: $services->platform->db);
 	}//end __construct()
 
+	/**
+	 * Resolve a register/schema path pair to numeric ids.
+	 *
+	 * This method used to hold its own copy of the resolution logic. That copy
+	 * was identical to ObjectsController's until #2858 and #2860 fixed the
+	 * other one — after which `GET /api/objects/19/9476` succeeded while
+	 * `POST /api/bulk/19/9475/save` still answered
+	 * `404 Register not found: '19'` for the same register. openregister#2820
+	 * had survived its own fix, in the copy nobody edited.
+	 *
+	 * @param string $register Register slug, uuid or numeric id.
+	 * @param string $schema   Schema slug, uuid or numeric id.
+	 *
+	 * @return array The resolved ids.
+	 *
+	 * @throws RegisterNotFoundException When the register does not resolve.
+	 * @throws SchemaNotFoundException   When the schema does not resolve.
+	 *
+	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
+	 */
+	private function resolveRegisterSchemaIds(string $register, string $schema): array {
+		$resolved = $this->resolveRegisterSchemaRef(
+			ref: new RegisterSchemaRef(register: $register, schema: $schema),
+			objectService: $this->objectService
+		);
 
+		// Re-anchor on the resolved NUMERIC ids, as this controller did before:
+		// downstream bulk handlers read the service's current register/schema
+		// rather than the returned array.
+		$this->objectService->setRegister(register: (string)$resolved['register'])
+			->setSchema(schema: (string)$resolved['schema']);
 
-
-
-
-
+		return ['register' => $resolved['register'], 'schema' => $resolved['schema']];
+	}//end resolveRegisterSchemaIds()
 
 	/**
 	 * Perform bulk delete operations on objects
@@ -128,19 +188,93 @@ class BulkController extends Controller {
 	#[Sheddable]
 	public function delete(string $register, string $schema): JSONResponse {
 		try {
-			return $this->rowWrites->delete(target: new RegisterSchemaRef(register: $register, schema: $schema), data: $this->request->getParams());
+			// Resolve slugs to numeric IDs.
+			$resolved = $this->resolveOrNotFound(register: $register, schema: $schema);
+			if ($resolved instanceof JSONResponse) {
+				return $resolved;
+			}
+
+			return $this->deleteResolved(resolved: $resolved);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Bulk delete operation failed');
-		}
+		}//end try
 	}//end delete()
 
+	/**
+	 * Resolve a register/schema path pair, answering 404 when either is unknown.
+	 *
+	 * @param string $register Register slug, uuid or numeric id.
+	 * @param string $schema   Schema slug, uuid or numeric id.
+	 *
+	 * @return array|JSONResponse The resolved ids, or the 404 answer.
+	 */
+	private function resolveOrNotFound(string $register, string $schema): array|JSONResponse {
+		try {
+			return $this->resolveRegisterSchemaIds(register: $register, schema: $schema);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+		}
+	}//end resolveOrNotFound()
 
+	/**
+	 * Validate the requested uuids and delete them in the resolved register and schema.
+	 *
+	 * @param array $resolved The resolved register and schema ids.
+	 *
+	 * @return JSONResponse 400 on invalid input, otherwise the delete outcome.
+	 */
+	private function deleteResolved(array $resolved): JSONResponse {
+		// Get request data.
+		$data = $this->request->getParams();
+		$uuids = $data['uuids'] ?? [];
 
+		// Validate input.
+		if (empty($uuids) === true || is_array($uuids) === false) {
+			return BulkRefusals::arrayRequired(field: 'uuids');
+		}
 
+		// DEDUPLICATE BEFORE COUNTING. Naming the same object twice is one
+		// deletion, and the service resolves each UUID once — so counting the
+		// raw list as `requested_count` would leave `requested = deleted +
+		// skipped` unsatisfiable for a caller that repeated an entry, which is
+		// exactly the arithmetic this endpoint is supposed to make legible.
+		$uuids = array_values(array_unique($uuids));
 
+		// Set register and schema context using resolved IDs.
+		$this->objectService->setRegister((string)$resolved['register']);
+		$this->objectService->setSchema((string)$resolved['schema']);
 
+		// Perform bulk delete operation with referential integrity enforcement per object.
+		$result = $this->objectService->deleteObjects($uuids);
 
+		return BulkRefusals::bulkDeleteResponse(uuids: $uuids, result: $result);
+	}//end deleteResolved()
 
+	/**
+	 * Write a batch row at a time, for administrators only.
+	 *
+	 * Streaming puts each row through saveObject(), which engages the
+	 * reference-validation cache — repeated targets resolve from memory — and
+	 * consumes the payload lazily. It also isolates failures per row rather than
+	 * failing the whole call, which is why its `success` reflects the failed
+	 * count instead of being a constant: a caller reading only the HTTP status
+	 * would otherwise take a partial import for a complete one.
+	 *
+	 * @param BulkSaveBatch $batch The rows, register, schema and partial flag.
+	 *
+	 * @return JSONResponse The batch outcome, or 403 for a caller who is no administrator.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function writeStreamedBatch(BulkSaveBatch $batch): JSONResponse {
+		// Each streamed row goes straight to the save handler, past the per-row
+		// create, update, draft and organisation checks of the default path.
+		if ($this->gate->callerIsAdministrator() === false) {
+			return BulkRefusals::forbidden(error: 'Streaming bulk saves are for administrators. Send the batch without "stream".');
+		}
+
+		return $this->writer->streamed(batch: $batch);
+	}//end writeStreamedBatch()
 
 	/**
 	 * Perform bulk save operations on objects
@@ -169,15 +303,97 @@ class BulkController extends Controller {
 	#[Sheddable]
 	public function save(string $register, string $schema): JSONResponse {
 		try {
-			return $this->rowWrites->save(target: new RegisterSchemaRef(register: $register, schema: $schema), data: $this->request->getParams());
+			// Resolve slugs to numeric IDs.
+			$resolved = $this->resolveOrNotFound(register: $register, schema: $schema);
+			if ($resolved instanceof JSONResponse) {
+				return $resolved;
+			}
+
+			return $this->saveResolved(resolved: $resolved);
+		} catch (UniqueConstraintViolationException $e) {
+			return BulkSaveResponses::uuidConflict(exception: $e);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Bulk save operation failed');
-		}
+		}//end try
 	}//end save()
 
+	/**
+	 * Gate and validate a bulk save into the resolved register and schema, then write it.
+	 *
+	 * @param array $resolved The resolved register and schema ids.
+	 *
+	 * @return JSONResponse The refusal, the 400 on invalid input, or the batch outcome.
+	 */
+	private function saveResolved(array $resolved): JSONResponse {
+		// AUTHORIZATION (wave-11 WF1 / wave-3 C4 pattern): bulk-writing objects is a
+		// potentially high-impact write that any authenticated user could otherwise use
+		// to spray validation work or flood the audit trail.  Gate on manage-permission
+		// for the target schema (default-SECURE: admin-only when no manage rule exists).
+		// Mixed-schema (schema=0) bulk operations name their schema per row, so the
+		// same gate runs for every schema the rows name (firstUnmanageableRowSchema).
+		$refused = $this->gate->refusedSchema(schemaId: (int)$resolved['schema']);
+		if ($refused !== null) {
+			return $refused;
+		}
 
+		$data = $this->scopedBatchData(resolved: $resolved);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
 
+		return $this->writeRequestedBatch(data: $data, resolved: $resolved);
+	}//end saveResolved()
 
+	/**
+	 * The request's bulk-save body with its rows scoped to the resolved register and schema.
+	 *
+	 * @param array $resolved The resolved register and schema ids.
+	 *
+	 * @return array|JSONResponse The body, 400 without an `objects` array, or the refusal of a row's schema.
+	 */
+	private function scopedBatchData(array $resolved): array|JSONResponse {
+		$data = $this->request->getParams();
+		$objects = $data['objects'] ?? [];
+		if (empty($objects) === true || is_array($objects) === false) {
+			return BulkRefusals::arrayRequired(field: 'objects');
+		}
+
+		$data['objects'] = $this->gate->scopedRows(objects: $objects, resolved: $resolved);
+		$refused = $this->gate->refusedRowSchemas(isMixedSchema: ($resolved['schema'] === 0), objects: $data['objects']);
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		return $data;
+	}//end scopedBatchData()
+
+	/**
+	 * Write an accepted batch through the path the request asked for.
+	 *
+	 * @param array $data     The request parameters: the validated `objects`, and atomic, stream, partial.
+	 * @param array $resolved The resolved register and schema ids.
+	 *
+	 * @return JSONResponse The batch outcome.
+	 */
+	private function writeRequestedBatch(array $data, array $resolved): JSONResponse {
+		// `atomic` wins over `stream` and `partial`: see writeAtomicBatch().
+		$batch = BulkSaveResponses::requestedBatch(data: $data, resolved: $resolved);
+		if (BulkSaveResponses::flagOn(data: $data, flag: 'atomic') === true) {
+			return $this->writer->atomic(batch: $batch);
+		}
+
+		// `stream` is opt-in and defaults to the existing behaviour, because
+		// neither path is universally better and the caller is the one who knows
+		// the payload. Defaulting streaming on would silently slow down flat
+		// payloads, and choosing automatically would need a threshold nobody has
+		// measured. Both paths report a shortfall the same way — see
+		// bulkSaveResponse() for what `partial` does and does not change.
+		if (BulkSaveResponses::flagOn(data: $data, flag: 'stream') === true) {
+			return $this->writeStreamedBatch(batch: $batch);
+		}
+
+		return $this->writer->checked(batch: $batch);
+	}//end writeRequestedBatch()
 
 	/**
 	 * Delete all objects belonging to a specific schema
@@ -199,7 +415,7 @@ class BulkController extends Controller {
 	 *             to delete the schema AND its objects. Retained only for API back-compat;
 	 *             the misleading name is documented rather than changed.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	#[Sheddable]
 	public function deleteSchema(string $register, string $schema): JSONResponse {
@@ -209,18 +425,14 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->tableDeletes->deleteSchema(
-				target: new RegisterSchemaRef(register: $register, schema: $schema),
+			return $this->tableDeletion()->deleteSchema(
+				table: ['register' => $register, 'schema' => $schema],
 				hardDelete: $this->hardDeleteRequested()
 			);
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Schema objects deletion failed: ');
 		}
 	}//end deleteSchema()
-
-
-
-
 
 	/**
 	 * Whether the request asks for a hard delete.
@@ -238,6 +450,18 @@ class BulkController extends Controller {
 	}//end hardDeleteRequested()
 
 	/**
+	 * The whole-table deletions, on this controller's object service and mappers.
+	 *
+	 * @return BulkTableDeletion
+	 */
+	private function tableDeletion(): BulkTableDeletion {
+		return new BulkTableDeletion(
+			objects: $this->objectService,
+			ids: new BulkTableIds(schemas: $this->schemaMapper, registers: $this->registerMapper)
+		);
+	}//end tableDeletion()
+
+	/**
 	 * Map a failed table delete to its answer.
 	 *
 	 * A frozen row is a 409, a locked row a 423 and a schema holding legally
@@ -249,9 +473,9 @@ class BulkController extends Controller {
 	 * @return JSONResponse The answer.
 	 */
 	private function tableDeleteFailure(Exception $exception, string $prefix): JSONResponse {
-		$refusal = $this->tableDeletes->refusal(exception: $exception);
-		if ($refusal !== null) {
-			return $refusal;
+		$refused = $this->tableDeletion()->refusedByState(exception: $exception);
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		return $this->handleApiException(e: $exception, context: rtrim(string: $prefix, characters: ': '));
@@ -281,22 +505,17 @@ class BulkController extends Controller {
 		}
 
 		try {
-			$resolved = $this->rowWrites->resolve(target: new RegisterSchemaRef(register: $register, schema: $schema));
+			// Resolve register and schema slugs/IDs to numeric IDs.
+			$resolved = $this->resolveOrNotFound(register: $register, schema: $schema);
 			if ($resolved instanceof JSONResponse) {
 				return $resolved;
 			}
 
-			return $this->tableDeletes->deleteSchemaObjects(
-				resolved: $resolved,
-				hardDelete: $this->hardDeleteRequested()
-			);
+			return $this->tableDeletion()->deleteSchemaObjects(resolved: $resolved, hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Objects deletion failed: ');
 		}
 	}//end deleteSchemaObjects()
-
-
-
 
 	/**
 	 * Delete all objects belonging to a specific register
@@ -317,12 +536,11 @@ class BulkController extends Controller {
 		}
 
 		try {
-			return $this->tableDeletes->deleteRegister(register: $register, hardDelete: $this->hardDeleteRequested());
+			return $this->tableDeletion()->deleteRegister(register: $register, hardDelete: $this->hardDeleteRequested());
 		} catch (Exception $e) {
 			return $this->tableDeleteFailure(exception: $e, prefix: 'Register objects deletion failed: ');
 		}
 	}//end deleteRegister()
-
 
 	/**
 	 * Run validation for all objects belonging to a specific schema.
@@ -340,13 +558,12 @@ class BulkController extends Controller {
 	 */
 	#[Sheddable]
 	public function runSchemaValidation(string $schema): JSONResponse {
-		$refusal = $this->gate->adminOnly(error: 'Validating every object of a schema is for administrators.');
-		if ($refusal !== null) {
-			return $refusal;
+		if ($this->gate->callerIsAdministrator() === false) {
+			return BulkRefusals::forbidden(error: 'Validating every object of a schema is for administrators.');
 		}
 
 		try {
-			return $this->tableDeletes->validateSchema(schema: $schema);
+			return $this->validateSchemaObjects(schema: $schema);
 		} catch (Exception $e) {
 			$errorMsg = 'Schema validation failed: ' . $e->getMessage();
 			return new JSONResponse(
@@ -356,4 +573,18 @@ class BulkController extends Controller {
 		}//end try
 	}//end runSchemaValidation()
 
+	/**
+	 * Validate every object of a schema named by numeric id.
+	 *
+	 * @param string $schema The schema id.
+	 *
+	 * @return JSONResponse 400 on a non-numeric id, otherwise the service's result as it is.
+	 */
+	private function validateSchemaObjects(string $schema): JSONResponse {
+		if (is_numeric($schema) === false) {
+			return BulkRefusals::invalidId(what: 'schema');
+		}
+
+		return new JSONResponse(data: $this->objectService->validateObjectsBySchema((int)$schema));
+	}//end validateSchemaObjects()
 }//end class

@@ -16,12 +16,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ListingSyncParams;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ListingSyncParams
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ListingSyncParams::class)]
 class ListingSyncParamsFallbacksTest extends TestCase {
 
 	/**

@@ -34,7 +34,6 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -43,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/data-quality-scoring/spec.md
  */
-class QualityAuditService {
+class QualityAuditService implements QualityAuditServiceInterface {
 
 	/**
 	 * The population members read per page (ADR-009).
@@ -53,45 +52,20 @@ class QualityAuditService {
 	private const PAGE = 200;
 
 	/**
-	 * Who a scheduled run was started by.
-	 *
-	 * @var string
-	 */
-	public const STARTED_BY_SCHEDULE = 'schedule';
-
-	/**
-	 * The verdict of a run that could not finish.
-	 *
-	 * @var string
-	 */
-	public const VERDICT_ERROR = 'error';
-
-	/**
 	 * Constructor.
 	 *
-	 * @param QualityAuditStores        $stores    The audit definitions and their runs.
-	 * @param QualityAuditEvaluator     $evaluator The definition check and the run, over the save-time scorer.
-	 * @param ObjectOperationsInterface $objects   The population query.
-	 * @param QualityScopeMappers       $scope     The register and schema lookups a population names.
-	 * @param LoggerInterface           $logger    The logger.
+	 * @param QualityAuditStores     $stores The audit definitions and their runs.
+	 * @param QualityAuditPassRunner $passes Runs a pass over the population and stores its failures.
+	 * @param QualityScopeMappers    $scope  The register and schema lookups a population names.
+	 * @param LoggerInterface        $logger The logger.
 	 */
 	public function __construct(
 		private readonly QualityAuditStores $stores,
-		private readonly QualityAuditEvaluator $evaluator,
-		private readonly ObjectOperationsInterface $objects,
+		private readonly QualityAuditPassRunner $passes,
 		private readonly QualityScopeMappers $scope,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
-	/**
-	 * The pass runner over this service's stores, evaluator and objects.
-	 *
-	 * @return QualityAuditPassRunner
-	 */
-	private function passes(): QualityAuditPassRunner {
-		return new QualityAuditPassRunner(evaluator: $this->evaluator, stores: $this->stores, objects: $this->objects);
-	}//end passes()
 
 	/**
 	 * Save an audit declaration, new or changed. A faulty one is refused naming each fault.
@@ -161,18 +135,18 @@ class QualityAuditService {
 	 */
 	public function run(QualityAudit $audit, string $startedBy, DateTimeImmutable $now): QualityAuditRun {
 		$run = self::newRun(audit: $audit, startedBy: $startedBy);
-		$run->setStartedAt($this->passes()->moment(at: $now));
+		$run->setStartedAt($this->passes->moment(at: $now));
 		$run = $this->stores->runs->persist(run: $run);
 
 		try {
-			$result = $this->passes()->evaluated(audit: $audit, run: $run, now: $now);
+			$result = $this->passes->evaluated(audit: $audit, run: $run, now: $now);
 		} catch (Throwable $e) {
 			$this->markFailed(run: $run);
 			throw $e;
 		}
 
 		$run = $this->finished(run: $run, result: $result);
-		$audit->setLastRunAt($this->passes()->moment(at: $now));
+		$audit->setLastRunAt($this->passes->moment(at: $now));
 		$this->stores->audits->persist(audit: $audit);
 
 		return $run;
@@ -243,7 +217,7 @@ class QualityAuditService {
 	public function runDue(DateTimeImmutable $now): int {
 		$ran = 0;
 		foreach ($this->stores->audits->findScheduled() as $audit) {
-			if ($audit->isDue(now: $this->passes()->moment(at: $now)) === true
+			if ($audit->isDue(now: $this->passes->moment(at: $now)) === true
 				&& $this->runScheduled(audit: $audit, now: $now) === true
 			) {
 				$ran++;
@@ -356,7 +330,7 @@ class QualityAuditService {
 	}//end delete()
 
 	/**
-	 * Every fault of a declaration: the evaluator's, the schedule's, and a
+	 * Every fault of a declaration: the definition check's, the schedule's, and a
 	 * population naming a register or schema that does not exist.
 	 *
 	 * @param array<string, mixed> $definition The declaration.
@@ -364,7 +338,7 @@ class QualityAuditService {
 	 * @return array<int, string> The faults.
 	 */
 	private function faultsOf(array $definition): array {
-		$faults = $this->evaluator->definitionFaults(audit: $definition);
+		$faults = (new QualityAuditDefinitionCheck())->faults(audit: $definition);
 
 		$schedule = ($definition['schedule'] ?? null);
 		if ($schedule !== null && $schedule !== '' && in_array($schedule, QualityAudit::SCHEDULES, true) === false) {

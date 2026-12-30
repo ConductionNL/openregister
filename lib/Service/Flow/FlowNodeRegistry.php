@@ -109,6 +109,13 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	private array $missed = [];
 
 	/**
+	 * Builds one palette entry from a node.
+	 *
+	 * @var FlowPaletteEntry
+	 */
+	private readonly FlowPaletteEntry $entries;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher $dispatcher Dispatches the contribution event.
@@ -141,6 +148,11 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		if ($this->taxonomy === null) {
 			$this->taxonomy = new FlowNodeTaxonomyResolver($this->logger);
 		}
+
+		$this->entries = new FlowPaletteEntry(
+			taxonomy: $this->taxonomy,
+			icons: new FlowNodeIcon(logger: $this->logger, urls: $this->urls)
+		);
 
 	}//end __construct()
 
@@ -256,7 +268,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		$palette = [];
 		foreach ($this->all(scope: $scope) as $id => $node) {
 			try {
-				$palette[] = $this->paletteEntry(node: $node, id: $id);
+				$palette[] = $this->entries->of(node: $node, id: $id);
 			} catch (\Throwable $e) {
 				// One node whose metadata throws must not blank the whole
 				// palette — the author would lose every node, not just the bad
@@ -275,7 +287,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 * all, from anywhere, and the author is given no reason. So this is an
 	 * error naming the type, not a warning, and the commonest cause — an icon
 	 * the server does not ship — no longer reaches here at all
-	 * ({@see self::iconFor()}).
+	 * ({@see FlowNodeIcon::iconFor()}).
 	 *
 	 * @param int|string $id    The node's type id.
 	 * @param \Throwable $error What its metadata threw.
@@ -292,163 +304,6 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $id, 'exception' => $error]
 		);
 	}//end logDroppedNode()
-
-	/**
-	 * One palette entry: the node's metadata, role, taxonomy and config surface.
-	 *
-	 * The keys keep their order: id, displayName, description, icon, role,
-	 * kind, category, aliases, requiresRight, then the config surface. Role,
-	 * kind and category come from the taxonomy resolver and are always present.
-	 * `aliases` are the ids that used to mean this node: an editor resolving a
-	 * stored flow looks its types up here, so without them a flow saved before
-	 * a rename shows a raw type id where its name should be. `requiresRight` is
-	 * the right an author needs to place the step, or null; it is advice only,
-	 * as FlowNodeRightsGuard applies the administrator's map and checks every save.
-	 *
-	 * @param IFlowNode  $node The node.
-	 * @param int|string $id   Its type id, as the catalogue keys it.
-	 *
-	 * @return array<string, mixed> The entry.
-	 *
-	 * @throws \Throwable Whatever the node's metadata throws; palette() drops and logs that node.
-	 */
-	private function paletteEntry(IFlowNode $node, int|string $id): array {
-		$entry = array_merge(
-			[
-				'id' => $id,
-				'displayName' => $node->getDisplayName(),
-				'description' => $node->getDescription(),
-				'icon' => $this->iconFor(node: $node, type: $id),
-			],
-			$this->taxonomy->entryOf(node: $node),
-			['aliases' => $this->aliasesFor(type: $id), 'requiresRight' => $this->requiredRightOf(node: $node)]
-		);
-
-		return $this->withConfigSurface(node: $node, entry: $entry);
-	}//end paletteEntry()
-
-	/**
-	 * A palette entry with the node's config vocabulary and form, when it declares them.
-	 *
-	 * @param IFlowNode            $node  The node.
-	 * @param array<string, mixed> $entry The entry so far.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function withConfigSurface(IFlowNode $node, array $entry): array {
-		// The node's config vocabulary, when it declares one. This is
-		// what stops a second, hand-maintained table of accepted keys
-		// from existing somewhere else and drifting: hydra's
-		// `scripts/test-flow-definitions.sh` keeps exactly such a table
-		// today, and a table maintained in another repository is only
-		// ever correct until the next node ships a key.
-		//
-		// ABSENT rather than empty when the node declares nothing, so a
-		// consumer can tell "reads no config" (`[]`, which
-		// openregister.switch really means) from "did not say", which
-		// is every node predating IFlowNodeConfigKeys and must not be
-		// read as a licence to reject its keys.
-		if (($node instanceof IFlowNodeConfigKeys) === true) {
-			$entry['configKeys'] = array_values($node->configKeys());
-		}
-
-		// The node's own form, when it describes one. Absent — not
-		// empty — when it does not, for the same reason `configKeys`
-		// is: the editor must be able to tell "this node described no
-		// form, fall back to raw JSON" from "this node has no fields",
-		// and an empty array would say the second while meaning the
-		// first.
-		if (($node instanceof IFlowNodeConfigForm) === true) {
-			$entry['configForm'] = array_values($node->configForm());
-		}
-
-		return $entry;
-	}//end withConfigSurface()
-
-	/**
-	 * The right a node declares for a step with no configuration, or null.
-	 *
-	 * @param IFlowNode $node The node.
-	 *
-	 * @return string|null The right.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
-	 */
-	private function requiredRightOf(IFlowNode $node): ?string {
-		if (($node instanceof IFlowNodeRequiresRight) === false) {
-			return null;
-		}
-
-		return $node->requiredRight(config: []);
-	}//end requiredRightOf()
-
-	/**
-	 * A node's icon, or the app's own when the node's does not resolve.
-	 *
-	 * 🔴 A MISSING ICON USED TO DELETE THE NODE. `IURLGenerator::imagePath()`
-	 * throws for an image the server does not ship, `palette()` caught that
-	 * along with everything else, and the node simply was not in the
-	 * catalogue: `openregister.lock-object` and `openregister.unlock-object`
-	 * shipped pointing at `actions/lock.svg` and `actions/unlock.svg`, which
-	 * NEITHER NC 33 NOR NC 34 has, so neither node could be added to a flow
-	 * from the editor at all. Nothing failed; they were absent. Core's icon
-	 * set is not a stable API and the next node to name a retired icon would
-	 * have vanished the same way.
-	 *
-	 * So an icon is now resolved on its own, an unresolvable one is an ERROR
-	 * naming the type and the icon, and the node is served with the app's icon
-	 * instead of being dropped. A node the author can see and place with the
-	 * wrong picture is strictly better than a node that does not exist.
-	 *
-	 * @param IFlowNode $node The node.
-	 * @param string $type Its type id, for the message.
-	 *
-	 * @return string|null The icon path, the app's icon, or null when neither resolves.
-	 *
-	 * @spec openspec/specs/flow-nodes/spec.md
-	 */
-	private function iconFor(IFlowNode $node, string $type): ?string {
-		try {
-			return $node->getIcon();
-		} catch (\Throwable $missing) {
-			$this->logMissingIcon(type: $type, missing: $missing);
-		}
-
-		return $this->appIcon();
-	}//end iconFor()
-
-	/**
-	 * Say that a node names an icon this server does not have.
-	 *
-	 * @param string     $type    The node's type id.
-	 * @param \Throwable $missing What resolving the icon threw.
-	 *
-	 * @return void
-	 */
-	private function logMissingIcon(string $type, \Throwable $missing): void {
-		$this->logger->error(
-			message: sprintf(
-				'[FlowNodeRegistry] The node "%s" names an icon this server does not have (%s); '
-				. 'it is served with the app icon instead. Point it at an image that exists.',
-				$type,
-				$missing->getMessage()
-			),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'type' => $type, 'exception' => $missing]
-		);
-	}//end logMissingIcon()
-
-	/**
-	 * The app's own icon, or null when that does not resolve either.
-	 *
-	 * @return string|null The icon path.
-	 */
-	private function appIcon(): ?string {
-		try {
-			return $this->urls?->imagePath('openregister', 'app-dark.svg');
-		} catch (\Throwable $noFallback) {
-			return null;
-		}
-	}//end appIcon()
 
 	/**
 	 * The links one run-log entry earns, from the node that wrote it.
@@ -664,29 +519,6 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 		}
 
 	}//end roleOf()
-
-	/**
-	 * The old ids that still resolve to a type.
-	 *
-	 * The reverse of {@see RENAMED}. Empty for almost every node, which is why
-	 * it is computed rather than stored: the map is small and read once per
-	 * palette build.
-	 *
-	 * @param string $type The current type id.
-	 *
-	 * @return array<int, string> The ids that used to mean this node.
-	 */
-	private function aliasesFor(string $type): array {
-		$aliases = [];
-		foreach (self::RENAMED as $old => $new) {
-			if ($new === $type) {
-				$aliases[] = $old;
-			}
-		}
-
-		return $aliases;
-	}//end aliasesFor()
-
 
 	/**
 	 * Collect contributions once per request.

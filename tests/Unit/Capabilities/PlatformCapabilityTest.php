@@ -33,15 +33,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Capabilities\PlatformCapability
- * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- */
+#[CoversClass(\OCA\OpenRegister\Capabilities\PlatformCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PlatformCapabilityTest extends TestCase {
 
@@ -194,7 +194,7 @@ class PlatformCapabilityTest extends TestCase {
 	/**
 	 * A client learns that the object list read batch is served, so it never posts it to an OpenRegister without the route.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 *
 	 * @return void
 	 */

@@ -77,19 +77,34 @@ final class FlowWriteOutcomes {
 	}//end zero()
 
 	/**
-	 * The `_write` record of one item.
+	 * The `_write` record of one item, without a reason; {@see self::withError()} adds one.
 	 *
-	 * @param string $outcome The outcome.
-	 * @param string|null $uuid The object's uuid, when there is one.
-	 * @param string|null $error Why the write failed, when it did.
+	 * @param string      $outcome The outcome.
+	 * @param string|null $uuid    The object's uuid, when there is one.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
 	 */
-	public function record(string $outcome, ?string $uuid = null, ?string $error = null): array {
-		return ['outcome' => $outcome, 'uuid' => $uuid, 'error' => $error];
+	public function record(string $outcome, ?string $uuid = null): array {
+		return ['outcome' => $outcome, 'uuid' => $uuid, 'error' => null];
 	}//end record()
+
+	/**
+	 * A `_write` record with the reason its write failed or was skipped.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 * @param string|null          $error  Why the write failed, when it did.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	public function withError(array $record, ?string $error): array {
+		$record['error'] = $error;
+
+		return $record;
+	}//end withError()
 
 	/**
 	 * The report entry of one failed write: its item position, the object's uuid and the reason, capped.
@@ -99,7 +114,7 @@ final class FlowWriteOutcomes {
 	 *
 	 * @return array{item: int, uuid: mixed, error: string}
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write-req-frls-005
 	 */
 	public function failure(int $index, array $record): array {
 		$error = (string)($record['error'] ?? '');

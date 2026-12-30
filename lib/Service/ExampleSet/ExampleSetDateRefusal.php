@@ -35,24 +35,21 @@ final class ExampleSetDateRefusal {
 	/**
 	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
 	 *
-	 * @param string               $field   The field name.
-	 * @param mixed                $value   The filled value.
-	 * @param array<string, mixed> $context The context; `today` is the install day.
-	 * @param bool                 $isEnd   Whether the date is an end, which may not lie before the install day.
+	 * @param string         $field The field name.
+	 * @param ExampleSetDate $date  The filled value and, for an end, the install day it may not lie before.
 	 *
 	 * @return string
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An end and a start differ in one rule only; both callers name it.
-	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	public function of(string $field, mixed $value, array $context, bool $isEnd): string {
+	public function of(string $field, ExampleSetDate $date): string {
+		$value  = $date->value;
 		$moment = $this->momentOf(value: $value);
 		if ($moment === null) {
 			return $this->notADate(field: $field, value: $value);
 		}
 
-		if ($isEnd === true && $this->beforeDay(moment: $moment, today: ($context['today'] ?? null)) === true) {
+		if ($this->beforeDay(moment: $moment, today: $date->notBefore) === true) {
 			return $field.' "'.$value.'" lies before the install day';
 		}
 

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
@@ -51,7 +52,7 @@ use UnexpectedValueException;
  * Who may: a caller holding `flow.code`, the right a flow save with a code
  * step already needs. Egress is always empty here: a try-out reaches no host.
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
  */
 class FlowCodeTestController extends Controller {
 
@@ -91,7 +92,7 @@ class FlowCodeTestController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-maker-tries-a-code-step-on-sample-items
 	 */
 	#[NoAdminRequired]
 	public function test(): JSONResponse {
@@ -211,9 +212,7 @@ class FlowCodeTestController extends Controller {
 			source: (string) $config['source'],
 			mode: (string) $config['mode'],
 			items: $items,
-			timeoutMs: (int) $config['timeoutMs'],
-			memoryMb: (int) $config['memoryMb'],
-			egress: []
+			limits: new CodeRunLimits(timeoutMs: (int) $config['timeoutMs'], memoryMb: (int) $config['memoryMb'])
 		);
 	}//end codeRun()
 

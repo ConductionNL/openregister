@@ -51,8 +51,6 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The commit joins the run, its
  * steps, its streams and its claims in ONE transaction; each mapper is one of
  * the rows that transaction must write together.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Continue, split, join, park, end and
- * finalize are each one branch of a token's life, and each must be in the same lock.
  * @SuppressWarnings(PHPMD.StaticAccess) FlowStream's path helpers are pure functions on a value object.
  */
 class FlowRunCommit {
@@ -255,7 +253,7 @@ class FlowRunCommit {
 	 * @return array<string, int> The marking after.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {

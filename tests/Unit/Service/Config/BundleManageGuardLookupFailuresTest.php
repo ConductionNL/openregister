@@ -26,21 +26,25 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Config\BundleManageCaller;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
+use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Config\BundleManageGuard
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Config\BundleManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BundleManageCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterSchemaMappers::class)]
 class BundleManageGuardLookupFailuresTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;
@@ -66,7 +70,7 @@ class BundleManageGuardLookupFailuresTest extends TestCase {
 		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
 		$this->groups    = $this->createMock(IGroupManager::class);
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->guard = new BundleManageGuard($this->registers, $this->schemas, $session, $this->groups);
+		$this->guard = new BundleManageGuard(new RegisterSchemaMappers($this->registers, $this->schemas), new BundleManageCaller($session, $this->groups));
 	}//end setUp()
 
 	/**

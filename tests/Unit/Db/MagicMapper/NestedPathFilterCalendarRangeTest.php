@@ -27,15 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\NestedPathFilter;
 use OCA\OpenRegister\Db\MagicMapper\NestedPathTarget;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `?period.start.gte=…&period.end.lte=…` on a calendar-range property.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
 final class NestedPathFilterCalendarRangeTest extends TestCase {
 
 	/**

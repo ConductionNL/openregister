@@ -63,7 +63,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   This class is a multi-provider LLM router that
  *   must reference OpenAI, Ollama, and Fireworks config/chat classes plus the streaming
  *   infrastructure (StreamYieldChannel, StreamingToolInstanceWrapper, MissingFeatureException).
@@ -360,7 +359,10 @@ class ResponseGenerationHandler {
 	 */
 	private function recordUsage(mixed $chat, float $llmTime): void {
 		$this->lastUsage = [];
-		if ($chat instanceof OllamaChat) {
+		if ($chat instanceof OllamaChat
+			&& property_exists($chat, 'lastUsage') === true
+			&& is_array($chat->lastUsage) === true
+		) {
 			$this->lastUsage = $chat->lastUsage;
 		}
 
@@ -707,7 +709,6 @@ class ResponseGenerationHandler {
 			}
 
 			$prop = $refl->getProperty(name: 'tools');
-			$prop->setAccessible(accessible: true);
 			$tools = $prop->getValue($chat);
 			return is_array($tools) && $tools !== [];
 		} catch (\Throwable) {

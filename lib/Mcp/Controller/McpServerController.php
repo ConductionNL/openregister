@@ -43,6 +43,7 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -313,19 +314,31 @@ class McpServerController extends Controller {
 		}
 
 		if ($this->protocolService->validateSession(sessionId: $sessionId) === null) {
-			// Streamable HTTP: an unknown or expired session answers 404, which tells the
-			// client to send a new `initialize` instead of retrying the same id (#4478).
-			$response = (new JsonRpcError(
-				code: self::ERR_SESSION_REQUIRED,
-				message: 'Invalid or expired session'
-			))->responseFor(id: $id);
-			$response->setStatus(Http::STATUS_NOT_FOUND);
-
-			return $response;
+			return self::unknownSessionError(id: $id);
 		}
 
 		return null;
 	}//end sessionError()
+
+	/**
+	 * The JSON-RPC error for an unknown or expired MCP session, answered with 404
+	 *
+	 * Streamable HTTP: an unknown or expired session answers 404, which tells the
+	 * client to send a new `initialize` instead of retrying the same id (#4478).
+	 *
+	 * @param mixed $id JSON-RPC request ID
+	 *
+	 * @return JSONResponse The error
+	 */
+	private static function unknownSessionError(mixed $id): JSONResponse {
+		$response = (new JsonRpcError(
+			code: self::ERR_SESSION_REQUIRED,
+			message: 'Invalid or expired session'
+		))->responseFor(id: $id);
+		$response->setStatus(Http::STATUS_NOT_FOUND);
+
+		return $response;
+	}//end unknownSessionError()
 
 	/**
 	 * Build the 401 answer for a request without an authenticated user
@@ -394,6 +407,7 @@ class McpServerController extends Controller {
 	 *
 	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function protectedResource(): JSONResponse {
 		$document = $this->protectedResource?->document();

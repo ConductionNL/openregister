@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\NamedConditionGraph;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\NamedConditionGraph
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\NamedConditionGraph::class)]
 class NamedConditionGraphTest extends TestCase {
 
 	/**

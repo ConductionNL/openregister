@@ -31,6 +31,8 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,13 +40,15 @@ use RuntimeException;
 
 /**
  * Golden version bump, write order and cache start-up of MappingMapper.
- *
- * @covers \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
- * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping\MappingSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 
 	/**
@@ -138,7 +142,7 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 			['error' => 'no redis']
 		);
 
-		$this->assertInstanceOf(MappingMapper::class, new MappingMapper($this->createMock(IDBConnection::class), $this->tenancy(), $factory, $logger));
+		$this->assertInstanceOf(MappingMapper::class, new MappingMapper(new \OCA\OpenRegister\Db\TenantedTable($this->createMock(IDBConnection::class), $this->tenancy()), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $logger)));
 	}//end testUnavailableCacheIsLogged()
 
 	/**
@@ -167,7 +171,7 @@ final class MappingMapperUpdateVersionGoldenTest extends TestCase {
 			}
 		);
 		$mapper = $this->getMockBuilder(MappingMapper::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class), $tenancy, $factory, $this->createMock(LoggerInterface::class)])
+			->setConstructorArgs([new \OCA\OpenRegister\Db\TenantedTable($this->createMock(IDBConnection::class), $tenancy), new \OCA\OpenRegister\Db\MappingMapperServices($factory, $this->createMock(LoggerInterface::class))])
 			->onlyMethods(['find', 'update'])
 			->getMock();
 		$mapper->method('find')->willReturnCallback(

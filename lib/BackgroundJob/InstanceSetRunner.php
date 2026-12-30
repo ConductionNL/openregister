@@ -17,19 +17,18 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUser;
-use OCP\IUserManager;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -43,17 +42,15 @@ class InstanceSetRunner extends QueuedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time        Time factory.
-	 * @param InstanceSetJobs        $jobs        Runs the job.
-	 * @param IUserManager           $userManager Finds the starting administrator.
-	 * @param IUserSession           $userSession The session the job acts in.
-	 * @param LoggerInterface        $logger      Logger.
+	 * @param ITimeFactory     $time   Time factory.
+	 * @param InstanceSetJobs  $jobs   Runs the job.
+	 * @param InstanceSetActor $actor  Finds the starting administrator and signs the job in as them.
+	 * @param LoggerInterface  $logger Logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly InstanceSetJobs $jobs,
-		private readonly IUserManager $userManager,
-		private readonly IUserSession $userSession,
+		private readonly InstanceSetActor $actor,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -67,7 +64,7 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	#[\Override]
 	protected function run($argument): void {
@@ -76,7 +73,7 @@ class InstanceSetRunner extends QueuedJob {
 			return;
 		}
 
-		$user = $this->userManager->get((string)$job['startedBy']);
+		$user = $this->actor->userManager->get((string)$job['startedBy']);
 		if ($user === null) {
 			$this->jobs->fail(id: (int)$argument['job_id'], reason: 'The administrator who started this job no longer exists.');
 			return;
@@ -92,7 +89,7 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	private function runnableJob(mixed $argument): ?array {
 		$jobId = ($argument['job_id'] ?? null);
@@ -117,14 +114,14 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
 	private function runAs(array $job, IUser $user): void {
-		$this->userSession->setUser($user);
+		$this->actor->userSession->setUser($user);
 		try {
 			$this->jobs->run(job: $job);
 		} finally {
-			$this->userSession->setUser(null);
+			$this->actor->userSession->setUser(null);
 		}
 	}//end runAs()
 }//end class

@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUserSession;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionDefinition's readers are stateless declaration readers.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
  */
 class ObjectActionValidator implements ObjectActionValidatorInterface {
 
@@ -68,7 +68,7 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 	 *
 	 * @return list<string> The refusals; empty when every action may be saved.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
 	#[\Override]
 	public function refusals(Schema $schema): array {
@@ -131,16 +131,10 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 	 *
 	 * @return list<string> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevationRefusals(array $configuration): array {
-		$elevating = [];
-		foreach (ObjectActionDefinition::declarations(configuration: $configuration) as $key => $definition) {
-			if (array_key_exists('elevate', $definition) === true) {
-				$elevating[] = $key;
-			}
-		}
-
+		$elevating = self::elevatingKeys(configuration: $configuration);
 		if ($elevating === []) {
 			return [];
 		}
@@ -155,6 +149,24 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 			$elevating
 		);
 	}//end elevationRefusals()
+
+	/**
+	 * The keys of the declared actions that declare "elevate".
+	 *
+	 * @param array $configuration The schema configuration.
+	 *
+	 * @return list<string>
+	 */
+	private static function elevatingKeys(array $configuration): array {
+		$elevating = [];
+		foreach (ObjectActionDefinition::declarations(configuration: $configuration) as $key => $definition) {
+			if (array_key_exists('elevate', $definition) === true) {
+				$elevating[] = $key;
+			}
+		}
+
+		return $elevating;
+	}//end elevatingKeys()
 
 	/**
 	 * Refusals for a self-assign action whose field the schema does not declare.

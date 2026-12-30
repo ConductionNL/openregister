@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
@@ -45,6 +46,8 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * TimelineEntryServiceTest.
@@ -112,7 +115,9 @@ class TimelineEntryServiceTest extends TestCase {
 				languages: new LanguageDetector()
 			),
 			$this->visibility,
-			$this->userSession,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->userSession, groups: null)
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 	}
@@ -391,8 +396,8 @@ class TimelineEntryServiceTest extends TestCase {
 	 */
 	private function auditedService(array &$events): TimelineEntryService {
 		$this->visibility->method('auditTimelineEvent')->willReturnCallback(
-			static function (ObjectEntity $object, string $action, array $context) use (&$events): bool {
-				$events[] = new ObjectAuditEvent(object: $object, action: $action, context: $context);
+			static function (ObjectAuditEntry $event) use (&$events): bool {
+				$events[] = new ObjectAuditEvent(object: $event->object, action: $event->action, context: $event->context);
 				return true;
 			}
 		);
@@ -400,7 +405,9 @@ class TimelineEntryServiceTest extends TestCase {
 		return new TimelineEntryService(
 			new TimelineEntryRecords(entryMapper: $this->entryMapper, kinds: $this->kinds, languages: new LanguageDetector()),
 			$this->visibility,
-			$this->userSession,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->userSession, groups: null)
+			),
 			$this->createMock(LoggerInterface::class)
 		);
 	}

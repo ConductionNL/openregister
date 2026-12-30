@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleTransientInputsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCP\IL10N;
@@ -49,11 +50,11 @@ final class ObjectWriteLifecycleImport {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectWritePlatform $platform Holds the historic-import scope and the off-edge move, when this OpenRegister has them.
-	 * @param IL10N $l10n Translations.
+	 * @param ObjectWriteLifecycleServices $services Holds the historic-import scope and the off-edge move, when this OpenRegister has them.
+	 * @param IL10N                        $l10n     Translations.
 	 */
 	public function __construct(
-		private readonly ObjectWritePlatform $platform,
+		private readonly ObjectWriteLifecycleServices $services,
 		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
@@ -75,11 +76,11 @@ final class ObjectWriteLifecycleImport {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-can-import-a-lifecycle-state-req-fesr-013
 	 */
 	public function keepingStates(callable $write): ObjectEntity {
-		if ($this->platform->lifecycleKeeper === null) {
+		if ($this->services->keeper === null) {
 			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
 		}
 
-		return $this->platform->lifecycleKeeper->keepingStates(operation: $write);
+		return $this->services->keeper->keepingStates(operation: $write);
 	}//end keepingStates()
 
 	/**
@@ -117,11 +118,11 @@ final class ObjectWriteLifecycleImport {
 	 * @throws RuntimeException When this OpenRegister cannot carry them.
 	 */
 	private function inputCarrier(): LifecycleTransientInputsInterface {
-		if ($this->platform->transientInputs === null) {
+		if ($this->services->transientInputs === null) {
 			throw new RuntimeException($this->l10n->t('This object-write step passes transition inputs, and this OpenRegister cannot.'));
 		}
 
-		return $this->platform->transientInputs;
+		return $this->services->transientInputs;
 	}//end inputCarrier()
 
 	/**
@@ -142,11 +143,7 @@ final class ObjectWriteLifecycleImport {
 			return;
 		}
 
-		if ($this->platform->lifecycleMove === null) {
-			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
-		}
-
-		$this->platform->lifecycleMove->moveOffTheEdgesWith(
+		$this->offEdgeMove()->moveOffTheEdgesWith(
 			objectId: (string)$item->matched->getUuid(),
 			move: [
 				'toState' => $target,
@@ -156,6 +153,21 @@ final class ObjectWriteLifecycleImport {
 			]
 		);
 	}//end beforeUpdate()
+
+	/**
+	 * The off-edge move, which a lifecycle import needs.
+	 *
+	 * @return LifecycleOffEdgeMoveInterface The move.
+	 *
+	 * @throws RuntimeException When this OpenRegister has no off-edge move.
+	 */
+	private function offEdgeMove(): LifecycleOffEdgeMoveInterface {
+		if ($this->services->move === null) {
+			throw new RuntimeException($this->l10n->t('This object-write step imports lifecycle states, and this OpenRegister cannot.'));
+		}
+
+		return $this->services->move;
+	}//end offEdgeMove()
 
 	/**
 	 * The fields of the incoming payload that pick the object's lifecycle edges: the properties

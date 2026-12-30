@@ -18,13 +18,15 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use ArrayObject;
 use DateTime;
 use DateTimeImmutable;
@@ -43,6 +45,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantRightsServices;
 use OCA\OpenRegister\Service\Rbac\GrantServices;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrants;
@@ -55,6 +58,8 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
@@ -170,6 +175,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			ExampleSetActingAs::class   => new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: true),
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkServiceInterface::class    => $linkService,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $mapper, links: $linkService),
 			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->mintGuard(), links: $linkService),
 			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
@@ -182,7 +188,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-sannes-read-only-link
+	 * @spec openspec/specs/example-sets/spec.md#scenario-sannes-read-only-link
 	 */
 	public function testALinkIsMintedAsItsAccountAndRecordedWithoutItsAnchor(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -214,7 +220,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function testASecondInstallMintsNothingAndARevokedLinkIsMissing(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -237,7 +243,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-a-link-revoked-during-a-demonstration
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-link-revoked-during-a-demonstration
 	 */
 	public function testARefreshMintsTheLinkAgainFromTheRefreshDay(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -262,7 +268,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-removing-the-set
+	 * @spec openspec/specs/example-sets/spec.md#scenario-removing-the-set-removes-its-access-links
 	 */
 	public function testRemoveDeletesExactlyTheHeldLinks(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -288,7 +294,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId(): void {
 		$this->caseWith(links: [$this->sanneLink()]);
@@ -311,7 +317,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-dossiqs-link-record-names-its-link
+	 * @spec openspec/specs/example-sets/spec.md#scenario-dossiqs-link-record-names-its-link
 	 */
 	public function testAChangeQuotesTheMintedLink(): void {
 		$this->caseWith(links: [$this->sanneLink()], share: true);
@@ -342,7 +348,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	public function testACheckRefusesAnUndeclaredLink(): void {
 		$this->caseWith(links: [], share: true);
@@ -357,7 +363,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function testTheCheckRefusesEveryBadRow(): void {
 		$link  = $this->sanneLink()['data'];
@@ -410,7 +416,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-juridische-zaken-shared-by-pieter
+	 * @spec openspec/specs/example-sets/spec.md#scenario-juridische-zaken-shared-by-pieter
 	 */
 	public function testAGrantIsMadeAsItsAccountAndKeptRefreshedAndRemoved(): void {
 		$this->caseWith(grants: [$this->staffGrant()]);
@@ -458,7 +464,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#scenario-an-account-that-may-not-share
+	 * @spec openspec/specs/example-sets/spec.md#scenario-an-account-that-may-not-share
 	 */
 	public function testAGrantTheGuardRefusesIsReportedAndTheSetGoesOn(): void {
 		$this->caseWith(links: [$this->sanneLink()], grants: [['key' => 'grant-staff', 'data' => ['sharedBy' => '{{cast:sanne.uid}}'] + $this->staffGrant()['data']]]);
@@ -481,7 +487,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function testALinkTheMintGuardRefusesIsReported(): void {
 		$this->readers = [];
@@ -499,7 +505,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
 	public function testTwoGrantsByTwoAccountsInOneBackgroundRunLeaveNoSession(): void {
 		$this->services[ExampleSetActingAs::class] = new ExampleSetActingAs(userSession: $this->session, userManager: $this->users, cli: false);
@@ -526,7 +532,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
 	public function testOutsideTheCommandLineNothingIsDeleted(): void {
 		$this->caseWith(links: [$this->sanneLink()], grants: [$this->staffGrant()]);
@@ -552,7 +558,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function testTheActingScopeIsGuardedAndAlwaysRestores(): void {
 		$session = $this->createMock(IUserSession::class);
@@ -603,7 +609,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function testAnotherShareUnderTheRecordedIdIsNeverTakenForTheSets(): void {
 		$this->caseWith(grants: [$this->staffGrant()]);
@@ -633,7 +639,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	public function testALinkAddressIsQuotedOnlyAsTheTextOfASetField(): void {
 		$url   = '{{accessLink:link-sanne.url}}';
@@ -660,7 +666,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function testAGroupGrantGoesOnlyToAGroupTheSetCreated(): void {
 		$this->accounts->createGroup(gid: 'demo-staff', displayName: 'Staff');
@@ -678,7 +684,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function testAGroupThatAppearsAfterTheCheckGetsNoGrant(): void {
 		$this->accounts->unseenGroups = ['demo-staff'];
@@ -702,7 +708,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function testAGrantKeepsTheIdentityOfTheShareItMade(): void {
 		$this->unreadable = true;
@@ -881,10 +887,8 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://cloud.example.test'.$path);
 
 		return new AccessLinkService(
-			mapper: $mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger()),
-			secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)),
-			urlGenerator: $urls
+			ledger: new AccessLinkLedger(mapper: $mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->createMock(AuditTrailMapper::class)), logger: new NullLogger())),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $random, hasher: $this->createMock(IHasher::class)), urlGenerator: $urls)
 		);
 	}//end linkService()
 
@@ -917,8 +921,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
 				sharing: $sharing,
 				grants: $this->createMock(ObjectGrantResolverInterface::class),
-				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
-				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+				rights: new GrantRightsServices(definitionRights: $this->createMock(DefinitionWriteRightsInterface::class), catalogue: $this->createMock(PermissionCatalogueInterface::class))
 			),
 			tokens: $this->createMock(TokenGrantValidator::class),
 			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)

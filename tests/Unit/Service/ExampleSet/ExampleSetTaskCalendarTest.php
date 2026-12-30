@@ -22,15 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar;
 use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
- * @uses   \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
 class ExampleSetTaskCalendarTest extends TestCase {
 
 	private const COMPONENTS = '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set';

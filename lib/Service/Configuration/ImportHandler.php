@@ -24,14 +24,15 @@
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/workflow-in-import/spec.md#requirement-schema-hook-wiring-during-import
+ * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
  * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Service\Object\SaveObject\SlugRequest;
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
@@ -43,14 +44,15 @@ use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -64,7 +66,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -189,6 +190,20 @@ class ImportHandler {
 	private readonly RegisterMapperInterface $registerMapper;
 
 	/**
+	 * Points a seed object at the register and schema another app's configuration names.
+	 *
+	 * @var ExternalSeedTarget|null
+	 */
+	private ?ExternalSeedTarget $externalSeedTarget = null;
+
+	/**
+	 * The register, schema and magic-table mappers this handler was given.
+	 *
+	 * @var RegisterSchemaCatalogInterface
+	 */
+	private readonly RegisterSchemaCatalogInterface $catalog;
+
+	/**
 	 * Object mapper instance for handling object operations.
 	 *
 	 * @var MagicMapperInterface The object mapper instance.
@@ -289,9 +304,9 @@ class ImportHandler {
 	/**
 	 * Mapping mapper instance for handling mapping operations.
 	 *
-	 * @var MappingMapperInterface The mapping mapper instance.
+	 * @var MappingImportStoreInterface The mapping mapper instance.
 	 */
-	private readonly MappingMapperInterface $mappingMapper;
+	private readonly MappingImportStoreInterface $mappingMapper;
 
 	/**
 	 * OpenConnector configuration service for optional integration.
@@ -306,9 +321,9 @@ class ImportHandler {
 	 * Decides the slug of a seed object so it cannot take a slug another live
 	 * object holds (#4037); null sets the seed slug as sent.
 	 *
-	 * @var \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler|null
+	 * @var \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface|null
 	 */
-	private ?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler $slugHandler = null;
+	private ?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface $slugHandler = null;
 
 	/**
 	 * Optional provisioner that gives every register an app import returns its Files folder.
@@ -371,9 +386,9 @@ class ImportHandler {
 	 * writes the changelog, as an edit through the schema API does (#4102).
 	 * Null where it could not be resolved; the import then runs unchanged.
 	 *
-	 * @var SchemaVersioningService|null
+	 * @var (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null
 	 */
-	private ?SchemaVersioningService $schemaVersioning = null;
+	private (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning = null;
 
 	/**
 	 * Writes the selectielijst categories an app ships; optional, set by the factory.
@@ -462,11 +477,11 @@ class ImportHandler {
 	private ?DeclaredGroupCollectorInterface $groupCollector = null;
 
 	/**
-	 * Stamps each app import with an import job id; null imports untagged.
+	 * Runs an app import under its own import job id, when there is a job recorder.
 	 *
-	 * @var AppImportJobRecorder|null
+	 * @var AppImportJobRun
 	 */
-	private readonly ?AppImportJobRecorder $importJobRecorder;
+	private readonly AppImportJobRun $importJob;
 
 	/**
 	 * Installs a schema's flows and webhooks when an import fired no SchemaUpdatedEvent.
@@ -488,6 +503,41 @@ class ImportHandler {
 	 * @var FirstPassWrites
 	 */
 	private readonly FirstPassWrites $firstPass;
+
+	/**
+	 * Finds the app's own schema that no register lists yet, made on first use.
+	 *
+	 * @var OwnUnlinkedSchemas|null
+	 */
+	private ?OwnUnlinkedSchemas $ownUnlinkedSchemas = null;
+
+	/**
+	 * The log lines of the seed data import.
+	 *
+	 * @var SeedImportLog|null
+	 */
+	private ?SeedImportLog $seedImportLog = null;
+
+	/**
+	 * Finds the stored object a listed seed was imported as.
+	 *
+	 * @var ListedObjectLookup|null
+	 */
+	private ?ListedObjectLookup $listedObjectLookup = null;
+
+	/**
+	 * Finds the importing app's own schema by slug, made on first use.
+	 *
+	 * @var AppSchemaBySlug|null
+	 */
+	private ?AppSchemaBySlug $appSchemaBySlug = null;
+
+	/**
+	 * Finds the Configuration an app import updates.
+	 *
+	 * @var StoredAppConfiguration|null
+	 */
+	private ?StoredAppConfiguration $storedAppConfiguration = null;
 
 	/**
 	 * Which listed objects an import has, and how one that is skipped or fails is reported.
@@ -513,18 +563,32 @@ class ImportHandler {
 		$logger      = $services->logger;
 		$records     = $services->records;
 		$schemaSteps = $services->schemaSteps;
+		$this->catalog = $catalog;
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->objectEntityMapper = $catalog->tables();
 		$this->configurationMapper = $records->configurations;
 		$this->mappingMapper = $records->mappings;
 		$this->appConfig = $records->appConfig;
-		$this->importJobRecorder = $records->importJobs;
+		$this->importJob = new AppImportJobRun(recorder: $records->importJobs);
 		$this->schemaInstaller = $schemaSteps->installer;
 		$this->configurationCheck = $schemaSteps->configurationCheck;
 		$this->logger = $logger;
 		$this->appDataPath = $services->appDataPath;
 		$this->objectService = $services->objectService;
+		$this->wireImportSteps(services: $services);
+	}//end __construct()
+
+	/**
+	 * Build the import's own steps, over the mappers and services the constructor set.
+	 *
+	 * @param ImportHandlerServices $services The schema steps and logger.
+	 *
+	 * @return void
+	 */
+	private function wireImportSteps(ImportHandlerServices $services): void {
+		$logger      = $services->logger;
+		$schemaSteps = $services->schemaSteps;
 		$this->shippedContent = new ShippedSeedContent();
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
@@ -540,7 +604,61 @@ class ImportHandler {
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
-	}//end __construct()
+	}//end wireImportSteps()
+
+	/**
+	 * The OwnUnlinkedSchemas, made on first use.
+	 *
+	 * @return OwnUnlinkedSchemas
+	 */
+	private function ownUnlinkedSchemas(): OwnUnlinkedSchemas {
+		return $this->ownUnlinkedSchemas ??= new OwnUnlinkedSchemas(catalog: $this->catalog);
+	}//end ownUnlinkedSchemas()
+
+	/**
+	 * The SeedImportLog, made on first use.
+	 *
+	 * @return SeedImportLog
+	 */
+	private function seedImportLog(): SeedImportLog {
+		return $this->seedImportLog ??= new SeedImportLog(logger: $this->logger);
+	}//end seedImportLog()
+
+	/**
+	 * The ListedObjectLookup, made on first use.
+	 *
+	 * @return ListedObjectLookup
+	 */
+	private function listedObjectLookup(): ListedObjectLookup {
+		return $this->listedObjectLookup ??= new ListedObjectLookup(objectService: $this->objectService, logger: $this->logger);
+	}//end listedObjectLookup()
+
+	/**
+	 * The ExternalSeedTarget, made on first use.
+	 *
+	 * @return ExternalSeedTarget
+	 */
+	private function externalSeedTarget(): ExternalSeedTarget {
+		return $this->externalSeedTarget ??= new ExternalSeedTarget(catalog: $this->catalog, logger: $this->logger);
+	}//end externalSeedTarget()
+
+	/**
+	 * The AppSchemaBySlug, made on first use.
+	 *
+	 * @return AppSchemaBySlug
+	 */
+	private function appSchemaBySlug(): AppSchemaBySlug {
+		return $this->appSchemaBySlug ??= new AppSchemaBySlug(schemaMapper: $this->schemaMapper, logger: $this->logger);
+	}//end appSchemaBySlug()
+
+	/**
+	 * The StoredAppConfiguration, made on first use.
+	 *
+	 * @return StoredAppConfiguration
+	 */
+	private function storedAppConfiguration(): StoredAppConfiguration {
+		return $this->storedAppConfiguration ??= new StoredAppConfiguration(configurationMapper: $this->configurationMapper, logger: $this->logger);
+	}//end storedAppConfiguration()
 
 	/**
 	 * The ListedObjectsPass, made on first use.
@@ -603,13 +721,13 @@ class ImportHandler {
 	/**
 	 * Inject the slug handler that decides the slug of a seed object (#4037).
 	 *
-	 * @param \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler|null $slugHandler Optional slug handler.
+	 * @param \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface|null $slugHandler Optional slug handler.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
-	public function setSlugHandler(?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler $slugHandler): void {
+	public function setSlugHandler(?\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface $slugHandler): void {
 		$this->slugHandler = $slugHandler;
 	}//end setSlugHandler()
 
@@ -744,13 +862,13 @@ class ImportHandler {
 	 * Optional: when null, imported schema changes are written unclassified,
 	 * as they were before #4102.
 	 *
-	 * @param SchemaVersioningService|null $schemaVersioning Optional versioning service.
+	 * @param (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning Optional versioning service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public function setSchemaVersioning(?SchemaVersioningService $schemaVersioning): void {
+	public function setSchemaVersioning((SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning): void {
 		$this->schemaVersioning = $schemaVersioning;
 	}//end setSchemaVersioning()
 
@@ -856,30 +974,43 @@ class ImportHandler {
 		}
 
 		$this->groupProvisioner->provision(groups: $declared, declaredBy: ($appId ?? 'unknown'));
-		$this->recordDeclaredGroups(declared: $declared, appId: $appId, data: $data);
+		if ($appId === null) {
+			return;
+		}
+
+		$this->recordDeclaredGroups(appId: $appId, declared: $declared);
+		$this->recordDeclaredGroupRights(appId: $appId, data: $data);
 	}//end provisionGroupsOf()
 
 	/**
-	 * Persist an app's declared groups and the rights it gives them, so the reconciler can restore both later.
+	 * Persist an app's declared groups, so the reconciler can restore them later.
 	 *
-	 * @param string[]             $declared The declared group ids.
-	 * @param string|null          $appId    The declaring app id; nothing is recorded without one.
-	 * @param array<string, mixed> $data     The decoded configuration document.
+	 * @param string   $appId    The declaring app id.
+	 * @param string[] $declared The declared group ids.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
-	private function recordDeclaredGroups(array $declared, ?string $appId, array $data): void {
-		if ($appId === null) {
-			return;
-		}
-
+	private function recordDeclaredGroups(string $appId, array $declared): void {
 		$this->appConfig->setValueString(
 			'openregister',
 			"declared_groups_{$appId}",
 			json_encode(array_values($declared))
 		);
+	}//end recordDeclaredGroups()
+
+	/**
+	 * Persist the rights an app's configuration gives its declared groups, when rights are tracked.
+	 *
+	 * @param string               $appId The declaring app id.
+	 * @param array<string, mixed> $data  The decoded configuration document.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 */
+	private function recordDeclaredGroupRights(string $appId, array $data): void {
 		if ($this->declaredGroupRights === null) {
 			return;
 		}
@@ -889,7 +1020,7 @@ class ImportHandler {
 			DeclaredGroupRightsInterface::PREFIX . $appId,
 			json_encode($this->declaredGroupRights->fromDocument(document: $data))
 		);
-	}//end recordDeclaredGroups()
+	}//end recordDeclaredGroupRights()
 
 	/**
 	 * Resolve the acting user for import-time object/folder operations.
@@ -1073,11 +1204,7 @@ class ImportHandler {
 	 */
 	private function findRegisterForImport(array $data, SchemaImportOptions $options): ?Register {
 		try {
-			$existingRegister = $this->registerMapper->find(
-				id: strtolower($data['slug']),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$existingRegister = $this->registerMapper->find(id: strtolower($data['slug']), _rbac: false, _multitenancy: false);
 			$this->logFoundRegister(slug: (string) $data['slug'], register: $existingRegister);
 			return $existingRegister;
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
@@ -1313,151 +1440,9 @@ class ImportHandler {
 	}//end logSchemasLinked()
 
 	/**
-	 * Import a single mapping from configuration data.
-	 *
-	 * Creates a new mapping or updates an existing one based on slug matching.
-	 * Follows the same find-or-create pattern used by importSchema and importRegister.
-	 *
-	 * @param ImportRun $run  The import: its slug-to-ID map, configuration, version and force flag.
-	 * @param array     $data The mapping data from the JSON config.
-	 *
-	 * @return Mapping|null The imported mapping entity or null if skipped.
-	 *
-	 * @throws Exception If import fails.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function importMapping(ImportRun $run, array $data): ?Mapping {
-		$slug = $this->importedMappingSlug(data: $data);
-		if ($slug === null) {
-			return null;
-		}
-
-		$data = self::mappingWithRunDefaults(run: $run, data: $data);
-
-		$existingMapping = $this->existingMappingFor(run: $run, slug: $slug);
-		if ($existingMapping === null) {
-			return $this->mappingMapper->createFromArray(data: $data);
-		}
-
-		return $this->updatedMapping(run: $run, existing: $existingMapping, data: $data);
-	}//end importMapping()
-
-	/**
-	 * An existing mapping, updated from the import unless it is current and the import is not forced.
-	 *
-	 * @param ImportRun $run      The import, for its force flag.
-	 * @param Mapping   $existing The stored mapping.
-	 * @param array     $data     The mapping data with the run's defaults.
-	 *
-	 * @return Mapping
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function updatedMapping(ImportRun $run, Mapping $existing, array $data): Mapping {
-		// Version check: only update if imported version is higher.
-		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
-			return $existing;
-		}
-
-		return $this->mappingMapper->updateFromArray(
-			id: $existing->getId(),
-			data: $data
-		);
-	}//end updatedMapping()
-
-	/**
-	 * The slug an imported mapping is matched on: its slug, else its name. Logs a warning when it has neither.
-	 *
-	 * @param array<string, mixed> $data The mapping data.
-	 *
-	 * @return mixed The slug, or null when the mapping is skipped.
-	 */
-	private function importedMappingSlug(array $data): mixed {
-		$slug = $data['slug'] ?? $data['name'] ?? null;
-		if ($slug === null) {
-			$this->logger->warning(
-				message: '[ImportHandler] Mapping has no slug or name — skipping',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-		return $slug;
-	}//end importedMappingSlug()
-
-	/**
-	 * A mapping's data associated with the run's configuration, and with the version it is written
-	 * with: its own, else the configuration's, else 0.0.1.
-	 *
-	 * @param ImportRun            $run  The import.
-	 * @param array<string, mixed> $data The mapping data.
-	 *
-	 * @return array<string, mixed> The data to write.
-	 */
-	private static function mappingWithRunDefaults(ImportRun $run, array $data): array {
-		$data['configurations'] = [$run->configuration->getUuid()];
-		$data['version'] = $data['version'] ?? $run->version ?? '0.0.1';
-
-		return $data;
-	}//end mappingWithRunDefaults()
-
-	/**
-	 * The mapping this configuration imported before under the slug, null when there is none.
-	 *
-	 * @param ImportRun $run  The import: its slug-to-ID map.
-	 * @param string    $slug The mapping's slug (or name).
-	 *
-	 * @return Mapping|null
-	 */
-	private function existingMappingFor(ImportRun $run, string $slug): ?Mapping {
-		if (isset($run->slugsAndIdsMap[$slug]) === false) {
-			return null;
-		}
-
-		try {
-			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug], includeNullOrg: true);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: '[ImportHandler] Existing mapping lookup failed, will create new',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'slug' => $slug,
-					'error' => $e->getMessage(),
-				]
-			);
-			return null;
-		}
-	}//end existingMappingFor()
-
-	/**
-	 * Whether the stored mapping is at least as new as the imported one (then the import skips it).
-	 *
-	 * @param Mapping $existing The stored mapping.
-	 * @param array   $data     The imported mapping data, its version settled.
-	 *
-	 * @return bool
-	 */
-	private function mappingIsCurrent(Mapping $existing, array $data): bool {
-		$slug            = $data['slug'] ?? $data['name'];
-		$importedVersion = $data['version'];
-		$existingVersion = $existing->getVersion() ?? '0.0.0';
-
-		if (version_compare($importedVersion, $existingVersion, '<=') === false) {
-			return false;
-		}
-
-		$this->logger->debug(
-			message: "[ImportHandler] Skipping mapping '{$slug}': v{$importedVersion} <= v{$existingVersion}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return true;
-	}//end mappingIsCurrent()
-
-	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
 	 */
-	private const IMPORT_RULES = 'seed-content-3:';
+	private const IMPORT_RULES = 'seed-content-4:';
 
 	/**
 	 * Whether an incoming schema says anything different from the stored one.
@@ -1494,7 +1479,7 @@ class ImportHandler {
 
 		$appId = $lookup->options->appId;
 		if ($appId !== null && $appId !== '') {
-			return $this->resolveSchemaByApplication(data: $lookup->data, appId: $appId);
+			return $this->appSchemaBySlug()->resolveSchemaByApplication(data: $lookup->data, appId: $appId);
 		}
 
 		return $this->resolveSchemaGlobally(data: $lookup->data, options: $lookup->options);
@@ -1525,26 +1510,16 @@ class ImportHandler {
 	 */
 	private function resolveSchemaWithinRegisterScope(ImportedSchemaLookup $lookup, array $registerSchemaIds): ?Schema {
 		$data = $lookup->data;
-		$appId = $lookup->options->appId;
-		$existingSchema = $this->schemaMapper->findBySlugInIds(slug: $data['slug'], schemaIds: $registerSchemaIds);
-		if ($existingSchema !== null) {
-			return $existingSchema;
-		}
-
 		// A schema renamed since the app last shipped it answers to its former
 		// slug, so the update finds it instead of creating the old one again.
-		$renamed = $this->schemaMapper->findByFormerSlugInIds(slug: (string)$data['slug'], schemaIds: $registerSchemaIds);
-		if ($renamed !== null) {
-			return $renamed;
+		$schema = $this->schemaMapper->findBySlugInIds(slug: $data['slug'], schemaIds: $registerSchemaIds)
+			?? $this->schemaMapper->findByFormerSlugInIds(slug: (string)$data['slug'], schemaIds: $registerSchemaIds)
+			?? $this->ownUnlinkedSchemas()->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $lookup->options->appId);
+		if ($schema === null) {
+			$this->noteSlugOutsideRegisterScope(slug: $data['slug']);
 		}
 
-		$orphan = $this->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
-		if ($orphan !== null) {
-			return $orphan;
-		}
-
-		$this->noteSlugOutsideRegisterScope(slug: $data['slug']);
-		return null;
+		return $schema;
 	}//end resolveSchemaWithinRegisterScope()
 
 	/**
@@ -1595,165 +1570,6 @@ class ImportHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug]
 		);
 	}//end noteForeignSchemaId()
-
-	/**
-	 * The importing app's own schema row with this slug that no register
-	 * lists, the highest version when there are several; null without one or
-	 * without an app id.
-	 *
-	 * @param string      $slug  The schema slug.
-	 * @param string|null $appId The importing application id.
-	 *
-	 * @return Schema|null The row to adopt, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
-	 */
-	private function findOwnUnlinkedSchema(string $slug, ?string $appId): ?Schema {
-		// Without an app id (null or '') or a slug there is nothing to adopt.
-		if ((string)$appId === '' || $slug === '') {
-			return null;
-		}
-
-		return $this->newestOwnUnlinkedSchema(slug: $slug, appId: (string)$appId);
-	}//end findOwnUnlinkedSchema()
-
-	/**
-	 * The newest schema with exactly this slug that the app owns and that no configuration links.
-	 *
-	 * @param string $slug  The slug being imported.
-	 * @param string $appId The importing application id.
-	 *
-	 * @return Schema|null The row to adopt, or null.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-an-import-adopts-its-apps-own-unlinked-schema
-	 */
-	private function newestOwnUnlinkedSchema(string $slug, string $appId): ?Schema {
-		$best = null;
-		foreach ($this->schemasWithExactSlug(slug: $slug) as $candidate) {
-			if ($this->isOwnUnlinkedSchema(candidate: $candidate, appId: $appId) === true) {
-				$best = self::newerSchema(best: $best, candidate: $candidate);
-			}
-		}
-
-		return $best;
-	}//end newestOwnUnlinkedSchema()
-
-	/**
-	 * The schema rows whose slug is exactly this one (at most 50), or none when the lookup fails.
-	 *
-	 * @param string $slug The schema slug.
-	 *
-	 * @return Schema[] The rows, without RBAC.
-	 */
-	private function schemasWithExactSlug(string $slug): array {
-		try {
-			$candidates = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 50), _rbac: false);
-		} catch (\Throwable $e) {
-			return [];
-		}
-
-		return array_values(array_filter($candidates, static fn (Schema $candidate): bool => $candidate->getSlug() === $slug));
-	}//end schemasWithExactSlug()
-
-	/**
-	 * Whether a schema row belongs to the importing app and no register lists it.
-	 *
-	 * @param Schema $candidate The schema row.
-	 * @param string $appId     The importing application id.
-	 *
-	 * @return bool True when the row may be adopted.
-	 */
-	private function isOwnUnlinkedSchema(Schema $candidate, string $appId): bool {
-		return $candidate->getApplication() === $appId
-			&& $this->registerMapper->getAllRegisterIdsWithSchema((int)$candidate->getId()) === [];
-	}//end isOwnUnlinkedSchema()
-
-	/**
-	 * The higher-versioned of two schema rows; the first one found wins a tie.
-	 *
-	 * @param Schema|null $best      The best row so far.
-	 * @param Schema      $candidate The next row.
-	 *
-	 * @return Schema The row to keep.
-	 */
-	private static function newerSchema(?Schema $best, Schema $candidate): Schema {
-		if ($best === null || version_compare((string)($candidate->getVersion() ?? '0'), (string)($best->getVersion() ?? '0')) > 0) {
-			return $candidate;
-		}
-
-		return $best;
-	}//end newerSchema()
-
-	/**
-	 * Application-scoped fallback: resolve via
-	 * `SchemaMapper::findByApplicationAndSlug()`. Used only when the caller
-	 * has no register context for this slug (see
-	 * {@see resolveExistingSchemaForImport()}).
-	 *
-	 * @param array $data The schema data (MUST carry a non-empty `slug`).
-	 * @param string $appId The importing application id.
-	 *
-	 * @return Schema|null The app-owned schema, or null (create a new one).
-	 */
-	private function resolveSchemaByApplication(array $data, string $appId): ?Schema {
-		$existingSchema = $this->schemaMapper->findByApplicationAndSlug(slug: $data['slug'], application: $appId);
-		if ($existingSchema !== null) {
-			return $existingSchema;
-		}
-
-		$this->warnIfSlugOwnedByAnotherApp(data: $data, appId: $appId);
-		return null;
-	}//end resolveSchemaByApplication()
-
-	/**
-	 * Visibility: if the importing app owns none but a DIFFERENT app already owns the slug,
-	 * surface the collision instead of silently forking. The caller still (correctly) creates its own schema.
-	 *
-	 * @param array  $data  The schema data (MUST carry a non-empty `slug`).
-	 * @param string $appId The importing application id.
-	 *
-	 * @return void
-	 */
-	private function warnIfSlugOwnedByAnotherApp(array $data, string $appId): void {
-		$foreignApp = $this->owningAppOfSlug(slug: $data['slug']);
-		if ($foreignApp !== null && $foreignApp !== '' && $foreignApp !== $appId) {
-			$this->logger->warning(
-				message: sprintf(
-					"[ImportHandler] Schema slug '%s' is already owned by app '%s'; "
-					. "app '%s' will create its OWN schema to avoid a cross-app collision.",
-					$data['slug'],
-					$foreignApp,
-					$appId
-				),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $data['slug']]
-			);
-		}
-	}//end warnIfSlugOwnedByAnotherApp()
-
-	/**
-	 * The app owning the pre-existing schema with a slug; null when it has none or there is no unambiguous row.
-	 *
-	 * @param mixed $slug The schema slug.
-	 *
-	 * @return string|null The owning app.
-	 */
-	private function owningAppOfSlug(mixed $slug): ?string {
-		try {
-			// Stays global: a diagnostic on the app-scoped path, reached only when the import has no register
-			// schema ids.
-			return $this->schemaMapper->find($slug, _multitenancy: false)->getApplication();
-		} catch (\Throwable $ignore) {
-			// No pre-existing schema (or ambiguous) — nothing to warn about.
-			$this->logger->debug(
-				message: '[ImportHandler] No unambiguous pre-existing schema to check the owning app of',
-				context: [
-					'slug' => $slug,
-					'exception' => $ignore->getMessage(),
-				]
-			);
-			return null;
-		}
-	}//end owningAppOfSlug()
 
 	/**
 	 * Historical global (organisation-scoped) fallback: resolve via
@@ -2467,9 +2283,10 @@ class ImportHandler {
 	 * Used by the app-level import fast-skip (#426): the skip fires only when the app
 	 * version is not newer AND this hash matches the last import, so a schema/register
 	 * definition change re-imports even when the app version is unchanged. The hash
-	 * covers `components` (registers, schemas, objects, mappings, …) — the parts whose
-	 * changes should re-trigger the version-gated import — and falls back to the whole
-	 * payload when `components` is absent. Key order is taken from the source config
+	 * covers `components` (registers, schemas, objects, mappings, …) and the
+	 * `x-openregister.seedData` block — the parts whose changes should re-trigger the
+	 * version-gated import, so a seed-only change reaches the seed import too — and
+	 * falls back to the whole payload when `components` is absent. Key order is taken from the source config
 	 * files (deterministic for an unchanged release), so no normalisation is needed; a
 	 * reordering at most triggers one extra import pass. The import's own rules
 	 * (IMPORT_RULES) are part of the hash: when they change, the same content
@@ -2481,6 +2298,11 @@ class ImportHandler {
 	 */
 	private function computeDefinitionHash(array $data): string {
 		$definitional = ($data['components'] ?? $data);
+		$seedData = $data['x-openregister']['seedData'] ?? null;
+		if (isset($data['components']) === true && $seedData !== null) {
+			$definitional = ['components' => $definitional, 'seedData' => $seedData];
+		}
+
 		$encoded = json_encode($definitional);
 		if ($encoded === false) {
 			$encoded = '';
@@ -2543,7 +2365,7 @@ class ImportHandler {
 	 *     objects: array<ObjectEntity>,
 	 *     endpoints: array,
 	 *     sources: array,
-	 *     mappings: array<Mapping>,
+	 *     mappings: array<Entity&JsonSerializable>,
 	 *     jobs: array,
 	 *     synchronizations: array,
 	 *     rules: array,
@@ -2557,6 +2379,8 @@ class ImportHandler {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Full configuration import involves many entity types
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call importConfiguration() with a ConfigurationJsonImport instead.
 	 */
 	public function importFromJson(
 		array $data,
@@ -2566,19 +2390,40 @@ class ImportHandler {
 		?string $version = null,
 		bool $force = false,
 	): array {
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))
+			->ownedBy(owner: $owner)->forApp(appId: $appId)->atVersion(version: $version)->forced(force: $force);
+		return $this->importConfiguration(import: $import);
+	}//end importFromJson()
+
+	/**
+	 * Import configuration data from JSON structure, given as one value.
+	 *
+	 * The core import: schemas, registers, objects and the OpenConnector parts,
+	 * with version checking and entity mapping. The app ID and version are read
+	 * from the data when the import does not name them.
+	 *
+	 * @param ConfigurationJsonImport $import The data, the configuration it is tracked on (required), the owner, app, version and force flag.
+	 *
+	 * @return array The import results containing created/updated entities (see importFromJson()).
+	 *
+	 * @throws Exception If configuration entity is missing or import fails.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function importConfiguration(ConfigurationJsonImport $import): array {
 		// Ensure data is consistently an array by converting any stdClass objects.
 		$run = new ImportRun(
-			data: (new ArrayStructure())->toArrays(data: $data),
-			configuration: self::requiredConfiguration(configuration: $configuration)
+			data: (new ArrayStructure())->toArrays(data: $import->data),
+			configuration: self::requiredConfiguration(configuration: $import->configuration)
 		);
-		$run->owner = $owner;
-		// Extract appId and version from data if not provided as parameters.
-		$run->identify(appId: $appId, version: $version);
-		$run->force = $force;
+		$run->owner = $import->owner();
+		// Extract appId and version from data if not provided.
+		$run->identify(appId: $import->appId(), version: $import->version());
+		$run->force = $import->force();
 
 		// Every frame from here down holds the configuration; see TraceArguments for what that cost.
 		return (new TraceArguments())->withheldDuring(operation: fn (): array => $this->runImport(run: $run));
-	}//end importFromJson()
+	}//end importConfiguration()
 
 	/**
 	 * The configuration an import is tracked on; an import without one is refused.
@@ -3235,8 +3080,7 @@ class ImportHandler {
 		foreach ($run->data['components']['registers'] as $slug => $registerData) {
 			$slug = strtolower($slug);
 			$component = new ImportComponent(key: $slug, data: $registerData);
-			$this->linkCreatedSchemas(run: $run, component: $component);
-			$this->inheritConfigurationType(run: $run, component: $component);
+			(new RegisterSchemaLinks(schemasMap: $this->schemasMap, logger: $this->logger))->prepare(run: $run, component: $component);
 
 			$register = $this->importRegisterComponent(run: $run, component: $component);
 			if ($register !== null) {
@@ -3244,126 +3088,6 @@ class ImportHandler {
 			}
 		}
 	}//end importRegisterComponents()
-
-	/**
-	 * Replace a register's listed schema slugs with the ids of the schemas this import created.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The register component.
-	 *
-	 * @return void
-	 */
-	private function linkCreatedSchemas(ImportRun $run, ImportComponent $component): void {
-		if (($component->data['schemas'] ?? null) !== null && is_array($component->data['schemas']) === true) {
-			$component->data['schemas'] = $this->registerSchemaIds(run: $run, schemaSlugs: $component->data['schemas']);
-		}
-	}//end linkCreatedSchemas()
-
-	/**
-	 * Give a register without its own `type` the configuration's `x-openregister.type`.
-	 *
-	 * Consuming apps filter mock/demo data via `GET /api/registers?filters[type]=mock`.
-	 * A per-register `type` takes precedence, so one configuration file can mix register types.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The register component.
-	 *
-	 * @return void
-	 */
-	private function inheritConfigurationType(ImportRun $run, ImportComponent $component): void {
-		$parentType = ($run->data['x-openregister']['type'] ?? null);
-		if (isset($component->data['type']) === false && $parentType !== null && $parentType !== '') {
-			$component->data['type'] = (string)$parentType;
-		}
-	}//end inheritConfigurationType()
-
-	/**
-	 * The ids of the schemas a register lists, taken from the schemas this import created.
-	 *
-	 * There is no database fallback: it may fail on organisation or
-	 * multi-tenancy filters during cross-instance imports.
-	 *
-	 * @param ImportRun $run         The import.
-	 * @param array     $schemaSlugs The schema slugs the register lists.
-	 *
-	 * @return array The ids of the schemas found in the schema map.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function registerSchemaIds(ImportRun $run, array $schemaSlugs): array {
-		$schemaIds = [];
-		foreach ($schemaSlugs as $schemaSlug) {
-			if (($this->schemasMap[$schemaSlug] ?? null) === null) {
-				$this->warnMissingRegisterSchema(run: $run, schemaSlug: $schemaSlug);
-				continue;
-			}
-
-			$schemaIds[] = $this->mappedSchemaId(schemaSlug: $schemaSlug);
-		}
-
-		return $schemaIds;
-	}//end registerSchemaIds()
-
-	/**
-	 * The id of a schema in the schemas map, logged at debug level.
-	 *
-	 * @param mixed $schemaSlug The slug of a schema that is in the map.
-	 *
-	 * @return mixed The schema id.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function mappedSchemaId(mixed $schemaSlug): mixed {
-		$schemaId = $this->schemasMap[$schemaSlug]->getId();
-		$this->logger->debug(
-			message: "[ImportHandler] Schema '{$schemaSlug}' found in schemasMap",
-			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId]
-		);
-		return $schemaId;
-	}//end mappedSchemaId()
-
-	/**
-	 * Warn that a register lists a schema this import did not create, naming the rejection when there was one.
-	 *
-	 * Since pass 1 restores the schema map on every path, a missing schema has
-	 * exactly ONE cause: the schema pass rejected it.
-	 *
-	 * @param ImportRun $run        The import.
-	 * @param mixed     $schemaSlug The schema slug the register lists.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function warnMissingRegisterSchema(ImportRun $run, mixed $schemaSlug): void {
-		$msg = 'Schema with slug %s not found in schemasMap during register import. ';
-		$msg .= self::missingSchemaReason(run: $run, schemaSlug: $schemaSlug);
-		$msg .= 'This register will be created without this schema reference.';
-		$this->logger->warning(
-			message: '[ImportHandler] ' . sprintf($msg, $schemaSlug),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end warnMissingRegisterSchema()
-
-	/**
-	 * Why a register's schema is missing: rejected by the schema import phase, or never created.
-	 *
-	 * @param ImportRun $run        The import run, with the failed schemas.
-	 * @param mixed     $schemaSlug The slug of the missing schema.
-	 *
-	 * @return string The reason, ending in a space.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private static function missingSchemaReason(ImportRun $run, mixed $schemaSlug): string {
-		foreach ($run->result['failed']['schemas'] as $failedSchema) {
-			if ($failedSchema['slug'] === $schemaSlug || $failedSchema['key'] === $schemaSlug) {
-				return 'It was REJECTED by the schema import phase (' . $failedSchema['error'] . '). ';
-			}
-		}
-
-		return 'This schema should have been created in the TWO-PASS schema import phase. ';
-	}//end missingSchemaReason()
 
 	/**
 	 * Import one register, skipping it with a warning when it fails.
@@ -3409,82 +3133,8 @@ class ImportHandler {
 			return;
 		}
 
-		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap(includeNullOrg: true);
-		$this->logMappingImportStart(run: $run);
-		$this->importEachMapping(run: $run);
+		(new ImportedMappings(mappings: $this->mappingMapper, logger: $this->logger))->importAll(run: $run, mappings: $run->data['components']['mappings']);
 	}//end importMappingComponents()
-
-	/**
-	 * Log how many mappings the import lists, and their keys.
-	 *
-	 * @param ImportRun $run The import.
-	 *
-	 * @return void
-	 */
-	private function logMappingImportStart(ImportRun $run): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Starting mapping import',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'totalMappings' => count($run->data['components']['mappings']),
-				'mappingKeys' => array_keys($run->data['components']['mappings']),
-			]
-		);
-	}//end logMappingImportStart()
-
-	/**
-	 * Import every listed mapping, named after its key when it has no name, and log the count.
-	 *
-	 * @param ImportRun $run The import.
-	 *
-	 * @return void
-	 */
-	private function importEachMapping(ImportRun $run): void {
-		foreach ($run->data['components']['mappings'] as $key => $mappingData) {
-			if (isset($mappingData['name']) === false && is_string($key) === true) {
-				$mappingData['name'] = $key;
-			}
-
-			$this->importMappingComponent(run: $run, component: new ImportComponent(key: $key, data: $mappingData));
-		}
-
-		$this->logger->debug(
-			message: '[ImportHandler] Mapping import completed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['mappings'])]
-		);
-	}//end importEachMapping()
-
-	/**
-	 * Import one mapping, logging and skipping it when it fails.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The mapping component.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function importMappingComponent(ImportRun $run, ImportComponent $component): void {
-		try {
-			$mapping = $this->importMapping(run: $run, data: $component->data);
-			$mappingId = null;
-			if ($mapping !== null) {
-				$run->result['mappings'][] = $mapping;
-				$mappingId = $mapping->getId();
-			}
-
-			$this->logger->debug(
-				message: '[ImportHandler] Mapping imported successfully',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'mappingSlug' => $component->data['slug'] ?? $component->key, 'mappingId' => $mappingId]
-			);
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ImportHandler] Failed to import mapping',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'mappingKey' => $component->key, 'error' => $e->getMessage()]
-			);
-		}
-	}//end importMappingComponent()
 
 	/**
 	 * Import the flows of a configuration.
@@ -3505,101 +3155,8 @@ class ImportHandler {
 			return;
 		}
 
-		$this->logger->debug(
-			message: '[ImportHandler] Starting flow import',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'totalFlows' => count($flows)]
-		);
-
-		foreach ($flows as $key => $flowData) {
-			$this->importFlowComponent(run: $run, component: new ImportComponent(key: $key, data: self::flowWithKeyUuid(key: $key, flowData: $flowData)));
-		}
-
-		$this->logFlowImportDone(run: $run);
+		(new ImportedFlows(flowTransfer: $this->flowTransfer, logger: $this->logger))->import(run: $run, flows: $flows);
 	}//end importFlowComponents()
-
-	/**
-	 * Log, at debug level, that the flow import completed and how many flows it imported.
-	 *
-	 * @param ImportRun $run The import run.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function logFlowImportDone(ImportRun $run): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Flow import completed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['flows'] ?? [])]
-		);
-	}//end logFlowImportDone()
-
-	/**
-	 * A flow's data with its map key as uuid when it carries none and the key is a string.
-	 *
-	 * @param int|string $key      The flow's key in the components map.
-	 * @param mixed      $flowData The flow's data.
-	 *
-	 * @return mixed The flow's data.
-	 */
-	private static function flowWithKeyUuid(int|string $key, mixed $flowData): mixed {
-		if (isset($flowData['uuid']) === false && is_string($key) === true) {
-			$flowData['uuid'] = $key;
-		}
-
-		return $flowData;
-	}//end flowWithKeyUuid()
-
-	/**
-	 * Import one flow, logging and skipping it when it fails.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The flow component.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function importFlowComponent(ImportRun $run, ImportComponent $component): void {
-		try {
-			$flow = $this->importOneFlow(run: $run, data: $component->data);
-
-			if ($flow !== null) {
-				$run->result['flows'][] = $flow;
-			}
-
-			$this->logger->debug(
-				message: '[ImportHandler] Flow imported successfully',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flowUuid' => $component->data['uuid'] ?? $component->key]
-			);
-		} catch (Exception $e) {
-			$run->result['skipped']['flows']++;
-			$this->logger->error(
-				message: '[ImportHandler] Failed to import flow',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flowKey' => $component->key, 'error' => $e->getMessage()]
-			);
-		}
-	}//end importFlowComponent()
-
-	/**
-	 * Hand one flow entry to the transfer: a forced import rewrites an unchanged graph too.
-	 *
-	 * @param ImportRun            $run  The import.
-	 * @param array<string, mixed> $data The flow entry.
-	 *
-	 * @return object|null The stored flow, or null when skipped or no transfer is wired.
-	 */
-	private function importOneFlow(ImportRun $run, array $data): ?object {
-		if ($this->flowTransfer === null) {
-			return null;
-		}
-
-		$organisation = $run->configuration->getOrganisation();
-		if ($run->force === true) {
-			return $this->flowTransfer->reimportFlow(data: $data, owner: $run->owner, organisation: $organisation);
-		}
-
-		return $this->flowTransfer->importFlow(data: $data, owner: $run->owner, organisation: $organisation);
-	}//end importOneFlow()
 
 	/**
 	 * Write the selectielijst categories the app ships (`components.selectionLists`).
@@ -3907,7 +3464,7 @@ class ImportHandler {
 	 * @return ObjectEntity|null The created or updated object, or null when unchanged.
 	 */
 	private function storeListedObject(ListedSeed $seed, array $objectData): ?ObjectEntity {
-		$existingObject = $this->existingListedObject(seed: $seed);
+		$existingObject = $this->listedObjectLookup()->existingListedObject(seed: $seed);
 
 		// Integer ids, not slugs, in @self, so no internal lookup uses a slug.
 		$objectData['@self']['register'] = (int)$seed->register->getId();
@@ -3919,7 +3476,7 @@ class ImportHandler {
 		// both keys leave the data unless the schema declares them, so
 		// MagicMapper has nothing undeclared to discard.
 		$listedUuid = $this->listedObjectUuid(objectData: $objectData);
-		$objectData = $this->withoutSeedMetadataKeys(objectData: $objectData, schema: $seed->schema);
+		$objectData = SeedSlugs::withoutSeedMetadataKeys(objectData: $objectData, schema: $seed->schema);
 
 		if ($existingObject === null) {
 			return $this->createListedObject(seed: $seed, listed: ['data' => $objectData, 'uuid' => $listedUuid]);
@@ -4089,121 +3646,6 @@ class ImportHandler {
 	private function isLookupSlug(mixed $raw): bool {
 		return is_string($raw) === true && $raw !== '';
 	}//end isLookupSlug()
-
-	/**
-	 * The stored object with a listed object's register, schema and slug, or null.
-	 *
-	 * The search bypasses RBAC and multitenancy so an object is found whatever
-	 * the organisation context, which keeps an import from creating a
-	 * duplicate with the same UUID.
-	 *
-	 * @param ListedSeed $seed The listed object's target.
-	 *
-	 * @return mixed The stored object (an array or ObjectEntity), or null.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function existingListedObject(ListedSeed $seed): mixed {
-		$search = $this->listedObjectSearch(seed: $seed);
-		$results = $this->objectService->searchObjects(query: $search, _rbac: false, _multitenancy: false);
-		if ($this->loggedResultCount(results: $results) > 0) {
-			return $results[0];
-		}
-
-		$this->logNoExistingListedObject(seed: $seed);
-		return null;
-	}//end existingListedObject()
-
-	/**
-	 * How many objects a listed-object search found, logged.
-	 *
-	 * @param mixed $results The search answer: a list of objects, or anything else for none.
-	 *
-	 * @return int The number of objects found.
-	 */
-	private function loggedResultCount(mixed $results): int {
-		$resultCount = 0;
-		if (is_array($results) === true) {
-			$resultCount = count($results);
-		}
-
-		$this->logger->debug(
-			message: "[ImportHandler] Found $resultCount results",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return $resultCount;
-	}//end loggedResultCount()
-
-	/**
-	 * Log that a listed object has no stored counterpart yet, so it will be created.
-	 *
-	 * Debug: fires once PER OBJECT during an import, and says only that the
-	 * normal path was taken. The import's per-phase summaries are the
-	 * info-level story.
-	 *
-	 * @param ListedSeed $seed The listed object's target.
-	 *
-	 * @return void
-	 */
-	private function logNoExistingListedObject(ListedSeed $seed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] No existing object found - will create new object',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'registerId' => $seed->register->getId(),
-				'schemaId' => $seed->schema->getId(),
-				'slug' => $seed->slug,
-			]
-		);
-	}//end logNoExistingListedObject()
-
-	/**
-	 * The search for the stored object with a listed object's register, schema and slug.
-	 *
-	 * @param ListedSeed $seed The listed object's target.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function listedObjectSearch(ListedSeed $seed): array {
-		$registerId = $seed->register->getId();
-		$schemaId = $seed->schema->getId();
-		$slug = $seed->slug;
-		$search = [
-			'@self' => [
-				'register' => (int)$registerId,
-				'schema' => (int)$schemaId,
-				'slug' => $slug,
-			],
-			'_limit' => 1,
-		];
-		$this->logListedObjectSearch(search: $search);
-
-		return $search;
-	}//end listedObjectSearch()
-
-	/**
-	 * Log, at debug level, the search that looks a listed seed object up.
-	 *
-	 * @param array $search The search filter, with register, schema and slug under `@self`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function logListedObjectSearch(array $search): void {
-		$registerId = $search['@self']['register'];
-		$schemaId   = $search['@self']['schema'];
-		$slug       = $search['@self']['slug'];
-		$this->logger->debug(
-			message: '[ImportHandler] Import object search filter',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'filter' => $search]
-		);
-		$this->logger->debug(
-			message: "[ImportHandler] Searching: register=$registerId, schema=$schemaId, slug=$slug",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logListedObjectSearch()
 
 	/**
 	 * Save a listed object into its register and schema.
@@ -4661,7 +4103,7 @@ class ImportHandler {
 	 *     objects: array<ObjectEntity>,
 	 *     endpoints: array,
 	 *     sources: array,
-	 *     mappings: array<Mapping>,
+	 *     mappings: array<Entity&JsonSerializable>,
 	 *     jobs: array,
 	 *     synchronizations: array,
 	 *     rules: array
@@ -4715,12 +4157,15 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function importAppConfiguration(AppImport $import): array {
-		$configuration = ($this->findAppConfiguration(import: $import) ?? $this->appConfigurations->create(import: $import));
+		$configuration = ($this->storedAppConfiguration()->findAppConfiguration(import: $import) ?? $this->appConfigurations->create(import: $import));
 
 		// Run under its own import job id so the objects it creates can be
 		// removed by job later (a setup wizard's "remove this example set").
 		$this->takeKeptLocalReport();
-		$result = $this->importFromJsonAsJob(import: $import, configuration: $configuration);
+		$result = $this->importJob->run(
+			import: $import,
+			importJson: fn (): array => $this->importAppJson(import: $import, configuration: $configuration)
+		);
 		$result['keptLocal'] = ['schemas' => $this->takeKeptLocalReport()];
 
 		$update = new ImportedConfigurationUpdate(configuration: $configuration, result: $result);
@@ -4732,158 +4177,6 @@ class ImportHandler {
 
 		return $update->result;
 	}//end importAppConfiguration()
-
-	/**
-	 * Find the Configuration an app import updates: by its `sourceUrl`
-	 * first, which is unique, then by the app id.
-	 *
-	 * @param AppImport $import The app import.
-	 *
-	 * @return Configuration|null
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function findAppConfiguration(AppImport $import): ?Configuration {
-		$sourceUrl = ($import->extension()['sourceUrl'] ?? null);
-		if ($sourceUrl !== null) {
-			$configuration = $this->findConfigurationBySourceUrl(sourceUrl: $sourceUrl);
-			if ($configuration !== null) {
-				return $configuration;
-			}
-		}
-
-		return $this->findAppConfigurationByApp(import: $import);
-	}//end findAppConfiguration()
-
-	/**
-	 * The Configuration imported from this source URL, or null when there is none.
-	 *
-	 * @param mixed $sourceUrl The `sourceUrl` of the app's configuration extension.
-	 *
-	 * @return Configuration|null
-	 */
-	private function findConfigurationBySourceUrl(mixed $sourceUrl): ?Configuration {
-		try {
-			$configuration = $this->configurationMapper->findBySourceUrl($sourceUrl, systemLookup: true);
-			if ($configuration !== null) {
-				$this->logFoundBySourceUrl(configuration: $configuration, sourceUrl: $sourceUrl);
-			}
-
-			return $configuration;
-		} catch (Exception $e) {
-			// No configuration found by sourceUrl.
-			$this->logger->debug(
-				message: '[ImportHandler] No configuration found by source URL',
-				context: ['sourceUrl' => $sourceUrl, 'exception' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end findConfigurationBySourceUrl()
-
-	/**
-	 * Log the Configuration an app import found by its source URL.
-	 *
-	 * @param Configuration $configuration The configuration found.
-	 * @param mixed         $sourceUrl     The source URL it was found by.
-	 *
-	 * @return void
-	 */
-	private function logFoundBySourceUrl(Configuration $configuration, mixed $sourceUrl): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Found existing configuration by sourceUrl',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'sourceUrl' => $sourceUrl,
-				'configurationId' => $configuration->getId(),
-				'currentVersion' => $configuration->getVersion(),
-			]
-		);
-	}//end logFoundBySourceUrl()
-
-	/**
-	 * Find the most recent Configuration of the importing app.
-	 *
-	 * An up-to-date version is only logged: the import still runs, because
-	 * importFromJson() skips unchanged schemas and registers but may still
-	 * import seed data.
-	 *
-	 * @param AppImport $import The app import.
-	 *
-	 * @return Configuration|null
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function findAppConfigurationByApp(AppImport $import): ?Configuration {
-		$configurations = $this->storedAppConfigurations(appId: $import->appId);
-		if (count($configurations) === 0) {
-			return null;
-		}
-
-		$configuration = $configurations[0];
-		$this->logFoundAppConfiguration(import: $import, configuration: $configuration);
-
-		return $configuration;
-	}//end findAppConfigurationByApp()
-
-	/**
-	 * The configurations stored for an app; a failing lookup is logged and gives none.
-	 *
-	 * @param string $appId The app id.
-	 *
-	 * @return array The stored configurations.
-	 */
-	private function storedAppConfigurations(string $appId): array {
-		try {
-			return $this->configurationMapper->findByApp($appId, systemLookup: true);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: "[ImportHandler] No existing configuration found for app {$appId}, will create new one",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		}
-	}//end storedAppConfigurations()
-
-	/**
-	 * Log the configuration found for an app, and whether its version is already up to date.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration found.
-	 *
-	 * @return void
-	 */
-	private function logFoundAppConfiguration(AppImport $import, Configuration $configuration): void {
-		$this->logger->debug(
-			message: "[ImportHandler] Found existing configuration for app {$import->appId}",
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'configurationId' => $configuration->getId(),
-				'currentVersion' => $configuration->getVersion(),
-			]
-		);
-
-		$this->logUpToDateAppConfiguration(import: $import, configuration: $configuration);
-	}//end logFoundAppConfiguration()
-
-	/**
-	 * Log that a found configuration is up to date, unless the import is forced or newer.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration found.
-	 *
-	 * @return void
-	 */
-	private function logUpToDateAppConfiguration(AppImport $import, Configuration $configuration): void {
-		$existingVersion = $configuration->getVersion() ?? '0.0.0';
-		if ($import->force === false && version_compare($import->version, $existingVersion, '<=') === true) {
-			$this->logger->debug(
-				message: "[ImportHandler] Config version ({$existingVersion}) up-to-date, checking seedData",
-				context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $import->appId, 'force' => $import->force]
-			);
-		}
-	}//end logUpToDateAppConfiguration()
 
 	/**
 	 * The steps every app import ends with: an application register when the
@@ -4919,94 +4212,6 @@ class ImportHandler {
 
 		$this->ensureMagicTablesForImportedSchemas(schemas: $update->result['schemas'] ?? []);
 	}//end finishAppImport()
-
-	/**
-	 * Run importFromJson() for an app under its own import job id.
-	 *
-	 * Every audit row the import writes carries the id; the stamp is ended in
-	 * `finally`, so a throwing import never leaks it. A job that created
-	 * objects is recorded per app id, and its id is returned as
-	 * `importJobId` (null when nothing traceable was created).
-	 *
-	 * @param AppImport     $import        The app import: its data, app id, version and force flag.
-	 * @param Configuration $configuration The configuration entity.
-	 *
-	 * @return array The importFromJson() result plus `importJobId`.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function importFromJsonAsJob(AppImport $import, Configuration $configuration): array {
-		if ($this->importJobRecorder === null) {
-			return $this->importAppJsonWithoutJob(import: $import, configuration: $configuration);
-		}
-
-		$result = $this->importAppJsonInJob(import: $import, configuration: $configuration);
-		$result['importJobId'] = $this->recordedJobId(
-			job: new FinishedImportJob(
-				appId: $import->appId,
-				importJobId: $result['importJobId'],
-				version: $import->version,
-				objectsWritten: count((array)($result['objects'] ?? []))
-			)
-		);
-
-		return $result;
-	}//end importFromJsonAsJob()
-
-	/**
-	 * Run the app JSON import without an import job recorder; the result names no job.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration entity.
-	 *
-	 * @return array The import result, with a null importJobId.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function importAppJsonWithoutJob(AppImport $import, Configuration $configuration): array {
-		$result = $this->importAppJson(import: $import, configuration: $configuration);
-		$result['importJobId'] = null;
-		return $result;
-	}//end importAppJsonWithoutJob()
-
-	/**
-	 * Run the app JSON import inside a new import job, ending the job whatever happens.
-	 *
-	 * @param AppImport     $import        The app import.
-	 * @param Configuration $configuration The configuration entity.
-	 *
-	 * @return array The import result, with the id of the job it ran in as importJobId.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function importAppJsonInJob(AppImport $import, Configuration $configuration): array {
-		$importJobId = $this->importJobRecorder->begin();
-		try {
-			$result = $this->importAppJson(import: $import, configuration: $configuration);
-		} finally {
-			$this->importJobRecorder->end();
-		}
-
-		$result['importJobId'] = $importJobId;
-		return $result;
-	}//end importAppJsonInJob()
-
-	/**
-	 * Record a finished import job, and return its id only when the recorder kept it.
-	 *
-	 * @param FinishedImportJob $job The finished job.
-	 *
-	 * @return string|null The job id, or null when it was not recorded.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-configuration-import-must-run-under-its-own-import-job-id
-	 */
-	private function recordedJobId(FinishedImportJob $job): ?string {
-		if ($this->importJobRecorder->recordFinished(job: $job) === true) {
-			return $job->importJobId;
-		}
-
-		return null;
-	}//end recordedJobId()
 
 	/**
 	 * Run importFromJson() for an app import, owned by the app.
@@ -5054,140 +4259,9 @@ class ImportHandler {
 			return;
 		}
 
-		foreach ($this->persistedSchemas(schemas: $schemas) as $schema) {
-			$this->reconcileMagicTablesOf(schema: $schema);
-		}
+		(new ImportedSchemaTables(registerMapper: $this->registerMapper, magicMapper: $this->magicMapper, logger: $this->logger))
+			->reconcile(schemas: $schemas);
 	}//end ensureMagicTablesForImportedSchemas()
-
-	/**
-	 * The entries of an import result that are schemas with an id.
-	 *
-	 * @param array $schemas The imported entries.
-	 *
-	 * @return Schema[] The persisted schemas, in order.
-	 */
-	private function persistedSchemas(array $schemas): array {
-		$persisted = [];
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema && $schema->getId() !== null) {
-				$persisted[] = $schema;
-			}
-		}
-
-		return $persisted;
-	}//end persistedSchemas()
-
-	/**
-	 * Reconcile the magic table of a schema in every register that owns it.
-	 *
-	 * @param Schema $schema The imported schema.
-	 *
-	 * @return void
-	 */
-	private function reconcileMagicTablesOf(Schema $schema): void {
-		$registerIds = $this->registerIdsOwningSchema(schemaId: (int)$schema->getId());
-		if ($registerIds === null) {
-			return;
-		}
-
-		foreach ($registerIds as $registerId) {
-			$this->reconcileMagicTable(schema: $schema, registerId: $registerId);
-		}
-	}//end reconcileMagicTablesOf()
-
-	/**
-	 * The ids of the registers that list a schema; a failing lookup is logged and gives none.
-	 *
-	 * @param int $schemaId The schema id.
-	 *
-	 * @return array|null The register ids, or null when they cannot be resolved.
-	 */
-	private function registerIdsOwningSchema(int $schemaId): ?array {
-		try {
-			return $this->registerMapper->getAllRegisterIdsWithSchema(schemaId: $schemaId);
-		} catch (\Exception $e) {
-			$this->warnOwningRegistersUnresolved(schemaId: $schemaId, error: $e);
-			return null;
-		}
-	}//end registerIdsOwningSchema()
-
-	/**
-	 * Warn that a schema's owning registers could not be resolved.
-	 *
-	 * @param int        $schemaId The schema id.
-	 * @param \Exception $error    The lookup failure.
-	 *
-	 * @return void
-	 */
-	private function warnOwningRegistersUnresolved(int $schemaId, \Exception $error): void {
-		$this->logger->warning(
-			message: '[ImportHandler] Could not resolve registers for imported schema; magic table not reconciled',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schema_id' => $schemaId,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end warnOwningRegistersUnresolved()
-
-	/**
-	 * Reconcile a schema's magic table in one register; a failure is logged, never thrown.
-	 *
-	 * @param Schema $schema     The imported schema.
-	 * @param mixed  $registerId The owning register's id.
-	 *
-	 * @return void
-	 */
-	private function reconcileMagicTable(Schema $schema, mixed $registerId): void {
-		try {
-			$this->ensureMagicTableIn(schema: $schema, registerId: $registerId);
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
-				context: $this->magicTableContext(schema: $schema, registerId: $registerId) + ['error' => $e->getMessage()]
-			);
-		}
-	}//end reconcileMagicTable()
-
-	/**
-	 * Create or sync the magic table of a schema in one register (RBAC/multitenancy bypassed).
-	 *
-	 * @param Schema $schema     The imported schema.
-	 * @param mixed  $registerId The owning register's id.
-	 *
-	 * @return void
-	 */
-	private function ensureMagicTableIn(Schema $schema, mixed $registerId): void {
-		$register = $this->registerMapper->find(
-			id: (int)$registerId,
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		$this->magicMapper->ensureTableForRegisterSchema(
-			register: $register,
-			schema: $schema
-		);
-	}//end ensureMagicTableIn()
-
-	/**
-	 * The log context naming a schema and register whose magic table failed to reconcile.
-	 *
-	 * @param Schema $schema     The imported schema.
-	 * @param mixed  $registerId The owning register's id.
-	 *
-	 * @return array<string, mixed> The context, without the error.
-	 */
-	private function magicTableContext(Schema $schema, mixed $registerId): array {
-		return [
-			'file' => __FILE__,
-			'line' => __LINE__,
-			'schema_id' => (int)$schema->getId(),
-			'schema_slug' => $schema->getSlug(),
-			'register_id' => $registerId,
-		];
-	}//end magicTableContext()
 
 	/**
 	 * Import configuration from a file path.
@@ -5207,7 +4281,7 @@ class ImportHandler {
 	 *     objects: array<ObjectEntity>,
 	 *     endpoints: array,
 	 *     sources: array,
-	 *     mappings: array<Mapping>,
+	 *     mappings: array<Entity&JsonSerializable>,
 	 *     jobs: array,
 	 *     synchronizations: array,
 	 *     rules: array
@@ -5309,229 +4383,17 @@ class ImportHandler {
 	 * @return ObjectEntity|null The existing object, or null when the seed is new.
 	 */
 	private function orSuffixedSeed(?ObjectEntity $found, SeedDataObject $object): ?ObjectEntity {
-		if ($found !== null || $this->mayHaveSuffixedSlug(object: $object) === false) {
-			return $found;
-		}
-
-		return $this->findSuffixedSeed(object: $object, register: $object->register);
+		return $this->seedSlugs()->orSuffixedSeed(found: $found, object: $object);
 	}//end orSuffixedSeed()
 
 	/**
-	 * Whether a seed may be stored under a suffixed slug: it carries no uuid and has a register.
+	 * The slug rules for seed objects, with the slug handler and object mapper set so far.
 	 *
-	 * @param SeedDataObject $object The seed object.
-	 *
-	 * @return bool True when the suffixed-slug lookup applies.
+	 * @return SeedSlugs The seed slug rules.
 	 */
-	private function mayHaveSuffixedSlug(SeedDataObject $object): bool {
-		return isset($object->data['uuid']) === false && $object->register !== null;
-	}//end mayHaveSuffixedSlug()
-
-	/**
-	 * Set the slug of a new seed object.
-	 *
-	 * A schema with managed slugs decides it through the one slug handler, so a seed
-	 * cannot take a slug another live object holds; without the handler the seed slug
-	 * is set as before.
-	 *
-	 * @param ObjectEntity   $entity The object being seeded.
-	 * @param SeedDataObject $object The seed object: its data, schema and the slug it carries.
-	 *
-	 * @return void
-	 */
-	private function applySeedSlug(ObjectEntity $entity, SeedDataObject $object): void {
-		if ($this->slugHandler === null) {
-			$entity->setSlug($object->slug);
-			return;
-		}
-
-		$clientSlug = $this->seedClientSlug(objectData: $object->data);
-		$this->slugHandler->applyOnSeed(request: new SlugRequest(entity: $entity, schema: $object->schema, clientSlug: $clientSlug));
-	}//end applySeedSlug()
-
-	/**
-	 * A uuid-less seed object stored under a suffixed slug (`<slug>-<14 digits>`), if there is one.
-	 *
-	 * On a schema with `objectSlugSuffix`, a first import whose slug was held by another object
-	 * stored the seed under the suffixed slug; the plain slug lookup does not find it, and
-	 * the next import would copy it again.
-	 *
-	 * @param SeedDataObject $object   The seed object, with the schema it is imported into.
-	 * @param Register       $register The register it is imported into.
-	 *
-	 * @return ObjectEntity|null The object, or null when none is stored under a suffixed variant.
-	 */
-	private function findSuffixedSeed(SeedDataObject $object, Register $register): ?ObjectEntity {
-		$candidate = $this->suffixedSeedCandidate(object: $object);
-		if ($candidate === null) {
-			return null;
-		}
-
-		return $this->firstLiveSuffixedSeed(
-			candidate: $candidate,
-			table: new RegisterSchema(register: $register, schema: $object->schema)
-		);
-	}//end findSuffixedSeed()
-
-	/**
-	 * The first live object in the table stored under a suffixed variant of the candidate slug.
-	 *
-	 * @param string         $candidate The slug the seed would have had before its suffix.
-	 * @param RegisterSchema $table     The register and schema it is imported into.
-	 *
-	 * @return ObjectEntity|null The object, or null when none is stored under a suffixed variant.
-	 */
-	private function firstLiveSuffixedSeed(string $candidate, RegisterSchema $table): ?ObjectEntity {
-		// `<base>-` of a suffixed variant, the base being cut to fit the column.
-		$prefix = substr($this->slugHandler->withSuffix(slug: $candidate, stamp: '00000000000000'), 0, -14);
-		foreach ($this->routingMapper->findSlugsByPrefix(table: $table, prefix: $prefix) as $match) {
-			if ($this->slugHandler->isSuffixOf(slug: $match['slug'], candidate: $candidate) === false) {
-				continue;
-			}
-
-			$found = $this->findLiveSeed(uuid: $match['uuid'], table: $table);
-			if ($found !== null) {
-				return $found;
-			}
-		}
-
-		return null;
-	}//end firstLiveSuffixedSeed()
-
-	/**
-	 * The slug a uuid-less seed would have been stored under before its suffix, when its schema suffixes slugs.
-	 *
-	 * @param SeedDataObject $object The seed object, with the schema it is imported into.
-	 *
-	 * @return string|null The candidate slug, or null when the schema does not manage suffixed slugs or the seed has no slug source.
-	 */
-	private function suffixedSeedCandidate(SeedDataObject $object): ?string {
-		$objectData = $object->data;
-		$schema = $object->schema;
-		if ($this->managesSuffixedSeedSlugs(schema: $schema) === false) {
-			return null;
-		}
-
-		return $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $objectData))
-			?? $this->slugHandler->candidate(
-				objectData: $this->withoutSeedMetadataKeys(objectData: $objectData, schema: $schema),
-				schema: $schema
-			);
-	}//end suffixedSeedCandidate()
-
-	/**
-	 * Whether a seed's slug in this schema may carry a suffix: the schema suffixes slugs, its slugs are
-	 * managed and objects can be looked up.
-	 *
-	 * @param Schema $schema The schema the seed is imported into.
-	 *
-	 * @return bool
-	 */
-	private function managesSuffixedSeedSlugs(Schema $schema): bool {
-		$suffixOn = ((($schema->getConfiguration() ?? [])['objectSlugSuffix'] ?? false) === true);
-		$managed = ($this->slugHandler !== null && $this->slugHandler->isManaged(schema: $schema) === true);
-
-		return $managed === true && $this->routingMapper !== null && $suffixOn === true;
-	}//end managesSuffixedSeedSlugs()
-
-	/**
-	 * The live object with this uuid in a register's schema table, whatever the caller may see.
-	 *
-	 * @param string         $uuid  The object's uuid.
-	 * @param RegisterSchema $table The register and schema it is stored in.
-	 *
-	 * @return ObjectEntity|null The object, or null when it is gone.
-	 */
-	private function findLiveSeed(string $uuid, RegisterSchema $table): ?ObjectEntity {
-		try {
-			return $this->routingMapper->find(
-				identifier: $uuid,
-				register: $table->register,
-				schema: $table->schema,
-				includeDeleted: false,
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return null;
-		}
-	}//end findLiveSeed()
-
-	/**
-	 * The slug to look a uuid-less seed object up by.
-	 *
-	 * A schema with managed slugs stores the normalised slug, so the raw seed
-	 * slug or title (`School De Linde`) would never find the object it created
-	 * on the previous import; the lookup uses the same candidate the save does:
-	 * an explicit seed `slug`, else the schema's configured slug source.
-	 *
-	 * @param SeedDataObject $object The seed object: its data, its slug (else its title) and its schema.
-	 *
-	 * @return string The slug to look up.
-	 */
-	private function seedLookupSlug(SeedDataObject $object): string {
-		$slug = (string)$object->slug;
-		if ($this->slugHandler === null || $this->slugHandler->isManaged(schema: $object->schema) === false) {
-			return $slug;
-		}
-
-		$candidate = $this->slugHandler->clientCandidate(clientSlug: $this->seedClientSlug(objectData: $object->data))
-			?? $this->slugHandler->candidate(
-				objectData: $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema),
-				schema: $object->schema
-			);
-
-		return ($candidate ?? $slug);
-	}//end seedLookupSlug()
-
-	/**
-	 * The slug a seed object asks for itself: its explicit `slug`, never its title.
-	 *
-	 * The title only serves the idempotency lookup of a schema without managed
-	 * slugs; on a managed schema the configured source (`objectSlugField`,
-	 * `@schema.name`) decides, exactly as it does for the same object saved
-	 * through the API (#4037).
-	 *
-	 * @param array $objectData The seed object.
-	 *
-	 * @return string|null The explicit slug, or null when the seed has none.
-	 */
-	private function seedClientSlug(array $objectData): ?string {
-		$slug = $objectData['slug'] ?? null;
-		if (is_scalar($slug) === false || trim((string)$slug) === '') {
-			return null;
-		}
-
-		return (string)$slug;
-	}//end seedClientSlug()
-
-	/**
-	 * Remove the seed format's top-level `uuid` and `slug` from an object's data.
-	 *
-	 * A seed object carries its uuid and slug at the top level; the importer
-	 * reads them for the idempotency lookup and sets them as object metadata.
-	 * Left in the data, MagicMapper discards them as undeclared and logs a
-	 * warning for every seeded object on every import. A schema that declares
-	 * a `uuid` or `slug` property keeps it as data.
-	 *
-	 * @param array  $objectData The seed object's data.
-	 * @param Schema $schema     The schema the object is written to.
-	 *
-	 * @return array The data without the undeclared metadata keys.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-seed-metadata-keys-are-not-stored-as-data
-	 */
-	private function withoutSeedMetadataKeys(array $objectData, Schema $schema): array {
-		$declared = $schema->getProperties();
-
-		foreach (['uuid', 'slug'] as $metaKey) {
-			if (array_key_exists($metaKey, $declared) === false) {
-				unset($objectData[$metaKey]);
-			}
-		}
-
-		return $objectData;
-	}//end withoutSeedMetadataKeys()
+	private function seedSlugs(): SeedSlugs {
+		return new SeedSlugs(slugHandler: $this->slugHandler, routingMapper: $this->routingMapper);
+	}//end seedSlugs()
 
 	/**
 	 * The uuid a listed (components.objects) object names for itself, if any.
@@ -5571,9 +4433,11 @@ class ImportHandler {
 		$seedData = $seed->configData['x-openregister']['seedData'] ?? null;
 		$this->seedObjectUuids = [];
 		$this->startSeedImport(seed: $seed);
-		$this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration);
+		if ($this->resolveSeedTargetRegister(seed: $seed, configuration: $configuration) === false) {
+			return;
+		}
 
-		$this->logSeedDataImportStart(seed: $seed, seedData: $seedData);
+		$this->seedImportLog()->logSeedDataImportStart(seed: $seed, seedData: $seedData);
 
 		foreach ($seedData['objects'] as $schemaSlug => $objects) {
 			$seed->schemaSlug = $schemaSlug;
@@ -5581,56 +4445,8 @@ class ImportHandler {
 			$this->importSeedSchemaObjects(seed: $seed);
 		}
 
-		$this->logSeedImportComplete(seed: $seed);
+		$this->seedImportLog()->logSeedImportComplete(seed: $seed);
 	}//end importSeedDataObjects()
-
-	/**
-	 * Log, at debug level, the start of a seed data import.
-	 *
-	 * @param SeedImport $seed     The seed import, with its target register resolved.
-	 * @param array      $seedData The `seedData` section of the configuration.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logSeedDataImportStart(SeedImport $seed, array $seedData): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Importing seed data objects',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'config_title' => $seed->configData['info']['title'] ?? 'unknown',
-				'description' => $seedData['description'] ?? 'no description',
-				'object_types' => array_keys($seedData['objects']),
-				'target_register' => $seed->targetRegisterId,
-			]
-		);
-	}//end logSeedDataImportStart()
-
-	/**
-	 * Log the summary line of a seed import, carrying its counts.
-	 *
-	 * @param SeedImport $seed The finished seed import.
-	 *
-	 * @return void
-	 */
-	private function logSeedImportComplete(SeedImport $seed): void {
-		// Info: the summary line, carrying counts. One per import, and the
-		// thing you actually want when asking what an import did.
-		$this->logger->info(
-			message: '[ImportHandler] Seed data import complete',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'config_title' => $seed->configData['info']['title'] ?? 'unknown',
-				'imported' => count($seed->result['objects']),
-				'related_files' => $seed->result['relatedFiles'] ?? 0,
-				'related_notes' => $seed->result['relatedNotes'] ?? 0,
-				'related_tasks' => $seed->result['relatedTasks'] ?? 0,
-			]
-		);
-	}//end logSeedImportComplete()
 
 	/**
 	 * Note whether a user is logged in and make sure the result's seed counters exist.
@@ -5669,31 +4485,62 @@ class ImportHandler {
 	 * returns, so reading it here gave "register 0" and every seed object
 	 * failed. The configuration's recorded registers are the fallback, for the
 	 * re-import where the map is empty but the configuration is populated.
+	 * Each recorded id is tried in order, so a stale id (a register deleted
+	 * since the configuration was recorded) is skipped with a warning instead
+	 * of dropping every seed object.
 	 *
 	 * @param SeedImport    $seed          The seed pass.
 	 * @param Configuration $configuration The configuration entity.
 	 *
-	 * @return void
+	 * @return boolean False when recorded registers exist but none still resolves, so no seed object is written.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): void {
+	private function resolveSeedTargetRegister(SeedImport $seed, Configuration $configuration): bool {
 		$freshRegisters = array_values($this->registersMap);
 		$seed->targetRegister = ($freshRegisters[0] ?? null);
 		$registerIds = [];
 		if ($seed->targetRegister === null) {
 			$registerIds = $configuration->getRegisters();
+			$seed->targetRegister = $this->firstExistingRegister(seed: $seed, registerIds: $registerIds);
 		}
 
-		if (empty($registerIds) === false) {
-			$seed->targetRegister = $this->registerMapper->find($registerIds[0], _multitenancy: false, _rbac: false);
+		if ($seed->targetRegister === null && empty($registerIds) === false) {
+			$this->warnNoSeedRegister(seed: $seed);
+			return false;
 		}
 
-		$this->logSeedTargetRegister(seed: $seed);
+		$this->seedImportLog()->logSeedTargetRegister(seed: $seed);
+		return true;
 	}//end resolveSeedTargetRegister()
 
 	/**
-	 * Record the target register's id and log which register seed objects go to.
+	 * The first recorded register that still exists; a stale id is skipped with a warning.
+	 *
+	 * @param SeedImport            $seed        The seed pass.
+	 * @param array<int,int|string> $registerIds The register ids the configuration records.
+	 *
+	 * @return Register|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function firstExistingRegister(SeedImport $seed, array $registerIds): ?Register {
+		foreach ($registerIds as $registerId) {
+			try {
+				return $this->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
+			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
+				$this->logger->warning(
+					message: '[ImportHandler] Recorded register no longer exists, skipped for seedData',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'register_id' => $registerId]
+				);
+			}
+		}
+
+		return null;
+	}//end firstExistingRegister()
+
+	/**
+	 * Warn that none of the recorded registers resolves, so no seed object is written.
 	 *
 	 * @param SeedImport $seed The seed pass.
 	 *
@@ -5701,41 +4548,13 @@ class ImportHandler {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function logSeedTargetRegister(SeedImport $seed): void {
+	private function warnNoSeedRegister(SeedImport $seed): void {
 		$seed->targetRegisterId = 0;
-		if ($seed->targetRegister === null) {
-			$this->logger->warning(
-				message: '[ImportHandler] No register found for seedData - using register 0',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
-			);
-			return;
-		}
-
-		$seed->targetRegisterId = $seed->targetRegister->getId();
-		$this->logSeedTarget(seed: $seed);
-	}//end logSeedTargetRegister()
-
-	/**
-	 * Log, at debug level, the register seed data will be imported into.
-	 *
-	 * @param SeedImport $seed The seed import, with its target register set.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logSeedTarget(SeedImport $seed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] SeedData will be imported into register',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'register_id' => $seed->targetRegisterId,
-				'register_slug' => $seed->targetRegister->getSlug(),
-				'register_title' => $seed->targetRegister->getTitle(),
-			]
+		$this->logger->warning(
+			message: '[ImportHandler] No register found for seedData - no seed object is written',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'appId' => $seed->appId, 'config_title' => $seed->configData['info']['title'] ?? 'unknown']
 		);
-	}//end logSeedTarget()
+	}//end warnNoSeedRegister()
 
 	/**
 	 * Import the seed objects of one schema.
@@ -5888,55 +4707,12 @@ class ImportHandler {
 		}
 
 		try {
-			$this->logSeedTablePrecreate(seed: $seed);
+			$this->seedImportLog()->logSeedTablePrecreate(seed: $seed);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $seed->targetRegister, schema: $seed->schema);
 		} catch (\Exception $e) {
-			$this->logSeedTableFailure(seed: $seed, error: $e);
+			$this->seedImportLog()->logSeedTableFailure(seed: $seed, error: $e);
 		}
 	}//end ensureSeedObjectTable()
-
-	/**
-	 * Log that the magic mapper table of a seed's schema is pre-created
-	 * before its objects are imported.
-	 *
-	 * @param SeedImport $seed The seed import.
-	 *
-	 * @return void
-	 */
-	private function logSeedTablePrecreate(SeedImport $seed): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Pre-creating magic mapper table for schema before importing seed objects',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schema_id' => $seed->schema->getId(),
-				'schema_slug' => $seed->schemaSlug,
-				'register_id' => $seed->targetRegisterId,
-			]
-		);
-	}//end logSeedTablePrecreate()
-
-	/**
-	 * Log that the magic mapper table of a seed's schema could not be
-	 * pre-created; the import goes on without it.
-	 *
-	 * @param SeedImport $seed  The seed import.
-	 * @param \Exception $error What went wrong.
-	 *
-	 * @return void
-	 */
-	private function logSeedTableFailure(SeedImport $seed, \Exception $error): void {
-		$this->logger->warning(
-			message: '[ImportHandler] Failed to pre-create magic mapper table',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schema_slug' => $seed->schemaSlug,
-				'register_id' => $seed->targetRegisterId,
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logSeedTableFailure()
 
 	/**
 	 * Import one seed object, skipping it with a warning when it fails.
@@ -5951,7 +4727,7 @@ class ImportHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function importSeedObject(SeedImport $seed, SeedDataObject $object): void {
-		$this->resolveExternalSeedTarget(seed: $seed, object: $object);
+		$this->externalSeedTarget()->resolve(seed: $seed, object: $object);
 		$object->slug = $object->data['slug'] ?? $object->data['title'] ?? null;
 		if ($object->slug === null) {
 			$this->logger->error(
@@ -5974,199 +4750,6 @@ class ImportHandler {
 	}//end importSeedObject()
 
 	/**
-	 * Point a seed object at the register and schema its `@self` names in another app's configuration.
-	 *
-	 * This lets seed data of one app reference schemas and registers of
-	 * another app's configuration. Only an object whose `@self` names a
-	 * `configuration` is redirected.
-	 *
-	 * @param SeedImport     $seed   The seed pass, positioned on the schema.
-	 * @param SeedDataObject $object The seed object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function resolveExternalSeedTarget(SeedImport $seed, SeedDataObject $object): void {
-		$selfData = $object->data['@self'] ?? null;
-		if (($selfData['configuration'] ?? null) === null) {
-			return;
-		}
-
-		$this->logExternalSeedReference(object: $object);
-		$this->resolveExternalSeedRegister(object: $object);
-		$this->resolveExternalSeedSchema(seed: $seed, object: $object);
-	}//end resolveExternalSeedTarget()
-
-	/**
-	 * Log that a seed object's `@self` names another app's configuration.
-	 *
-	 * @param SeedDataObject $object The seed object, whose `@self.configuration` is set.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function logExternalSeedReference(SeedDataObject $object): void {
-		$selfData = $object->data['@self'];
-		$this->logger->debug(
-			message: '[ImportHandler] SeedData object references external configuration',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'config_url' => $selfData['configuration'],
-				'register_slug' => $selfData['register'] ?? null,
-				'schema_slug' => $selfData['schema'] ?? null,
-				'object_title' => $object->data['title'] ?? 'unknown',
-			]
-		);
-	}//end logExternalSeedReference()
-
-	/**
-	 * Point a seed object at the register its `@self.register` slug names, when that register exists.
-	 *
-	 * @param SeedDataObject $object The seed object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function resolveExternalSeedRegister(SeedDataObject $object): void {
-		$slug = $object->data['@self']['register'] ?? null;
-		if ($slug === null) {
-			return;
-		}
-
-		try {
-			$this->pointSeedObjectAtRegister(object: $object, slug: $slug);
-		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ImportHandler] Failed to resolve external register',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug, 'error' => $e->getMessage()]
-			);
-		}
-	}//end resolveExternalSeedRegister()
-
-	/**
-	 * Point a seed object at the register a slug names; a slug no register has leaves it as it is.
-	 *
-	 * @param SeedDataObject $object The seed object.
-	 * @param string         $slug   The register slug from its `@self`.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function pointSeedObjectAtRegister(SeedDataObject $object, string $slug): void {
-		$register = $this->externalSeedRegister(slug: $slug);
-		if ($register === null) {
-			return;
-		}
-
-		$object->register = $register;
-		$object->registerId = $object->register->getId();
-		$this->logger->debug(
-			message: '[ImportHandler] Resolved external register for seedData object',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug, 'id' => $object->registerId, 'title' => $object->register->getTitle()]
-		);
-	}//end pointSeedObjectAtRegister()
-
-	/**
-	 * The register a slug names, or null with a warning when no register has it.
-	 *
-	 * @param string $slug The register slug.
-	 *
-	 * @return Register|null The register.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function externalSeedRegister(string $slug): ?Register {
-		$slugToIdMap = $this->registerMapper->getSlugToIdMap();
-		if (isset($slugToIdMap[$slug]) === false) {
-			$this->logger->warning(
-				message: '[ImportHandler] External register not found - using default',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'requested_slug' => $slug, 'available_slugs' => array_keys($slugToIdMap)]
-			);
-			return null;
-		}
-
-		return $this->registerMapper->find(id: $slugToIdMap[$slug], _rbac: false, _multitenancy: false);
-	}//end externalSeedRegister()
-
-	/**
-	 * Point a seed object at the schema its `@self.schema` slug names, when that schema exists.
-	 *
-	 * @param SeedImport     $seed   The seed pass, positioned on the schema.
-	 * @param SeedDataObject $object The seed object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function resolveExternalSeedSchema(SeedImport $seed, SeedDataObject $object): void {
-		$slug = $object->data['@self']['schema'] ?? null;
-		if ($slug === null) {
-			return;
-		}
-
-		try {
-			$this->pointSeedObjectAtSchema(seed: $seed, object: $object);
-		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ImportHandler] Failed to resolve external schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug, 'error' => $e->getMessage()]
-			);
-		}
-	}//end resolveExternalSeedSchema()
-
-	/**
-	 * Point a seed object at the schema its `@self.schema` slug names; an unknown slug keeps the current schema.
-	 *
-	 * @param SeedImport     $seed   The seed pass, positioned on the schema.
-	 * @param SeedDataObject $object The seed object, whose `@self.schema` is set.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function pointSeedObjectAtSchema(SeedImport $seed, SeedDataObject $object): void {
-		$slug = $object->data['@self']['schema'];
-		$schema = $this->externalSeedSchema(seed: $seed, slug: $slug);
-		if ($schema === null) {
-			return;
-		}
-
-		$object->schema = $schema;
-		$this->logger->debug(
-			message: '[ImportHandler] Resolved external schema for seedData object',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'slug' => $slug, 'id' => $object->schema->getId(), 'title' => $object->schema->getTitle()]
-		);
-	}//end pointSeedObjectAtSchema()
-
-	/**
-	 * The stored schema a slug names, or null with a warning when no schema has it.
-	 *
-	 * @param SeedImport $seed The seed pass, positioned on the current schema.
-	 * @param string     $slug The schema slug.
-	 *
-	 * @return Schema|null The schema.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function externalSeedSchema(SeedImport $seed, string $slug): ?Schema {
-		$externalSchemas = $this->schemaMapper->findBySlug(slug: $slug, query: new ListQuery(limit: 1, offset: 0), _multitenancy: false, _rbac: false);
-		if (empty($externalSchemas) === true) {
-			$this->logger->warning(
-				message: '[ImportHandler] External schema not found - using current schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'requested_slug' => $slug, 'current_schema' => $seed->schemaSlug]
-			);
-			return null;
-		}
-
-		return $externalSchemas[0];
-	}//end externalSeedSchema()
-
-	/**
 	 * Insert a seed object unless it is already stored, then create its related items.
 	 *
 	 * IDEMPOTENCY: an object found by uuid or slug is counted and left alone,
@@ -6187,7 +4770,7 @@ class ImportHandler {
 	 */
 	private function storeSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$object->identifier = ($object->data['uuid']
-			?? $this->seedLookupSlug(object: $object));
+			?? $this->seedSlugs()->seedLookupSlug(object: $object));
 		$existingObject = $this->findStoredSeedObject(seed: $seed, object: $object);
 		if ($object->ambiguous === true) {
 			return;
@@ -6195,23 +4778,38 @@ class ImportHandler {
 
 		$existingObject = $this->orSuffixedSeed(found: $existingObject, object: $object);
 		if ($existingObject !== null) {
-			$this->logger->debug(
-				message: '[ImportHandler] Seed object already exists - skipping',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema' => $seed->schemaSlug,
-					'identifier' => $object->identifier,
-					'object_id' => $existingObject->getId(),
-				]
-			);
-			$seed->result['objects'][] = $existingObject;
-			$this->noteSeedObjectUuid(object: $object, uuid: (string)$existingObject->getUuid());
+			$this->keepStoredSeed(seed: $seed, object: $object, existingObject: $existingObject);
 			return;
 		}
 
 		$this->insertSeedObject(seed: $seed, object: $object);
 	}//end storeSeedObject()
+
+	/**
+	 * Keep the stored object a seed object matches: log the skip, list it in the result and note its uuid.
+	 *
+	 * @param SeedImport     $seed           The seed pass, positioned on the schema.
+	 * @param SeedDataObject $object         The seed object.
+	 * @param ObjectEntity   $existingObject The stored object it matches.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object, ObjectEntity $existingObject): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Seed object already exists - skipping',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema' => $seed->schemaSlug,
+				'identifier' => $object->identifier,
+				'object_id' => $existingObject->getId(),
+			]
+		);
+		$seed->result['objects'][] = $existingObject;
+		$this->noteSeedObjectUuid(object: $object, uuid: (string)$existingObject->getUuid());
+	}//end keepStoredSeed()
 
 	/**
 	 * The stored object a seed object's uuid or slug finds, across every app and tenant.
@@ -6357,9 +4955,9 @@ class ImportHandler {
 		// The object's schema column holds the id as a string.
 		$objectEntity->setSchema((string) $object->schema->getId());
 		$objectEntity->setRegister($object->registerId);
-		$seedData = $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema);
+		$seedData = SeedSlugs::withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema);
 		$objectEntity->setObject($this->withSeedReferencesResolved(object: $object, data: $seedData));
-		$this->applySeedSlug(entity: $objectEntity, object: $object);
+		$this->seedSlugs()->applySeedSlug(entity: $objectEntity, object: $object);
 		$now = new DateTime();
 		$objectEntity->setCreated($now);
 		$objectEntity->setUpdated($now);
@@ -6385,7 +4983,7 @@ class ImportHandler {
 			logger: $this->logger
 		);
 
-		return $resolver->resolve(data: $data, properties: ($object->schema?->getProperties() ?? []), schemaSlug: (string)$object->schema?->getSlug());
+		return $resolver->resolve(data: $data, schema: $object->schema);
 	}//end withSeedReferencesResolved()
 
 	/**

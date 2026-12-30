@@ -31,19 +31,16 @@ use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Service\TaskService;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\BuiltinProviders\NotesProvider
- * @covers \OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TaskLocation
- * @uses   \OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
- * @uses \OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\BuiltinProviders\NotesProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TaskLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices::class)]
 class ProviderItemsBelongToObjectTest extends TestCase {
 
 	/**

@@ -19,28 +19,30 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use DateTime;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * findBySourceUrl(), findBySyncEnabled() and updateSyncStatus().
- *
- * @covers \OCA\OpenRegister\Db\ConfigurationMapper
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Db\ConfigurationSyncResult
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationSyncResult::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 final class ConfigurationMapperSyncReadsTest extends TestCase {
 	use RecordsQueries;
 
@@ -59,15 +61,18 @@ final class ConfigurationMapperSyncReadsTest extends TestCase {
 	 * @return ConfigurationMapper&MockObject
 	 */
 	private function mapper(array $stubbed=[]): ConfigurationMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ConfigurationMapper::class)
 			->setConstructorArgs([
 				$this->recordingDb(),
-				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+				$tenancy,
+				$this->createMock(IUserSession::class),
 				$this->createMock(EntityEventsInterface::class),
 			])
-			->onlyMethods(array_merge(['applyOrganisationScope'], $stubbed))
+			->onlyMethods($stubbed)
 			->getMock();
-		$mapper->method('applyOrganisationScope')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb, OrganisationFilterOptions $options=new OrganisationFilterOptions()): void {
 				$this->filters[] = $options->multiTenancyEnabled;
 			}
@@ -87,6 +92,8 @@ final class ConfigurationMapperSyncReadsTest extends TestCase {
 			'select(*) from(openregister_configurations) where(eq(source_url, :p0)) orderBy(created, DESC) setMaxResults(1) executeQuery()',
 			$this->sql(0)
 		);
+		$this->assertSame(['https://example.org/c.json', IQueryBuilder::PARAM_STR], $this->params[':p0'], 'the asked URL is bound');
+		$this->assertSame('https://example.org/d.json', $this->params[':p1'][0]);
 		$this->assertSame([true, false], $this->filters, 'a system lookup is not organisation-scoped');
 	}//end testASourceUrlFindsItsNewestConfigurationOrNone()
 

@@ -11,6 +11,8 @@ use OCA\OpenRegister\Search\FileHitSearch;
 use OCA\OpenRegister\Search\ObjectsProviderArms;
 use OCA\OpenRegister\Search\ObjectsProviderOutput;
 use OCA\OpenRegister\Search\ObjectsSchemaTarget;
+use OCA\OpenRegister\Search\SearchProviderClaim;
+use OCA\OpenRegister\Search\SearchProviderDisplay;
 use OCA\OpenRegister\Search\SearchProviderIdentities;
 use OCA\OpenRegister\Search\SearchProviderIdentity;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
@@ -70,13 +72,13 @@ class ObjectsSchemaTargetTest extends TestCase {
 		$this->identities = $this->createMock(SearchProviderIdentities::class);
 		$this->identities->method('byId')->willReturnCallback(
 			static fn (string $id): ?SearchProviderIdentity => in_array($id, ['procest', 'openregister'], true)
-				? new SearchProviderIdentity(id: $id, name: $id, order: 0)
+				? new SearchProviderIdentity(claim: new SearchProviderClaim(id: $id), display: new SearchProviderDisplay(name: $id, order: 0))
 				: null
 		);
 		$this->identities->method('forPair')->willReturnCallback(
 			static fn (string $registerSlug, string $schemaSlug): SearchProviderIdentity => $schemaSlug === 'zaak'
-				? new SearchProviderIdentity(id: 'procest', name: 'Procest', order: 0)
-				: new SearchProviderIdentity(id: 'openregister', name: 'OpenRegister', order: 0)
+				? new SearchProviderIdentity(claim: new SearchProviderClaim(id: 'procest'), display: new SearchProviderDisplay(name: 'Procest', order: 0))
+				: new SearchProviderIdentity(claim: new SearchProviderClaim(id: 'openregister'), display: new SearchProviderDisplay(name: 'OpenRegister', order: 0))
 		);
 
 		$this->output = new ObjectsProviderOutput(
@@ -95,8 +97,7 @@ class ObjectsSchemaTargetTest extends TestCase {
 	 */
 	private function target(?ObjectsProviderArms $arms=null): ObjectsSchemaTarget {
 		return new ObjectsSchemaTarget(
-			catalog: $this->catalog,
-			output: $this->output,
+			schemaIds: new \OCA\OpenRegister\Search\SearchableSchemaIds(catalog: $this->catalog, output: $this->output),
 			scopeCatalog: $this->scopeCatalog,
 			identities: $this->identities,
 			arms: $arms

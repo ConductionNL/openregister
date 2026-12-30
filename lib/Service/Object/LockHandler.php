@@ -31,13 +31,13 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\LockTerms;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
@@ -101,9 +101,8 @@ class LockHandler {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC bypass flag follows established API patterns.
 	 */
 	private function findObjectWithContext(string $identifier, bool $_rbacBypass = false): array {
-		$result = $this->stores->magicMapper->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: false,
+		$result = $this->stores->magicMapper->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier),
 			_rbac: ($_rbacBypass === false),
 			_multitenancy: ($_rbacBypass === false)
 		);
@@ -337,25 +336,13 @@ class LockHandler {
 			table: new RegisterSchema(register: $context['register'], schema: $context['schema']),
 			unlock: new MagicObjectUnlock(entity: $objectBefore, runUuid: $request->runUuid, break: $request->break)
 		);
-		$this->forgetDisplacedRun(displaced: $displaced, after: $objectAfter);
-		$this->recordBreak(isBreak: $request->break, entry: new ObjectAuditEntry(object: $objectAfter, action: 'lock.broken', context: $displaced));
-
-		$this->recordUnlock(before: $objectBefore, after: $objectAfter);
+		(new LockReleaseRecorder(stores: $this->stores, logger: $this->logger))->record(
+			before: $objectBefore,
+			after: $objectAfter,
+			displaced: $displaced,
+			isBreak: $request->break
+		);
 	}//end releaseStoredLock()
-
-	/**
-	 * Write the `lock.broken` event when the release was a break.
-	 *
-	 * @param bool             $isBreak Whether an administrator broke the lock.
-	 * @param ObjectAuditEntry $entry   The event, naming the holder it displaced.
-	 *
-	 * @return void
-	 */
-	private function recordBreak(bool $isBreak, ObjectAuditEntry $entry): void {
-		if ($isBreak === true) {
-			$this->stores->auditTrailMapper->writeObjectEvent(entry: $entry);
-		}
-	}//end recordBreak()
 
 	/**
 	 * Break a lock as an administrator, and record the displacement.
@@ -629,33 +616,6 @@ class LockHandler {
 
 		return true;
 	}//end releaseAdvisory()
-
-	/**
-	 * Drop the run-lock bookkeeping of the run a release displaced, if it was a run lock.
-	 *
-	 * @param array        $displaced The holder and run the release displaced.
-	 * @param ObjectEntity $after     The released object.
-	 *
-	 * @return void
-	 */
-	private function forgetDisplacedRun(array $displaced, ObjectEntity $after): void {
-		if ($displaced['displacedRun'] !== null) {
-			$this->stores->runLocks?->forget(runUuid: $displaced['displacedRun'], objectUuid: (string) $after->getUuid());
-		}
-	}//end forgetDisplacedRun()
-
-	/**
-	 * Record a release in the audit trail and the log.
-	 *
-	 * @param ObjectEntity $before The object before the release.
-	 * @param ObjectEntity $after  The released object.
-	 *
-	 * @return void
-	 */
-	private function recordUnlock(ObjectEntity $before, ObjectEntity $after): void {
-		$this->stores->auditTrailMapper->recordChange(change: new AuditedChange(old: $before, new: $after, action: 'unlock'));
-		$this->logger->info(message: '[LockHandler] Object unlocked successfully', context: $this->logContext(fields: ['uuid' => $after->getUuid()]));
-	}//end recordUnlock()
 
 	/**
 	 * The public, snake_case lock info for a raw lock payload.

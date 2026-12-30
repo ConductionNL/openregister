@@ -114,7 +114,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function applyOrganizationFilter(IQueryBuilder $qb, OrganisationBoundary $boundary): void {
 		$scope = $this->resolveOrganizationScope(
@@ -270,6 +270,17 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		}
 
 		$this->defaultOrgRead = true;
+		$this->readDefaultOrganisation();
+
+		return $this->defaultOrgUuid;
+	}//end defaultOrganisation()
+
+	/**
+	 * Read the configured Default Organisation's UUID into the memo; a failure is logged and leaves it as it was.
+	 *
+	 * @return void
+	 */
+	private function readDefaultOrganisation(): void {
 		try {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
 			if (($organisations instanceof OrganisationMapperInterface) === true) {
@@ -281,9 +292,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 		}
-
-		return $this->defaultOrgUuid;
-	}//end defaultOrganisation()
+	}//end readDefaultOrganisation()
 
 	/**
 	 * The value when it is a non-empty string, else null.
@@ -308,7 +317,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function scopeOf(bool $adminBypassEnabled, OrganisationScopeTable $table): array {
 		// Code acting for an organisation reads that organisation (and its
@@ -512,7 +521,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array<int, string> The holder UUIDs to widen by.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function sharedHolders(OrganisationScopeTable $table, array $consumerOrgUuids): array {
 		if ($table->isNamed() === false) {

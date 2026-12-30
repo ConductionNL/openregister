@@ -36,10 +36,8 @@ use OCA\OpenRegister\Db\ConfigurationDraft;
 use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftSet;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
-use OCP\IAppConfig;
 use OCP\IUserSession;
 
 /**
@@ -62,11 +60,11 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	public const FOUR_EYES_KEY = 'configuration_four_eyes';
 
 	/**
-	 * The app the instance keys live under.
+	 * The declared vocabulary. It holds no state, so the service builds it itself.
 	 *
-	 * @var string
+	 * @var ConfigurationKeyRegistry
 	 */
-	private string $appName = AppIdentity::APP_ID;
+	private readonly ConfigurationKeyRegistry $registry;
 
 	/**
 	 * Constructor.
@@ -74,19 +72,15 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 * @param ConfigurationDraftSetMapperInterface $sets      The draft sets.
 	 * @param ConfigurationDraftMapperInterface    $drafts    The pending values.
 	 * @param ConfigurationValueStore     $store     The live values.
-	 * @param ConfigurationKeyRegistry    $registry  The declared vocabulary.
 	 * @param IUserSession                $session   The current session.
-	 * @param IAppConfig                  $appConfig Nextcloud's app configuration.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftSetMapperInterface $sets,
 		private readonly ConfigurationDraftMapperInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly ConfigurationKeyRegistry $registry,
 		private readonly IUserSession $session,
-		private readonly IAppConfig $appConfig,
 	) {
-
+		$this->registry = new ConfigurationKeyRegistry();
 	}//end __construct()
 
 	/**
@@ -98,7 +92,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 */
 	#[\Override]
 	public function requiresFourEyes(): bool {
-		return $this->appConfig->getValueBool($this->appName, self::FOUR_EYES_KEY, false);
+		return $this->store->instanceFlag(configKey: self::FOUR_EYES_KEY);
 
 	}//end requiresFourEyes()
 
