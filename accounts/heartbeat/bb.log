@@ -2777,3 +2777,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T22:22:34Z bb-1 run-end 38m reason:other: queue empty and the next items held by other workers; two review posts refused by auto mode stories:ConductionNL/nextcloud-vue#3783,ConductionNL/portaliq#5245,ConductionNL/hermiq#2604
 2026-12-30T22:26:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:33:53Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:45:54Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:55:54Z bb-1 end ConductionNL/larpinq#1453 slice PR #1701 opened
+- 2026-12-30T22:55:54Z bb-1 run-end 35m reason:other: review queue claims all lost to siblings, one coverage slice built stories:ConductionNL/larpinq#1453
+- 2026-12-30T22:52:42Z bb-6 end ConductionNL/stackiq#3155 CHANGES: superseded by main; reviewed openregister#22769 22787 22786 22790 keepiq#3166 (approved)
+- 2026-12-30T22:58:30Z bb-6 end ConductionNL/thematiq#4387 approved
+- 2026-12-30T22:58:30Z bb-6 run-end 40m reason:other: review queue emptied after 7 reviews, story keepiq#3148 built and PR opened, no further buildable story fit stories:ConductionNL/keepiq#3148,ConductionNL/stackiq#3151
+2026-12-30T22:57:56Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
