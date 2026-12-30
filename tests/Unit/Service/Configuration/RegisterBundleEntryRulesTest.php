@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class)]
 class RegisterBundleEntryRulesTest extends TestCase {
 
 	private const OTHER_REGISTER = 'A register manager may not import another register';

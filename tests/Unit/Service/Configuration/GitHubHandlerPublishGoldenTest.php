@@ -51,6 +51,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite;
 #[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubHandlerPublishGoldenTest extends TestCase {
 
 	/**

@@ -70,6 +70,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerScoping::class)]
 class ExportHandlerGoldenTest extends TestCase {
 
 	/**

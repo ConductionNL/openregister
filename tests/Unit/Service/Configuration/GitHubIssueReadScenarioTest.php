@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubIssueReadScenarioTest extends TestCase {
 
 	/**

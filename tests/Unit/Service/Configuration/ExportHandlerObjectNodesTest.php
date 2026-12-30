@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationExportRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
 class ExportHandlerObjectNodesTest extends TestCase {
 
 	/**

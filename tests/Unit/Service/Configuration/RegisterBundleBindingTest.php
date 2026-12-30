@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class)]
 class RegisterBundleBindingTest extends TestCase {
 
 	private const MARKED = ['read' => [['group' => 'public', 'crossOrganisation' => true]]];

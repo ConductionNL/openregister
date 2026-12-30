@@ -91,6 +91,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
 class SchemaExportableImportTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;

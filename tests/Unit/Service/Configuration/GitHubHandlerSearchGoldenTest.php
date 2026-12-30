@@ -50,6 +50,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubHandlerSearchGoldenTest extends TestCase {
 
 	/**

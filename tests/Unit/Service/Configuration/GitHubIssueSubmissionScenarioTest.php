@@ -41,6 +41,8 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubIssueSubmissionScenarioTest extends TestCase {
 
 	/**
