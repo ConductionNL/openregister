@@ -569,18 +569,29 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			// Access denials must propagate to the controller for HTTP 403 with structured body.
 			throw $e;
 		} catch (exception $e) {
-			$this->logger->error(
-				message: '[FileService] Failed to create folder for entity: {message}',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'message' => $e->getMessage(),
-					'exception' => $e,
-				]
-			);
-			return null;
+			return $this->entityFolderFailed(failure: $e);
 		}//end try
 	}//end createEntityFolder()
+
+	/**
+	 * Log a failed entity folder creation and answer null for it.
+	 *
+	 * @param Exception $failure What the creation failed with
+	 *
+	 * @return null Always null: there is no folder
+	 */
+	private function entityFolderFailed(Exception $failure): null {
+		$this->logger->error(
+			message: '[FileService] Failed to create folder for entity: {message}',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'message' => $failure->getMessage(),
+				'exception' => $failure,
+			]
+		);
+		return null;
+	}//end entityFolderFailed()
 
 	/**
 	 * Creates a folder for a Register and stores the folder ID.
