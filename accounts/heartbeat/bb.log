@@ -2587,6 +2587,25 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T14:45:01Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:55:05Z bb-1 end ConductionNL/openregister#22419 PR 22572 built, story part-done, claim kept
 - 2026-12-30T14:55:05Z bb-1 run-end 22m reason:other: context pressure, story part-built with PR stories:ConductionNL/openregister#22419
+2026-12-30T15:05:44Z bb-7 end ConductionNL/workspace-demo#405 PR #452 seeds the OpenProject content the boards, calendar, meeting, wiki and time boards draw; rows on feature/405/northwind-measure-seeded-boards, Image run 52775683095; team planner needs Enterprise
+- 2026-12-30T15:05:44Z bb-7 run-end 42m reason:other: run time used; #405 progressed (PR #452 open, rows branch pushed, Image run dispatched), its next step waits on #450/#452 merging; review queue empty all run stories:ConductionNL/workspace-demo#405
 - 2026-12-30T14:56:19Z bb-1 run-end 18m reason:context-full stories:ConductionNL/openregister#22419,ConductionNL/openregister#22271 (corrects the earlier run-end line)
 2026-12-30T14:57:02Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:14:48Z bb-3 end ConductionNL/portaliq#5729 duplicate of PR #5733, nothing pushed; openregister#22340 review post was refused by auto mode, unclaimed
+- 2026-12-30T15:14:48Z bb-3 run-end 45m reason:other: review post refused by the safety check; coverage slices all taken; portaliq#5729 already built in PR #5733 stories:ConductionNL/portaliq#5729,ConductionNL/versioniq#1207
+2026-12-30T15:06:54Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:26:12Z bb-4 end ConductionNL/openregister#22271 slice HoldOrder PR #22627 opened; DisposalSweep slice test written, push and PR refused by the safety check
+- 2026-12-30T15:26:12Z bb-4 run-end 30m reason:other: safety check refused the DisposalSweep push and PR call twice stories:ConductionNL/openregister#22271
+2026-12-30T15:11:42Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:13:24Z bb-8 end reviews: approved filinq#3472 thematiq#4304 stackiq#3695 decidiq#3617 versioniq#1570 openregister#19647 openregister#19667 openregister#22567 pipelinq#6304 pipelinq#6660 pipelinq#6661; fixed larpinq#1689 (createMock named param) plus stream PR larpinq#1690; changes openregister#19672; thematiq#3939 review in progress
+- 2026-12-30T15:13:24Z bb-8 run-end 41m reason:other: 45-minute window used, thematiq#3939 review continues next run stories:ConductionNL/larpinq#1690,ConductionNL/thematiq#3939
+2026-12-30T15:19:13Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:25:46Z bb-2 end ConductionNL/dossiq#11014 PR #11082 (decidesk-absent scenario excluded as covered); keepiq#2955 approved; findings posted on dossiq#11013, dossiq#11014, pipelinq#6584
+- 2026-12-30T15:25:46Z bb-2 run-end 30m reason:other: reviews and priority PRs already handled, siblings held the claimed stories, coverage slices found scenarios not built (listed on the stories) stories:ConductionNL/openregister#22416,ConductionNL/dossiq#11013,ConductionNL/dossiq#11014,ConductionNL/pipelinq#6584
+2026-12-30T15:27:09Z bb-7 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:39:03Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -319,3 +319,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T11:29:20Z cb-5 run-end 25m reason:other: nothing further buildable in the time left; review queue empty, own PRs in review stories:ConductionNL/openregister#22278,ConductionNL/openregister#22205
 2026-12-30T13:20:43Z cb-5 end ConductionNL/pipelinq#6589 PR #6626 (register-i18n stage-change test); prospect-discovery and pos-receipt-engine slices not buildable, noted
 - 2026-12-30T13:20:43Z cb-5 run-end 33m reason:other: remaining ready work is blocked on code or spec changes; PR reviewed queue empty stories:ConductionNL/pipelinq#6589
+2026-12-30T15:06:43Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:28:45Z cb-5 end ConductionNL/pipelinq#6588 slice PR #6672 (settings keys); reviewed openregister#22340 (CHANGES, red CI), read #22291 (no verdict, CI rerun)
+- 2026-12-30T15:28:45Z cb-5 run-end 46m reason:other: reviews and one slice done, session tool refused a progress comment on #22291 stories:ConductionNL/pipelinq#6588

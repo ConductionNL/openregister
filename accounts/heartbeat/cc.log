@@ -1931,7 +1931,17 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T15:02:16Z cc-7 end ConductionNL/openregister#22291 promotion reviewed by its parts, modularity and unit ratchet fixed (FIXED), deptrac step noted; openregister#18873 conflict resolved and hold lifted; buildiq#2921 SettingsService slice up
 - 2026-12-30T15:02:16Z cc-7 run-end 38m reason:other: time used stories:ConductionNL/openregister#22291,ConductionNL/openregister#18065,ConductionNL/buildiq#2746,ConductionNL/integriq#5783,ConductionNL/larpinq#1663,ConductionNL/portaliq#5380
 2026-12-30T14:30:17Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:04:31Z cc-8 end ConductionNL/openregister#22340 reviewed dossiq#11078 and pipelinq#6646 (both approved); fixed 22 stale coverage tests for the promotion's red PHPUnit in PRs #22561 #22564 #22567 #22571 #22576 #22579 #22581 into feature/test-coverage
+- 2026-12-30T15:04:31Z cc-8 run-end 36m reason:other: main work done, remaining stale tests are behaviour questions noted on openregister#22340 stories:ConductionNL/dossiq#11078,ConductionNL/pipelinq#6646,ConductionNL/openregister#22340
 2026-12-30T14:44:08Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T14:53:50Z cc-1 run-end 14m reason:tool-limit: auto mode refused review post on openregister#22291, review unclaimed stories:none
 2026-12-30T14:47:46Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:16:49Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:23:15Z cc-6 end ConductionNL/openregister#22279 slice PR #22626 (MariaDB keyword fallback)
+- 2026-12-30T15:23:15Z cc-6 run-end 25m reason:other: one coverage slice opened; review queue empty, own PRs need only a reviewer stories:ConductionNL/openregister#22279
+- 2026-12-30T15:26:02Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:31:03Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:42:42Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
