@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Exception\AuthenticationException;
 /**
  * An Authorization header that must carry a Bearer token.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class BearerHeader {
 
@@ -48,7 +48,7 @@ final class BearerHeader {
 	 *
 	 * @throws AuthenticationException If the method is not Bearer or the token is empty.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function assertPresent(): void {
 		if (str_starts_with(haystack: $this->header, needle: 'Bearer') === false) {

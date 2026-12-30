@@ -176,7 +176,7 @@ final class RecordAnnotations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function attachKey(ObjectEntity $entity, ?Schema $schema): void {
 		if ($schema === null) {

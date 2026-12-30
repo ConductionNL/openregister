@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  * fake of `QueuedNotificationMapper`, so the test exercises the actual
  * queue → flush contract rather than asserting on mock call shapes only.
  *
- * @spec openspec/changes/notification-delivery-windows/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class NotificationDeliveryWindowIntegrationTest extends TestCase {
 	/**

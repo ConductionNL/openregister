@@ -36,7 +36,7 @@ use Throwable;
  * that cannot be read gives no officials, so capacity falls back to role
  * words, and the failure is logged.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 class OfficialsDirectory {
 

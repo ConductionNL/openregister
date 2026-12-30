@@ -20,10 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use Exception;
-use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Exception\SanitizationException;
@@ -178,6 +176,13 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	private readonly DossierFiles $dossierFiles;
 
 	/**
+	 * Writes the per-run anonymisation log row.
+	 *
+	 * @var AnonymisationLogWriter
+	 */
+	private readonly AnonymisationLogWriter $logWriter;
+
+	/**
 	 * Constructor for DocumentProcessingHandler.
 	 *
 	 * @param DocumentProcessingPlatform $platform  Root folder, user session and the optional acting-user localisation.
@@ -190,6 +195,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->dossierFiles = new DossierFiles(rootFolder: $platform->rootFolder);
+		$this->logWriter = new AnonymisationLogWriter(redaction: $redaction, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -1165,39 +1171,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end maskFormsFor()
 
 	/**
-	 * Put the run's verdict and redaction profile, as JSON, on its log row.
+	 * Persist the per-run anonymisation log row for a source node.
 	 *
-	 * @param AnonymisationLog $entity The log row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
-	 */
-	private function setRunRecords(AnonymisationLog $entity): void {
-		if ($this->runProfile !== null) {
-			$profile = json_encode(array_diff_key($this->runProfile, ['maskForms' => true]));
-			if (is_string($profile) === true) {
-				$entity->setProfile($profile);
-			}
-		}
-
-		if ($this->lastVerification !== null) {
-			$verification = json_encode($this->lastVerification);
-			if (is_string($verification) === true) {
-				$entity->setVerification($verification);
-			}
-		}
-	}//end setRunRecords()
-
-	/**
-	 * Persist a per-run anonymisation log row.
-	 *
-	 * Best-effort: the file is already written; a DB-side failure is logged
-	 * (PII-free) and swallowed. The row carries the JSON-serialised
-	 * sanitisation report when an Office document was sanitised; non-Office
-	 * runs leave `sanitization = null` (spec invariant).
-	 *
-	 * @param Node $node The source file node; its id (0 when absent) keys the row.
+	 * @param Node $node         The source file node; its id (0 when absent) keys the row.
 	 * @param int  $replacements The number of substitutions applied, or of regions burned.
 	 *
 	 * @return void
@@ -1205,115 +1181,18 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
-		if ($this->redaction->records->anonymisationLogs === null) {
-			return;
-		}
-
-		$entity = $this->anonymisationLogEntry(node: $node, replacements: $replacements);
-
-		try {
-			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: AnonymisationLog persistence failed',
-				['fileId' => $entity->getFileId(), 'error' => $e->getMessage()]
-			);
-		}
+		$this->logWriter->persist(
+			fileId: $this->sourceFileId(node: $node),
+			mimeType: $this->logMimeType(node: $node),
+			replacements: $replacements,
+			stepsRan: $this->stepsRan,
+			sanitization: $this->lastSanitization,
+			profile: $this->runProfile,
+			verification: $this->lastVerification,
+		);
 	}//end persistAnonymisationLog()
 
-	/**
-	 * The log row of this run: the source, its engine, the substitution count and what ran.
-	 *
-	 * @param Node $node         The source file node; its id (0 when absent) keys the row.
-	 * @param int  $replacements The number of substitutions applied, or of regions burned.
-	 *
-	 * @return AnonymisationLog The unsaved row.
-	 */
-	private function anonymisationLogEntry(Node $node, int $replacements): AnonymisationLog {
-		$entity = new AnonymisationLog();
-		$entity->setFileId($this->sourceFileId(node: $node));
 
-		$mimeType = $this->logMimeType(node: $node);
-		$entity->setMimeType($mimeType);
-		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
-		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
-		$entity->setReplacements($replacements);
-		$this->setRunDiagnostics(entity: $entity, mimeType: $mimeType);
-		$this->setRunRecords(entity: $entity);
-		$entity->setCreated(new DateTime());
-
-		return $entity;
-	}//end anonymisationLogEntry()
-
-	/**
-	 * Set on a log row every step's outcome, the detector that ran and the sanitisation report.
-	 *
-	 * @param AnonymisationLog $entity   The row.
-	 * @param string           $mimeType The logged MIME type.
-	 *
-	 * @return void
-	 */
-	private function setRunDiagnostics(AnonymisationLog $entity, string $mimeType): void {
-		// Every content-altering step: ran, skipped with the reason, or not-applicable (REQ-ADI-006).
-		$steps = json_encode((new PipelineSteps())->outcomes(ran: $this->stepsRan, mimeType: $mimeType));
-		if (is_string($steps) === true) {
-			$entity->setSteps($steps);
-		}
-
-		// The version record of the detection backend that ran (REQ-ADI-001).
-		$detector = $this->detectorRecord();
-		if ($detector !== null) {
-			$entity->setDetector($detector);
-		}
-
-		$this->setSanitizationDiagnostics(entity: $entity);
-	}//end setRunDiagnostics()
-
-	/**
-	 * Record the last sanitization report on the log row, when there is one.
-	 *
-	 * @param AnonymisationLog $entity The row.
-	 *
-	 * @return void
-	 */
-	private function setSanitizationDiagnostics(AnonymisationLog $entity): void {
-		if ($this->lastSanitization === null) {
-			return;
-		}
-
-		$encoded = json_encode($this->lastSanitization->jsonSerialize());
-		if (is_string($encoded) === true) {
-			$entity->setSanitization($encoded);
-		}
-	}//end setSanitizationDiagnostics()
-
-	/**
-	 * The version record of the detection backend in effect, as JSON, with the
-	 * backend's name under `backend`.
-	 *
-	 * Best-effort like the row it goes on: without the backend state, without a
-	 * record for the effective backend, or when reading the state fails, the run
-	 * stores no record rather than failing (the file is already written).
-	 *
-	 * @return string|null The JSON record, or null.
-	 *
-	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
-	 */
-	private function detectorRecord(): ?string {
-		if ($this->redaction->records->detectors === null) {
-			return null;
-		}
-
-		try {
-			return $this->redaction->records->detectors->detectorRecord();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: detector version record unavailable',
-				['error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end detectorRecord()
 
 	/**
 	 * The source file id of a run, 0 when the node has none.
@@ -1354,28 +1233,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 	}//end logMimeType()
 
-	/**
-	 * Resolve a stable engine label for the anonymisation log row.
-	 *
-	 * @param string $mimeType The MIME type of the source file (when known).
-	 *
-	 * @return string The engine class short name used for the run.
-	 */
-	private function resolveEngineName(string $mimeType): string {
-		if ($this->redaction->sanitizer->isSanitizable($mimeType) === true) {
-			return 'OfficeDocumentSanitizer';
-		}
-
-		if ($mimeType === 'application/pdf') {
-			return 'PdfTextReplacer';
-		}
-
-		if (in_array($mimeType, ImageRedactionService::STANDALONE_TYPES, true) === true) {
-			return 'ImageBurner';
-		}
-
-		return 'TextReplacer';
-	}//end resolveEngineName()
 
 	/**
 	 * Anonymise a sanitisable Office document (DOCX / ODT).

@@ -4792,23 +4792,38 @@ class ImportHandler {
 
 		$existingObject = $this->orSuffixedSeed(found: $existingObject, object: $object);
 		if ($existingObject !== null) {
-			$this->logger->debug(
-				message: '[ImportHandler] Seed object already exists - skipping',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema' => $seed->schemaSlug,
-					'identifier' => $object->identifier,
-					'object_id' => $existingObject->getId(),
-				]
-			);
-			$seed->result['objects'][] = $existingObject;
-			$this->noteSeedObjectUuid(object: $object, uuid: (string)$existingObject->getUuid());
+			$this->keepStoredSeed(seed: $seed, object: $object, existingObject: $existingObject);
 			return;
 		}
 
 		$this->insertSeedObject(seed: $seed, object: $object);
 	}//end storeSeedObject()
+
+	/**
+	 * Keep the stored object a seed object matches: log the skip, list it in the result and note its uuid.
+	 *
+	 * @param SeedImport     $seed           The seed pass, positioned on the schema.
+	 * @param SeedDataObject $object         The seed object.
+	 * @param ObjectEntity   $existingObject The stored object it matches.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object, ObjectEntity $existingObject): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Seed object already exists - skipping',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema' => $seed->schemaSlug,
+				'identifier' => $object->identifier,
+				'object_id' => $existingObject->getId(),
+			]
+		);
+		$seed->result['objects'][] = $existingObject;
+		$this->noteSeedObjectUuid(object: $object, uuid: (string)$existingObject->getUuid());
+	}//end keepStoredSeed()
 
 	/**
 	 * The stored object a seed object's uuid or slug finds, across every app and tenant.
