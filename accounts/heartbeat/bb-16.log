@@ -10,3 +10,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:01:32Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:41:57Z bb-16 end ConductionNL/shillinq#4304 export route removed, horizon detail Export PDF added, branch 4f413fd6 no PR yet; reviews: portaliq#5936 FIXED, thematiq#4202 and planninq#2021 approved; portaliq#5751 fixed conflict but post refused by safety check (released); keepiq#2458 slice notes
+- 2026-12-30T06:41:57Z bb-16 run-end 46m reason:other: review posts refused twice by the safety check, story 4304 continued and kept stories:ConductionNL/shillinq#4304,ConductionNL/keepiq#2458
