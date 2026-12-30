@@ -104,6 +104,7 @@ An extension refers to its base — `allOf` holds schema ids, uuids or slugs, no
 - **THEN** the extending schema still exists
 - **AND** its own properties are unchanged
 - **AND** it still resolves against the base
+- @e2e exclude covered by tests/Unit/Service/Configuration/ImportHandlerReimportKeepsExtensionTest.php::testAForcedReimportOfTheBaseLeavesItsExtensionAlone (phpunit), which runs the forced schema import the descriptor re-import runs over a table holding the base and an administrator's extension, and asserts the extension is never written, keeps its own properties and still names the base by an id the re-import updated in place
 
 ### Requirement: Only administrators may read the inventory or re-import
 
