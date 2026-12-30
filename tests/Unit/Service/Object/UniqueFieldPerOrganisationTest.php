@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,20 +47,19 @@ use ReflectionMethod;
  * `_multitenancy` is off, a system operation lifts both, an organisation
  * context keeps its own organisation only, and `@self.organisation` narrows
  * by organisation. The org-less count reads past the context.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @covers \OCA\OpenRegister\Service\Object\UniqueFieldScope
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\UniqueFieldScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UniqueFieldPerOrganisationTest extends TestCase {
 
 	private const CALLER_ORG = 'org-a';

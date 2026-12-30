@@ -39,27 +39,28 @@ use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Through deleteObject(): a refused machine delete never reaches the object table.
- *
- * @covers \OCA\OpenRegister\Service\Object\DeleteObject
- * @uses \OCA\OpenRegister\Service\Object\DeletionStore
- * @uses \OCA\OpenRegister\Service\Object\DeletionRecording
- * @uses \OCA\OpenRegister\Service\Object\DeletionChecks
- * @uses \OCA\OpenRegister\Service\Object\DeletionDelegates
- * @uses \OCA\OpenRegister\Service\Object\AuditRecording
- * @uses \OCA\OpenRegister\Service\Object\DeletionAttribution
- * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
- * @uses \OCA\OpenRegister\Service\Object\DeletionOptions
- * @uses \OCA\OpenRegister\Service\Object\DeletionRequest
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ActingHumanRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeleteObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionDelegates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionIntegrity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ActingHumanRefusedException::class)]
 class DeleteObjectActingHumanGuardTest extends TestCase {
 
 	private MagicMapper&MockObject $objects;
