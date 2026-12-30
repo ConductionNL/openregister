@@ -1807,3 +1807,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T23:40:08Z cb-4 run-end 41m reason:time stories:ConductionNL/integriq#5159 (corrects the earlier run-end line)
 - 2026-12-30T23:37:56Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:44:49Z cb-1 end ConductionNL/opencatalogi#4124 PR #4206 opened
+- 2026-12-30T23:45:00Z cb-1 run-end 14m reason:other: stopped early by my own call, not a budget or context stop; the next run of cb continues stories:ConductionNL/opencatalogi#4124
+2026-12-30T23:50:38Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:57:58Z cb-3 end ConductionNL/integriq#5159 slice RateLimitDecision tests, PR integriq#6049 (Refs)
+- 2026-12-30T23:57:58Z cb-3 run-end 15m reason:other: the session safety check refused the write step of a second slice twice, not retried again; the next run of cb continues stories:ConductionNL/integriq#5159
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/integriq#5159 three coverage PRs (#6043 fixes the Berichtenbox fake's test CA on Python 3.13 plus two excludes, #6044 certificate-reference test, #6046 Talk search test); ibabs, fsc and kiss surveyed; stories #6045 and #6047 opened
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/integriq#6047 built as PR #6048 (provider registries for FSC and KISS)
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/dossiq#11019 last open scenarios checked, all not built; closes when #11114 merges
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/pipelinq#6509 approved its library PRs nextcloud-vue#3840 and #3841; reviews also on shillinq#5240 and launchpad#5320
+- 2026-12-30T23:57:16Z cb-7 run-end 38m reason:other: time left too short for the next full review (pipelinq#6704, 1300 lines) stories:ConductionNL/integriq#5159,ConductionNL/integriq#6047,ConductionNL/dossiq#11019,ConductionNL/pipelinq#6509
