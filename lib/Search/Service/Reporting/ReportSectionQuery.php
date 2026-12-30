@@ -141,17 +141,24 @@ class ReportSectionQuery {
 	}//end relationSeries()
 
 	/**
-	 * A calculated metric's data from its value: rounded to its decimals, as an ungrouped metric section answers.
+	 * A calculated metric over the relation-kept rows, shaped as a metric section answers: one rounded value, or one per group.
 	 *
 	 * @param array<string, mixed> $section The section.
-	 * @param float|null           $value   The value.
+	 * @param array<string, mixed> $call    `{section, filter, rows, period}` for the relation reader.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
-	private function relationMetric(array $section, ?float $value): array {
+	private function relationMetric(array $section, array $call): array {
+		$groups = ($this->readers ?? new ReportSectionReaders())->related()->groups();
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		if (is_string($section['groupBy'] ?? null) === true) {
+			$block = (new ReportSectionRows())->metricBlock(section: $section, value: null, decimals: $decimals);
+			return ['groups' => $groups->metricGroups(source: $call['source'], call: $call), 'metric' => $block];
+		}
+
+		$value = $groups->metricValue(source: $call['source'], call: $call);
 		if ($value !== null) {
 			$value = round($value, $decimals);
 		}
@@ -180,17 +187,18 @@ class ReportSectionQuery {
 		$type = (string)($section['type'] ?? 'grouped');
 		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$call = ['section' => $section, 'filter' => $read['filter'], 'rows' => $read['rows'], 'period' => $read['period']];
+		if ($type === 'metric') {
+			return $this->relationMetric(section: $section, call: $call + ['source' => $source]);
+		}
+
 		if ($type === 'total') {
 			return ['groups' => [['key' => (string)($section['title'] ?? 'Total'), 'value' => $related->groups()->total(source: $source, call: $call)]]];
 		}
 
-		if ($type === 'metric' && isset($section['groupBy']) === false) {
-			return $this->relationMetric(section: $section, value: $related->groups()->metricValue(source: $source, call: $call));
-		}
 
 		if ($type !== 'grouped' || is_string($groupBy) === false || $groupBy === '') {
 			throw new InvalidArgumentException(
-				'A filter or dateField through a relation path is supported in a series, a total, a grouped and an ungrouped metric section'
+				'A filter or dateField through a relation path is supported in a series, a total, a grouped and a metric section'
 			);
 		}
 

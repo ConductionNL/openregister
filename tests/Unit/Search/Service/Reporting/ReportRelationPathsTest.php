@@ -614,4 +614,17 @@ final class ReportRelationPathsTest extends TestCase {
 
 		$this->relationGroups()->metricValue(source: $source, call: $call + ['section' => ['type' => 'metric', 'expression' => 'MEDIAN(amount)']]);
 	}
+
+	public function testAGroupedCalculatedMetricIsAnsweredPerGroupFromTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 20]);
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => $period];
+		$section = ['type' => 'metric', 'groupBy' => 'person.department', 'expression' => 'SUM(amount) / COUNT(*)', 'decimals' => 1];
+
+		$groups = $this->relationGroups()->metricGroups(source: $source, call: $call + ['section' => $section]);
+
+		// Sales: l1 (100) and l7 (20); Finance: l2 (40). Lines of other transactions are left out.
+		self::assertSame(expected: ['Finance' => 40.0, 'Sales' => 60.0], actual: array_column($groups, 'value', 'key'));
+	}
 }

@@ -450,14 +450,14 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([['key' => 'Sales', 'value' => 100]], $query->data($source, $section, self::period())['groups']);
 	}
 
-	public function testAGroupedMetricSectionFilteredThroughARelationIsRefused(): void {
+	public function testAHistogramFilteredThroughARelationIsRefused(): void {
 		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
 		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('supported in a series, a total, a grouped and an ungrouped metric section');
+		$this->expectExceptionMessage('supported in a series, a total, a grouped and a metric section');
 
-		$query->data($source, ['type' => 'metric', 'key' => 'share', 'groupBy' => 'side', 'expression' => 'COUNT(*)'], self::period());
+		$query->data($source, ['type' => 'histogram', 'field' => 'amount', 'buckets' => [0, 10]], self::period());
 	}
 	public function testASeriesFilteredThroughARelationFillsEveryMonthFromTheRelationReader(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
@@ -511,5 +511,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$data = $query->data($source, ['type' => 'metric', 'key' => 'margin', 'title' => 'Margin', 'expression' => 'SUM(amount) / COUNT(*)', 'decimals' => 2], self::period());
 
 		$this->assertSame([['key' => 'Margin', 'value' => 33.33]], $data['groups']);
+	}
+	public function testAGroupedMetricFilteredThroughARelationTakesItsGroupsFromTheRelationReader(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->never())->method('metricValue');
+		$relations->expects($this->once())->method('metricGroups')->willReturn([['key' => 'Sales', 'value' => 60.0]]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$data = $query->data($source, ['type' => 'metric', 'key' => 'avg', 'groupBy' => 'person.department', 'expression' => 'SUM(amount) / COUNT(*)'], self::period());
+
+		$this->assertSame([['key' => 'Sales', 'value' => 60.0]], $data['groups']);
+		$this->assertArrayHasKey('metric', $data);
 	}
 }//end class

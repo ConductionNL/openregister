@@ -160,11 +160,7 @@ class ReportRelationGroups {
 		$fields = [];
 		$expression->evaluate(
 			aggregate: static function (string $metric, ?string $field, array $extra) use (&$fields): int {
-				if (in_array($metric, [AggregationQuery::METRIC_COUNT, ...self::FIELD_METRICS], true) === false) {
-					throw new InvalidArgumentException('A metric section filtered through a relation path supports COUNT, SUM, AVG, MIN and MAX, not '.$metric);
-				}
-
-				$fields = array_merge($fields, array_filter([$field], 'is_string'), array_map('strval', array_keys($extra)));
+				$fields = array_merge($fields, self::callFields(metric: $metric, field: $field, extra: $extra));
 				return 1;
 			}
 		);
@@ -188,6 +184,71 @@ class ReportRelationGroups {
 			}
 		);
 	}//end metricValue()
+
+	/**
+	 * A calculated metric per group over the objects its relation-path filter and date keep, as `[{key, value}]`.
+	 *
+	 * The expression's grouped evaluation (ReportMetricExpression::groupedValues) runs twice: once to learn the
+	 * fields and conditions it reads, then, after one read of the kept rows, with each grouped aggregation answered
+	 * from those rows. `groupBy` may be a plain field or a relation path.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, filter, rows, period}`.
+	 *
+	 * @return array<int, array<string, mixed>> The groups, as a grouped metric section gives them.
+	 *
+	 * @throws InvalidArgumentException When the expression uses another call than COUNT, SUM, AVG, MIN or MAX.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	public function metricGroups(ReportSectionSource $source, array $call): array {
+		$section = (array)$call['section'];
+		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		$fields = [(string)($section['groupBy'] ?? '')];
+		$expression->groupedValues(
+			run: static function (string $metric, ?string $field, array $extra) use (&$fields): array {
+				$fields = array_merge($fields, self::callFields(metric: $metric, field: $field, extra: $extra));
+				return [];
+			},
+			section: $section
+		);
+		$read = ['paths' => array_values(array_unique($fields)), 'field' => null, 'filter' => $call['filter']] + self::relationFilter(call: $call);
+		$rows = $this->filledRows(source: $source, read: $read);
+
+		return $expression->groupedValues(
+			run: static function (string $metric, ?string $field, array $extra, string $groupBy) use ($rows): array {
+				$values = [];
+				foreach ($rows as $row) {
+					if (ReportRelationRowFilter::meetsFilter(row: $row, filter: $extra) === true) {
+						$key = self::groupKey(value: ($row[$groupBy] ?? ReportRowFields::valueOf(row: $row, field: $groupBy)));
+						$values[$key] = array_merge(($values[$key] ?? []), self::valueOf(row: $row, field: $field));
+					}
+				}
+
+				return self::sorted(counts: self::aggregated(metric: $metric, values: $values));
+			},
+			section: $section
+		);
+	}//end metricGroups()
+
+	/**
+	 * The fields one aggregation of a calculated metric reads: its own field and the fields of its condition.
+	 *
+	 * @param string               $metric The aggregation.
+	 * @param string|null          $field  Its field, or null for a count.
+	 * @param array<string, mixed> $extra  Its condition, as a filter.
+	 *
+	 * @return list<string>
+	 *
+	 * @throws InvalidArgumentException When the aggregation is not COUNT, SUM, AVG, MIN or MAX.
+	 */
+	private static function callFields(string $metric, ?string $field, array $extra): array {
+		if (in_array($metric, [AggregationQuery::METRIC_COUNT, ...self::FIELD_METRICS], true) === false) {
+			throw new InvalidArgumentException('A metric section filtered through a relation path supports COUNT, SUM, AVG, MIN and MAX, not '.$metric);
+		}
+
+		return array_values(array_merge(array_filter([$field], 'is_string'), array_map('strval', array_keys($extra))));
+	}//end callFields()
 
 	/**
 	 * How many objects fall in each bucket of a series, by the bucket's label, when the series filters or dates through a relation.

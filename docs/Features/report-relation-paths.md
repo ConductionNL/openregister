@@ -59,6 +59,6 @@ A filter and the `dateField` can read a related object too. Sum the sales lines 
 - A line whose relation is empty, points to an object that no longer exists or to one the reader may not see is left out, not counted under `unknown`.
 - A `series` section counts the rows per interval of the related date, with every interval of the period present.
 - It works in a series, a total and a grouped section, with or without `columnBy`. In a grouped section on a plain field, a line without a value for that field counts under `unknown`.
-- A calculated metric without `groupBy` is answered from the kept rows too, for `COUNT`, `SUM`, `AVG`, `MIN` and `MAX` with their own conditions. Other calls, and a metric section with `groupBy`, are refused for now, with a message saying so.
+- A calculated metric is answered from the kept rows too, with or without `groupBy`, for `COUNT`, `SUM`, `AVG`, `MIN` and `MAX` with their own conditions. Other calls (`DATEDIFF`, `MEDIAN`, `SUMEXPR` and the like) and other section types, such as a histogram, are refused for now, with a message saying so.
 
 A calculated metric can use a related date in `DATEDIFF`, for example `DATEDIFF(caseType.deadline, closedAt)`; an object without that related value is left out of the average, as an object without one of its own dates is.
