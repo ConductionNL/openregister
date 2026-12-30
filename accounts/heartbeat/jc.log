@@ -1585,6 +1585,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T09:44:05Z jc-7 end ConductionNL/.github#1380 eight findings fixed on tables proto/integration (stat format, example cases, example assets, title fallback, geo+map, relation legend labels, name+open, examples in create dialog, 360 header), checked live on the sandbox; left: card photos, screenshot retake, dialog browser tests
 - 2026-12-30T09:44:05Z jc-7 run-end 37m reason:other: time used; two reviews, then .github#1380 built down to three open tasks stories:ConductionNL/.github#1380,ConductionNL/decidiq#3587,ConductionNL/decidiq#3588
 2026-12-30T09:47:43Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:23:58Z jc-4 end ConductionNL/thematiq#3757 15 coverage slice PRs into feature/test-coverage (#4266-#4285)
+- 2026-12-30T10:23:58Z jc-4 run-end 43m reason:other: ladder had no review, no free ready story (chained on unmerged PRs); worked coverage slices stories:ConductionNL/thematiq#3757
 - 2026-12-30T09:50:53Z jc-8 end ConductionNL/Nextcloud-base#238 tenant.oidc block, validator and docs as Nextcloud-base#244 (review by Robert)
 - 2026-12-30T09:50:53Z jc-8 end ConductionNL/portaliq#5268 found the empty invoices page is a missing shillinq claim; client link derives claims in portaliq#5970, follow-up portaliq#5971; claim kept for the render
 - 2026-12-30T09:50:53Z jc-8 run-end 35m reason:other: review queue empty, both stories advanced to PRs, follow-up filed; too little left for an openregister slice that needs its own install and test run stories:ConductionNL/Nextcloud-base#238,ConductionNL/portaliq#5268
@@ -1594,4 +1596,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T09:59:24Z jc-8 note ConductionNL/portaliq#5970 CI fix pushed (gate 120 app version, gate 122 unit sizes, risky test metadata); portaliq#5971 closed as not needed
 2026-12-30T10:00:09Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:33:30Z jc-6 end ConductionNL/openregister#16959 3 slice PRs (#22296, #22303, #22312) into feature/refactoring; resolved the feature/refactoring promotion conflict on #21767
+- 2026-12-30T10:33:30Z jc-6 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#16959,ConductionNL/openregister#21767
 2026-12-30T10:06:56Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:14:41Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:26:14Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:32:39Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
