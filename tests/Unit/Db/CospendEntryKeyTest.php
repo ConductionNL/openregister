@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\CospendEntryKey;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A Cospend entry key names a project entry, and a copy of it can carry a bill without changing the original.
- *
- * @covers \OCA\OpenRegister\Db\CospendEntryKey
  */
+#[CoversClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
 class CospendEntryKeyTest extends TestCase {
 
 	public function testANewKeyHasNoBill(): void {

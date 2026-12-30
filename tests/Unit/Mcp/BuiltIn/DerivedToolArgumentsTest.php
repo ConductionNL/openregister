@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments
  * @uses   \OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage
  *
  * @spec openspec/specs/ai-mcp/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments::class)]
 final class DerivedToolArgumentsTest extends TestCase {
 
 	private DerivedToolArguments $arguments;

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement::class)]
 class MagicSqliteUpsertStatementSqlTest extends TestCase {
 
 	/**

@@ -14,6 +14,7 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowCalendarRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -21,10 +22,9 @@ use Psr\Container\ContainerInterface;
  * The records a calendar trigger places on enabling: one register and schema,
  * read without RBAC or multitenancy, keyed by uuid, records without a uuid left out.
  *
- * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarRecords
- *
  * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCalendarRecords::class)]
 class FlowCalendarRecordsTest extends TestCase {
 
 	/**

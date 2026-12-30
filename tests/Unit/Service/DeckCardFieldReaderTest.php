@@ -25,15 +25,15 @@ use OCA\OpenRegister\Service\DeckCardFieldReader;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A readable card gives its fields mapped; a card whose getter is missing or fails gives null or an empty list, logged at debug.
- *
- * @covers \OCA\OpenRegister\Service\DeckCardFieldReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeckCardFieldReader::class)]
 final class DeckCardFieldReaderTest extends TestCase {
 
 	/**

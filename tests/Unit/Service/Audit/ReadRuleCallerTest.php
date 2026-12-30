@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,10 +21,9 @@ use PHPUnit\Framework\TestCase;
  * and which principals a rule entry may name for it, in the permission
  * check's order.
  *
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleCaller
- *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleCaller::class)]
 class ReadRuleCallerTest extends TestCase {
 
 	public function testAnAnonymousCallerHoldsPublicOnly(): void {

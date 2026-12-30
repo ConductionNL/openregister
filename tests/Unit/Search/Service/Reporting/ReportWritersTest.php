@@ -24,11 +24,10 @@ use OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportWriters
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
 final class ReportWritersTest extends TestCase {
 
 	/**

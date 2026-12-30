@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Erasure;
 
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewUnknownException;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An unknown preview is a 404 refusal with its own rule.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewUnknownException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewUnknownException::class)]
 final class ErasurePreviewUnknownExceptionTest extends TestCase {
 
 	/**

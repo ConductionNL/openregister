@@ -28,15 +28,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskSubjectContexts;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Which subjects are read, how a context row is built, and what a failing source gives back.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskSubjectContexts
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectContexts::class)]
 final class TaskSubjectContextsCasesTest extends TestCase {
 
 	/**

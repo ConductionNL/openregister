@@ -23,13 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ConfigPublishRequest;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Support\ConfigPublishRequest
  * @uses   \OCA\OpenRegister\Service\Config\ConfigPublishTarget
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigPublishRequest::class)]
 class ConfigPublishRequestTest extends TestCase {
 
 	public function testARequestWithTypeRepoAndPathIsComplete(): void {

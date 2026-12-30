@@ -36,13 +36,13 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scope entries the discovery endpoint answers with.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ScopeReport
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ScopeReport::class)]
 class ScopeReportTest extends TestCase {
 	private function register(string $slug, array $schemaIds): Register {
 		$register = new Register();

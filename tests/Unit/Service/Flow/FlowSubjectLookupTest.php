@@ -25,15 +25,15 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Flow\FlowSubjectLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * The subject is found by id in its register and schema with RBAC and multitenancy off; anything else gives null.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowSubjectLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
 final class FlowSubjectLookupTest extends TestCase {
 
 	/**

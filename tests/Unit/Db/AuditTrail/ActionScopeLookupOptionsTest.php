@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 use Error;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrail\ActionScope
- * @covers \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\ActionScope::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
 final class ActionScopeLookupOptionsTest extends TestCase {
 
 	public function testAnEmptyScopeTakesInEveryAction(): void {

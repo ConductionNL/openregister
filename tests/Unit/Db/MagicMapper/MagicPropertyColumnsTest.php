@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -21,7 +22,6 @@ use Psr\Log\LoggerInterface;
  * carries, under their sanitised column name, in their stored form; a property
  * named like a metadata column is not written and is warned about once.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
  *
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/magic-table-reads/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
 class MagicPropertyColumnsTest extends TestCase {
 
 	/**

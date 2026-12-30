@@ -24,15 +24,15 @@ use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The user properties a condition may read, and what each answers when the user or the group manager is missing.
- *
- * @covers \OCA\OpenRegister\Service\ConditionUserResolvers
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 final class ConditionUserResolversTest extends TestCase {
 	/**
 	 * A session whose user is the given one, or nobody.

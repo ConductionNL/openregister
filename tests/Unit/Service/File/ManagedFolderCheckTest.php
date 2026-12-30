@@ -38,14 +38,14 @@ use OCP\Files\Config\IUserMountCache;
 use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A folder counts as managed when one of its mounts lies under the managed root; a non-numeric id or a failed lookup does not.
- *
- * @covers \OCA\OpenRegister\Service\File\ManagedFolderCheck
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ManagedFolderCheck::class)]
 final class ManagedFolderCheckTest extends TestCase {
 
 	/**
