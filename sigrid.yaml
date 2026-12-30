@@ -4975,6 +4975,7 @@ components:
       - ".*/lib/Notifications/Service/Notification/ScheduledFilterDates[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledFilterEvaluator[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledFilterGrammar[.]php"
+      - ".*/lib/Notifications/Service/Notification/ScheduledFilterOperands[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledFilterParser[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledFilterPosition[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledFilterTarget[.]php"

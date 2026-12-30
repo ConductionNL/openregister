@@ -9904,6 +9904,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterGrammar[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/ScheduledFilterOperands[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterParser[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/ScheduledFilterPosition[.]php$'
