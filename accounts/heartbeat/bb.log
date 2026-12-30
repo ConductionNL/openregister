@@ -2313,3 +2313,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:40:10Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:47:44Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:22:22Z bb-14 end ConductionNL/thematiq#3758 slice ScheduledCoreThemingSync PR #4170; reviews: openregister#19556 FIXED (merge resolved), shillinq#5047 APPROVE; openregister#20223 merge pushed, review post refused by safety check and unclaimed
+- 2026-12-30T00:22:22Z bb-14 run-end 38m reason:other: GitHub API rate limits (4 min wait at start, secondary limit later) stories:ConductionNL/thematiq#3758
