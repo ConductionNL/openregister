@@ -93,4 +93,16 @@ class PolicyIndexCacheTest extends TestCase {
 		$this->assertArrayNotHasKey('slug', $patterns[3]);
 		$this->assertSame($patterns, $cache->patterns());
 	}
+
+	public function testInvalidateMakesTheNextPatternReadAskTheSourceAgain(): void {
+		$patternSource = $this->createMock(DetectionPatternSourceInterface::class);
+		$patternSource->expects($this->exactly(2))->method('detectionPatternObjects')->willReturn([['name' => 'bsn']]);
+		$cache = new PolicyIndexCache($this->createMock(TermRuleSourceInterface::class), $this->clock(), $patternSource);
+
+		$cache->patterns();
+		$cache->invalidate();
+
+		$this->assertFalse($cache->isBuilt());
+		$this->assertSame([['name' => 'bsn']], $cache->patterns());
+	}
 }
