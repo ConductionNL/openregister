@@ -187,10 +187,44 @@
     {
       "id": "files",
       "route": "/files",
-      "type": "custom",
+      "type": "files",
       "title": "Files",
-      "component": "FilesIndex",
-      "_note": "Files workspace, not a standard object list."
+      "config": {
+        "folder": "/",
+        "source": { "url": "/apps/openregister/api/v1/files", "params": { "limit": 20 } },
+        "searchParam": "search",
+        "filters": [
+          {
+            "key": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              { "value": "pending", "label": "Pending" },
+              { "value": "processing", "label": "Processing" },
+              { "value": "completed", "label": "Completed" },
+              { "value": "failed", "label": "Failed" }
+            ]
+          }
+        ],
+        "columns": [
+          { "key": "fileName", "label": "File name", "sortable": true },
+          { "key": "mimeType", "label": "Type" },
+          { "key": "fileSize", "label": "Size", "sortable": true },
+          { "key": "chunkCount", "label": "Chunks", "sortable": true },
+          { "key": "entityCount", "label": "Entities", "sortable": true },
+          { "key": "riskLevel", "label": "Risk level", "sortable": true },
+          { "key": "extractedAt", "label": "Extracted at", "sortable": true }
+        ],
+        "rowActions": [
+          {
+            "id": "retry",
+            "label": "Retry",
+            "method": "post",
+            "url": "/apps/openregister/api/v1/files/{id}/extract",
+            "when": { "extractionStatus": "failed" }
+          }
+        ]
+      }
     },
     {
       "id": "configurations",
