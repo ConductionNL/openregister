@@ -1694,3 +1694,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:59:19Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:37:55Z cb-4 end reviews: launchpad#5270 accepted; openregister#21998,#22068,#22487 approved; learniq#4344, dossiq#11070, openregister#22530, shillinq#5176 approved; shillinq#5084,#5085, buildiq#2921 fixed+handed back; buildiq#2920 conflict merged (c3cbf854) but review post refused by auto mode, unclaimed
+2026-12-30T19:37:55Z cb-4 run-end 46m reason:ladder-review budget-not-hit; auto-mode refused one review post
