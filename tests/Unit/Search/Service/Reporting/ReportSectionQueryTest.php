@@ -26,11 +26,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery::class)]
 final class ReportSectionQueryTest extends TestCase {
 
 	/**

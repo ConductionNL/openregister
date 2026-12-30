@@ -19,13 +19,12 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 use OCA\OpenRegister\Mcp\Tool\ToolCallTrail;
 use OCA\OpenRegister\Mcp\Tool\ToolLogOptions;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Tool\ToolLogOptions
- * @covers \OCA\OpenRegister\Mcp\Tool\ToolCallTrail
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ToolLogOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ToolCallTrail::class)]
 class ToolLogOptionsTest extends TestCase {
 
 	/**

@@ -20,15 +20,16 @@ use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
 use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder
  * @uses   \OCA\OpenRegister\Service\WebhookDelivery
  * @uses   \OCA\OpenRegister\Service\WebhookEvent
  * @uses   \OCA\OpenRegister\Db\Webhook
  * @uses   \OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes
  */
+#[CoversClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder::class)]
 class WebhookPayloadBuilderTest extends TestCase {
 
 	/**

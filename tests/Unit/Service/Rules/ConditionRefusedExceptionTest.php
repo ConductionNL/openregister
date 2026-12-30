@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\ConditionRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
 final class ConditionRefusedExceptionTest extends TestCase {
 
 	public function testTheMessageNamesTheConditionAndTheReason(): void {

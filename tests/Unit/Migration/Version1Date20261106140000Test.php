@@ -30,13 +30,13 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261106140000: a nullable `flows` text column on the configurations table.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106140000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261106140000::class)]
 class Version1Date20261106140000Test extends TestCase {
 	use SchemaTableMockTrait;
 

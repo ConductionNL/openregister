@@ -36,11 +36,10 @@ use OCA\OpenRegister\Service\Rbac\OrphanCleanupFlagInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
 final class RbacRuleChecksTest extends TestCase {
 
 	public function testDefinitionWriteRightsIsTheSessionBackedCheck(): void {

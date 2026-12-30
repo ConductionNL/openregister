@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The external-links and search-result annotations refuse a schema save when they are declared wrongly, and let a
  * schema without them, or with a correct one, through.
  *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
 class RecordAnnotationRefusalsTest extends TestCase {
 
 	/**

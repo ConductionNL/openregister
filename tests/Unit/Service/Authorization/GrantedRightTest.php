@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Authorization;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Authorization\GrantedRight;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins how a granted right names its register, schema and action.
- *
- * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
  */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
 final class GrantedRightTest extends TestCase {
 
 	/**

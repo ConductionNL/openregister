@@ -31,12 +31,12 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicExpiredRowPurge
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Db\Register
@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicExpiredRowPurge::class)]
 final class MagicExpiredRowPurgeTest extends TestCase {
 
 	/**

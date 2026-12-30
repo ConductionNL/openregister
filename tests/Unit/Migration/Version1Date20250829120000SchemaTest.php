@@ -29,14 +29,14 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each change is made only when its table exists and it is still missing.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250829120000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250829120000::class)]
 final class Version1Date20250829120000SchemaTest extends TestCase {
 	use SchemaTableMockTrait;
 

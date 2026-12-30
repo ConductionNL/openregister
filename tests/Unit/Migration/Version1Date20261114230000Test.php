@@ -13,13 +13,13 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261114230000: the nullable person-match columns on entity relations.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114230000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114230000::class)]
 class Version1Date20261114230000Test extends TestCase {
 	use SchemaTableMockTrait;
 

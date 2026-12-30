@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Search\Service\Reporting\AuditTrailReaders;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\AuditTrailReaders
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\AuditTrailReaders::class)]
 final class AuditTrailReadersTest extends TestCase {
 
 	private function groupManager(bool $admin): IGroupManager {

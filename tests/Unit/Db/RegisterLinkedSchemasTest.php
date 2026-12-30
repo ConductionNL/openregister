@@ -27,15 +27,16 @@ use OCA\OpenRegister\Db\RegisterLinkedSchemas;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A register's linked schemas are preloaded in one go, then read one by one in order without multitenancy, with the
  * caller's RBAC choice; a schema that no longer exists is skipped.
  *
- * @covers \OCA\OpenRegister\Db\RegisterLinkedSchemas
  * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterLinkedSchemas::class)]
 class RegisterLinkedSchemasTest extends TestCase {
 
 	public function testTheSchemasArePreloadedThenReadInOrderSkippingAMissingOne(): void {
