@@ -1,17 +1,20 @@
 <?php
 
 /**
- * The permission questions of an object action: a held right, and a self-assign that owning the object cannot grant.
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * The permission questions of an object action: a plain right is asked about
+ * the object and its owner, a self-assign right only counts when the schema
+ * names it, and is asked about a copy of the object without its owner.
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -19,125 +22,153 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionRights;
 use OCA\OpenRegister\Service\ObjectAction\RightCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-class ObjectActionRightsTest extends TestCase {
+#[CoversClass(ObjectActionRights::class)]
+#[UsesClass(PermissionAsk::class)]
+#[UsesClass(RightCheck::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(ObjectEntity::class)]
+final class ObjectActionRightsTest extends TestCase {
 
-	/**
-	 * The questions the permission layer was asked.
-	 *
-	 * @var list<PermissionAsk>
-	 */
+	/** @var array<int, PermissionAsk> The questions the gate was asked. */
 	private array $asked = [];
 
-	private bool $answer = true;
-
-	private array $matrixRows = [];
-
-	private ObjectActionRights $rights;
-
-	protected function setUp(): void {
-		$permissions = $this->createMock(ObjectAccessInterface::class);
-		$permissions->method('hasPermission')->willReturnCallback(
-			function (PermissionAsk $ask): bool {
+	private function gate(bool $answer, array $matrixRows=[]): ObjectAccessInterface {
+		$gate = $this->createMock(ObjectAccessInterface::class);
+		$gate->method('hasPermission')->willReturnCallback(
+			function (PermissionAsk $ask) use ($answer): bool {
 				$this->asked[] = $ask;
-				return $this->answer;
+				return $answer;
 			}
 		);
-		$permissions->method('matrixWithAppRows')->willReturnCallback(fn (Schema $schema, array $matrix): array => ['rows' => $this->matrixRows]);
+		$gate->method('matrixWithAppRows')->willReturnCallback(
+			static function (Schema $schema, array $matrix) use ($matrixRows): array {
+				if ($matrixRows !== []) {
+					return ['rows' => $matrixRows];
+				}
 
-		$this->rights = new ObjectActionRights($permissions);
+				return ['rows' => ($matrix['rows'] ?? null)];
+			}
+		);
+
+		return $gate;
 	}
 
-	private function schema(array $authorization): Schema {
+	private function schema(?array $authorization): Schema {
 		$schema = new Schema();
 		$schema->setAuthorization($authorization);
 
 		return $schema;
 	}
 
-	private function owned(): ObjectEntity {
+	private function object(): ObjectEntity {
 		$object = new ObjectEntity();
 		$object->setOwner('owner-1');
+		$object->setRegister('7');
 		$object->setAuthorization([ObjectAccessInterface::OWNER_GROUP_KEY => 'owners', 'read' => ['staff']]);
 
 		return $object;
 	}
 
-	public function testHoldsAsksForTheRightAsTheUserWithTheObjectsOwner(): void {
-		$object = $this->owned();
-		$schema = $this->schema([]);
+	public function testARightIsAskedAboutTheObjectAndItsOwner(): void {
+		$object = $this->object();
+		$rights = new ObjectActionRights($this->gate(true));
 
-		$held = $this->rights->holds(new RightCheck($schema, 'approve', $object), 'alice');
+		$this->assertTrue($rights->holds(new RightCheck($this->schema(null), 'update', $object), 'alice'));
 
-		$this->assertTrue($held);
 		$this->assertCount(1, $this->asked);
-		$this->assertSame($schema, $this->asked[0]->schema);
-		$this->assertSame('approve', $this->asked[0]->action);
+		$this->assertSame('update', $this->asked[0]->action);
 		$this->assertSame('alice', $this->asked[0]->userId);
 		$this->assertSame('owner-1', $this->asked[0]->objectOwner);
 		$this->assertSame($object, $this->asked[0]->object);
+		$this->assertSame('7', $this->asked[0]->register);
 	}
 
-	public function testHoldsReportsTheDenialAndAcceptsASelectionWithoutObject(): void {
-		$this->answer = false;
+	public function testARightAtSchemaLevelHasNoObjectAndNoOwner(): void {
+		$rights = new ObjectActionRights($this->gate(false));
 
-		$this->assertFalse($this->rights->holds(new RightCheck($this->schema([]), 'approve', null), null));
+		$this->assertFalse($rights->holds(new RightCheck($this->schema(null), 'create', null), null));
+
+		$this->assertNull($this->asked[0]->userId);
 		$this->assertNull($this->asked[0]->objectOwner);
 		$this->assertNull($this->asked[0]->object);
-		$this->assertNull($this->asked[0]->userId);
 	}
 
-	public function testSelfAssignNotNamedBySchemaIsNeverAskedAbout(): void {
-		$this->assertFalse($this->rights->selfAssignHolds(new RightCheck($this->schema(['read' => ['staff']]), 'claim', $this->owned()), 'claim', 'alice'));
+	public function testASelfAssignNotNamedBySchemaIsNeverAskedAbout(): void {
+		$rights = new ObjectActionRights($this->gate(true));
+
+		$this->assertFalse($rights->selfAssignHolds(new RightCheck($this->schema(['read' => ['staff']]), 'claim', $this->object()), 'claim', 'alice'));
+		$this->assertFalse($rights->selfAssignHolds(new RightCheck($this->schema(null), 'claim', $this->object()), 'claim', 'alice'));
 		$this->assertSame([], $this->asked);
 	}
 
-	public function testSelfAssignNamedByARuleIsAskedWithoutOwnerOrOwningGroup(): void {
-		$object = $this->owned();
-		$schema = $this->schema(['claim' => ['staff']]);
+	public function testASelfAssignNamedInARuleIsAskedAboutAnObjectWithoutItsOwner(): void {
+		$object = $this->object();
+		$rights = new ObjectActionRights($this->gate(true));
 
-		$held = $this->rights->selfAssignHolds(new RightCheck($schema, 'claim', $object), 'claim', 'alice');
+		$this->assertTrue($rights->selfAssignHolds(new RightCheck($this->schema(['claim' => ['staff']]), 'claim', $object), 'claim', 'alice'));
 
-		$this->assertTrue($held);
+		$this->assertCount(1, $this->asked);
+		$this->assertSame('claim', $this->asked[0]->action);
+		$this->assertSame('alice', $this->asked[0]->userId);
+		$this->assertNull($this->asked[0]->objectOwner);
 		$probe = $this->asked[0]->object;
 		$this->assertNotSame($object, $probe);
-		$this->assertNull($this->asked[0]->objectOwner);
 		$this->assertNull($probe->getOwner());
 		$this->assertSame(['read' => ['staff']], $probe->getAuthorization());
+		// The caller's own object keeps its owner and owning group.
 		$this->assertSame('owner-1', $object->getOwner());
-		$this->assertArrayHasKey(ObjectAccessInterface::OWNER_GROUP_KEY, $object->getAuthorization());
+		$this->assertSame('owners', $object->getAuthorization()[ObjectAccessInterface::OWNER_GROUP_KEY]);
 	}
 
-	public function testSelfAssignNamedByAMatrixRowIsAskedAndAnOtherRowIsNot(): void {
-		$schema = $this->schema([ObjectAccessInterface::MATRIX_KEY => [['actions' => ['read']]]]);
+	public function testASelfAssignAtSchemaLevelAsksAboutNoObject(): void {
+		$rights = new ObjectActionRights($this->gate(true));
 
-		$this->matrixRows = ['skip', ['actions' => ['read', ' claim ']]];
-		$this->assertTrue($this->rights->selfAssignHolds(new RightCheck($schema, 'claim', null), 'claim', 'alice'));
-		$this->assertCount(1, $this->asked);
+		$this->assertTrue($rights->selfAssignHolds(new RightCheck($this->schema(['claim' => ['staff']]), 'claim', null), 'claim', 'alice'));
 		$this->assertNull($this->asked[0]->object);
+	}
 
-		$this->matrixRows = [['actions' => ['read']], ['title' => 'claim']];
-		$this->assertFalse($this->rights->selfAssignHolds(new RightCheck($schema, 'claim', null), 'claim', 'alice'));
+	public function testASelfAssignTheGateRefusesIsNotHeld(): void {
+		$rights = new ObjectActionRights($this->gate(false));
+
+		$this->assertFalse($rights->selfAssignHolds(new RightCheck($this->schema(['claim' => ['staff']]), 'claim', $this->object()), 'claim', 'alice'));
 		$this->assertCount(1, $this->asked);
 	}
 
-	public function testSelfAssignIsFalseWhenTheMatrixIsNotAnArrayOrHasNoRows(): void {
-		$this->assertFalse(
-			$this->rights->selfAssignHolds(new RightCheck($this->schema([ObjectAccessInterface::MATRIX_KEY => 'x']), 'claim', null), 'claim', 'alice')
-		);
+	public function testASelfAssignNamedInAMatrixRowIsAskedAbout(): void {
+		$matrix = [ObjectAccessInterface::MATRIX_KEY => ['rows' => [['group' => 'staff', 'actions' => ['read', ' claim ']]]]];
+		$rights = new ObjectActionRights($this->gate(true));
 
-		$this->matrixRows = [];
-		$this->assertFalse(
-			$this->rights->selfAssignHolds(new RightCheck($this->schema([ObjectAccessInterface::MATRIX_KEY => []]), 'claim', null), 'claim', 'alice')
-		);
+		$this->assertTrue($rights->selfAssignHolds(new RightCheck($this->schema($matrix), 'claim', $this->object()), 'claim', 'alice'));
+		$this->assertCount(1, $this->asked);
+	}
+
+	public function testAMatrixRowThatDoesNotNameTheActionDoesNotCount(): void {
+		$matrix = [ObjectAccessInterface::MATRIX_KEY => ['rows' => ['not a row', ['group' => 'staff', 'actions' => ['read']], ['group' => 'ops']]]];
+		$rights = new ObjectActionRights($this->gate(true));
+
+		$this->assertFalse($rights->selfAssignHolds(new RightCheck($this->schema($matrix), 'claim', $this->object()), 'claim', 'alice'));
 		$this->assertSame([], $this->asked);
 	}
 
-	public function testSelfAssignFollowsTheDenialOfThePermissionLayer(): void {
-		$this->answer = false;
+	public function testAMatrixWithoutRowsOrNotAnArrayDoesNotCount(): void {
+		$rights = new ObjectActionRights($this->gate(true));
 
-		$this->assertFalse($this->rights->selfAssignHolds(new RightCheck($this->schema(['claim' => ['staff']]), 'claim', null), 'claim', 'alice'));
-		$this->assertCount(1, $this->asked);
+		$empty  = new RightCheck($this->schema([ObjectAccessInterface::MATRIX_KEY => []]), 'claim', null);
+		$scalar = new RightCheck($this->schema([ObjectAccessInterface::MATRIX_KEY => 'x']), 'claim', null);
+
+		$this->assertFalse($rights->selfAssignHolds($empty, 'claim', 'alice'));
+		$this->assertFalse($rights->selfAssignHolds($scalar, 'claim', 'alice'));
+		$this->assertSame([], $this->asked);
+	}
+
+	public function testARowAddedByAnAppCounts(): void {
+		$matrix = [ObjectAccessInterface::MATRIX_KEY => ['rows' => []]];
+		$rights = new ObjectActionRights($this->gate(true, [['group' => 'apps', 'actions' => ['claim']]]));
+
+		$this->assertTrue($rights->selfAssignHolds(new RightCheck($this->schema($matrix), 'claim', null), 'claim', 'alice'));
 	}
 }
