@@ -31,20 +31,20 @@ use OCA\OpenRegister\Service\Flow\FlowStateHandle;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowStateSlots
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowStateStep
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateSlots::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
 class FlowStateNodeGoldenTest extends TestCase {
 
 	/**

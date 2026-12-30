@@ -28,7 +28,10 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation::class)]
+<<<<<<< HEAD
 #[UsesClass(\OCA\OpenRegister\Exception\FlowTimerValidationException::class)]
+=======
+>>>>>>> origin/main
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
@@ -42,6 +45,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+<<<<<<< HEAD
+=======
+#[UsesClass(\OCA\OpenRegister\Exception\FlowTimerValidationException::class)]
+>>>>>>> origin/main
 final class RelativeTimeComparisonForTest extends TestCase {
 
 	/**

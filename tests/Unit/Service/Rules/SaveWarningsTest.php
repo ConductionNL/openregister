@@ -44,7 +44,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- *
  * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Rules\SaveWarnings::class)]
