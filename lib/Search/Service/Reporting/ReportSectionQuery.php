@@ -117,7 +117,7 @@ class ReportSectionQuery {
 		}
 
 		if ($type === 'grouped' && is_string($section['columnBy'] ?? null) === true) {
-			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
+			return $this->pivotData(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
 		}
 
 		$grouped = new ReportGroupedSection(
@@ -130,6 +130,32 @@ class ReportSectionQuery {
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
 	}//end periodData()
+
+	/**
+	 * A pivot section: through the relation reader when its rows group by a relation path, else through the runner.
+	 *
+	 * @param array<string, mixed> $request `{source, section, filter}`: where it counts, the section with a `columnBy`,
+	 *                                      and the filter.
+	 *
+	 * @return array<string, mixed> `{groups, pivot, table}`, as ReportPivotSection gives it.
+	 *
+	 * @throws InvalidArgumentException When no relation reader is wired or the section's metric is refused.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 *
+	 * @spec openspec/changes/report-relation-path-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private function pivotData(array $request): array {
+		$section = $request['section'];
+		if (ReportRelationGroups::groupsBy(groupBy: (string)($section['groupBy'] ?? '')) === false) {
+			return (new ReportSectionRows())->pivot(request: $request + ['run' => $this->run(...)]);
+		}
+
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
+		$pivot = $related->groups()->pivot(source: $request['source'], call: ['section' => $section, 'filter' => $request['filter']]);
+
+		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];
+	}//end pivotData()
 
 	/**
 	 * A section over a status history: transitions and the time spent before each.

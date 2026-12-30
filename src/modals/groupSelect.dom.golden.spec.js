@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the group picker in the application, organisation and view
  * edit modals: its markup, loading text and what its events do.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import EditApplication from './application/EditApplication.vue'
 import EditOrganisation from './organisation/EditOrganisation.vue'

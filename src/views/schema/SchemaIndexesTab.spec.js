@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema indexes tab: one table per register, each index with the field
  * setting that asked for it, and the empty and unreadable states.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaIndexesTab from './SchemaIndexesTab.vue'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'

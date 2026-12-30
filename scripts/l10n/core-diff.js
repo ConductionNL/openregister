@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Bundle vs Nextcloud core, key by key, for one locale.
  *
  *   node scripts/l10n/core-diff.js <loc> [--all] [--min-core=2]

@@ -1,4 +1,4 @@
-/**
+/*!
  * The record modal's record scope: fetching a record's files under its
  * register-schema type, seeding the form from a record, a blank record or a
  * template, reading embedded register and schema references, and confirming
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 
 jest.mock('../../store/store.js', () => ({

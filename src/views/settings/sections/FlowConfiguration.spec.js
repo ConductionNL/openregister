@@ -1,9 +1,10 @@
-/**
+/*!
  * FlowConfiguration: loads the flow defaults into a local form and saves them as numbers.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import FlowConfiguration from './FlowConfiguration.vue'

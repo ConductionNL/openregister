@@ -1,4 +1,4 @@
-/**
+/*!
  * The publish-configuration modal: what it hands the shared GitHub publish
  * form, and how it refreshes the list afterwards.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import PublishConfiguration from './PublishConfiguration.vue'
 
