@@ -64,27 +64,19 @@ final class FixtureManifest {
 	 */
 	public static function load(string $directory): self {
 		$directory = rtrim($directory, '/');
-		$path      = $directory . '/manifest.json';
-		$raw       = false;
-		if (is_file($path) === true && is_readable($path) === true) {
-			$raw = file_get_contents($path);
-		}
-
-		if ($raw === false) {
-			throw new InvalidArgumentException('No manifest.json in the schema import fixture directory ' . $directory . '.');
-		}
-
-		$manifest = json_decode($raw, true);
+		$manifest  = json_decode(
+			self::read(path: $directory . '/manifest.json', missing: 'No manifest.json in the schema import fixture directory ' . $directory . '.'),
+			true
+		);
 		if (is_array($manifest) === false) {
 			throw new InvalidArgumentException('The schema import fixture manifest in ' . $directory . ' is not a JSON object.');
 		}
 
-		$hosts = [];
-		foreach ((array) ($manifest['hosts'] ?? []) as $host => $addresses) {
-			$hosts[strtolower((string) $host)] = array_values(array_map('strval', (array) $addresses));
-		}
-
-		return new self(directory: $directory, responses: (array) ($manifest['responses'] ?? []), hosts: $hosts);
+		return new self(
+			directory: $directory,
+			responses: (array) ($manifest['responses'] ?? []),
+			hosts: self::hostsOf(hosts: (array) ($manifest['hosts'] ?? []))
+		);
 	}//end load()
 
 	/**
@@ -148,17 +140,46 @@ final class FixtureManifest {
 			throw new InvalidArgumentException('A schema import fixture file must be inside the fixture directory: ' . $file . '.');
 		}
 
-		$path     = $this->directory . '/' . $file;
+		return self::read(path: $this->directory . '/' . $file, missing: 'The schema import fixture file ' . $file . ' cannot be read.');
+	}//end body()
+
+	/**
+	 * The host map with lower-case names and string addresses.
+	 *
+	 * @param array<mixed> $hosts The manifest's hosts map.
+	 *
+	 * @return array<string, list<string>> The addresses by host name.
+	 */
+	private static function hostsOf(array $hosts): array {
+		$out = [];
+		foreach ($hosts as $host => $addresses) {
+			$out[strtolower((string) $host)] = array_values(array_map('strval', (array) $addresses));
+		}
+
+		return $out;
+	}//end hostsOf()
+
+	/**
+	 * The contents of a readable file, or a refusal.
+	 *
+	 * @param string $path    The file.
+	 * @param string $missing The message when it cannot be read.
+	 *
+	 * @return string The contents.
+	 *
+	 * @throws InvalidArgumentException When the file is missing or unreadable.
+	 */
+	private static function read(string $path, string $missing): string {
 		$contents = false;
 		if (is_file($path) === true && is_readable($path) === true) {
 			$contents = file_get_contents($path);
 		}
 
 		if ($contents === false) {
-			throw new InvalidArgumentException('The schema import fixture file ' . $file . ' cannot be read.');
+			throw new InvalidArgumentException($missing);
 		}
 
 		return $contents;
-	}//end body()
+	}//end read()
 
 }//end class
