@@ -56,26 +56,26 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return \OCA\OpenRegister\Controller\FlowController The controller.
 	 */
 	private function controller(FlowTriggerValidatorInterface $validator) {
-		$this->flows = $this->createMock(FlowService::class);
-		$this->versions = $this->createMock(FlowVersionService::class);
-		$auth = $this->createMock(OpenRegisterActionAuthService::class);
+		$this->flows = $this->createMock(originalClassName: FlowService::class);
+		$this->versions = $this->createMock(originalClassName: FlowVersionService::class);
+		$auth = $this->createMock(originalClassName: OpenRegisterActionAuthService::class);
 		$auth->method('can')->willReturn(true);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
 
 		return FlowControllerFactory::create(
 			'openregister',
-			$this->createMock(IRequest::class),
-			$this->createMock(EventCatalogService::class),
-			$this->createMock(FlowNodeRegistry::class),
-			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
-			$this->createMock(FlowNodePreflight::class),
+			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(originalClassName: EventCatalogService::class),
+			$this->createMock(originalClassName: FlowNodeRegistry::class),
+			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(originalClassName: FlowNodePreflight::class),
 			$this->flows,
-			new FlowAccess($session, $groups, $auth),
+			new FlowAccess(userSession: $session, groupManager: $groups, actionAuth: $auth),
 			$this->versions,
 			null,
 			null,
@@ -129,14 +129,14 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePublishedFlowCarriesNoStampWhenTheRunAsUserPublishes(): void {
-		$controller = $this->controller($this->stamping('admin'));
+		$controller = $this->controller(validator: $this->stamping(actor: 'admin'));
 		$flow = $this->staleFlow();
 		$this->flows->method('find')->willReturn($flow);
 		$this->versions->method('publish')->willReturn(new FlowVersion());
 
 		$controller->publish(id: 'flow-1');
 
-		$this->assertArrayNotHasKey('runAsDeclaredBy', $flow->getNodes()[0]['config']);
+		$this->assertArrayNotHasKey(key: 'runAsDeclaredBy', array: $flow->getNodes()[0]['config']);
 	}//end testThePublishedFlowCarriesNoStampWhenTheRunAsUserPublishes()
 
 	/**
@@ -145,15 +145,15 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherUserWithAGrantBecomesTheDeclarerOnANewDraft(): void {
-		$controller = $this->controller($this->stamping('alice'));
+		$controller = $this->controller(validator: $this->stamping(actor: 'alice'));
 		$flow = $this->staleFlow();
 		$this->flows->method('find')->willReturn($flow);
 		$this->versions->method('createDraft')->willReturn(new FlowVersion());
 
 		$response = $controller->draft(id: 'flow-1');
 
-		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame('alice', $flow->getNodes()[0]['config']['runAsDeclaredBy']);
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(expected: 'alice', actual: $flow->getNodes()[0]['config']['runAsDeclaredBy']);
 	}//end testAnotherUserWithAGrantBecomesTheDeclarerOnANewDraft()
 
 	/**
@@ -162,16 +162,16 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPublishWithoutAGrantAnswers400AndPublishesNothing(): void {
-		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator = $this->createMock(originalClassName: FlowTriggerValidatorInterface::class);
 		$validator->method('validate')->willThrowException(new InvalidArgumentException('no grant'));
-		$controller = $this->controller($validator);
+		$controller = $this->controller(validator: $validator);
 		$this->flows->method('find')->willReturn($this->staleFlow());
 		$this->versions->expects($this->never())->method('publish');
 
 		$response = $controller->publish(id: 'flow-1');
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
-		$this->assertSame('no grant', $response->getData()['error']);
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(expected: 'no grant', actual: $response->getData()['error']);
 	}//end testAPublishWithoutAGrantAnswers400AndPublishesNothing()
 
 	/**
@@ -180,14 +180,14 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewDraftWithoutAGrantAnswers400AndCreatesNothing(): void {
-		$validator = $this->createMock(FlowTriggerValidatorInterface::class);
+		$validator = $this->createMock(originalClassName: FlowTriggerValidatorInterface::class);
 		$validator->method('validate')->willThrowException(new InvalidArgumentException('no grant'));
-		$controller = $this->controller($validator);
+		$controller = $this->controller(validator: $validator);
 		$this->flows->method('find')->willReturn($this->staleFlow());
 		$this->versions->expects($this->never())->method('createDraft');
 
 		$response = $controller->draft(id: 'flow-1');
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
 	}//end testANewDraftWithoutAGrantAnswers400AndCreatesNothing()
 }//end class
