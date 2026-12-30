@@ -36,7 +36,8 @@ use Psr\Container\ContainerInterface;
  * flow table as before; on reads the `flow` objects through FlowObjectLookup.
  * An administrator turns it on once `occ openregister:flows:to-objects --apply`
  * has copied every flow, so no installation loses a flow by the move. The
- * setting is read on every question, so turning it on or off needs no restart.
+ * setting is read on every question; a server that caches app settings picks up
+ * a change made with occ once that cache is refreshed.
  * The object lookup is taken from the container only when the setting is on:
  * it needs the object store, whose own graph reaches the flow engine, so
  * resolving it up front could close a construction cycle.
