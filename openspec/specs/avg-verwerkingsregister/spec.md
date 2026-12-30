@@ -932,6 +932,7 @@ list rendering.
 - **GIVEN** a request that triggers entries for a detail read and two relation reads on opted-in schemas
 - **WHEN** the response has been sent
 - **THEN** the entries MUST be persisted in a single batched flush, not one synchronous insert per entry during rendering
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ProcessingLogBatchFlushTest::testOneRequestFlushesAsOneBatch (three reads are one batched insert) and ::testNothingIsInsertedWhileTheRequestRenders (no insert before the flush)
 
 ### Requirement: The processing log MUST be append-only with enforced retention and confidentiality (OR-PA-6)
 
