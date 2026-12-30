@@ -2224,3 +2224,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:03:16Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:22:35Z rc-6 approved launchpad#5235 decidiq#3575 openregister#22044 design-system#1622; post on openregister#22050 refused by auto mode, unclaimed
+- 2026-12-30T04:30:36Z rc-6 approved integriq#5932 openregister#22058; post on openregister#22057 refused by auto mode (unclaimed)
+- 2026-12-30T04:30:36Z rc-6 run-end 27m reason:other: two review posts refused by auto mode, 6 approvals posted stories:none
