@@ -53,7 +53,7 @@ class PersonCapacity {
 	 *
 	 * @return callable(string $name, string $context): array{capacity: string, capacitySource: string}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The shipped default policy, as detection reads it.
 	 */

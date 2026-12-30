@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md
  */
 
 declare(strict_types=1);
@@ -129,7 +129,7 @@ final class RedactionOutputMode {
 	 *
 	 * @return string The output mode.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public static function forFileName(string $fileName): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -142,7 +142,7 @@ final class RedactionOutputMode {
 	 *
 	 * @return list<string> The gaps, empty when every mode is covered.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public static function unverified(): array {
 		return array_values(array_diff(self::ALL, array_keys(self::READERS)));
@@ -155,7 +155,7 @@ final class RedactionOutputMode {
 	 *
 	 * @return string|null The reader.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public static function readerFor(string $mode): ?string {
 		return (self::READERS[$mode] ?? null);

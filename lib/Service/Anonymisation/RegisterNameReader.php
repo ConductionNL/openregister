@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/specs/person-aware-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -73,7 +73,7 @@ class RegisterNameReader {
 	 *
 	 * @throws RuntimeException When the address book is not there.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function names(array $source): array {
 		if (($source['type'] ?? null) === PersonRegisterSource::CONTACTS) {
