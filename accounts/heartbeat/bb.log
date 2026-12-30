@@ -2450,3 +2450,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T05:42:27Z bb-16 end ConductionNL/hermiq#2604 5 coverage slices (PRs 3042-3046); review post on openregister#22002 refused by auto mode, unclaimed
 - 2026-12-30T05:42:27Z bb-16 run-end 42m reason:other: review post refused by auto mode, then coverage slices stories:ConductionNL/hermiq#2604
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
