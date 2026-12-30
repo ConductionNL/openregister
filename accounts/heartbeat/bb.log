@@ -2318,6 +2318,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:33:58Z bb-12 run-end 4m reason:tool-limit stories:-
 - 2026-12-29T23:40:10Z bb-13 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:02:47Z bb-13 end ConductionNL/openregister#20941 FIXED conflict; buildiq#2826 FIXED; openregister#20922 CHANGES (class renamed on base)
+- 2026-12-30T00:02:47Z bb-13 run-end 33m reason:tool-limit (auto mode refused repeated Bash calls pushing to the migration slice openregister#20223; review released) stories:none
 - 2026-12-29T23:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:54:52Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
