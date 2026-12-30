@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
 class OAuth2CredentialMinterTest extends TestCase {
 
 	/**

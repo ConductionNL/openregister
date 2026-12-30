@@ -29,13 +29,13 @@ use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refusal an administrator-only endpoint sends, or none.
- *
- * @covers \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
 class AdministratorOnlyGateTest extends TestCase {
 	private function gate(?string $uid, bool $isAdmin = false): AdministratorOnlyGate {
 		$user = null;
