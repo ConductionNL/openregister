@@ -2599,3 +2599,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:13:24Z bb-8 end reviews: approved filinq#3472 thematiq#4304 stackiq#3695 decidiq#3617 versioniq#1570 openregister#19647 openregister#19667 openregister#22567 pipelinq#6304 pipelinq#6660 pipelinq#6661; fixed larpinq#1689 (createMock named param) plus stream PR larpinq#1690; changes openregister#19672; thematiq#3939 review in progress
 - 2026-12-30T15:13:24Z bb-8 run-end 41m reason:other: 45-minute window used, thematiq#3939 review continues next run stories:ConductionNL/larpinq#1690,ConductionNL/thematiq#3939
+2026-12-30T15:19:13Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
