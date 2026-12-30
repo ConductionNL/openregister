@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 
 use OCA\OpenRegister\Service\Translation\GlossaryMatch;
 use OCA\OpenRegister\Service\Translation\GlossaryService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins GlossaryMatch::contains and that GlossaryService::contains delegates.
- *
- * @covers \OCA\OpenRegister\Service\Translation\GlossaryMatch
- * @covers \OCA\OpenRegister\Service\Translation\GlossaryService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\GlossaryMatch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Translation\GlossaryService::class)]
 final class GlossaryMatchTest extends TestCase {
 
 	/**

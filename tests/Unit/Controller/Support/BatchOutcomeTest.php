@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\BatchOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The summary line of a batch over objects.
- *
- * @covers \OCA\OpenRegister\Controller\Support\BatchOutcome
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\BatchOutcome::class)]
 class BatchOutcomeTest extends TestCase {
 	public function testTheMessageCountsDoneAndFailed(): void {
 		$this->assertSame('Locked 3 objects, 1 failed', (new BatchOutcome(3, 1, 0))->message('Locked'));

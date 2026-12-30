@@ -17,18 +17,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader
- * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 final class GeneratedIdentifierDeclarationReaderTest extends TestCase {
 
 	/**
@@ -46,7 +48,7 @@ final class GeneratedIdentifierDeclarationReaderTest extends TestCase {
 		$this->assertEquals($direct, $read);
 		$this->assertSame('case', $read->sequence());
 		$this->assertSame($direct->periodAt(moment: $moment), $read->periodAt(moment: $moment));
-		$this->assertSame($direct->render(sequenceValue: 7, moment: $moment), $read->render(sequenceValue: 7, moment: $moment));
+		$this->assertSame($direct->render(draw: new SequenceDraw(value: 7), moment: $moment), $read->render(draw: new SequenceDraw(value: 7), moment: $moment));
 		$this->assertSame($direct->parse(value: 'Z-2026-0120'), $read->parse(value: 'Z-2026-0120'));
 	}//end testADeclaredPropertyYieldsTheSameDeclaration()
 

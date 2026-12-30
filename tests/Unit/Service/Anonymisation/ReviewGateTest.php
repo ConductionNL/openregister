@@ -41,21 +41,26 @@ use OCP\Files\File;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
  * With review required, anonymised output waits for a decision on every detection and a matching mark.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint
- * @covers \OCA\OpenRegister\Exception\ReviewRequiredException
- * @covers \OCA\OpenRegister\Service\FileService
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
- * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ReviewRequiredException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RedactionReviewMark::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class ReviewGateTest extends TestCase {
 
 	private const JAN = ['relation_id' => 1, 'entity_type' => 'PERSON', 'entity_value' => 'Jan Jansen', 'position_start' => 10, 'redaction_decision' => 'redact'];

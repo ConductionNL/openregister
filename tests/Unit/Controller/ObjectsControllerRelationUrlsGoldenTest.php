@@ -12,6 +12,8 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Support\LinkedDataServices;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -24,11 +26,11 @@ use RuntimeException;
  * Every case records each resolver, generator and logger call and the envelope
  * it answers, and compares them with fixtures/objects-relation-urls-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @covers \OCA\OpenRegister\Controller\Support\RelationUrlStamper
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RelationUrlStamper::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectsControllerRelationUrlsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-relation-urls-golden.json';
 

@@ -22,7 +22,7 @@
  *
  * @since 2.0.0 Extracted from PropertyRbacHandler
  *
- * @spec openspec/specs/actions/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md#requirement-schemas-must-support-row-level-security-rules-via-conditional-authorization-matching
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Rbac\MemberOfResolver;
 use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RecordMetadataConditions;
 use OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -43,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * Evaluates whether an object satisfies a set of match conditions,
  * including dynamic variable resolution and operator-based comparisons.
  */
-class ConditionMatcher {
+class ConditionMatcher implements ConditionMatcherInterface {
 
 	/**
 	 * Active organisation UUID, memoised PER SUBJECT.
@@ -91,17 +92,7 @@ class ConditionMatcher {
 		'groups',
 	];
 
-	/**
-	 * Match tokens that resolve to the caller's active organisation.
-	 *
-	 * @var string[]
-	 */
-	public const ORGANISATION_TOKENS = [
-		'$organisation',
-		'$activeOrganisation',
-		'$organisation.uuid',
-		'$activeOrganisation.uuid',
-	];
+	// ORGANISATION_TOKENS is declared on ConditionMatcherInterface.
 
 	/**
 	 * Supported `$organisation.<property>` dot-path tokens.
@@ -150,12 +141,14 @@ class ConditionMatcher {
 	 * @param ContainerInterface     $container         Container for service injection
 	 * @param OperatorEvaluator      $operatorEvaluator Operator evaluator for comparisons
 	 * @param LoggerInterface        $logger            Logger for debugging
+	 * @param ITimeFactory|null      $clock             The clock `$now` reads (optional; without it the system time)
 	 */
 	public function __construct(
 		private readonly ConditionUserResolvers $users,
 		private readonly ContainerInterface $container,
 		private readonly OperatorEvaluator $operatorEvaluator,
 		private readonly LoggerInterface $logger,
+		private readonly ?ITimeFactory $clock = null,
 	) {
 		$this->metadataConditions = new RecordMetadataConditions(logger: $logger);
 		$this->undeclaredProperties = new UndeclaredPropertyConditions(container: $container, logger: $logger);
@@ -171,6 +164,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-conditional-scopes-with-dynamic-variables
 	 */
+	#[\Override]
 	public function objectMatchesConditions(array $object, array $match): bool {
 		// A condition on metadata no record carries is never met, also where a
 		// missing value would satisfy it (`null`, `$exists: false`).
@@ -179,15 +173,7 @@ class ConditionMatcher {
 		}
 
 		foreach ($match as $property => $value) {
-			$objectValue = $this->getObjectValue(object: $object, property: (string)$property);
-			// A nested path reads the stored JSON as the list query does, never an unwrapped relation.
-			if (NestedMatchPath::isNested(key: (string)$property) === false) {
-				$objectValue = NestedMatchPath::unwrapRelation(value: $objectValue);
-			}
-
-			if (NestedMatchPath::isNested(key: (string)$property) === true) {
-				$objectValue = NestedMatchPath::containable(value: $objectValue, condition: $value);
-			}
+			$objectValue = $this->comparable(object: $object, condition: [(string)$property => $value]);
 
 			if ($this->conditionMet(objectValue: $objectValue, value: $value) === false) {
 				return false;
@@ -196,6 +182,26 @@ class ConditionMatcher {
 
 		return true;
 	}//end objectMatchesConditions()
+
+	/**
+	 * The object's value in the form a condition compares against.
+	 *
+	 * A nested path reads the stored JSON as the list query does, never an unwrapped relation.
+	 *
+	 * @param array $object    Object data to read.
+	 * @param array $condition One condition: the property path as key, the condition as value.
+	 *
+	 * @return mixed
+	 */
+	private function comparable(array $object, array $condition): mixed {
+		$property    = (string)array_key_first($condition);
+		$objectValue = $this->getObjectValue(object: $object, property: $property);
+		if (NestedMatchPath::isNested(key: $property) === true) {
+			return NestedMatchPath::containable(value: $objectValue, condition: $condition[$property]);
+		}
+
+		return NestedMatchPath::unwrapRelation(value: $objectValue);
+	}//end comparable()
 
 	/**
 	 * Whether a match clause names record metadata that no record carries, or a
@@ -213,6 +219,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function namesUnknownMetadata(array $match, array $object = []): bool {
 		return $this->metadataConditions->refuses(match: $match, object: $object)
 			|| $this->undeclaredProperties->refuses(match: $match, object: $object);
@@ -228,8 +235,9 @@ class ConditionMatcher {
 	 *
 	 * @return array Filtered match conditions
 	 *
-	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-schemas-must-support-row-level-security-rules-via-conditional-authorization-matching
 	 */
+	#[\Override]
 	public function filterOrganisationMatchForCreate(array $match): array {
 		$organisationKeys = ['_organisation', 'organisation'];
 		$organisationValues = ['$organisation', '$activeOrganisation'];
@@ -258,7 +266,7 @@ class ConditionMatcher {
 	 *
 	 * @return bool True if the condition is satisfied
 	 *
-	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-condition-syntax-must-support-mongodb-style-operators-for-match-expressions
 	 */
 	private function conditionMet(mixed $objectValue, mixed $value): bool {
 		// Resolve dynamic variables in the match value.
@@ -354,6 +362,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
 	 */
+	#[\Override]
 	public function resolveDynamicValue(mixed $value): mixed {
 		if (isset($value[MemberOfResolver::OPERATOR]) === true) {
 			return $this->resolveMemberOf(operators: $value);
@@ -383,8 +392,10 @@ class ConditionMatcher {
 	private function resolveMemberOf(mixed $operators): ?array {
 		return $this->users->memberOfResolver?->resolveOperators(
 			operators: $operators,
-			userId: $this->users->userSession->getUser()?->getUID(),
-			resolveSibling: fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling)
+			caller: [
+				'userId'         => $this->users->userSession->getUser()?->getUID(),
+				'resolveSibling' => fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling),
+			]
 		);
 	}//end resolveMemberOf()
 
@@ -408,10 +419,25 @@ class ConditionMatcher {
 			),
 			'user' => $this->users->userSession->getUser()?->getUID(),
 			'userDot' => $this->resolveUserDotProperty(property: substr($token, strlen('$user.')), originalToken: $token),
-			'now' => date('Y-m-d H:i:s'),
+			'now' => $this->now(),
 			default => $token,
 		};
 	}//end resolveToken()
+
+	/**
+	 * The current time as `$now` resolves it, from the injected clock when there is one.
+	 *
+	 * @return string The time as `Y-m-d H:i:s`.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 */
+	private function now(): string {
+		if ($this->clock === null) {
+			return date('Y-m-d H:i:s');
+		}
+
+		return $this->clock->getDateTime()->format('Y-m-d H:i:s');
+	}//end now()
 
 	/**
 	 * Which variable family a string token belongs to, or 'literal'
@@ -536,7 +562,7 @@ class ConditionMatcher {
 	 *
 	 * @return string|null The active organisation UUID or null
 	 *
-	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-rls-rules-must-support-dynamic-variable-resolution-in-match-conditions
 	 */
 	private function getActiveOrganisationUuid(): ?string {
 		// Keyed by the subject, because the subject can change within a request:

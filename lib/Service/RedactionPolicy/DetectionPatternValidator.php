@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * of splitting the run before failing, which is the shape a catastrophic
  * pattern takes on a real document.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 final class DetectionPatternValidator {
 
@@ -68,7 +68,7 @@ final class DetectionPatternValidator {
 	 *
 	 * @return array<int, string> The problems.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function problemsOf(array $pattern): array {
 		$text = $pattern['pattern'] ?? null;
@@ -94,7 +94,7 @@ final class DetectionPatternValidator {
 	 *
 	 * @return string The compiled form.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function compiled(string $pattern): string {
 		return self::DELIMITER.$pattern.self::DELIMITER.'u';
@@ -108,7 +108,7 @@ final class DetectionPatternValidator {
 	 *
 	 * @return array{0: int|false, 1: int, 2: array<int, array<int, array{0: string, 1: int}>>} The result, the PCRE error, and the matches with offsets.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	public function matchAllBounded(string $regex, string $text): array {
@@ -144,6 +144,17 @@ final class DetectionPatternValidator {
 			return ['the pattern matches the empty string, so it would mark every position of a document'];
 		}
 
+		return $this->backtrackProblems(regex: $regex);
+	}//end regexProblems()
+
+	/**
+	 * The problem of a valid regex that runs past the backtrack limit on one of the test texts.
+	 *
+	 * @param string $regex The compiled regex.
+	 *
+	 * @return array<int, string> The problem, or none.
+	 */
+	private function backtrackProblems(string $regex): array {
 		foreach ($this->testTexts() as $text) {
 			[$result, $error] = $this->matchAllBounded(regex: $regex, text: $text);
 			if ($result === false && in_array($error, [PREG_BACKTRACK_LIMIT_ERROR, PREG_JIT_STACKLIMIT_ERROR, PREG_RECURSION_LIMIT_ERROR], true) === true) {
@@ -152,7 +163,7 @@ final class DetectionPatternValidator {
 		}
 
 		return [];
-	}//end regexProblems()
+	}//end backtrackProblems()
 
 	/**
 	 * The 100 KB test texts.

@@ -72,9 +72,9 @@ final class FolderBindGuard {
 	 * @param FolderManagementHandlerServices $services The handler's services (root folder, event dispatcher, logger).
 	 */
 	public function __construct(FolderManagementHandlerServices $services) {
-		$this->rootFolder      = $services->rootFolder;
-		$this->eventDispatcher = $services->eventDispatcher;
-		$this->logger          = $services->logger;
+		$this->rootFolder      = $services->tree->rootFolder;
+		$this->eventDispatcher = $services->signals->eventDispatcher;
+		$this->logger          = $services->signals->logger;
 	}//end __construct()
 
 	/**

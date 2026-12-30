@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\ObjectService;
@@ -103,7 +104,7 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 		$schema->setId(2);
 		$schema->setSlug('case');
 
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(type: ObjectService::class);
 		$this->objects->method('runAs')->willReturnCallback(
 			function (IUser $user, callable $operation) {
 				$previous = $this->actingAs;
@@ -116,16 +117,16 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 			}
 		);
 
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(type: RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(type: SchemaMapper::class);
 		$schemas->method('findBySlugInIds')->willReturn($schema);
 		$schemas->method('find')->willReturn($schema);
 
 		// `sync` runs the flow; `kees` and `anna` are colleagues, `ex-jan` a disabled
 		// account of somebody who left. The directory matches a uid regardless of case
 		// and answers with its own spelling; anything else does not exist.
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(type: IUserManager::class);
 		$userManager->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				$known = strtolower($uid);
@@ -133,19 +134,19 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(type: IUser::class);
 				$user->method('getUID')->willReturn($known);
 				$user->method('isEnabled')->willReturn($known !== 'ex-jan');
 				return $user;
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static fn (string $app, string $key, int $default = 0): int => $default
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text, array $parameters = []): string {
 				if ($parameters === []) {
@@ -156,13 +157,13 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 			}
 		);
 
-		$this->ownership = $this->createMock(originalClassName: ObjectOwnershipServiceInterface::class);
+		$this->ownership = $this->createMock(type: ObjectOwnershipServiceInterface::class);
 
 		$this->parts = [
 			'registers' => $registers,
 			'schemas' => $schemas,
-			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, ownership: new RecordOwnerAssignment($this->ownership)),
-			'presentation' => new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class)),
+			'platform' => new ObjectWritePlatform(userManager: $userManager, appConfig: $appConfig, checks: new ObjectWriteChecks(ownership: new RecordOwnerAssignment($this->ownership))),
+			'presentation' => new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(type: IURLGenerator::class)),
 		];
 		$this->node = new ObjectWriteNode(
 			stores: new ObjectWriteStores(objects: $this->objects, registers: $registers, schemas: $schemas),
@@ -694,7 +695,7 @@ class ObjectWriteNodeOwnerTest extends TestCase {
 	 * @return ObjectWriteNode The node.
 	 */
 	private function nodeOver(ObjectEntity $stored): ObjectWriteNode {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
 		$objects->method('findAll')->willReturn([$stored]);
 		$objects->method('find')->willReturn($stored);

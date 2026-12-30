@@ -148,6 +148,7 @@ continue to work unchanged.
 - **GIVEN** an accepted federated share
 - **WHEN** the sender revokes it
 - **THEN** the recipient can no longer open it
+- @e2e exclude needs two Nextcloud instances to stage a share across; covered by tests/Unit/Service/Federation/OcmShareSenderTest.php::testRevokingAnOutgoingShareWithdrawsItThere (the revocation is sent to the other instance), tests/Unit/Service/Federation/RemoteShareNotificationTest.php::testTheSenderWithdrawingAReceivedShareRevokesItHere (the recipient marks it revoked) and tests/Unit/Controller/FederationControllerTokenGateTest.php::testIncomingRevokedAndDeclinedSharesAreRefusedAndCounted (a revoked share is no longer served) (phpunit)
 
 #### Scenario: inbound shares are unchanged
 
@@ -168,6 +169,7 @@ not.
 - **GIVEN** a share declaring data and files only
 - **WHEN** the recipient opens the object
 - **THEN** no timeline entry is present
+- @e2e exclude needs two Nextcloud instances to stage a share across; covered by tests/Unit/Service/Federation/ShareCrossesTest.php::testDataAndFilesKeepTheInternalNotesOutOfTheTimeline (phpunit)
 
 #### Scenario: an undeclared schema is not federatable
 

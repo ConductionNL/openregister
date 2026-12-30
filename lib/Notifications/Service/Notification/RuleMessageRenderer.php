@@ -41,6 +41,13 @@ use Psr\Log\LoggerInterface;
 final class RuleMessageRenderer {
 
 	/**
+	 * Picks a language's text from a locale map.
+	 *
+	 * @var LocaleTemplateMap
+	 */
+	private readonly LocaleTemplateMap $localeMap;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NotificationTemplating $templating The dialect's placeholder evaluator.
@@ -56,6 +63,7 @@ final class RuleMessageRenderer {
 		private readonly LoggerInterface $logger,
 		private readonly ?IFactory $l10n = null,
 	) {
+		$this->localeMap = new LocaleTemplateMap();
 	}//end __construct()
 
 	/**
@@ -108,7 +116,7 @@ final class RuleMessageRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function openInApp(string $app, ?string $locale): string {
+	private function openInApp(string $app, string|null $locale): string {
 		if ($this->l10n !== null && $locale !== null && $locale !== '') {
 			try {
 				return $this->l10n->get('openregister', $locale)->t('Open in %s.', [$app]);
@@ -180,7 +188,7 @@ final class RuleMessageRenderer {
 	private function pick(mixed $template, MessageTarget $target): string|null {
 		if (is_array($template) === true) {
 			return ($this->catalogueText(map: $template, locale: $target->locale)
-				?? self::pickFromMap(map: $template, locale: $target->locale));
+				?? $this->localeMap->pick(map: $template, locale: $target->locale));
 		}
 
 		if (is_string($template) === true && $template !== '') {
@@ -208,8 +216,25 @@ final class RuleMessageRenderer {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function catalogueText(array $map, ?string $locale): ?string {
-		$english = self::englishToLookUp(map: $map, locale: $locale);
-		if ($this->l10n === null || $locale === null || $english === null) {
+		$english = $this->localeMap->englishToLookUp(map: $map, locale: $locale);
+		if ($locale === null || $english === null) {
+			return null;
+		}
+
+		return $this->translated(english: $english, locale: $locale);
+	}//end catalogueText()
+
+	/**
+	 * The catalogue's translation of an English text, null when the lookup
+	 * fails or answers nothing but the English text again.
+	 *
+	 * @param string $english The English text.
+	 * @param string $locale  The recipient's language.
+	 *
+	 * @return string|null
+	 */
+	private function translated(string $english, string $locale): ?string {
+		if ($this->l10n === null) {
 			return null;
 		}
 
@@ -222,85 +247,24 @@ final class RuleMessageRenderer {
 			return null;
 		}
 
+		return self::onlyIfChanged(translated: $translated, english: $english);
+	}//end translated()
+
+	/**
+	 * The translation when it says something other than the English text, else null.
+	 *
+	 * @param string $translated What the catalogue answered.
+	 * @param string $english    The English text asked for.
+	 *
+	 * @return string|null
+	 */
+	private static function onlyIfChanged(string $translated, string $english): ?string {
 		if ($translated === '' || $translated === $english) {
 			return null;
 		}
 
 		return $translated;
-	}//end catalogueText()
-
-	/**
-	 * The map's English text when the catalogue should be asked for it: the
-	 * recipient has a language other than English that the map does not
-	 * carry, and the English text is not empty and holds no `%`.
-	 *
-	 * @param array<mixed> $map    The map.
-	 * @param string|null  $locale The recipient's language.
-	 *
-	 * @return string|null
-	 */
-	private static function englishToLookUp(array $map, ?string $locale): ?string {
-		if (self::mapMissesLocale(map: $map, locale: $locale) === false) {
-			return null;
-		}
-
-		return self::lookupableEnglish(english: ($map['en'] ?? null));
-	}//end englishToLookUp()
-
-	/**
-	 * Whether the recipient has a language other than English that the map does not carry.
-	 *
-	 * @param array<mixed> $map    The map.
-	 * @param string|null  $locale The recipient's language.
-	 *
-	 * @return bool
-	 */
-	private static function mapMissesLocale(array $map, ?string $locale): bool {
-		if ($locale === null || $locale === '' || $locale === 'en') {
-			return false;
-		}
-
-		return is_string($map[$locale] ?? null) === false;
-	}//end mapMissesLocale()
-
-	/**
-	 * The English text when the catalogue can be asked for it: a non-empty string without `%`.
-	 *
-	 * @param mixed $english The map's `en` value.
-	 *
-	 * @return string|null
-	 */
-	private static function lookupableEnglish(mixed $english): ?string {
-		if (is_string($english) === false || $english === '' || str_contains($english, '%') === true) {
-			return null;
-		}
-
-		return $english;
-	}//end lookupableEnglish()
-
-	/**
-	 * The text of a locale map: the recipient's locale, the declared default
-	 * (`nl` when none is declared), the NL/EN baseline, then the first locale
-	 * in declaration order.
-	 *
-	 * @param array<mixed> $map    The map.
-	 * @param string|null  $locale The locale.
-	 *
-	 * @return string|null
-	 */
-	private static function pickFromMap(array $map, ?string $locale): ?string {
-		$default = ($map['defaultLocale'] ?? null);
-		unset($map['defaultLocale']);
-
-		$candidates = array_merge(array_filter([$locale, $default, 'nl', 'en'], 'is_string'), array_keys($map));
-		foreach ($candidates as $key) {
-			if (is_string($map[$key] ?? null) === true) {
-				return $map[$key];
-			}
-		}
-
-		return null;
-	}//end pickFromMap()
+	}//end onlyIfChanged()
 
 	/**
 	 * An app's human display name for the auto-derived body.

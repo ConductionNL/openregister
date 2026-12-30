@@ -31,22 +31,22 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RecordTemplatesController
- * @uses \OCA\OpenRegister\Db\RecordTemplate
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
- * @uses \OCA\OpenRegister\Exception\RecordTemplateRefused
- * @uses \OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RecordTemplatesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RecordTemplateRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordTemplatesControllerTest extends TestCase {
 
 	/**

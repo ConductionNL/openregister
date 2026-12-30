@@ -46,7 +46,7 @@ final class H05InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheInterfaceIsBoundToAClassThatImplementsIt(string $interface, string $class): void {
-		$this->assertSame($class, DbRegistrar::BINDINGS[$interface] ?? null, $interface . ' is bound in DbRegistrar');
+		$this->assertSame($class, DbRegistrar::bindings()[$interface] ?? null, $interface . ' is bound in DbRegistrar');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheInterfaceIsBoundToAClassThatImplementsIt()
 }//end class

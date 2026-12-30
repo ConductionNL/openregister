@@ -23,28 +23,29 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Without a slug the register and schema are named by uuid, and without a uuid by id.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdSerializer
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdTarget::class)]
 class JsonLdSerializerIdentifierTest extends TestCase {
 
 	/**
-	 * The @id minted for an object without a uri.
+	 * The document IRI minted for an object without a uri.
 	 *
 	 * @param Register $register The register.
 	 * @param Schema   $schema   The schema.
 	 *
-	 * @return string The @id.
+	 * @return string The document IRI.
 	 */
 	private function idFor(Register $register, Schema $schema): string {
 		$urls = $this->createMock(IURLGenerator::class);
@@ -59,7 +60,7 @@ class JsonLdSerializerIdentifierTest extends TestCase {
 			table: new RegisterSchema(register: $register, schema: $schema)
 		);
 
-		return $node['@id'];
+		return $node['@graph'][1]['@id'];
 
 	}//end idFor()
 

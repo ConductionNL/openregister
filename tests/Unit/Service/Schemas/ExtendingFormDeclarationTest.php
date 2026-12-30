@@ -237,6 +237,26 @@ class ExtendingFormDeclarationTest extends TestCase {
 	}
 
 	/**
+	 * `readOnlyWhen` and `readOnlyHint` are accepted and forward no key.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheReadOnlyFormRolesAreAcceptedAndNotForwarded(): void {
+		$declaration = $this->shippedForm();
+		$forwarded = count($this->declarations->forwards(annotation: $declaration));
+		$declaration['map']['readOnlyWhen'] = 'readOnlyWhen';
+		$declaration['map']['readOnlyHint'] = 'readOnlyHint';
+
+		$this->assertSame(expected: [], actual: $this->declarations->validate(annotation: $declaration));
+		$forwards = $this->declarations->forwards(annotation: $declaration);
+		$this->assertNotContains(needle: 'readOnlyWhen', haystack: $forwards);
+		$this->assertNotContains(needle: 'readOnlyHint', haystack: $forwards);
+		$this->assertSame(expected: $forwarded, actual: count($forwards));
+	}
+
+	/**
 	 * Every role the shipped consumer reads is accepted.
 	 *
 	 * Taken from `@conduction/nextcloud-vue` 2.79.0
@@ -319,7 +339,7 @@ class ExtendingFormDeclarationTest extends TestCase {
 	 * A declaration stored on the schema configuration survives the save.
 	 *
 	 * `setConfiguration()` DROPS any `x-openregister-*` key outside
-	 * `Schema::ANNOTATION_VOCABULARY`, silently. An annotation whose whole
+	 * `AnnotationVocabulary::keys()`, silently. An annotation whose whole
 	 * purpose is to make a narrowing visible, dropped on the way in, would be
 	 * invisible again and every read of it would answer an empty list. The
 	 * entity's own comments record that same bug four times, so this test

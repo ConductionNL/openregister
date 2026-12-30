@@ -142,19 +142,6 @@ class MagicBulkHandler {
 	}//end getFullTableName()
 
 	/**
-	 * Prepare objects for dynamic table structure (see MagicBulkRowPreparer).
-	 *
-	 * @param array    $objects  Array of object data
-	 * @param Register $register Register context
-	 * @param Schema   $schema   Schema context
-	 *
-	 * @return array<int, array<string, mixed>> The prepared rows.
-	 */
-	private function prepareObjectsForDynamicTable(array $objects, Register $register, Schema $schema): array {
-		return $this->rows->prepareObjectsForDynamicTable(objects: $objects, register: $register, schema: $schema);
-	}//end prepareObjectsForDynamicTable()
-
-	/**
 	 * The chunk size for a batch (see MagicPacketSizing).
 	 *
 	 * @param array $objects The rows to write.
@@ -224,7 +211,7 @@ class MagicBulkHandler {
 	 *
 	 * @return array<string, list<array<string, mixed>>> The rows by column signature.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-bulk-update-writes-what-a-row-carries-and-keeps-what-it-omits
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-bulk-update-writes-what-a-row-carries-and-keeps-what-it-omits
 	 */
 	public static function rowsByShape(array $rows): array {
 		$groups = [];
@@ -249,7 +236,7 @@ class MagicBulkHandler {
 			return [];
 		}
 
-		return $this->prepareObjectsForDynamicTable(
+		return $this->rows->prepareObjectsForDynamicTable(
 			objects: $command->objects,
 			register: $command->table->register,
 			schema: $command->table->schema
@@ -405,7 +392,9 @@ class MagicBulkHandler {
 	 */
 	private function upsertCollectedRows(MagicUpsertChunkRun $run): void {
 		$run->collectColumnsAndUuids();
-		$run->isPostgres = $this->sql->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+		$platform        = $this->sql->db->getDatabasePlatform();
+		$run->isPostgres = $platform instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+		$run->isSqlite   = stripos($platform::class, 'Sqlite') !== false;
 		$run->fullTableName = $this->getFullTableName(tableName: $run->tableName);
 
 		if (empty($run->uuids) === false) {
@@ -612,7 +601,8 @@ class MagicBulkHandler {
 	 */
 	private function executeUpsertStatement(MagicUpsertChunkRun $run): void {
 		[$valuesClause, $parameters] = $run->valuesAndParameters();
-		$sql = $this->statement->sql(run: $run, valuesClause: $valuesClause, freezeSlug: ($this->managedSlugTables[$run->tableName] ?? false));
+		$run->freezeSlug = ($this->managedSlugTables[$run->tableName] ?? false);
+		$sql = $this->statement->sql(run: $run, valuesClause: $valuesClause);
 
 		try {
 			$stmt = $this->sql->db->prepare($sql);

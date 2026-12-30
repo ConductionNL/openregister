@@ -41,23 +41,23 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\FormLink
- * @covers \OCA\OpenRegister\Service\FormLinkService
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Service\FormLinkScope
- * @uses   \OCA\OpenRegister\Service\FormsAppRows
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\FormSubmissionRef
- * @uses   \OCA\OpenRegister\Service\NewForm
- */
+#[CoversClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FormLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FormLinkScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FormsAppRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormSubmissionRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\NewForm::class)]
 final class FormLinkServiceGoldenTest extends TestCase {
 
 	/**

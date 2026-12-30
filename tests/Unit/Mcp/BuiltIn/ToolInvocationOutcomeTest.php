@@ -25,15 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ToolInvocationOutcome and DerivedSearchPage.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
 class ToolInvocationOutcomeTest extends TestCase {
 
 	public function testAnOutcomeNamesTheStringIdOfItsResult(): void {

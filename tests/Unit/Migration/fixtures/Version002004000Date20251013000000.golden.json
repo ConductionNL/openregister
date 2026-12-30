@@ -1,0 +1,111 @@
+{
+    "table absent": [
+        [
+            "openregister_chat_history",
+            "createTable"
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "user_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "user_message",
+            "text",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "ai_response",
+            "text",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "context_sources",
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "feedback",
+            "string",
+            {
+                "notnull": false,
+                "length": 20,
+                "default": null
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "addColumn",
+            "created_at",
+            "bigint",
+            {
+                "notnull": true,
+                "default": 0
+            }
+        ],
+        [
+            "openregister_chat_history",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_chat_history",
+            "addIndex",
+            [
+                "user_id"
+            ],
+            "idx_chat_user_id"
+        ],
+        [
+            "openregister_chat_history",
+            "addIndex",
+            [
+                "created_at"
+            ],
+            "idx_chat_created_at"
+        ],
+        [
+            "openregister_chat_history",
+            "addIndex",
+            [
+                "user_id",
+                "created_at"
+            ],
+            "idx_chat_user_created"
+        ]
+    ],
+    "table present": []
+}

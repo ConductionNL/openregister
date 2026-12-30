@@ -37,8 +37,17 @@ The patterns are built the way sig-measure/components.yaml was built:
   contract lanes add subdirectories to them (Kernel/Context, Support/Jobs, ...).
 
 Usage:
-    python3 scripts/component-patterns.py           # write the block into sigrid.yaml and sigrid.components.yaml
-    python3 scripts/component-patterns.py --check   # exit 1 when either is stale or a file has no component
+    python3 scripts/component-patterns.py                 # write the block into sigrid.yaml and sigrid.components.yaml
+    python3 scripts/component-patterns.py --rows          # exit 1 when a file has no component; writes nothing
+    python3 scripts/component-patterns.py --out-dir DIR   # write both files into DIR instead (the repository is untouched)
+    python3 scripts/component-patterns.py --check         # exit 1 when either is stale or a file has no component
+
+The two yaml files are generated, and a pull request does not commit them (openregister#20275): a
+parallel slice that regenerates them conflicts with every other open slice. A pull request adds
+only its own rows to scripts/component-map.csv. CI generates the files before it reads them
+(.github/workflows/modularity.yml; tests/Unit/Architecture/ComponentDefinitionTest.php through
+--out-dir), and .github/workflows/component-files.yml regenerates and commits them once after
+each merge. Run the script locally when a tool you run by hand reads them.
 
 Stale rows (a file that moved away or was deleted) are reported, never fatal, so
 lanes that move files do not collide on the csv. A file without a row is fatal:
@@ -270,6 +279,18 @@ def with_block(text: str, block: str) -> str:
     return text[:begin + len(BEGIN_MARKER)] + block + text[end:]
 
 
+def option(argv: list[str], name: str) -> str | None:
+    """The value after `name` in argv (`--name VALUE` or `--name=VALUE`), or None."""
+    for i, arg in enumerate(argv):
+        if arg == name:
+            if i + 1 >= len(argv):
+                raise SystemExit(f"{name} needs a value")
+            return argv[i + 1]
+        if arg.startswith(name + "="):
+            return arg[len(name) + 1:]
+    return None
+
+
 def main(argv: list[str]) -> int:
     block, missing, stale = build()
     content = HEADER + "\n" + block
@@ -282,6 +303,9 @@ def main(argv: list[str]) -> int:
             top = path[4:].split("/")[0]
             print(f"no component for {path}: add the row `{path[4:]},,{top},,,,,<component>` to scripts/component-map.csv", file=sys.stderr)
         return 1
+    if "--rows" in argv:
+        print("every measured file has a component")
+        return 0
     if "--check" in argv:
         current = OUT_FILE.read_text(encoding="utf-8") if OUT_FILE.exists() else ""
         stale_files = [name for name, now, want in ((OUT_FILE.name, current, content), (SIGRID_FILE.name, sigrid_now, sigrid))
@@ -289,9 +313,14 @@ def main(argv: list[str]) -> int:
         for name in stale_files:
             print(f"{name} is stale: run python3 scripts/component-patterns.py", file=sys.stderr)
         return 1 if stale_files else 0
-    OUT_FILE.write_text(content, encoding="utf-8")
-    SIGRID_FILE.write_text(sigrid, encoding="utf-8")
-    print(f"wrote {OUT_FILE.relative_to(ROOT)} and the components block of {SIGRID_FILE.relative_to(ROOT)}")
+    out_dir = option(argv, "--out-dir")
+    out_file, sigrid_file = OUT_FILE, SIGRID_FILE
+    if out_dir is not None:
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        out_file, sigrid_file = Path(out_dir) / OUT_FILE.name, Path(out_dir) / SIGRID_FILE.name
+    out_file.write_text(content, encoding="utf-8")
+    sigrid_file.write_text(sigrid, encoding="utf-8")
+    print(f"wrote {out_file} and the components block of {sigrid_file}")
     return 0
 
 

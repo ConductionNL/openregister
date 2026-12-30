@@ -5,7 +5,7 @@
  *
  * OpenRegister could already erase a data subject across every register: the
  * discovery, the mode parameter, the legal hold and the archival refusal all
- * live in {@see \OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService}. What
+ * live in {@see \OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface}. What
  * it could not do is ANSWER FIRST. `erase(dryRun: true)` reports one list of
  * things it would have erased, which is the half a gemeente does not need: the
  * lawful answer to a data subject under the Archiefwet is "deels niet, en dit
@@ -15,7 +15,7 @@
  * four kinds per bucket, and it writes nothing at all while it does so.
  *
  * WHAT IT REUSES RATHER THAN REBUILDS:
- *   - the cross-register discovery, through DataSubjectRequestService::findSubjectObjects();
+ *   - the cross-register discovery, through DataSubjectRequestServiceInterface::findSubjectObjects();
  *   - the retention refusal, through ArchivalRetentionGuard::erasureRefusal(),
  *     which already names the legal hold, the Archiefwet obligation and the
  *     unresolvable schema with a sentence to pass back to the requester;
@@ -42,7 +42,7 @@ namespace OCA\OpenRegister\Service\Gdpr\Erasure;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 
@@ -58,14 +58,14 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	/**
 	 * Wire the authorities the preview asks.
 	 *
-	 * @param DataSubjectRequestService $subjects     Cross-register discovery.
+	 * @param DataSubjectRequestServiceInterface $subjects     Cross-register discovery.
 	 * @param ErasureProtectionResolver $protection   Legal hold, retention and immutable status, in that order.
 	 * @param ErasureCounters $counters Co-subjects, the destruction scope and the party records.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly DataSubjectRequestService $subjects,
+		private readonly DataSubjectRequestServiceInterface $subjects,
 		private readonly ErasureProtectionResolver $protection,
 		private readonly ErasureCounters $counters,
 	) {
@@ -90,7 +90,7 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	#[\Override]
 	public function preview(
 		SubjectQuery $subject,
-		string $eraseMode = DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE,
+		string $eraseMode = DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE,
 	): array {
 		$run = new ErasurePreviewRun(subjectId: trim($subject->subjectId), type: $subject->type, eraseMode: $this->normaliseMode(eraseMode: $eraseMode));
 
@@ -103,16 +103,16 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	 * The runner discovers once and uses the same hits for the staleness check
 	 * and for acting, instead of scanning every register twice.
 	 *
-	 * @param SubjectQuery                      $subject   Subject identifier value and optional type filter.
-	 * @param string                            $eraseMode `pseudonymise` or `whole-object`.
-	 * @param array<int, array<string, mixed>>  $hits      DataSubjectRequestService::findSubjectObjects() output.
+	 * @param ErasurePreviewRun                $request The subject, its optional type filter and the requested mode, as asked.
+	 * @param array<int, array<string, mixed>> $hits    DataSubjectRequestServiceInterface::findSubjectObjects() output.
 	 *
 	 * @return array<string, mixed> The preview: counts, items, protected, digest.
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
-	public function previewFromHits(SubjectQuery $subject, string $eraseMode, array $hits): array {
-		$run = new ErasurePreviewRun(subjectId: trim($subject->subjectId), type: $subject->type, eraseMode: $this->normaliseMode(eraseMode: $eraseMode));
+	public function previewFromHits(ErasurePreviewRun $request, array $hits): array {
+		$mode = $this->normaliseMode(eraseMode: $request->eraseMode);
+		$run  = new ErasurePreviewRun(subjectId: trim($request->subjectId), type: $request->type, eraseMode: $mode);
 
 		return $this->previewOfHits(run: $run, hits: $hits);
 	}//end previewFromHits()
@@ -280,7 +280,7 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	 * @return array<string, mixed> The `bucket` and `counts` of the preview item.
 	 */
 	private function erasureCost(SubjectMatch $match, ErasurePreviewRun $run): array {
-		if ($run->eraseMode === DataSubjectRequestService::ERASE_MODE_WHOLE_OBJECT) {
+		if ($run->eraseMode === DataSubjectRequestServiceInterface::ERASE_MODE_WHOLE_OBJECT) {
 			return $this->wholeObject(match: $match, subjectId: $run->subjectId);
 		}
 
@@ -392,10 +392,10 @@ class ErasurePreviewService implements ErasurePreviewServiceInterface {
 	 * @return string A known mode.
 	 */
 	private function normaliseMode(string $eraseMode): string {
-		if ($eraseMode === DataSubjectRequestService::ERASE_MODE_WHOLE_OBJECT) {
-			return DataSubjectRequestService::ERASE_MODE_WHOLE_OBJECT;
+		if ($eraseMode === DataSubjectRequestServiceInterface::ERASE_MODE_WHOLE_OBJECT) {
+			return DataSubjectRequestServiceInterface::ERASE_MODE_WHOLE_OBJECT;
 		}
 
-		return DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE;
+		return DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE;
 	}//end normaliseMode()
 }//end class

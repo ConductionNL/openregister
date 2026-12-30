@@ -99,11 +99,18 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	private readonly RegisterScopedSchemaResolver $scopedSchemaResolver;
 
 	/**
+	 * Reused for status() bucketing — never reimplemented. It holds no state, so the service
+	 * builds it itself rather than taking it as a constructor parameter.
+	 *
+	 * @var QualityScorer
+	 */
+	private readonly QualityScorer $scorer;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object query path (RBAC + tenant scoped).
 	 * @param QualityScopeMappers $mappers Schema and register lookups — the register is the boundary the schema resolves inside.
-	 * @param QualityScorer $scorer Reused for status() bucketing — never reimplemented.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
 	 * @return void
@@ -113,9 +120,9 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		QualityScopeMappers $mappers,
-		private readonly QualityScorer $scorer,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->scorer = new QualityScorer();
 		$this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
 			registerMapper: $mappers->registerMapper,
 			schemaMapper: $mappers->schemaMapper
@@ -483,14 +490,24 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 
 		// No instanceof re-check: the lookup above is declared to return Schema
 		// and throws otherwise, which the catch already handles.
-		$config = ($entity->getConfiguration() ?? []);
-		$annotation = ($config['x-openregister-quality'] ?? null);
+		return self::qualityAnnotationIn(configuration: ($entity->getConfiguration() ?? []));
+	}//end loadAnnotation()
+
+	/**
+	 * The `x-openregister-quality` annotation in a schema's configuration, or an empty list when it has none.
+	 *
+	 * @param array $configuration The schema's configuration.
+	 *
+	 * @return array The annotation.
+	 */
+	private static function qualityAnnotationIn(array $configuration): array {
+		$annotation = ($configuration['x-openregister-quality'] ?? null);
 		if (is_array($annotation) === true) {
 			return $annotation;
 		}
 
 		return [];
-	}//end loadAnnotation()
+	}//end qualityAnnotationIn()
 
 	/**
 	 * Resolve the payload field the quality score was materialised into.

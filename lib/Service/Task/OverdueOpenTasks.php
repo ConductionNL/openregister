@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
 
@@ -51,12 +51,12 @@ final class OverdueOpenTasks implements OverdueTaskSourceInterface {
 	/**
 	 * Hold the task mapper.
 	 *
-	 * @param TaskMapper $tasks The inbox query.
+	 * @param TaskMapperInterface $tasks The inbox query.
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	public function __construct(
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 	) {
 	}//end __construct()
 

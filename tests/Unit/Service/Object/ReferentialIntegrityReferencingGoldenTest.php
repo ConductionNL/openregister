@@ -33,6 +33,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -45,18 +47,17 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * value bound, the entities built from the rows (register, schema, deletion and matched property),
  * the broad relation fallback and its filtering, and the answers and warnings when a table is
  * missing or cannot be read. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\ReferentialIntegrityService
- * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]
 class ReferentialIntegrityReferencingGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/referential-integrity-referencing-golden.json';

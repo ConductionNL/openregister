@@ -51,32 +51,34 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowService
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
- * @uses \OCA\OpenRegister\Service\Flow\FlowSave
- * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
- * @uses \OCA\OpenRegister\Service\Flow\FlowCaller
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
- * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleGuard
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
- * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSaveTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeletionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class FlowServiceNodeRightsTest extends TestCase {
 
 	private const SEND_EMAIL = 'openregister.send-email';

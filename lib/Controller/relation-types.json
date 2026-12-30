@@ -1,0 +1,113 @@
+{
+    "core": {
+        "notes": {
+            "group": "records",
+            "service": "noteService",
+            "available": null,
+            "method": "getNotesForObject",
+            "counted": true
+        },
+        "tasks": {
+            "group": "records",
+            "service": "taskService",
+            "available": null,
+            "method": "getTasksForObject",
+            "counted": true
+        },
+        "emails": {
+            "group": "records",
+            "service": "emailService",
+            "available": "isMailAvailable",
+            "method": "getEmailsForObject",
+            "counted": false
+        },
+        "events": {
+            "group": "collaboration",
+            "service": "calendarEventService",
+            "available": null,
+            "method": "getEventsForObject",
+            "counted": true
+        },
+        "contacts": {
+            "group": "collaboration",
+            "service": "contactService",
+            "available": null,
+            "method": "getContactsForObject",
+            "counted": false
+        },
+        "deck": {
+            "group": "collaboration",
+            "service": "deckCardService",
+            "available": "isDeckAvailable",
+            "method": "getCardsForObject",
+            "counted": false
+        }
+    },
+    "leaf": {
+        "talk": {
+            "class": "OCA\\OpenRegister\\Service\\TalkLinkServiceInterface",
+            "available": "isTalkAvailable",
+            "method": "getLinkedRooms"
+        },
+        "forms": {
+            "class": "OCA\\OpenRegister\\Service\\FormLinkServiceInterface",
+            "available": null,
+            "method": "getLinkedForms"
+        },
+        "maps": {
+            "class": "OCA\\OpenRegister\\Service\\MapLinkServiceInterface",
+            "available": "isMapsAvailable",
+            "method": "getLinkedPois"
+        },
+        "polls": {
+            "class": "OCA\\OpenRegister\\Service\\PollLinkServiceInterface",
+            "available": "isPollsAvailable",
+            "method": "getLinkedPolls"
+        },
+        "bookmarks": {
+            "class": "OCA\\OpenRegister\\Service\\BookmarkLinkServiceInterface",
+            "available": "isBookmarksAvailable",
+            "method": "getLinkedBookmarks"
+        },
+        "collectives": {
+            "class": "OCA\\OpenRegister\\Service\\CollectiveLinkServiceInterface",
+            "available": "isCollectivesAvailable",
+            "method": "getLinkedPages"
+        },
+        "photos": {
+            "class": "OCA\\OpenRegister\\Service\\PhotoLinkServiceInterface",
+            "available": "isPhotosAvailable",
+            "method": "getLinkedAlbums"
+        },
+        "cospend": {
+            "class": "OCA\\OpenRegister\\Service\\CospendLinkServiceInterface",
+            "available": "isCospendAvailable",
+            "method": "getLinkedEntries"
+        },
+        "timetracker": {
+            "class": "OCA\\OpenRegister\\Service\\TimeTrackerLinkServiceInterface",
+            "available": "isTimeManagerAvailable",
+            "method": "getLinkedEntries"
+        },
+        "analytics": {
+            "class": "OCA\\OpenRegister\\Service\\AnalyticsLinkServiceInterface",
+            "available": "isAnalyticsAvailable",
+            "method": "getLinkedReports"
+        },
+        "flow": {
+            "class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LinkedFlowOperationsInterface",
+            "available": "isFlowAvailable",
+            "method": "getLinkedOperations"
+        },
+        "openproject": {
+            "class": "OCA\\OpenRegister\\Service\\OpenProjectLinkServiceInterface",
+            "available": "isOpenConnectorAvailable",
+            "method": "getLinkedWorkPackages"
+        },
+        "xwiki": {
+            "class": "OCA\\OpenRegister\\Service\\XwikiLinkServiceInterface",
+            "available": "isOpenConnectorAvailable",
+            "method": "getLinkedPages"
+        }
+    }
+}

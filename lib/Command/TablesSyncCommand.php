@@ -32,8 +32,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Repair\AdminUserIds;
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
 use OCP\IGroupManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -42,20 +40,20 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Reconcile the `tables` virtual register with the Nextcloud Tables app.
+ *
+ * @spec openspec/specs/tables-virtual-register/spec.md
  */
 class TablesSyncCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param TablesCatalogueInterface $reader Guarded gateway to Tables services.
-	 * @param TablesSchemaReconcilerInterface $syncService Schema reconcile logic.
-	 * @param IGroupManager $groupManager Admin-user enumeration.
+	 * @param TablesSyncServices $tables       The guarded Tables gateway and the schema reconciler.
+	 * @param IGroupManager      $groupManager Admin-user enumeration.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly TablesCatalogueInterface $reader,
-		private readonly TablesSchemaReconcilerInterface $syncService,
+		private readonly TablesSyncServices $tables,
 		private readonly IGroupManager $groupManager,
 	) {
 		parent::__construct();
@@ -95,23 +93,36 @@ class TablesSyncCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		if ($this->reader->isAvailable() === false) {
+		if ($this->tables->reader->isAvailable() === false) {
 			$output->writeln('<comment>Nextcloud Tables app is not enabled — nothing to sync.</comment>');
 			return Command::SUCCESS;
 		}
 
-		$userIds = $this->userIds(input: $input);
-		if (empty($userIds) === true) {
-			$output->writeln('<comment>No user to enumerate Tables for (pass --user=UID).</comment>');
-			return Command::SUCCESS;
-		}
-
-		$tables = $this->reader->collectTableDescriptors(userIds: $userIds);
-		$stats = $this->syncService->reconcile(tables: $tables);
-		$output->writeln(self::describeReconcile(stats: $stats, tableCount: count($tables)));
+		$this->reconcileUsers(userIds: $this->userIds(input: $input), output: $output);
 
 		return Command::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Reconcile the Tables of the given users, or say there is none to enumerate.
+	 *
+	 * @param array<int, string> $userIds The users whose Tables are enumerated.
+	 * @param OutputInterface    $output  Console output stream.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/tables-virtual-register/spec.md
+	 */
+	private function reconcileUsers(array $userIds, OutputInterface $output): void {
+		if (empty($userIds) === true) {
+			$output->writeln('<comment>No user to enumerate Tables for (pass --user=UID).</comment>');
+			return;
+		}
+
+		$tables = $this->tables->reader->collectTableDescriptors(userIds: $userIds);
+		$stats  = $this->tables->reconciler->reconcile(tables: $tables);
+		$output->writeln(self::describeReconcile(stats: $stats, tableCount: count($tables)));
+	}//end reconcileUsers()
 
 	/**
 	 * The users to enumerate tables for: the --user, or else the admin users.

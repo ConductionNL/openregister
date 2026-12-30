@@ -17,17 +17,17 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskForm;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard
- * @uses   \OCA\OpenRegister\Service\Task\ApprovalPositionForm
- * @uses   \OCA\OpenRegister\Service\Task\TaskForm
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations::class)]
 final class ApprovalPositionFormGuardHelpersTest extends TestCase {
 
 	/**

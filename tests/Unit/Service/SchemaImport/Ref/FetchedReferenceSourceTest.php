@@ -27,22 +27,23 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIE-003: a referenced document is fetched through the guarded fetcher; a fragment answers
  * the local definition with the document's $id and definitions; a non-JSON body is refused.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 class FetchedReferenceSourceTest extends TestCase {
 
 	private const URL = 'https://static.developer.overheid.nl/schemas/don/api';

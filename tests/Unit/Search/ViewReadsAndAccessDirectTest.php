@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 final class ViewReadsAndAccessDirectTest extends TestCase {
 
 	private function service(ViewMapperInterface $mapper): ViewService {
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $this->createMock(SchemaMapperInterface::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
+		return new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->createMock(SchemaMapperInterface::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 	}//end service()
 
 	public function testFindByIdReadsTheViewWithoutJudgingTheCaller(): void {

@@ -26,14 +26,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\FragmentOrdering;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetException
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
 class ExampleSetOrderCycleTest extends TestCase {
 
 	/**

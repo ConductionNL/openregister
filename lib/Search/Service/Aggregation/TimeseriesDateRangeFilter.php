@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * Without `dateField` nothing changes, so no existing request is refused.
  *
- * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
  */
 class TimeseriesDateRangeFilter {
 
@@ -53,17 +53,18 @@ class TimeseriesDateRangeFilter {
 	/**
 	 * The filter with the period added, or unchanged when no `dateField` is named.
 	 *
-	 * @param array<string, mixed> $input  The raw request shape (`dateField`, `from`, `to`, `interval`).
+	 * @param array<string, mixed> $input  The raw request shape (`dateField`, `from`, `to`, `interval`) and its
+	 *                                     `filter`, in the `findAll()` vocabulary.
 	 * @param Schema               $schema The schema being aggregated.
-	 * @param array<string, mixed> $filter The request's filter, in the `findAll()` vocabulary.
 	 *
 	 * @return array<string, mixed> The filter.
 	 *
 	 * @throws InvalidArgumentException When the field, the period or its combination with the filter is refused.
 	 *
-	 * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
 	 */
-	public function apply(array $input, Schema $schema, array $filter): array {
+	public function apply(array $input, Schema $schema): array {
+		$filter    = (array) ($input['filter'] ?? []);
 		$dateField = trim((string) ($input['dateField'] ?? ''));
 		if ($dateField === '') {
 			return $filter;
@@ -77,9 +78,9 @@ class TimeseriesDateRangeFilter {
 		}
 
 		$this->assertDateField(schema: $schema, field: $dateField);
-		$period = $this->period(input: $input);
+		$period = $this->period(input: $input, field: $dateField);
 
-		return $this->withPeriod(filter: $filter, field: $dateField, period: $period);
+		return $this->withPeriod(filter: $filter, period: $period);
 	}//end apply()
 
 	/**
@@ -111,20 +112,21 @@ class TimeseriesDateRangeFilter {
 	}//end assertDateField()
 
 	/**
-	 * The `from`/`to` pair: both present, both dates, `from` before `to`.
+	 * The period on the date field: `from` and `to` both present, both dates, `from` before `to`.
 	 *
 	 * @param array<string, mixed> $input The raw request shape.
+	 * @param string               $field The date field the period bounds.
 	 *
-	 * @return array{from: string, to: string}
+	 * @return array{field: string, from: string, to: string}
 	 *
 	 * @throws InvalidArgumentException When either bound is missing or unparseable, or the period is empty.
 	 */
-	private function period(array $input): array {
+	private function period(array $input, string $field): array {
 		$from = $this->bound(input: $input, name: 'from');
 		$to   = $this->bound(input: $input, name: 'to');
 		$this->assertOrdered(from: $from, to: $to);
 
-		return ['from' => $from, 'to' => $to];
+		return ['field' => $field, 'from' => $from, 'to' => $to];
 	}//end period()
 
 	/**
@@ -175,15 +177,15 @@ class TimeseriesDateRangeFilter {
 	 * by value, is refused rather than silently overwritten: two answers to
 	 * "which period" in one request is a caller error, not a choice to make here.
 	 *
-	 * @param array<string, mixed>             $filter The request's filter.
-	 * @param string                           $field  The date field.
-	 * @param array{from: string, to: string}  $period The period.
+	 * @param array<string, mixed>                         $filter The request's filter.
+	 * @param array{field: string, from: string, to: string} $period The date field and its period.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @throws InvalidArgumentException When the filter already constrains the field in a way the period would override.
 	 */
-	private function withPeriod(array $filter, string $field, array $period): array {
+	private function withPeriod(array $filter, array $period): array {
+		$field    = $period['field'];
 		$existing = $this->operatorMap(existing: ($filter[$field] ?? []), field: $field);
 		$this->assertUnbounded(existing: $existing, field: $field);
 

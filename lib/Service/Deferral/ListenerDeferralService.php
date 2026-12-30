@@ -410,8 +410,8 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		$this->buffers[$jobClass]['dedupe'] = [];
 
 		foreach (self::causeSegments(entries: $entries, causes: $causes) as $segment) {
-			foreach ($this->chunksUnderLimit(jobClass: $jobClass, entries: $segment['entries'], cause: $segment['cause']) as $chunk) {
-				$this->enqueue(jobClass: $jobClass, entries: $chunk, cause: $segment['cause']);
+			foreach ($this->chunksUnderLimit(jobClass: $jobClass, segment: $segment) as $chunk) {
+				$this->enqueue(jobClass: $jobClass, segment: ['entries' => $chunk, 'cause' => $segment['cause']]);
 			}
 		}
 	}//end flushBuffer()
@@ -471,7 +471,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @return bool
 	 */
-	private static function sameCause(?CauseFrame $first, ?CauseFrame $second): bool {
+	private static function sameCause(CauseFrame|null $first, CauseFrame|null $second): bool {
 		if ($first === null || $second === null) {
 			return $first === $second;
 		}
@@ -483,14 +483,13 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * The entries in consecutive chunks whose job argument stays within the
 	 * limit, in their original order.
 	 *
-	 * @param string                           $jobClass FQCN of the job, for the log.
-	 * @param array<int, array<string, mixed>> $entries  The buffered entries.
-	 * @param CauseFrame|null                  $cause    The cause the jobs carry, measured in the envelope.
+	 * @param string                                                                     $jobClass FQCN of the job, for the log.
+	 * @param array{entries: array<int, array<string, mixed>>, cause: CauseFrame|null} $segment  The buffered entries and their cause.
 	 *
 	 * @return array<int, array<int, array<string, mixed>>> The chunks.
 	 */
-	private function chunksUnderLimit(string $jobClass, array $entries, ?CauseFrame $cause = null): array {
-		$envelope = new DeferredListenerContext(userId: $this->capturedUserId, orgUuid: $this->capturedOrgUuid, entries: [], cause: $cause);
+	private function chunksUnderLimit(string $jobClass, array $segment): array {
+		$envelope = new DeferredListenerContext(userId: $this->capturedUserId, orgUuid: $this->capturedOrgUuid, entries: [], cause: $segment['cause']);
 		// Measured the way the job list measures: plain json_encode. Each entry
 		// adds its own length plus the comma that joins it to the next.
 		$budget = new JobArgumentBudget(
@@ -499,7 +498,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		);
 
 		$packing = new DeferredChunkPacking(budget: $budget);
-		foreach ($entries as $entry) {
+		foreach ($segment['entries'] as $entry) {
 			$fitted = $this->fitEntry(entry: $entry, budget: $budget);
 			if ($fitted !== null) {
 				$packing->add(fitted: $fitted);
@@ -688,14 +687,14 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	/**
 	 * Enqueue one chunk job.
 	 *
-	 * @param string                           $jobClass FQCN of the job to enqueue.
-	 * @param array<int, array<string, mixed>> $entries  The chunk's entries.
-	 * @param CauseFrame|null                  $cause    The cause the job carries, null for a person's.
+	 * @param string                                                                     $jobClass FQCN of the job to enqueue.
+	 * @param array{entries: array<int, array<string, mixed>>, cause: CauseFrame|null} $segment  The chunk's entries and its cause.
 	 *
 	 * @return void
 	 */
-	private function enqueue(string $jobClass, array $entries, ?CauseFrame $cause = null): void {
-		$context = $this->contextFor(entries: $entries, cause: $cause);
+	private function enqueue(string $jobClass, array $segment): void {
+		$entries = $segment['entries'];
+		$context = $this->contextFor(entries: $entries, cause: $segment['cause']);
 		try {
 			$this->queue->jobList->add($jobClass, $context->toJobArguments());
 		} catch (\Throwable $e) {

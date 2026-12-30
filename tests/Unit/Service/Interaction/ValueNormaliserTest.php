@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use OCA\OpenRegister\Service\Interaction\ValueNormaliser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * JSON text decodes, empties become null, whole floats become ints, maps are key-sorted and lists keep order.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\ValueNormaliser
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ValueNormaliser::class)]
 class ValueNormaliserTest extends TestCase {
 
 	/**

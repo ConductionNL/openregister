@@ -1,0 +1,236 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_file_texts": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "length": 20,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "file_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "length": 20,
+                            "unsigned": true,
+                            "comment": "Nextcloud file ID from oc_filecache"
+                        }
+                    ],
+                    [
+                        "file_path",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 4000,
+                            "comment": "Full file path in Nextcloud"
+                        }
+                    ],
+                    [
+                        "file_name",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "comment": "File name with extension"
+                        }
+                    ],
+                    [
+                        "mime_type",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255,
+                            "comment": "MIME type (application/pdf, text/plain, etc.)"
+                        }
+                    ],
+                    [
+                        "file_size",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "length": 20,
+                            "unsigned": true,
+                            "comment": "File size in bytes"
+                        }
+                    ],
+                    [
+                        "file_checksum",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64,
+                            "comment": "File checksum for change detection"
+                        }
+                    ],
+                    [
+                        "text_content",
+                        "text",
+                        {
+                            "notnull": false,
+                            "length": 16777215,
+                            "comment": "Extracted text content from file"
+                        }
+                    ],
+                    [
+                        "text_length",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0,
+                            "unsigned": true,
+                            "comment": "Length of extracted text in characters"
+                        }
+                    ],
+                    [
+                        "extraction_method",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 50,
+                            "default": "text_extract",
+                            "comment": "Method used: text_extract, ocr, tika, api"
+                        }
+                    ],
+                    [
+                        "extraction_status",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 20,
+                            "default": "pending",
+                            "comment": "Status: pending, processing, completed, failed, skipped"
+                        }
+                    ],
+                    [
+                        "extraction_error",
+                        "text",
+                        {
+                            "notnull": false,
+                            "comment": "Error message if extraction failed"
+                        }
+                    ],
+                    [
+                        "chunked",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": false,
+                            "comment": "Whether text has been chunked"
+                        }
+                    ],
+                    [
+                        "chunk_count",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0,
+                            "unsigned": true,
+                            "comment": "Number of chunks created"
+                        }
+                    ],
+                    [
+                        "indexed_in_solr",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": false,
+                            "comment": "Whether text has been indexed in SOLR"
+                        }
+                    ],
+                    [
+                        "vectorized",
+                        "boolean",
+                        {
+                            "notnull": true,
+                            "default": false,
+                            "comment": "Whether text has been vectorized for semantic search"
+                        }
+                    ],
+                    [
+                        "created_at",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "When record was created"
+                        }
+                    ],
+                    [
+                        "updated_at",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "When record was last updated"
+                        }
+                    ],
+                    [
+                        "extracted_at",
+                        "datetime",
+                        {
+                            "notnull": false,
+                            "comment": "When text extraction completed"
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "file_texts_file_id_idx": [
+                        [
+                            "file_id"
+                        ],
+                        false
+                    ],
+                    "file_texts_status_idx": [
+                        [
+                            "extraction_status"
+                        ],
+                        false
+                    ],
+                    "file_texts_mime_idx": [
+                        [
+                            "mime_type"
+                        ],
+                        false
+                    ],
+                    "file_texts_solr_idx": [
+                        [
+                            "indexed_in_solr"
+                        ],
+                        false
+                    ],
+                    "file_texts_vector_idx": [
+                        [
+                            "vectorized"
+                        ],
+                        false
+                    ],
+                    "file_texts_created_idx": [
+                        [
+                            "created_at"
+                        ],
+                        false
+                    ],
+                    "file_texts_file_id_unique": [
+                        [
+                            "file_id"
+                        ],
+                        true
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

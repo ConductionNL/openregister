@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\HandoffQueueEntry;
 use OCA\OpenRegister\Db\HandoffQueueEntryMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -44,9 +44,9 @@ use OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator;
 use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
 use OCA\OpenRegister\Service\Handoff\HandoffPlan;
 use OCA\OpenRegister\Service\Handoff\HandoffProviders;
-use OCA\OpenRegister\Service\Handoff\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
 use OCA\OpenRegister\Service\Handoff\HandoffRun;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use OCA\OpenRegister\Service\Handoff\HandoffTarget;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -77,9 +77,9 @@ class HandoffAuditWriterTest extends TestCase {
 	/**
 	 * The object mapper.
 	 *
-	 * @var MagicMapperInterface&MockObject
+	 * @var ObjectRowStoreInterface&MockObject
 	 */
-	private MagicMapperInterface&MockObject $objectMapper;
+	private ObjectRowStoreInterface&MockObject $objectMapper;
 
 	/**
 	 * The semantic type resolver.
@@ -117,7 +117,7 @@ class HandoffAuditWriterTest extends TestCase {
 	protected function setUp(): void {
 		$this->audit        = $this->createMock(AuditTrailMapperInterface::class);
 		$this->schemas      = $this->createMock(SchemaMapperInterface::class);
-		$this->objectMapper = $this->createMock(MagicMapperInterface::class);
+		$this->objectMapper = $this->createMock(ObjectRowStoreInterface::class);
 		$this->resolver     = $this->createMock(SemanticTypeResolverInterface::class);
 		$this->logger       = $this->createMock(LoggerInterface::class);
 		$this->audit->method('recordObjectEvent')->willReturnCallback(

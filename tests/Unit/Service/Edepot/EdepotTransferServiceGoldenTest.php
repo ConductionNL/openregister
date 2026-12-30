@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\SipPackageBuilder;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
@@ -35,6 +36,8 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportResult;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -50,27 +53,26 @@ use ReflectionNamedType;
  * transferred (and only it gets a proof and an audit entry); an object it
  * REFUSED gets a transfer error and keeps its archival state; an object
  * already transferred is never resent.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\EdepotTransferService
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
- * @uses \OCA\OpenRegister\Service\Edepot\ObjectConfirmation
- * @uses \OCA\OpenRegister\Service\Edepot\PackagedFileChecksum
- * @uses \OCA\OpenRegister\Service\Edepot\TransferAttempt
- * @uses \OCA\OpenRegister\Service\Edepot\TransferAuditLog
- * @uses \OCA\OpenRegister\Service\Edepot\TransferContext
- * @uses \OCA\OpenRegister\Service\Edepot\TransferDelivery
- * @uses \OCA\OpenRegister\Service\Edepot\TransferFailure
- * @uses \OCA\OpenRegister\Service\Edepot\TransferObjectGatherer
- * @uses \OCA\OpenRegister\Service\Edepot\TransferOutcomeRecorder
- * @uses \OCA\OpenRegister\Service\Edepot\TransferPackageRequest
- * @uses \OCA\OpenRegister\Service\Edepot\TransferPipeline
- * @uses \OCA\OpenRegister\Service\Edepot\TransferResultProcessor
- * @uses \OCA\OpenRegister\Service\Edepot\TransferSettings
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- * @uses \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\EdepotTransferService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ObjectConfirmation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PackagedFileChecksum::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferAuditLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferObjectGatherer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferOutcomeRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferPackageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferPipeline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferResultProcessor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
 class EdepotTransferServiceGoldenTest extends TestCase {
 
 	/**
@@ -321,7 +323,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 	 *
 	 * @return array<string, mixed> The normalised returned list.
 	 */
-	private function attempt(array $uuids, int $attempt = 1, array $extra = []): array {
+	private function attemptCall(array $uuids, int $attempt = 1, array $extra = []): array {
 		$transport = $this->createMock(TransportInterface::class);
 		$transport->method('getName')->willReturn('rest_api');
 		$transport->method('send')->willReturnCallback(
@@ -342,8 +344,8 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 
 		$service = $this->build(EdepotTransferService::class);
 
-		return $this->normalise(value: $service->executeAttempt($list, $transport, $attempt));
-	}//end attempt()
+		return $this->normalise(value: $service->executeAttempt($list, new TransferAttempt(number: $attempt, transport: $transport)));
+	}//end attemptCall()
 
 	public function testAcceptedAndRefusedObjectsGetTheirOwnOutcome(): void {
 		$this->object(uuid: 'a', data: ['_files' => [['path' => $this->file, 'name' => 'a.pdf', 'size' => 3, 'mimeType' => 'application/pdf']]]);
@@ -359,7 +361,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 			),
 		];
 
-		$list = $this->attempt(uuids: ['a', 'b'], extra: ['packageFormat' => 'bagit']);
+		$list = $this->attemptCall(uuids: ['a', 'b'], extra: ['packageFormat' => 'bagit']);
 
 		$this->assertSame(TransferListService::STATUS_PARTIALLY_FAILED, $list['status']);
 		$this->assertMatchesGolden(name: 'accepted-and-refused', list: $list);
@@ -371,7 +373,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 		$this->packages = ['/nonexistent/sip-1.zip'];
 		$this->results  = [new TransportResult(transferReference: 'ref-2')];
 
-		$list = $this->attempt(uuids: ['a', 'b'], attempt: 2);
+		$list = $this->attemptCall(uuids: ['a', 'b'], attempt: 2);
 
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $list['status']);
 		$this->assertMatchesGolden(name: 'already-transferred', list: $list);
@@ -380,7 +382,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 	public function testEverythingConfirmedCompletesWithoutSending(): void {
 		$this->object(uuid: 'a', retention: ['archiefstatus' => 'transferred']);
 
-		$list = $this->attempt(uuids: ['a']);
+		$list = $this->attemptCall(uuids: ['a']);
 
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $list['status']);
 		$this->assertMatchesGolden(name: 'all-confirmed', list: $list);
@@ -389,14 +391,14 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 	public function testAnUnloadableObjectFailsTheList(): void {
 		$this->object(uuid: 'a', retention: ['archiefstatus' => 'transferred']);
 
-		$list = $this->attempt(uuids: ['a', 'ghost']);
+		$list = $this->attemptCall(uuids: ['a', 'ghost']);
 
 		$this->assertSame(TransferListService::STATUS_FAILED, $list['status']);
 		$this->assertMatchesGolden(name: 'unloadable', list: $list);
 	}
 
 	public function testAnEmptyListFails(): void {
-		$list = $this->attempt(uuids: []);
+		$list = $this->attemptCall(uuids: []);
 
 		$this->assertSame(TransferListService::STATUS_FAILED, $list['status']);
 		$this->assertMatchesGolden(name: 'empty', list: $list);
@@ -406,7 +408,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 		$this->object(uuid: 'a');
 		$this->packages = null;
 
-		$list = $this->attempt(uuids: ['a']);
+		$list = $this->attemptCall(uuids: ['a']);
 
 		$this->assertSame(TransferListService::STATUS_FAILED, $list['status']);
 		$this->assertMatchesGolden(name: 'build-failure', list: $list);
@@ -421,7 +423,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 			new TransportResult(transferReference: 'ref-4'),
 		];
 
-		$list = $this->attempt(uuids: ['a', 'b']);
+		$list = $this->attemptCall(uuids: ['a', 'b']);
 
 		$this->assertSame(TransferListService::STATUS_FAILED, $list['status']);
 		$this->assertMatchesGolden(name: 'overall-refusal', list: $list);
@@ -433,7 +435,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 		$this->results    = [new TransportResult(objectResults: ['a' => ['accepted' => true, 'reference' => 'ed-a', 'error' => null]])];
 		$this->proofFails = true;
 
-		$list = $this->attempt(uuids: ['a']);
+		$list = $this->attemptCall(uuids: ['a']);
 
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $list['status']);
 		$this->assertMatchesGolden(name: 'proof-failure', list: $list);
@@ -445,7 +447,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 		$this->packages = ['/nonexistent/sip-1.zip'];
 		$this->results  = [new TransportResult(objectResults: ['a' => ['accepted' => true, 'reference' => null, 'error' => null]])];
 
-		$list = $this->attempt(uuids: ['a', 'b']);
+		$list = $this->attemptCall(uuids: ['a', 'b']);
 
 		$this->assertSame(TransferListService::STATUS_PARTIALLY_FAILED, $list['status']);
 		$this->assertMatchesGolden(name: 'missing-result', list: $list);
