@@ -22,9 +22,9 @@ final class DependentValueWriteTest extends TestCase {
 	public function testAProposedValueIsReadAsAString(): void {
 		$write = new DependentValueWrite(data: ['count' => 3, 'flag' => true, 'name' => 'x'], stored: []);
 
-		$this->assertSame('3', $write->proposed(name: 'count'));
-		$this->assertSame('1', $write->proposed(name: 'flag'));
-		$this->assertSame('x', $write->proposed(name: 'name'));
+		$this->assertSame(expected: '3', actual: $write->proposed(name: 'count'));
+		$this->assertSame(expected: '1', actual: $write->proposed(name: 'flag'));
+		$this->assertSame(expected: 'x', actual: $write->proposed(name: 'name'));
 	}
 
 	/**
@@ -44,33 +44,33 @@ final class DependentValueWriteTest extends TestCase {
 	 */
 	#[DataProvider('nothingProposed')]
 	public function testNothingIsProposedForAnAbsentEmptyOrNonScalarValue(array $data): void {
-		$this->assertNull((new DependentValueWrite(data: $data, stored: ['field' => 'old']))->proposed(name: 'field'));
+		$this->assertNull(actual: (new DependentValueWrite(data: $data, stored: ['field' => 'old']))->proposed(name: 'field'));
 	}
 
 	public function testAZeroIsStillAProposedValue(): void {
-		$this->assertSame('0', (new DependentValueWrite(data: ['field' => 0], stored: []))->proposed(name: 'field'));
+		$this->assertSame(expected: '0', actual: (new DependentValueWrite(data: ['field' => 0], stored: []))->proposed(name: 'field'));
 	}
 
 	public function testTheControllingValueIsTheWrittenOneBeforeTheStoredOne(): void {
 		$write = new DependentValueWrite(data: ['kind' => 'new'], stored: ['kind' => 'old']);
 
-		$this->assertSame('new', $write->controllingValue(name: 'kind'));
+		$this->assertSame(expected: 'new', actual: $write->controllingValue(name: 'kind'));
 	}
 
 	public function testTheControllingValueFallsBackToTheStoredOneWhenTheWriteLeavesItOut(): void {
 		$write = new DependentValueWrite(data: [], stored: ['kind' => 'old']);
 
-		$this->assertSame('old', $write->controllingValue(name: 'kind'));
+		$this->assertSame(expected: 'old', actual: $write->controllingValue(name: 'kind'));
 	}
 
 	public function testAWrittenEmptyStringControlsAndDoesNotFallBack(): void {
 		$write = new DependentValueWrite(data: ['kind' => ''], stored: ['kind' => 'old']);
 
-		$this->assertSame('', $write->controllingValue(name: 'kind'));
+		$this->assertSame(expected: '', actual: $write->controllingValue(name: 'kind'));
 	}
 
 	public function testThereIsNoControllingValueWhenNeitherSideHasOneOrItIsNotScalar(): void {
-		$this->assertNull((new DependentValueWrite(data: [], stored: []))->controllingValue(name: 'kind'));
-		$this->assertNull((new DependentValueWrite(data: ['kind' => ['a']], stored: ['kind' => 'old']))->controllingValue(name: 'kind'));
+		$this->assertNull(actual: (new DependentValueWrite(data: [], stored: []))->controllingValue(name: 'kind'));
+		$this->assertNull(actual: (new DependentValueWrite(data: ['kind' => ['a']], stored: ['kind' => 'old']))->controllingValue(name: 'kind'));
 	}
 }
