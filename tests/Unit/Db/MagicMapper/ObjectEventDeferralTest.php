@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral::class)]
 final class ObjectEventDeferralTest extends TestCase {
 
 	private function deferral(string $setting, ?string $header): ObjectEventDeferral {

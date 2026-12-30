@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A broken counter never resurrects a dropped line, and redact() never returns the raw payload.
- *
- * @covers \OCA\OpenRegister\Service\TenantLogRedactor
  */
+#[CoversClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 class TenantLogRedactorFailSafeTest extends TestCase {
 
 	/**

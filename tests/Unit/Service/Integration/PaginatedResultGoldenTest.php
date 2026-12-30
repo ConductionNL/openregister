@@ -28,14 +28,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\PaginatedResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * fromMixed(), recorded.
- *
- * @covers \OCA\OpenRegister\Service\Integration\PaginatedResult
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\PaginatedResult::class)]
 class PaginatedResultGoldenTest extends TestCase {
 
 	/**

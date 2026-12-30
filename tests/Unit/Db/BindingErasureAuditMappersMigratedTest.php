@@ -31,22 +31,22 @@ use OCA\OpenRegister\Db\QualityAuditMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ConfigurationBindingMapper
- * @covers \OCA\OpenRegister\Db\ErasurePreviewMapper
- * @covers \OCA\OpenRegister\Db\QualityAuditMapper
- * @uses \OCA\OpenRegister\Db\ConfigurationBinding
- * @uses \OCA\OpenRegister\Db\ErasurePreview
- * @uses \OCA\OpenRegister\Db\QualityAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationBindingMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ErasurePreviewMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\QualityAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ErasurePreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QualityAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class BindingErasureAuditMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

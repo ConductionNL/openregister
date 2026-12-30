@@ -31,6 +31,8 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,15 +40,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubGuards
- * @uses \OCA\OpenRegister\Service\Configuration\RateLimiterService
- * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
- *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RateLimiterService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\DistinctKeyBudget::class)]
 class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void

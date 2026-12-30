@@ -22,20 +22,21 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\ICommentsManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Contracts name the interfaces; the implementations get the stored row back or refuse.
- *
- * @covers \OCA\OpenRegister\Db\StoredEntity
- * @covers \OCA\OpenRegister\Db\AccessLink
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class StoredEntityObjectTest extends TestCase
 {
     public function testAStoredRowComesBackAsItself(): void

@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 use DateTime;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditRow;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditRow::class)]
 class ShippedAuditRowTest extends TestCase
 {
     public function testARowBySignedInUserCarriesTheirIdAndName(): void

@@ -10,12 +10,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\CalendarEvent;
 use Exception;
 use OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector::class)]
 class UserCalendarSelectorTest extends TestCase {
 
 	private const SET = '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set';

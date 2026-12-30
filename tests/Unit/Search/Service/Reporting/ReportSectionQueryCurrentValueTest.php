@@ -24,6 +24,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportCurrentValueFilter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ final class ReportSectionQueryCurrentValueTest extends TestCase {
 			$this->createMock(TimeseriesRequestValidator::class)
 		);
 
-		return new ReportSectionQuery(services: $services, related: new ReportRelatedReaders(current: $filter));
+		return new ReportSectionQuery(services: $services, readers: new ReportSectionReaders(related: new ReportRelatedReaders(current: $filter)));
 	}//end query()
 
 	private function filter(): ReportCurrentValueFilter {

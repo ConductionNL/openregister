@@ -14,17 +14,18 @@ use OCA\OpenRegister\Service\Merge\ReferenceMove;
 use OCA\OpenRegister\Service\Merge\ReferenceRelinker;
 use OCA\OpenRegister\Service\Merge\ReferenceWriterInterface;
 use OCA\OpenRegister\Service\Merge\ReferencingObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The relinker plans reference moves from object data and applies them under the actor's rights.
- *
- * @covers \OCA\OpenRegister\Service\Merge\ReferenceRelinker
- * @covers \OCA\OpenRegister\Service\Merge\ReferenceMove
- * @covers \OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan
- * @uses   \OCA\OpenRegister\Service\Merge\ReferencingObject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Merge\ReferenceRelinker::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Merge\ReferenceMove::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
 final class ReferenceRelinkerTest extends TestCase {
 
 	private const LOSER = 'zaaksysteem-kopie';

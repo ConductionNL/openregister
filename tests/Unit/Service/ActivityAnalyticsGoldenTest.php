@@ -33,6 +33,8 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -43,17 +45,16 @@ use Throwable;
  * the validation, persistence and widget declaration of AnalyticsSeriesService::register(),
  * compared with tests/Unit/Service/fixtures/activity-analytics-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\ActivityFilterService
- * @covers \OCA\OpenRegister\Service\AnalyticsSeriesService
- * @uses   \OCA\OpenRegister\Db\AnalyticsSeries
- * @uses   \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions
- * @uses \OCA\OpenRegister\Service\ActivityFilter
- * @uses \OCA\OpenRegister\Service\AnalyticsSeriesDraft
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ActivityFilterService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\AnalyticsSeriesService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsSeries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ActivityFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnalyticsSeriesDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class ActivityAnalyticsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/activity-analytics-golden.json';

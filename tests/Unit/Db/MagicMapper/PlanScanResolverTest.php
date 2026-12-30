@@ -31,14 +31,21 @@ use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
 use OCA\OpenRegister\Db\MagicMapper\ScanSource;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A scan resolves to its magic table on the caller's platform, with the organisation scope and
  * the row rule always applied.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanScanResolver
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanScanResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanSource::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class PlanScanResolverTest extends TestCase {
 
 	/**

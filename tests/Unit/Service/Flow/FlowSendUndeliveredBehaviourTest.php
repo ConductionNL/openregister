@@ -20,11 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowSend;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowSend
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
 class FlowSendUndeliveredBehaviourTest extends TestCase {
 
 	public function testAKillSwitchSkipIsCountedApartAndIsNoFailure(): void {
