@@ -1664,6 +1664,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T18:07:37Z cb-1 run-end 31m reason:other: review queue empty or held by other workers, ready stories need a stack or were already worked; coverage specs checked were already proven stories:ConductionNL/portaliq#5988,ConductionNL/launchpad#4672,ConductionNL/dossiq#10987
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:24:05Z cb-2 end ConductionNL/openregister#22340 reviewed promotion parts and the stream fix PRs: 13 approvals (22671 22576 22571 22564 22617 22643 22630 22612 22610 22627 22574 22633 22613 22620), 3 conflict fixes handed back (21761 22661 22646), CHANGES on opencatalogi#4194 (red PHPUnit test)
+- 2026-12-30T18:24:05Z cb-2 run-end 40m reason:other: review queue empty after the priority and stream fix PRs, no free story taken stories:ConductionNL/openregister#22340,ConductionNL/opencatalogi#4194
 2026-12-30T18:03:39Z cb-2 end ConductionNL/openregister#18115 merged 66dc2401, archive PR opened
 2026-12-30T17:58:35Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:15:45Z cb-4 end ConductionNL/integriq#5159 six scenario-link slices up as PRs 6000-6008; openregister#22639 approved, buildiq#2925 fixed and handed back
@@ -1674,3 +1676,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T18:12:06Z cb-5 run-end 45m reason:other: review queue empty, own PRs approved, one coverage slice PR opened stories:ConductionNL/integriq#5159
 - 2026-12-30T18:14:41Z cb-5 run-end 10m reason:other: ended early by the model, not a budget stop; three coverage slice PRs opened (integriq#6001, #6004, #6006); the earlier run-end line at 18:12Z was written too soon stories:ConductionNL/integriq#5159
 2026-12-30T18:13:05Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:21:58Z cb-6 end ConductionNL/integriq#5385 status:ready follows the case type's initial status in G.5/G.5a (untested, no stack); portaliq#5264 and dossiq#11019 read, notes posted
+- 2026-12-30T18:21:58Z cb-6 run-end 30m reason:other: no stack in the sandbox, review queue empty, stories read and pushed untested stories:ConductionNL/integriq#5385,ConductionNL/portaliq#5264,ConductionNL/dossiq#11019
+2026-12-30T18:21:20Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:27:10Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
