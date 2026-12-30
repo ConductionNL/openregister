@@ -66,6 +66,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead::class)]
 final class TransitionEngineHelpersGoldenTest extends TestCase {
 
 	/**

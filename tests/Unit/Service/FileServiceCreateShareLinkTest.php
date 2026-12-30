@@ -27,15 +27,15 @@ use OCA\OpenRegister\Service\FileService;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\FileService
- * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ShareLinkRequest::class)]
 class FileServiceCreateShareLinkTest extends TestCase {
 
 	/**

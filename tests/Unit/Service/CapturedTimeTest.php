@@ -27,12 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Service\CapturedTime;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\CapturedTime
- */
+#[CoversClass(\OCA\OpenRegister\Service\CapturedTime::class)]
 class CapturedTimeTest extends TestCase {
 
 	public function testFieldsBecomeAUtcStartADurationAndANote(): void {

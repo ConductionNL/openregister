@@ -18,15 +18,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\OrganisationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The organisation context is a stack: innermost wins, restored on every exit.
- *
- * @covers \OCA\OpenRegister\Service\OrganisationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 class OrganisationContextTest extends TestCase {
 
 	public function testNoContextIsActiveOutsideRun(): void {

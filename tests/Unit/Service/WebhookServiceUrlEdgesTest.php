@@ -17,13 +17,15 @@ use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker;
 use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @uses   \OCA\OpenRegister\Db\Webhook
- */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 final class WebhookServiceUrlEdgesTest extends TestCase {
 
 	/**

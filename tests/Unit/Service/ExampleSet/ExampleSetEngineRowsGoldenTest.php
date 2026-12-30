@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RowInstallStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDate::class)]
 class ExampleSetEngineRowsGoldenTest extends TestCase {
 	/**
 	 * A kind of row for the test: refuses `bad`, fails a write of `broken`, fails a revert of `stuck`, and records

@@ -25,15 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\RowCreationWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Driven directly: these two units read only the rows they are given.
- *
- * @covers \OCA\OpenRegister\Service\RowCreationWindow
- * @uses   \OCA\OpenRegister\Db\AuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Service\RowCreationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class RowCreationWindowTest extends TestCase {
 
 	/**

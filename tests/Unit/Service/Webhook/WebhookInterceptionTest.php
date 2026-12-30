@@ -44,6 +44,7 @@ use RuntimeException;
 #[UsesClass(WebhookDelivery::class)]
 #[UsesClass(WebhookEvent::class)]
 #[UsesClass(WebhookInterceptionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookInterceptionTest extends TestCase {
 
 	/**
