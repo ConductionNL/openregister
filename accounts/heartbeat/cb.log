@@ -1713,3 +1713,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T19:28:55Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:45:33Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:30:41Z cb-2 end reviews: 13 approvals (keepiq#3116,#3136, openregister#22569,#21996,#22710,#22707,#22709,#22454,#22713, integriq#6014, learniq#4347,#4397, dossiq#11050, buildiq#2911, thematiq#4341), 1 CHANGES (shillinq#5199)
+- 2026-12-30T20:30:41Z cb-2 run-end 45m reason:other: review queue emptied of what fit; only huge conflicts (openregister#19623, #20879) and red promotions left stories:none
