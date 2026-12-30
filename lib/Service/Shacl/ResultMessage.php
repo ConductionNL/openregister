@@ -99,12 +99,10 @@ final class ResultMessage {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
 	private function pick(array $messages, string $language): ?string {
-		$wanted = [strtolower($language), strtolower(explode('-', $language)[0]), 'nl', 'en', ''];
-		foreach ($wanted as $tag) {
-			foreach ($messages as $message) {
-				if (strtolower(($message['lang'] ?? '')) === $tag) {
-					return (string)$message['value'];
-				}
+		$byLanguage = $this->byLanguage(messages: $messages);
+		foreach ([strtolower($language), strtolower(explode('-', $language)[0]), 'nl', 'en', ''] as $tag) {
+			if (isset($byLanguage[$tag]) === true) {
+				return $byLanguage[$tag];
 			}
 		}
 
@@ -114,6 +112,24 @@ final class ResultMessage {
 
 		return (string)$messages[0]['value'];
 	}//end pick()
+
+	/**
+	 * The first message text per lower-cased language tag ('' for a message without one).
+	 *
+	 * @param list<array<string, string>> $messages The sh:message literals.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
+	 */
+	private function byLanguage(array $messages): array {
+		$texts = [];
+		foreach ($messages as $message) {
+			$texts[strtolower(($message['lang'] ?? ''))] ??= (string)$message['value'];
+		}
+
+		return $texts;
+	}//end byLanguage()
 
 	/**
 	 * The text with its placeholders replaced as plain text.

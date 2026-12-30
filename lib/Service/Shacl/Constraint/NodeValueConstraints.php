@@ -40,6 +40,17 @@ final class NodeValueConstraints {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function all(): array {
+		return array_merge($this->firstComponents(), $this->otherComponents());
+	}//end all()
+
+	/**
+	 * The cardinality, type and lower-bound components, in registry order.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function firstComponents(): array {
 		return [
 			new MinCountConstraint(),
 			new MaxCountConstraint(),
@@ -48,6 +59,18 @@ final class NodeValueConstraints {
 			new NodeKindConstraint(),
 			new ValueRangeConstraint(parameter: 'minExclusive'),
 			new ValueRangeConstraint(parameter: 'minInclusive'),
+		];
+	}//end firstComponents()
+
+	/**
+	 * The upper-bound, string and language components, in registry order.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function otherComponents(): array {
+		return [
 			new ValueRangeConstraint(parameter: 'maxExclusive'),
 			new ValueRangeConstraint(parameter: 'maxInclusive'),
 			new MinLengthConstraint(),
@@ -56,5 +79,5 @@ final class NodeValueConstraints {
 			new LanguageInConstraint(),
 			new UniqueLangConstraint(),
 		];
-	}//end all()
+	}//end otherComponents()
 }//end class

@@ -120,17 +120,31 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 		}
 
 		$count = $this->qualifyingCount(input: $input, shape: $shape);
-		$bound = (int)($input->parameters()[self::SH.$this->parameter][0]['value'] ?? 0);
-		$outOfBounds = match ($this->parameter) {
-			'qualifiedMinCount' => $count < $bound,
-			default             => $count > $bound,
-		};
-		if ($outOfBounds === true) {
+		if ($this->outOfBounds(count: $count, parameters: $input->parameters()) === true) {
 			return [null];
 		}
 
 		return [];
 	}//end validate()
+
+	/**
+	 * Whether the count of qualifying value nodes breaks this component's bound.
+	 *
+	 * @param int                                        $count      The qualifying value nodes.
+	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
+	 */
+	private function outOfBounds(int $count, array $parameters): bool {
+		$bound = (int)($parameters[self::SH.$this->parameter][0]['value'] ?? 0);
+		if ($this->parameter === 'qualifiedMinCount') {
+			return $count < $bound;
+		}
+
+		return $count > $bound;
+	}//end outOfBounds()
 
 	/**
 	 * How many value nodes conform to the qualified value shape and, when the shapes are disjoint, to none of its siblings.

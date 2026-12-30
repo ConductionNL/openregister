@@ -41,6 +41,17 @@ final class OtherConstraints {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function all(): array {
+		return array_merge($this->valueComponents(), $this->shapeBasedComponents());
+	}//end all()
+
+	/**
+	 * The property pair and value components.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
+	 */
+	private function valueComponents(): array {
 		return [
 			new PropertyPairConstraint(parameter: 'equals'),
 			new PropertyPairConstraint(parameter: 'disjoint'),
@@ -49,6 +60,18 @@ final class OtherConstraints {
 			new HasValueConstraint(),
 			new InConstraint(),
 			new ClosedConstraint(),
+		];
+	}//end valueComponents()
+
+	/**
+	 * The shape-based components.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
+	 */
+	private function shapeBasedComponents(): array {
+		return [
 			new LogicalConstraint(parameter: 'not'),
 			new LogicalConstraint(parameter: 'and'),
 			new LogicalConstraint(parameter: 'or'),
@@ -57,5 +80,5 @@ final class OtherConstraints {
 			new QualifiedCountConstraint(parameter: 'qualifiedMinCount'),
 			new QualifiedCountConstraint(parameter: 'qualifiedMaxCount'),
 		];
-	}//end all()
+	}//end shapeBasedComponents()
 }//end class

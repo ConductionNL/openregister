@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Literal;
+use EasyRdf\Resource;
 
 /**
  * Component sh:closed: a value node has no property other than the predicate
@@ -77,8 +77,6 @@ final class ClosedConstraint implements ConstraintComponent {
 	 *
 	 * @return list<PathedValue>
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
-	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
@@ -87,28 +85,50 @@ final class ClosedConstraint implements ConstraintComponent {
 			return [];
 		}
 
-		$allowed = array_map(
-			static fn (array $term): string => (string)$term['value'],
-			array_merge(($input->parameters()[self::SH.'ignoredProperties'] ?? []), ($input->parameters()[self::ALLOWED] ?? []))
-		);
-
 		$results = [];
 		foreach ($input->values() as $value) {
-			if ($value instanceof Literal) {
-				continue;
-			}
-
-			foreach ($input->data->propertyUris($value->getUri()) as $predicate) {
-				if (in_array($predicate, $allowed, true) === true) {
-					continue;
-				}
-
-				foreach ($input->data->all($value->getUri(), '<'.$predicate.'>') as $object) {
-					$results[] = new PathedValue(path: ['predicate' => $predicate], value: $object);
-				}
+			if ($value instanceof Resource) {
+				$results = array_merge($results, $this->disallowed(input: $input, node: $value));
 			}
 		}
 
 		return $results;
 	}//end validate()
+
+	/**
+	 * One pathed value per triple of the node whose predicate is not allowed.
+	 *
+	 * @param ConstraintInput $input The data graph and the parameter values.
+	 * @param Resource        $node  The value node.
+	 *
+	 * @return list<PathedValue>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
+	 */
+	private function disallowed(ConstraintInput $input, Resource $node): array {
+		$results = [];
+		foreach (array_diff($input->data->propertyUris($node->getUri()), $this->allowed(parameters: $input->parameters())) as $predicate) {
+			foreach ($input->data->all($node->getUri(), '<'.$predicate.'>') as $object) {
+				$results[] = new PathedValue(path: ['predicate' => $predicate], value: $object);
+			}
+		}
+
+		return $results;
+	}//end disallowed()
+
+	/**
+	 * The predicates a closed shape allows: the ignored properties and its property shapes' predicate paths.
+	 *
+	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
+	 */
+	private function allowed(array $parameters): array {
+		return array_map(
+			static fn (array $term): string => (string)$term['value'],
+			array_merge(($parameters[self::SH.'ignoredProperties'] ?? []), ($parameters[self::ALLOWED] ?? []))
+		);
+	}//end allowed()
 }//end class

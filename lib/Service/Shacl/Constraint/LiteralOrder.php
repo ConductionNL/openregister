@@ -74,22 +74,71 @@ final class LiteralOrder {
 			return null;
 		}
 
-		$term = $value->toRdfPhp();
+		return $this->compareTerms(term: $value->toRdfPhp(), bound: $bound);
+	}//end compare()
+
+	/**
+	 * Compare two literal terms of a kind they share: -1, 0, 1, or null when they do not compare.
+	 *
+	 * @param array<string, string> $term  The value node as an RDF/PHP term.
+	 * @param array<string, string> $bound The bound as an RDF/PHP term.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
+	 */
+	private function compareTerms(array $term, array $bound): ?int {
+		$kind  = $this->sharedKind(term: $term, bound: $bound);
+		$left  = (string)$term['value'];
+		$right = (string)$bound['value'];
+
+		return match ($kind) {
+			null => null,
+			'number' => $this->compareNumbers(value: $left, bound: $right),
+			'date', 'dateTime', 'time' => $this->compareTemporal(
+				value: $this->onTimeline(lexical: $left, kind: $kind),
+				bound: $this->onTimeline(lexical: $right, kind: $kind)
+			),
+			default => (strcmp($left, $right) <=> 0),
+		};
+	}//end compareTerms()
+
+	/**
+	 * What both terms compare as, or null when they do not compare with each other.
+	 *
+	 * @param array<string, string> $term  The value node as an RDF/PHP term.
+	 * @param array<string, string> $bound The bound as an RDF/PHP term.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
+	 */
+	private function sharedKind(array $term, array $bound): ?string {
 		$kind = $this->kindOf(datatype: ($term['datatype'] ?? self::XSD.'string'));
-		if ($kind === null || $kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
+		if ($kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
 			return null;
 		}
 
-		if ($kind === 'number') {
-			return $this->compareNumbers(value: (string)$term['value'], bound: (string)$bound['value']);
+		return $kind;
+	}//end sharedKind()
+
+	/**
+	 * A lexical date, time or dateTime as a parseable point on the timeline: a time gets a fixed date in front.
+	 *
+	 * @param string $lexical The lexical form.
+	 * @param string $kind    date, dateTime or time.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
+	 */
+	private function onTimeline(string $lexical, string $kind): string {
+		if ($kind === 'time') {
+			return '1972-12-31T'.$lexical;
 		}
 
-		if (in_array($kind, ['date', 'dateTime', 'time'], true) === true) {
-			return $this->compareTemporal(value: (string)$term['value'], bound: (string)$bound['value'], kind: $kind);
-		}
-
-		return (strcmp((string)$term['value'], (string)$bound['value']) <=> 0);
-	}//end compare()
+		return $lexical;
+	}//end onTimeline()
 
 	/**
 	 * Compare two numeric lexical forms; a malformed one does not compare.
@@ -119,29 +168,23 @@ final class LiteralOrder {
 	 * timezone and one without do not compare (XSD leaves the order open), so
 	 * they give null.
 	 *
-	 * @param string $value The value's lexical form.
-	 * @param string $bound The bound's lexical form.
-	 * @param string $kind  date, dateTime or time.
+	 * @param string $value The value's lexical form, on the timeline.
+	 * @param string $bound The bound's lexical form, on the timeline.
 	 *
 	 * @return int|null
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
-	private function compareTemporal(string $value, string $bound, string $kind): ?int {
+	private function compareTemporal(string $value, string $bound): ?int {
 		$zone = '/(Z|[+-]\d{2}:\d{2})$/';
 		if ((preg_match($zone, $value) === 1) !== (preg_match($zone, $bound) === 1)) {
 			return null;
 		}
 
-		$prefix = '';
-		if ($kind === 'time') {
-			$prefix = '1972-12-31T';
-		}
-
 		try {
 			$utc   = new DateTimeZone('UTC');
-			$left  = new DateTimeImmutable($prefix.$value, $utc);
-			$right = new DateTimeImmutable($prefix.$bound, $utc);
+			$left  = new DateTimeImmutable($value, $utc);
+			$right = new DateTimeImmutable($bound, $utc);
 		} catch (Exception) {
 			return null;
 		}
