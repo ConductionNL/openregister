@@ -24,6 +24,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,26 +37,25 @@ use Psr\Log\LoggerInterface;
  * The neighbouring 404 test in ObjectsControllerTest never reaches the merge: both
  * objects are unreadable there, so the access check answers first. Here both are
  * readable and permitted, and it is mergeObjects() that reports the object gone.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
- * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectGovernanceServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectStore
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectsExtensions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGovernanceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 class ObjectsControllerMergeVanishedTest extends TestCase {
 	private ObjectsController $controller;
 	private IRequest&MockObject $request;

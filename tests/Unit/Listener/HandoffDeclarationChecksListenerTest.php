@@ -51,7 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Handoff\HandoffKindContracts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 class HandoffDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesTheHandoffSlots(): void {

@@ -54,13 +54,24 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\TransitionController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
 class TransitionEngineInvisibleSubjectTest extends TestCase {
 	private const OBJECT_ID = '00000000-0000-0000-0000-0000000000ee';
 

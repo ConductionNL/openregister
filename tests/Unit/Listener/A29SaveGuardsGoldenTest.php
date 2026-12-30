@@ -59,6 +59,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
  * Pins what each guard allows, refuses, grants and queues, written against the
  * code before its refactor.
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\IdentityClaimsLoginListener::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ObjectQuotaListener::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener::class)]
@@ -86,8 +87,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
-#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 final class A29SaveGuardsGoldenTest extends TestCase {
 
 	/**

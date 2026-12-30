@@ -26,15 +26,15 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\FederationController
- * @uses   \OCA\OpenRegister\Controller\Support\FederationControllerServices
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- */
+#[CoversClass(\OCA\OpenRegister\Controller\FederationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 class FederationControllerCreatorRightsTest extends TestCase {
 
 	private FederatedShareMapper&MockObject $shareMapper;

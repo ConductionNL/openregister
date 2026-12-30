@@ -21,14 +21,18 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Archival\RetentionRowHydrator;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A legacy blob row is hydrated in place; a magic-table row is looked up by its id column in its own table.
- *
- * @covers \OCA\OpenRegister\Service\Archival\RetentionRowHydrator
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RetentionRowHydrator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class RetentionRowHydratorTest extends TestCase {
 
 	public function testALegacyRowIsHydratedInPlaceWithoutALookup(): void {
