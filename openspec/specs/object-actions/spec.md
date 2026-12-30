@@ -120,6 +120,7 @@ and SHALL NOT report the run as completed. A `transition` action SHALL always ru
 - **GIVEN** action `export-dossier` with `mode: async`
 - **WHEN** a permitted user runs it
 - **THEN** the response is 202 with a run uuid whose status can be read until it is `completed`
+- @e2e exclude an action API answer with no screen of its own; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testAnAsyncActionAnswers202WithItsRun (an `async` action queues its flow without running it inline and answers 202 with the run's status and its `/api/flow-runs/{uuid}` link; seen red with the async flag inverted)
 
 #### Scenario: a suspended sync flow does not claim completion
 
