@@ -1844,3 +1844,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T11:14:17Z cc-4 run-end 36m reason:other: coverage slice PR opened, review queue empty, larpinq#1663 waits on unmerged nextcloud-vue#3828 stories:ConductionNL/shillinq#5109
 2026-12-30T11:09:56Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:15:37Z cc-5 end ConductionNL/openregister#22279 one scenario excluded with its tests, PR #22386
+- 2026-12-30T11:15:37Z cc-5 run-end 25m reason:other: context and tool delays; one slice done stories:ConductionNL/openregister#22279
+2026-12-30T11:17:22Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:22:41Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
