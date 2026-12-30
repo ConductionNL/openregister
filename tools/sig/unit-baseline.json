@@ -9101,7 +9101,7 @@
   "lib/Service/LinkedEntityServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "8c23a4840def"},
   "lib/Service/LinkedEventMerge.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 38, "s": [0, 0, 0], "sha": "4038e4ee5757"},
   "lib/Service/LinkedIdColumn.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "4bb83ebdd983"},
-  "lib/Service/LogExportFormatter.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 153, "s": [36, 0, 0], "sha": "9c53bf907801"},
+  "lib/Service/LogExportFormatter.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 160, "s": [0, 0, 0], "sha": "ca3d0825203e"},
   "lib/Service/LogObjectInTable.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 26, "s": [0, 0, 0], "sha": "8da869344dbf"},
   "lib/Service/LogService.php": {"c": [0, 0, 0], "i": [25, 0, 0], "lang": "php", "loc": 100, "s": [0, 0, 0], "sha": "f1f3566fc4e8"},
   "lib/Service/LogServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f9e11d40ebf0"},
