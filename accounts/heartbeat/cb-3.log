@@ -332,3 +332,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T01:29:34Z cb-3 end reviews: shillinq#4753, pipelinq#6339, keepiq#3032, openregister#21185, #21918, #21906 approved; learniq#4166 changes (duplicate test); openregister#19560 conflict fixed
 - 2026-12-30T01:29:34Z cb-3 run-end 40m reason:other: review queue emptied by sibling claims, remaining PRs all claimed stories:none
 - 2026-12-30T02:49:58Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:25:38Z cb-3 end integriq#5159 11 slice PRs #5916-#5927 into feature/test-coverage (Refs); nextcloud-vue#3790 accepted
+- 2026-12-30T03:25:38Z cb-3 run-end 46m reason:story-done-next-taken stories:ConductionNL/integriq#5159,ConductionNL/nextcloud-vue#3790
+- 2026-12-30T03:27:04Z cb-3 end integriq#5159 12 slice PRs #5916-#5928 into feature/test-coverage (Refs); corrects the run-end line above (that run used 38m, not 46m)
+- 2026-12-30T03:27:04Z cb-3 run-end 38m reason:other: context long after 12 slices; nothing left in the review queue but red promotions stories:ConductionNL/integriq#5159,ConductionNL/nextcloud-vue#3790
+- 2026-12-30T03:52:21Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
