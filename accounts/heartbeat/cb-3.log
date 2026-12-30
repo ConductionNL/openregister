@@ -327,3 +327,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-29T23:24:29Z cb-3 review openregister#20807 CHANGES (superseded by base)
 2026-12-29T23:31:03Z cb-3 review portaliq#5614 FIXED (merged base)
 - 2026-12-29T23:33:15Z cb-3 run-end 40m reason:other: review queue held by sibling workers after 9 reviews (8 approved, 1 changes, 1 fixed-and-handed-back); no stories built stories:ConductionNL/buildiq#2900,ConductionNL/openregister#21871,ConductionNL/filinq#3447,ConductionNL/filinq#3448,ConductionNL/dossiq#10868,ConductionNL/openregister#20794,ConductionNL/openregister#20797,ConductionNL/openregister#20795,ConductionNL/openregister#20801,ConductionNL/openregister#20807,ConductionNL/portaliq#5614
+2026-12-30T00:51:24Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
