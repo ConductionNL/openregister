@@ -13,7 +13,7 @@ import type { APIRequestContext } from '@playwright/test'
  * its sentence on `OpenRegister-Warnings` and `@self.warnings`. A Dutch user
  * reads the Dutch sentence, an English user the English one.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'

@@ -227,6 +227,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function getCreated(): array {
 		return $this->created;
 	}//end getCreated()
@@ -236,6 +237,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function getUpdated(): array {
 		return $this->updated;
 	}//end getUpdated()
@@ -245,6 +247,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function getUnchanged(): array {
 		return $this->unchanged;
 	}//end getUnchanged()
@@ -320,6 +323,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getReferenceCacheHits(): int {
 		return $this->referenceCacheHits;
 	}//end getReferenceCacheHits()
@@ -329,6 +333,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getReferenceCacheMisses(): int {
 		return $this->referenceCacheMisses;
 	}//end getReferenceCacheMisses()
@@ -342,6 +347,7 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 * @spec exclude Boilerplate value-object derived accessor; the batch outcome aggregator is anchored
 	 *              to reference-existence-validation at class level.
 	 */
+	#[\Override]
 	public function getDurationSeconds(): ?float {
 		if ($this->startedAt === null || $this->completedAt === null) {
 			return null;

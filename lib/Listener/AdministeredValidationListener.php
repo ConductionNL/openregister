@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidationListener implements IEventListener {
 
@@ -60,7 +60,7 @@ class AdministeredValidationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -79,7 +79,7 @@ class AdministeredValidationListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The refusal, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function refusalOf(ObjectCreatingEvent|ObjectUpdatingEvent $event): ?array {
 		if ($event instanceof ObjectCreatingEvent) {
@@ -97,7 +97,7 @@ class AdministeredValidationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, ?array $refusal): void {
 		if ($refusal === null) {

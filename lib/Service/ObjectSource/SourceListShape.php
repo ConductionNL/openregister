@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 /**
  * The declared query of a list read and the rows of its answer.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class SourceListShape {
 	/**
@@ -41,7 +41,7 @@ final class SourceListShape {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function declaredQuery(array $config, array $query): array {
 		$filters = (array)($query['filters'] ?? []);
@@ -64,7 +64,7 @@ final class SourceListShape {
 	 *
 	 * @return array<int|string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function rows(array $body, string $path): array {
 		$node = $body;

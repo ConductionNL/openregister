@@ -161,7 +161,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 		try {
 			$token = $this->tokenProvider->getToken($password);
 		} catch (Throwable $unresolvable) {
-			return TokenGrant::fromStored(stored: false, tokenId: PersonalTokenActor::idOf(tokenId: 'unresolved'));
+			return StoredTokenGrant::read(stored: false, tokenId: PersonalTokenActor::idOf(tokenId: 'unresolved'));
 		}
 
 		return $this->store->grantFor(uid: $token->getUID(), tokenId: (string) $token->getId());

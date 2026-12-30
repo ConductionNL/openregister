@@ -22,13 +22,13 @@
 namespace OCA\OpenRegister\Files\Db;
 
 use DateTime;
-use Exception;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use RuntimeException;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -142,11 +142,8 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 */
 	#[\Override]
 	public function findByFileId(int $fileId): ?File {
-		try {
-			return $this->findEntity(query: $this->fileIdQuery(fileId: $fileId));
-		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			return null;
-		}
+		$rows = $this->findEntities(query: $this->fileIdQuery(fileId: $fileId));
+		return ($rows[0] ?? null);
 	}//end findByFileId()
 
 	/**
@@ -560,7 +557,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return array<int, array> List of files as associative arrays with share information
 	 *
-	 * @throws \RuntimeException If more than one node is found for the object's uuid
+	 * @throws RuntimeException If more than one node is found for the object's uuid
 	 *
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
@@ -997,7 +994,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 
 		$qb->values(values: $values);
 		if ($qb->executeStatement() !== 1) {
-			throw new Exception('Failed to create public share in database');
+			throw new RuntimeException('Failed to create public share in database');
 		}
 
 		// Get the ID of the newly created share.

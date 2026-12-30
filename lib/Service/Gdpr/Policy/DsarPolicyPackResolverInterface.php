@@ -44,7 +44,7 @@ interface DsarPolicyPackResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The active pack payload, or null.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Requirement: Detection configuration lives in the DSAR policy pack)
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.

@@ -14,14 +14,14 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialBrokerInjectionInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialBrokerService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialBrokerRequestInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialBrokerService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialBrokerStoreInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialBrokerService",
-    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialBrokerHmacInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialBrokerService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialBrokerHmacInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialHmacVerifier",
     "OCA\\OpenRegister\\Notifications\\Service\\EmailServiceInterface": "OCA\\OpenRegister\\Notifications\\Service\\EmailService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\OutboundMailLinkRecorderInterface": "OCA\\OpenRegister\\Notifications\\Service\\OutboundMailLinkWriter",
     "OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\IntegrationIdIndexInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
     "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupInterface": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookup",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkLookupInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkProvider",
-    "OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\PersonLinkEventsInterface": "OCA\\OpenRegister\\Service\\PersonLinkEvents",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ConnectionHealthReportInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReportKind",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafClientBundlesInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
@@ -105,5 +105,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ConsumerCredentialCheckInterface": "OCA\\OpenRegister\\Service\\AuthorizationService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectRoleOccupantsInterface": "OCA\\OpenRegister\\Service\\ContactLinkRoleOccupants",
     "OCA\\OpenRegister\\Kernel\\Contracts\\PartyRelationshipRecordsInterface": "OCA\\OpenRegister\\Service\\SearchedPartyRelationshipRecords",
-    "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory"
+    "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory",
+    "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
 }

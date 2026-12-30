@@ -41,6 +41,13 @@ use Psr\Log\LoggerInterface;
 final class FlowStoredContext {
 
 	/**
+	 * The walk's secret reference: copies of the values it holds are redacted before storage.
+	 *
+	 * @var mixed
+	 */
+	private mixed $secretRef = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowStateMapperInterface $stateMapper The flow state table.
@@ -51,6 +58,21 @@ final class FlowStoredContext {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * This context, redacting copies of the secrets the walk's reference holds.
+	 *
+	 * @param mixed $secretRef The walk's secret reference.
+	 *
+	 * @return self A copy holding the reference; this one is unchanged.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
+	 */
+	public function withSecretRef(mixed $secretRef): self {
+		$copy            = clone $this;
+		$copy->secretRef = $secretRef;
+		return $copy;
+	}//end withSecretRef()
 
 	/**
 	 * The flow's own state table, bound to the run context.
@@ -64,18 +86,17 @@ final class FlowStoredContext {
 	/**
 	 * The context a run row stores after a walk: flow state
 	 * persisted to its own table and removed, resume slots kept per status, the
-	 * consumed signal dropped, and copies of secrets redacted.
+	 * consumed signal dropped, and copies of the secrets {@see self::withSecretRef()} names redacted.
 	 *
-	 * @param FlowRun              $run       The run the walk belonged to.
-	 * @param array<string, mixed> $result    The engine result, its log and items already redacted.
-	 * @param mixed                $secretRef The walk's secret reference.
+	 * @param FlowRun              $run    The run the walk belonged to.
+	 * @param array<string, mixed> $result The engine result, its log and items already redacted.
 	 *
 	 * @return array<string, mixed> The context to store.
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-live-run-keeps-every-parked-nodes-resume-slot
 	 */
-	public function storable(FlowRun $run, array $result, mixed $secretRef): array {
+	public function storable(FlowRun $run, array $result): array {
 
 		// The token arrives serialised ({@see FlowRunResultWriter::withSerialisedToken()}).
 		$context = (array)($result['context'] ?? []);
@@ -93,7 +114,7 @@ final class FlowStoredContext {
 		// Only written when a node actually changed something: a flow that
 		// merely READS its state should not touch the row on every tick, and a
 		// five-minute schedule makes that difference thousands of writes a week.
-		$this->redactStateWrites(context: $context, secretRef: $secretRef);
+		$this->redactStateWrites(context: $context);
 		// A dry run leaves the flow's state as it found it, so the real run after it starts where this one did.
 		if ((new FlowRunMode())->of(context: $context) !== FlowRunMode::DRY_RUN) {
 			$this->flowState()->persist(run: $run, context: $context);
@@ -110,7 +131,7 @@ final class FlowStoredContext {
 		// second one the moment the first was granted.
 		unset($context[FlowRunServiceInterface::SIGNAL_CONTEXT_KEY]);
 
-		return (array)(new ObjectActionSecrets())->redactCopies(data: $context, ref: $secretRef);
+		return (array)(new ObjectActionSecrets())->redactCopies(data: $context, ref: $this->secretRef);
 	}//end storable()
 
 	/**
@@ -123,14 +144,13 @@ final class FlowStoredContext {
 	 *
 	 * The caller then persists the state ({@see FlowStateBinding::persist()}).
 	 *
-	 * @param array<string, mixed> $context   The run context, holding the state handle.
-	 * @param mixed                $secretRef The run's inputsRef.
+	 * @param array<string, mixed> $context The run context, holding the state handle.
 	 *
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionSecrets is the request-scoped holder of writeOnly inputs.
 	 */
-	private function redactStateWrites(array $context, mixed $secretRef): void {
+	private function redactStateWrites(array $context): void {
 		$handle = ($context[FlowStateHandle::CONTEXT_KEY] ?? null);
 		if ($handle instanceof FlowStateHandle && $handle->isDirty() === true) {
 			// Only the values THIS run wrote, by the same whole-value rule as
@@ -138,7 +158,7 @@ final class FlowStoredContext {
 			// written back as it was loaded.
 			foreach ($handle->writtenKeys() as $key) {
 				$value    = $handle->get(key: $key);
-				$redacted = (new ObjectActionSecrets())->redactCopies(data: $value, ref: $secretRef);
+				$redacted = (new ObjectActionSecrets())->redactCopies(data: $value, ref: $this->secretRef);
 				if ($redacted !== $value) {
 					$handle->set(key: $key, value: $redacted);
 				}

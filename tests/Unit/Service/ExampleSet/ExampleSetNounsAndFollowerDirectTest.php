@@ -31,7 +31,6 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
@@ -112,9 +111,7 @@ final class ExampleSetNounsAndFollowerDirectTest extends TestCase {
 		}
 
 		return new ExampleSetChangeFollower(
-			new ExampleSetPaths(),
 			$this->createMock(ExampleSetChangeFields::class),
-			new ExampleSetWrittenValue(),
 			$store
 		);
 	}
