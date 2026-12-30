@@ -11361,7 +11361,7 @@
   "lib/Service/Shacl/Constraint/ClassConstraint.php": {"c": [0, 0, 0], "i": [23, 0, 0], "lang": "php", "loc": 55, "s": [17, 0, 0], "sha": "6215fd7ea2f5"},
   "lib/Service/Shacl/Constraint/ConstraintComponent.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "1dcbd6ed0f83"},
   "lib/Service/Shacl/Constraint/DatatypeConstraint.php": {"c": [0, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 55, "s": [0, 0, 0], "sha": "b8f0e65274e6"},
-  "lib/Service/Shacl/Constraint/LanguageInConstraint.php": {"c": [15, 0, 0], "i": [4, 0, 0], "lang": "php", "loc": 25, "s": [0, 0, 0], "sha": "056b99679eae"},
+  "lib/Service/Shacl/Constraint/LanguageInConstraint.php": {"c": [0, 0, 0], "i": [4, 0, 0], "lang": "php", "loc": 28, "s": [0, 0, 0], "sha": "1e31e7ba615f"},
   "lib/Service/Shacl/Constraint/MaxCountConstraint.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "c375b476528d"},
   "lib/Service/Shacl/Constraint/MaxLengthConstraint.php": {"c": [0, 0, 0], "i": [12, 0, 0], "lang": "php", "loc": 18, "s": [0, 0, 0], "sha": "ede35f42a31a"},
   "lib/Service/Shacl/Constraint/MinCountConstraint.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "bbc511ff0c5b"},
