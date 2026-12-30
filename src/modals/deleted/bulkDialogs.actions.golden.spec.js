@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the bulk purge and restore dialogs' selection handling
  * and of the restore action: the store calls, events, timers and state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import PurgeMultiple from './PurgeMultiple.vue'
 import RestoreMultiple from './RestoreMultiple.vue'
 import eventBus from '../../eventBus.js'

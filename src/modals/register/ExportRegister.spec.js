@@ -1,4 +1,4 @@
-/**
+/*!
  * The export dialog offers the open formats and names a download after the
  * format chosen when the server gives no file name
  * (export-open-formats-and-public-download, task 3.1).
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExportRegister, { exportExtension } from './ExportRegister.vue'
 
 jest.mock('@nextcloud/axios', () => jest.fn())

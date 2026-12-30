@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of DeleteObject::deleteObject: the type it registers, the
  * delete it asks the store for and the state it leaves, for complete and
  * incomplete objects, a refused and a thrown delete.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeleteObject from './DeleteObject.vue'
 import { objectStore } from '../../store/store.js'
 

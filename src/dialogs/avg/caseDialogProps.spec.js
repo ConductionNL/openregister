@@ -1,4 +1,4 @@
-/**
+/*!
  * The AVG case dialogs that act on one case (RedactionDialog,
  * DenialComposerDialog) take the same props and offer the active pack's
  * denial grounds the same way.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of presentational dialog props.
  */
+
 import DenialComposerDialog from './DenialComposerDialog.vue'
 import RedactionDialog from './RedactionDialog.vue'
 

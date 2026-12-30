@@ -1,4 +1,4 @@
-/**
+/*!
  * BulkTransitionDialog: the transitions offered over a selection, and the bulk
  * job it starts as a preview.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import BulkTransitionDialog, {
