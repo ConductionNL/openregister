@@ -339,3 +339,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T03:52:21Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T04:28:01Z cb-3 end integriq#5159 5 slice PRs #5930-#5934 into feature/test-coverage (Refs); launchpad#5118 accepted; promotion and review queue all claimed by others
 - 2026-12-30T04:28:01Z cb-3 run-end 37m reason:other: review queue held by siblings, then coverage slices until the time was used stories:ConductionNL/integriq#5159
+2026-12-30T05:50:39Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:17:34Z cb-3 end ConductionNL/shillinq#4933 reviewed 6 PRs (approved portaliq#5937, shillinq#5068, integriq#5940, openregister#22118, #22119, shillinq#4933); two review posts refused by the safety check (openregister#21767 promotion, thematiq#4202 FIXED), both unclaimed
+- 2026-12-30T06:17:34Z cb-3 run-end 30m reason:other: two review posts refused by auto mode, review queue worked down stories:none
