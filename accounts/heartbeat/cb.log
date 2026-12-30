@@ -1313,3 +1313,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T03:26:45Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:37:58Z cb-1 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:59:38Z cb-1 end ConductionNL/larpinq#1677 reviews posted (stackiq#3681, opencatalogi#4169, launchpad#5233); larpinq fix commit not pushed (refused)
+- 2026-12-30T03:59:38Z cb-1 run-end 30m reason:other: auto mode refused the push of the larpinq psalm fix to feature/refactoring stories:none
