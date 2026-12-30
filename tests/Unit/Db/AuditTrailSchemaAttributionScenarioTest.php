@@ -1,10 +1,12 @@
 <?php
 
 /**
- * Scenario test: a schema's attribution stamps the audit entry of a write (avg-verwerkingsregister OR-PA-2).
+ * Scenario test: a schema's legacy processing-activity annotation stamps the audit entry of a write (avg-verwerkingsregister).
  *
- * A schema whose configuration names a resolvable processing activity makes
- * the audit-trail entry of an update reference that activity's uuid.
+ * A schema whose configuration names a resolvable processing activity under the
+ * legacy `x-openregister-processing-activity` key makes the audit-trail entry of
+ * a write reference that activity's uuid. The newer `attribution.default` dialect
+ * is not read by the audit path yet (ConductionNL/openregister#22534).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -58,7 +60,7 @@ final class AuditTrailSchemaAttributionScenarioTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-apps-must-contribute-processing-activities-and-attribution-declaratively-via-x-openregister-processing-or-pa-2
+	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function testAnUpdateInAnAnnotatedSchemaIsAuditedUnderTheSchemasActivity(): void {
 		$activity = new Verwerkingsactiviteit();
