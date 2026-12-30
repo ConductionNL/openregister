@@ -132,6 +132,21 @@ final class FlowLookupSource implements FlowLookupInterface {
 	}//end findReadable()
 
 	/**
+	 * One page of the flows a user lists, read with the `flow` objects' access rules.
+	 *
+	 * @param int                  $limit   The most flows to return.
+	 * @param int                  $offset  How many to skip.
+	 * @param array<string, mixed> $filters The listing filters.
+	 *
+	 * @return list<Flow> The flows.
+	 *
+	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
+	 */
+	public function listReadable(int $limit, int $offset, array $filters): array {
+		return $this->container->get(FlowObjectReader::class)->list($limit, $offset, $filters);
+	}//end listReadable()
+
+	/**
 	 * Whether the engine reads flows from the `flow` objects.
 	 *
 	 * @return bool True when the setting is on.

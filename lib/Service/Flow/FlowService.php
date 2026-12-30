@@ -159,11 +159,38 @@ class FlowService implements FlowServiceInterface {
 			return [];
 		}
 
+		$source = $this->definitions->source;
+		if ($source !== null && $source->readsObjects() === true) {
+			return $this->visibleToViewer(
+				flows: $source->listReadable(
+					limit: ($query->limitOrNull() ?? FlowObjectReader::UNBOUNDED_PAGE),
+					offset: ($query->offset ?? 0),
+					filters: $query->filters
+				)
+			);
+		}
+
 		return $this->definitions->mapper->findAllFlows(
 			selection: $this->listSelection(filters: $query->filters, organisation: $organisation),
 			query: new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0))
 		);
 	}//end listFlows()
+
+	/**
+	 * The flows the caller sees as owner, recipient or administrator, as `find()` checks one.
+	 *
+	 * @param array<int, Flow> $flows The flows the object store let the caller read.
+	 *
+	 * @return array<int, Flow> The ones the viewer sees, in order.
+	 */
+	private function visibleToViewer(array $flows): array {
+		$viewer = $this->runAuthorization()->viewer();
+		if ($viewer === null) {
+			return $flows;
+		}
+
+		return array_values(array_filter($flows, static fn (Flow $flow): bool => $viewer->sees(flow: $flow)));
+	}//end visibleToViewer()
 
 	/**
 	 * The selection a listing reads: the filters, the tenant and the caller as viewer.

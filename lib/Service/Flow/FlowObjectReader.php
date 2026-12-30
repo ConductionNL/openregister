@@ -84,18 +84,41 @@ final class FlowObjectReader {
 	}//end find()
 
 	/**
+	 * The page size of a listing that asked for no limit.
+	 *
+	 * @var int
+	 */
+	public const UNBOUNDED_PAGE = 1000;
+
+	/**
+	 * The listing filters a flow object can be searched by.
+	 *
+	 * @var list<string>
+	 */
+	private const FILTERS = ['app', 'applicationSlug', 'enabled', 'slug', 'configuration'];
+
+	/**
 	 * One page of the flows the user may read.
 	 *
-	 * @param int $limit  The most flows to return.
-	 * @param int $offset How many to skip.
+	 * @param int                  $limit   The most flows to return.
+	 * @param int                  $offset  How many to skip.
+	 * @param array<string, mixed> $filters The `app`, `applicationSlug`, `enabled`, `slug` and `configuration`
+	 *                                      filters, each null or absent for any; other keys are ignored.
 	 *
 	 * @return list<Flow> The flows.
 	 *
 	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
 	 */
-	public function list(int $limit, int $offset=0): array {
+	public function list(int $limit, int $offset=0, array $filters=[]): array {
+		$query = ['@self' => ['register' => FlowObjectFields::REGISTER, 'schema' => FlowObjectFields::SCHEMA], '_limit' => $limit, '_offset' => $offset];
+		foreach (self::FILTERS as $filter) {
+			if (($filters[$filter] ?? null) !== null) {
+				$query[$filter] = $filters[$filter];
+			}
+		}
+
 		$found = $this->objects->searchObjects(
-			query: ['@self' => ['register' => FlowObjectFields::REGISTER, 'schema' => FlowObjectFields::SCHEMA], '_limit' => $limit, '_offset' => $offset],
+			query: $query,
 			_rbac: true,
 			_multitenancy: true
 		);

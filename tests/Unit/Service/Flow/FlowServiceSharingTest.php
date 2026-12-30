@@ -405,4 +405,31 @@ final class FlowServiceSharingTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$this->service(uid: 'dirk', organisation: 'org-b', source: $this->objectSource($objects))->find('flow-1');
 	}//end testAFlowObjectOfAnotherOrganisationDoesNotExist()
+	/**
+	 * Read from the objects, the list holds what the object store lets the caller read and the viewer sees.
+	 *
+	 * @return void
+	 */
+	public function testTheListReadsTheObjectsTheCallerSees(): void {
+		$mine = new ObjectEntity();
+		$mine->setUuid('flow-mine');
+		$mine->setOwner('anja');
+		$mine->setOrganisation('org-a');
+		$mine->setObject(['name' => 'Mine']);
+		$unshared = new ObjectEntity();
+		$unshared->setUuid('flow-unshared');
+		$unshared->setOwner('erik');
+		$unshared->setOrganisation('org-a');
+		$unshared->setObject(['name' => 'Not shared with anja']);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects(self::once())
+			->method('searchObjects')
+			->with(self::callback(static fn (array $query): bool => $query['_limit'] === 20 && $query['_offset'] === 0), true, true)
+			->willReturn([$mine, $unshared]);
+		$this->mapper->expects(self::never())->method('findAllFlows');
+
+		$flows = $this->service(uid: 'anja', source: $this->objectSource($objects))->listFlows(new ListQuery(limit: 20));
+
+		$this->assertSame(['flow-mine'], array_map(static fn (Flow $flow): ?string => $flow->getUuid(), $flows));
+	}//end testTheListReadsTheObjectsTheCallerSees()
 }//end class

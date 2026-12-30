@@ -119,4 +119,16 @@ class FlowObjectReaderTest extends TestCase {
 
 		$this->assertSame([], $this->reader->list(20));
 	}//end testASearchAnsweringACountListsNothing()
+	public function testTheListingFiltersNarrowTheSearch(): void {
+		$this->objects->expects(self::once())
+			->method('searchObjects')
+			->with(
+				['@self' => ['register' => 'flows', 'schema' => 'flow'], '_limit' => 10, '_offset' => 0, 'app' => 'zaakafhandeling', 'enabled' => false],
+				true,
+				true
+			)
+			->willReturn([]);
+
+		$this->reader->list(10, 0, ['app' => 'zaakafhandeling', 'applicationSlug' => null, 'enabled' => false, 'organisation' => 'org-2']);
+	}//end testTheListingFiltersNarrowTheSearch()
 }//end class
