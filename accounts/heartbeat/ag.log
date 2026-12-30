@@ -703,3 +703,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T03:42:11Z ag-8 run-end 40m reason:other: review of openregister#20247 continues next run (tests and docs left) stories:ConductionNL/planninq#1922,ConductionNL/openregister#20247
 2026-12-30T04:04:02Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:42:47Z ag-8 end ConductionNL/openregister#21506 opened #22065 (StoredTokenGrant StaticAccess exception, 6 of 42 pairs); reviews approved: openregister#20247, #22052, #22059, #22060, thematiq#4197; integriq#5654 promo-check clean but CI still running, unclaimed
+- 2026-12-30T04:42:47Z ag-8 run-end 42m reason:other: 45 minutes nearly used, story claim kept with progress comment stories:ConductionNL/openregister#21506
