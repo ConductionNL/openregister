@@ -189,10 +189,12 @@ final class ReportRelationGroupsTest extends TestCase
         $this->assertSame([['key' => 'Anna', 'value' => 1]], $data);
     }
 
-    public function testAnotherMetricThanCountIsRefused(): void
+    public function testAnotherMetricThanCountWithoutAFieldIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('its metric must be "count"');
+        // Main lets a relation-grouped section sum a plain field of its own objects, so the refusal
+        // wording differs between branches; both name the metric.
+        $this->expectExceptionMessageMatches('/\bmetric\b.*\b(count|field)\b/');
 
         $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'sum']));
     }
