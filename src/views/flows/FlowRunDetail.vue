@@ -566,9 +566,14 @@
 									>
 									<router-link
 										v-if="objectRoute(object)"
-										class="mono"
+										:class="{
+											mono: !objectTitles[object.objectUuid],
+										}"
 										:to="objectRoute(object)">
-										{{ object.objectUuid }}
+										{{
+											objectTitles[object.objectUuid]
+											|| object.objectUuid
+										}}
 									</router-link>
 									<span v-else class="mono">{{
 										object.objectUuid
@@ -621,6 +626,7 @@ import { generateUrl } from '@nextcloud/router'
 import PlayCircleOutline from 'vue-material-design-icons/PlayCircleOutline.vue'
 import FlowRunItems from './FlowRunItems.vue'
 import FlowRunSubSteps from './FlowRunSubSteps.vue'
+import { objectName } from '../../modals/object/objectName.js'
 import { pageShellComponents } from '../pageShell.js'
 import {
 	catalogNames,
@@ -644,6 +650,11 @@ import {
 } from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
 import { anySubStepFailed, subStepsByNode } from './flowRunSubSteps.js'
+
+/**
+ * The most changed objects whose titles the run page reads.
+ */
+const OBJECT_TITLE_LIMIT = 25
 
 /**
  * The failure alert's title for the step a run stopped at: with its position
@@ -716,6 +727,7 @@ export default {
 			tasks: [],
 			childRuns: [],
 			placeNames: { registers: {}, schemas: {} },
+			objectTitles: {},
 			flowNames: {},
 			parentFlowName: '',
 			activeTab: 'steps',
@@ -1031,7 +1043,11 @@ export default {
 				return
 			}
 			this.showRunPanels(await this.fetchRunPanels(this.run?.flowId))
-			await Promise.all([this.readRelatedRuns(), this.readPlaceNames()])
+			await Promise.all([
+				this.readRelatedRuns(),
+				this.readPlaceNames(),
+				this.readObjectTitles(),
+			])
 			this.loading = false
 		},
 
@@ -1214,6 +1230,48 @@ export default {
 				read('schemas', ids('schema')),
 			])
 			this.placeNames = { registers, schemas }
+		},
+
+		/**
+		 * Read the titles of the objects the run changed, so each row reads by
+		 * its title rather than its uuid. Deleted objects are not read, and
+		 * at most OBJECT_TITLE_LIMIT objects are, so a large sync does not
+		 * fire hundreds of requests; the rest keep their uuid. An object the
+		 * viewer may not read keeps its uuid too.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<void>}
+		 */
+		async readObjectTitles() {
+			const seen = new Set()
+			const wanted = splitReads(this.changed)
+				.changed.flatMap((group) => group.objects)
+				.filter((object) => {
+					const route = this.objectRoute(object)
+					if (
+						!route
+						|| object.action === 'delete'
+						|| seen.has(object.objectUuid)
+					) {
+						return false
+					}
+					seen.add(object.objectUuid)
+					return true
+				})
+				.slice(0, OBJECT_TITLE_LIMIT)
+			const titles = {}
+			await Promise.all(
+				wanted.map(async (object) => {
+					const answer = await this.quietGet(
+						`/apps/openregister/api/objects/${encodeURIComponent(object.register)}/${encodeURIComponent(object.schema)}/${encodeURIComponent(object.objectUuid)}`,
+					)
+					const title = answer ? objectName(answer) : null
+					if (title && String(title) !== String(object.objectUuid)) {
+						titles[object.objectUuid] = String(title)
+					}
+				}),
+			)
+			this.objectTitles = titles
 		},
 
 		/**

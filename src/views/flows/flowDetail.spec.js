@@ -516,6 +516,68 @@ describe('the run page', () => {
 		expect(vm.parentFlowName).toBe('')
 	})
 
+	it('reads the titles of the objects it changed, but not of deleted or read ones', async () => {
+		serve(FAILED_RUN)
+		const served = axios.get.getMockImplementation()
+		const asked = []
+		axios.get.mockImplementation((url, options) => {
+			if (url.endsWith('/objects')) {
+				return Promise.resolve({
+					data: {
+						nodes: [
+							{
+								node: 'write',
+								objects: [
+									{
+										action: 'update',
+										register: 37,
+										schema: 529,
+										objectUuid: 'o-1',
+									},
+									{
+										action: 'delete',
+										register: 37,
+										schema: 529,
+										objectUuid: 'o-2',
+									},
+									{
+										action: 'read',
+										register: 37,
+										schema: 529,
+										objectUuid: 'o-3',
+									},
+									{
+										action: 'create',
+										register: 37,
+										schema: 529,
+										objectUuid: 'o-4',
+									},
+								],
+							},
+						],
+					},
+				})
+			}
+			if (url.startsWith('/apps/openregister/api/objects/')) {
+				asked.push(url)
+				if (url.endsWith('/o-1')) {
+					return Promise.resolve({
+						data: { '@self': { name: 'PROJ-12 Login fails' } },
+					})
+				}
+				return Promise.reject(new Error('forbidden'))
+			}
+			return served(url, options)
+		})
+		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })
+		await vm.load()
+		expect(asked).toEqual([
+			'/apps/openregister/api/objects/37/529/o-1',
+			'/apps/openregister/api/objects/37/529/o-4',
+		])
+		expect(vm.objectTitles).toEqual({ 'o-1': 'PROJ-12 Login fails' })
+	})
+
 	it('titles the browser tab after the run and the flow', async () => {
 		serve(FAILED_RUN)
 		const vm = makeVm(FlowRunDetail, { uuid: 'run-1' })

@@ -62,6 +62,7 @@ exports[`FlowRunDetail.load goes on with an empty run answer 1`] = `
   "names": {
     "n.a": "Node A",
   },
+  "objectTitles": {},
   "parentFlowName": "",
   "placeNames": {
     "registers": {},
@@ -89,6 +90,7 @@ exports[`FlowRunDetail.load leaves the panels empty when only the run can be rea
   "flowNames": {},
   "loading": false,
   "names": {},
+  "objectTitles": {},
   "parentFlowName": "",
   "placeNames": {
     "registers": {},
@@ -126,6 +128,7 @@ exports[`FlowRunDetail.load reads the run, then its flow, versions, catalog, obj
   "names": {
     "n.a": "Node A",
   },
+  "objectTitles": {},
   "parentFlowName": "",
   "placeNames": {
     "registers": {},
@@ -209,6 +212,7 @@ exports[`FlowRunDetail.load skips the flow and versions for a run without a flow
   "names": {
     "n.a": "Node A",
   },
+  "objectTitles": {},
   "parentFlowName": "",
   "placeNames": {
     "registers": {},
