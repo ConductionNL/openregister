@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectUpdateRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,17 +35,16 @@ use RuntimeException;
 
 /**
  * The create path, the update path and the image reset.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectUpdateRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectUpdateRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectFilePropertiesStoreTest extends TestCase {
 
 	/**

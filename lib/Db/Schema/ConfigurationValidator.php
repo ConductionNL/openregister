@@ -20,7 +20,6 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Exception\ObjectSourceQueryRefusedException;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard;
@@ -72,13 +71,13 @@ final class ConfigurationValidator {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null                                 $properties    The schema's declared properties, which a write-only path must be rooted at.
-	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 * @param array|null             $properties The schema's declared properties, which a write-only path must be rooted at.
+	 * @param DeclarationChecks|null $checks     The calendar date and shacl slice body checks, when bound.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
-		$this->entries = new ConfigurationEntryRules(properties: $properties, calendarDates: $calendarDates);
+	public function __construct(?array $properties, ?DeclarationChecks $checks=null) {
+		$this->entries = new ConfigurationEntryRules(properties: $properties, checks: $checks);
 		$this->vocabulary = new AnnotationVocabulary();
 	}//end __construct()
 
@@ -265,6 +264,10 @@ final class ConfigurationValidator {
 	 * 400s and an app import aborts rather than silently shipping
 	 * an unprotected schema.
 	 *
+	 * A REFUSED SHACL BLOCK FAILS THE SAVE TOO (shacl-validation design 3.3):
+	 * dropped, a schema that carried shapes would save as one without them
+	 * and stop validating with nobody told. Its 422 names the key.
+	 *
 	 * A DECLARED DATE KIND IS EXEMPT FOR THE SAME REASON, INVERTED.
 	 *
 	 * Dropping `calendarProvider` as a whole is a safe degradation:
@@ -283,7 +286,10 @@ final class ConfigurationValidator {
 	 * @return void
 	 */
 	private function failWholeSaveOn(int|string $key, InvalidArgumentException $refusal): void {
-		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION || $refusal instanceof CalendarDateKindException) {
+		if ((string)$key === Schema::WRITEONLY_PATHS_ANNOTATION
+			|| $refusal instanceof CalendarDateKindException
+			|| $refusal instanceof ShaclConfigurationException
+		) {
 			throw $refusal;
 		}
 	}//end failWholeSaveOn()

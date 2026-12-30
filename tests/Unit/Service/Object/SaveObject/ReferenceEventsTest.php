@@ -23,16 +23,18 @@ use OCA\OpenRegister\Event\ReferenceValidationFailedEvent;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Which event each outcome raises, what it carries, and that a failing dispatch never fails the save.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses \OCA\OpenRegister\Event\AbstractReferenceValidationEvent
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractReferenceValidationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck::class)]
 class ReferenceEventsTest extends TestCase {
 
 	/**
