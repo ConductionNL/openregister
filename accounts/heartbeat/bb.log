@@ -2449,5 +2449,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T08:14:32Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21767,ConductionNL/openregister#22120,ConductionNL/learniq#4284,ConductionNL/keepiq#3056,ConductionNL/dossiq#10905,ConductionNL/openregister#20943
 2026-12-30T08:19:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:25:18Z bb-4 run-end 27m reason:other: claimable work used, five refactor slices and one coverage slice opened; stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
-- 2026-12-30T08:29:28Z bb-4 run-end 26m reason:context-full stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
+- 2026-12-30T08:29:28Z bb-4 run-end 26m reason:other: ended at 26m, before the 45 minute target, after the slices I could claim stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
 2026-12-30T08:25:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
