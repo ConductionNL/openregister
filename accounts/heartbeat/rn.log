@@ -2044,3 +2044,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T11:16:17Z rn-6 run-end 27m reason:other: slow tooling, one slice done stories:ConductionNL/openregister#22278
 2026-12-30T11:20:55Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:23:02Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:35:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:39:34Z rn-1 run-end 12m reason:other: GitHub Actions billing failure (jobs not starting org-wide) reported to Ruben by push; review queue empty, no story started stories:none
