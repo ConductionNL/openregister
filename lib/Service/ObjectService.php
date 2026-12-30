@@ -3557,21 +3557,32 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function knownRowFor(SaveAccessRequest $request, ?ObjectEntityInterface $known): ?ObjectEntity
     {
-        if ($known instanceof ObjectEntity === false) {
-            return null;
-        }
-
-        // Only a scoped save: its own lookup is scoped, as the caller's read was.
-        if ($request->rbac === false || $request->multitenancy === false) {
-            return null;
-        }
-
-        if ($this->holdsRow(row: $known, uuid: $request->uuid) === true) {
+        if ($known instanceof ObjectEntity && $this->holdsRow(row: $known, request: $request) === true) {
             return $known;
         }
 
         return null;
     }//end knownRowFor()
+
+    /**
+     * Whether the save may reuse the row the caller passed: a scoped save of that row.
+     *
+     * @param ObjectEntity      $row     The row the caller passed.
+     * @param SaveAccessRequest $request What the save asks for.
+     *
+     * @return bool True when the save may reuse the row.
+     *
+     * @spec exclude Private step of saveObject(); see knownRowFor().
+     */
+    private function holdsRow(ObjectEntity $row, SaveAccessRequest $request): bool
+    {
+        // Only a scoped save: its own lookup is scoped, as the caller's read was.
+        if ($request->rbac === false || $request->multitenancy === false) {
+            return false;
+        }
+
+        return $this->namesRow(row: $row, uuid: $request->uuid);
+    }//end holdsRow()
 
     /**
      * Whether a row is the stored row of this uuid in the register and schema the save runs in.
@@ -3583,7 +3594,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Private step of saveObject(); see knownRowFor().
      */
-    private function holdsRow(ObjectEntity $row, ?string $uuid): bool
+    private function namesRow(ObjectEntity $row, ?string $uuid): bool
     {
         $context = [(string) $this->currentRegister?->getId(), (string) $this->currentSchema?->getId()];
 
@@ -3592,7 +3603,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             && $this->currentSchema?->getObjectSource() === null
             && $row->getUuid() === $uuid
             && [(string) $row->getRegister(), (string) $row->getSchema()] === $context;
-    }//end holdsRow()
+    }//end namesRow()
 
     /**
      * Refuse an update of a row of another organisation that no marked update rule allows.
