@@ -55,7 +55,7 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return INotificationManager
 	 */
 	private function bell(): INotificationManager {
-		$bell = $this->createMock(INotificationManager::class);
+		$bell = $this->createMock(originalClassName: INotificationManager::class);
 		$bell->method('createNotification')->willReturnCallback(fn () => $this->recordingNotification());
 		$bell->method('markProcessed')->willReturnCallback(
 			function (INotification $notification): void {
@@ -72,7 +72,7 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return INotification
 	 */
 	private function recordingNotification(): INotification {
-		$notification = $this->createMock(INotification::class);
+		$notification = $this->createMock(originalClassName: INotification::class);
 		$keys         = new ArrayObject([null, null, null, null]);
 		$this->keys[spl_object_id($notification)] = $keys;
 		$notification->method('setApp')->willReturnCallback(
@@ -120,11 +120,11 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingAnObjectDismissesItsNotificationsForEveryUser(): void {
-		$listener = new ObjectNotificationDismissListener($this->bell(), new NullLogger());
-		$listener->handle(new ObjectDeletedEvent($this->object('melding-5')));
+		$listener = new ObjectNotificationDismissListener(bell: $this->bell(), logger: new NullLogger());
+		$listener->handle(event: new ObjectDeletedEvent(object: $this->object(uuid: 'melding-5')));
 
 		// One call, keyed on this object only, without a user so every user's bell is cleared.
-		$this->assertSame([['openregister', 'object', 'melding-5', null]], $this->processed);
+		$this->assertSame(expected: [['openregister', 'object', 'melding-5', null]], actual: $this->processed);
 	}//end testDeletingAnObjectDismissesItsNotificationsForEveryUser()
 
 	/**
@@ -133,10 +133,10 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASoftDeleteDismissesToo(): void {
-		$listener = new ObjectNotificationDismissListener($this->bell(), new NullLogger());
-		$listener->handle((new ObjectDeletedEvent($this->object('melding-6')))->asSoft());
+		$listener = new ObjectNotificationDismissListener(bell: $this->bell(), logger: new NullLogger());
+		$listener->handle(event: (new ObjectDeletedEvent(object: $this->object(uuid: 'melding-6')))->asSoft());
 
-		$this->assertSame([['openregister', 'object', 'melding-6', null]], $this->processed);
+		$this->assertSame(expected: [['openregister', 'object', 'melding-6', null]], actual: $this->processed);
 	}//end testASoftDeleteDismissesToo()
 
 	/**
@@ -145,11 +145,11 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachDeleteTouchesOnlyItsOwnObject(): void {
-		$listener = new ObjectNotificationDismissListener($this->bell(), new NullLogger());
-		$listener->handle(new ObjectDeletedEvent($this->object('melding-5')));
-		$listener->handle(new ObjectDeletedEvent($this->object('melding-7')));
+		$listener = new ObjectNotificationDismissListener(bell: $this->bell(), logger: new NullLogger());
+		$listener->handle(event: new ObjectDeletedEvent(object: $this->object(uuid: 'melding-5')));
+		$listener->handle(event: new ObjectDeletedEvent(object: $this->object(uuid: 'melding-7')));
 
-		$this->assertSame(['melding-5', 'melding-7'], array_column($this->processed, 2));
+		$this->assertSame(expected: ['melding-5', 'melding-7'], actual: array_column($this->processed, 2));
 	}//end testEachDeleteTouchesOnlyItsOwnObject()
 
 	/**
@@ -158,11 +158,11 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresOtherEventsAndObjectsWithoutUuid(): void {
-		$listener = new ObjectNotificationDismissListener($this->bell(), new NullLogger());
-		$listener->handle(new Event());
-		$listener->handle(new ObjectDeletedEvent($this->object(null)));
+		$listener = new ObjectNotificationDismissListener(bell: $this->bell(), logger: new NullLogger());
+		$listener->handle(event: new Event());
+		$listener->handle(event: new ObjectDeletedEvent(object: $this->object(uuid: null)));
 
-		$this->assertSame([], $this->processed);
+		$this->assertSame(expected: [], actual: $this->processed);
 	}//end testIgnoresOtherEventsAndObjectsWithoutUuid()
 
 	/**
@@ -171,11 +171,11 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingBellDoesNotThrow(): void {
-		$bell = $this->createMock(INotificationManager::class);
+		$bell = $this->createMock(originalClassName: INotificationManager::class);
 		$bell->method('createNotification')->willReturnCallback(fn () => $this->recordingNotification());
 		$bell->expects($this->once())->method('markProcessed')->willThrowException(new RuntimeException('db down'));
 
-		$listener = new ObjectNotificationDismissListener($bell, new NullLogger());
-		$listener->handle(new ObjectDeletedEvent($this->object('melding-5')));
+		$listener = new ObjectNotificationDismissListener(bell: $bell, logger: new NullLogger());
+		$listener->handle(event: new ObjectDeletedEvent(object: $this->object(uuid: 'melding-5')));
 	}//end testAFailingBellDoesNotThrow()
 }//end class
