@@ -1825,3 +1825,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T19:06:00Z jc-1 run-end 40m reason:other: time used, queue empty after reviews stories:ConductionNL/nextcloud-vue#3858,ConductionNL/nextcloud-vue#3838,ConductionNL/launchpad#5318
 2026-12-30T19:07:55Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:15:56Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:30:50Z jc-6 run-end 45m reason:other: three openregister modularity PRs reviewed (#22075 approved, #22085 and #22113 conflicts fixed and handed back) stories:ConductionNL/openregister#22075,#22085,#22113
