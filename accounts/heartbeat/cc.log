@@ -1610,5 +1610,18 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T01:31:12Z cc-5 run-end 33m reason:other: review queue emptied by competing claims, then built a story slice and reviewed again; stopped at the check-in point stories:ConductionNL/opencatalogi#3935,ConductionNL/portaliq#5380
 - 2026-12-30T01:22:08Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:31:17Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:03:20Z cc-7 end reviews: approved stackiq#3675 stackiq#3672 openregister#21929 thematiq#4175; fixed conflicts openregister#19707 launchpad#5201; changes launchpad#5205 (superseded); openregister#21795 conflict merged (033544d9) but review post refused by auto mode, unclaimed
+- 2026-12-30T02:03:20Z cc-7 run-end 45m reason:other: 45 minutes used (review and conflict queue) stories:none
+- 2026-12-30T01:48:14Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:02:39Z cc-2 end ConductionNL/openregister#21761 review not posted (auto mode refused post), unclaimed; approved stackiq#3665, thematiq#4176, shillinq#4887
+- 2026-12-30T02:02:39Z cc-2 run-end 28m reason:other: auto mode refused a review post stories:ConductionNL/stackiq#3665,ConductionNL/thematiq#4176,ConductionNL/shillinq#4887
+2026-12-30T02:02:12Z cc-8 end ConductionNL/portaliq#5380 recipients line pushed on feature/5380/recipients-line, render and PR next
+- 2026-12-30T02:02:12Z cc-8 run-end 43m reason:other: 45-minute budget used (6 reviews: stackiq#3673, thematiq#4175, humaniq#2097, launchpad#5184, integriq#5630, openregister#21940) stories:ConductionNL/portaliq#5380
+2026-12-30T01:41:25Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:00:37Z cc-1 end ConductionNL/portaliq#5380 progress comment (remaining gaps listed)
+2026-12-30T02:00:37Z cc-1 run-end 38m reason:other: review queue mostly claimed by siblings; 3 conflict reviews handed back (launchpad#5206, thematiq#4152, openregister#21224), 1 story progress comment stories:ConductionNL/portaliq#5380
 2026-12-30T01:54:37Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:17:51Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:21:51Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
