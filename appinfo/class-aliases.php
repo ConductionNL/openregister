@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 71680,
+	'jsonSize' => 72106,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -399,6 +399,8 @@ return [
 		'OCA\\OpenRegister\\Service\\Credential\\CredentialMint' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface', 'eager' => false, 'service' => true],
 	],
 ];

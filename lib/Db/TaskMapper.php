@@ -357,6 +357,7 @@ class TaskMapper extends QBMapper implements TaskMapperInterface {
 	 *
 	 * @spec openspec/changes/late-answer-reopens-expired-task/specs/task-expiry-and-outcomes/spec.md
 	 */
+	#[\Override]
 	public function reopenIfExpired(Task $task): bool {
 		$id = $task->getId();
 		if ($id === null) {
