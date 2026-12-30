@@ -29,12 +29,14 @@ use OCA\OpenRegister\Service\Survivorship\TierResolutionRun;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolverInterface;
 use OCA\OpenRegister\Service\Survivorship\TrustTuple;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SurvivorshipTrustLookup::tierOf asks the resolver for a tuple at the lookup's own instant and rows.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTuple::class)]
 final class SurvivorshipTrustLookupTest extends TestCase {
 
 	public function testTierOfAsksTheResolverWithTheLookupsInstantAndRows(): void {

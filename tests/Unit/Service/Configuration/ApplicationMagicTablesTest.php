@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableLifecycleInterface;
 use OCA\OpenRegister\Service\Configuration\ApplicationMagicTables;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -32,6 +33,8 @@ use stdClass;
  * Each imported schema gets its magic table; a failed one is logged and the rest still run.
  */
 #[CoversClass(ApplicationMagicTables::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ApplicationMagicTablesTest extends TestCase {
 
 	/**

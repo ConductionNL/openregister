@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -42,9 +43,7 @@ final class MagicSearchHandlerArrayContainsTest extends TestCase {
 		];
 	}//end filters()
 
-	/**
-	 * @dataProvider filters
-	 */
+	#[DataProvider('filters')]
 	public function testTheConditionContainsAnyOfTheValues(mixed $value, string $postgres, string $mysql): void {
 		self::assertSame(expected: $postgres, actual: self::condition(value: $value, isPostgres: true));
 		self::assertSame(expected: $mysql, actual: self::condition(value: $value, isPostgres: false));
