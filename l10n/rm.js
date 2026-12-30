@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Vegn exequida sco l'administratur annunzià, en l'organisaziun activa. Mo leger. Maximalmain 1000 lingias e 30 secundas. Mintga execuziun vegn registrada.",
     "Runs it started" : "Execuziuns ch'ella ha lantschà",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Exequescha las reglas survart senza memorisar, uschè ch'ei pudais leger las datas avant ch'ei vus impegnais.",
+    "Runs this week" : "Execuziuns questa emna",
     "Safety surface" : "Surfatscha da segirezza",
     "Sample object (JSON)" : "Object d'exempel (JSON)",
     "Sample object, as JSON" : "Object d'exempel, sco JSON",

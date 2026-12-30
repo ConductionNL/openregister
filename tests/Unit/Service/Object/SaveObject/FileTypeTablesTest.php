@@ -55,7 +55,7 @@ class FileTypeTablesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReaderUsesTheMap(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$reader = new FileInputReader(log: new FilePropertyLog(logger: $logger));
 
 		$docx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';

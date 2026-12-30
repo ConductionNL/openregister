@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "A bejelentkezett rendszergazdaként fut, az aktív szervezetben. Csak olvasás. Legfeljebb 1000 sor és 30 másodperc. Minden futtatás naplózásra kerül.",
     "Runs it started" : "Az általa indított futtatások",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Lefuttatja a fenti szabályokat mentés nélkül, hogy elolvashassa a dátumokat, mielőtt véglegesíti őket.",
+    "Runs this week" : "Futtatások ezen a héten",
     "Safety surface" : "Biztonsági burkolat",
     "Sample object (JSON)" : "Mintaobjektum (JSON)",
     "Sample object, as JSON" : "Mintaobjektum, JSON formátumban",

@@ -65,7 +65,7 @@ final class CredentialPartsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->services = (new ReflectionClass(objectOrClass: CredentialControllerServices::class))->newInstanceWithoutConstructor();
-		$this->request  = $this->createMock(originalClassName: IRequest::class);
+		$this->request  = $this->createMock(type: IRequest::class);
 	}//end setUp()
 
 	/**

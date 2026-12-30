@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Ekzekutohet si administratori i identifikuar, në organizatën aktive. Vetëm lexim. Jo më shumë se 1000 rreshta dhe 30 sekonda. Çdo ekzekutim regjistrohet.",
     "Runs it started" : "Ekzekutimet që nisi",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Ekzekuton rregullat e mësipërme pa ruajtur, që të mund t'i lexoni datat para se t'u përkushtoheni.",
+    "Runs this week" : "Ekzekutimet këtë javë",
     "Safety surface" : "Sipërfaqja e sigurisë",
     "Sample object (JSON)" : "Objekt shembull (JSON)",
     "Sample object, as JSON" : "Objekt mostër, si JSON",

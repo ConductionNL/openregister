@@ -155,7 +155,7 @@ class PdfTextLayerWordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPageThatFailsWhileReadHasNoWords(): void {
-		$page = $this->createMock(originalClassName: Page::class);
+		$page = $this->createMock(type: Page::class);
 		$page->method('getDetails')->willThrowException(new RuntimeException('broken page dictionary'));
 
 		$scanPageWords = new ReflectionMethod(PdfTextLayerWords::class, 'scanPageWords');

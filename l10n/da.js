@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Kører som den indloggede administrator i den aktive organisation. Kun læsning. Højst 1.000 rækker og 30 sekunder. Hver kørsel registreres.",
     "Runs it started" : "Kørsler, den startede",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Kører reglerne ovenfor uden at gemme, så du kan læse datoerne, før du binder dig til dem.",
+    "Runs this week" : "Kørsler denne uge",
     "Safety surface" : "Faldunderlag",
     "Sample object (JSON)" : "Eksempelobjekt (JSON)",
     "Sample object, as JSON" : "Eksempelobjekt, som JSON",

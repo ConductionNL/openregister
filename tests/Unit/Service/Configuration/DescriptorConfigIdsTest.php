@@ -74,7 +74,7 @@ class DescriptorConfigIdsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('descriptors')]
-	public function testTheFileMapsToItsOwnId(string $file, string $id): void {
+	public function testTheFileMapsToItsOwnId(string $file, string $id, string $class): void {
 		$this->assertSame($id, DescriptorConfigIds::forFile(appId: 'openregister', file: $file));
 		$this->assertSame($id, DescriptorConfigIds::BY_FILE[$file]);
 		$this->assertSame('fixtureapp', DescriptorConfigIds::forFile(appId: 'fixtureapp', file: $file));

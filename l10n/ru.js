@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Выполняется от имени вошедшего администратора в активной организации. Только чтение. Не более 1000 строк и 30 секунд. Каждый запуск записывается.",
     "Runs it started" : "Запуски, которые он начал",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Выполняет правила выше без сохранения, чтобы вы могли прочитать даты, прежде чем зафиксировать их.",
+    "Runs this week" : "Запуски за эту неделю",
     "Safety surface" : "Безопасное покрытие",
     "Sample object (JSON)" : "Пример объекта (JSON)",
     "Sample object, as JSON" : "Пример объекта в формате JSON",
