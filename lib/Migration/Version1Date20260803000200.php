@@ -47,6 +47,7 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use DateTime;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -470,15 +471,15 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * @param IQueryBuilder        $qb  The insert being built.
 	 * @param array<string, mixed> $row The legacy row.
 	 *
-	 * @return array<string, string> Column name to named parameter.
+	 * @return array<string, IParameter> Column name to named parameter.
 	 */
 	private function copiedValues(IQueryBuilder $qb, array $row): array {
 		$text = array_map(
-			fn (string $column): string => $qb->createNamedParameter($this->str(value: ($row[$column] ?? null))),
+			fn (string $column): IParameter => $qb->createNamedParameter($this->str(value: ($row[$column] ?? null))),
 			self::COPIED_TEXT_COLUMNS
 		);
 		$json = array_map(
-			fn (string $column): string => $qb->createNamedParameter($this->json(value: ($row[$column] ?? null))),
+			fn (string $column): IParameter => $qb->createNamedParameter($this->json(value: ($row[$column] ?? null))),
 			self::COPIED_JSON_COLUMNS
 		);
 
