@@ -21,6 +21,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,22 +33,21 @@ use Throwable;
  *
  * Every combination's verdict, condition-matcher calls and warnings feed one hash per block, action and group.
  * The recording was made on the code before hasGroupPermission() was split.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses   \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/../../../fixtures/permission-handler/group-rules-golden.json';

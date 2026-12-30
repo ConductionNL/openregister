@@ -13,16 +13,17 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Object\SchemaReadCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SchemaReadCheck answers the Kernel schema read port with the permission check's read verdict.
- *
- * @covers \OCA\OpenRegister\Service\Object\SchemaReadCheck
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SchemaReadCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaReadCheckTest extends TestCase {
 
 	public function testAnAllowedReadIsTheSameHasPermissionCall(): void {

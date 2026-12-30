@@ -19,6 +19,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -27,13 +29,12 @@ use RuntimeException;
  * Pins how RelationCascadeHandler resolves schema and register references (id,
  * UUID, slug, path, URL, query string, failures) and which lookups it runs,
  * against fixtures/relation-cascade-reference-golden.json. UPDATE_GOLDEN=1 rewrites it.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EntityLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EntityLookup::class)]
 class RelationCascadeReferenceResolutionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/relation-cascade-reference-golden.json';
 
