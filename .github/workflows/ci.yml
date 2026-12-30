@@ -19,6 +19,10 @@ on:
   # (quality.yml `scope: auto`).
   release:
     types: [published]
+  # Issue triage lives here behind its own event types (ADR-141 Decision 1):
+  # an `issues` event runs the triage job and nothing else.
+  issues:
+    types: [opened, labeled]
   workflow_dispatch:
     inputs:
       scope:
@@ -26,6 +30,10 @@ on:
         type: choice
         options: [full, diff]
         default: full
+      backlog-existing:
+        description: "Also triage every existing untriaged open issue."
+        type: boolean
+        default: false
   schedule:
     - cron: '46 2 * * 1'
     - cron: '46 23 * * *'
@@ -117,3 +125,16 @@ jobs:
     with:
       app-name: openregister
 
+  # Issue triage: a new or relabelled issue, or a manual run that asks for the
+  # backlog. Assigns nobody: the pool refines triage issues into stories.
+  triage:
+    if: github.event_name == 'issues' || (github.event_name == 'workflow_dispatch' && inputs.backlog-existing)
+    permissions:
+      issues: write
+      contents: read
+    uses: ConductionNL/.github/.github/workflows/issue-triage.yml@9e6be4bf703d79849681d450db3e4b4ba29b3170
+    with:
+      app-name: openregister
+      backlog-existing: ${{ github.event_name == 'workflow_dispatch' && inputs.backlog-existing || false }}
+    secrets:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
