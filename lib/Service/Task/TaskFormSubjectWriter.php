@@ -75,7 +75,7 @@ final class TaskFormSubjectWriter {
 	 * @throws TaskAccessDeniedException When the object write is not authorized.
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
-	 * @spec openspec/changes/archive/2026-12-07-task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
+	 * @spec openspec/specs/flow-task-forms/spec.md
 	 */
 	public function write(TaskFormSubmission $submission, array|null $form): array {
 		if (self::isFieldForm(form: $form) === false) {
@@ -269,7 +269,7 @@ final class TaskFormSubjectWriter {
 	 */
 	private function transition(TaskSubjectTransition $target, array $data): void {
 		try {
-			TaskSubjectTransitionRun::run(engine: $this->engine, target: $target, data: $data);
+			(new TaskSubjectTransitionRun(engine: $this->engine))->run(target: $target, data: $data);
 		} catch (InvalidTransitionInputException $refused) {
 			// The engine's kind is not recoverable from its declaration here,
 			// so read it off the message the same method wrote.

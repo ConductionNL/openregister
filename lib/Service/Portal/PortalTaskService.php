@@ -215,15 +215,15 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	}//end row()
 
 	/**
-	 * Complete a portal task as the acting subject, storing its uploads on
-	 * the case object first.
+	 * Complete a portal task as the command's subject: authorize, refuse a
+	 * held-back task or the wrong app, validate, store the uploads on the
+	 * case object, then record the completion. In this order and no other.
 	 *
-	 * @param PortalSubject $subject The acting subject.
-	 * @param string $uuid The task uuid.
-	 * @param PortalCompletion $completion What the party submitted: answers, comment, uploads and outcome.
-	 * @param string $viaApp The app completing the task in-process, when it
-	 *                       is the app the task's `completeVia` names; empty
-	 *                       for the portal's own direct completion.
+	 * @param TaskCompletionCommand $command Who completes which task, with what (answers, comment,
+	 *                                       uploads and outcome), and through which app: the app
+	 *                                       completing the task in-process when it is the app the
+	 *                                       task's `completeVia` names, empty for the portal's own
+	 *                                       direct completion.
 	 *
 	 * @return Task The completed task.
 	 *
@@ -238,28 +238,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	#[\Override]
-	public function complete(
-		PortalSubject $subject,
-		string $uuid,
-		PortalCompletion $completion=new PortalCompletion(),
-		string $viaApp = '',
-	): Task {
-		return $this->completeTask(command: new TaskCompletionCommand(subject: $subject, uuid: $uuid, completion: $completion, viaApp: $viaApp));
-	}//end complete()
-
-	/**
-	 * Complete a portal task as the command's subject: authorize, refuse a
-	 * held-back task or the wrong app, validate, store the uploads on the
-	 * case object, then record the completion. In this order and no other.
-	 *
-	 * @param TaskCompletionCommand $command Who completes which task, with what, through which app.
-	 *
-	 * @return Task The completed task.
-	 *
-	 * @throws TaskCompleteViaAppException When the task names another app.
-	 * @throws TaskValidationException When an upload constraint is violated (nothing stored).
-	 */
-	private function completeTask(TaskCompletionCommand $command): Task {
+	public function complete(TaskCompletionCommand $command): Task {
 		// 1. Authorize, and audit a denial, BEFORE any other step. A stranger
 		//    who knows the uuid must not get a validation message, let alone a
 		//    file on somebody else's case.
@@ -286,7 +265,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 			),
 			actor: $command->subject->actor()
 		);
-	}//end completeTask()
+	}//end complete()
 
 	/**
 	 * Refuse a task the matched party may not complete here: one held back
@@ -380,7 +359,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 		foreach ($scanned as $upload) {
 			$stored = $this->files->addFile(target: self::caseTarget(task: $task), upload: self::portalUpload(task: $task, upload: $upload));
 			$check->record(fileId: (int)$stored->getId(), verdict: $upload['verdict']);
-			$references[] = $this->finishUpload(task: $task, upload: $upload, stored: $stored);
+			$references[] = $this->finishUpload(task: $task, upload: $upload + ['stored' => $stored]);
 		}
 
 		return $references;
@@ -430,13 +409,13 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	/**
 	 * Release a stored upload's content, log it and return the reference the completion carries.
 	 *
-	 * @param Task                                                                $task   The task.
-	 * @param array{name: string, content: mixed, verdict: array<string, mixed>} $upload The scanned upload.
-	 * @param File                                                                $stored The stored file.
+	 * @param Task                                                                              $task   The task.
+	 * @param array{name: string, content: mixed, verdict: array<string, mixed>, stored: File} $upload The scanned upload and the file it was stored as.
 	 *
 	 * @return array<string, mixed> The reference.
 	 */
-	private function finishUpload(Task $task, array $upload, File $stored): array {
+	private function finishUpload(Task $task, array $upload): array {
+		$stored = $upload['stored'];
 		if (is_resource($upload['content']) === true) {
 			fclose($upload['content']);
 		}

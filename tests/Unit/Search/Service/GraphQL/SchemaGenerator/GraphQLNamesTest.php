@@ -19,12 +19,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL\SchemaGenerator;
 
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames::class)]
 class GraphQLNamesTest extends TestCase {
 
 	public static function plurals(): array {
