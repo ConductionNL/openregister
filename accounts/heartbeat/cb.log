@@ -1486,3 +1486,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:44:50Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:50:04Z cb-2 end ConductionNL/decidiq#3477 checked CompetenceConfirmationGuard entries, false positives, nothing changed
+- 2026-12-30T10:50:04Z cb-2 run-end 15m reason:other: queue empty, no vendor install in sandbox for psalm; only one baseline slice checked stories:ConductionNL/decidiq#3477
