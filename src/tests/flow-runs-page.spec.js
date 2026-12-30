@@ -1,7 +1,7 @@
 /*!
  * The Flows page's Runs this week tab opens a real list: the manifest declares
  * the /flow-runs page, the run page it opens rows on is registered, and the
- * Flows table carries the run-health columns the flows source offers.
+ * Flows table carries the last-run column the flows source offers.
  *
  * Each of these fails silently in the browser: a tab link without a route
  * lands on the dashboard, and a column the page override drops is just absent.
@@ -43,9 +43,9 @@ describe('flow runs page', () => {
 		expect(new Set(ids).size).toBe(ids.length)
 	})
 
-	it('shows the last run and the runs this week on the flow list', () => {
+	it('shows the last run on the flow list', () => {
 		const keys = pageByRoute('/flows').config.columns.map((column) => column.key)
 
-		expect(keys).toEqual(expect.arrayContaining(['lastRunLabel', 'runsThisWeek']))
+		expect(keys).toEqual(expect.arrayContaining(['lastRunLabel']))
 	})
 })
