@@ -1629,3 +1629,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T16:46:48Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:52:11Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:26:42Z cb-2 end ConductionNL/thematiq#4258,#4263,#4255,#4260,#4262 learniq#4374 buildiq#2922 pipelinq#6663 portaliq#5967 reviewed and approved (8 reviews); priority promotions held by other workers or red (humaniq#2196 new red gate 122, released)
+- 2026-12-30T17:26:42Z cb-2 run-end 40m reason:other: review queue worked (9 approvals), no time left for a build story stories:ConductionNL/thematiq#4258,ConductionNL/thematiq#4263,ConductionNL/thematiq#4255,ConductionNL/thematiq#4260,ConductionNL/thematiq#4262,ConductionNL/learniq#4374,ConductionNL/buildiq#2922,ConductionNL/pipelinq#6663,ConductionNL/portaliq#5967
