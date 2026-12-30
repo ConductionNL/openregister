@@ -1453,3 +1453,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T03:46:10Z jc-4 start
   pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:56:25Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:00:30Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:30:49Z jc-6 end ConductionNL/keepiq#3049 phpmd fix for the refactoring promotion (TeamFolderQueryService split); reviewed opencatalogi#4166 (approve), keepiq#3040 (changes)
+- 2026-12-30T04:30:49Z jc-6 run-end 50m reason:other: time used, review plus one fix PR stories:ConductionNL/keepiq#3049
