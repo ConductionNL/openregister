@@ -1747,3 +1747,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T07:08:25Z cc-2 end reviews: thematiq#4207 APPROVE, decidiq#3581 APPROVE
 - 2026-12-30T07:08:25Z cc-2 run-end 33m reason:other: review claims lost to siblings, coverage candidates already tested, #3756 waits on unmerged PRs stories:ConductionNL/nextcloud-vue#3756
 2026-12-30T07:23:16Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:30:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
