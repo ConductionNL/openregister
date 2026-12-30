@@ -32,7 +32,7 @@ final class DeletedFacetTallyTest extends TestCase
 	}//end object()
 
 	public function testEachRegisterAndSchemaIsCountedMostCommonFirst(): void {
-		$tally = DeletedFacetTally::of(objects: [
+		$tally = (new DeletedFacetTally())->of(objects: [
 			self::object('2', '9'),
 			self::object('5', '9'),
 			self::object('5', '7'),
@@ -44,7 +44,7 @@ final class DeletedFacetTallyTest extends TestCase
 	}//end testEachRegisterAndSchemaIsCountedMostCommonFirst()
 
 	public function testEqualCountsAreOrderedByValueAndEmptyIdsAreLeftOut(): void {
-		$tally = DeletedFacetTally::of(objects: [self::object('b', null), self::object('a', ''), self::object(null, 'x')]);
+		$tally = (new DeletedFacetTally())->of(objects: [self::object('b', null), self::object('a', ''), self::object(null, 'x')]);
 
 		$this->assertSame([['value' => 'a', 'count' => 1], ['value' => 'b', 'count' => 1]], $tally['register']);
 		$this->assertSame([['value' => 'x', 'count' => 1]], $tally['schema']);
@@ -60,12 +60,12 @@ final class DeletedFacetTallyTest extends TestCase
 		$unknown = self::object('1', '1');
 		$unknown->setDeleted(['deletedAt' => '2026-10-05T10:00:00+00:00']);
 
-		$tally = DeletedFacetTally::of(objects: [$byBert, $byAnna, $unknown, $alsoAnna]);
+		$tally = (new DeletedFacetTally())->of(objects: [$byBert, $byAnna, $unknown, $alsoAnna]);
 
 		$this->assertSame([['value' => 'anna', 'count' => 2], ['value' => 'bert', 'count' => 1]], $tally['deletedBy']);
 	}//end testEachDeleterIsCountedFromTheMarker()
 
 	public function testAnEmptyWalkHasNoBuckets(): void {
-		$this->assertSame(['register' => [], 'schema' => [], 'deletedBy' => []], DeletedFacetTally::of(objects: []));
+		$this->assertSame(['register' => [], 'schema' => [], 'deletedBy' => []], (new DeletedFacetTally())->of(objects: []));
 	}//end testAnEmptyWalkHasNoBuckets()
 }//end class

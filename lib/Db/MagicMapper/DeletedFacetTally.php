@@ -47,7 +47,7 @@ final class DeletedFacetTally
 	 *
 	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
 	 */
-	public static function of(array $objects): array {
+	public function of(array $objects): array {
 		return [
 			'register'  => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => $object->getRegister(), $objects)),
 			'schema'    => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => $object->getSchema(), $objects)),

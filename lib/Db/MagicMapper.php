@@ -8831,7 +8831,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		return [
 			'objects' => $this->newestFirstPage(items: $items, page: $page),
 			'total'   => count($items),
-			'facets'  => DeletedFacetTally::of(objects: array_column($items, 'entity')),
+			'facets'  => (new DeletedFacetTally())->of(objects: array_column($items, 'entity')),
 		];
 	}//end findDeletedPageAcrossAllMagicTables()
 
