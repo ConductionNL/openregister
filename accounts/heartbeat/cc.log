@@ -2027,6 +2027,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T19:10:33Z cc-8 run-end 40m reason:other: 45-minute run used on reviews stories:none
 2026-12-30T18:40:36Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:20:47Z cc-1 end ConductionNL/openregister#22687 opened PR #22698 (nine files; screenshots still to do); reviewed and approved thematiq#4307, launchpad#5279 and #5301, shillinq#5084/#5085/#5090, larpinq#1694, filinq#3474, humaniq#2160, learniq#4350/#4352/#4353, openregister#22398; merged main into buildiq#2820 (da66f954) but the FIXED review post was refused by the safety check, so it is unclaimed and back in the queue
+- 2026-12-30T19:20:47Z cc-1 run-end 39m reason:other: review queue left only conflicting PRs too big for the minutes left stories:ConductionNL/openregister#22687
 2026-12-30T18:47:51Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:20:48Z cc-2 end reviews: learniq#4392 promo APPROVE, keepiq#3107 #3105 #3108 #3133 APPROVE, hermiq#3083 #3098 APPROVE, integriq#5031 #6006 #6007 APPROVE, integriq#6005 + shillinq#4951 FIXED, openregister#20892 CHANGES (superseded); openregister#22269 given back (post refused); openregister#22340 waits on red PHPUnit/ratchet
