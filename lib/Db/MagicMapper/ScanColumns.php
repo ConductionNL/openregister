@@ -60,6 +60,31 @@ final class ScanColumns {
 	}//end __construct()
 
 	/**
+	 * The schema properties the caller may read that have a column in the table,
+	 * keyed by property name with the column as value. Metadata columns are not
+	 * properties, so an unpivot never turns them into predicates (REQ-SEA-004).
+	 *
+	 * @param ScanSubject $subject The schema and table scanned.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-D.2
+	 */
+	public function visibleProperties(ScanSubject $subject): array {
+		$present  = array_flip(($this->tableColumns)($subject->table->name));
+		$readable = $this->readableColumns(schema: $subject->schema);
+		$visible  = [];
+		foreach (array_keys($subject->schema->getProperties()) as $property) {
+			$column = $this->sanitizeColumnName(name: $property);
+			if (isset($present[$column]) === true && preg_match(self::COLUMN, $column) === 1 && $readable[$column] === true) {
+				$visible[(string) $property] = $column;
+			}
+		}
+
+		return $visible;
+	}//end visibleProperties()
+
+	/**
 	 * The scan's select list, or null when the table has no column it can name.
 	 *
 	 * @param ScanSubject $subject The schema and table scanned.

@@ -118,6 +118,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\QueryTooComplex;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
@@ -130,6 +131,7 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSource;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
+use OCA\OpenRegister\Db\MagicMapper\ScanUnpivot;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -1635,7 +1637,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
 	 *
-	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 * @throws InvalidPlan     When the plan names something the composer refuses.
+	 * @throws QueryTooComplex When an unpivot scan passes the plan's column cap.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
@@ -1643,10 +1646,13 @@ class MagicMapper extends AbstractObjectMapper implements
 		$platform = (string) $this->db->getDatabaseProvider();
 		$resolver = $this->planResolver(platform: $platform);
 		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$columns  = $this->planColumns();
+		$dialect  = new ScanTable(name: '', platform: $platform);
+		$unpivot  = new ScanUnpivot(columns: $columns, dialect: $dialect);
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
-			dialect: new ScanTable(name: '', platform: $platform),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $columns, unpivot: $unpivot),
+			dialect: $dialect,
 			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
 		);
 
