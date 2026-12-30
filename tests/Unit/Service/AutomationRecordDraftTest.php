@@ -26,16 +26,17 @@ use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\AutomationRecordDraft;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins AutomationRecordDraft::of and that AutomationRecordWriter::draft delegates.
- *
- * @covers \OCA\OpenRegister\Service\AutomationRecordDraft
- * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class AutomationRecordDraftTest extends TestCase {
 
 	/**

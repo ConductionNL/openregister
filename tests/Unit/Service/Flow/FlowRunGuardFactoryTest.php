@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunGuard;
 use OCA\OpenRegister\Service\Flow\FlowRunGuardClock;
 use OCA\OpenRegister\Service\Flow\FlowRunGuardFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -37,12 +39,11 @@ use ReflectionProperty;
 /**
  * The flow's own limit wins, else the instance setting, else an hour; a
  * negative value means no time at all rather than forever.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunGuardFactory
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunGuardClock
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardClock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunGuardFactoryTest extends TestCase {
 
 	/**

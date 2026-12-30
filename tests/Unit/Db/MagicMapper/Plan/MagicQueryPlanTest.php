@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,6 +54,14 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\SliceBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Distinct::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Filter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Join::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Minus::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Sort::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Union::class)]
 final class MagicQueryPlanTest extends TestCase {
 
 	/**

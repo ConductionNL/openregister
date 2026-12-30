@@ -57,71 +57,71 @@ use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCA\OpenRegister\Service\Task\TimerOutcome;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerService
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerProjection
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerEvent
- * @covers \OCA\OpenRegister\Db\FlowTimerEventMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Event\FlowTimerFiredEvent
- * @covers \OCA\OpenRegister\Exception\TaskConflictException
- * @covers \OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @covers \OCA\OpenRegister\Db\FlowTimerFire
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @uses \OCA\OpenRegister\Db\FlowTimer\TimerSubject
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationAudience
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage
- * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RungPass
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerDecision
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerExtensionGrant
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuspension
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Service\Task\TimerOutcome
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerSuccession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerDeadlines::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEventMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer\TimerSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RollRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RungTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RungPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerExtensionGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerExtensionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\UnitConversion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TimerOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerSuccession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowTimerServiceTest extends TestCase {
 
 	private InMemoryTimerStore $store;

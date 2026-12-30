@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Whether a presentation config can render on the view's schema.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ViewPresentationRulesTest extends TestCase {
 
 	/**

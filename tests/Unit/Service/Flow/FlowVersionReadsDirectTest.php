@@ -30,20 +30,21 @@ use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see FlowVersionService::versionsOf()}, {@see FlowVersionService::versionOf()} and {@see FlowVersionService::graphOfVersion()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
 final class FlowVersionReadsDirectTest extends TestCase {
 
 	/**

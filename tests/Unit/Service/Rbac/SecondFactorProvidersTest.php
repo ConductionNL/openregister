@@ -25,12 +25,11 @@ use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\SecondFactorProviders
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
 final class SecondFactorProvidersTest extends TestCase {
 
 	/**

@@ -43,24 +43,24 @@ use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Outbound\OutboundHttpClient
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerKeys
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Service\Resilience\OutboundBreaker
- */
+#[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundHttpClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\OutboundBreaker::class)]
 class OutboundHttpClientBreakerTest extends TestCase {
 
 	private const URI = 'https://api.example.test/v1/people/1';

@@ -24,13 +24,17 @@ use OCA\OpenRegister\Db\MagicMapper\MagicBulkBatch;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A bulk batch hands back the table and the clock it was built with.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkBatch
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MagicBulkBatchTest extends TestCase {
 	/**
 	 * The table and the clock come back as given.

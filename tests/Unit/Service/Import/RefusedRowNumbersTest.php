@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\RefusedRowNumbers;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RefusedRowNumbers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RefusedRowNumbers::class)]
 final class RefusedRowNumbersTest extends TestCase {
 	/**
 	 * The four-row CSV of data-import-export::validation-errors-with-partial-success.

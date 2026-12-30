@@ -34,8 +34,6 @@ use Psr\Log\LoggerInterface;
  * Pins the uids and unresolved entries for a corpus of recipient specs that
  * reaches every recipient kind. Expected results live in
  * `fixtures/notification-recipient-resolver-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]

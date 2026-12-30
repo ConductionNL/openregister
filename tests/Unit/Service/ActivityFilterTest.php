@@ -15,11 +15,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ActivityFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ActivityFilter
- */
+#[CoversClass(\OCA\OpenRegister\Service\ActivityFilter::class)]
 class ActivityFilterTest extends TestCase {
 
 	public function testCarriesItsFiltersWithoutACursor(): void {

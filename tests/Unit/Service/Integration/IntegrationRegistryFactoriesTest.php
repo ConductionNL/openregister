@@ -30,13 +30,12 @@ use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCA\OpenRegister\Service\Integration\PropertyReferenceTypeValidator;
 use OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
 final class IntegrationRegistryFactoriesTest extends TestCase {
 
 	public function testRegisterRegistryRegistersTheCoreServicesThenEveryBuiltinProvider(): void {

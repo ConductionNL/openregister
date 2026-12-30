@@ -27,17 +27,17 @@ use OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements;
 use OCA\OpenRegister\Search\Service\Quality\DedupConfig;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Search\Service\Quality\DedupConfig
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DedupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupConfig::class)]
 final class OoxmlTaskConfigAndDedupRunTest extends TestCase {
 
 	private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
 class SchemaListAnswerCacheTest extends TestCase {
 
 	/** @var array<string, mixed> */

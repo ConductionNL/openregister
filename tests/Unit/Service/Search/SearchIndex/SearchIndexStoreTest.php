@@ -30,13 +30,12 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore::class)]
 class SearchIndexStoreTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

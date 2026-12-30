@@ -35,14 +35,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration;
 use OCA\OpenRegister\Service\Schemas\PropertySourceException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `x-openregister-property-source`.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 class PropertySourceDeclarationTest extends TestCase {
 
 	/**

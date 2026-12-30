@@ -37,19 +37,19 @@ use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Db\FlowActivityWindow;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowActivityWindow
- * @uses \OCA\OpenRegister\Db\FlowRunQueueExpiry
- * @uses \OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer
- * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
- * @uses \OCA\OpenRegister\Db\FlowRunViewer
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowActivityWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunQueueExpiry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

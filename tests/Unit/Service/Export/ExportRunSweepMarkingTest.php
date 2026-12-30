@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ExportRunMapper;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,10 +39,9 @@ use RuntimeException;
 
 /**
  * ExportRunRecorder::sweep() marking.
- *
- * @covers \OCA\OpenRegister\Service\Export\ExportRunRecorder
- * @uses \OCA\OpenRegister\Db\ExportRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
 class ExportRunSweepMarkingTest extends TestCase {
 
 	private ExportRunMapper&MockObject $mapper;
