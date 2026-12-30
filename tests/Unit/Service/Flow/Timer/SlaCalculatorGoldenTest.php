@@ -37,40 +37,30 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\UnitConversion;
 use OCA\OpenRegister\Service\Flow\Timer\WalkCollector;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursClock
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WalkCollector
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursFrame
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursWalk
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursFrame
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursWalk
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WalkCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RollRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\UnitConversion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
 class SlaCalculatorGoldenTest extends TestCase {
 
 	/**

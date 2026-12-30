@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -64,11 +66,9 @@ final class TaskNodeHost {
 	}//end timeoutFields()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
 class TaskNodeTraitTest extends TestCase {
 
 	/**
