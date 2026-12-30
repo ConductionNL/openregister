@@ -285,6 +285,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testTheUnionPathNoLongerDropsMetadataFilters
 
 #### Scenario: A null-check does not also compare against the sentinel
+- @e2e exclude query-builder output with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testANullCheckDoesNotAlsoCompareAgainstTheSentinel (`IS NOT NULL` emits only `isNotNull(t._owner)`) and phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testIsNullDoesNotAlsoCompareAgainstTheSentinel
 - **GIVEN** objects that all have an `_owner` value
 - **WHEN** the caller filters with `@self[owner]=IS NOT NULL`
 - **THEN** the system MUST emit only `t._owner IS NOT NULL`
