@@ -47,10 +47,10 @@ class AuditRowAttributionTest extends TestCase
 	public function testRequestContextReturnsTheContextOfTheAskedClass(): void
 	{
 		$context   = new ArrayObject();
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with(ArrayObject::class)->willReturn($context);
 
-		$this->assertSame($context, (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
+		$this->assertSame(expected: $context, actual: (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
 
 	}//end testRequestContextReturnsTheContextOfTheAskedClass()
 
@@ -61,10 +61,10 @@ class AuditRowAttributionTest extends TestCase
 	 */
 	public function testRequestContextIsNullWhenTheContainerThrows(): void
 	{
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no request here'));
 
-		$this->assertNull((new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
+		$this->assertNull(actual: (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
 
 	}//end testRequestContextIsNullWhenTheContainerThrows()
 
@@ -75,10 +75,10 @@ class AuditRowAttributionTest extends TestCase
 	 */
 	public function testRequestContextIsNullWhenTheServiceIsOfAnotherClass(): void
 	{
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn(new stdClass());
 
-		$this->assertNull((new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
+		$this->assertNull(actual: (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
 
 	}//end testRequestContextIsNullWhenTheServiceIsOfAnotherClass()
 
@@ -94,7 +94,7 @@ class AuditRowAttributionTest extends TestCase
 
 		(new AuditRowAttribution())->mergeIntoSummary(auditTrail: $auditTrail, entries: ['replaced' => 'new', 'added' => true]);
 
-		$this->assertSame(['kept' => 1, 'replaced' => 'new', 'added' => true], $auditTrail->getResultSummary());
+		$this->assertSame(expected: ['kept' => 1, 'replaced' => 'new', 'added' => true], actual: $auditTrail->getResultSummary());
 
 	}//end testMergeIntoSummaryKeepsTheKeysItDoesNotName()
 
@@ -109,7 +109,7 @@ class AuditRowAttributionTest extends TestCase
 
 		(new AuditRowAttribution())->mergeIntoSummary(auditTrail: $auditTrail, entries: ['purpose' => 'case-handling']);
 
-		$this->assertSame(['purpose' => 'case-handling'], $auditTrail->getResultSummary());
+		$this->assertSame(expected: ['purpose' => 'case-handling'], actual: $auditTrail->getResultSummary());
 
 	}//end testMergeIntoSummaryStartsASummaryWhenThereIsNone()
 }//end class
