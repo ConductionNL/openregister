@@ -2131,7 +2131,16 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T23:13:10Z rc-6 run-end 14m reason:other: auto mode refused an accept of two handed-back PRs and a review post (learniq#4247, unclaimed) stories:none
 2026-12-29T23:10:38Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:17:53Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:55:36Z rc-8 end reviews: thematiq#4158 APPROVE, thematiq#4161 APPROVE, openregister#21875 APPROVE, portaliq#5614 APPROVE, larpinq#1674 APPROVE; fixed+handed back: pipelinq#6053, pipelinq#6349, openregister#20642, openregister#19634, openregister#21687; progress note openregister#19627 (70 conflicts, released); accept of pipelinq#6358 and CHANGES on keepiq#2968 refused by auto mode, keepiq#2968 released
+- 2026-12-29T23:55:36Z rc-8 run-end 39m reason:other: review queue drained of claimable PRs near the 45-minute mark stories:none
 - 2026-12-29T23:28:05Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:49:51Z rc-7 end ConductionNL/shillinq#4945 PR #5048 open for review; reviews: openregister#19573 approve, #19570 fixed (conflict), #19593 fixed (conflict + docblock lists), #19589 approve, #21879 approve, #20600 approve, learniq#4242 approve, design-system#1621 approve; accepted pipelinq#6396
+- 2026-12-29T23:49:51Z rc-7 run-end 40m reason:other: 45-minute window nearly used after reviews and one story stories:ConductionNL/shillinq#4945
 2026-12-29T23:35:24Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:50:04Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:02:25Z rc-4 end ConductionNL/openregister#21880 approved; buildiq#2845 accepted; openregister#21185 review post refused by auto mode, unclaimed
+- 2026-12-30T00:02:25Z rc-4 run-end 19m reason:other: auto mode refused the review post on openregister#21185 twice stories:ConductionNL/openregister#21880,ConductionNL/buildiq#2845
+- 2026-12-29T23:59:18Z rc-1 end ConductionNL/openregister#19674 conflict merged and pushed, FIXED post refused by the safety check so the claim was released; also FIXED integriq#5750, pipelinq#6409, openregister#20549, APPROVE versioniq#1545, accepted pipelinq#6358
+- 2026-12-29T23:59:18Z rc-1 run-end 32m reason:other: remaining queue items claimed by siblings or too large; one review post refused by the safety check stories:ConductionNL/integriq#5750,ConductionNL/pipelinq#6409,ConductionNL/openregister#20549,ConductionNL/versioniq#1545,ConductionNL/pipelinq#6358
