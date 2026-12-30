@@ -1144,6 +1144,7 @@
   "lib/Service/Object/PermissionCheckOptions.php",
   "lib/Service/Object/PermissionHandlerInterface.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
+  "lib/Service/Object/RouteUrlTemplate.php",
   "lib/Service/Object/SaveObject/ObjectSlugSeedInterface.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
@@ -1228,14 +1229,14 @@
  "exposed_loc": {
   "Compliance": 418,
   "Configuration": 96,
-  "Core": 3464,
+  "Core": 3557,
   "Files": 70,
-  "Integrations": 981,
-  "Kernel": 13299,
+  "Integrations": 970,
+  "Kernel": 13322,
   "Notifications": 279,
   "Platform": 213,
   "Processes": 548,
-  "Search": 194
+  "Search": 196
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -2094,7 +2095,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16376,
- "total_loc": 626982,
+ "kernel_loc": 16399,
+ "total_loc": 628819,
  "violation_degree": 0.0025
 }
