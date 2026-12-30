@@ -55,6 +55,8 @@ final class ReportRelationAggregates {
 	 * @param string|null          $field The metric's field, or null for a count.
 	 *
 	 * @return list<int|float>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function valueOf(array $row, ?string $field): array {
 		if ($field === null) {
@@ -76,6 +78,8 @@ final class ReportRelationAggregates {
 	 * @param array<int|string, list<int|float>>    $values The values per group key.
 	 *
 	 * @return array<int|string, int|float|null>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function aggregated(string $metric, array $values): array {
 		return array_map(static fn (array $list): int|float|null => self::aggregate(metric: $metric, values: $list), $values);
@@ -88,6 +92,8 @@ final class ReportRelationAggregates {
 	 * @param list<int|float>  $values The values of the group.
 	 *
 	 * @return int|float|null
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function aggregate(string $metric, array $values): int|float|null {
 		if ($metric === AggregationQuery::METRIC_COUNT || $metric === AggregationQuery::METRIC_SUM) {
@@ -147,6 +153,8 @@ final class ReportRelationAggregates {
 	 * @psalm-assert-if-true non-empty-string $field
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::split() is a pure parse of the name, without state.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function isPlainField(mixed $field): bool {
 		return is_string($field) === true && $field !== '' && ReportRelationPaths::split(field: $field) === null;
@@ -158,6 +166,8 @@ final class ReportRelationAggregates {
 	 * @param array<string|int, int|float|null> $counts The value per key.
 	 *
 	 * @return list<array{key: string, value: int|float|null}>
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function sorted(array $counts): array {
 		$hasUnknown = array_key_exists(ReportRelationGroups::UNKNOWN, $counts);
@@ -181,6 +191,8 @@ final class ReportRelationAggregates {
 	 * @param mixed $value The related value.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function groupKey(mixed $value): string {
 		if (is_bool($value) === true) {
@@ -200,6 +212,8 @@ final class ReportRelationAggregates {
 	 * @param array<string, mixed> $call The section call.
 	 *
 	 * @return array{rows?: ReportRelationRowFilter, period?: ReportPeriod}
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
 	 */
 	public static function relationFilter(array $call): array {
 		if (($call['rows'] ?? null) instanceof ReportRelationRowFilter && ($call['period'] ?? null) instanceof ReportPeriod) {
