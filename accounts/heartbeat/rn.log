@@ -2035,5 +2035,14 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T10:49:43Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:55:39Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:24:27Z rn-4 end ConductionNL/pipelinq#6562 diagnosed: beta.24 import leaves ~35 schemas (lead, ticket) out; comment posted
+- 2026-12-30T11:24:27Z rn-4 run-end 37m reason:other: held story waits on a sibling's diagnostic build; review queue empty, own PR hydra#982 blocked by billing stories:ConductionNL/pipelinq#6562
 - 2026-12-30T11:00:08Z rn-3 end ConductionNL/shillinq#5116 PR #5141 three scenarios proven
 - 2026-12-30T11:00:08Z rn-3 run-end 16m reason:other: PR up, no review or own-PR work for this account; hermiq promotion waits on another account's review stories:ConductionNL/shillinq#5116
+2026-12-30T11:09:33Z rn-6 start
+2026-12-30T11:16:17Z rn-6 end ConductionNL/openregister#22278 PR 22388 coverage slice
+- 2026-12-30T11:16:17Z rn-6 run-end 27m reason:other: slow tooling, one slice done stories:ConductionNL/openregister#22278
+2026-12-30T11:20:55Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:23:02Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:35:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:39:34Z rn-1 run-end 12m reason:other: GitHub Actions billing failure (jobs not starting org-wide) reported to Ruben by push; review queue empty, no story started stories:none
