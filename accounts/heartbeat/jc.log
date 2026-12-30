@@ -1389,3 +1389,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T01:51:01Z jc-8 run-end 37m reason:other: review queue drained (remaining rows closed, claimed by siblings, or the 932-file #20265 left for a fresh run) stories:ConductionNL/openregister#21421,ConductionNL/openregister#19698,ConductionNL/openregister#21221,ConductionNL/openregister#21557,ConductionNL/openregister#21555,ConductionNL/openregister#21167
 2026-12-30T01:55:50Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:07:20Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
