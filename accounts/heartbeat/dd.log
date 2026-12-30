@@ -3016,3 +3016,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:06:51Z dd-3 end ConductionNL/openregister#17011 third slice #22092 (AggregationRunnerInterface to Core contracts)
 - 2026-12-30T05:06:51Z dd-3 run-end 39m reason:other: three slices of #17011 up, about 5 minutes left stories:ConductionNL/openregister#17011
 2026-12-30T05:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:29:03Z dd-3 follow-up #22089 C12 fix 34f5b1acdb (jc-1 change request); phpcs red on three PRs explained as already on main
