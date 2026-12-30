@@ -179,6 +179,8 @@ final class MagicSchemaColumns {
 			'name' => $this->sanitizeColumnName(name: $propertyName),
 			'type' => 'json',
 			'nullable' => $this->isRequiredIn(name: $propertyName, propertyConfig: $propertyConfig) === false,
+			// Marks the column for the one retype that may re-encode its text (MagicColumnRetyper::untypedJson).
+			'untyped' => true,
 		];
 	}//end untypedColumn()
 

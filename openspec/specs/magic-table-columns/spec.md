@@ -156,6 +156,12 @@ and PostgreSQL SHALL keep their `information_schema` read.
 
 A property that declares no `type`, `format`, `$ref`, `items`, `properties`, translation or encryption SHALL accept any JSON value. Its column SHALL be a JSON column, nullable unless the property is required. A save, single or bulk, SHALL store the value as its JSON text, and a read SHALL decode that text, so a value reads back with the JSON type it was written with. On PostgreSQL an existing text column of an untyped property is retyped to JSON with every old value kept as a JSON string. Elsewhere a row written before this holds the value as plain text; a read that cannot decode it SHALL return the text as it is.
 
+An empty string SHALL be stored as NULL on both save paths. Only a column marked untyped SHALL be retyped this way: an array, object or other JSON-declared column stored as text holds JSON documents and SHALL be left as it is. An untyped property SHALL get no equality index, since PostgreSQL has no btree index on a JSON column.
+
+Required forms: "required" counts the same way it does for an `array` column, so a property listed in the schema's `required` list gets a NOT NULL column, where the earlier text column of an untyped property did not. A table that already holds NULL in such a column can fail that NOT NULL change on sync; the column then stays nullable and the sync logs the refusal (MagicColumnNullability), as for any other property made required later.
+
+Filtering and faceting on an untyped property still read it as a `string` (ConductionNL/openregister#22635). Free-text `_search` does not include an untyped property, because only `string` properties take part.
+
 #### Scenario: an untyped property gets a JSON column
 
 - **GIVEN** a schema property `lts` with only a title and a description

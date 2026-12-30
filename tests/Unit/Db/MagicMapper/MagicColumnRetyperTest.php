@@ -189,8 +189,15 @@ class MagicColumnRetyperTest extends TestCase {
 	 */
 	public function testAnUntypedTextColumnBecomesJsonKeepingItsValues(): void {
 		$drift = new MagicColumnDrift(
-			['lts' => ['type' => 'text'], 'code' => ['type' => 'varchar'], 'tags' => ['type' => 'json'], 'name' => ['type' => 'text']],
-			['lts' => ['type' => 'json'], 'code' => ['type' => 'json'], 'tags' => ['type' => 'json'], 'name' => ['type' => 'text']]
+			['lts' => ['type' => 'text'], 'code' => ['type' => 'varchar'], 'tags' => ['type' => 'text'], 'done' => ['type' => 'json'], 'name' => ['type' => 'text']],
+			[
+				'lts' => ['type' => 'json', 'untyped' => true],
+				'code' => ['type' => 'json', 'untyped' => true],
+				// An array property whose column still holds its JSON documents as text is left alone.
+				'tags' => ['type' => 'json'],
+				'done' => ['type' => 'json', 'untyped' => true],
+				'name' => ['type' => 'text'],
+			]
 		);
 
 		$this->assertSame([], $this->retyper()->untypedJson(new TableStructureSync('t', 'oc_t', $drift, false)));

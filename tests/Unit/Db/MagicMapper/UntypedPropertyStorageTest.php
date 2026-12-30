@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations;
 use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
 use OCA\OpenRegister\Db\MagicMapper\UntypedProperty;
@@ -57,7 +58,7 @@ class UntypedPropertyStorageTest extends TestCase {
 
 		$column = (new MagicSchemaColumns(logger: $logger))->forProperty(propertyName: 'lts', propertyConfig: self::LTS);
 
-		$this->assertSame(['name' => 'lts', 'type' => 'json', 'nullable' => true], $column);
+		$this->assertSame(['name' => 'lts', 'type' => 'json', 'nullable' => true, 'untyped' => true], $column);
 	}//end testAnUntypedPropertyGetsAJsonColumn()
 
 	/**
@@ -120,4 +121,32 @@ class UntypedPropertyStorageTest extends TestCase {
 		$this->assertSame('not json', $converter->convertValue(value: 'not json', schemaType: SchemaTypeConverterInterface::UNTYPED));
 		$this->assertNull($converter->convertValue(value: null, schemaType: SchemaTypeConverterInterface::UNTYPED));
 	}//end testAnOlderPlainTextValueReadsAsStored()
+
+	/**
+	 * An empty string is stored as NULL on the single save path, as the bulk path does.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyStringIsStoredAsNull(): void {
+		$schema = new Schema();
+		$schema->setProperties(['lts' => self::LTS]);
+		$columns = (new MagicPropertyColumns($this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class)))
+			->forObject(['lts' => ''], $schema);
+
+		$this->assertNull($columns['lts']);
+	}//end testAnEmptyStringIsStoredAsNull()
+
+	/**
+	 * A required untyped property gets no equality index: PostgreSQL has no btree index on JSON.
+	 *
+	 * @return void
+	 */
+	public function testARequiredUntypedPropertyGetsNoEqualityIndex(): void {
+		$schema = new Schema();
+		$schema->setRequired(['lts', 'code']);
+		$declarations = new MagicIndexDeclarations();
+
+		$this->assertFalse($declarations->wantsEqualityIndex($schema, ['lts', self::LTS]));
+		$this->assertTrue($declarations->wantsEqualityIndex($schema, ['code', ['type' => 'string']]));
+	}//end testARequiredUntypedPropertyGetsNoEqualityIndex()
 }//end class

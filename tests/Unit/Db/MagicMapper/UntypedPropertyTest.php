@@ -66,7 +66,7 @@ class UntypedPropertyTest extends TestCase {
 	public function testAnUntypedPropertyGetsANullableJsonColumn(): void {
 		$columns = new MagicSchemaColumns(logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertSame(['name' => 'lts', 'type' => 'json', 'nullable' => true], $columns->forProperty(propertyName: 'lts', propertyConfig: self::LTS));
+		$this->assertSame(['name' => 'lts', 'type' => 'json', 'nullable' => true, 'untyped' => true], $columns->forProperty(propertyName: 'lts', propertyConfig: self::LTS));
 		$this->assertFalse($columns->forProperty(propertyName: 'lts', propertyConfig: self::LTS + ['required' => true])['nullable']);
 	}//end testAnUntypedPropertyGetsANullableJsonColumn()
 

@@ -71,7 +71,8 @@ final class UntypedProperty {
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
 	 */
 	public static function stored(mixed $value): ?string {
-		if ($value === null) {
+		// An empty string is NULL, as for every other column and on both the single and the bulk save path.
+		if ($value === null || $value === '') {
 			return null;
 		}
 

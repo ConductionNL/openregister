@@ -88,7 +88,7 @@ class MagicBulkPropertyColumns {
 	 */
 	private function propertyColumn(mixed $value, mixed $config): mixed {
 		if (UntypedProperty::applies(config: $config) === true) {
-			return UntypedProperty::stored(value: match ($value) { '' => null, default => $value });
+			return UntypedProperty::stored(value: $value);
 		}
 
 		return $this->columnValue(value: $value, propertyFormat: ($config['format'] ?? null));

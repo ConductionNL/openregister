@@ -167,7 +167,8 @@ final class MagicColumnRetyper {
 	 * An untyped property used to get a string column; it now gets a JSON column
 	 * that holds each value's own JSON type. `to_json()` turns every old value into
 	 * a JSON string, so a row written before reads back exactly as it did. Only on
-	 * PostgreSQL, where a JSON-declared column is never stored as text otherwise.
+	 * PostgreSQL. Only columns marked `untyped` are touched: an array or object column
+	 * stored as text holds JSON documents, which to_json() would turn into strings.
 	 *
 	 * @param TableStructureSync $sync The table sync.
 	 *
@@ -181,7 +182,7 @@ final class MagicColumnRetyper {
 		}
 
 		$retyped = [];
-		foreach ($sync->columns->storedAs(declaredType: 'json', liveTypes: array_merge(['text'], self::BOUNDED_STRING_TYPES)) as $columnName) {
+		foreach ($sync->columns->untypedStoredAs(liveTypes: array_merge(['text'], self::BOUNDED_STRING_TYPES)) as $columnName) {
 			if ($this->retypeToJsonString(sync: $sync, columnName: $columnName) === true) {
 				$retyped[] = $columnName;
 				$this->logger->info(message: self::UNTYPED_RETYPED, context: ['tableName' => $sync->tableName, 'columnName' => $columnName]);
