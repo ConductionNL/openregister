@@ -2100,7 +2100,17 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T22:38:27Z cc-6 run-end 29m reason:other: used the time available for coverage slices; further scenarios in the report are not built or need deeper reading stories:ConductionNL/openregister#22272,ConductionNL/learniq#3614
 2026-12-30T22:22:04Z cc-5 end ConductionNL/openregister#22272 slice 'remote configuration import' PR #22761; reviewed keepiq#3156 (approve)
 2026-12-30T22:23:12Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:03:19Z cc-7 end ConductionNL/openregister#22277 two coverage slices (PR #22797 audit-trail mutation fields, PR #22801 BAG address link), two scenarios named not built; 11 reviews posted (integriq#6016 promo, keepiq#3161, integriq#6030, integriq#6031, openregister#22774 approve then conflict FIXED, openregister#22783, openregister#22785, thematiq#4377, thematiq#4381, humaniq#2203, thematiq#4390, dossiq#11114)
+- 2026-12-30T23:03:19Z cc-7 run-end 42m reason:other: run time used stories:ConductionNL/openregister#22277
 2026-12-30T22:24:01Z cc-5 end ConductionNL/openregister#22277 slice private-object-scope PR #22766
 2026-12-30T22:26:49Z cc-5 end ConductionNL/openregister#22277 slice cascade rollback PR #22768
 2026-12-30T22:30:05Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:32:35Z cc-5 run-end 37m reason:other: no further buildable item: review queue held by siblings, remaining 22277 scenarios checked and not built or needing a browser or database; slices done: 22761, 22766, 22768 stories:ConductionNL/openregister#22272,ConductionNL/openregister#22277,ConductionNL/keepiq#3156
+2026-12-30T22:41:18Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:48:06Z cc-1 end ConductionNL/openregister#22781 PR #22792 opened, writers check left
+- 2026-12-30T22:48:06Z cc-1 run-end 20m reason:other: ladder worked, one story slice built and pushed stories:ConductionNL/openregister#22781
+2026-12-30T22:47:41Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:51:54Z cc-1 run-end 18m reason:other: two PRs opened (#22792, #22796), coverage slice found scenarios unbuilt and was commented stories:ConductionNL/openregister#22781,ConductionNL/openregister#22782,ConductionNL/openregister#22272
+2026-12-30T23:08:31Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
