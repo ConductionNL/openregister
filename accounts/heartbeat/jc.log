@@ -1600,9 +1600,27 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T10:33:30Z jc-6 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#16959,ConductionNL/openregister#21767
 2026-12-30T10:06:56Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:14:41Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:51:14Z jc-8 end ConductionNL/openregister#16959 eight U07 unit-size slice PRs into feature/refactoring (#22308 #22311 #22314 #22319 #22321 #22332 #22336 #22339); openregister#17230 red phpcs fixed by merging main in (phpcs now green)
+- 2026-12-30T10:51:14Z jc-8 run-end 37m reason:other: time used; review queue empty, red own PR fixed, eight refactoring slices stories:ConductionNL/openregister#16959,ConductionNL/openregister#17230
+2026-12-30T10:47:55Z jc-7 end ConductionNL/keepiq#2447 PR keepiq#3100 archives clients-mobile-apps (2.3 and 3.6 proven by Mobile e2e run 52567669371), claim kept until it merges
+2026-12-30T10:47:55Z jc-7 end ConductionNL/openregister#16959 eight U07 slice PRs into feature/refactoring (#22306 #22310 #22318 #22322 #22323 #22326 #22334 #22335), 14 units within 15 lines
+2026-12-30T10:47:55Z jc-7 end ConductionNL/portaliq#5800 unassigned: needs-stack, not buildable in the cloud sandbox
+- 2026-12-30T10:47:55Z jc-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/keepiq#2447,ConductionNL/openregister#16959,ConductionNL/portaliq#5800,ConductionNL/thematiq#4061
 2026-12-30T10:26:14Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:32:39Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:05:44Z jc-2 end ConductionNL/openregister#22313 PR #22320 up (psalm fixed); thematiq#3757 six coverage slices as PRs 4286-4294
+- 2026-12-30T11:05:44Z jc-2 run-end 33m reason:other: review queue tool slow and remaining slices already covered by linked tests stories:ConductionNL/openregister#22313,ConductionNL/thematiq#3757
 2026-12-30T10:47:14Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:28:47Z jc-4 end ConductionNL/openregister#16959 five slice PRs (#22362, #22372, #22381, #22398, #22426), 14 units; blocked temporal stories (6 apps) relabelled blocked
 - 2026-12-30T11:28:47Z jc-4 run-end 39m reason:other: time used, slices pushed stories:ConductionNL/openregister#16959
+2026-12-30T10:56:38Z jc-5 start
+pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+2026-12-30T11:14:10Z jc-5 end ConductionNL/pipelinq#6585 three slices opened as PRs 6610, 6611, 6612
+- 2026-12-30T11:14:10Z jc-5 run-end 40m reason:other: slices done, session wrap-up stories:ConductionNL/pipelinq#6585
+- 2026-12-30T11:04:33Z jc-1 end ConductionNL/learniq#3615 19 refactoring slices PR'd into feature/refactoring (#4336-#4358); closed pipelinq#6323 (psalm baseline already empty)
+- 2026-12-30T11:04:33Z jc-1 run-end 40m reason:other: ladder had no review work for jc-1 (own PRs approved or waiting), worked cleanup stream stories:ConductionNL/learniq#3615,ConductionNL/pipelinq#6323
+2026-12-30T11:07:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:14:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:25:33Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

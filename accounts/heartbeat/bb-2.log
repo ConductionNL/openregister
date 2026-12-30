@@ -80,3 +80,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T08:08:39Z bb-2 run-end 33m reason:other: stories done, limit of wall clock at 08:20 per session clock stories:ConductionNL/shillinq#4304,ConductionNL/hermiq#2605
 2026-12-30T08:09:51Z bb-2 end ConductionNL/hermiq#2605 second slice PR hermiq#3057
 - 2026-12-30T08:09:51Z bb-2 run-end 28m reason:other: ladder worked through, PRs shillinq#5076 hermiq#3056 hermiq#3057 open (correcting the earlier 33m line) stories:ConductionNL/shillinq#4304,ConductionNL/hermiq#2605
+2026-12-30T10:51:36Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:26:03Z bb-2 end ConductionNL/dossiq#11013 five slices as PRs dossiq#11034 #11035 #11037 #11038 #11040 into feature/test-coverage; unbuilt scenarios named on #11013 and #11014
+- 2026-12-30T11:26:03Z bb-2 run-end 38m reason:other: coverage slices done, remaining scenarios in the two stories are unbuilt or drift and named in comments stories:ConductionNL/dossiq#11013,ConductionNL/dossiq#11014
