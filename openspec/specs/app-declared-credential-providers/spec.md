@@ -245,6 +245,7 @@ declared provider and `request()` remains the only path for a declared credentia
 
 - **WHEN** an app uses the reviewed `generic-bearer` provider
 - **THEN** its behaviour is exactly as before this change
+- @e2e exclude {no screen: provider resolution and the broker are server-side; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerDeclaredProviderTest::testTheReviewedGenericBearerEntryStillInjectsItsSecret and ::testTheReviewedGenericBearerEntryStillRefusesAnotherApp (with the declaration layer wired, a generic-bearer credential still hands its secret to its allowed app and refuses another, and the declarations are never asked)}
 
 ### Requirement: Declared providers fail closed on disable, uninstall, and revocation
 

@@ -267,6 +267,36 @@ class CredentialBrokerDeclaredProviderTest extends TestCase {
 		$this->assertNull($this->broker()->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'alpha'));
 	}
 
+	/**
+	 * Scenario "The reviewed generic inject_only entries are unchanged": with the
+	 * declaration layer wired, a `generic-bearer` credential still hands its secret
+	 * to its allowed app, and the declarations are never asked.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-the-reviewed-generic-inject_only-entries-are-unchanged
+	 */
+	public function testTheReviewedGenericBearerEntryStillInjectsItsSecret(): void {
+		$this->declared->expects($this->never())->method('resolve');
+
+		$secret = $this->broker(provider: 'generic-bearer', allowedApps: ['alpha'])
+			->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'alpha');
+
+		$this->assertSame(self::TOKEN, $secret);
+	}
+
+	/**
+	 * The same reviewed entry still refuses an app the credential does not allow.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-the-reviewed-generic-inject_only-entries-are-unchanged
+	 */
+	public function testTheReviewedGenericBearerEntryStillRefusesAnotherApp(): void {
+		$this->declared->expects($this->never())->method('resolve');
+		$this->store->expects($this->never())->method('get');
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->broker(provider: 'generic-bearer', allowedApps: ['alpha'])
+			->resolveInjectable(credentialId: self::CREDENTIAL, appId: 'beta');
+	}
+
 	public function testWithoutTheDeclarationLayerADeclaredIdentifierIsUnknown(): void {
 		$this->expectDenial('unknown provider "alpha:codeberg"');
 
