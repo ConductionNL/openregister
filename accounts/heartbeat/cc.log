@@ -1822,3 +1822,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T10:23:16Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:30:33Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:41:47Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:48:08Z cc-1 end ConductionNL/learniq#3614 slice PicksFields, learniq#4345 opened
+- 2026-12-30T10:48:08Z cc-1 run-end 20m reason:other: ended early after one slice; the 22291 promotion is too large for a safe full review stories:ConductionNL/learniq#3614
