@@ -873,3 +873,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T11:12:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:23:32Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:44:32Z ag-1 end ConductionNL/openregister#22278 one test PR (#22436), five slices proven covered, one draft story (#22440) for specs of removed code; promotion #22291 conflict merged, its review post was refused so the claim was released
+- 2026-12-30T11:44:32Z ag-1 run-end 25m reason:other: ladder worked, slices found already covered; stopped short of 45m stories:ConductionNL/openregister#22278
