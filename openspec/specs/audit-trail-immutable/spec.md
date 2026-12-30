@@ -106,6 +106,7 @@ Audit trail entries MUST be retained for at least 10 years, with configurable re
 - WHEN the admin sets retention to 20 years
 - THEN audit entries for this register MUST be retained for 20 years
 - AND entries MUST NOT be purged before the configured retention period
+- @e2e exclude covered in part by tests/Unit/Service/AuditRetentionResolverTest.php::testLongRetentionRowSurvivesFarPastThirtyDays (phpunit): a row whose object keeps 20 years resolves a far-future expiry, so the purge predicate `expires < NOW()` cannot select it at 30 days; the admin setting of the period is not exercised here
 
 #### Scenario: Archive old entries for performance
 - GIVEN 5 million audit trail entries spanning 8 years
