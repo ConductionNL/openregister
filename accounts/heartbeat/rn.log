@@ -1843,3 +1843,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T03:18:20Z rn-2 run-end 38m reason:other: ladder worked down to reviews until the review queue was empty, no ready story fit the time left stories:ConductionNL/pipelinq#6562,ConductionNL/portaliq#5868,ConductionNL/nextcloud-vue#3833
 - 2026-12-30T03:15:30Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:22:52Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:34:00Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:14:18Z rn-1 end ConductionNL/humaniq#2030 close-day follow-up pushed; decidiq#3238 slices #3572 #3573 #3574 #3575; reviews buildiq#2901 learniq#4272 portaliq#5932 openregister#22028 shillinq#5064 stackiq#3680 planninq#2014 launchpad#5234 approved
+- 2026-12-30T04:14:18Z rn-1 run-end 41m reason:other: the review queue was empty or held by siblings and the slice time was used stories:ConductionNL/humaniq#2030,ConductionNL/decidiq#3238
