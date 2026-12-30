@@ -1365,3 +1365,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T05:25:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:37:28Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:13:36Z cb-1 end ConductionNL/launchpad#4672 slices ReadsPlacementContent #5254, ReadsJsonCache #5255, DemoSeedFolder #5256, TextPaths #5258, FileOptionCheck #5260, SeedTileBrands #5262; reviews posted hermiq#3045, thematiq#4201 (APPROVE)
+- 2026-12-30T06:13:36Z cb-1 run-end 40m reason:context-full-or-review-queue-contended (every other review claim lost to siblings) stories:ConductionNL/launchpad#4672
