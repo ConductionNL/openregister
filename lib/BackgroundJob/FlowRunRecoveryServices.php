@@ -53,7 +53,7 @@ final class FlowRunRecoveryServices {
 		public readonly ?FlowStreamMapperInterface $streams = null,
 		public readonly ?FlowLocatorInterface $flows = null,
 		public readonly ?ObjectRunLocksInterface $locks = null,
-		public readonly ?FlowRunStepMapperInterface $steps = null,
+		public readonly FlowRunStepMapperInterface|null $steps = null,
 	) {
 	}//end __construct()
 }//end class

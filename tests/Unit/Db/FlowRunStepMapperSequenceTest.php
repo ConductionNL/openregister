@@ -119,22 +119,31 @@ class FlowRunStepMapperSequenceTest extends TestCase {
 		$this->assertSame(['delete(openregister_flow_steps)', 'where(in(id, [5,6]))', 'executeStatement'], $this->queries[2]);
 	}//end testOrphanStepsOlderThanTheWindowAreDeletedByIdInOneBatch()
 
+	public function testStepsWhoseRunStillExistsAreNeverSelected(): void {
+		$this->rowSets = [[]];
+
+		(new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'));
+
+		$this->assertSame(['select(uuid)', 'from(openregister_flow_runs)'], $this->queries[0]);
+		$this->assertContains('andWhere(run_uuid NOT IN ())', $this->queries[1]);
+	}//end testStepsWhoseRunStillExistsAreNeverSelected()
+
 	public function testAFullBatchIsFollowedByAnotherUntilNoOrphanIsLeft(): void {
 		$this->rowSets = [[['id' => 1], ['id' => 2]], [['id' => 3]]];
 		$this->statementResults = [2, 1];
 
-		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'), 2, 5);
+		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'), 2);
 
 		$this->assertSame(3, $removed);
 	}//end testAFullBatchIsFollowedByAnotherUntilNoOrphanIsLeft()
 
 	public function testAPassNeverRunsMoreBatchesThanItsBound(): void {
-		$this->rowSets = [[['id' => 1]], [['id' => 2]], [['id' => 3]]];
-		$this->statementResults = [1, 1, 1];
+		$this->rowSets = array_map(static fn (int $id): array => [['id' => $id]], range(1, 21));
+		$this->statementResults = array_fill(0, 21, 1);
 
-		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'), 1, 2);
+		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'), 1);
 
-		$this->assertSame(2, $removed);
+		$this->assertSame(20, $removed);
 	}//end testAPassNeverRunsMoreBatchesThanItsBound()
 
 	public function testNoOrphanStepsMeansNoDeleteStatement(): void {

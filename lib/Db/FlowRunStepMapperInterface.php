@@ -61,15 +61,14 @@ interface FlowRunStepMapperInterface {
 	/**
 	 * Delete steps recorded before a moment whose run row is already gone, in bounded batches.
 	 *
-	 * @param DateTimeInterface $before     Only steps created before this moment are removed.
-	 * @param int               $batchSize  The most rows one statement removes.
-	 * @param int               $maxBatches The most statements one call runs.
+	 * @param DateTimeInterface $before    Only steps created before this moment are removed.
+	 * @param int               $batchSize The most rows one statement removes.
 	 *
 	 * @return int The number of rows removed.
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
-	public function deleteOrphansBefore(DateTimeInterface $before, int $batchSize=10000, int $maxBatches=20): int;
+	public function deleteOrphansBefore(DateTimeInterface $before, int $batchSize=10000): int;
 
 	/**
 	 * Insert one step row.
