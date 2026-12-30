@@ -197,9 +197,9 @@ class SecretsAtRestTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnArgument(2);
 
-		$step = new ProtectStoredSecrets($db, $this->crypto(), $config);
+		$step = new ProtectStoredSecrets($db, new SecretAtRest(crypto: $this->crypto()), $config);
 		$step->run($this->createMock(IOutput::class));
-		$step2 = new ProtectStoredSecrets($this->recordingDb(tables: $this->applied($tables, $updates), updates: $second), $this->crypto(), $config);
+		$step2 = new ProtectStoredSecrets($this->recordingDb(tables: $this->applied($tables, $updates), updates: $second), new SecretAtRest(crypto: $this->crypto()), $config);
 		$step2->run($this->createMock(IOutput::class));
 
 		$this->assertSame([1, 4, 6], array_column($updates, 'id'));

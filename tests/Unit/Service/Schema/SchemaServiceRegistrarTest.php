@@ -131,23 +131,4 @@ final class SchemaServiceRegistrarTest extends TestCase {
 			$actual
 		);
 	}//end testEveryFactoryReadsTheExpectedEntries()
-
-	public function testConfigurationImportsReachTheVersioningServiceThroughItsContract(): void {
-		$aliases = [];
-		$context = $this->createMock(IRegistrationContext::class);
-		$context->method('registerServiceAlias')->willReturnCallback(
-			static function (string $alias, string $target) use (&$aliases): void {
-				$aliases[$alias] = $target;
-			}
-		);
-
-		SchemaServiceRegistrar::register(context: $context);
-
-		$this->assertSame(
-			[\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface::class => SchemaVersioningService::class],
-			$aliases
-		);
-		$this->assertTrue(is_a(SchemaVersioningService::class, \OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface::class, true));
-	}//end testConfigurationImportsReachTheVersioningServiceThroughItsContract()
-
 }//end class

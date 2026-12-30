@@ -133,7 +133,7 @@ final class ConfigurationServiceFactories {
 		],
 		// Classifies, versions and logs the schema changes an import makes (#4102).
 		'setSchemaVersioning' => [
-			\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class,
 			'SchemaVersioningService',
 		],
 		// Writes the selectielijst categories an app ships (`components.selectionLists`).

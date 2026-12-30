@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schema;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -53,8 +52,6 @@ final class SchemaServiceRegistrar {
 				runs: self::populationRuns(container: $c)
 			)
 		);
-		// Configuration imports reach the versioning service through its Kernel contracts.
-		$context->registerServiceAlias(SchemaChangeClassifierInterface::class, SchemaVersioningService::class);
 		$context->registerService(
 			SchemaRevalidationService::class,
 			static fn (ContainerInterface $c): SchemaRevalidationService => new SchemaRevalidationService(
