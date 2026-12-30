@@ -40,6 +40,8 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,135 +50,96 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\ObjectVersionHandler
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass
- * @uses \OCA\OpenRegister\Service\Rbac\AdminGate
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\DeclaredRow
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Db\LockTerms
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses   \OCA\OpenRegister\Db\SoftDeletion
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RelationScanner
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
- * @uses   \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal
- * @uses \OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\DeclaredRow
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScanner
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
- * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceAdminBypass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectWriteTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SharedWriteAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EmptyValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FolderBind::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SelfSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SlugRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationFromProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class SaveObjectSharedMasterDataContextTest extends TestCase {
 
 	/**

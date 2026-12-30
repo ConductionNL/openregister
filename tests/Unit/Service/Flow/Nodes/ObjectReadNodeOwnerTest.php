@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -69,7 +70,7 @@ class ObjectReadNodeOwnerTest extends TestCase {
 				registers: $registers,
 				schemas: $this->createMock(SchemaMapperInterface::class)
 			),
-			userManager: $users,
+			owner: new ObjectReadOwner(users: $users, presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))),
 			presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
 		);
 	}//end node()

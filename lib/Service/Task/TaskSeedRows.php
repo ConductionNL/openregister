@@ -26,7 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCP\Notification\IManager as INotificationManager;
@@ -42,7 +42,7 @@ class TaskSeedRows {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper                       $mapper   Reads, completes and deletes task rows.
+	 * @param TaskMapperInterface              $mapper   Reads, completes and deletes task rows.
 	 * @param TaskAuditMapperInterface         $audit    Appends the claim to a task's audit.
 	 * @param TaskCalendarCopyRemoverInterface $calendar Removes the copy of a task in a user's calendar.
 	 * @param INotificationManager|null        $bell     Withdraws the notifications about a removed task.
@@ -50,7 +50,7 @@ class TaskSeedRows {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly TaskMapper $mapper,
+		private readonly TaskMapperInterface $mapper,
 		private readonly TaskAuditMapperInterface $audit,
 		private readonly TaskCalendarCopyRemoverInterface $calendar,
 		private readonly ?INotificationManager $bell=null,

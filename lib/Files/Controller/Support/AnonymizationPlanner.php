@@ -86,10 +86,10 @@ class AnonymizationPlanner {
 		$this->profiles             = $services->domain->profiles;
 		$this->logger               = $services->session->logger;
 		$this->fileAccess           = new CallerFileAccess(
-			fileReadScope: $services->domain->fileReadScope,
+			fileReadScope: $services->domain->scopes->read,
 			userSession: $services->session->userSession,
 			rootFolder: $services->platform->rootFolder,
-			fileChangeScope: $services->domain->fileChangeScope
+			fileChangeScope: $services->domain->scopes->change
 		);
 	}//end __construct()
 
@@ -206,7 +206,7 @@ class AnonymizationPlanner {
 	 *
 	 * @throws InvalidArgumentException When the call names an unknown profile or two profiles bind its type.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function underProfile(array $entities): array {
 		$profiles = $this->profiles;

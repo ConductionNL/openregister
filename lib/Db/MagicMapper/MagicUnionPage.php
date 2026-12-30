@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Support\QueryLimit;
+use OCA\OpenRegister\Db\MagicMapper\QueryLimit;
 
 /**
  * Cut the page a cross-schema UNION search asks for.

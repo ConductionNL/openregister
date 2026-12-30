@@ -61,7 +61,7 @@ final class AuditorOrAdminGate {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
-	public function refusal(string $forbidden): ?JSONResponse {
+	public function refusal(string $forbidden): JSONResponse|null {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);

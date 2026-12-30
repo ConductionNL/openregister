@@ -119,13 +119,13 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 	 *
 	 * @return string|null The path, or null when the candidate is empty or leaves the instance.
 	 */
-	private function localPath(string $candidate): ?string {
+	private function localPath(string $candidate): string|null {
 		if ($candidate === '') {
 			return null;
 		}
 
 		$parts = parse_url($candidate);
-		if (is_array($parts) === false || isset($parts['host']) === true || isset($parts['scheme']) === true) {
+		if (self::isRelativeReference(parts: $parts) === false) {
 			return null;
 		}
 
@@ -136,4 +136,15 @@ class OAuth2Endpoints implements OAuth2EndpointsInterface {
 
 		return $path;
 	}//end localPath()
+
+	/**
+	 * Whether parsed URL parts name neither a scheme nor a host.
+	 *
+	 * @param mixed $parts What parse_url() returned.
+	 *
+	 * @return bool True for a reference on this instance.
+	 */
+	private static function isRelativeReference(mixed $parts): bool {
+		return is_array($parts) === true && isset($parts['host']) === false && isset($parts['scheme']) === false;
+	}//end isRelativeReference()
 }//end class

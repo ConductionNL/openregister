@@ -106,19 +106,9 @@ final class CapacityPolicy {
 		}
 
 		foreach (self::CAPACITIES as $capacity) {
-			$rule = $stored[$capacity] ?? null;
-			if (is_array($rule) === false || in_array(($rule['decision'] ?? null), ['release', 'withhold'], true) === false) {
-				continue;
-			}
-
-			$ground = trim((string) ($rule['ground'] ?? ''));
-			if ($rule['decision'] === 'withhold' && $ground === '') {
-				$ground = (string) self::DEFAULT[$capacity]['ground'];
-			}
-
-			$rules[$capacity] = ['decision' => $rule['decision'], 'ground' => null];
-			if ($ground !== '') {
-				$rules[$capacity]['ground'] = $ground;
+			$rule = self::storedRule(capacity: $capacity, rule: ($stored[$capacity] ?? null));
+			if ($rule !== null) {
+				$rules[$capacity] = $rule;
 			}
 		}
 
@@ -126,11 +116,62 @@ final class CapacityPolicy {
 	}//end fromStored()
 
 	/**
+	 * One capacity's stored rule, read back; a withhold without a ground gets the default ground.
+	 *
+	 * @param string $capacity The capacity.
+	 * @param mixed  $rule     The stored rule.
+	 *
+	 * @return array{decision: string, ground: string|null}|null The rule, or null when it carries no release or withhold.
+	 */
+	private static function storedRule(string $capacity, mixed $rule): ?array {
+		if (self::isKnownDecision(rule: $rule) === false) {
+			return null;
+		}
+
+		$ground = self::groundOf(capacity: $capacity, rule: $rule);
+
+		$read = ['decision' => $rule['decision'], 'ground' => null];
+		if ($ground !== '') {
+			$read['ground'] = $ground;
+		}
+
+		return $read;
+	}//end storedRule()
+
+	/**
+	 * The ground of a stored rule; a withhold without one gets the capacity's default ground.
+	 *
+	 * @param string               $capacity The capacity.
+	 * @param array<string, mixed> $rule     The stored rule, with a release or withhold decision.
+	 *
+	 * @return string The ground, '' for a release without one.
+	 */
+	private static function groundOf(string $capacity, array $rule): string {
+		$ground = trim((string) ($rule['ground'] ?? ''));
+		if ($rule['decision'] === 'withhold' && $ground === '') {
+			return (string) self::DEFAULT[$capacity]['ground'];
+		}
+
+		return $ground;
+	}//end groundOf()
+
+	/**
+	 * Whether a stored rule carries the decision release or withhold.
+	 *
+	 * @param mixed $rule The stored rule.
+	 *
+	 * @return bool
+	 */
+	private static function isKnownDecision(mixed $rule): bool {
+		return is_array($rule) === true && in_array(($rule['decision'] ?? null), ['release', 'withhold'], true) === true;
+	}//end isKnownDecision()
+
+	/**
 	 * Every capacity's decision and ground, as stored and read back.
 	 *
 	 * @return array<string, array{decision: string, ground: string|null}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function rules(): array {
 		return $this->rules;

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
  * One pass over an archive's listed members: the open archives they are read
  * from, and the extraction they are read into.
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final readonly class ArchiveReading {
 

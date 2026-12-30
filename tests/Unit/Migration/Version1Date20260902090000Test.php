@@ -27,15 +27,15 @@ use Doctrine\DBAL\Schema\Table;
 use OCA\OpenRegister\Migration\Version1Date20260902090000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 
 /**
  * The migration.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260902090000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260902090000::class)]
 class Version1Date20260902090000Test extends TestCase {
 	use SchemaTableMockTrait;
 
@@ -104,6 +104,19 @@ class Version1Date20260902090000Test extends TestCase {
 		$schema = $this->schemaWith(table: $table);
 		self::assertSame($schema, $this->apply(schema: $schema));
 	}//end testARerunAgainstAMigratedTableChangesNothingButHandsTheSchemaBack()
+
+	public function testAHalfMigratedTableGetsOnlyTheMissingColumn(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => $name === 'on_timeout');
+		$table->method('hasIndex')->willReturn(true);
+		$table->expects($this->once())->method('addColumn')
+			->with('on_reject', 'string', ['notnull' => false, 'length' => 32])
+			->willReturn($this->createColumnMock());
+		$table->expects($this->never())->method('addIndex');
+
+		$schema = $this->schemaWith(table: $table);
+		self::assertSame($schema, $this->apply(schema: $schema));
+	}//end testAHalfMigratedTableGetsOnlyTheMissingColumn()
 
 	public function testAnAbsentTasksTableIsLeftAlone(): void {
 		$schema = $this->createMock(ISchemaWrapper::class);

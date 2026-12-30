@@ -16,26 +16,26 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
- * @covers \OCA\OpenRegister\Service\Flow\FlowInlineRun
- * @covers \OCA\OpenRegister\Service\Flow\FlowTrigger
- * @uses \OCA\OpenRegister\Db\AfterCommitQueue
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowExecution
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowTrigger
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowInlineRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 class FlowTriggerExecutionModeTest extends TestCase {
 
 	/**

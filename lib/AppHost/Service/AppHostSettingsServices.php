@@ -50,4 +50,17 @@ final class AppHostSettingsServices {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The hand-off of an app's settings changes and imports to the audit trail.
+	 *
+	 * @param string $appId The calling (leaf) app id.
+	 *
+	 * @return AppHostSettingsAudit The hand-off.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	public function settingsAudit(string $appId): AppHostSettingsAudit {
+		return new AppHostSettingsAudit(appId: $appId, services: $this);
+	}//end settingsAudit()
 }//end class

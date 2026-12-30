@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Edepot\TransferStores;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -43,13 +45,12 @@ use ReflectionNamedType;
  * REFUSED (any other status, a rejection without a reason, an empty list),
  * with the exact refusal message, what is persisted and what is logged —
  * whatever shape the service's constructor takes.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\TransferListService
- * @uses \OCA\OpenRegister\Service\Edepot\TransferExclusion
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\TransferRejection
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferListService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferExclusion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferRejection::class)]
 class TransferListServiceGoldenTest extends TestCase {
 
 	/**

@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-pluggable-object-source-provider-interface
  */
 
 declare(strict_types=1);

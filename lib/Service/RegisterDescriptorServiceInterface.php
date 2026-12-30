@@ -94,7 +94,7 @@ interface RegisterDescriptorServiceInterface {
 	 * @return array<string, mixed> outcome, reason, path, via, version, counts{registers, schemas, authorizationReplaced}, replaced,
 	 *                              and, when the import recorded a job, importJobId and importAppId (the configuration id it ran under).
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function reimportShipped(ShippedRegister $register, string $via = self::VIA_OCC): array;
 

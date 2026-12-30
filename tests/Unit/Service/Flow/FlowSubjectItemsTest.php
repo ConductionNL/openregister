@@ -20,15 +20,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowSubjectItems;
 use OCA\OpenRegister\Service\Flow\LiveSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowSubjectItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\LiveSubject
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSubjectItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LiveSubject::class)]
 class FlowSubjectItemsTest extends TestCase {
 	/**
 	 * A serialisable subject is read through jsonSerialize, ahead of getObject.

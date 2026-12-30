@@ -31,21 +31,6 @@ use Psr\Log\LoggerInterface;
 final class BundledManifestFile {
 
 	/**
-	 * Decode the bundled manifest under an app path.
-	 *
-	 * @param string          $appPath The app's install path.
-	 * @param string          $appId   The app id, for the warning.
-	 * @param LoggerInterface $logger  Receives a warning on invalid JSON.
-	 * @param string          $tag     The log tag of the calling loader.
-	 *
-	 * @return array<string, mixed>|null The decoded manifest, or null when it
-	 *                                   is unreadable or not a JSON object.
-	 */
-	public static function decode(string $appPath, string $appId, LoggerInterface $logger, string $tag): ?array {
-		return self::decodeFor(lookup: new ManifestLookup(appId: $appId, appPath: $appPath, tag: $tag), logger: $logger);
-	}//end decode()
-
-	/**
 	 * Decode the bundled manifest an app lookup names.
 	 *
 	 * @param ManifestLookup  $lookup The app id, its install path and the caller's log tag.

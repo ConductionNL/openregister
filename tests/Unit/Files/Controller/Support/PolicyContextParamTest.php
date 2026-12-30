@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 
 declare(strict_types=1);
@@ -18,12 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
 class PolicyContextParamTest extends TestCase {
 
 	public static function sent(): array {

@@ -70,6 +70,26 @@ class LocalStoreRegistryBehaviourTest extends TestCase {
 	}//end testAReadWithoutAnObjectServiceIsUnreachable()
 
 	/**
+	 * A search that throws reads as unreachable and is logged; the container entry that is not
+	 * an object service (the test above) is not logged.
+	 *
+	 * @return void
+	 */
+	public function testASearchThatThrowsIsUnreachableAndLogged(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->willThrowException(new RuntimeException('down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('AppHost store: local registry read failed: down');
+
+		$registry = new LocalStoreRegistry($this->container($objects), $logger);
+
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []],
+			$registry->read(new RegisterSchemaRef(register: 'store', schema: 'item'), ['_limit' => 10])
+		);
+	}//end testASearchThatThrowsIsUnreachableAndLogged()
+
+	/**
 	 * A count (int) answer from the search is not a list of items: ok, but empty.
 	 *
 	 * @return void

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\ApplicationIdRename;
 use OCA\OpenRegister\Command\MagicTableRun;
 use OCA\OpenRegister\Command\ResetToShippedRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputArgument;
@@ -36,11 +37,10 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * ApplicationIdRename, ResetToShippedRun and MagicTableRun.
- *
- * @covers \OCA\OpenRegister\Command\ApplicationIdRename
- * @covers \OCA\OpenRegister\Command\ResetToShippedRun
- * @covers \OCA\OpenRegister\Command\MagicTableRun
  */
+#[CoversClass(\OCA\OpenRegister\Command\ApplicationIdRename::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ResetToShippedRun::class)]
+#[CoversClass(\OCA\OpenRegister\Command\MagicTableRun::class)]
 class CommandRunValuesTest extends TestCase {
 
 	public function testTheRenameIsReadFromTheFromAndToArguments(): void {

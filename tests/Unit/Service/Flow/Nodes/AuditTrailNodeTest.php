@@ -41,26 +41,27 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailTarget
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase::class)]
 class AuditTrailNodeTest extends TestCase {
 
 	private const UUID = '0a1b2c3d-0000-4000-8000-000000000001';

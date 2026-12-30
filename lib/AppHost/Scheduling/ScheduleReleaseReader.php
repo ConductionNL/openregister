@@ -79,23 +79,44 @@ class ScheduleReleaseReader {
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
 	public function releaseOf(ObjectEntity $object, ?ObjectEntity $before): ?ScheduleRelease {
-		$after = $object->getObject();
-		$prior = ($before?->getObject() ?? []);
-		if ($this->productionOf(data: $after) !== $this->productionOf(data: $prior)
-			&& $this->register->holds(object: $object, schema: self::APPLICATION) === true
-		) {
+		if ($this->movesProduction(object: $object, before: $before) === true) {
 			return $this->releaseOfApplication(application: $object);
 		}
 
-		if ($before !== null
-			&& $this->schedulesOf(data: $after) !== $this->schedulesOf(data: $prior)
-			&& $this->register->holds(object: $object, schema: self::VERSION) === true
-		) {
+		if ($this->changesSchedules(object: $object, before: $before) === true) {
 			return $this->releaseOfVersion(version: $object);
 		}
 
 		return null;
 	}//end releaseOf()
+
+	/**
+	 * Whether a write changed which version of an application is in production.
+	 *
+	 * @param ObjectEntity $object The object after the write.
+	 * @param ObjectEntity|null $before The object before it, or null when created.
+	 *
+	 * @return bool True when it is an application whose production version changed.
+	 */
+	private function movesProduction(ObjectEntity $object, ?ObjectEntity $before): bool {
+		$prior = ($before?->getObject() ?? []);
+		return $this->productionOf(data: $object->getObject()) !== $this->productionOf(data: $prior)
+			&& $this->register->holds(object: $object, schema: self::APPLICATION) === true;
+	}//end movesProduction()
+
+	/**
+	 * Whether an update changed the schedules of a version.
+	 *
+	 * @param ObjectEntity $object The object after the write.
+	 * @param ObjectEntity|null $before The object before it, or null when created.
+	 *
+	 * @return bool True when it is an updated version whose schedules changed.
+	 */
+	private function changesSchedules(ObjectEntity $object, ?ObjectEntity $before): bool {
+		return $before !== null
+			&& $this->schedulesOf(data: $object->getObject()) !== $this->schedulesOf(data: $before->getObject())
+			&& $this->register->holds(object: $object, schema: self::VERSION) === true;
+	}//end changesSchedules()
 
 	/**
 	 * The release of a deleted application: nothing is in production any more.
@@ -170,17 +191,29 @@ class ScheduleReleaseReader {
 			return null;
 		}
 
+		return $this->lookup(uuid: $uuid, options: new ObjectFindOptions(register: $register, schema: $schema));
+	}//end load()
+
+	/**
+	 * Find one object without RBAC or tenancy, as a lookup.
+	 *
+	 * @param string $uuid The object uuid.
+	 * @param ObjectFindOptions $options Its register and schema.
+	 *
+	 * @return ObjectEntity|null The object, or null when it cannot be read.
+	 */
+	private function lookup(string $uuid, ObjectFindOptions $options): ?ObjectEntity {
 		try {
 			return (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema),
+				options: $options,
 				_rbac: false,
 				_multitenancy: false
 			));
 		} catch (Throwable $e) {
 			return null;
 		}
-	}//end load()
+	}//end lookup()
 
 	/**
 	 * The signed-in user.

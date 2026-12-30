@@ -42,21 +42,22 @@ use OCA\OpenRegister\Service\Object\DottedParamTree;
 use OCA\OpenRegister\Service\Rbac\LapseWindow;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCA\OpenRegister\Service\WebhookRequestOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TokenBucket
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\CoalesceRule
- * @covers \OCA\OpenRegister\Service\WebhookRequestOptions
- * @covers \OCA\OpenRegister\Service\File\ArchiveWalk
- * @covers \OCA\OpenRegister\Service\Export\ExportPage
- * @covers \OCA\OpenRegister\Service\SearchPeriod
- * @covers \OCA\OpenRegister\Service\Object\DottedParamTree
- * @covers \OCA\OpenRegister\Service\Rbac\LapseWindow
- * @covers \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TokenBucket::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\CoalesceRule::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WebhookRequestOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportPage::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DottedParamTree::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\LapseWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
 final class BucketWindowAndBoundObjectsTest extends TestCase {
 
 	public function testAFreshOrUnreadableBucketStartsFull(): void {

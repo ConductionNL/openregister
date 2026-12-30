@@ -23,16 +23,16 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\ProblemDetailsMiddleware
- * @uses \OCA\OpenRegister\Middleware\Support\SecretBearingPaths
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses \OCA\OpenRegister\Service\Oas\ProblemDescription
- * @uses \OCA\OpenRegister\Service\Oas\ProblemStatement
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\ProblemDetailsMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\SecretBearingPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
 class ProblemDetailsMiddlewareTest extends TestCase {
 
 	/**

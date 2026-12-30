@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\DedupCollidedSchemasCommand;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\DedupCollidedSchemasCommand
- * @uses \OCA\OpenRegister\Command\SchemaDedupRun
- */
+#[CoversClass(\OCA\OpenRegister\Command\DedupCollidedSchemasCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\SchemaDedupRun::class)]
 class DedupCollidedSchemasCommandTablePrefixTest extends TestCase {
 
 	/**

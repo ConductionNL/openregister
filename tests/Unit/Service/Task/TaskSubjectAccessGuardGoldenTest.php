@@ -34,20 +34,21 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Every branch of assertReadable(), pinned.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard
- * @uses \OCA\OpenRegister\Exception\TaskSubjectNotFoundException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskSubjectNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class TaskSubjectAccessGuardGoldenTest extends TestCase {
 
 	private const ALLOWED = 'allowed';

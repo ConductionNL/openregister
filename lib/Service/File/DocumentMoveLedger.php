@@ -178,15 +178,34 @@ final class DocumentMoveLedger {
 		// The register's folder column follows the switch, so a rerun finds the
 		// copy's id there: a switched folder row matches on either side.
 		foreach ($this->records->moves->forRegister(registerId: $registerId) as $row) {
-			if ($row->getKind() !== DocumentMove::KIND_FOLDER || $row->getState() !== DocumentMove::STATE_SWITCHED) {
-				continue;
-			}
-
-			if ((int)$row->getOldId() === $folderId || (int)$row->getNewId() === $folderId) {
+			if (self::isSwitchedFolderMove(row: $row) === true && self::movesFolder(row: $row, folderId: $folderId) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isSwitched()
+
+	/**
+	 * Whether a move row is a folder move that has been switched.
+	 *
+	 * @param DocumentMove $row The move row.
+	 *
+	 * @return bool True for a switched folder move.
+	 */
+	private static function isSwitchedFolderMove(DocumentMove $row): bool {
+		return $row->getKind() === DocumentMove::KIND_FOLDER && $row->getState() === DocumentMove::STATE_SWITCHED;
+	}//end isSwitchedFolderMove()
+
+	/**
+	 * Whether a move row names the folder on either side (the original or the copy).
+	 *
+	 * @param DocumentMove $row      The move row.
+	 * @param int          $folderId The folder id.
+	 *
+	 * @return bool True when the folder is the row's old or new id.
+	 */
+	private static function movesFolder(DocumentMove $row, int $folderId): bool {
+		return (int)$row->getOldId() === $folderId || (int)$row->getNewId() === $folderId;
+	}//end movesFolder()
 }//end class

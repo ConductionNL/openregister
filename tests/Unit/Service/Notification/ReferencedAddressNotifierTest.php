@@ -28,6 +28,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Service\Notification\AddressDeliveryServices;
 use OCA\OpenRegister\Service\Notification\MailingRequest;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
+use OCA\OpenRegister\Service\Notification\ReferencedAddressResolver;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
@@ -139,9 +140,11 @@ class ReferencedAddressNotifierTest extends TestCase {
 	 */
 	private function notifier(): ReferencedAddressNotifier {
 		return new ReferencedAddressNotifier(
-			lookups: new ReferenceLookupServices(objects: $this->objects, schemas: $this->schemas, refs: $this->refs),
-			delivery: new AddressDeliveryServices(email: $this->email, optOut: $this->optOut),
-			logger: $this->createMock(LoggerInterface::class)
+			addresses: new ReferencedAddressResolver(
+				lookups: new ReferenceLookupServices(objects: $this->objects, schemas: $this->schemas, refs: $this->refs),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			delivery: new AddressDeliveryServices(email: $this->email, optOut: $this->optOut)
 		);
 	}//end notifier()
 

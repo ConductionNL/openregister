@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\HardeningBarServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
@@ -39,29 +40,50 @@ use OCP\IUserSession;
 /**
  * Lists, makes and lifts bars. Administrator-only; making and lifting need an elevated session.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 class HardeningBarController extends Controller {
 
 	/**
+	 * The bars.
+	 *
+	 * @var PrincipalBars
+	 */
+	private readonly PrincipalBars $bars;
+
+	/**
+	 * Guards the writes with a fresh sign-in.
+	 *
+	 * @var ElevationServiceInterface
+	 */
+	private readonly ElevationServiceInterface $elevation;
+
+	/**
+	 * The administrator.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Checks the account exists.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $users;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                  $request     The incoming request.
-	 * @param PrincipalBars             $bars        The bars.
-	 * @param ElevationServiceInterface $elevation   Guards the writes with a fresh sign-in.
-	 * @param IUserSession              $userSession The administrator.
-	 * @param IUserManager              $users       Checks the account exists.
-	 *
-	 * @return void
+	 * @param IRequest             $request  The HTTP request.
+	 * @param HardeningBarServices $services The controller's services.
 	 */
-	public function __construct(
-		IRequest $request,
-		private readonly PrincipalBars $bars,
-		private readonly ElevationServiceInterface $elevation,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $users,
-	) {
+	public function __construct(IRequest $request, HardeningBarServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->bars        = $services->bars;
+		$this->elevation   = $services->elevation;
+		$this->userSession = $services->userSession;
+		$this->users       = $services->users;
 	}//end __construct()
 
 	/**
@@ -69,7 +91,7 @@ class HardeningBarController extends Controller {
 	 *
 	 * @return JSONResponse The bars, by account.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
@@ -85,7 +107,7 @@ class HardeningBarController extends Controller {
 	 *
 	 * @return JSONResponse The bar, or the refusal.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
@@ -97,13 +119,7 @@ class HardeningBarController extends Controller {
 				return new JSONResponse(data: ['error' => 'No such account.'], statusCode: Http::STATUS_NOT_FOUND);
 			}
 
-			$bar = $this->bars->bar(
-				userId: $userId,
-				reason: (string) ($this->request->getParam('reason') ?? ''),
-				barredBy: ($this->userSession->getUser()?->getUID() ?? '')
-			);
-
-			return new JSONResponse(data: ['userId' => $userId] + $bar);
+			return new JSONResponse(data: ['userId' => $userId] + $this->barAccount(userId: $userId));
 		} catch (ElevationRequiredExceptionInterface $stale) {
 			return new JSONResponse(data: $stale->toArray(), statusCode: Http::STATUS_FORBIDDEN);
 		} catch (InvalidArgumentException $invalid) {
@@ -112,13 +128,30 @@ class HardeningBarController extends Controller {
 	}//end bar()
 
 	/**
+	 * Bar the account with the reason the caller gave, naming the caller as who barred it.
+	 *
+	 * @param string $userId The account.
+	 *
+	 * @return array<string, mixed> The bar.
+	 *
+	 * @throws InvalidArgumentException When the bar is refused, for example for a blank reason.
+	 */
+	private function barAccount(string $userId): array {
+		return $this->bars->bar(
+			userId: $userId,
+			reason: (string) ($this->request->getParam('reason') ?? ''),
+			barredBy: ($this->userSession->getUser()?->getUID() ?? '')
+		);
+	}//end barAccount()
+
+	/**
 	 * Lift the bar on an account.
 	 *
 	 * @param string $userId The account.
 	 *
 	 * @return JSONResponse 200 when lifted, 404 when the account was not barred.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).

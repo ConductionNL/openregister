@@ -42,32 +42,32 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\WebhooksController
- * @uses \OCA\OpenRegister\Controller\Support\WebhooksMappers
- * @uses \OCA\OpenRegister\Controller\Support\TasksPlatform
- * @uses \OCA\OpenRegister\Controller\Support\WebhooksControllerServices
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Service\MappingService
- * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses \OCA\OpenRegister\Service\WebhookDelivery
- * @uses \OCA\OpenRegister\Service\WebhookDispatchServices
- * @uses \OCA\OpenRegister\Service\WebhookEvent
- * @uses \OCA\OpenRegister\Service\WebhookStores
- * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Service\MappingRun
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDispatchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookStores::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WebhookMappingPreviewTest extends TestCase {
 
 	private IRequest&MockObject $request;

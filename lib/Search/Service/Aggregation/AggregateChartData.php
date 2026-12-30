@@ -84,22 +84,18 @@ final class AggregateChartData {
 	/**
 	 * The chart data of a set of report rows.
 	 *
-	 * @param string                           $type          One of TYPES.
-	 * @param array<int, array<string, mixed>> $rows          The report rows, in order.
-	 * @param string                           $labelColumn   The row column the labels come from.
-	 * @param array<int, string>               $metricColumns The row columns holding the metrics, in order.
+	 * @param array<int, array<string, mixed>> $rows   The report rows, in order.
+	 * @param array                            $layout The chart type (one of TYPES), the label column and the metric columns in order.
+	 * @psalm-param array{type: string, labelColumn: string, metricColumns: array<int, string>} $layout
 	 *
 	 * @return array<string, mixed> `{labels, series}`, plus `percentages` for a slice type.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
 	 */
-	public static function fromRows(string $type, array $rows, string $labelColumn, array $metricColumns): array {
-		$labels = [];
-		foreach ($rows as $row) {
-			$labels[] = self::label(value: ($row[$labelColumn] ?? null));
-		}
-
-		if (in_array($type, self::SLICE_TYPES, true) === true) {
+	public static function fromRows(array $rows, array $layout): array {
+		$labels        = self::labels(rows: $rows, column: $layout['labelColumn']);
+		$metricColumns = $layout['metricColumns'];
+		if (in_array($layout['type'], self::SLICE_TYPES, true) === true) {
 			$data = self::column(rows: $rows, column: (string)($metricColumns[0] ?? ''));
 
 			return [
@@ -109,13 +105,42 @@ final class AggregateChartData {
 			];
 		}
 
+		return ['labels' => $labels, 'series' => self::series(rows: $rows, columns: $metricColumns)];
+	}//end fromRows()
+
+	/**
+	 * The label of each row, in row order.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The report rows.
+	 * @param string                           $column The row column the labels come from.
+	 *
+	 * @return array<int, string> The labels.
+	 */
+	private static function labels(array $rows, string $column): array {
+		$labels = [];
+		foreach ($rows as $row) {
+			$labels[] = self::label(value: ($row[$column] ?? null));
+		}
+
+		return $labels;
+	}//end labels()
+
+	/**
+	 * One named series per metric column, in column order.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    The report rows.
+	 * @param array<int, string>               $columns The metric columns.
+	 *
+	 * @return array<int, array{name: string, data: array<int, int|float>}> The series.
+	 */
+	private static function series(array $rows, array $columns): array {
 		$series = [];
-		foreach ($metricColumns as $column) {
+		foreach ($columns as $column) {
 			$series[] = ['name' => $column, 'data' => self::column(rows: $rows, column: $column)];
 		}
 
-		return ['labels' => $labels, 'series' => $series];
-	}//end fromRows()
+		return $series;
+	}//end series()
 
 	/**
 	 * One metric column of the rows, a missing or non-numeric value as 0.
@@ -128,22 +153,30 @@ final class AggregateChartData {
 	private static function column(array $rows, string $column): array {
 		$values = [];
 		foreach ($rows as $row) {
-			$value = ($row[$column] ?? null);
-			if (is_int($value) === true || is_float($value) === true) {
-				$values[] = $value;
-				continue;
-			}
-
-			if (is_numeric($value) === true) {
-				$values[] = NumericValue::of(value: $value);
-				continue;
-			}
-
-			$values[] = 0;
+			$values[] = self::numberOf(value: ($row[$column] ?? null));
 		}
 
 		return $values;
 	}//end column()
+
+	/**
+	 * A metric value as a number: an int or float as it is, a numeric string parsed, anything else 0.
+	 *
+	 * @param mixed $value The cell.
+	 *
+	 * @return int|float The number.
+	 */
+	private static function numberOf(mixed $value): int|float {
+		if (is_int($value) === true || is_float($value) === true) {
+			return $value;
+		}
+
+		if (is_numeric($value) === true) {
+			return NumericValue::of(value: $value);
+		}
+
+		return 0;
+	}//end numberOf()
 
 	/**
 	 * Each value's share of the sum, in percent with one decimal; all 0.0 when the sum is 0.

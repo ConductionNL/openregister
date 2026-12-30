@@ -141,6 +141,28 @@ class ContentReportService implements ContentReportServiceInterface {
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function fileReport(ContentReportFiling $filing): ContentReport {
+		$report = $this->openReport(filing: $filing);
+
+		// Pinned onto the row rather than read at review time. An administrator
+		// widening the configured group later must not retroactively widen who
+		// may read copies already taken.
+		$report->setReviewerGroup($this->reviewerGroup());
+
+		$days = $this->retentionDays();
+		$report->setRetentionPeriod('content-report:' . $days . 'd');
+		$report->setExpires((new DateTime())->modify('+' . $days . ' days'));
+
+		return $this->reports->insert($report);
+	}//end fileReport()
+
+	/**
+	 * An open report on the filed object, holding its frozen copy and that copy's hash.
+	 *
+	 * @param ContentReportFiling $filing The filing.
+	 *
+	 * @return ContentReport The report, not yet stored.
+	 */
+	private function openReport(ContentReportFiling $filing): ContentReport {
 		$copy = $this->snapshot(object: $filing->object);
 
 		$report = new ContentReport();
@@ -154,17 +176,8 @@ class ContentReportService implements ContentReportServiceInterface {
 		$report->setCopyHash(ContentReportCopyHash::of(copy: $copy));
 		$report->setOrganisationId($filing->object->getOrganisation());
 
-		// Pinned onto the row rather than read at review time. An administrator
-		// widening the configured group later must not retroactively widen who
-		// may read copies already taken.
-		$report->setReviewerGroup($this->reviewerGroup());
-
-		$days = $this->retentionDays();
-		$report->setRetentionPeriod('content-report:' . $days . 'd');
-		$report->setExpires((new DateTime())->modify('+' . $days . ' days'));
-
-		return $this->reports->insert($report);
-	}//end fileReport()
+		return $report;
+	}//end openReport()
 
 	/**
 	 * The frozen content, as it read when the report was filed.

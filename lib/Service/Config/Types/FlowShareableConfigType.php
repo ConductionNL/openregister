@@ -159,33 +159,44 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 				continue;
 			}
 
-			$portable = $this->portable(data: $incoming);
-
-			// An imported flow lands DISABLED, whatever the bundle said, so a bundle can never arrive and start
-			// executing against the receiving tenant's data before a local person switches it on. It is owned by the
-			// installer and their active organisation, never by nobody (FlowMapper scopes every read by organisation,
-			// so an ownerless row could never be seen again), and a step that needs a right (send-email) is installed
-			// only by someone who holds it: FlowDefinitionsInterface::install with `byCaller` does all three.
-			$installed[] = $this->definitions->install(
-				definition: [
-					'uuid'            => $this->newUuid(),
-					'name'            => (string)($portable['name'] ?? 'Imported flow'),
-					'description'     => ($portable['description'] ?? null),
-					'trigger'         => ($portable['trigger'] ?? null),
-					'triggerRegister' => ($portable['triggerRegister'] ?? null),
-					'triggerSchema'   => ($portable['triggerSchema'] ?? null),
-					'cron'            => ($portable['cron'] ?? null),
-					'nodes'           => (array)($portable['nodes'] ?? []),
-					'edges'           => (array)($portable['edges'] ?? []),
-					'limits'          => (array)($portable['limits'] ?? []),
-					'byCaller'        => true,
-				],
-				owner: 'openregister'
-			);
+			$installed[] = $this->installIncoming(incoming: $incoming);
 		}//end foreach
 
 		return ['installed' => $installed];
 	}//end deserialise()
+
+	/**
+	 * Install one incoming flow of a bundle.
+	 *
+	 * @param array<string, mixed> $incoming The flow as the bundle carries it.
+	 *
+	 * @return string The uuid of the installed flow.
+	 */
+	private function installIncoming(array $incoming): string {
+		$portable = $this->portable(data: $incoming);
+
+		// An imported flow lands DISABLED, whatever the bundle said, so a bundle can never arrive and start
+		// executing against the receiving tenant's data before a local person switches it on. It is owned by the
+		// installer and their active organisation, never by nobody (FlowMapper scopes every read by organisation,
+		// so an ownerless row could never be seen again), and a step that needs a right (send-email) is installed
+		// only by someone who holds it: FlowDefinitionsInterface::install with `byCaller` does all three.
+		return $this->definitions->install(
+			definition: [
+				'uuid'            => $this->newUuid(),
+				'name'            => (string)($portable['name'] ?? 'Imported flow'),
+				'description'     => ($portable['description'] ?? null),
+				'trigger'         => ($portable['trigger'] ?? null),
+				'triggerRegister' => ($portable['triggerRegister'] ?? null),
+				'triggerSchema'   => ($portable['triggerSchema'] ?? null),
+				'cron'            => ($portable['cron'] ?? null),
+				'nodes'           => (array)($portable['nodes'] ?? []),
+				'edges'           => (array)($portable['edges'] ?? []),
+				'limits'          => (array)($portable['limits'] ?? []),
+				'byCaller'        => true,
+			],
+			owner: 'openregister'
+		);
+	}//end installIncoming()
 
 	/**
 	 * Mint a v4 uuid for an imported flow.

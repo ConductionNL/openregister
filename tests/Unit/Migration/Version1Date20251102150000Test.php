@@ -13,17 +13,17 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The views table moved from a configuration blob to query + favourites, and the register/schema
  * `source` columns made nullable with an `internal` default.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102150000
- * @covers \OCA\OpenRegister\Migration\Version1Date20250626031231
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251102150000::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250626031231::class)]
 class Version1Date20251102150000Test extends TestCase {
 	use SchemaTableMockTrait;
 
@@ -47,6 +47,32 @@ class Version1Date20251102150000Test extends TestCase {
 		$this->assertTrue($options['query'][1]['notnull']);
 		$this->assertArrayNotHasKey('default', $options['query'][1]);
 		$this->assertFalse($options['favored_by'][1]['notnull']);
+	}
+
+	public function testAReshapeReportsEachChangeThenTheSummary(): void {
+		$options = [];
+		$schema  = $this->schema(['openregister_views' => $this->table(['configuration', 'query'], $options)]);
+
+		$lines  = [];
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(static function (string $message) use (&$lines): void {
+			$lines[] = $message;
+		});
+		(new Version1Date20251102150000())->changeSchema($output, static fn () => $schema, []);
+
+		$this->assertSame(
+			[
+				'🔧 Updating views table structure...',
+				'   ✓ Dropped old configuration column',
+				'   ✓ Added favored_by column',
+				'✅ Views table updated successfully',
+				'🎯 Views now focus on:',
+				'   • Query parameters (not full UI state)',
+				'   • Reusable filters for API endpoints',
+				'   • Favorite functionality',
+			],
+			$lines
+		);
 	}
 
 	public function testANewViewsTableIsLeft(): void {

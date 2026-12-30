@@ -28,6 +28,7 @@ use DateTime;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\IConfig;
 use Throwable;
@@ -227,9 +228,9 @@ class SupportBundleService implements SupportBundleServiceInterface {
 	 */
 	private function recentFailures(): array {
 		try {
-			$rows = $this->runs->findRecent(
+			$rows = $this->runs->findPage(
 				filter: new JobRunFilter(outcome: JobRun::OUTCOME_FAILED),
-				limit: self::RECENT_FAILURES
+				query: new ListQuery(limit: self::RECENT_FAILURES, offset: 0)
 			);
 		} catch (Throwable $exception) {
 			return [];

@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -539,10 +540,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				return $object;
 			}
 		);
-
-		$property = new \ReflectionProperty(MagicMapper::class, 'statisticsHandler');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $statisticsHandler);
+		MagicMapperFields::set('statisticsHandler', $mapper, $statisticsHandler);
 
 		// The cross-org IDOR fix (openregister#2137) re-verifies every hit
 		// through MagicSearchHandler::applyAccessControlToQuery(). These
@@ -564,10 +562,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// these tests expect.
 			}
 		);
-
-		$searchHandlerProperty = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$searchHandlerProperty->setAccessible(true);
-		$searchHandlerProperty->setValue($mapper, $searchHandler);
+		MagicMapperFields::set('searchHandler', $mapper, $searchHandler);
 
 		// Register/schema hydration on the hit path.
 		$this->registerMapper->method('find')->willReturnCallback(
@@ -1082,13 +1077,31 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
 
-		$this->assertSame($uuid, $found['object']->getUuid());
+		$this->assertSame(expected: $uuid, actual: $found['object']->getUuid());
 		foreach ($this->unionQueries() as $sql) {
 			$this->assertStringContainsString("'openregister_table_1_3'", $sql);
 			$this->assertStringNotContainsString("'openregister_table_1_2'", $sql);
 			$this->assertStringNotContainsString("'openregister_table_4_5'", $sql);
 		}
 	}//end testACompleteIndexProbesOnlyTheTableItNames()
+
+	/**
+	 * The register a caller named is the scope the object index is asked in.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexIsProbedInsideTheNamedRegister(): void {
+		$uuid = '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d';
+		$this->givenLiveTable(registerId: 1, schemaId: 3, rows: [$this->row(id: 7, uuid: $uuid, slug: 's', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_3']);
+		$index->expects($this->atLeastOnce())->method('locate')->with($uuid, false, 1, $this->anything());
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid, registerIdScope: 1));
+
+		$this->assertSame($uuid, $found['object']->getUuid());
+	}//end testTheIndexIsProbedInsideTheNamedRegister()
 
 	/**
 	 * A complete index that knows nothing of the identifier ends the lookup: no scan at all.
@@ -1251,4 +1264,29 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertStringContainsString('openregister_table_1_2', $context['table']);
 		$this->assertSame('row fetch failed', $context['error']);
 	}//end testALocatedRowWhoseFetchFailsIsLoggedAndNotFound()
+
+	/**
+	 * A found object is logged with its uuid, register and schema.
+	 *
+	 * @return void
+	 */
+	public function testAFoundObjectIsLoggedWithItsUuidRegisterAndSchema(): void {
+		$this->givenLiveTable(registerId: 3, schemaId: 4, rows: [$this->row(id: 42, uuid: 'uuid-log', slug: 'log-slug', uri: 'u')]);
+
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context=[]) use (&$logged): void {
+				$logged[$message] = $context;
+			}
+		);
+
+		$this->makeMapper(logger: $logger)->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-log'));
+
+		$this->assertArrayHasKey('[MagicMapper] findAcrossAllMagicTables: Found object', $logged);
+		$context = $logged['[MagicMapper] findAcrossAllMagicTables: Found object'];
+		$this->assertSame('uuid-log', $context['uuid']);
+		$this->assertSame(3, $context['registerId']);
+		$this->assertSame(4, $context['schemaId']);
+	}//end testAFoundObjectIsLoggedWithItsUuidRegisterAndSchema()
 }//end class

@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowReadOnly;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleServices;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores;
 use OCA\OpenRegister\Service\Flow\PreviewStepDispatcher;
@@ -167,7 +169,12 @@ class ObjectWriteNodeSyncTest extends TestCase {
 
 		return new ObjectWriteNode(
 			new ObjectWriteStores($this->objects, $registers, $schemas),
-			new ObjectWritePlatform($users, $appConfig, $this->keeper, $this->move, $this->writeValidation(), $this->inputs),
+			new ObjectWritePlatform(
+				$users,
+				$appConfig,
+				new ObjectWriteLifecycleServices($this->keeper, $this->move, $this->inputs),
+				new ObjectWriteChecks(validator: $this->writeValidation()),
+			),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 	}//end node()

@@ -40,23 +40,23 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @covers \OCA\OpenRegister\Event\ObjectNoteAddedEvent
- * @uses   \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses   \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses   \OCA\OpenRegister\Files\Service\NoteReplies
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses   \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
- * @uses   \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
- * @uses   \OCA\OpenRegister\Notifications\Service\ObjectTimeline
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[CoversClass(\OCA\OpenRegister\Event\ObjectNoteAddedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
 final class NoteServiceNoteAddedEventTest extends TestCase {
 
 	private ICommentsManager&MockObject $comments;

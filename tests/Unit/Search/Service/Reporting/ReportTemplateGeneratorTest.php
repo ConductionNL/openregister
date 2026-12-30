@@ -37,6 +37,7 @@ use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
@@ -74,6 +75,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -141,7 +143,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		return new ReportTemplateGenerator(new ReportSectionQuery(new AggregationControllerServices($runner, $validator)), $render);
+		return new ReportTemplateGenerator(new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $validator))), $render);
 	}//end generator()
 
 	private function generatedWidgets(array $template, string $from = '2026-01-01', string $to = '2026-12-31'): array {
@@ -197,6 +199,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('2026-01-01/2026-03-31', $report['widgets'][1]['widget']['subtitle']);
 		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
 	}//end testAPreviousPeriodSectionIsFollowedByTheQuarterBefore()
+
+	/**
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 *
+	 * @return void
+	 */
+	public function testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut(): void {
+		$template = $this->template();
+		$template['sections'] = [[
+			'key' => 'stopped', 'title' => 'Stopped', 'type' => 'grouped', 'groupBy' => 'synchronization',
+			'compareWithPreviousPeriod' => true, 'missingFromPeriod' => true,
+		]];
+		$groups = static function (AggregationQuery $query): array {
+			if (($query->filter['publicationDate']['gte'] ?? null) === '2026-01-01') {
+				return [['key' => 'A', 'value' => 12], ['key' => 'B', 'value' => 20]];
+			}
+
+			return [['key' => 'B', 'value' => 24]];
+		};
+		$rendered = $this->generator($groups)->generate($template, new ReportPeriod('2026-04-01', '2026-06-30'), 'pdf');
+		$report   = json_decode($rendered['bytes'], true);
+
+		$this->assertCount(1, $report['widgets']);
+		$this->assertSame([['key' => 'A', 'value' => 12]], $report['widgets'][0]['data']['groups']);
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
+	}//end testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut()
 
 	/**
 	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
@@ -329,11 +357,29 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('publicationDate', $this->runs[0]['query']->dateBucket['field'] ?? null);
 	}//end testASeriesSectionHasEveryMonthOfThePeriod()
 
+	public function testASeriesSectionWithAForecastAppendsTheNextPeriodsMarked(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'per-month', 'type' => 'series', 'interval' => 'MONTH', 'forecast' => ['method' => 'linear', 'periods' => 2]]];
+		// Twelve months on the line 2, 4, 6, ... 24.
+		$counts = static fn (AggregationQuery $query): array => array_map(
+			static fn (int $month): array => ['key' => sprintf('2026-%02d-01T00:00:00Z', $month), 'value' => 2 * $month],
+			range(1, 12)
+		);
+		$report = json_decode($this->generator($counts)->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf')['bytes'], true);
+
+		$data = $report['widgets'][0]['data'];
+		$this->assertCount(14, $data['groups']);
+		$this->assertSame(['2027-01', '2027-02'], array_column(array_slice($data['groups'], 12), 'key'));
+		$this->assertEquals([26, 28], array_column(array_slice($data['groups'], 12), 'value'));
+		$this->assertSame([true, true], array_column($data['groups'], 'forecast'));
+		$this->assertSame(['method' => 'linear', 'periods' => 2], $data['forecast']);
+	}//end testASeriesSectionWithAForecastAppendsTheNextPeriodsMarked()
+
 	public function testASectionTheCallerMayNotReadRefusesTheWholeReport(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willThrowException(new NotAuthorizedException('no read'));
 		$generator = new ReportTemplateGenerator(
-			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$this->createMock(ReportRenderService::class)
 		);
 
@@ -359,6 +405,36 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$template['sections'] = [['key' => 'x', 'type' => 'grouped']];
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
 	}//end testAGroupedSectionWithoutGroupByIsRefused()
+
+	public function testAGroupedSectionWithABadLimitIsRefusedBeforeAnythingIsRead(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`limit`');
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'grouped', 'groupBy' => 'status', 'limit' => 0]];
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAGroupedSectionWithABadLimitIsRefusedBeforeAnythingIsRead()
+
+	public function testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead(): void {
+		foreach ([['groupBy' => 'a', 'metrics' => [['metric' => 'median']]], ['groupBy' => 'a', 'metrics' => [['metric' => 'sum']]]] as $section) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'x', 'type' => 'grouped'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+				$this->fail('The metric list was not refused.');
+			} catch (InvalidArgumentException $e) {
+				$this->assertNotSame('', $e->getMessage());
+			}
+		}
+	}//end testAMetricListWithAnUnknownMetricOrAMissingFieldIsRefusedBeforeAnythingIsRead()
+
+	public function testAMalformedForecastIsRefusedBeforeAnythingIsRead(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`forecast.method`');
+		$template = $this->template();
+		$forecast = ['method' => 'arima', 'periods' => 3];
+		$template['sections'] = [['key' => 'x', 'type' => 'series', 'forecast' => $forecast]];
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}//end testAMalformedForecastIsRefusedBeforeAnythingIsRead()
 
 	public function testAColumnByThatIsNotASecondFieldOfAGroupedSectionIsRefused(): void {
 		foreach ([
@@ -455,15 +531,117 @@ class ReportTemplateGeneratorTest extends TestCase {
 
 	public function testAMetricSectionWithABadExpressionIsRefusedBeforeAnythingIsRead(): void {
 		$template = $this->template();
-		$template['sections'] = [['key' => 'x', 'type' => 'metric', 'expression' => 'MEDIAN(doorlooptijd)']];
+		$template['sections'] = [['key' => 'x', 'type' => 'metric', 'expression' => 'STDDEV(doorlooptijd)']];
 
 		try {
 			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 			$this->fail('a bad expression is refused');
 		} catch (InvalidArgumentException $e) {
-			$this->assertStringContainsString('MEDIAN', $e->getMessage());
+			$this->assertStringContainsString('STDDEV', $e->getMessage());
 		}
 
 		$this->assertSame([], $this->runs);
 	}//end testAMetricSectionWithABadExpressionIsRefusedBeforeAnythingIsRead()
-}//end class
+
+	public function testAHistogramIsASectionTypeTheTemplateAccepts(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'age', 'type' => 'histogram', 'field' => 'doorlooptijd', 'buckets' => [7, 30]]];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('this generator has no row reader');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringNotContainsString('MUST have a type', $e->getMessage());
+			$this->assertStringContainsString('Per-object values', $e->getMessage());
+		}
+	}//end testAHistogramIsASectionTypeTheTemplateAccepts()
+
+	/**
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAMalformedHistogramIsRefusedBeforeAnythingIsRead(): void {
+		$malformed = [
+			'descending buckets' => [['field' => 'doorlooptijd', 'buckets' => [30, 7]], 'ascending numbers'],
+			'text buckets' => [['field' => 'doorlooptijd', 'buckets' => ['7']], 'ascending numbers'],
+			'no buckets' => [['field' => 'doorlooptijd'], 'ascending numbers'],
+			'no field or dates' => [['buckets' => [7, 30]], 'Name a `field`'],
+			'dates without earlier' => [['dates' => ['later' => 'TODAY'], 'buckets' => [7]], 'Name a `field`'],
+		];
+
+		foreach ($malformed as $case => [$section, $message]) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'age', 'type' => 'histogram'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+				$this->fail(sprintf('%s is refused', $case));
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString($message, $e->getMessage(), $case);
+			}
+		}
+
+		$this->assertSame([], $this->runs, 'nothing is read');
+	}//end testAMalformedHistogramIsRefusedBeforeAnythingIsRead()
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailTemplateIsCountedByTheTrailNotTheObjectQuery(): void {
+		$template = ['name' => 'Changes', 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'grouped', 'groupBy' => 'action']]];
+		$objects = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$trail = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class);
+		$trail->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'update', 'value' => 4]]]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format): array {
+				$this->assertSame([['key' => 'update', 'value' => 4]], $content->resolvedWidgets[0]['data']['groups']);
+				return ['mime' => 'text/csv', 'filename' => 'changes.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, auditTrail: $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 */
+	public function testAnAuditTrailTemplateWithoutTheTrailCounterIsRefused(): void {
+		$template = ['dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'total']]];
+		$generator = new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $this->createMock(ReportRenderService::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+	/**
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function testAnEntriesSectionHandsItsTableToTheWriters(): void {
+		$template = ['name' => 'Audit', 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'entries', 'columns' => ['action']]]];
+		$table = ['columns' => ['action'], 'rows' => [['update'], ['create']]];
+		$trail = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class);
+		$trail->expects($this->once())->method('data')->willReturn(['groups' => [], 'table' => $table]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format) use ($table): array {
+				$this->assertSame($table, $content->resolvedWidgets[0]['data']['table']);
+				$this->assertSame('entries', $content->resolvedWidgets[0]['widget']['type']);
+				return ['mime' => 'text/csv', 'filename' => 'audit.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, auditTrail: $trail))
+			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	public function testAnEntriesSectionOverObjectsIsRefusedBeforeTheyAreRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'x', 'type' => 'entries', 'columns' => ['action']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('audit trail');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+	}
+}

@@ -53,7 +53,9 @@ identified (route/job + the executing check) before deletion.
 
 #### Scenario: Audit-log ownership is enforced on the live path after the duplicate is removed
 - **WHEN** a non-matching register/schema is supplied for an object id to the audit-trail endpoint
-- **THEN** `LogService::getLogs()` MUST reject it with an `InvalidArgumentException` (register/schema mismatch), and the endpoint MUST remain `requireAdmin()`-gated — independently of any `AuditHandler` method
+- **THEN** `LogService::getLogs()` MUST refuse the object as not found (`DoesNotExistException`, because it looks the object up within the supplied register and schema through `findInRegisterSchemaTable()`) and MUST read no audit rows; the answer MUST NOT reveal that the object exists in another register or schema
+- **AND** the endpoint MUST remain `requireAdmin()`-gated — independently of any `AuditHandler` method
+- @e2e exclude {the refusal is a service-level lookup; its proof is `LogServiceTest::testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound`}
 
 #### Scenario: Legal-hold destruction guard survives removal of the pre-flight duplicate
 - **WHEN** an object acquires an active legal hold after being placed on an approved destruction list
@@ -75,5 +77,8 @@ regression risk). The verdict and reasoning MUST be recorded with `file:line`
 evidence.
 
 #### Scenario: A deferred opt-in marker validator is left in place, documented
-- **WHEN** orphan-auth flags a DI-registered but unconsumed marker validator whose own docblock defers wiring ("wire into schema-save when write-time enforcement is desired")
-- **THEN** the method MUST be left in place with a recorded UNSURE/deferred verdict and a follow-up note, NOT force-wired or force-deleted
+- **GIVEN** `PropertyReferenceTypeValidator` and `PropertySemanticReferenceValidator` in `lib/Service/Integration/`, both registered in DI by `IntegrationServiceWiring` and neither called from the schema-save path, whose docblocks defer wiring them into schema create and update
+- **WHEN** orphan-auth flags their `validate()` or `validateAll()` (the latter shared through `PropertyReferenceValidationTrait`)
+- **THEN** the methods MUST be left in place with a recorded UNSURE/deferred verdict and a follow-up note, NOT force-wired or force-deleted
+- **AND** both validators MUST stay registered and `validateAll()` MUST keep refusing an invalid property by name, so wiring them later needs no new code
+- @e2e exclude a code-wide property of two unwired validators, no screen of its own; asserted by phpunit:Service\Integration\IntegrationWiringTest::testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered, phpunit:Service\Integration\PropertySemanticReferenceValidatorTest::testValidateAllNamesStringKeyedPropertiesAndSkipsNonArrays and phpunit:Service\Integration\PropertyReferenceTypeValidatorTest::testValidateAllStopsAtFirstInvalidProperty

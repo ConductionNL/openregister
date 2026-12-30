@@ -13,6 +13,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,10 +22,9 @@ use PHPUnit\Framework\TestCase;
  * Agents and applications are always rewritten; views and sources only when the length is not
  * already 36; configurations gain the column when it is missing and are then rewritten.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251106000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251106000000::class)]
 class Version1Date20251106000000Test extends TestCase {
 	use RecordingColumnTrait;
 	use SchemaTableMockTrait;

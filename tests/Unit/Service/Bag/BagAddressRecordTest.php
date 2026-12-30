@@ -25,15 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Bag;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Bag\BagAddressLookup;
 use OCA\OpenRegister\Service\Bag\BagAddressRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins BagAddressRecord's constants and four normalisers, and that BagAddressLookup answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Bag\BagAddressRecord
- * @covers \OCA\OpenRegister\Service\Bag\BagAddressLookup
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Bag\BagAddressLookup::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class BagAddressRecordTest extends TestCase {
 
 	/**
@@ -108,4 +109,15 @@ final class BagAddressRecordTest extends TestCase {
 		$this->assertSame(BagAddressRecord::normaliseLetter(letter: 'b'), BagAddressLookup::normaliseLetter(letter: 'b'));
 		$this->assertSame(BagAddressRecord::normaliseAddition(addition: '2h'), BagAddressLookup::normaliseAddition(addition: '2h'));
 	}//end testTheLookupAnswersTheSame()
+
+	/**
+	 * A new address gets the same version-5 uuid on every load, and another address another one.
+	 *
+	 * @return void
+	 */
+	public function testTheUuidOfAnAddressIsTheSameOnEveryLoad(): void {
+		$this->assertSame(BagAddressRecord::uuidFor(identificatie: '0599200000000001'), BagAddressRecord::uuidFor(identificatie: '0599200000000001'));
+		$this->assertNotSame(BagAddressRecord::uuidFor(identificatie: '0599200000000001'), BagAddressRecord::uuidFor(identificatie: '0599200000000002'));
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', BagAddressRecord::uuidFor(identificatie: '0599200000000001'));
+	}//end testTheUuidOfAnAddressIsTheSameOnEveryLoad()
 }//end class

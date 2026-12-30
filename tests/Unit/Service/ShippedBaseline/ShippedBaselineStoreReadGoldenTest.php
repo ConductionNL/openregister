@@ -56,7 +56,7 @@ final class ShippedBaselineStoreReadGoldenTest extends TestCase {
 	 */
 	private function store(ConfigurationSnapshot|RuntimeException $answer): ShippedBaselineStore {
 		$values = $this->createMock(ConfigurationValueStore::class);
-		$read = $values->expects($this->once())->method('read')->with(ConfigurationLayer::SUBJECT, 'schema:zaak', 'baseline-key');
+		$read = $values->expects($this->once())->method('readAt')->with(new ConfigurationAddress(ConfigurationLayer::SUBJECT, 'schema:zaak', 'baseline-key'));
 		if ($answer instanceof RuntimeException) {
 			$read->willThrowException($answer);
 		} else {
@@ -97,7 +97,7 @@ final class ShippedBaselineStoreReadGoldenTest extends TestCase {
 
 	public function testConflictsAreReadFromTheirOwnKeyOnTheSchemaSubject(): void {
 		$values = $this->createMock(ConfigurationValueStore::class);
-		$values->expects($this->once())->method('read')->with(ConfigurationLayer::SUBJECT, 'schema:zaak', ShippedBaselineStore::KEY_SCHEMA_CONFLICTS)->willReturn(
+		$values->expects($this->once())->method('readAt')->with(new ConfigurationAddress(ConfigurationLayer::SUBJECT, 'schema:zaak', ShippedBaselineStore::KEY_SCHEMA_CONFLICTS))->willReturn(
 			new ConfigurationSnapshot(
 				address: new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: 'schema:zaak', configKey: ShippedBaselineStore::KEY_SCHEMA_CONFLICTS),
 				value: ['definition' => ['conflicts' => []], 'app' => 'procest', 'appVersion' => '2.0.0', 'recordedAt' => 'x'],

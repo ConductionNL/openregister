@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Exception;
  * right and the caller may not write it). Every body names the property and
  * the organisation it named, so a form can mark the field.
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  */
 class OrganisationFromPropertyException extends Exception {
 
@@ -61,20 +61,27 @@ class OrganisationFromPropertyException extends Exception {
 	public const NOT_A_MEMBER = 'organisation-not-a-member';
 
 	/**
+	 * The HTTP status each code answers with: a wrong body is 422, a body the caller may not write is 403.
+	 *
+	 * @var array<string, int>
+	 */
+	private const STATUS = [
+		self::CONTRADICTION => 422,
+		self::UNKNOWN => 422,
+		self::NOT_A_MEMBER => 403,
+	];
+
+	/**
 	 * Build the refusal.
 	 *
-	 * @param string               $error        One of the three codes above.
-	 * @param int                  $statusCode   The HTTP status the answer carries.
-	 * @param string               $property     The property the schema takes the organisation from.
-	 * @param string|null          $organisation The organisation the property named.
-	 * @param array<string, mixed> $extra        Anything else the body names.
-	 * @param string               $message      The message.
+	 * @param string                                         $error   One of the three codes above; it decides the status.
+	 * @param array{property: string, organisation: ?string} $named   The property the schema takes the organisation from, and the organisation it named.
+	 * @param array<string, mixed>                           $extra   Anything else the body names.
+	 * @param string                                         $message The message.
 	 */
 	final private function __construct(
 		private readonly string $error,
-		private readonly int $statusCode,
-		private readonly string $property,
-		private readonly ?string $organisation,
+		private readonly array $named,
 		private readonly array $extra,
 		string $message,
 	) {
@@ -90,14 +97,12 @@ class OrganisationFromPropertyException extends Exception {
 	 *
 	 * @return self The refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function contradiction(string $property, string $organisation, string $selfSubmission): self {
 		return new self(
 			error: self::CONTRADICTION,
-			statusCode: 422,
-			property: $property,
-			organisation: $organisation,
+			named: ['property' => $property, 'organisation' => $organisation],
 			extra: ['selfOrganisation' => $selfSubmission],
 			message: 'The organisation "' . $selfSubmission . '" given in @self.organisation is not the one "'
 				. $property . '" names ("' . $organisation . '"). This schema takes the organisation from "'
@@ -113,14 +118,12 @@ class OrganisationFromPropertyException extends Exception {
 	 *
 	 * @return self The refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function unknown(string $property, string $organisation): self {
 		return new self(
 			error: self::UNKNOWN,
-			statusCode: 422,
-			property: $property,
-			organisation: $organisation,
+			named: ['property' => $property, 'organisation' => $organisation],
 			extra: [],
 			message: '"' . $property . '" names the organisation "' . $organisation . '", which does not exist.'
 		);
@@ -134,14 +137,12 @@ class OrganisationFromPropertyException extends Exception {
 	 *
 	 * @return self The refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function notAMember(string $property, string $organisation): self {
 		return new self(
 			error: self::NOT_A_MEMBER,
-			statusCode: 403,
-			property: $property,
-			organisation: $organisation,
+			named: ['property' => $property, 'organisation' => $organisation],
 			extra: [],
 			message: '"' . $property . '" names the organisation "' . $organisation
 				. '", which you are not a member of.'
@@ -153,10 +154,10 @@ class OrganisationFromPropertyException extends Exception {
 	 *
 	 * @return int The status.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function getStatusCode(): int {
-		return $this->statusCode;
+		return self::STATUS[$this->error];
 	}//end getStatusCode()
 
 	/**
@@ -164,14 +165,14 @@ class OrganisationFromPropertyException extends Exception {
 	 *
 	 * @return array<string, mixed> The body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function getBody(): array {
 		return array_merge(
 			[
 				'error' => $this->error,
-				'property' => $this->property,
-				'organisation' => $this->organisation,
+				'property' => $this->named['property'],
+				'organisation' => $this->named['organisation'],
 				'message' => $this->getMessage(),
 			],
 			$this->extra
