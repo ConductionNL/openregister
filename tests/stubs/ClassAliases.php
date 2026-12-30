@@ -71,6 +71,16 @@ namespace OCA\OpenRegister\Service\TextExtraction {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Vectorization\Strategies {
+	interface FileVectorizationStrategyInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\FileVectorizationStrategyInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Vectorization\Strategies {
+	interface ObjectVectorizationStrategyInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectVectorizationStrategyInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Tool {
 	interface ToolInterface extends \OCA\OpenRegister\Mcp\Tool\ToolInterface {
 	}

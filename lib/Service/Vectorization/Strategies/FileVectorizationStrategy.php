@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileVectorizationStrategyInterface;
 
 /**
  * FileVectorizationStrategy

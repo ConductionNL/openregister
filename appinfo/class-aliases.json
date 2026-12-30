@@ -1920,6 +1920,16 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\FileVectorizationStrategyInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\FileVectorizationStrategyInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\ObjectVectorizationStrategyInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectVectorizationStrategyInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
