@@ -21,7 +21,7 @@
 - [x] 2b.1 `FlowReferences`: resolve a uuid or slug in an organisation (holder's app first), `refersTo()` for lists, `asSlugs()` for export.
 - [x] 2b.2 Sub-flow step resolves `flowId`/`flow` through it at run time, in the calling flow's organisation.
 - [x] 2b.3 Export writes sub-flow and `ignoreWritesFrom` uuids as slugs; the import comparison treats a uuid and its slug as equal.
-- [ ] 2b.4 `ignoreWritesFrom` matching calls `FlowReferences::refersTo()` (lives in the trigger filter of WP1b, not on main yet).
+- [x] 2b.4 `ignoreWritesFrom` matching calls `FlowReferences::refersTo()` (lives in the trigger filter of WP1b, not on main yet). Done as: `FlowTriggerFilter::namesWriter()` resolves each entry through `FlowLocator::resolveFlowReference()`, which is `FlowReferences::resolveFrom()`, the lookup `refersTo()` uses, in the holder flow's organisation. Covered by `FlowTriggerFilterTest` (a slug in `ignoreWritesFrom`).
 - [x] 2b.5 PHPUnit: FlowReferencesTest, SubFlowNodeTest.
 
 ## 3. UI
