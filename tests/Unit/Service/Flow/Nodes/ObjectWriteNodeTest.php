@@ -1967,6 +1967,7 @@ class ObjectWriteNodeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-object-write-bulk/spec.md#requirement-a-bulk-result-with-rejected-rows-fails-the-step-loudly
+	 * @spec openspec/specs/flow-object-write-bulk/spec.md#scenario-a-page-over-the-cap-writes-nothing
 	 */
 	public function testABulkPageOverTheCapWritesNothing(): void {
 		$this->objects->expects($this->never())->method('saveObjects');
