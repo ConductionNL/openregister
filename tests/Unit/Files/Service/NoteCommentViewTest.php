@@ -72,6 +72,21 @@ class NoteCommentViewTest extends TestCase {
 		$this->assertSame('2027-01-02T03:04:05+00:00', $note['createdAt']);
 	}//end testAUserNoteCarriesTheAuthorsNameAndTheReadersOwnership()
 
+	/**
+	 * A note has no page of its own in the app that stores it, so the note record carries no url.
+	 *
+	 * @spec openspec/specs/relation-resource-urls/spec.md#requirement-leaf-relation-records-shall-carry-the-owning-apps-deep-link-url
+	 */
+	public function testANoteIsLeftNonNavigatingWithNoUrl(): void {
+		$this->users->method('get')->with('alice')->willReturn($this->user(uid: 'alice', name: 'Alice A.'));
+		$this->session->method('getUser')->willReturn($this->user(uid: 'alice', name: 'Alice A.'));
+
+		$note = $this->view->commentToArray(comment: $this->comment(actorType: 'users', metaData: ['visibility' => 'public']));
+
+		$this->assertArrayNotHasKey('url', $note);
+		$this->assertSame('hello', $note['message']);
+	}//end testANoteIsLeftNonNavigatingWithNoUrl()
+
 	public function testAnUnknownUserIsShownByIdAndAnotherReaderDoesNotOwnIt(): void {
 		$this->users->method('get')->willReturn(null);
 		$this->session->method('getUser')->willReturn($this->user(uid: 'bob', name: 'Bob'));
