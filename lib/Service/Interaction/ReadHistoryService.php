@@ -105,11 +105,26 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	public const REASON_UNAVAILABLE = ReadHistoryInterface::REASON_UNAVAILABLE;
 
 	/**
+	 * Recorded processing-log entries after which the log is flushed at once, so a
+	 * long-running process (cron, an occ command) does not hold every entry until it ends.
+	 *
+	 * @var integer
+	 */
+	public const PENDING_READS_MAX = 100;
+
+	/**
 	 * Whether the end-of-request flush of the processing log is registered.
 	 *
 	 * @var boolean
 	 */
 	private bool $flushRegistered = false;
+
+	/**
+	 * Processing-log entries recorded since the last flush.
+	 *
+	 * @var integer
+	 */
+	private int $pendingReads = 0;
 
 	/**
 	 * Constructor.
@@ -205,7 +220,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		try {
 			$service = $this->container->get(ProcessingReadLogInterface::class);
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
-			$this->flushAtShutdown();
+			$this->flushAtShutdown(recorded: 1);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log read hook skipped',
@@ -244,7 +259,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
 			}
 
-			$this->flushAtShutdown();
+			$this->flushAtShutdown(recorded: count($groups));
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log list read hook skipped',
@@ -266,6 +281,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-one-request-flushes-as-one-batch
 	 */
 	public function flushProcessingLog(): void {
+		$this->pendingReads = 0;
 		try {
 			$this->container->get(ProcessingReadLogInterface::class)->flush();
 		} catch (\Throwable $e) {
@@ -278,17 +294,23 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	}//end flushProcessingLog()
 
 	/**
-	 * Register the one end-of-request flush of the processing log.
+	 * Register the one end-of-request flush of the processing log, and flush at once
+	 * when PENDING_READS_MAX entries are waiting.
+	 *
+	 * @param int $recorded The entries just recorded.
 	 *
 	 * @return void
 	 */
-	private function flushAtShutdown(): void {
-		if ($this->flushRegistered === true) {
-			return;
+	private function flushAtShutdown(int $recorded): void {
+		if ($this->flushRegistered === false) {
+			$this->flushRegistered = true;
+			register_shutdown_function([$this, 'flushProcessingLog']);
 		}
 
-		$this->flushRegistered = true;
-		register_shutdown_function([$this, 'flushProcessingLog']);
+		$this->pendingReads += $recorded;
+		if ($this->pendingReads >= self::PENDING_READS_MAX) {
+			$this->flushProcessingLog();
+		}
 	}//end flushAtShutdown()
 
 	/**

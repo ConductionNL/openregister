@@ -207,6 +207,21 @@ class ReadHistoryServiceTest extends TestCase {
 	}//end testOneRequestFlushesTheProcessingLogOnceAfterRendering()
 
 	/**
+	 * A long-running process flushes every PENDING_READS_MAX entries instead of
+	 * holding them all until it ends.
+	 *
+	 * @return void
+	 */
+	public function testALongRunFlushesWhenTheCapIsReached(): void {
+		$this->processingLog->expects($this->once())->method('flush');
+		$service = $this->service();
+
+		for ($i = 0; $i < ReadHistoryService::PENDING_READS_MAX; $i++) {
+			$service->registerProcessingRead(object: new ObjectEntity());
+		}
+	}//end testALongRunFlushesWhenTheCapIsReached()
+
+	/**
 	 * A flush that fails when the request ends is swallowed: the response is gone.
 	 *
 	 * @return void
