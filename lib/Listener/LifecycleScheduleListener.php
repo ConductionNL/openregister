@@ -211,6 +211,6 @@ class LifecycleScheduleListener implements IEventListener {
 			return ['annotation' => null, 'properties' => [], 'readAt' => $now];
 		}
 
-		return ['annotation' => $annotation, 'properties' => ($schema->getProperties() ?? []), 'readAt' => $now];
+		return ['annotation' => $annotation, 'properties' => $schema->getProperties(), 'readAt' => $now];
 	}//end readDeclaration()
 }//end class
