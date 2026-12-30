@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Photos;
 
 use OCA\OpenRegister\Service\Photos\PhotoExifStamp;
 use OCA\OpenRegister\Service\Photos\PhotoExifStore;
+use OCP\DB\Exception;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -80,16 +81,46 @@ final class PhotoExifStoreTest extends TestCase {
 	}//end testASaveReplacesTheFilesRow()
 
 	/**
+	 * Scenario "two first views at once": the request that loses the insert race stores nothing and does not fail.
+	 *
+	 * @return void
+	 */
+	public function testALostInsertRaceIsNotAnError(): void {
+		$duplicate = $this->createMock(originalClassName: Exception::class);
+		$duplicate->method('getReason')->willReturn(value: Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+
+		$store = new PhotoExifStore(db: $this->db(row: false, insertFails: $duplicate));
+		$store->save(stamp: new PhotoExifStamp(fileId: 41, etag: 'etag-2'), exif: ['Make' => 'Canon']);
+
+		$this->assertSame(expected: ['delete', 'insert'], actual: $this->statements);
+	}//end testALostInsertRaceIsNotAnError()
+
+	/**
+	 * Any other insert failure still reaches the caller.
+	 *
+	 * @return void
+	 */
+	public function testAnotherInsertFailureIsThrown(): void {
+		$failure = $this->createMock(originalClassName: Exception::class);
+		$failure->method('getReason')->willReturn(value: Exception::REASON_CONNECTION_LOST);
+
+		$this->expectException(exception: Exception::class);
+		$store = new PhotoExifStore(db: $this->db(row: false, insertFails: $failure));
+		$store->save(stamp: new PhotoExifStamp(fileId: 41, etag: 'etag-2'), exif: ['Make' => 'Canon']);
+	}//end testAnotherInsertFailureIsThrown()
+
+	/**
 	 * A connection whose queries record their bound values and answer one row.
 	 *
-	 * @param array<string, mixed>|false $row The row a select answers.
+	 * @param array<string, mixed>|false $row         The row a select answers.
+	 * @param Exception|null             $insertFails What an insert throws, if anything.
 	 *
 	 * @return IDBConnection
 	 */
-	private function db(array|false $row): IDBConnection {
+	private function db(array|false $row, ?Exception $insertFails = null): IDBConnection {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
-			function () use ($row): IQueryBuilder {
+			function () use ($row, $insertFails): IQueryBuilder {
 				$expr = $this->createMock(IExpressionBuilder::class);
 				$expr->method('eq')->willReturn('eq');
 				$qb = $this->createMock(IQueryBuilder::class);
@@ -119,7 +150,15 @@ final class PhotoExifStoreTest extends TestCase {
 				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturn(($row === false) ? [] : [$row]);
 				$qb->method('executeQuery')->willReturn($result);
-				$qb->method('executeStatement')->willReturn(1);
+				$qb->method('executeStatement')->willReturnCallback(
+					function () use ($insertFails): int {
+						if ($insertFails !== null && end(array: $this->statements) === 'insert') {
+							throw $insertFails;
+						}
+
+						return 1;
+					}
+				);
 
 				return $qb;
 			}

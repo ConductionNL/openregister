@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr;
 
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ProcessingAnnotationReader.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader::class)]
 class ProcessingAnnotationReaderTest extends TestCase {
 
 	/**

@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 298;
+	private const LISTENER_COUNT = 300;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -98,8 +98,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the schema declaration check listeners register on the Kernel port's name
 	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
 	 * the same listeners, in the same order (count unchanged).
+	 * Then LifecycleScheduleListener on ObjectCreatedEvent and ObjectUpdatedEvent, right after
+	 * AutoTransitionRecordListener (scheduled-lifecycle-transition: `firesAt` timers; 298 -> 300).
 	 */
-	private const SEQUENCE_SHA256 = '731b054607ad447b7d9293bf0840d6f16a33c7e17fc98d00bddac7cc147a3e73';
+	private const SEQUENCE_SHA256 = '9619cf19c5466187c3fdc4b4f44f58995b0c15ef9c2146b1adde3fc23e9a12c2';
 
 	/**
 	 * The registration calls, in call order, with every argument.

@@ -124,6 +124,33 @@ final class PhotoExifCacheTest extends TestCase {
 	}//end testARowCachedBeforeTheSettingIsServedWithoutGps()
 
 	/**
+	 * Scenario "an earlier cached row is stripped in storage": the stored copy loses its GPS tags too, without reading the file.
+	 *
+	 * @return void
+	 */
+	public function testARowCachedBeforeTheSettingIsStrippedInStorage(): void {
+		$this->gpsSetting(on: true);
+		$this->store->method('find')->willReturn(['etag' => 'etag-1', 'exif' => self::EXIF]);
+		$this->reader->expects($this->never())->method(constraint: 'read');
+		$this->store->expects($this->once())->method(constraint: 'save')->with(new PhotoExifStamp(fileId: 41, etag: 'etag-1'), ['Make' => 'Canon']);
+
+		$this->cache()->exifOf(file: $this->file(id: 41, etag: 'etag-1'));
+	}//end testARowCachedBeforeTheSettingIsStrippedInStorage()
+
+	/**
+	 * A cached row that holds no GPS is not written again.
+	 *
+	 * @return void
+	 */
+	public function testAStrippedCachedRowIsNotWrittenAgain(): void {
+		$this->gpsSetting(on: true);
+		$this->store->method('find')->willReturn(['etag' => 'etag-1', 'exif' => ['Make' => 'Canon']]);
+		$this->store->expects($this->never())->method('save');
+
+		$this->assertSame(expected: ['Make' => 'Canon'], actual: $this->cache()->exifOf(file: $this->file(id: 41, etag: 'etag-1')));
+	}//end testAStrippedCachedRowIsNotWrittenAgain()
+
+	/**
 	 * The setting is read from the app config, off by default.
 	 *
 	 * @return void

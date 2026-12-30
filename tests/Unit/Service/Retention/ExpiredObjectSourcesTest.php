@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExpiredObjectSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryRequest::class)]
 final class ExpiredObjectSourcesTest extends TestCase {
 	public function testCarriesEverySource(): void {
 		$registers = $this->createMock(RegisterMapperInterface::class);
