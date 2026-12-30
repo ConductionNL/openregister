@@ -217,6 +217,26 @@ class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 	}
 
 	/**
+	 * A user outside the only group a zaaktype names is refused on every verb, with the same message.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-deny-access-to-unauthorized-users-for-a-zaaktype
+	 */
+	public function testAUserOutsideTheGroupIsRefusedOnEveryVerbWithTheSameMessage(): void {
+		$bezwaarschriften = $this->zaaktype('Bezwaarschriften', array_fill_keys(self::CRUD, ['juridisch-team']));
+		$this->signIn('medewerker-1', ['medewerkers']);
+
+		$this->assertSame([], $this->verbs($bezwaarschriften));
+		foreach (self::CRUD as $verb) {
+			try {
+				$this->handler->checkPermission($bezwaarschriften, $verb, new PermissionCheckOptions(userId: 'medewerker-1'));
+				$this->fail('The ' . $verb . ' check let a user outside the group through.');
+			} catch (NotAuthorizedException $refusal) {
+				$this->assertStringContainsString('does not have permission', $refusal->getMessage(), $verb);
+			}
+		}
+	}
+
+	/**
 	 * Create and update name different groups: the creator may create and not update.
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-separate-read-and-write-permissions-per-zaaktype
