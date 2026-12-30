@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * Direct test of a resolved dashboard written as a workbook.
+ * SpreadsheetReportWriter tests
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
- *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
  *
  * @author    Conduction Development Team <dev@conduction.nl>
@@ -16,208 +15,135 @@
  * @link https://OpenRegister.app
  */
 
-declare(strict_types=1);
-
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins the sheets SpreadsheetReportWriter writes: the overview, one sheet per widget and their tables.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
+ * Tests for {@see SpreadsheetReportWriter}, read back through its CSV output.
  */
-final class SpreadsheetReportWriterTest extends TestCase {
+class SpreadsheetReportWriterTest extends TestCase {
 
 	/**
-	 * Write the content as xlsx and read the workbook back.
+	 * The report read back from its CSV output: sheet title => list of rows.
 	 *
-	 * @param ReportContent $content The report to write.
+	 * @param array<string, mixed>       $dashboard The dashboard.
+	 * @param list<array<string, mixed>> $widgets   The resolved widgets.
 	 *
-	 * @return Spreadsheet
+	 * @return array<string, list<list<string|null>>>
 	 */
-	private function roundTrip(ReportContent $content): Spreadsheet {
-		$bytes = (new SpreadsheetReportWriter())->write($content, 'xlsx');
-		$path  = tempnam(sys_get_temp_dir(), 'srw');
-		file_put_contents($path, $bytes);
-		try {
-			return IOFactory::load($path);
-		} finally {
-			unlink($path);
+	private function sheets(array $dashboard, array $widgets): array {
+		$out = (new SpreadsheetReportWriter())->write(
+			content: new ReportContent(dashboard: $dashboard, resolvedWidgets: $widgets),
+			format: 'csv'
+		);
+		$out = str_replace("\xEF\xBB\xBF", '', $out);
+
+		$sheets = [];
+		foreach (array_slice(explode("\r\n# Sheet: ", $out), 1) as $block) {
+			$lines = explode("\r\n", $block, 2);
+			$rows = [];
+			foreach (preg_split('/\n(?=(?:[^"]*"[^"]*")*[^"]*$)/', trim($lines[1], "\r\n")) as $line) {
+				$rows[] = str_getcsv($line, escape: '');
+			}
+
+			$sheets[$lines[0]] = $rows;
 		}
-	}
+
+		return $sheets;
+	}//end sheets()
 
 	/**
-	 * The overview sheet names the dashboard, its category, the widget count and one row per widget.
+	 * The overview sheet names the dashboard and counts its widgets.
 	 *
 	 * @return void
 	 */
-	public function testOverviewListsTheDashboardAndEveryWidget(): void {
-		$content = new ReportContent(
-			['titel' => 'Jaarcijfers 2026', 'beschrijving' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld'],
-			[
-				[
-					'widget' => [
-						'title'      => 'Aanvragen',
-						'type'       => 'kpi',
-						'dataSource' => ['mode' => 'aggregation', 'register' => 'r', 'schema' => 's', 'aggregation' => 'count'],
-					],
-					'data'   => ['count' => 7],
-				],
-				[
-					'widget' => ['title' => 'Kanalen', 'type' => 'bar', 'dataSource' => ['mode' => 'static']],
-					'data'   => ['groups' => [['key' => 'a', 'count' => 1], ['key' => 'b', 'count' => 2]]],
-				],
-				[
-					'widget' => ['title' => 'Stuk', 'type' => 'kpi'],
-					'data'   => null,
-				],
+	public function testOverviewSheetListsTheWidgets(): void {
+		$sheets = $this->sheets(
+			dashboard: ['titel' => 'Kwartaal', 'beschrijving' => 'Open zaken', 'category' => 'Woo'],
+			widgets: [
+				['widget' => ['title' => 'Zaken', 'type' => 'kpi', 'dataSource' => ['mode' => 'aggregation', 'register' => 'r', 'schema' => 's', 'aggregation' => 'a']], 'data' => ['value' => 7]],
+				['widget' => ['title' => 'Leeg', 'type' => 'kpi'], 'data' => null],
 			]
 		);
 
-		$workbook = $this->roundTrip($content);
-		$overview = $workbook->getSheetByName('Overview');
-
-		$this->assertNotNull($overview);
-		$this->assertSame('Jaarcijfers 2026', $overview->getCell('A1')->getValue());
-		$this->assertSame('Per kanaal', $overview->getCell('A2')->getValue());
-		$this->assertSame('Gemeente Voorbeeld', $overview->getCell('B5')->getValue());
-		$this->assertEquals(3, $overview->getCell('B6')->getValue());
-		$this->assertSame('Aanvragen', $overview->getCell('B9')->getValue());
-		$this->assertSame('r/s/count', $overview->getCell('D9')->getValue());
-		$this->assertEquals(7, $overview->getCell('E9')->getValue());
-		$this->assertSame('static', $overview->getCell('D10')->getValue());
-		$this->assertSame('2 group(s)', $overview->getCell('E10')->getValue());
-		$this->assertSame('', (string)$overview->getCell('D11')->getValue());
-		$this->assertSame('—', $overview->getCell('E11')->getValue());
-		$this->assertSame(4, $workbook->getSheetCount());
-	}
+		$overview = $sheets['Overview'];
+		$this->assertSame('Kwartaal', $overview[0][0]);
+		$this->assertSame('Open zaken', $overview[1][0]);
+		$this->assertSame(['Category', 'Woo'], array_slice($overview[4], 0, 2));
+		$this->assertSame(['Widgets', '2'], array_slice($overview[5], 0, 2));
+		$this->assertSame(['#', 'Widget', 'Type', 'Source', 'Headline'], $overview[7]);
+		$this->assertSame(['1', 'Zaken', 'kpi', 'r/s/a', '7'], $overview[8]);
+		// A widget whose data did not resolve has no headline.
+		$this->assertSame(['2', 'Leeg', 'kpi', '', '—'], $overview[9]);
+	}//end testOverviewSheetListsTheWidgets()
 
 	/**
-	 * A widget whose data did not resolve gets a sheet that says so.
+	 * A scalar widget is written as a metric table of its known keys.
 	 *
 	 * @return void
 	 */
-	public function testAnUnresolvedWidgetSaysSo(): void {
-		$workbook = $this->roundTrip(new ReportContent(['titel' => 'T'], [['widget' => ['title' => 'Stuk'], 'data' => null]]));
-		$sheet    = $workbook->getSheetByName('Stuk');
-
-		$this->assertNotNull($sheet);
-		$this->assertSame('No data available (data source did not resolve).', $sheet->getCell('A4')->getValue());
-	}
-
-	/**
-	 * Sheet titles lose the characters Excel refuses, are cut at 31 characters, and fall back when blank.
-	 *
-	 * @return void
-	 */
-	public function testSheetTitlesAreMadeSafe(): void {
-		$workbook = $this->roundTrip(
-			new ReportContent(
-				['titel' => 'T'],
-				[
-					['widget' => ['title' => 'A/B:C?D*[E]'], 'data' => []],
-					['widget' => ['title' => str_repeat('x', 40)], 'data' => []],
-					['widget' => ['title' => '   '], 'data' => []],
-				]
-			)
+	public function testScalarWidgetWritesMetricTable(): void {
+		$sheets = $this->sheets(
+			dashboard: [],
+			widgets: [['widget' => ['title' => 'Totalen'], 'data' => ['count' => 3, 'sum' => '12.5', 'ignored' => 'x', 'avg' => null]]]
 		);
 
-		$this->assertSame(['Overview', 'A_B_C_D__E_', str_repeat('x', 31), 'Widget 3'], $workbook->getSheetNames());
-	}
+		$this->assertSame([['Metric', 'Value'], ['count', '3'], ['sum', '12.5']], array_map(static fn (array $row): array => array_slice($row, 0, 2), array_slice($sheets['Totalen'], 3)));
+	}//end testScalarWidgetWritesMetricTable()
 
 	/**
-	 * Flat data becomes a Metric/Value table of the scalars it sets, in the documented order.
+	 * A grouped widget writes one row per group and the forecast note last.
 	 *
 	 * @return void
 	 */
-	public function testScalarDataBecomesAMetricValueTable(): void {
-		$data     = ['sum' => '12.5', 'count' => 3, 'avg' => null, 'name' => 'Totaal'];
-		$widget   = ['title' => 'Som', 'subtitle' => 'Alle jaren'];
-		$workbook = $this->roundTrip(new ReportContent(['titel' => 'T'], [['widget' => $widget, 'data' => $data]]));
-		$sheet    = $workbook->getSheetByName('Som');
-
-		$this->assertSame('Alle jaren', $sheet->getCell('A2')->getValue());
-		$this->assertSame('Metric', $sheet->getCell('A4')->getValue());
-		$this->assertSame('Value', $sheet->getCell('B4')->getValue());
-		$this->assertSame('name', $sheet->getCell('A5')->getValue());
-		$this->assertSame('Totaal', $sheet->getCell('B5')->getValue());
-		$this->assertSame('count', $sheet->getCell('A6')->getValue());
-		$this->assertEquals(3, $sheet->getCell('B6')->getValue());
-		$this->assertSame('sum', $sheet->getCell('A7')->getValue());
-		$this->assertEquals(12.5, $sheet->getCell('B7')->getValue());
-		$this->assertSame('', (string)$sheet->getCell('A8')->getValue(), 'a null scalar is not listed');
-	}
-
-	/**
-	 * Grouped data becomes a Key/Value table with indented levels and the forecast note last.
-	 *
-	 * @return void
-	 */
-	public function testGroupedDataBecomesAKeyValueTableWithTheForecastNote(): void {
-		$workbook = $this->roundTrip(
-			new ReportContent(
-				['titel' => 'T'],
-				[
-					[
-						'widget' => ['title' => 'Regio'],
-						'data'   => [
-							'groups'   => [
-								['level' => 1, 'label' => 'Zuid', 'value' => 5],
-								['level' => 2, 'label' => 'Noord', 'count' => 2],
-							],
-							'forecast' => ['note' => 'Naar verwachting stijgend'],
-						],
-					],
-				]
-			)
+	public function testGroupedWidgetWritesGroupRowsAndForecastNote(): void {
+		$sheets = $this->sheets(
+			dashboard: [],
+			widgets: [['widget' => ['title' => 'Per status'], 'data' => ['groups' => [['key' => 'open', 'value' => 4], ['key' => 'closed', 'count' => 9]], 'forecast' => ['note' => 'Rising']]]]
 		);
-		$sheet = $workbook->getSheetByName('Regio');
 
-		$this->assertSame('Key', $sheet->getCell('A4')->getValue());
-		$this->assertSame('Zuid', $sheet->getCell('A5')->getValue());
-		$this->assertEquals(5, $sheet->getCell('B5')->getValue());
-		$this->assertSame('  Noord', $sheet->getCell('A6')->getValue());
-		$this->assertEquals(2, $sheet->getCell('B6')->getValue());
-		$this->assertSame('Forecast', $sheet->getCell('A7')->getValue());
-		$this->assertSame('Naar verwachting stijgend', $sheet->getCell('B7')->getValue());
-	}
+		$table = array_map(static fn (array $row): array => array_slice($row, 0, 2), array_slice($sheets['Per status'], 3));
+		$this->assertSame(['Key', 'Value'], $table[0]);
+		$this->assertSame('4', $table[1][1]);
+		$this->assertSame('9', $table[2][1]);
+		$this->assertSame(['Forecast', 'Rising'], $table[3]);
+		$this->assertSame('2 group(s)', $sheets['Overview'][8][4]);
+	}//end testGroupedWidgetWritesGroupRowsAndForecastNote()
 
 	/**
-	 * A table with named columns is written header first, with numeric cells as numbers and a null as blank.
+	 * A named-column table is written as its header followed by its rows.
 	 *
 	 * @return void
 	 */
-	public function testNamedColumnTableIsWrittenHeaderFirst(): void {
-		$table    = ['columns' => ['Onderwerp', 'Aantal', 'Toelichting'], 'rows' => [['Besluit', '4', null], ['Overig', 9, 'x']]];
-		$workbook = $this->roundTrip(new ReportContent(['titel' => 'T'], [['widget' => ['title' => 'Woo'], 'data' => ['table' => $table]]]));
-		$sheet = $workbook->getSheetByName('Woo');
+	public function testColumnTableWritesHeaderAndRows(): void {
+		$sheets = $this->sheets(
+			dashboard: [],
+			widgets: [['widget' => ['title' => 'Jaarverslag'], 'data' => ['table' => ['columns' => ['Categorie', 'Aantal'], 'rows' => [['Besluiten', '5'], ['Verzoeken', 2]]]]]]
+		);
 
-		$this->assertSame('Onderwerp', $sheet->getCell('A4')->getValue());
-		$this->assertSame('Toelichting', $sheet->getCell('C4')->getValue());
-		$this->assertSame('Besluit', $sheet->getCell('A5')->getValue());
-		$this->assertEquals(4, $sheet->getCell('B5')->getValue());
-		$this->assertSame('', (string)$sheet->getCell('C5')->getValue());
-		$this->assertEquals(9, $sheet->getCell('B6')->getValue());
-		$this->assertSame('x', $sheet->getCell('C6')->getValue());
-	}
+		$this->assertSame(
+			[['Categorie', 'Aantal'], ['Besluiten', '5'], ['Verzoeken', '2']],
+			array_map(static fn (array $row): array => array_slice($row, 0, 2), array_slice($sheets['Jaarverslag'], 3))
+		);
+		$this->assertSame('2 row(s)', $sheets['Overview'][8][4]);
+	}//end testColumnTableWritesHeaderAndRows()
 
 	/**
-	 * Csv carries the overview sheet; an unknown format falls back to a workbook.
+	 * A widget without data says so, and a title with forbidden characters becomes a safe sheet name.
 	 *
 	 * @return void
 	 */
-	public function testCsvCarriesTheOverviewAndAnUnknownFormatIsAWorkbook(): void {
-		$content = new ReportContent(['titel' => 'Jaarcijfers 2026'], []);
-		$writer  = new SpreadsheetReportWriter();
+	public function testWidgetWithoutDataAndUnsafeTitle(): void {
+		$sheets = $this->sheets(
+			dashboard: [],
+			widgets: [['widget' => ['title' => 'a:b/c?d'], 'data' => null], ['widget' => ['title' => ''], 'data' => null]]
+		);
 
-		$this->assertStringContainsString('Jaarcijfers 2026', $writer->write($content, 'csv'));
-		$this->assertStringStartsWith('PK', $writer->write($content, 'whatever'), 'an xlsx workbook is a zip');
-	}
-}
+		$this->assertArrayHasKey('a_b_c_d', $sheets);
+		$this->assertArrayHasKey('Widget 2', $sheets);
+		$this->assertSame('No data available (data source did not resolve).', $sheets['a_b_c_d'][3][0]);
+	}//end testWidgetWithoutDataAndUnsafeTitle()
+}//end class

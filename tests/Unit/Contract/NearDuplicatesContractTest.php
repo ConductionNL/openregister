@@ -76,6 +76,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\TextGroups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]

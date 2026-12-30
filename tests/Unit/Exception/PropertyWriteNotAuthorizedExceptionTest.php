@@ -28,8 +28,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException::class)]
 final class PropertyWriteNotAuthorizedExceptionTest extends TestCase {
 

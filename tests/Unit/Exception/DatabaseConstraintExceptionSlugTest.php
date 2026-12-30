@@ -29,12 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 use Exception;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Exception\DatabaseConstraintException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\DatabaseConstraintMessages::class)]
 class DatabaseConstraintExceptionSlugTest extends TestCase {

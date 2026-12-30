@@ -20,8 +20,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Event\ObjectActivatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectActivatedEventTest extends TestCase {

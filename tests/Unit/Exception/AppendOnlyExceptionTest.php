@@ -27,8 +27,6 @@ use OCA\OpenRegister\Exception\AppendOnlyException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
 final class AppendOnlyExceptionTest extends TestCase {
 

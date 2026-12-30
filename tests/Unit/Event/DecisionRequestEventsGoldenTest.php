@@ -31,8 +31,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
 #[CoversClass(\OCA\OpenRegister\Event\DecisionChangeRequestedEvent::class)]
 #[CoversClass(\OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent::class)]
