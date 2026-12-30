@@ -1341,3 +1341,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T04:52:11Z cb-7 run-end 33m reason:other: wrapped up with the story progress posted; review queue was all claimed by siblings stories:ConductionNL/pipelinq#5659,ConductionNL/openregister#22064
 2026-12-30T04:59:07Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:22:13Z cb-4 note: review post for openregister#20247 refused by the session safety check; unclaimed, PR back in the queue
+2026-12-30T05:28:51Z cb-4 end ConductionNL/pipelinq#6373 change request handled (ed37273f), thematiq#4199 promotion approved, launchpad#5244 fixes two red checks of promotion #5233
+- 2026-12-30T05:28:51Z cb-4 run-end 37m reason:other: review queue left only PRs too large to read in full in the time; one review post refused by the safety check (openregister#20247, unclaimed); cleanup slices in launchpad are value objects stories:ConductionNL/pipelinq#6373,ConductionNL/launchpad#4672
