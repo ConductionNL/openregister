@@ -1000,3 +1000,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T17:08:30Z ag-6 run-end 14m reason:other: review queue emptied for what was claimable; siblings hold the rest stories:none
 2026-12-30T17:04:35Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:15:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:57:55Z ag-8 end reviews: approved decidiq#3593 decidiq#3614 pipelinq#6579 pipelinq#6578 humaniq#2149 thematiq#4235 hermiq#3080 dossiq#11010 hermiq#3094 hermiq#3084 openregister#22305 launchpad#5295; fixed openregister#20780 openregister#20743 (conflicts) dossiq#11026 (wrong scenario marker); humaniq#2179 in progress (missing test for OfferSignatureSync); auto mode refused the review post on openregister#22340 and decidiq#3615, both unclaimed
+- 2026-12-30T17:57:55Z ag-8 run-end 42m reason:story-done-next-taken stories:
