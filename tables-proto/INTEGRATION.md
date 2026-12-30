@@ -56,7 +56,7 @@ Conflict lists taken at fork head 339108e3 (3433 merged since, at c93edadf) with
 - `proto/3479-widget-form-helpers`: merged at 2c345a4b (dd-1, 29 Dec). The two filter shapes stay apart: the stat widgets keep the flat `filter` setting (`[{field, operator, value}]`), and 3479's filter groups (`[[{columnId, operator, value}]]`) became a setting kind of their own, `filterGroups`, which no widget type uses yet. The stages widget's column select stays, so 3479's `ColumnPicker` is left out (its widget-sources routes stay; the filter editor uses them), and a column id stays a positive integer, refused as a digit string. Widgets answer both `groups` and `style`.
 - `proto/3473-week-strip`: left out on purpose. Its insight covers the stages part only; the week strip declares a server type and has no widget to show it.
 
-### Re-merge of 30 Dec (bb-7, fork head 6fd551e7)
+### Re-merge of 30 Dec (bb-7, fork head 1891b87c)
 
 Prototype branches that got commits after their merge, checked with the compare API against `proto/integration`:
 
