@@ -55,6 +55,14 @@ final class ObjectActionElevation {
 	private const BROADCAST_GROUPS = ['public', 'authenticated', ''];
 
 	/**
+	 * The refusal for an elevated action that everyone may run; both placeholders are the action key.
+	 *
+	 * @var string
+	 */
+	private const OPEN_GRANT_REFUSAL = 'Action "%s": "elevate" needs an authorization rule granting "%s"; '
+		. 'an elevated action open to everyone is a privilege escalation.';
+
+	/**
 	 * Refusals about one action's `elevate`.
 	 *
 	 * @param ObjectActionEntry         $action        The action key and its declared entry.
@@ -134,13 +142,7 @@ final class ObjectActionElevation {
 			return [];
 		}
 
-		return [
-			sprintf(
-				'Action "%s": "elevate" needs an authorization rule granting "%s"; an elevated action open to everyone is a privilege escalation.',
-				$key,
-				$key
-			),
-		];
+		return [sprintf(self::OPEN_GRANT_REFUSAL, $key, $key)];
 	}//end grantRefusals()
 
 	/**

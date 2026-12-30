@@ -28,7 +28,6 @@ use OCA\OpenRegister\Listener\ObjectCleanupListener;
 use OCA\OpenRegister\Listener\ReadStatePruneListener;
 use OCA\OpenRegister\Listener\WatcherPruneListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -64,7 +63,7 @@ class ObjectDeletePruneListenersTest extends TestCase {
 			$this->removed[] = 'watchers: ' . $objectUuid;
 			return 1;
 		});
-		$readState = $this->createMock(ReadStateServiceInterface::class);
+		$readState = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadStateCleanupInterface::class);
 		$readState->method('cleanupForObject')->willReturnCallback(function (string $objectUuid): int {
 			$this->removed[] = 'read state: ' . $objectUuid;
 			return 1;
