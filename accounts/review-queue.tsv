@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T01:53:06Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/openregister#21579	3a34278cc26eefc3d3ca4ded5e7d7c7a5cefb0f7	-	2026-12-29	feature/test-coverage<-feature/17037/case-sentry-onpart-validate-test	test(cases): CaseSentryOnPart refuses an on-part without event, unknown event or	review
-ConductionNL/openregister#21933	9f37fe108c6b772c83943fa05a743453704e2ae7	-	2026-12-30	feature/test-coverage<-feature/17037/coverage-flowrunstreamstores-dd1	test(flow): FlowRunStreamStores defaults and held stores (slice of #17037)	review
-ConductionNL/stackiq#3665	b2e1489fe740fce9ecfe98c70bec364ee6944845	-	2026-12-30	feature/refactoring<-feature/3462/legacy-migration-written-rc5b	refactor(migration): LegacyCatalogueMigrationService written and tally take two 	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T02:22:17Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/integriq#5912	be3b520c4fe88723320833f22955beefcc75aa02	-	2026-12-30	feature/test-coverage<-feature/5159/record-write-test-cb3	test(objecten): RecordWrite has its own unit test (slice of 5159)	review
+ConductionNL/integriq#5913	f60248a32eb28a7baadc8bdedc5e9543f39a8d9e	-	2026-12-30	feature/test-coverage<-feature/5159/kiss-request-test-cb3	test(kiss): KissRequest has its own unit test (slice of 5159)	review
+ConductionNL/openregister#21969	8fa0b4dd5c8299806aefd8a7afe5b88fc052d114	-	2026-12-30	feature/test-coverage<-feature/17037/result-window-coverage-dd5	test(coverage): ResultWindow slice	review
