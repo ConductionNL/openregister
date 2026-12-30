@@ -15,6 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\Registrar;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -93,7 +95,7 @@ final class IntegrationsWebhookListenersTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class, ObjectCreatedInGeoFenceEvent::class],
+			[ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class, ObjectCreatedInGeoFenceEvent::class, ObjectEnteredGeoFenceEvent::class, ObjectExitedGeoFenceEvent::class],
 			$events
 		);
 	}//end testLockUnlockAndRevertAreWired()

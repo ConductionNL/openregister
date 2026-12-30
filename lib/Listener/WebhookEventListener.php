@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -388,29 +390,44 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	}//end revertedPayload()
 
 	/**
-	 * Build the payload of an object created inside a geo-fence.
+	 * Build the payload of an object created in, entering or leaving a geo-fence.
 	 *
 	 * @param Event $event The event
 	 *
-	 * @return array<string, mixed>|null The object, its register and schema, and the geo-fence's name and boundary id; null for any other event
+	 * @return array<string, mixed>|null The object, its register and schema, the geo-fence and, for entering and
+	 *                                    leaving, the time; null for any other event
 	 *
 	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
 	 */
 	private function geoFencePayload(Event $event): ?array {
-		if (($event instanceof ObjectCreatedInGeoFenceEvent) === false) {
+		$known = ($event instanceof ObjectCreatedInGeoFenceEvent
+			|| $event instanceof ObjectEnteredGeoFenceEvent
+			|| $event instanceof ObjectExitedGeoFenceEvent);
+		if ($known === false) {
 			return null;
 		}
 
-		$object = $event->getObject();
-		return [
+		$action = match (true) {
+			$event instanceof ObjectEnteredGeoFenceEvent => 'enteredGeoFence',
+			$event instanceof ObjectExitedGeoFenceEvent  => 'exitedGeoFence',
+			default                                       => 'createdInGeoFence',
+		};
+
+		$object  = $event->getObject();
+		$payload = [
 			'objectType' => 'object',
-			'action' => 'createdInGeoFence',
-			'object' => $object->jsonSerialize(),
+			'action'     => $action,
+			'object'     => $object->jsonSerialize(),
 			'objectUuid' => $object->getUuid(),
-			'register' => $object->getRegister(),
-			'schema' => $object->getSchema(),
-			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
+			'register'   => $object->getRegister(),
+			'schema'     => $object->getSchema(),
+			'geoFence'   => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
 		];
+		if (($event instanceof ObjectCreatedInGeoFenceEvent) === false) {
+			$payload['occurredAt'] = $event->getOccurredAt()->format(\DateTimeInterface::ATOM);
+		}
+
+		return $payload;
 	}//end geoFencePayload()
 
 	/**

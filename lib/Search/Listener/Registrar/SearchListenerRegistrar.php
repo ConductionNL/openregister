@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
 use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceMoveListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -88,6 +89,7 @@ final class SearchListenerRegistrar {
 	 */
 	public static function geoFences(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectCreatedEvent::class, GeoFenceCreateListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, GeoFenceMoveListener::class);
 	}//end geoFences()
 
 	/**

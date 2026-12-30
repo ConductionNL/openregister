@@ -28,6 +28,8 @@ use OCA\OpenRegister\Event\ConversationDeletedEvent;
 use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -468,6 +470,40 @@ class WebhookEventListenerTest extends TestCase {
 		$this->assertSame('reports', $captured['schema']);
 		$this->assertSame(['name' => 'district-north', 'boundaryId' => 'district-north-boundary'], $captured['geoFence']);
 		$this->assertSame($object->jsonSerialize(), $captured['object']);
+	}
+
+	/**
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-leaving-a-geo-fence
+	 */
+	public function testEnteredAndExitedGeoFenceEventsDeliverTheObjectTheGeoFenceAndTheTime(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('vehicle-1');
+		$object->setSchema('vehicles');
+		$object->setObject(['plate' => 'AB-12-CD']);
+		$at = new \DateTimeImmutable('2026-12-30T10:00:00+00:00');
+		$fence = ['name' => 'low-emission-zone-centre', 'boundaryId' => 'lez-1'];
+
+		$captured = [];
+		$this->webhookService->expects($this->exactly(2))
+			->method('dispatchEvent')
+			->willReturnCallback(function (string $class, array $payload) use (&$captured): void {
+				$captured[$class] = $payload;
+			});
+
+		$this->listener->handle(new ObjectEnteredGeoFenceEvent($object, $fence, $at));
+		$this->listener->handle(new ObjectExitedGeoFenceEvent($object, $fence, $at));
+
+		$this->assertSame('enteredGeoFence', $captured[ObjectEnteredGeoFenceEvent::class]['action']);
+		$this->assertSame('exitedGeoFence', $captured[ObjectExitedGeoFenceEvent::class]['action']);
+		foreach ($captured as $payload) {
+			$this->assertSame('object', $payload['objectType']);
+			$this->assertSame('vehicle-1', $payload['objectUuid']);
+			$this->assertSame('vehicles', $payload['schema']);
+			$this->assertSame($fence, $payload['geoFence']);
+			$this->assertSame('2026-12-30T10:00:00+00:00', $payload['occurredAt']);
+			$this->assertSame($object->jsonSerialize(), $payload['object']);
+		}
 	}
 
 	// --- RegisterCreatedEvent ---
