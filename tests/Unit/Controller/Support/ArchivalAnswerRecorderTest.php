@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListCreatorInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
@@ -238,8 +239,7 @@ final class ArchivalAnswerRecorderTest extends TestCase {
 			['objects' => [['uuid' => 'e-1']]],
 			'e-1',
 			$this->isInstanceOf(ReviewerAnswer::class),
-			null,
-			$overridden
+			new AnswerOutcome(transferRef: null, overriddenConflicts: $overridden)
 		)->willReturn($after);
 		$this->reviews->method('entry')->with($after, 'e-1')->willReturn(['uuid' => 'e-1', 'state' => 'answered']);
 		$this->lists->expects($this->once())->method('save')->with($this->list, $after);
