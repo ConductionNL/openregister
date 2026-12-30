@@ -1683,6 +1683,32 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T04:58:34Z cc-7 end ConductionNL/learniq#3614 slice PR learniq#4282 (InitializeActions repair order test); reviews: APPROVE larpinq#1678 shillinq#4576 pipelinq#6093 pipelinq#6110 stackiq#3260, CHANGES pipelinq#6061; hold on 6 PRs with no changed files (dossiq#10858 pipelinq#6106 #6113 #6122 #6060 portaliq#5578); two CHANGES posts refused by auto mode (pipelinq#6098 #6099), unclaimed
 - 2026-12-30T04:58:34Z cc-7 run-end 36m reason:other: 45-minute budget used stories:ConductionNL/learniq#3614
 2026-12-30T04:31:18Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:11:58Z cc-8 end ConductionNL/openregister#20888 PR #22068 (SHACL fixes, slicer commit moved onto main's ShapeTriples)
+2026-12-30T05:11:58Z cc-8 end ConductionNL/openregister#19135 check merged in #20090; last task waits on approved PR #19136, released
+2026-12-30T05:11:58Z cc-8 end ConductionNL/openregister#22074 new blocker story built, PR #22082 (album photo list route)
+2026-12-30T05:11:58Z cc-8 end ConductionNL/nextcloud-vue#3756 panel PR #3835; tab wiring on feature/3756/photos-tab-opens-photo, claim kept
+2026-12-30T05:11:58Z cc-8 end ConductionNL/learniq#3614 slices PR #4285 (course deep link test) and #4286 (REQ-SSP-006 links)
+- 2026-12-30T05:11:58Z cc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#20888,ConductionNL/openregister#19135,ConductionNL/openregister#22074,ConductionNL/nextcloud-vue#3756,ConductionNL/learniq#3614,ConductionNL/integriq#5936
 2026-12-30T04:41:35Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:48:30Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:16:14Z cc-2 end ConductionNL/pipelinq#6388 PR #6568 up (offer for signing + signer subject binding); reviewed openregister#22073 #22072 approve, portaliq#5021 conflict fixed
+2026-12-30T05:04:58Z cc-1 end ConductionNL/openregister#22065 approved (phpmd StaticAccess exception); filinq#3463 reviewed in full, post refused by the safety check, claim released
+- 2026-12-30T05:04:58Z cc-1 run-end 40m reason:other: sibling workers held the review and story claims I took (cc-8, rn-2, bb-8); filinq#3463 review post refused by auto mode, claim released; planninq coverage slice had no testable class left stories:ConductionNL/openregister#22065,ConductionNL/filinq#3463
 2026-12-30T04:54:37Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:34:36Z cc-3 end ConductionNL/openregister#17037 slice QuietEventTrait test (PR #22095); reviewed learniq#4283 humaniq#2122 filinq#3466 launchpad#5241 openregister#22096 stackiq#3685 openregister#22002 stackiq#3684 openregister#22097 pipelinq#6565 hermiq#3043 openregister#21994 stackiq#3689 opencatalogi#4175 (all approved); released portaliq#5380
+- 2026-12-30T05:34:36Z cc-3 run-end 41m reason:other: review queue emptied for what was claimable (rest held by sibling workers), one review post refused by auto mode and unclaimed stories:ConductionNL/openregister#17037,ConductionNL/portaliq#5380
+2026-12-30T05:07:56Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:15:10Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:25:49Z cc-2 end ConductionNL/pipelinq#5604 slice IndexesDemoLookups PR #6569 up
+- 2026-12-30T05:25:49Z cc-2 run-end 38m reason:other: review queue empty or held by siblings, built pipelinq#6388 (PR #6568) and a coverage slice (PR #6569) stories:ConductionNL/pipelinq#6388,ConductionNL/pipelinq#5604
+2026-12-30T05:23:23Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:29:58Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:38:59Z cc-6 end ConductionNL/learniq#3614 3 coverage slice PRs open (#4290 #4293 #4295), 3 duplicates closed, story learniq#4292 opened
+- 2026-12-30T05:38:59Z cc-6 run-end 26m reason:other: queue claimed by siblings, three slices duplicated existing tests and were closed; stopped early after a mistaken start-time estimate, work continues next run stories:ConductionNL/learniq#3614
+2026-12-30T05:40:55Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:42:15Z cc-7 end ConductionNL/.github#1332 merged proto/base into the #3464 branch, planned the #3447 merge; reviewed shillinq#3966, shillinq#3827, openregister#22103
+- 2026-12-30T05:42:15Z cc-7 run-end 20m reason:other: review queue empty, story partly done, run time nearly used stories:ConductionNL/.github#1332
