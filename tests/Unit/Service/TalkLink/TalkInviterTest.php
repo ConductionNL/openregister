@@ -25,7 +25,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TalkLink;
 
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\TalkLink\ExternalInvitation;
+use OCA\OpenRegister\Service\TalkLink\LinkedRoom;
 use OCA\OpenRegister\Service\TalkLink\TalkGateway;
+use OCA\OpenRegister\Service\TalkLink\TalkInvitee;
 use OCA\OpenRegister\Service\TalkLink\TalkInviter;
 use OCA\OpenRegister\Service\TalkLink\TalkSession;
 use OCP\App\IAppManager;
@@ -54,6 +56,8 @@ if (class_exists('OCA\\Talk\\Service\\ParticipantService') === false) {
 
 #[CoversClass(TalkInviter::class)]
 #[UsesClass(ExternalInvitation::class)]
+#[UsesClass(LinkedRoom::class)]
+#[UsesClass(TalkInvitee::class)]
 #[UsesClass(LinkServiceRuntime::class)]
 #[UsesClass(TalkGateway::class)]
 #[UsesClass(TalkSession::class)]
@@ -133,7 +137,7 @@ final class TalkInviterTest extends TestCase {
 	}
 
 	private function invitation(?string $displayName): ExternalInvitation {
-		return new ExternalInvitation(objectUuid: 'obj-1', roomToken: 'room-1', email: 'guest@example.org', displayName: $displayName);
+		return new ExternalInvitation(room: new LinkedRoom(objectUuid: 'obj-1', roomToken: 'room-1'), invitee: new TalkInvitee(email: 'guest@example.org', displayName: $displayName));
 	}
 
 	public function testTheGuestIsAddedUnderTheirDisplayName(): void {

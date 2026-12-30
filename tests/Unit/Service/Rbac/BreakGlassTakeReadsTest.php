@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassRuntime;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTakeReads;
@@ -105,7 +106,7 @@ final class BreakGlassTakeReadsTest extends TestCase {
 	 * @return array<string, mixed> The context.
 	 */
 	private function context(string $grantee): array {
-		return (new BreakGlassTake(grantee: $grantee, verbs: ['read'], takenAt: 1000, until: 2000, chainStart: 1000))
+		return (new BreakGlassTake(grantee: $grantee, verbs: ['read'], moments: new BreakGlassMoments(takenAt: 1000, until: 2000, chainStart: 1000)))
 			->toContext(reason: 'incident');
 	}//end context()
 

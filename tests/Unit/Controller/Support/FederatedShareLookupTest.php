@@ -24,6 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Controller\Support\FederatedShareLookup;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
+use OCA\OpenRegister\Controller\Support\FederationShareLimits;
+use OCA\OpenRegister\Controller\Support\FederationShareStore;
+use OCA\OpenRegister\Controller\Support\FederationShares;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
@@ -84,12 +88,20 @@ final class FederatedShareLookupTest extends TestCase {
 		$this->logger       = $this->createMock(LoggerInterface::class);
 		$this->lookup       = new FederatedShareLookup(
 			new FederationControllerServices(
-				shareMapper: $this->mapper,
-				objectService: $this->createMock(ObjectOperationsInterface::class),
-				shareService: $this->shareService,
-				throttler: $this->throttler,
-				creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
-				remoteRecipients: $this->createMock(RemoteRecipientGate::class)
+				shares: new FederationShares(
+					store: new FederationShareStore(
+						shareMapper: $this->mapper,
+						shareService: $this->shareService
+					),
+					objectService: $this->createMock(ObjectOperationsInterface::class)
+				),
+				limits: new FederationShareLimits(
+					throttler: $this->throttler,
+					principals: new FederationSharePrincipals(
+						creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
+						remoteRecipients: $this->createMock(RemoteRecipientGate::class)
+					)
+				)
 			),
 			$this->logger
 		);

@@ -47,6 +47,7 @@ producing a register schema where:
 - WHEN an object of that schema is requested with `Accept: application/ld+json`
 - THEN the serialized `@type` resolves to `https://schema.org/Person`
 - AND the imported properties resolve to `https://schema.org/...` terms via the pre-filled mapping
+- @e2e exclude {a JSON-LD response with no screen of its own; asserted by SchemaOrgImportJsonLdOutputTest::testJsonLdOutputOfAnImportedTypeIsSchemaOrgConformant (phpunit)}
 
 #### Scenario: Ancestor properties are opt-in
 - GIVEN `Person` is a subtype of `Thing`
@@ -352,6 +353,7 @@ An import an administrator asked for (the occ re-import, the register descriptor
 - **WHEN** an administrator runs `occ openregister:descriptors:list --app=portaliq --import=portaliq`
 - **THEN** `portalAccount` gets `{read: [portaliq-medewerkers], export: [portaliq-medewerkers]}`
 - **AND** the audit trail records `configuration.conflict.decided` for `authorization` with `via: occ openregister:descriptors:list --import`
+- @e2e exclude an occ import with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAnAdministratorsReimportTakesTheShippedAuthorization (the shipped block replaces the local one whole under the administrator's re-import) and Service\ShippedBaseline\ShippedConfigurationGuardAuditGoldenTest::testAReplacedBlockRowCarriesVia (the `configuration.conflict.decided` row for `authorization` carries `via`; seen red with the `via` key dropped)
 
 #### Scenario: The decision ends with the import
 
