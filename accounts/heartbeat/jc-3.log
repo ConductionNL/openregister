@@ -377,3 +377,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T10:08:53Z jc-3 end ConductionNL/openregister#17335 PR openregister#22269 (geo-fence enter/exit events); opencatalogi#4037 slices PR #4188 #4189; thematiq#3757 slice PR #4275
 - 2026-12-30T10:08:53Z jc-3 run-end 43m reason:other: time used, no further ready item for a sonnet worker without a held slice stories:ConductionNL/openregister#17335,ConductionNL/opencatalogi#4037,ConductionNL/thematiq#3757
+2026-12-30T15:39:54Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
