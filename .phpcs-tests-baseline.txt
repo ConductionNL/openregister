@@ -6863,7 +6863,6 @@ tests/Unit/Service/SettingsServiceMassValidateGoldenTest.php
 tests/Unit/Service/SettingsServiceTest.php
 tests/Unit/Service/Shacl/ShapeAttachmentTest.php
 tests/Unit/Service/Shacl/ShapeSlicerTest.php
-tests/Unit/Service/Shacl/ShapesAttachRequestTest.php
 tests/Unit/Service/Shacl/ShapesParserTest.php
 tests/Unit/Service/Shacl/ShapesSourceTest.php
 tests/Unit/Service/ShareLinkServiceAccessGoldenTest.php
