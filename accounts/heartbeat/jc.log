@@ -1721,12 +1721,29 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T14:55:12Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/buildiq#2876,ConductionNL/openregister#16957,ConductionNL/keepiq#2459
 2026-12-30T14:56:52Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:00:47Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:36:10Z jc-6 end ConductionNL/shillinq#5107,#5108,#6585,#11015 9 coverage PRs (shillinq #5185 #5186 #5188 #5189 #5190 #5194 #5195 #5196), claims released; review post of openregister#22198 refused by auto mode, unclaimed
+- 2026-12-30T15:36:10Z jc-6 run-end 38m reason:other: ladder worked to its end for this account, review post refused once stories:ConductionNL/shillinq#5107,ConductionNL/shillinq#5108,ConductionNL/pipelinq#6585,ConductionNL/dossiq#11015
 2026-12-30T15:08:40Z jc-5 end ConductionNL/.github#1333 roadmap page renderer pushed (tables#157 head 5efe7fb)
 - 2026-12-30T15:08:40Z jc-5 run-end 30m reason:other: story slice done, backend part left for next run stories:ConductionNL/.github#1333
 2026-12-30T15:07:56Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T15:07:48Z jc-3 end ConductionNL/learniq#3615 six refactor slices (learniq PRs 4374 to 4379 and this one); approved promotions dossiq#11076, shillinq#5177, portaliq#5984
 - 2026-12-30T15:07:48Z jc-3 run-end 27m reason:other: review queue empty, refactoring slices done, run ended early by me stories:ConductionNL/learniq#3615
+2026-12-30T15:48:57Z jc-7 end ConductionNL/openregister#22270,ConductionNL/thematiq#3757,ConductionNL/openregister#16959 four slice PRs (openregister#22605, thematiq#4305, openregister#22651, #22659), findings on pipelinq#6585
+- 2026-12-30T15:48:57Z jc-7 run-end 44m reason:story-done-next-taken stories:ConductionNL/openregister#22270,ConductionNL/thematiq#3757,ConductionNL/openregister#16959,ConductionNL/pipelinq#6585
 - 2026-12-30T15:10:46Z jc-5 run-end 20m reason:other: story slices pushed (roadmap page frontend and backend), PHP suite not runnable in sandbox stories:ConductionNL/.github#1333
 - 2026-12-30T15:13:18Z jc-5 end ConductionNL/openregister#18873 approved; #16842 review not posted (post refused, unclaimed)
 - 2026-12-30T15:13:18Z jc-5 run-end 20m reason:other: stories .github#1333 slices pushed, review 18873 posted, review 16842 post refused by safety check and unclaimed stories:ConductionNL/.github#1333,ConductionNL/openregister#18873
 2026-12-30T15:14:29Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:43:51Z jc-8 end ConductionNL/openregister#22270 six coverage PRs into feature/test-coverage (#22629 #22638 #22641 #22646 #22649 #22654), five scenarios off the uncovered list plus one in part; story #22628 opened for read RBAC on register/schema find()
+2026-12-30T15:26:16Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:42:10Z jc-1 end ConductionNL/pipelinq#6585 slices pipelinq#6673, pipelinq#6674 (cov-unit), shillinq#5199, dossiq#11091; review queue empty, own PRs all approved
+2026-12-30T15:42:10Z jc-1 run-end 27m reason:other: review queue empty, coverage slices opened, remaining scenarios of the three stories do not match the code (named in story comments) stories:ConductionNL/pipelinq#6585,ConductionNL/shillinq#5107,ConductionNL/dossiq#11015
+- 2026-12-30T15:32:22Z jc-2 start
+2026-12-30T15:53:34Z jc-8 end reviews: approved dossiq#11092 openregister#22652 openregister#22411 openregister#22407 versioniq#1567 dossiq#11040 shillinq#5151
+- 2026-12-30T15:53:34Z jc-8 run-end 41m reason:other: run time used stories:ConductionNL/openregister#22270,ConductionNL/openregister#22628
+- 2026-12-30T15:38:31Z jc-2 end openregister#22270 slice credential-schema PR #22645
+- 2026-12-30T15:44:26Z jc-2 end shillinq#5107 slice slots-cache PR #5201; dossiq#11017 milestone-tracking none buildable
+- 2026-12-30T15:52:12Z jc-2 run-end 20m reason:other: ladder walked, review queue empty, most remaining coverage scenarios not built; slices released with comments stories:openregister#22270,dossiq#11017,shillinq#5107,pipelinq#6585 (PRs openregister#22645, shillinq#5201, pipelinq#6679)
+2026-12-30T15:46:46Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
