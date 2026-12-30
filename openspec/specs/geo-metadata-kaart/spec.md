@@ -34,6 +34,7 @@ Schema definitions MUST support point coordinates, polygons, and base registrati
 - WHEN the admin adds a property `adres` with type `geo:bag`
 - THEN the property MUST accept a BAG nummeraanduiding identifier
 - AND the system SHOULD resolve the BAG ID to coordinates via the BAG API
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testABagReferenceIsExactlySixteenDigits (phpunit; the `geo:bag` property accepts a 16-digit nummeraanduiding id and refuses anything else; resolving the id to coordinates is a SHOULD that the validator does not do)
 
 ### Requirement: Objects MUST be visualizable on a map widget
 > **Status: Aspirational / not yet implemented** (tracked in #1843). No Leaflet/map component exists in `src/`; the scenarios below describe the intended future behavior, not shipped behavior.
@@ -151,6 +152,7 @@ Schema definitions MUST support geospatial property types for storing coordinate
 - **AND** the identifier format MUST be validated: 4-digit gemeentecode + 2-digit objecttypecode + 10-digit volgnummer
 - **AND** the system SHOULD resolve the BAG ID to coordinates via the BAG API (see REQ-GEO-005)
 - **AND** unresolvable BAG IDs MUST NOT block saves (the BAG API may be temporarily unavailable)
+- @e2e exclude covered by tests/Unit/Service/Geo/GeoPropertyDefinitionScenariosTest.php::testABagReferenceIsExactlySixteenDigits (phpunit; the 16-digit format is checked as 4 + 2 + 10 digits; the validator is format-only and never calls the BAG API, so a well-formed id that does not resolve is not refused)
 
 ### Requirement: REQ-GEO-002 -- GeoJSON storage and indexing in MagicMapper
 Geospatial data MUST be stored in GeoJSON format within the object's properties. For MagicMapper tables, geo properties MUST be stored in dedicated columns with appropriate database-level support. PostgreSQL deployments SHOULD use PostGIS geometry columns for native spatial indexing. MariaDB/MySQL deployments MUST use JSON columns with application-level spatial calculations.
