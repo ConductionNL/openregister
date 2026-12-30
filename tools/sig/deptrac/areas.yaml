@@ -2396,6 +2396,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeleteCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeleteHandOver[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeleteObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteRowRules[.]php$'
@@ -3111,6 +3113,8 @@ deptrac:
           value: 'lib/Service/Object/WriteConstraintCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/WriteConstraintValidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/WriteTarget[.]php$'
         - type: directory
           value: 'lib/Service/Object/Collaborators/[^/]*$'
         - type: directory
