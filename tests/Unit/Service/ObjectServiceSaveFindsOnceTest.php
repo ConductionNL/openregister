@@ -216,6 +216,64 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	}//end testARowOfAnotherIdentifierIsNotReused()
 
 	/**
+	 * A row of the same identifier found in another schema is not taken: the check looks it up in this one.
+	 *
+	 * @return void
+	 */
+	public function testARowOfAnotherSchemaIsNotReused(): void {
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setSlug('notes');
+		$this->setProperty(name: 'currentSchema', value: $schema);
+
+		$sameSchema = new ObjectEntity();
+		$sameSchema->setUuid($this->stored->getUuid());
+		$sameSchema->setSchema('7');
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $sameSchema]);
+		$this->assertSame(expected: 0, actual: $this->finds);
+
+		$otherSchema = new ObjectEntity();
+		$otherSchema->setUuid($this->stored->getUuid());
+		$otherSchema->setSchema('9');
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $otherSchema]);
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testARowOfAnotherSchemaIsNotReused()
+
+	/**
+	 * Without a row from the permission check, a transferred object the lookup finds is refused.
+	 *
+	 * @return void
+	 */
+	public function testATransferredObjectTheLookupFindsIsRefused(): void {
+		$this->stored->setRetention(['archiefstatus' => 'overgebracht']);
+
+		try {
+			$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+			$this->fail(message: 'A transferred object must be refused.');
+		} catch (DoesNotExistException $exception) {
+			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
+		}
+
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testATransferredObjectTheLookupFindsIsRefused()
+
+	/**
+	 * Without a row from the permission check, a new identifier the lookup cannot find passes the transfer check.
+	 *
+	 * @return void
+	 */
+	public function testANewIdentifierPassesTheTransferCheck(): void {
+		$this->missing = true;
+
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testANewIdentifierPassesTheTransferCheck()
+
+	/**
 	 * The write-rule baseline and the draft check of the same save read the row already found.
 	 *
 	 * @return void
