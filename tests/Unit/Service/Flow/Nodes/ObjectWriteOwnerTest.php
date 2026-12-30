@@ -14,9 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff;
 use OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordOwnerAssignmentInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
@@ -32,11 +34,14 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItemOwner
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwnerPort
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
@@ -94,7 +99,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 			new ObjectWritePlatform(
 				userManager: $this->users,
 				appConfig: $this->createMock(IAppConfig::class),
-				ownership: $withOwnership ? $this->ownership : null
+				checks: new ObjectWriteChecks(ownership: $withOwnership ? $this->ownership : null)
 			),
 			$l10n
 		);
@@ -178,8 +183,8 @@ final class ObjectWriteOwnerTest extends TestCase {
 		$item = $this->item();
 		$this->owner()->resolve($this->plan([]), $item);
 
-		$this->assertNull($item->owner);
-		$this->assertNull($item->ownerUnresolved);
+		$this->assertNull($item->ownership->uid);
+		$this->assertNull($item->ownership->unresolved);
 	}//end testNoOwnerResolvesNothing()
 
 	/**
@@ -199,10 +204,10 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => ['{{ missing }}', '{{ assignee }}', '{{ backup }}']]), $item);
 
-		$this->assertSame('bob', $item->owner);
-		$this->assertNull($item->ownerUnresolved);
-		$this->assertFalse($item->ownerChanged);
-		$this->assertFalse($item->ownerFromRunIdentity);
+		$this->assertSame('bob', $item->ownership->uid);
+		$this->assertNull($item->ownership->unresolved);
+		$this->assertFalse($item->ownership->changed);
+		$this->assertFalse($item->ownership->fromRunIdentity);
 	}//end testTheFirstAccountWinsAndANewRecordIsChecked()
 
 	/**
@@ -216,8 +221,8 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => ['{{ a }}', '{{ b }}', '{{ c }}']]), $item);
 
-		$this->assertNull($item->owner);
-		$this->assertSame('42', $item->ownerUnresolved);
+		$this->assertNull($item->ownership->uid);
+		$this->assertSame('42', $item->ownership->unresolved);
 	}//end testAnUnresolvedOwnerReportsTheFirstNamedUid()
 
 	/**
@@ -231,7 +236,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => '{{ missing }}']), $item);
 
-		$this->assertSame('', $item->ownerUnresolved);
+		$this->assertSame('', $item->ownership->unresolved);
 	}//end testNothingNamedReportsAnEmptyUid()
 
 	/**
@@ -245,7 +250,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => 'flowbot']), $item);
 
-		$this->assertSame('flowbot', $item->owner);
+		$this->assertSame('flowbot', $item->ownership->uid);
 	}//end testANewRecordForTheRunIdentityIsNotChecked()
 
 	/**
@@ -261,13 +266,13 @@ final class ObjectWriteOwnerTest extends TestCase {
 		)->willReturn(true);
 
 		$this->owner()->resolve($this->plan(['owner' => 'alice']), $same);
-		$this->assertFalse($same->ownerChanged);
+		$this->assertFalse($same->ownership->changed);
 
 		$changed = $this->item();
 		$changed->matched = $this->stored('flowbot');
 		$this->owner()->resolve($this->plan(['owner' => 'alice']), $changed);
-		$this->assertTrue($changed->ownerChanged);
-		$this->assertTrue($changed->ownerFromRunIdentity);
+		$this->assertTrue($changed->ownership->changed);
+		$this->assertTrue($changed->ownership->fromRunIdentity);
 	}//end testAMatchedRecordIsCheckedOnlyWhenItsOwnerChanges()
 
 	/**
@@ -292,17 +297,17 @@ final class ObjectWriteOwnerTest extends TestCase {
 	 */
 	public function testApplyAssignsTheOwner(): void {
 		$item = $this->item();
-		$item->owner = 'alice';
-		$item->ownerFromRunIdentity = true;
+		$item->ownership->uid = 'alice';
+		$item->ownership->fromRunIdentity = true;
 		$object = $this->stored('flowbot');
 		$target = $this->owner()->target($this->plan([]), $object);
 		$this->ownership->expects($this->once())->method('assignOwner')->with(
 			$target,
-			$this->callback(static fn (OwnerHandoff $handoff): bool => $handoff->newOwner === 'alice' && $handoff->quietForCaller === true)
+			$this->callback(static fn (OwnerHandoff $handoff): bool => $handoff->newOwner === 'alice' && $handoff->callerNotice === CallerNotice::Skip)
 		)->willReturn(true);
 
 		$this->assertSame($object, $this->owner()->apply($target, $item));
-		$this->assertTrue($item->ownerChanged);
+		$this->assertTrue($item->ownership->changed);
 	}//end testApplyAssignsTheOwner()
 
 	/**
@@ -317,10 +322,10 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		foreach ([[null, true], ['bob', false], ['alice', true]] as [$owner, $withOwnership]) {
 			$item = $this->item();
-			$item->owner = $owner;
-			$item->ownerChanged = true;
+			$item->ownership->uid = $owner;
+			$item->ownership->changed = true;
 			$this->assertSame($object, $this->owner($withOwnership)->apply($target, $item));
-			$this->assertFalse($item->ownerChanged);
+			$this->assertFalse($item->ownership->changed);
 		}
 	}//end testApplyDoesNothingWhenThereIsNothingToHandOver()
 }//end class

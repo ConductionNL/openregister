@@ -21,10 +21,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit helpers use positional args.
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -48,6 +50,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\ObjectRemoval
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete
+ * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Service\Object\AuditRecording
  * @uses   \OCA\OpenRegister\Service\Object\DeletionAttribution
  * @uses   \OCA\OpenRegister\Service\Object\DeletionDelegates
@@ -142,12 +146,9 @@ class ObjectRemovalTest extends TestCase {
 
 	public function testTheRecordIsHardDeletedWithoutASecondGuardRoundAndTheCachesAreCleared(): void {
 		$target = $this->target();
-		$this->mapper->expects($this->once())->method('deleteObjectEntity')->with(
-			$target->object,
-			$target->register,
-			$target->schema,
-			true,
-			false
+		$this->mapper->expects($this->once())->method('deleteObjectIn')->with(
+			new RegisterSchema(register: $target->register, schema: $target->schema),
+			new MagicObjectDelete(entity: $target->object, hardDelete: true, dispatchEvents: false)
 		);
 		$this->cache->expects($this->once())->method('invalidateForObjectChange')->with(null, 'permanent_delete', 3, 7);
 
@@ -164,7 +165,7 @@ class ObjectRemovalTest extends TestCase {
 		);
 		$files = $this->createMock(ObjectFolderLookupInterface::class);
 		$files->method('getObjectFolder')->willReturn($folder);
-		$this->mapper->method('deleteObjectEntity')->willReturnCallback(
+		$this->mapper->method('deleteObjectIn')->willReturnCallback(
 			static function () use (&$order): ObjectEntity {
 				$order[] = 'record';
 				return new ObjectEntity();
@@ -188,7 +189,7 @@ class ObjectRemovalTest extends TestCase {
 	public function testAnObjectWithoutAFolderAsksTheFileServiceNothing(?string $binding): void {
 		$files = $this->createMock(ObjectFolderLookupInterface::class);
 		$files->expects($this->never())->method('getObjectFolder');
-		$this->mapper->expects($this->once())->method('deleteObjectEntity');
+		$this->mapper->expects($this->once())->method('deleteObjectIn');
 
 		$this->removal(files: $files)->deletePermanently(target: $this->target(folder: $binding));
 	}
@@ -207,7 +208,7 @@ class ObjectRemovalTest extends TestCase {
 			'[DeleteObject] Failed to remove Nextcloud folder during permanent delete',
 			$this->callback(static fn (array $context): bool => $context['uuid'] === 'obj-1' && $context['error'] === 'folder gone')
 		);
-		$this->mapper->expects($this->once())->method('deleteObjectEntity');
+		$this->mapper->expects($this->once())->method('deleteObjectIn');
 
 		$this->removal(files: $files)->deletePermanently(target: $this->target(folder: '42'));
 	}
@@ -216,7 +217,7 @@ class ObjectRemovalTest extends TestCase {
 		$files = $this->createMock(ObjectFolderLookupInterface::class);
 		$files->method('getObjectFolder')->willReturn(null);
 		$this->logger->expects($this->never())->method('warning');
-		$this->mapper->expects($this->once())->method('deleteObjectEntity');
+		$this->mapper->expects($this->once())->method('deleteObjectIn');
 
 		$this->removal(files: $files)->deletePermanently(target: $this->target(folder: '42'));
 	}
@@ -239,7 +240,7 @@ class ObjectRemovalTest extends TestCase {
 
 	public function testWithoutADispatcherADraftRemovalIsStillAudited(): void {
 		$this->trail->expects($this->once())->method('writeObjectEvent');
-		$this->mapper->expects($this->once())->method('deleteObjectEntity');
+		$this->mapper->expects($this->once())->method('deleteObjectIn');
 
 		$this->removal()->deletePermanently(target: $this->target(status: ObjectEntity::STATUS_DRAFT));
 	}

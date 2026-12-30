@@ -26,6 +26,10 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ManagedFolderCheck;
 use OCA\OpenRegister\Service\File\ManagedFolderPaths;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -112,15 +116,23 @@ final class ManagedFolderCheckTest extends TestCase {
 	 */
 	private function checkOver(IUserMountCache $cache): ManagedFolderCheck {
 		$services = new FolderManagementHandlerServices(
-			rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-			objectEntityMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
-			registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-			mountCache: $cache,
-			folderRecorder: $this->createMock(originalClassName: RegisterFolderRecordsInterface::class)
+			tree: new FolderTree(
+				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				mountCache: $cache
+			),
+			records: new FolderRecordMappers(
+				objectEntityMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
+				registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class),
+				folderRecorder: $this->createMock(originalClassName: RegisterFolderRecordsInterface::class)
+			),
+			caller: new FolderCaller(
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+			),
+			signals: new FolderSignals(
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)
+			)
 		);
 
 		return new ManagedFolderCheck(services: $services, paths: new ManagedFolderPaths());

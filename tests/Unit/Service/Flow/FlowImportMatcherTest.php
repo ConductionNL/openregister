@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Service\Flow\FlowIdentity;
 use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowService;
@@ -130,7 +131,9 @@ final class FlowImportMatcherTest extends TestCase {
 	public function testAnInvisibleUuidFallsThroughToTheSlug(): void {
 		$holder = self::flow(uuid: 'holder-uuid');
 		$this->seeing(['holder-uuid' => $holder]);
-		$this->identity->expects($this->once())->method('findBySlug')->with('org-1', 'myapp', 'intake')->willReturn($holder);
+		$this->identity->expects($this->once())->method('findBySlug')
+			->with(new FlowSelection(app: 'myapp', organisation: 'org-1', slug: 'intake'))
+			->willReturn($holder);
 
 		self::assertSame([$holder, 'slug'], $this->matcher->match(['uuid' => self::UUID], 'intake', 'myapp'));
 	}//end testAnInvisibleUuidFallsThroughToTheSlug()

@@ -63,12 +63,11 @@ final class ErasureCarriersTest extends TestCase {
 	public function testTheCountersCarryTheirCollaborators(): void {
 		$coSubjects   = $this->createMock(CoSubjectProbe::class);
 		$scopeCounter = $this->createMock(ErasureScopeCounter::class);
-		$parties      = new SubjectPartyCounter();
 
-		$counters = new ErasureCounters(coSubjects: $coSubjects, scopeCounter: $scopeCounter, parties: $parties);
+		$counters = new ErasureCounters(coSubjects: $coSubjects, scopeCounter: $scopeCounter);
 
 		$this->assertSame($coSubjects, $counters->coSubjects);
 		$this->assertSame($scopeCounter, $counters->scopeCounter);
-		$this->assertSame($parties, $counters->parties);
+		$this->assertInstanceOf(SubjectPartyCounter::class, $counters->parties);
 	}//end testTheCountersCarryTheirCollaborators()
 }//end class

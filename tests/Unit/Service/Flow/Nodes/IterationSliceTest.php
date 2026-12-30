@@ -169,7 +169,8 @@ final class IterationSliceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPausesWhenItsTimeIsUsed(): void {
-		$slice = $this->slice(config: ['maxSecondsPerRun' => 0], slot: $this->slot());
+		$slice = $this->slice(config: ['maxSecondsPerRun' => 1], slot: $this->slot());
+		usleep(1_050_000);
 
 		$this->expectException(FlowSuspension::class);
 		$this->expectExceptionMessage('Paused after pass 1 to go on in a new process (slice of 1 passes).');
@@ -183,7 +184,7 @@ final class IterationSliceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutSlotNeverPauses(): void {
-		$this->slice(config: ['maxSecondsPerRun' => 0], slot: null)->passed(next: 1, page: null);
+		$this->slice(config: ['maxSecondsPerRun' => 1], slot: null)->passed(next: 1, page: null);
 
 		$this->assertSame(600, IterationSlice::DEFAULT_MAX_SECONDS);
 		$this->assertSame(['passesPerRun', 'maxSecondsPerRun'], IterationSlice::SLICE_KEYS);

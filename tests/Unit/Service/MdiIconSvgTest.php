@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
 use OCA\OpenRegister\Service\MdiIconSvg;
-use OCA\OpenRegister\Service\MdiIconSvgInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
