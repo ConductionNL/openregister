@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImportedHistoryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -127,7 +128,8 @@ class ImportServiceCsvOutcomeTest extends TestCase {
 				$this->createMock(SchemaMapper::class),
 				$objectService,
 				$this->createMock(AuditRecorderInterface::class),
-				$this->createMock(ObjectWriterInterface::class)
+				$this->createMock(ObjectWriterInterface::class),
+				$this->createMock(ImportedHistoryWriterInterface::class)
 			),
 			new ImportServiceCodecs($codec, $this->createMock(MappingEngine::class)),
 			new ImportServiceRuntime($this->createMock(ContainerInterface::class), new NotifyPushBatch(), $this->createMock(LoggerInterface::class)),
