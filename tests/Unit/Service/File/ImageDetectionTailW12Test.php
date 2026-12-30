@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Service\File\ImageDetection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ImageDetection
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageDetection::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ImageDetectionTailW12Test extends TestCase {
 
 	public function testCheckedClassesMergesDedupesAndSortsOnlyDetectorsThatRan(): void {

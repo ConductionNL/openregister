@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 
 	/**

@@ -39,6 +39,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -47,26 +49,26 @@ use Psr\Log\LoggerInterface;
 /**
  * The anchored listing asks for forms; the open inbox does not.
  *
- * @covers \OCA\OpenRegister\Controller\TaskController
- * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
- * @uses \OCA\OpenRegister\Controller\Support\TaskCompletion
- * @uses \OCA\OpenRegister\Controller\Support\TaskControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\TaskInboxRequest
- * @uses \OCA\OpenRegister\Controller\Support\TaskPlatform
- * @uses \OCA\OpenRegister\Controller\Support\TaskWork
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
- *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\TaskController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ActionParameters::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskInboxRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskWork::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
 final class TaskControllerInboxFormsTest extends TestCase {
 
 	/**

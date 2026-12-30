@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportSectionSourceTest extends TestCase {
 
 	public function testASectionInheritsTheTemplatesSourceAndFiltersAndAddsItsOwn(): void {

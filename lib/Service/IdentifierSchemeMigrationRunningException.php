@@ -49,22 +49,36 @@ class IdentifierSchemeMigrationRunningException extends RuntimeException {
 		private readonly ?IdentifierSchemeRun $running=null,
 		?Throwable $previous=null,
 	) {
-		$named = '';
-		if ($running !== null) {
-			$named = sprintf(
-				' (run %d on schema %d, property "%s", started by %s)',
-				(int)$running->getId(),
-				(int)$running->getSchemaId(),
-				(string)$running->getProperty(),
-				($running->getStartedBy() ?? 'the system')
-			);
-		}
-
 		parent::__construct(
-			message: sprintf('Sequence "%s" is already being migrated%s; wait until that migration has finished.', $sequence, $named),
+			message: sprintf(
+				'Sequence "%s" is already being migrated%s; wait until that migration has finished.',
+				$sequence,
+				self::describeRun(running: $running)
+			),
 			previous: $previous
 		);
 	}//end __construct()
+
+	/**
+	 * Name the run in the message, or nothing when it could not be read.
+	 *
+	 * @param IdentifierSchemeRun|null $running The run already migrating the sequence.
+	 *
+	 * @return string The parenthesised run, or an empty string.
+	 */
+	private static function describeRun(?IdentifierSchemeRun $running): string {
+		if ($running === null) {
+			return '';
+		}
+
+		return sprintf(
+			' (run %d on schema %d, property "%s", started by %s)',
+			(int)$running->getId(),
+			(int)$running->getSchemaId(),
+			(string)$running->getProperty(),
+			($running->getStartedBy() ?? 'the system')
+		);
+	}//end describeRun()
 
 	/**
 	 * The run already migrating the sequence, when it could be read.

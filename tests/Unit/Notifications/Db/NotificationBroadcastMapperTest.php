@@ -28,17 +28,17 @@ use OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationQueryTrait
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationBroadcast
- * @uses   \OCA\OpenRegister\Notifications\Db\BroadcastMessage
- * @uses   \OCA\OpenRegister\Notifications\Db\BroadcastWindow
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcast::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\BroadcastMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\BroadcastWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast::class)]
 final class NotificationBroadcastMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

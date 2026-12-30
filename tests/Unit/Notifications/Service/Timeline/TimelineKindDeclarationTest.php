@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 use OCA\OpenRegister\Notifications\Db\TimelineKind;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindDeclaration;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindDeclaration
- * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
- * @uses   \OCA\OpenRegister\Notifications\Db\TimelineKind
- * @uses   \OCA\OpenRegister\Notifications\Db\AdministeredDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineKind::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
 class TimelineKindDeclarationTest extends TestCase {
 
 	public function testTheSlugIsTrimmedAndLowercased(): void {

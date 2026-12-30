@@ -20,7 +20,7 @@ One report template can serve every organisation or case type. A template declar
 }
 ```
 
-A parameter has a `name`, a `type` (`string`, `integer`, `number`, `boolean` or `date`), `required` and a `default`. A filter value of the form `{"$param": "<name>"}`, in the data source or in a section, is replaced by the typed value. The value is never pasted into text, so it cannot change the shape of the filter.
+A parameter has a `name`, a `type` (`string`, `integer`, `number`, `boolean` or `date`), `required` and a `default`. A filter value of the form `{"$param": "<name>"}`, in the data source, in a section or in a section's `rollUp` filters, is replaced by the typed value. The value is never pasted into text, so it cannot change the shape of the filter.
 
 Render with values:
 

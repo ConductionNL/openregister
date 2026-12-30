@@ -20,17 +20,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Parses a fixed corpus of filters and compares every AST and error list
  * with `fixtures/scheduled-filter-parser-golden.json`. Set
  * `OR_GOLDEN_WRITE=1` to regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
 final class ScheduledFilterParserGoldenTest extends TestCase {
 
 	/**

@@ -80,4 +80,39 @@ final class ShapeGraphTest extends TestCase {
 		$this->expectExceptionMessage('Shapes slice 0 has an unknown format.');
 		ShapeGraph::fromSlices([['format' => 'rdfxml-ish', 'body' => self::ONE]]);
 	}//end testABrokenSliceIsRefused()
+	/**
+	 * A JSON-LD slice with an inline context parses; one whose context is a URL
+	 * is refused naming that context, and nothing is fetched.
+	 *
+	 * @return void
+	 */
+	public function testARemoteJsonLdContextIsNeverFetched(): void {
+		$inline = '{"@context": {"sh": "http://www.w3.org/ns/shacl#"}, "@id": "http://example.org/S", "@type": "sh:NodeShape",'
+			.' "sh:targetClass": {"@id": "http://example.org/Person"}}';
+		$graph  = ShapeGraph::fromSlices([['format' => 'jsonld', 'body' => $inline], ['format' => 'turtle', 'body' => self::ONE]])->graph;
+		$this->assertSame(
+			'http://example.org/Person',
+			$graph->resource('http://example.org/S')->get('<http://www.w3.org/ns/shacl#targetClass>')?->getUri()
+		);
+
+		// Port 9 (discard) on loopback: a fetch would fail with a connection
+		// error, not with the loader's refusal asserted below.
+		$remote = '{"@context": "http://127.0.0.1:9/context.jsonld", "@id": "http://example.org/S", "@type": "sh:NodeShape"}';
+		try {
+			ShapeGraph::fromSlices([['format' => 'jsonld', 'body' => $remote]]);
+			$this->fail('A slice with a remote context was parsed.');
+		} catch (InvalidArgumentException $refusal) {
+			$this->assertStringStartsWith('Shapes slice 0 does not parse: Loading http://127.0.0.1:9/context.jsonld', $refusal->getMessage());
+			$messages = [];
+			for ($cause = $refusal; $cause !== null; $cause = $cause->getPrevious()) {
+				$messages[] = $cause->getMessage();
+			}
+
+			$this->assertContains(
+				'The remote JSON-LD context "http://127.0.0.1:9/context.jsonld" is not loaded; put the context in the document.',
+				$messages,
+				'the local-only loader refused the context, so nothing was fetched'
+			);
+		}
+	}//end testARemoteJsonLdContextIsNeverFetched()
 }//end class

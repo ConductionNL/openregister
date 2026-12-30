@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 use OCA\OpenRegister\Service\Import\RecordImport\ImportProgress;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\ImportProgress
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\ImportProgress::class)]
 class ImportProgressTest extends TestCase {
 
 	/** @var array<string, array{0: mixed, 1: int}> */

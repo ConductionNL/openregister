@@ -58,6 +58,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use stdClass;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 
 /**
  * Testable Schema subclass for MagicMapper tests.
@@ -1112,9 +1113,7 @@ class MagicMapperTest extends TestCase {
 				return [];
 			}
 		);
-		$property = (new \ReflectionClass($this->magicMapper))->getProperty('bulkHandler');
-		$property->setAccessible(true);
-		$property->setValue($this->magicMapper, $bulk);
+		MagicMapperFields::set(name: 'bulkHandler', mapper: $this->magicMapper, value: $bulk);
 
 		$this->magicMapper->bulkUpsert(
 			command: new MagicMapper\BulkUpsertCommand(

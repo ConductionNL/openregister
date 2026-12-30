@@ -130,22 +130,35 @@ class SubjectDeclaredFieldIndex {
 
 		$grouped = [];
 		foreach ($this->targets(type: $query->type) as [$table, $type, $field]) {
-			foreach ($this->search(table: $table, needle: compact('field', 'subjectId', 'rbac', 'multitenancy')) as $object) {
-				$key = self::groupKey(object: $object);
-				if ($key === null) {
-					continue;
-				}
-
-				$grouped[$key] = self::withReason(
-					entry: ($grouped[$key] ?? self::entryOf(object: $object)),
-					reason: ['type' => (string)$type, 'field' => $field]
-				);
-			}
+			$found   = $this->search(table: $table, needle: compact('field', 'subjectId', 'rbac', 'multitenancy'));
+			$grouped = self::groupFound(grouped: $grouped, found: $found, reason: ['type' => (string)$type, 'field' => $field]);
 		}
 
 		return $grouped;
 
 	}//end discover()
+
+	/**
+	 * The grouped entries with the objects one field search found added.
+	 *
+	 * @param array<string, array<string, mixed>> $grouped The entries so far.
+	 * @param iterable<ObjectEntity>              $found   The objects the search returned.
+	 * @param array{type: string, field: string}  $reason  The id type and field searched.
+	 *
+	 * @return array<string, array{object_id: int, object_uuid: string, subjectFields: list<array{type: string, field: string}>}>
+	 */
+	private static function groupFound(array $grouped, iterable $found, array $reason): array {
+		foreach ($found as $object) {
+			$key = self::groupKey(object: $object);
+			if ($key === null) {
+				continue;
+			}
+
+			$grouped[$key] = self::withReason(entry: ($grouped[$key] ?? self::entryOf(object: $object)), reason: $reason);
+		}
+
+		return $grouped;
+	}//end groupFound()
 
 	/**
 	 * Every table and declared field to search, schema by schema, register by register.

@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateChartData;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregateChartData
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateChartData::class)]
 class AggregateChartDataTest extends TestCase {
 
 	public function testABarChartHasLabelsAndOneSeriesPerMetric(): void {

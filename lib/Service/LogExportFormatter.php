@@ -96,15 +96,12 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	}//end rows()
 
 	/**
-	 * The rows with the setting and diff columns added, when any row is a settings change.
+	 * Give every row the setting and its diff when the export holds a settings change, so a CSV keeps one header for all rows.
 	 *
-	 * When the export holds a settings change, every row carries the setting and its diff,
-	 * so a CSV keeps one header for all rows.
+	 * @param array<int, array<string, mixed>> $rows     The export rows.
+	 * @param array<int, array|null>           $settings Each row's setting columns, or null.
 	 *
-	 * @param array<int, array<string, mixed>>                       $rows     The rows.
-	 * @param array<int, array{setting: string, diff: string}|null> $settings Each row's setting columns, null for other rows.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
+	 * @return array<int, array<string, mixed>> The rows, with the columns when any row has them.
 	 */
 	private static function withSettingColumns(array $rows, array $settings): array {
 		if (array_filter($settings) === []) {
@@ -147,10 +144,10 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	}//end settingColumns()
 
 	/**
-	 * The columns of a change to one setting key: the app and key, and old -> new.
+	 * The columns of a change to one setting key: its name and the old and new value.
 	 *
 	 * @param string               $app     The app the setting belongs to.
-	 * @param array<string, mixed> $changed The changed block, with a `key`.
+	 * @param array<string, mixed> $changed The `changed` block of the entry.
 	 *
 	 * @return array{setting: string, diff: string} The columns.
 	 */

@@ -73,10 +73,24 @@ class Version1Date20261121170000 extends TargetedMigrationStep {
 		}
 
 		$table->addColumn('client', Types::STRING, ['notnull' => true, 'length' => 48, 'default' => '']);
+		$this->uniquePerClient(table: $table);
+		$output->info('Added client to openregister_api_calls');
 
-		// One row per caller, route, method, version AND client: two library
-		// versions used by one caller on one route are two rows, which is the
-		// question an administrator asks before a library major is retired.
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Make the unique index include the client.
+	 *
+	 * One row per caller, route, method, version AND client: two library
+	 * versions used by one caller on one route are two rows, which is the
+	 * question an administrator asks before a library major is retired.
+	 *
+	 * @param object $table The api calls table (ITable or Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private function uniquePerClient(object $table): void {
 		if ($table->hasIndex(self::UNIQUE_INDEX) === true) {
 			$table->dropIndex(self::UNIQUE_INDEX);
 		}
@@ -85,9 +99,5 @@ class Version1Date20261121170000 extends TargetedMigrationStep {
 			['principal', 'route', 'method', 'api_version', 'client'],
 			self::UNIQUE_INDEX
 		);
-
-		$output->info('Added client to openregister_api_calls');
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end uniquePerClient()
 }//end class

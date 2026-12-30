@@ -59,6 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportSectionSource::class)]
 #[UsesClass(HtmlReportWriter::class)]
 #[UsesClass(SpreadsheetReportWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportTemplateAuditChainTest extends TestCase {
 
 	/**

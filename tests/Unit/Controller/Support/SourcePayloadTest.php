@@ -28,15 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\SourcePayload;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Create and update payloads of a source lose internal and immutable keys and never carry secrets.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SourcePayload
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourcePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class SourcePayloadTest extends TestCase {
 	/**
 	 * The crypto under test or its double.

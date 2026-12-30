@@ -225,7 +225,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private function anonymousRead(string $path): array {
 		try {
@@ -285,7 +285,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return string The response body.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function get(string $path, GitHubReadAccess $access): string {
 		if ($access->isBrokered() === true) {

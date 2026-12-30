@@ -24,16 +24,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\ArchivalFactKey;
 use OCA\OpenRegister\Service\Edepot\ArchivalSource;
 use OCA\OpenRegister\Service\Edepot\MdtoValueReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which layer a declared value comes from.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoValueReader
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\ArchivalFactKey
- * @uses \OCA\OpenRegister\Service\Edepot\ArchivalSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalFactKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalSource::class)]
 class MdtoValueReaderDeclaredTest extends TestCase {
 
 	public function testTheRetentionBlockWinsThenTmloThenTheAnnotation(): void {
