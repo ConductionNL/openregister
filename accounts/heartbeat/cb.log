@@ -1365,3 +1365,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T05:25:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:37:28Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:45:20Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:15:12Z cb-2 end ConductionNL/openregister#20131 merged main in, added the map-argument test; approved openregister#22112, #22114, #22097, #22098, #22118 and hermiq#3049
+- 2026-12-30T06:15:12Z cb-2 run-end 30m reason:other: auto mode refused one review post (launchpad#5261, released); other review claims lost to siblings stories:ConductionNL/openregister#18115
