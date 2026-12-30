@@ -752,6 +752,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T05:56:31Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:12:30Z ag-6 end ConductionNL/openregister#21506 slice: StaticAccess exceptions in PR #22124; approved pipelinq#6567 promotion
-- 2026-12-30T06:12:30Z ag-6 run-end 47m reason:other: review queue emptied by siblings, one slice built stories:ConductionNL/openregister#21506,ConductionNL/pipelinq#6567
 2026-12-30T06:03:36Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:11:41Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
