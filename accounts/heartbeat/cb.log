@@ -1555,6 +1555,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T13:21:11Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:33:20Z cb-7 end ConductionNL/integriq#5582 PR integriq#5973 opened: OpenBesluitvorming votes import as a flow
 - 2026-12-30T13:27:21Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:01:27Z cb-7 end ConductionNL/integriq#5608 four phpmd slices: PRs integriq#5975 #5977 #5979 #5984 into feature/refactoring
+2026-12-30T14:01:27Z cb-7 end ConductionNL/openregister#22291 merged main into the promotion (14700f02, conflicts in SaveObject.php and phpmd.xml); review post refused by auto mode, unclaimed
+- 2026-12-30T14:01:27Z cb-7 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/integriq#5582,ConductionNL/integriq#5608,ConductionNL/openregister#22291
 2026-12-30T13:37:52Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:47:02Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:00:01Z cb-2 run-end 30m reason:other: no priority PR I could act on (openregister#22340 has red PHPUnit/gates, awaits fix slices); integriq#5385 needs a PostgreSQL stack; launchpad phpmd slices held by siblings or too large stories:none
@@ -1563,3 +1566,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T13:59:30Z cb-3 end ConductionNL/pipelinq#6589 PR #6645 two public-read scenarios marked covered
 - 2026-12-30T13:59:30Z cb-3 run-end 14m reason:other: clock shows 14m used; worked pipelinq coverage slices, ladder had no review work stories:ConductionNL/pipelinq#6588,ConductionNL/pipelinq#6589
 2026-12-30T13:58:21Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:01:28Z cb-3 run-end 20m reason:other: ladder had no review or own-PR work (all own PRs wait for review); remaining slices need code, a stack or a browser; launchpad has no untested class left stories:ConductionNL/pipelinq#6588,ConductionNL/pipelinq#6589,ConductionNL/launchpad#4672
