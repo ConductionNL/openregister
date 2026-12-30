@@ -105,6 +105,13 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	public const REASON_UNAVAILABLE = ReadHistoryInterface::REASON_UNAVAILABLE;
 
 	/**
+	 * Whether the end-of-request flush of the processing log is registered.
+	 *
+	 * @var boolean
+	 */
+	private bool $flushRegistered = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface   $auditTrails The audit trail, which holds the read rows.
@@ -198,7 +205,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		try {
 			$service = $this->container->get(ProcessingReadLogInterface::class);
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
-			$service->flush();
+			$this->flushAtShutdown();
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log read hook skipped',
@@ -237,7 +244,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
 			}
 
-			$service->flush();
+			$this->flushAtShutdown();
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log list read hook skipped',
@@ -246,6 +253,43 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 	}//end registerListRead()
+
+	/**
+	 * Flush the processing log once, when the request or run ends.
+	 *
+	 * Reads are only recorded while the response renders; this writes every
+	 * pending entry in one batch afterwards. Fail-soft, like the registration:
+	 * the processing log keeps a failed flush buffered for retry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-one-request-flushes-as-one-batch
+	 */
+	public function flushProcessingLog(): void {
+		try {
+			$this->container->get(ProcessingReadLogInterface::class)->flush();
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[AVG] processing-log flush skipped',
+				context: ['exception' => $e->getMessage()]
+			);
+		}
+
+	}//end flushProcessingLog()
+
+	/**
+	 * Register the one end-of-request flush of the processing log.
+	 *
+	 * @return void
+	 */
+	private function flushAtShutdown(): void {
+		if ($this->flushRegistered === true) {
+			return;
+		}
+
+		$this->flushRegistered = true;
+		register_shutdown_function([$this, 'flushProcessingLog']);
+	}//end flushAtShutdown()
 
 	/**
 	 * Register a list or search read with its query parameters, as a read.
