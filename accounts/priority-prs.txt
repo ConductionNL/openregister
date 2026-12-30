@@ -1,65 +1,10 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
-ConductionNL/filinq#3472  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/thematiq#4304  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/stackiq#3695  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/larpinq#1689  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/dossiq#11076  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/shillinq#5177  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/portaliq#5984  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/decidiq#3617  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/versioniq#1570  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/openregister#22340  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/openregister#22338  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/opencatalogi#4192  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/integriq#5954  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/thematiq#4291  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/launchpad#5300  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/stackiq#3694  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/larpinq#1688  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/dossiq#11033  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#6604  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/pipelinq#6603  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/shillinq#5140  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/learniq#4351  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/learniq#4349  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/portaliq#5977  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/portaliq#5975  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/decidiq#3609  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/buildiq#2912  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/keepiq#3101  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/hermiq#3104  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/humaniq#2158  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/versioniq#1565  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/planninq#2040  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/filinq#3471  # snapshot refactoring promotion (Ruben 30 Dec)
-ConductionNL/portaliq#5974  # snapshot refactoring promotion (Ruben 30 Dec)
-ConductionNL/hermiq#3080  # snapshot refactoring promotion (Ruben 30 Dec)
-ConductionNL/opencatalogi#4180  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/integriq#5950  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/opencatalogi#4166  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/integriq#5915  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/filinq#3458  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/thematiq#4184  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/launchpad#5233  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/stackiq#3676  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/larpinq#1677  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/dossiq#10997  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/pipelinq#6563  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/learniq#4258  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/portaliq#5926  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/decidiq#3569  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/buildiq#2901  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/keepiq#3040  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/hermiq#3038  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/humaniq#2119  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/planninq#2009  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/openregister#22291  # snapshot refactoring promotion (Ruben approves it himself, 30 Dec)
-ConductionNL/launchpad#5181  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/pipelinq#6527  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/openregister#21530  # refactoring promotion (Ruben 29 Dec: promote before the stream grows)
-ConductionNL/hermiq#2989  # stream PR with the last gate-122 findings of promotion hermiq#2911 (Ruben 29 Dec: promote all refactoring)
-ConductionNL/openregister#17318  # 17178 computed metrics (approval dismissed)
+ConductionNL/hermiq#3080  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/openregister#22639  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/launchpad#5310  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/openregister#22340  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/filinq#3450  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/filinq#3441  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#21828  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
@@ -73,37 +18,27 @@ ConductionNL/pipelinq#6540  # dependabot (Ruben 30 Dec: Dependabot PRs ride alon
 ConductionNL/pipelinq#6538  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/thematiq#4122  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/thematiq#4120  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/thematiq#4117  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/keepiq#2958  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/keepiq#2956  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/keepiq#2955  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/keepiq#2954  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/integriq#5856  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/integriq#5853  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/dossiq#10938  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/dossiq#10934  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/stackiq#3586  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/stackiq#3581  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/stackiq#3580  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/stackiq#3578  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/planninq#1950  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/planninq#1948  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/decidiq#3528  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/decidiq#3527  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/decidiq#3526  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/decidiq#3525  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/decidiq#3524  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/decidiq#3523  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/decidiq#3522  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/decidiq#3521  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/decidiq#3520  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/decidiq#3516  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1325  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1241  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1239  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/launchpad#4682  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/portaliq#5064  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/humaniq#1714  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/humaniq#1702  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#16801  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#16799  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
@@ -113,7 +48,6 @@ ConductionNL/pipelinq#5507  # dependabot (Ruben 30 Dec: Dependabot PRs ride alon
 ConductionNL/opencatalogi#3844  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/thematiq#3699  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/integriq#5048  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/integriq#5033  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/integriq#5031  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/stackiq#2929  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#16610  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
@@ -123,10 +57,8 @@ ConductionNL/decidiq#3068  # dependabot (Ruben 30 Dec: Dependabot PRs ride along
 ConductionNL/keepiq#2285  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/planninq#1660  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#16217  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/openregister#16211  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/pipelinq#5291  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/shillinq#3966  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/portaliq#4497  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/integriq#4808  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/shillinq#3827  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/keepiq#2133  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
