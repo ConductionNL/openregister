@@ -29,16 +29,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * Pins the full output of WordTextReader::read().
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 class WordTextReaderGoldenTest extends TestCase {
 
 	private const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';

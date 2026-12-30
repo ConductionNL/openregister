@@ -188,7 +188,8 @@ Calendar/SourceTimezoneDesignator.php,,Calendar,,,,,Integrations
 Calendar/RegisterCalendar.php,176,Calendar,Platform,Platform/Calendar/RegisterCalendar.php,0,,Integrations
 Calendar/RegisterCalendarProvider.php,100,Calendar,Platform,Platform/Calendar/RegisterCalendarProvider.php,0,,Integrations
 Capabilities/CapabilityRegistrar.php,23,Capabilities,Platform,Platform/Capabilities/CapabilityRegistrar.php,0,,Platform
-Capabilities/IntegrationsCapability.php,80,Capabilities,Platform,Platform/Capabilities/IntegrationsCapability.php,0,,Platform
+Capabilities/IntegrationsCapability.php,80,Capabilities,Platform,Platform/Capabilities/IntegrationsCapability.php,0,,Integrations
+Capabilities/IntegrationsCapabilityServices.php,,Capabilities,,,,,Integrations
 Capabilities/PlatformCapability.php,,Capabilities,,,,,Platform
 Capabilities/PlatformIntegrations.php,,Capabilities,,,,,Platform
 Capabilities/SearchScopesCapability.php,,Capabilities,,,,,Platform
@@ -7443,11 +7444,14 @@ Service/Reference/PreviewedObject.php,,Service,,,,,Configuration
 Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
+Service/Dmn/Interchange/DmnRuleDraft.php,,Service,,,,,Processes
 Service/Party/ProfilePropertyPair.php,,Service,,,,,Processes
 Notifications/Service/Timeline/TimelineHitObjects.php,,Notifications,,,,,Notifications
 Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
 Search/Service/Reporting/TransparencyAnnualTables.php,,Search,,,,,Search
 Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
+Kernel/Contracts/Integrations/IntegrationsCapabilityClass.php,,Kernel,,,,,Kernel
+Service/Integration/IntegrationsCapabilityFactory.php,,Service,,,,,Integrations
 Controller/Support/ResultWindow.php,,Controller,,,,,Kernel
 Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
@@ -7514,4 +7518,5 @@ Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
 Service/Query/QueriedSchema.php,,Service,,,,,Core
+Service/Object/ConfidentialityReading.php,,Service,,,,,Core
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
