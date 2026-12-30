@@ -98,6 +98,8 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 For PDF, DOCX, ODT, XLSX and PPTX, title, subject, keywords, description and text custom properties SHALL be masked with the same substitution map as the body, keeping the rest of the field. Author, last modified by, creator and comparable identity fields SHALL be stripped as today. A field that cannot be masked SHALL be removed and named in the report under `unmaskableFields` with the reason. The verifier's metadata routes SHALL run on the masked result.
 
 #### Scenario: a title keeps its meaning without the name
+<!-- @e2e exclude Covered by PHPUnit MetadataMaskTest::testATitleIsMaskedNotBlanked, which anonymises a DOCX (and an ODT, XLSX and PPTX) titled `Besluit op bezwaar Jan Jansen` and asserts the output's title is `Besluit op bezwaar [PERSOON: 1]`. -->
+
 - **GIVEN** a DOCX titled `Besluit op bezwaar Jan Jansen` where `Jan Jansen` is detected
 - **WHEN** it is anonymised on a Dutch instance
 - **THEN** the output's title reads `Besluit op bezwaar [PERSOON: 1]`
