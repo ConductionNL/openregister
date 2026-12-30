@@ -34,7 +34,7 @@
                 "condition": "status = 'error' OR status = 'unavailable' OR status = 'limited' OR (status = 'simulated' AND reportedOnly IS NULL) OR (status = 'simulated' AND reportedOnly = 0)",
                 "columns": [
                   "app",
-                  "name",
+                  { "field": "title", "title": "name" },
                   "status",
                   "statusMessage",
                   "checkedAt",
@@ -100,7 +100,7 @@
                 "schema": "app_connection",
                 "columns": [
                   "app",
-                  "name",
+                  { "field": "title", "title": "name" },
                   "status",
                   "checkedAt"
                 ],

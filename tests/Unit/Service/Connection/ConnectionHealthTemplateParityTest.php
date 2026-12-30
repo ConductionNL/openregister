@@ -124,6 +124,7 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 			array_column($old, 'status'),
 			array_column($picked, 'status')
 		);
+		$this->assertSame(array_column($old, 'name'), array_column($picked, $this->nameField('attention-connections')));
 		$this->assertCount(4, $picked);
 	}//end testTheConnectionsThatNeedAttentionAreTheSame()
 
@@ -258,7 +259,31 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 
 		$this->assertSame(array_column($old, 'app'), array_column($rows, 'app'));
 		$this->assertSame(array_column($old, 'status'), array_column($rows, 'status'));
+		$this->assertSame(array_column($old, 'name'), array_column($rows, $this->nameField('connections')));
 	}//end testEveryConnectionIsListedInTheSameOrder()
+
+	/**
+	 * The connection field a rows section shows under its `name` column.
+	 *
+	 * A connection has no `name`: integriq's app_connection names it by `title`, as the old report did.
+	 *
+	 * @param string $section The section key.
+	 *
+	 * @return string The field.
+	 */
+	private function nameField(string $section): string {
+		foreach ($this->sections[$section]['columns'] as $column) {
+			if (is_array($column) === true && ($column['title'] ?? null) === 'name') {
+				return (string)$column['field'];
+			}
+
+			if ($column === 'name') {
+				return 'name';
+			}
+		}
+
+		$this->fail('Section ' . $section . ' lists no name column.');
+	}//end nameField()
 
 	/**
 	 * The report's moment.
