@@ -2049,3 +2049,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:50:57Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:03:18Z cc-2 end ConductionNL/learniq#3614 integration-leaves already covered, slice released
+- 2026-12-30T20:03:18Z cc-2 run-end 25m reason:other: auto mode blocked a git merge in the PHPUnit 13 conflict review (openregister#19623, released); no ready story fit afterwards stories:ConductionNL/learniq#3614
