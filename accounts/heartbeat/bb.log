@@ -2448,3 +2448,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T08:14:32Z bb-8 end reviews: approved openregister#22120, learniq#4284, keepiq#3056, dossiq#10905, openregister#20943
 - 2026-12-30T08:14:32Z bb-8 run-end 42m reason:story-done-next-taken stories:ConductionNL/openregister#21767,ConductionNL/openregister#22120,ConductionNL/learniq#4284,ConductionNL/keepiq#3056,ConductionNL/dossiq#10905,ConductionNL/openregister#20943
 2026-12-30T08:19:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:25:18Z bb-4 run-end 27m reason:other: claimable work used, five refactor slices and one coverage slice opened; stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
+- 2026-12-30T08:29:28Z bb-4 run-end 26m reason:other: ended at 26m, before the 45 minute target, after the slices I could claim stories:ConductionNL/planninq#1742,ConductionNL/larpinq#1453
+2026-12-30T08:25:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:33:09Z bb-6 end ConductionNL/larpinq#1453 PRs #1684 #1685
+2026-12-30T08:47:24Z bb-6 end ConductionNL/humaniq#1748 PR #2144; larpinq#1453 PRs #1684 #1685; reran phpcs on openregister#20152/#21507 and updated both branches
+- 2026-12-30T08:47:24Z bb-6 run-end 36m reason:other: review post of openregister#21767 (promotion, nine non-PR commits read in full) refused by the auto mode safety check, unclaimed; coverage slices done stories:ConductionNL/larpinq#1453,ConductionNL/humaniq#1748
+2026-12-30T08:33:53Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:45:02Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
