@@ -442,11 +442,7 @@ class ConfigurationSettingsHandler {
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
 	 */
 	private function storePhotoSettings($photos): void {
-		if (is_array($photos) === false || array_key_exists('stripGps', $photos) === false) {
-			return;
-		}
-
-		$strip = $this->submittedSwitch(value: $photos['stripGps']);
+		$strip = $this->submittedSwitch(photos: $photos);
 		if ($strip === null) {
 			return;
 		}
@@ -459,17 +455,22 @@ class ConfigurationSettingsHandler {
 	}//end storePhotoSettings()
 
 	/**
-	 * A submitted switch as a boolean, or null when it is empty or does not read as one.
+	 * The submitted GPS switch as a boolean, or null when none was submitted, or it is empty or not a boolean.
 	 *
 	 * `filter_var` reads both an empty string and null as false, so they are refused first.
 	 *
-	 * @param mixed $value The submitted value.
+	 * @param mixed $photos The submitted photos section.
 	 *
 	 * @return bool|null The switch, or null to leave it as it is.
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
 	 */
-	private function submittedSwitch(mixed $value): ?bool {
+	private function submittedSwitch(mixed $photos): ?bool {
+		$value = null;
+		if (is_array($photos) === true) {
+			$value = ($photos['stripGps'] ?? null);
+		}
+
 		if ($value === '' || $value === null) {
 			return null;
 		}
