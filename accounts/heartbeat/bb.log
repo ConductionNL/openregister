@@ -2456,3 +2456,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T05:42:27Z bb-16 run-end 42m reason:other: review post refused by auto mode, then coverage slices stories:ConductionNL/hermiq#2604
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:10:24Z bb-12 end ConductionNL/launchpad#4672 three migration test slices (PRs 5257, 5259, 5261); six reviews approved
+- 2026-12-30T06:10:24Z bb-12 run-end 38m reason:other: about 45 minutes used with the remaining time too short for another slice stories:ConductionNL/launchpad#4672
