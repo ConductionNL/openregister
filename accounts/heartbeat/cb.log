@@ -1475,3 +1475,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T10:06:13Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:15:52Z cb-5 end ConductionNL/pipelinq#6593 gap analysis posted, claim kept; accepted openregister#22234 and #22238
 - 2026-12-30T10:15:52Z cb-5 run-end 30m reason:other: auto mode refused the bulk approval of 16 workflow-sync PRs; no further buildable slice fit stories:ConductionNL/pipelinq#6593
+2026-12-30T10:19:44Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
