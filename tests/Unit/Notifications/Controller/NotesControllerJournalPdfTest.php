@@ -60,6 +60,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(NotePath::class)]
 #[UsesClass(OfficeServerRequiredException::class)]
 #[UsesClass(ExportTooLargeException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteCreation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteEditing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteJournalDownload::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteObjectRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard::class)]
 class NotesControllerJournalPdfTest extends TestCase {
 
 	private NoteService&MockObject $notes;

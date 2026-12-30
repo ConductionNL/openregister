@@ -29,9 +29,12 @@ use Psr\Log\NullLogger;
 /**
  * The store keeps what it is given and reads source files with a reader of its own.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(ImportPreviewStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\SourceRowReader::class)]
 class ImportPreviewStoreTest extends TestCase {
 
 	/**

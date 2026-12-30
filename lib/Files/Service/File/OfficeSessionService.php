@@ -316,7 +316,7 @@ class OfficeSessionService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function officePageUrl(OfficeFileAddress $file, string $mimeType): ?string {
 		if ($this->opensInOffice(mimeType: $mimeType) === false) {
@@ -336,7 +336,7 @@ class OfficeSessionService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function opensInOffice(string $mimeType): bool {
 		if ($mimeType === '') {

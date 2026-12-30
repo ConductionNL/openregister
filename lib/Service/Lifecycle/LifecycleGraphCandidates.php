@@ -392,11 +392,11 @@ final class LifecycleGraphCandidates
 	}//end reopenCandidates()
 
 	/**
-	 * The candidate that reopens into one sibling: the published action, the write it makes and its form.
+	 * The one candidate a reopen offers: its published action, the write that performs it and its form.
 	 *
-	 * @param ObjectEntity         $target The sibling the reopen moves to.
+	 * @param ObjectEntity         $target The sibling the object reopens to.
 	 * @param array<string, mixed> $reopen The declared reopen.
-	 * @param string               $field  The state field the write sets.
+	 * @param string               $field  The lifecycle field.
 	 *
 	 * @return array{published: array<string, mixed>, write: array<string, mixed>, form: array|null}
 	 */

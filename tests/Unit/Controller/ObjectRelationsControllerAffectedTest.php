@@ -62,6 +62,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsReachability::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
 class ObjectRelationsControllerAffectedTest extends TestCase {
 
 	/**

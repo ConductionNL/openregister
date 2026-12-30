@@ -91,7 +91,7 @@ final class AppHostSettingsAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function import(Closure $keysOverwritten, bool $forced): void {
 		try {
@@ -117,7 +117,7 @@ final class AppHostSettingsAudit {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function overwrittenKeyCount(array $keys, array $change): int {
 		$count = 0;

@@ -38,7 +38,7 @@
         "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
         "actingUser": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
         "logger": "Psr\\Log\\LoggerInterface",
-        "organisationService": "OCA\\OpenRegister\\Service\\OrganisationService",
+        "organisationService": "OCA\\OpenRegister\\Service\\OrganisationServiceInterface",
         "publication": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\ContactsObjectSourceProvider": {

@@ -74,6 +74,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RefusedRowNumbers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ImportServiceCsvHygieneTest extends TestCase {
 
 	/**

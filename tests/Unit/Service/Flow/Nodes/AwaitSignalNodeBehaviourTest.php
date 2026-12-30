@@ -49,6 +49,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AwaitSignalRequest::class)]
 class AwaitSignalNodeBehaviourTest extends TestCase {
 
 	private AwaitSignalNode $node;

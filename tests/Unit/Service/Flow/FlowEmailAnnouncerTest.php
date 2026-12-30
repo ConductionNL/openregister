@@ -37,6 +37,7 @@ use RuntimeException;
  * without `@self`, run ids under both context keys, and a run-context frame.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEmailSentEventComposer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendItem::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailSentEvent::class)]

@@ -106,5 +106,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectRoleOccupantsInterface": "OCA\\OpenRegister\\Service\\ContactLinkRoleOccupants",
     "OCA\\OpenRegister\\Kernel\\Contracts\\PartyRelationshipRecordsInterface": "OCA\\OpenRegister\\Service\\SearchedPartyRelationshipRecords",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory",
+    "OCA\\OpenRegister\\Service\\WebhookServiceInterface": "OCA\\OpenRegister\\Service\\WebhookService",
     "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
 }

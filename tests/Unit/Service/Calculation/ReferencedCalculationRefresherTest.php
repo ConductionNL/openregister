@@ -66,6 +66,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Calculation\MaterialisedReferenceReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Calculation\ReferencingSchemaLoader::class)]
 class ReferencedCalculationRefresherTest extends TestCase {
 
 	/**

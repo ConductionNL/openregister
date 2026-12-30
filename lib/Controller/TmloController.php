@@ -129,7 +129,7 @@ class TmloController extends Controller {
 	 * @param IRequest $request The request object
 	 * @param TmloControllerServices $services The tmlo controller services.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -157,7 +157,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -195,7 +195,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -318,7 +318,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
