@@ -22,11 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope;
@@ -34,20 +36,18 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression
- * @covers \OCA\OpenRegister\Service\Object\WriteConstraintCheck
- * @covers \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
- * @covers \OCA\OpenRegister\Service\Object\RelationLookup
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Register
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\WriteConstraintCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 final class ObjectWriteShapeObjectsTest extends TestCase {
 
 	private const READ_ONLY = "Property '%s' is declared readOnly and cannot be modified after creation.";

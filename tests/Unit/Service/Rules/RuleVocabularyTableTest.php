@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Service\Rules\RuleVocabularyTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RuleVocabularyTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleVocabularyTable::class)]
 class RuleVocabularyTableTest extends TestCase {
 
 	public function testKindsAreListedWithTheirDescriptorAndTheKindFirst(): void {
@@ -68,7 +67,7 @@ class RuleVocabularyTableTest extends TestCase {
 			$listing['verdicts'][1]
 		);
 		$this->assertSame(['fired', 'no_match', 'refused', 'error'], array_column($listing['verdicts'], 'verdict'));
-		$this->assertCount(count(RuleVocabularyTable::ACTIONS), $listing['actions']);
+		$this->assertCount(count(RuleVocabularyTable::actions()), $listing['actions']);
 		$this->assertSame(
 			['action' => 'setValue', 'description' => 'Writes a value onto the object being saved.'],
 			$listing['actions'][0]
@@ -76,9 +75,9 @@ class RuleVocabularyTableTest extends TestCase {
 	}
 
 	public function testEveryActionAKindDeclaresIsDescribed(): void {
-		foreach (RuleVocabularyTable::KINDS as $kind => $descriptor) {
+		foreach (RuleVocabularyTable::kinds() as $kind => $descriptor) {
 			foreach ($descriptor['actions'] as $action) {
-				$this->assertArrayHasKey($action, RuleVocabularyTable::ACTIONS, $kind . ' declares an undescribed action');
+				$this->assertArrayHasKey($action, RuleVocabularyTable::actions(), $kind . ' declares an undescribed action');
 			}
 		}
 	}

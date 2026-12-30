@@ -12,6 +12,8 @@ use OCA\OpenRegister\Mcp\Tool\ApplicationTool;
 use OCA\OpenRegister\Mcp\Tool\ObjectsTool;
 use OCA\OpenRegister\Mcp\Tool\RegisterTool;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,15 +21,14 @@ use PHPUnit\Framework\TestCase;
  * Golden test for the LLM function definitions of the built-in tools.
  *
  * Compared with fixtures/tool-function-definitions-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\AgentTool
- * @covers \OCA\OpenRegister\Mcp\Tool\ApplicationTool
- * @covers \OCA\OpenRegister\Mcp\Tool\ObjectsTool
- * @covers \OCA\OpenRegister\Mcp\Tool\RegisterTool
- * @covers \OCA\OpenRegister\Mcp\Tool\SchemaTool
- * @uses \OCA\OpenRegister\Mcp\Tool\AbstractTool
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolFunctionTable
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\AgentTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ApplicationTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ObjectsTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\RegisterTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\SchemaTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\AbstractTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolFunctionTable::class)]
 class ToolFunctionDefinitionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/tool-function-definitions-golden.json';
 

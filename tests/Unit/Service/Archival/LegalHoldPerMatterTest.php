@@ -32,20 +32,20 @@ use OCA\OpenRegister\Service\Archival\LegalHoldRecords;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Service\HoldOrder;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\LegalHoldService
- * @covers \OCA\OpenRegister\Service\Archival\LegalHoldLedger
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Archival\HoldAction
- * @uses \OCA\OpenRegister\Service\Archival\HoldStamp
- * @uses \OCA\OpenRegister\Service\Archival\LegalHoldRecords
- * @uses \OCA\OpenRegister\Service\HoldOrder
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LegalHoldService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LegalHoldLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\HoldAction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\HoldStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\LegalHoldRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\HoldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LegalHoldPerMatterTest extends TestCase {
 
 	private const LAWSUIT = 'filinq:legalHoldCase:11111111-1111-4111-8111-111111111111';

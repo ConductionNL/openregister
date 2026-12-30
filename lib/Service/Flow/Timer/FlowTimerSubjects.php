@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -35,14 +35,17 @@ final class FlowTimerSubjects {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param TaskMapper           $tasks       The task table, for the projection and the subject read.
+	 * @param TaskMapperInterface  $tasks       The task table, for the projection and the subject read.
 	 * @param TaskServiceInterface $taskService Applies enforcing outcomes as named task actions.
 	 * @param IEventDispatcher     $dispatcher  Raises the fired transitions.
+	 * @param LifecycleTimerOutcome|null $objects Applies a lifecycle timer's transition to its object; null
+	 *                                            leaves object subjects advisory.
 	 */
 	public function __construct(
-		public readonly TaskMapper $tasks,
+		public readonly TaskMapperInterface $tasks,
 		public readonly TaskServiceInterface $taskService,
 		public readonly IEventDispatcher $dispatcher,
+		public readonly ?LifecycleTimerOutcome $objects = null,
 	) {
 	}//end __construct()
 }//end class

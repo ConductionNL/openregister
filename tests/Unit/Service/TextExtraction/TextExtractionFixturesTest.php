@@ -35,20 +35,20 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 class TextExtractionFixturesTest extends TestCase {
 
 	private const PDF = __DIR__ . '/../../../fixtures/pdf/testdoc.pdf';

@@ -50,31 +50,31 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobService
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobActionCall
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobActions
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobRequest
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobSelection
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobStore
- * @uses   \OCA\OpenRegister\Service\BulkJob\ResolvedSelection
- * @uses   \OCA\OpenRegister\Db\BulkJob
- * @uses   \OCA\OpenRegister\Db\OutcomeFilter
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\BulkJobMember
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobGuards
- * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobPass
- * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
- * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobStall
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobActionCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\ResolvedSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OutcomeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\RehearsedJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobStall::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobRules::class)]
 final class BulkJobServiceQuietEdgesTest extends TestCase {
 
 	/**

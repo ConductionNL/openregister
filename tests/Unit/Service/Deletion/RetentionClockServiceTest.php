@@ -175,4 +175,21 @@ final class RetentionClockServiceTest extends TestCase {
 
 		self::assertNull($refusal);
 	}//end testOneClockAloneIsNeverAConflict()
+	/**
+	 * The erasure pass (Compliance) reads the refusal through the Kernel port,
+	 * as the body of the same refusal.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-avg-clock-and-the-archiefwet-clock-stay-apart-req-dwd-004
+	 */
+	public function testThePortGivesTheRefusalBodyOrNull(): void {
+		$service = $this->service('P1Y');
+		self::assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface::class, $service);
+
+		$held = $this->object(['legalHold' => ['active' => true, 'reason' => 'bezwaarprocedure']]);
+		$body = $service->refusalBodyFor($held);
+		self::assertNotNull($body);
+		self::assertSame($service->refusalFor($held)?->toResponseBody(), $body);
+
+		self::assertNull($service->refusalBodyFor($this->object([])));
+	}//end testThePortGivesTheRefusalBodyOrNull()
 }//end class

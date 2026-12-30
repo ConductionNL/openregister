@@ -47,7 +47,7 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,12 +77,12 @@ class DeadlineDateResolver {
 	 * Constructor.
 	 *
 	 * @param FlowTimerMapperInterface $timers The flow-timer store.
-	 * @param WorkingCalendarService $calendars The working-calendar resolver.
+	 * @param WorkingCalendarServiceInterface $calendars The working-calendar resolver.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private readonly FlowTimerMapperInterface $timers,
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -199,18 +199,8 @@ class DeadlineDateResolver {
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
 	private function rollToWorkingDay(DateTimeImmutable $date, DeadlineLookup $lookup): ?DateTimeImmutable {
-		$declaration = $lookup->declaration;
-		try {
-			$calendar = $this->calendars->resolve(
-				calendarSlug: $declaration->calendarSlug,
-				organisation: $lookup->organisation
-			);
-		} catch (Throwable $failure) {
-			// Fail closed. Publishing a date the engine would not enforce is
-			// worse than publishing nothing.
-			$this->logger->warning(
-				'[DeadlineDateResolver] No working calendar for ' . $declaration->property . ': ' . $failure->getMessage()
-			);
+		$calendar = $this->resolveCalendar(lookup: $lookup);
+		if ($calendar === null) {
 			return null;
 		}
 
@@ -226,6 +216,32 @@ class DeadlineDateResolver {
 
 		return null;
 	}//end rollToWorkingDay()
+
+	/**
+	 * The working calendar the declaration names, or the organisation's, or null when none resolves.
+	 *
+	 * Fails closed: publishing a date the engine would not enforce is worse than
+	 * publishing nothing, so a failure is logged and answers null.
+	 *
+	 * @param DeadlineLookup $lookup The declaration, which may name a calendar, and the organisation.
+	 *
+	 * @return WorkingCalendar|null The calendar, or null when none resolves.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md
+	 */
+	private function resolveCalendar(DeadlineLookup $lookup): ?WorkingCalendar {
+		try {
+			return $this->calendars->resolve(
+				calendarSlug: $lookup->declaration->calendarSlug,
+				organisation: $lookup->organisation
+			);
+		} catch (Throwable $failure) {
+			$this->logger->warning(
+				'[DeadlineDateResolver] No working calendar for ' . $lookup->declaration->property . ': ' . $failure->getMessage()
+			);
+			return null;
+		}
+	}//end resolveCalendar()
 
 	/**
 	 * The first working day on or after a date, within MAX_ROLL_DAYS.

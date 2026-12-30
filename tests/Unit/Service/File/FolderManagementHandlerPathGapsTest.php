@@ -34,6 +34,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
@@ -42,16 +46,22 @@ use OCP\Files\NotFoundException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Folder paths the other tests leave out.
- *
- * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 class FolderManagementHandlerPathGapsTest extends TestCase {
 
 	private IRootFolder&MockObject $rootFolder;
@@ -91,15 +101,14 @@ class FolderManagementHandlerPathGapsTest extends TestCase {
 
 		return new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->registers,
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->groups,
-				logger: $this->logger,
-				eventDispatcher: $this->createMock(IEventDispatcher::class),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree($this->rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapperInterface::class),
+					$this->registers,
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller($this->createMock(IUserSession::class), $this->groups),
+				signals: new FolderSignals($this->logger, $this->createMock(IEventDispatcher::class))
 			),
 			fileService: $files
 		);

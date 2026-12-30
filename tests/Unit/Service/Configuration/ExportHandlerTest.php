@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -81,8 +83,7 @@ class ExportHandlerTest extends TestCase {
 				objects: $this->objectEntityMapper,
 				configurations: $this->configurationMapper
 			),
-			mappingMapper: $this->mappingMapper,
-			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger),
+			linked: new ExportHandlerLinked(mappings: $this->mappingMapper, flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $this->flowMapper, logger: $this->logger)),
 			logger: $this->logger
 		);
 	}
@@ -300,6 +301,23 @@ class ExportHandlerTest extends TestCase {
 		$this->assertEquals('3.0.0', $result['openapi']);
 		$this->assertEmpty($result['components']['registers']);
 		$this->assertEmpty($result['components']['schemas']);
+	}
+
+	/**
+	 * An export keeps the `workflows` section as an empty list: workflows are no longer
+	 * deployed to external engines, so there is nothing to export, but readers of the
+	 * format still find the key.
+	 */
+	public function testExportConfigCarriesAnEmptyWorkflowsSection(): void {
+		$config = new Configuration();
+		$config->setTitle('Workflows');
+		$config->setVersion('1.0.0');
+		$config->setRegisters([]);
+
+		$result = $this->handler->exportConfig($config);
+
+		$this->assertArrayHasKey('workflows', $result['components']);
+		$this->assertSame([], $result['components']['workflows']);
 	}
 
 	// =========================================================================

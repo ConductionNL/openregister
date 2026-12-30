@@ -26,16 +26,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresher
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ReferencedCalculationRefresherSchemasTest extends TestCase {
 
 	/**

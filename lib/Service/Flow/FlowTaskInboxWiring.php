@@ -64,7 +64,7 @@ final class FlowTaskInboxWiring {
 	 */
 	private static function buildTaskInboxService(ContainerInterface $container): TaskInboxService {
 			return new TaskInboxService(
-				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapper::class),
+				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapperInterface::class),
 				logger: $container->get('Psr\Log\LoggerInterface'),
 				subjects: self::buildTaskInboxSubjects(container: $container),
 				flags: self::buildTaskInboxRowFlags(container: $container)

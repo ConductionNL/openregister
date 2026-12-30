@@ -25,12 +25,11 @@ use OCA\OpenRegister\Notifications\Db\EntryReference;
 use OCA\OpenRegister\Notifications\Db\EntryReferenceMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\EntryReferenceMapper
- * @covers \OCA\OpenRegister\Notifications\Db\EntryReference
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\EntryReferenceMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\EntryReference::class)]
 final class EntryReferenceMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

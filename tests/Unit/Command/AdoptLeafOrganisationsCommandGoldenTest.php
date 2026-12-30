@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use JsonSerializable;
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
+use OCA\OpenRegister\Command\LeafOrganisationStores;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Service\ObjectService;
@@ -103,7 +104,7 @@ class AdoptLeafOrganisationsCommandGoldenTest extends TestCase {
 		);
 
 		$tester = new CommandTester(
-			new AdoptLeafOrganisationsCommand(organisationMapper: $mapper, objectService: $reader, logger: $logger)
+			new AdoptLeafOrganisationsCommand(stores: new LeafOrganisationStores(organisationMapper: $mapper, objectService: $reader), logger: $logger)
 		);
 		$code   = $tester->execute($input);
 

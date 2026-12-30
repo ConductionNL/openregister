@@ -1,0 +1,84 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_notification_subscriptions": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "user_id",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64,
+                            "comment": "NC user UID who subscribed"
+                        }
+                    ],
+                    [
+                        "register_id",
+                        "bigint",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Register being subscribed to (null = schema-only subscription)"
+                        }
+                    ],
+                    [
+                        "schema_id",
+                        "bigint",
+                        {
+                            "notnull": false,
+                            "default": null,
+                            "comment": "Schema being subscribed to (null = register-wide subscription)"
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true,
+                            "comment": "Subscription timestamp"
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_subs_uid_reg_sch": [
+                        [
+                            "user_id",
+                            "register_id",
+                            "schema_id"
+                        ],
+                        true
+                    ],
+                    "idx_or_subs_user_id": [
+                        [
+                            "user_id"
+                        ],
+                        false
+                    ],
+                    "idx_or_subs_reg_sch": [
+                        [
+                            "register_id",
+                            "schema_id"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

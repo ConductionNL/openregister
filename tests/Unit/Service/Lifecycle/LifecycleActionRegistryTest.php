@@ -38,9 +38,6 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry
- */
 class LifecycleActionRegistryTest extends TestCase {
 	private ContainerInterface $container;
 	private IServerContainer $serverContainer;

@@ -41,6 +41,8 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
+use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
+use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
@@ -95,10 +97,8 @@ class AccessLinkServiceTest extends TestCase {
 		$this->mapper->method('update')->willReturnArgument(0);
 
 		$this->service = new AccessLinkService(
-			mapper: $this->mapper,
-			useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger),
-			secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher),
-			urlGenerator: $this->urlGenerator
+			ledger: new AccessLinkLedger(mapper: $this->mapper, useLog: new AccessLinkUseLog(recorder: new AccessLinkUseRecorder(auditTrail: $this->auditTrail), logger: $this->logger)),
+			issuing: new AccessLinkIssuing(secrets: new AccessLinkSecrets(secureRandom: $this->secureRandom, hasher: $this->hasher), urlGenerator: $this->urlGenerator)
 		);
 	}
 

@@ -26,7 +26,7 @@
 namespace OCA\OpenRegister\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 use Throwable;
 
 /**
@@ -109,10 +109,10 @@ final class SyncConflictResolver {
 	/**
 	 * Build the resolver.
 	 *
-	 * @param DecisionTableEvaluator $evaluator Evaluates a source's conflictRules per collision.
+	 * @param DecisionTableEvaluatorInterface $evaluator Evaluates a source's conflictRules per collision.
 	 */
 	public function __construct(
-		private readonly DecisionTableEvaluator $evaluator = new DecisionTableEvaluator(),
+		private readonly DecisionTableEvaluatorInterface $evaluator,
 	) {
 	}//end __construct()
 

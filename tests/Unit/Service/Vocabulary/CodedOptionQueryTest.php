@@ -28,17 +28,18 @@ use OCA\OpenRegister\Service\Vocabulary\CodedOptionQuery;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueRules;
 use OCA\OpenRegister\Service\Vocabulary\ConceptReading;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An options query only narrows to a branch that exists in the scheme.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\CodedOptionQuery
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses   \OCA\OpenRegister\Service\Vocabulary\ConceptReading
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\CodedOptionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptReading::class)]
 class CodedOptionQueryTest extends TestCase {
 
 	/**

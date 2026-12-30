@@ -12,6 +12,8 @@ use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Service\MappingService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -23,18 +25,17 @@ use Psr\Log\LoggerInterface;
  * input, single or as a list; the recording holds the output, or the thrown
  * error. Compared with fixtures/mapping-execute-golden.json; set
  * UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\MappingService
- * @uses   \OCA\OpenRegister\Db\Mapping
- * @uses   \OCA\OpenRegister\Twig\MappingExtension
- * @uses   \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses   \OCA\OpenRegister\Twig\MappingRuntime
- * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
- * @uses \OCA\OpenRegister\Service\MappingRun
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class MappingServiceExecuteMappingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mapping-execute-golden.json';
 

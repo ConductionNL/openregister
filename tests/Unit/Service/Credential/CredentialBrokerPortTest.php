@@ -60,7 +60,7 @@ final class CredentialBrokerPortTest extends TestCase {
 	 * @return void
 	 */
 	public function testIntegrationsBindsThePortToTheBroker(): void {
-		$this->assertSame(CredentialBrokerService::class, IntegrationWiring::BINDINGS[CredentialBrokerInterface::class]);
+		$this->assertSame(CredentialBrokerService::class, IntegrationWiring::bindings()[CredentialBrokerInterface::class]);
 		$this->assertTrue(is_subclass_of(CredentialBrokerService::class, CredentialBrokerInterface::class));
 	}//end testIntegrationsBindsThePortToTheBroker()
 

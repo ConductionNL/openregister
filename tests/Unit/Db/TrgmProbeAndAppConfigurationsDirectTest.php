@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
@@ -53,14 +53,20 @@ class TrgmProbeAndAppConfigurationsDirectTest extends TestCase
     private function search(IDBConnection $db, LoggerInterface $logger): MagicSearchHandler
     {
         return new MagicSearchHandler(
-            db: $db,
-            logger: $logger,
-            rbacHandler: $this->createStub(MagicRbacHandler::class),
-            organizationHandler: $this->createStub(MagicOrganizationHandler::class),
-            schemaTypeConverter: new SchemaTypeConverter(),
-            dateTimeNormalizer: new DateTimeNormalizer(new NullLogger()),
-            relatedRows: $this->createStub(RelatedRowQueryApplier::class),
-            searchProfile: new PropertySearchProfile()
+        	core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+        		db: $db,
+        		logger: $logger,
+        		schemaTypeConverter: new SchemaTypeConverter(),
+        		dateTimeNormalizer: new DateTimeNormalizer(new NullLogger())
+        	),
+        	access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+        		rbacHandler: $this->createStub(MagicRbacHandler::class),
+        		organizationHandler: $this->createStub(MagicOrganizationHandler::class),
+        		relatedRows: $this->createStub(RelatedRowQueryApplier::class)
+        	),
+        	columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+        		searchProfile: new PropertySearchProfile()
+        	)
         );
     }
 
@@ -120,11 +126,13 @@ class TrgmProbeAndAppConfigurationsDirectTest extends TestCase
         $db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
         $mapper = new ConfigurationMapper(
             $db,
-            new TenancyServices(
+            new MapperTenancy(
+                $db,
                 $this->createStub(OrganisationMapperInterface::class),
                 $this->createStub(IUserSession::class),
                 $this->createStub(IGroupManager::class)
             ),
+            $this->createStub(IUserSession::class),
             $this->createStub(EntityEventsInterface::class)
         );
 

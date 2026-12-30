@@ -22,73 +22,74 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Runs listener, reader, sync, store, locator, scheduler and queue for real.
- *
- * @covers \OCA\OpenRegister\AppHost\Listener\ApplicationPublishListener
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleReleaseReader
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ApplicationRegister
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowSync
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore
- * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail
- * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals
- * @covers \OCA\OpenRegister\Service\Flow\FlowTenantMembership
- * @covers \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\CronScheduleEvaluator
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\IntervalCron
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleActionNodes
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleManifest
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDelegationCheck
- * @uses   \OCA\OpenRegister\Service\Flow\FlowLocator
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAttribution
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses   \OCA\OpenRegister\Service\Flow\FlowScheduleService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
- * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
- * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Flow\DelegatedRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses \OCA\OpenRegister\Service\Flow\RunAttributionQuery
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
- * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
- * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Listener\ApplicationPublishListener::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleReleaseReader::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ApplicationRegister::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowSync::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTenantMembership::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\CronScheduleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\IntervalCron::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleActionNodes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleManifest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDelegationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunVersionPin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScheduleService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowUnattributed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleCall::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\DelegatedRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RunAttributionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseErrorChain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestReader::class)]
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {

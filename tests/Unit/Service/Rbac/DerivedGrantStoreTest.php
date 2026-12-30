@@ -34,17 +34,17 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Tasks 8.1 and 8.3: what is stored, and what a rule change reports.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\DerivedGrantStore
- * @uses \OCA\OpenRegister\Service\Rbac\DerivedGrantResolver
- * @uses \OCA\OpenRegister\Service\Rbac\DerivedGrantConfig
- * @uses   \OCA\OpenRegister\Service\Rbac\DerivedGrantConfig
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DerivedGrantConfig::class)]
 class DerivedGrantStoreTest extends TestCase {
 
 	/**

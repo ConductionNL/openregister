@@ -24,12 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ApiCall\ApiCallPeriod;
 use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
+use OCA\OpenRegister\Db\ApiCallRoute;
 use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Db\RecordTemplateMapper;
@@ -38,22 +40,25 @@ use OCA\OpenRegister\Db\SubjectExportMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RecordTemplateMapper
- * @covers \OCA\OpenRegister\Db\SubjectExportMapper
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- * @uses \OCA\OpenRegister\Db\RecordTemplate
- * @uses \OCA\OpenRegister\Db\SubjectExport
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallPeriod
- * @uses \OCA\OpenRegister\Db\Feedback
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SubjectExportMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SubjectExport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallTally::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Feedback::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 class TemplateExportApiCallMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -209,12 +214,12 @@ class TemplateExportApiCallMappersMigratedTest extends TestCase {
 		$first  = new DateTime('2026-01-01 10:00:00');
 		$later  = new DateTime('2026-01-05 10:00:00');
 
-		self::assertTrue($mapper->count(key: new ApiCallKey('alice', '/api/objects', 'GET', '1'), moment: $first));
-		self::assertTrue($mapper->count(key: new ApiCallKey('alice', '/api/objects', 'GET', '1'), moment: $later, calls: 4));
-		self::assertTrue($mapper->count(key: new ApiCallKey('alice', '/api/objects', 'GET', '1'), moment: $later, calls: 0));
-		self::assertTrue($mapper->count(key: new ApiCallKey('alice', '/api/objects', 'POST', '1'), moment: $first, calls: 2));
-		self::assertTrue($mapper->count(key: new ApiCallKey('alice', '/api/objects', 'GET', '2'), moment: $first, calls: 3));
-		self::assertTrue($mapper->count(key: new ApiCallKey('alice', '/api/objects', 'GET', '1', 'cli'), moment: $first, calls: 9));
+		self::assertTrue($mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: $first));
+		self::assertTrue($mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: $later, calls: 4));
+		self::assertTrue($mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: $later, calls: 0));
+		self::assertTrue($mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'POST'), '1'), moment: $first, calls: 2));
+		self::assertTrue($mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'GET'), '2'), moment: $first, calls: 3));
+		self::assertTrue($mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'GET'), '1', 'cli'), moment: $first, calls: 9));
 
 		$rows = $this->database->connection()->fetchAllAssociative('SELECT method, api_version, client, call_count, first_seen, last_seen FROM openregister_api_calls ORDER BY id');
 		self::assertCount(4, $rows);
@@ -240,31 +245,31 @@ class TemplateExportApiCallMappersMigratedTest extends TestCase {
 	public function testApiCallersOfRoutesSummedCountedAndPruned(): void {
 		$mapper = new ApiCallRecordMapper(db: $this->database->idbConnection());
 		$at     = new DateTime('2026-01-05 10:00:00');
-		$mapper->count(key: new ApiCallKey('alice', '/api/objects', 'GET', '1'), moment: $at, calls: 2);
-		$mapper->count(key: new ApiCallKey('alice', '/api/objects/42', 'PUT', '1'), moment: new DateTime('2026-01-06 10:00:00'), calls: 3);
-		$mapper->count(key: new ApiCallKey('bob', '/api/objects/7', 'GET', '1'), moment: $at, calls: 5);
-		$mapper->count(key: new ApiCallKey('carol', '/api/objectsX', 'GET', '1'), moment: $at, calls: 50);
-		$mapper->count(key: new ApiCallKey('dave', '/api/objects', 'GET', '1'), moment: new DateTime('2025-01-01'), calls: 70);
-		$mapper->count(key: new ApiCallKey('erin', '/api/objects', 'GET', '1'), moment: $at, calls: 5);
-		$mapper->count(key: new ApiCallKey('frank', '/api/obj%cts', 'GET', '1'), moment: $at, calls: 80);
+		$mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: $at, calls: 2);
+		$mapper->count(key: new ApiCallKey('alice', new ApiCallRoute('/api/objects/42', 'PUT'), '1'), moment: new DateTime('2026-01-06 10:00:00'), calls: 3);
+		$mapper->count(key: new ApiCallKey('bob', new ApiCallRoute('/api/objects/7', 'GET'), '1'), moment: $at, calls: 5);
+		$mapper->count(key: new ApiCallKey('carol', new ApiCallRoute('/api/objectsX', 'GET'), '1'), moment: $at, calls: 50);
+		$mapper->count(key: new ApiCallKey('dave', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: new DateTime('2025-01-01'), calls: 70);
+		$mapper->count(key: new ApiCallKey('erin', new ApiCallRoute('/api/objects', 'GET'), '1'), moment: $at, calls: 5);
+		$mapper->count(key: new ApiCallKey('frank', new ApiCallRoute('/api/obj%cts', 'GET'), '1'), moment: $at, calls: 80);
 
 		$from    = new DateTime('2026-01-01');
-		$callers = $mapper->findCallersOfRoutes(prefixes: ['/api/objects', '/api/objects'], from: $from);
+		$callers = $mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects', '/api/objects'], from: $from));
 		self::assertSame(['alice', 'bob', 'erin'], array_column($callers, 'principal'));
 		self::assertSame([5, 5, 5], array_column($callers, 'calls'));
 		self::assertSame((new DateTime('2026-01-06 10:00:00'))->format(DATE_ATOM), $callers[0]['lastSeen']);
-		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(prefixes: ['/api/objects'], from: $from, limit: 1), 'principal'));
-		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(prefixes: ['/api/objects'], from: $from, limit: 0), 'principal'));
-		self::assertSame([], $mapper->findCallersOfRoutes(prefixes: [], from: $from));
+		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: $from), limit: 1), 'principal'));
+		self::assertSame(['alice'], array_column($mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: $from), limit: 0), 'principal'));
+		self::assertSame([], $mapper->findCallersOfRoutes(window: new RouteCallWindow(prefixes: [], from: $from)));
 
-		self::assertSame(3, $mapper->countCallersOfRoutes(prefixes: ['/api/objects'], from: $from));
-		self::assertSame(4, $mapper->countCallersOfRoutes(prefixes: ['/api/objects', '/api/objectsX'], from: $from));
-		self::assertSame(0, $mapper->countCallersOfRoutes(prefixes: [], from: $from));
-		self::assertSame(1, $mapper->countCallersOfRoutes(prefixes: ['/api/obj%cts'], from: $from));
+		self::assertSame(3, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: $from)));
+		self::assertSame(4, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects', '/api/objectsX'], from: $from)));
+		self::assertSame(0, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: [], from: $from)));
+		self::assertSame(1, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/obj%cts'], from: $from)));
 
 		self::assertSame(0, $mapper->pruneBefore(before: new DateTime('2025-01-01 00:00:00')));
 		self::assertSame(1, $mapper->pruneBefore(before: new DateTime('2026-01-01')));
 		self::assertSame(0, $mapper->pruneBefore(before: new DateTime('2026-01-01')));
-		self::assertSame(3, $mapper->countCallersOfRoutes(prefixes: ['/api/objects'], from: new DateTime('2000-01-01')));
+		self::assertSame(3, $mapper->countCallersOfRoutes(window: new RouteCallWindow(prefixes: ['/api/objects'], from: new DateTime('2000-01-01'))));
 	}//end testApiCallersOfRoutesSummedCountedAndPruned()
 }//end class

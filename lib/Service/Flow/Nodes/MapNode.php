@@ -40,7 +40,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -49,8 +48,17 @@ use UnexpectedValueException;
 
 /**
  * Transforms the item list through a stored mapping.
+ *
+ * @spec openspec/specs/flow-mapping/spec.md#requirement-a-flow-can-transform-data-mid-walk
  */
 class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy, IFlowNodeConfigForm {
+	/**
+	 * Finds the mapping a step names by id, uuid, slug or reference.
+	 *
+	 * @var MapNodeMappingResolver
+	 */
+	private readonly MapNodeMappingResolver $resolver;
+
 	/**
 	 * Constructor.
 	 *
@@ -63,9 +71,10 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 		IL10N $l10n,
 		IURLGenerator $urls,
 		private readonly MappingRunnerInterface $mappings,
-		private readonly MappingLookupInterface $mapper,
+		MappingLookupInterface $mapper,
 	) {
 		parent::__construct(l10n: $l10n, urls: $urls);
+		$this->resolver = new MapNodeMappingResolver(mapper: $mapper);
 	}//end __construct()
 
 	/**
@@ -220,7 +229,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	private function mapAll(array $items, string $reference): array {
-		$mapping = $this->resolve(reference: $reference);
+		$mapping = $this->resolver->resolve(reference: $reference);
 
 		$mapped = [];
 		foreach ($items as $index => $item) {
@@ -235,94 +244,6 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 
 		return $mapped;
 	}//end mapAll()
-
-	/**
-	 * Resolve a mapping by numeric id, uuid, slug or reference.
-	 *
-	 * Authors name mappings by whichever identifier they have in front of them,
-	 * and a flow definition is portable between instances where the numeric id
-	 * differs — so slug and reference must resolve too, or an exported flow
-	 * breaks on import while looking correct.
-	 *
-	 * @param string $reference The mapping identifier.
-	 *
-	 * @return object The resolved mapping.
-	 *
-	 * @throws RuntimeException When no mapping matches.
-	 *
-	 * @spec openspec/specs/flow-mapping/spec.md
-	 */
-	private function resolve(string $reference) {
-		if (ctype_digit($reference) === true) {
-			return $this->byId(reference: $reference);
-		}
-
-		// Resolving a uuid or a slug is find()'s job — it switches to matching those
-		// columns for any non-numeric string. Going straight to findByRef() instead
-		// consulted the `reference` column alone, so a flow naming its mapping by
-		// uuid or slug died on "No mapping matches ... by id, uuid, slug or
-		// reference" while the row sat there matching two of the four.
-		try {
-			return $this->mapper->find($reference);
-		} catch (Throwable $e) {
-			// Fall through to the reference lookup below.
-		}
-
-		return $this->byReference(reference: $reference);
-
-	}//end resolve()
-
-	/**
-	 * The mapping with this numeric id.
-	 *
-	 * @param string $reference The mapping id, all digits.
-	 *
-	 * @return object The mapping.
-	 *
-	 * @throws RuntimeException When no mapping has that id.
-	 *
-	 * @spec openspec/specs/flow-mapping/spec.md
-	 */
-	private function byId(string $reference) {
-		try {
-			return $this->mapper->find((int)$reference);
-		} catch (DoesNotExistException $e) {
-			throw new RuntimeException(
-				sprintf('No mapping with id "%s".', $reference),
-				0,
-				$e
-			);
-		}
-
-	}//end byId()
-
-	/**
-	 * The first mapping whose `reference` column matches.
-	 *
-	 * @param string $reference The mapping reference.
-	 *
-	 * @return object The mapping.
-	 *
-	 * @throws RuntimeException When no mapping matches.
-	 *
-	 * @spec openspec/specs/flow-mapping/spec.md
-	 */
-	private function byReference(string $reference) {
-		try {
-			$byRef = $this->mapper->findByRef($reference);
-		} catch (Throwable $e) {
-			$byRef = [];
-		}
-
-		if (empty($byRef) === false) {
-			return $byRef[0];
-		}
-
-		throw new RuntimeException(
-			sprintf('No mapping matches "%s" by id, uuid, slug or reference.', $reference)
-		);
-
-	}//end byReference()
 
 	/**
 	 * What kind of step this is. Reshapes each item.

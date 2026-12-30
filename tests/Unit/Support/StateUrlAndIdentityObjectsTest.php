@@ -39,24 +39,25 @@ use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Support\StateFieldWrite
- * @covers \OCA\OpenRegister\Listener\LifecycleCreate
- * @covers \OCA\OpenRegister\Files\Service\File\TagColour
- * @covers \OCA\OpenRegister\Files\Service\File\ShareUrlBuilder
- * @covers \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @covers \OCA\OpenRegister\Search\SearchProviderIdentity
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\Support\StateFieldVersion
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Support\StateFieldWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleCreate::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ShareUrlBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\StateFieldVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 final class StateUrlAndIdentityObjectsTest extends TestCase {
 
 	public function testACreateHasNoOldData(): void {

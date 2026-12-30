@@ -36,30 +36,29 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
- * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport
- * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserExAppClient
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
- * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
- * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
- * @uses \OCA\OpenRegister\Kernel\Contracts\BackendStatement
- * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
- * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResultCache::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\BackendStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymisationBackendQuietEdgesTest extends TestCase {
 
 	/**

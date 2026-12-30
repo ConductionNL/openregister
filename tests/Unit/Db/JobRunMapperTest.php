@@ -27,15 +27,16 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter;
 use OCA\OpenRegister\Db\JobRunMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\JobRunMapper
- * @uses   \OCA\OpenRegister\Db\JobRun
- * @uses   \OCA\OpenRegister\Db\JobRunFilter
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\JobRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class JobRunMapperTest extends TestCase {
 	use RecordsQueries;
 
@@ -64,7 +65,7 @@ class JobRunMapperTest extends TestCase {
 	public function testFindRecentWithoutFilterPagesNewestFirst(): void {
 		$this->rowSets = [[['id' => 3, 'job_class' => 'A', 'outcome' => 'completed'], ['id' => 2, 'job_class' => 'B', 'outcome' => 'failed']]];
 
-		$runs = $this->mapper()->findRecent(null, 20, 40);
+		$runs = $this->mapper()->findPage(new JobRunFilter(), new ListQuery(limit: 20, offset: 40));
 
 		$this->assertSame([3, 2], array_map(static fn (JobRun $run): int => $run->getId(), $runs));
 		$this->assertSame('B', $runs[1]->getJobClass());
@@ -75,8 +76,8 @@ class JobRunMapperTest extends TestCase {
 	}//end testFindRecentWithoutFilterPagesNewestFirst()
 
 	public function testFindRecentClampsTheLimitAndOffset(): void {
-		$this->mapper()->findRecent(null, 0, -5);
-		$this->mapper()->findRecent(null, 10000);
+		$this->mapper()->findPage(new JobRunFilter(), new ListQuery(limit: 0, offset: -5));
+		$this->mapper()->findPage(new JobRunFilter(), new ListQuery(limit: 10000, offset: 0));
 
 		$this->assertContains('setMaxResults(1)', $this->queries[0]);
 		$this->assertContains('setFirstResult(0)', $this->queries[0]);
@@ -86,7 +87,7 @@ class JobRunMapperTest extends TestCase {
 	public function testFindRecentNarrowsByEveryFilterField(): void {
 		$filter = new JobRunFilter('OCA\\Job', 'failed', self::at('2026-01-01 00:00:00'), self::at('2026-01-31 23:59:59'));
 
-		$this->mapper()->findRecent($filter);
+		$this->mapper()->findPage($filter, new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0));
 
 		$this->assertSame(
 			[
@@ -101,7 +102,7 @@ class JobRunMapperTest extends TestCase {
 	}//end testFindRecentNarrowsByEveryFilterField()
 
 	public function testEmptyFilterValuesDoNotNarrow(): void {
-		$this->mapper()->findRecent(new JobRunFilter('', null));
+		$this->mapper()->findPage(new JobRunFilter('', null), new ListQuery(limit: JobRunMapper::DEFAULT_LIMIT, offset: 0));
 
 		$this->assertSame([], array_filter($this->queries[0], static fn (string $call): bool => str_starts_with($call, 'andWhere')));
 	}//end testEmptyFilterValuesDoNotNarrow()
@@ -109,7 +110,7 @@ class JobRunMapperTest extends TestCase {
 	public function testCountRecentReadsTheTotalOfTheNarrowedQuery(): void {
 		$this->rowSets = [[['total' => '17']]];
 
-		$this->assertSame(17, $this->mapper()->countRecent('OCA\\Job', null, self::at('2026-02-01 00:00:00')));
+		$this->assertSame(17, $this->mapper()->countMatching(new JobRunFilter('OCA\\Job', null, self::at('2026-02-01 00:00:00'))));
 		$this->assertSame(
 			['select(count(*, total))', self::TABLE, "andWhere(eq(job_class, 'OCA\\Job'))", "andWhere(gte(started, '2026-02-01 00:00:00'))", 'executeQuery'],
 			$this->queries[0]
@@ -119,14 +120,14 @@ class JobRunMapperTest extends TestCase {
 	public function testCountRecentIsZeroWithoutARow(): void {
 		$this->rowSets = [[]];
 
-		$this->assertSame(0, $this->mapper()->countRecent(null, 'running', null, self::at('2026-03-01 00:00:00')));
+		$this->assertSame(0, $this->mapper()->countMatching(new JobRunFilter(null, 'running', null, self::at('2026-03-01 00:00:00'))));
 		$this->assertContains("andWhere(lte(started, '2026-03-01 00:00:00'))", $this->queries[0]);
 	}//end testCountRecentIsZeroWithoutARow()
 
 	public function testCountRecentIsZeroWhenTheRowHasNoTotal(): void {
 		$this->rowSets = [[['other' => 4]]];
 
-		$this->assertSame(0, $this->mapper()->countRecent());
+		$this->assertSame(0, $this->mapper()->countMatching(new JobRunFilter()));
 	}//end testCountRecentIsZeroWhenTheRowHasNoTotal()
 
 	public function testFindRunningReturnsTheNewestRunningRun(): void {

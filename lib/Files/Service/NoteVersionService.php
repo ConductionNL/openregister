@@ -276,8 +276,11 @@ class NoteVersionService {
 	 */
 	public function auditEdit(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(
-			object: $object,
-			context: ['noteId' => (int)($note['id'] ?? 0), 'versionCount' => (int)($note['versionCount'] ?? 0)]
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::AUDIT_ACTION,
+				context: ['noteId' => (int)($note['id'] ?? 0), 'versionCount' => (int)($note['versionCount'] ?? 0)]
+			)
 		);
 	}//end auditEdit()
 
@@ -293,38 +296,32 @@ class NoteVersionService {
 	 */
 	public function auditLock(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(
-			object: $object,
-			context: [
-				'noteId' => (int)($note['id'] ?? 0),
-				'lockedBy' => (string)($note['lockedBy'] ?? ''),
-				'lockedAt' => (string)($note['lockedAt'] ?? ''),
-			],
-			action: self::LOCK_AUDIT_ACTION
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::LOCK_AUDIT_ACTION,
+				context: [
+					'noteId' => (int)($note['id'] ?? 0),
+					'lockedBy' => (string)($note['lockedBy'] ?? ''),
+					'lockedAt' => (string)($note['lockedAt'] ?? ''),
+				]
+			)
 		);
 	}//end auditLock()
 
 	/**
 	 * Write the note-edited entry on the object; a failure is logged, never thrown.
 	 *
-	 * @param ObjectEntity                             $object  The object the note hangs on.
-	 * @param array<string, int|string>              $context The note and what the entry says about it.
-	 * @param string                                 $action  The audit action.
+	 * @param ObjectAuditEntry $entry The entry: the object the note hangs on, the audit action, and the note and what the entry says about it.
 	 *
 	 * @return boolean True when an audit entry was written.
 	 */
-	private function writeEditEntry(ObjectEntity $object, array $context, string $action = self::AUDIT_ACTION): bool {
+	private function writeEditEntry(ObjectAuditEntry $entry): bool {
 		try {
-			$this->auditTrail->writeObjectEvent(
-				entry: new ObjectAuditEntry(
-					object: $object,
-					action: $action,
-					context: $context
-				)
-			);
+			$this->auditTrail->writeObjectEvent(entry: $entry);
 		} catch (Throwable $e) {
 			// The text has already been replaced and the version already
 			// written; losing the trail entry must not lose the edit.
-			$this->logger->error($this->lostEntryMessage(noteId: $context['noteId'], action: $action), ['exception' => $e]);
+			$this->logger->error($this->lostEntryMessage(noteId: $entry->context['noteId'], action: $entry->action), ['exception' => $e]);
 
 			return false;
 		}
@@ -366,7 +363,7 @@ class NoteVersionService {
 	 *
 	 * @return string|null The display name, the id, or null when there is no actor.
 	 */
-	private function displayName(?string $userId): ?string {
+	private function displayName(string|null $userId): string|null {
 		if ($userId === null || trim($userId) === '') {
 			return null;
 		}

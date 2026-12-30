@@ -17,21 +17,21 @@ use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\IntegrationsMapperRegistrar
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses   \OCA\OpenRegister\Db\MapperRegistrar
- * @uses   \OCA\OpenRegister\Db\MapperWiring
- * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\WebhookMapper
- * @uses \OCA\OpenRegister\Db\ServiceAliases
- * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Db\IntegrationsMapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapperRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapperWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 	use FactoryWiringAssertions;
 
@@ -71,13 +71,15 @@ final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 		$mapper = $context->factories[WebhookMapper::class]($container);
 		$this->assertInstanceOf(WebhookMapper::class, $mapper);
 		// Without the interception cache, webhook CRUD never invalidates the flag WebhookService caches.
-		$this->assertFactorySuppliedEveryOptionalDependency(service: $mapper);
+		// The secret is held by the mapper's WebhookSecretSeal; the check descends into it and finds it there.
+		$this->assertFactorySuppliedEveryOptionalDependency(
+			service: $mapper,
+			properties: ['OCA\\OpenRegister\\Db\\WebhookMapper::$secrets' => 'secretSeal']
+		);
 		$this->assertSame(
 			[
 				'OCP\IDBConnection',
-				'OCA\OpenRegister\Db\OrganisationMapperInterface',
-				'OCP\IUserSession',
-				'OCP\IGroupManager',
+				'OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface',
 				'OCP\IAppConfig',
 				'OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface',
 				'OCP\Security\ICrypto',

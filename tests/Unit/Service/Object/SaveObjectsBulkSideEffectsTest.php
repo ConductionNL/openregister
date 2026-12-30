@@ -206,7 +206,7 @@ class SaveObjectsBulkSideEffectsTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getOrganisationForNewEntity')->willReturn(null);
 
-		$this->objectMapper->method('ultraFastBulkSave')->willReturn(
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturn(
 			[
 				$this->rawRow('uuid-created-1', 'created'),
 				$this->rawRow('uuid-created-2', 'created'),
@@ -272,7 +272,7 @@ class SaveObjectsBulkSideEffectsTest extends TestCase {
 			'title' => 'OLD title',
 		];
 
-		$this->objectMapper->method('ultraFastBulkSave')->willReturn(
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturn(
 			[$this->rawRow('uuid-updated-1', 'updated', $preRow)]
 		);
 		$this->mockRowConversion();
@@ -329,7 +329,7 @@ class SaveObjectsBulkSideEffectsTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getOrganisationForNewEntity')->willReturn(null);
 
-		$this->objectMapper->method('ultraFastBulkSave')->willReturn(
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturn(
 			[
 				$this->rawRow('uuid-created-1', 'created'),
 				$this->rawRow('uuid-unchanged-1', 'unchanged'),
@@ -371,7 +371,7 @@ class SaveObjectsBulkSideEffectsTest extends TestCase {
 	public function testAuditOffWritesNoAuditRows(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getOrganisationForNewEntity')->willReturn(null);
-		$this->objectMapper->method('ultraFastBulkSave')->willReturn([$this->rawRow('uuid-created-1', 'created')]);
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturn([$this->rawRow('uuid-created-1', 'created')]);
 		$this->mockRowConversion();
 		$this->auditTrailMapper->expects($this->never())->method('insertAuditTrails');
 
@@ -440,7 +440,7 @@ class SaveObjectsBulkSideEffectsTest extends TestCase {
 			'title' => 'OLD title',
 		];
 
-		$this->objectMapper->method('ultraFastBulkSave')->willReturn(
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturn(
 			[$this->rawRow('uuid-updated-1', 'updated', $preRow)]
 		);
 		$this->mockRowConversion();

@@ -18,13 +18,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notification;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversNothing
- *
  * @spec openspec/specs/notificatie-engine/spec.md
  */
+#[CoversNothing]
 class NotificationActionLabelTest extends TestCase {
 
 	/**

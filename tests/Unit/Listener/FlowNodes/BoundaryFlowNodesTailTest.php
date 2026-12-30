@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\FlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\BoundaryFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\CaseFlowNodes;
 use OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes;
+use OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes;
 use OCA\OpenRegister\Service\Case\Nodes\CaseAdvanceNodeInterface;
 use OCA\OpenRegister\Service\Case\Nodes\CaseOpenNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNodeInterface;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BoundaryFlowNodes::class)]
 #[UsesClass(CaseFlowNodes::class)]
 #[UsesClass(TriggerFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes::class)]
 final class BoundaryFlowNodesTailTest extends TestCase {
 
 	public function testTheHarvestSourceNodeComesLastWhenWired(): void {
@@ -47,8 +49,7 @@ final class BoundaryFlowNodesTailTest extends TestCase {
 				triggerObject: $this->createMock(TriggerObjectNodeInterface::class),
 				triggerSchedule: $this->createMock(TriggerScheduleNodeInterface::class),
 				triggerManual: $this->createMock(TriggerManualNodeInterface::class),
-				triggerCalendar: $this->createMock(TriggerCalendarNodeInterface::class),
-				triggerWebhook: $this->createMock(TriggerWebhookNodeInterface::class),
+				dateAndWebhook: new DateAndWebhookTriggerFlowNodes(triggerCalendar: $this->createMock(TriggerCalendarNodeInterface::class), triggerWebhook: $this->createMock(TriggerWebhookNodeInterface::class)),
 			),
 			harvest: $harvest
 		);

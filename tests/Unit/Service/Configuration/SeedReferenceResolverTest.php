@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\SeedReferenceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -28,10 +29,9 @@ use Psr\Log\LoggerInterface;
  * A slug in a reference property becomes the uuid it names; a uuid, a non-reference
  * property and an unknown slug stay as written, the last with a warning.
  *
- * @covers \OCA\OpenRegister\Service\Configuration\SeedReferenceResolver
- *
  * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedReferenceResolver::class)]
 final class SeedReferenceResolverTest extends TestCase {
 
 	private const ANNA = '0b6e3c1a-1111-4a2b-9c3d-000000000001';

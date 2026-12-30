@@ -25,16 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ShippedBaseline\LeafReset;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\LeafReset
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LeafReset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 class SchemaPartWriterTest extends TestCase {
 
 	/**

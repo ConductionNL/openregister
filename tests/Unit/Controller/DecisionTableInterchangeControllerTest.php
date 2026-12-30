@@ -47,7 +47,6 @@ class DecisionTableInterchangeControllerTest extends TestCase {
 		return new DecisionTableInterchangeController(
 			request: $request,
 			tables: $this->tables,
-			export: new DmnExport(),
 			import: new DmnImport(validator: new DecisionTableValidator(), export: new DmnExport())
 		);
 	}

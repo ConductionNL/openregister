@@ -26,16 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
-use OCP\IL10N;
-use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use Psr\Container\ContainerInterface;
-use Throwable;
 
 /**
  * The flow tasks a user would see in their inbox, matched on title and description.
@@ -70,22 +66,18 @@ class FlowTasksProvider implements IFilteringProvider {
 	 * before the one a request asks for, so every unified-search request for a
 	 * later provider built the inbox and its object service (~10 ms).
 	 *
-	 * @param ContainerInterface         $container    Resolves the inbox query.
-	 * @param IL10N                      $l10n         Translations.
-	 * @param IURLGenerator              $urlGenerator The task page link and icon.
-	 * @param FlowTaskInboxQuery         $query        The searcher's inbox read.
-	 * @param FlowTaskEntries            $entries      One result per inbox row.
-	 * @param AppDeepLinksInterface|null $deepLinks    The subject app's own task route, when it registered one (design D-3).
+	 * @param ContainerInterface $container Resolves the inbox query.
+	 * @param FlowTaskInboxQuery $query     The searcher's inbox read.
+	 * @param FlowTaskEntries    $entries   The heading and one result per inbox row.
+	 * @param FlowTaskLinks      $links     Where each result opens (design D-3).
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
-		private readonly IL10N $l10n,
-		private readonly IURLGenerator $urlGenerator,
 		private readonly FlowTaskInboxQuery $query,
 		private readonly FlowTaskEntries $entries,
-		private readonly ?AppDeepLinksInterface $deepLinks = null,
+		private readonly FlowTaskLinks $links,
 	) {
 	}//end __construct()
 
@@ -125,7 +117,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return $this->l10n->t('Tasks');
+		return $this->entries->heading();
 	}//end getName()
 
 	/**
@@ -234,39 +226,8 @@ class FlowTasksProvider implements IFilteringProvider {
 	 */
 	private function entriesOf(array $rows): array {
 		return array_map(
-			fn (array $row) => $this->entries->entry(row: $row, link: $this->link(row: $row, uuid: (string) ($row['uuid'] ?? ''))),
+			fn (array $row) => $this->entries->entry(row: $row, link: $this->links->forRow(row: $row)),
 			$rows
 		);
 	}//end entriesOf()
-
-	/**
-	 * The subject app's own task route when it registered one, else OpenRegister's task page (design D-3).
-	 *
-	 * A registry that cannot answer falls back to the task page: the link only
-	 * decides where the task opens, and the task page checks access itself.
-	 *
-	 * @param array<string, mixed> $row  An inbox row.
-	 * @param string               $uuid The task uuid.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
-	 */
-	private function link(array $row, string $uuid): string {
-		$registerId = $row['registerId'] ?? null;
-		$schemaId   = $row['schemaId'] ?? null;
-		if ($this->deepLinks !== null && is_numeric($registerId) === true && is_numeric($schemaId) === true) {
-			try {
-				$url = $this->deepLinks->resolveTaskUrl(registerId: (int) $registerId, schemaId: (int) $schemaId, taskData: $row);
-			} catch (Throwable) {
-				$url = null;
-			}
-
-			if ($url !== null && $url !== '') {
-				return $url;
-			}
-		}
-
-		return $this->urlGenerator->linkToRoute('openregister.task.open', ['uuid' => $uuid]);
-	}//end link()
 }//end class

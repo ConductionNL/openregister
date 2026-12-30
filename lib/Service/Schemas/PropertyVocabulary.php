@@ -52,7 +52,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 */
 	public function types(): array {
 		$rows = [];
-		foreach (PropertyValidatorHandler::TYPES as $type => $descriptor) {
+		foreach (PropertyVocabularyTables::types() as $type => $descriptor) {
 			$rows[] = $this->typeRow(name: (string)$type, descriptor: $descriptor);
 		}
 
@@ -88,7 +88,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function typeNames(): array {
-		return array_map('strval', array_keys(PropertyValidatorHandler::TYPES));
+		return array_map('strval', array_keys(PropertyVocabularyTables::types()));
 	}//end typeNames()
 
 	/**
@@ -101,7 +101,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function hasType(string $type): bool {
-		return array_key_exists($type, PropertyValidatorHandler::TYPES);
+		return array_key_exists($type, PropertyVocabularyTables::types());
 	}//end hasType()
 
 	/**
@@ -115,7 +115,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 */
 	public function constraintsFor(string $type): array {
 		$keys = [];
-		foreach (PropertyValidatorHandler::CONSTRAINTS as $key => $descriptor) {
+		foreach (PropertyVocabularyTables::constraints() as $key => $descriptor) {
 			$appliesToEveryType = in_array('*', $descriptor['appliesTo'], true);
 			if ($appliesToEveryType === true || in_array($type, $descriptor['appliesTo'], true) === true) {
 				$keys[] = (string)$key;
@@ -144,7 +144,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 			return [];
 		}
 
-		return array_values(array_filter(PropertyValidatorHandler::STRING_FORMATS, static fn (string $format): bool => $format !== ''));
+		return array_values(array_filter(PropertyVocabularyTables::stringFormats(), static fn (string $format): bool => $format !== ''));
 	}//end formatsFor()
 
 	/**
@@ -157,7 +157,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 */
 	public function constraints(): array {
 		$rows = [];
-		foreach (PropertyValidatorHandler::CONSTRAINTS as $key => $descriptor) {
+		foreach (PropertyVocabularyTables::constraints() as $key => $descriptor) {
 			$rows[] = [
 				'key' => (string)$key,
 				'appliesTo' => $descriptor['appliesTo'],
@@ -185,7 +185,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 */
 	public function modifiers(): array {
 		$rows = [];
-		foreach (PropertyValidatorHandler::MODIFIERS as $key => $descriptor) {
+		foreach (PropertyVocabularyTables::modifiers() as $key => $descriptor) {
 			$rows[] = self::modifierRow(key: (string)$key, descriptor: $descriptor);
 		}
 
@@ -224,7 +224,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 */
 	public function passthrough(): array {
 		$rows = [];
-		foreach (PropertyValidatorHandler::PASSTHROUGH as $key => $description) {
+		foreach (PropertyVocabularyTables::passthrough() as $key => $description) {
 			$rows[] = [
 				'key' => (string)$key,
 				'enforced' => false,
@@ -309,7 +309,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function categories(): array {
-		return array_values(array_unique(array_column(PropertyValidatorHandler::TYPES, 'category')));
+		return array_values(array_unique(array_column(PropertyVocabularyTables::types(), 'category')));
 	}//end categories()
 
 	/**

@@ -37,12 +37,12 @@ use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter
- * @uses \OCA\OpenRegister\Service\ApiCaller\CallerPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\CallerPolicy::class)]
 class CallerRateLimiterTest extends TestCase {
 
 	/**
