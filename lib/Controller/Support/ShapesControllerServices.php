@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * OpenRegister Shapes Controller Services
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller\Support;
+
+use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use OCA\OpenRegister\Service\Shacl\ShapeGenerator;
+use OCA\OpenRegister\Service\Shacl\ShapeUnion;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
+
+/**
+ * The collaborators of ShapesController.
+ *
+ * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+ */
+final class ShapesControllerServices {
+	/**
+	 * Bundle the services.
+	 *
+	 * @param SchemaCatalogInterface   $catalog      The register and schema mappers.
+	 * @param IUserSession             $userSession  Tells a signed-in caller from an anonymous one.
+	 * @param PermissionCheckInterface $permissions  Answers whether a schema is readable anonymously.
+	 * @param ShapeGenerator           $generator    Writes a schema's generated shape.
+	 * @param ShapeUnion               $union        Adds the attached slices to it.
+	 * @param IURLGenerator            $urlGenerator Builds the shape document's own URL.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	public function __construct(
+		public readonly SchemaCatalogInterface $catalog,
+		public readonly IUserSession $userSession,
+		public readonly PermissionCheckInterface $permissions,
+		public readonly ShapeGenerator $generator,
+		public readonly ShapeUnion $union,
+		public readonly IURLGenerator $urlGenerator,
+	) {
+	}//end __construct()
+}//end class
