@@ -6843,14 +6843,31 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return true;
 		}
 
-		if ($this->virtualCalculations()->order(properties: $sort->schema->getProperties(), term: $term) === true
-			|| $this->applyPropertyOrder(sort: $sort, term: $term) === true
-		) {
+		if ($this->applyCalculationOrPropertyOrder(sort: $sort, term: $term) === true) {
 			return true;
 		}
 
 		return $this->applyReferenceOrder(sort: $sort, term: $term);
 	}//end applyFieldOrder()
+
+	/**
+	 * Order by a calculation that is not stored, through the dates it reads, or else by a schema property.
+	 *
+	 * @param SortRequest $sort The requested order.
+	 * @param FieldOrder  $term The field and its direction.
+	 *
+	 * @return bool Whether an order term was added
+	 *
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the field is a
+	 *                                                                                       calculation without a query form.
+	 */
+	private function applyCalculationOrPropertyOrder(SortRequest $sort, FieldOrder $term): bool {
+		if ($this->virtualCalculations()->order(properties: $sort->schema->getProperties(), term: $term) === true) {
+			return true;
+		}
+
+		return $this->applyPropertyOrder(sort: $sort, term: $term);
+	}//end applyCalculationOrPropertyOrder()
 
 	/**
 	 * Order by relevance when the search can score it; otherwise add nothing.
