@@ -36,6 +36,8 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
@@ -44,30 +46,29 @@ use RuntimeException;
 
 /**
  * Every query-builder call a terms facet over one magic table makes, and the facet built from the rows.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses   \OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup
- * @uses   \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TermsFacetUnion
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
- * @uses \OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter
- * @uses \OCA\OpenRegister\Db\MagicMapper\FacetResults
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\CatalogueScope
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetFieldLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetLabelLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableTermsFacet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetColumnFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FacetResults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicFacetHandlerTableTermsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

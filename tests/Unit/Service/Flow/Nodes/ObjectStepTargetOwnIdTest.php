@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectStepTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectStepTarget::class)]
 final class ObjectStepTargetOwnIdTest extends TestCase {
 
 	/**
