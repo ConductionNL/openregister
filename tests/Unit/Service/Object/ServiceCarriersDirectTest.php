@@ -87,7 +87,7 @@ class ServiceCarriersDirectTest extends TestCase
         $new->method('getId')->willReturn(70);
         $run = new DocumentCopyRun(4, [], true, false, new DocumentMoveOutcome(4, 'Zaken'));
 
-        $run->map($old, $new, 'attachment');
+        $run->map([$old, $new], 'attachment');
 
         $this->assertSame([7 => 70], $run->moved);
         $this->assertSame([7 => 'attachment'], $run->kinds);

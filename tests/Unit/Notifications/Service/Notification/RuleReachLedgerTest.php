@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 
 declare(strict_types=1);
@@ -32,11 +32,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger::class)]
 class RuleReachLedgerTest extends TestCase {
 
 	/**

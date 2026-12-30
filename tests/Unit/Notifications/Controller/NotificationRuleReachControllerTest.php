@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 
 declare(strict_types=1);
@@ -35,13 +35,13 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationRuleReachController
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationRuleReachController::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger::class)]
 class NotificationRuleReachControllerTest extends TestCase {
 
 	public function testTheReportComesFromTheLedger(): void {
