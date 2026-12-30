@@ -113,7 +113,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return array<string, array{address: string, secret: string}> The new secrets by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
 	public function provision(Flow $flow, array $rotate=[]): array {
 		$issued = [];

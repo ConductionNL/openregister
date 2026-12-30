@@ -117,7 +117,7 @@ class FlowCalendarIndex {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
 	 */
 	public function index(ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
@@ -169,7 +169,7 @@ class FlowCalendarIndex {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-cleared-date-or-a-deleted-record-cancels-the-run
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-cleared-date-or-a-deleted-record-cancels-the-run
 	 */
 	public function remove(string $objectUuid): void {
 		if ($objectUuid === '') {

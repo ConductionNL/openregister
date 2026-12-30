@@ -86,7 +86,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function skippedBeforeEnabling(string $flowUuid, string $nodeId): int {
 		return (int)$this->appConfig->getValueString(self::APP_ID, self::SKIPPED_KEY . $this->key(flowUuid: $flowUuid, nodeId: $nodeId), '0');
@@ -185,7 +185,7 @@ class FlowCalendarEnabling {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-enabling-a-trigger-does-not-fire-for-dates-already-past
 	 */
 	public function countSkipped(FlowMoment $moment): void {
 		$key     = $this->key(flowUuid: $moment->getFlowUuid(), nodeId: $moment->getNodeId());

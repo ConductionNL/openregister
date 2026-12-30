@@ -298,7 +298,7 @@ class SettingsChangeAuditor implements SettingsUpdateAuditInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function recordImport(string $app, SettingsImport $import): int {
 		return $this->write(
