@@ -153,6 +153,8 @@
   "lib/Db/SoftDeletion.php",
   "lib/Db/StoredEntity.php",
   "lib/Db/Tenancy/OrganisationFilterOptions.php",
+  "lib/Db/TextSignature.php",
+  "lib/Db/TextSignatureMapper.php",
   "lib/Db/TranslationMapperInterface.php",
   "lib/Db/TranslationSlot.php",
   "lib/Db/TranslationSourceLanguageBackfillInterface.php",
@@ -1181,10 +1183,10 @@
  "exposed_loc": {
   "Compliance": 241,
   "Configuration": 46,
-  "Core": 3158,
+  "Core": 3245,
   "Files": 70,
   "Integrations": 717,
-  "Kernel": 13358,
+  "Kernel": 13382,
   "Notifications": 279,
   "Platform": 0,
   "Processes": 184,
@@ -2044,7 +2046,7 @@
   "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16337,
- "total_loc": 632951,
+ "kernel_loc": 16361,
+ "total_loc": 633208,
  "violation_degree": 0.0013
 }
