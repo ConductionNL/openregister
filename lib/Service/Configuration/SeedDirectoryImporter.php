@@ -145,6 +145,8 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * @param bool $onlyWhenChanged Skip when the digest equals the last run's.
 	 *
 	 * @return SeedReport|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	private function run(bool $onlyWhenChanged): ?SeedReport {
 		$directory = $this->configuredDirectory();
