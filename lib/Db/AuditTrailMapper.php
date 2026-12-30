@@ -120,6 +120,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	private const TRAIL_NOUN = 'audit trail';
 
 	/**
+	 * Configuration key of the processing dialect; its `attribution.default` names the schema's activity.
+	 *
+	 * @var string
+	 */
+	private const PROCESSING_DIALECT_KEY = 'x-openregister-processing';
+
+	/**
 	 * Rows tombstoned per transaction by a purge.
 	 *
 	 * @var integer
@@ -2872,7 +2879,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	}//end isUnsetIdentifier()
 
 	/**
-	 * The non-empty string `x-openregister-processing-activity` value of a configuration, or null.
+	 * The activity a configuration names: `x-openregister-processing.attribution.default`, else the
+	 * legacy `x-openregister-processing-activity` string, or null.
 	 *
 	 * @param mixed $config The configuration column.
 	 *
@@ -2883,7 +2891,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			return null;
 		}
 
-		$ref = $config['x-openregister-processing-activity'] ?? null;
+		$dialect = ($config[self::PROCESSING_DIALECT_KEY] ?? null);
+		$declared = null;
+		if (is_array($dialect) === true && is_array($dialect['attribution'] ?? null) === true) {
+			$declared = ($dialect['attribution']['default'] ?? null);
+		}
+
+		if (is_string($declared) === true && $declared !== '') {
+			return $declared;
+		}
+
+		$ref = ($config['x-openregister-processing-activity'] ?? null);
 		if (is_string($ref) === true && $ref !== '') {
 			return $ref;
 		}
