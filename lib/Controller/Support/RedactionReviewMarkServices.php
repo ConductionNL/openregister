@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 
 /**
@@ -40,14 +40,14 @@ final class RedactionReviewMarkServices {
 	 * Constructor.
 	 *
 	 * @param CallerFileAccess              $fileAccess Whether the caller may read the file.
-	 * @param EntityRelationMapperInterface $relations  The file's detections.
+	 * @param EntityRelationRedactionReadsInterface $relations  The file's detections.
 	 * @param RedactionReviewMarkMapper     $marks      Where marks are kept.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	public function __construct(
 		public readonly CallerFileAccess $fileAccess,
-		public readonly EntityRelationMapperInterface $relations,
+		public readonly EntityRelationRedactionReadsInterface $relations,
 		public readonly RedactionReviewMarkMapper $marks,
 	) {
 	}//end __construct()

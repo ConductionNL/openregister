@@ -28,7 +28,9 @@ use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\MapperWiring;
+use OCA\OpenRegister\Db\EntityRelationRedactionReads;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -55,7 +57,13 @@ final class FilesMapperRegistrarTest extends TestCase {
 		(new FilesMapperRegistrar())->register(context: $context);
 
 		$this->assertSame([EntityRelationMapper::class], $context->services);
-		$this->assertSame([EntityRelationMapperInterface::class => EntityRelationMapper::class], array_column($context->aliases, 'target', 'alias'));
+		$this->assertSame(
+			[
+				EntityRelationMapperInterface::class         => EntityRelationMapper::class,
+				EntityRelationRedactionReadsInterface::class => EntityRelationRedactionReads::class,
+			],
+			array_column($context->aliases, 'target', 'alias')
+		);
 	}
 
 	public function testTheFactoryAsksTheContainerInConstructorOrder(): void {

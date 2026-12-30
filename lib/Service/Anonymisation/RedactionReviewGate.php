@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Anonymisation;
 
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Files\Db\EntityRelationRedactionReadsInterface;
 use OCA\OpenRegister\Db\RedactionReviewMark;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
@@ -57,13 +57,13 @@ class RedactionReviewGate {
 	 * Constructor.
 	 *
 	 * @param RedactionSettingsInterface $settings  Whether review is required.
-	 * @param EntityRelationMapperInterface $relations The file's detections and their decisions.
+	 * @param EntityRelationRedactionReadsInterface $relations The file's detections and their decisions.
 	 * @param RedactionReviewMarkMapper $marks     The file's review marks.
 	 * @param IUserSession|null $userSession Who is anonymising, for the four-eyes rule.
 	 */
 	public function __construct(
 		private readonly RedactionSettingsInterface $settings,
-		private readonly EntityRelationMapperInterface $relations,
+		private readonly EntityRelationRedactionReadsInterface $relations,
 		private readonly RedactionReviewMarkMapper $marks,
 		private readonly ?IUserSession $userSession = null,
 	) {
