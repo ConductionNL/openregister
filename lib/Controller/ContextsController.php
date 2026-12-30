@@ -154,8 +154,8 @@ class ContextsController extends Controller implements ShapesGraphAdvertisingCon
 	 */
 	private function contextResponse(array $document, string $etag): DataResponse {
 		$cacheControl = $this->access->cacheControl();
-		if (SchemaDocumentAccess::matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
-			return SchemaDocumentAccess::notModified(etag: $etag, cacheControl: $cacheControl);
+		if ($this->access->matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
+			return $this->access->notModified(etag: $etag, cacheControl: $cacheControl);
 		}
 
 		$response = new DataResponse($document);

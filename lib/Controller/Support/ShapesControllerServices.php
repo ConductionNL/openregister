@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use OCA\OpenRegister\Service\Shacl\AttachedSlices;
 use OCA\OpenRegister\Service\Shacl\ShapeGenerator;
 use OCA\OpenRegister\Service\Shacl\ShapeUnion;
 use OCP\IURLGenerator;
@@ -44,6 +45,7 @@ final class ShapesControllerServices {
 	 * @param ShapeGenerator           $generator    Writes a schema's generated shape.
 	 * @param ShapeUnion               $union        Adds the attached slices to it.
 	 * @param IURLGenerator            $urlGenerator Builds the shape document's own URL.
+	 * @param AttachedSlices           $slices       Reads one attached slice for download.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
@@ -54,6 +56,7 @@ final class ShapesControllerServices {
 		public readonly ShapeGenerator $generator,
 		public readonly ShapeUnion $union,
 		public readonly IURLGenerator $urlGenerator,
+		public readonly AttachedSlices $slices=new AttachedSlices(),
 	) {
 	}//end __construct()
 }//end class

@@ -29,11 +29,9 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\SchemaDocumentAccess;
 use OCA\OpenRegister\Controller\Support\ShapesControllerServices;
-use EasyRdf\Graph;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -114,8 +112,8 @@ class ShapesController extends Controller {
 		$mediaType    = $this->mediaType();
 		$cacheControl = $this->access->cacheControl();
 		$etag         = $this->access->etag(register: $registerEntity, schemas: [$schemaEntity], variant: $mediaType);
-		if (SchemaDocumentAccess::matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
-			$notModified = SchemaDocumentAccess::notModified(etag: $etag, cacheControl: $cacheControl);
+		if ($this->access->matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
+			$notModified = $this->access->notModified(etag: $etag, cacheControl: $cacheControl);
 			$notModified->addHeader('Vary', 'Accept');
 			return $notModified;
 		}
@@ -157,9 +155,9 @@ class ShapesController extends Controller {
 	 * @param Schema               $schema   The schema.
 	 * @param array{string,string} $urlRefs  The register and schema as named in the URL.
 	 *
-	 * @return Graph The document.
+	 * @return \EasyRdf\Graph The document.
 	 */
-	private function shapesDocument(Register $register, Schema $schema, array $urlRefs): Graph {
+	private function shapesDocument(Register $register, Schema $schema, array $urlRefs): \EasyRdf\Graph {
 		$shapeUrl = $this->services->urlGenerator->linkToRouteAbsolute(
 			'openregister.shapes.show',
 			['register' => $urlRefs[0], 'schema' => $urlRefs[1]]
@@ -194,21 +192,17 @@ class ShapesController extends Controller {
 			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$slice = null;
-		if ($this->mayRead(schema: $schema) === true) {
-			$slice = self::sliceOf(schema: $schema, uuid: $shape);
+		$mediaType = $this->mediaType();
+		$body      = null;
+		if ($this->access->mayRead(schema: $schema) === true) {
+			$body = $this->services->slices->bodyOf(schema: $schema, uuid: $shape, format: self::formatOf(mediaType: $mediaType));
 		}
 
-		if ($slice === null) {
+		if ($body === null) {
 			return new DataResponse(['error' => 'Shape not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$mediaType = $this->mediaType();
-		$response  = self::rdfResponse(
-			body: self::sliceBody(slice: $slice, format: self::formatOf(mediaType: $mediaType)),
-			mediaType: $mediaType,
-			headers: ['Cache-Control' => 'private, max-age=0']
-		);
+		$response = self::rdfResponse(body: $body, mediaType: $mediaType, headers: ['Cache-Control' => 'private, max-age=0']);
 		// DataDisplayResponse sets an inline disposition of its own after the given headers.
 		$extension = 'ttl';
 		if ($mediaType === self::JSON_LD) {
@@ -219,25 +213,6 @@ class ShapesController extends Controller {
 
 		return $response;
 	}//end slice()
-
-	/**
-	 * A slice's body in the requested format: as stored, or parsed and rewritten.
-	 *
-	 * @param array{body: string, format: string} $slice  The slice.
-	 * @param string                              $format `turtle` or `jsonld`.
-	 *
-	 * @return string The body.
-	 */
-	private static function sliceBody(array $slice, string $format): string {
-		if ($slice['format'] === $format) {
-			return $slice['body'];
-		}
-
-		$graph = new Graph();
-		$graph->parse(data: $slice['body'], format: $slice['format']);
-
-		return (string) $graph->serialise(format: $format);
-	}//end sliceBody()
 
 	/**
 	 * An RDF document response with its media type and `Vary: Accept`.
@@ -270,51 +245,6 @@ class ShapesController extends Controller {
 
 		return 'turtle';
 	}//end formatOf()
-
-	/**
-	 * Whether the caller holds the read right on the schema; a check that fails refuses.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return bool True when the schema may be read.
-	 */
-	private function mayRead(Schema $schema): bool {
-		try {
-			return $this->services->permissions->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
-		} catch (\Throwable $e) {
-			return false;
-		}
-	}//end mayRead()
-
-	/**
-	 * The attached slice with this uuid and a body, or null.
-	 *
-	 * @param Schema $schema The schema.
-	 * @param string $uuid   The slice's uuid.
-	 *
-	 * @return array{body: string, format: string}|null The slice.
-	 */
-	private static function sliceOf(Schema $schema, string $uuid): ?array {
-		$shapes = (($schema->getConfiguration() ?? [])['shacl']['shapes'] ?? []);
-		if (is_array($shapes) === false) {
-			return null;
-		}
-
-		foreach ($shapes as $slice) {
-			if (is_array($slice) === false || ($slice['uuid'] ?? null) !== $uuid || is_string($slice['body'] ?? null) === false) {
-				continue;
-			}
-
-			$format = ($slice['format'] ?? 'turtle');
-			if ($format !== 'jsonld') {
-				$format = 'turtle';
-			}
-
-			return ['body' => $slice['body'], 'format' => $format];
-		}
-
-		return null;
-	}//end sliceOf()
 
 	/**
 	 * The media type the caller asked for: JSON-LD by `_format=jsonld` or an

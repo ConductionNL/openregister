@@ -4062,6 +4062,7 @@ Service/SettingsObjectLifecycleInterface.php,0,Service,Service,Service/SettingsO
 Service/SettingsRbacOrganisationInterface.php,0,Service,Service,Service/SettingsRbacOrganisationInterface.php,0,,Core
 Service/SettingsSystemInfoInterface.php,0,Service,Service,Service/SettingsSystemInfoInterface.php,0,,Core
 Service/SettingsValidationInterface.php,0,Service,Service,Service/SettingsValidationInterface.php,0,,Core
+Service/Shacl/AttachedSlices.php,,Service,,,,,Core
 Service/ShareDraft.php,63,Service,Integrations,Integrations/Service/ShareDraft.php,0,,Integrations
 Service/ShareLinkService.php,323,Service,Integrations,Integrations/Service/ShareLinkService.php,0,,Integrations
 Service/SharedMasterDataService.php,178,Service,Access,Access/Service/SharedMasterDataService.php,0,140,Core

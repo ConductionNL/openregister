@@ -213,7 +213,7 @@ final class SchemaDocumentAccess {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public static function matches(string $ifNoneMatch, string $etag): bool {
+	public function matches(string $ifNoneMatch, string $etag): bool {
 		return $ifNoneMatch !== '' && trim($ifNoneMatch) === $etag;
 	}//end matches()
 
@@ -227,12 +227,25 @@ final class SchemaDocumentAccess {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public static function notModified(string $etag, string $cacheControl): DataResponse {
+	public function notModified(string $etag, string $cacheControl): DataResponse {
 		$notModified = new DataResponse([], Http::STATUS_NOT_MODIFIED);
 		$notModified->addHeader('ETag', $etag);
 		$notModified->addHeader('Cache-Control', $cacheControl);
 		return $notModified;
 	}//end notModified()
+
+	/**
+	 * Whether the caller holds the read right on the schema; a check that fails refuses.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return bool True when the schema may be read.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	public function mayRead(Schema $schema): bool {
+		return $this->isPublished(schema: $schema);
+	}//end mayRead()
 
 	/**
 	 * Whether an anonymous caller may read the schema's objects; a check that fails refuses.
