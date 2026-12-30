@@ -2735,10 +2735,30 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T21:01:35Z bb-1 end ConductionNL/.github#1409 PR #1424 opened; reviewed pipelinq#6698, openregister#22722, opencatalogi#4201
 - 2026-12-30T21:01:35Z bb-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/.github#1409
 2026-12-30T20:52:23Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:30:52Z bb-2 end ConductionNL/learniq#4400,openregister#22733,#22719,#22737,pipelinq#6700 approved 5 reviews; no story built (hydra#978 needed KeyCloak push access, auto mode refused add_repo)
+- 2026-12-30T21:30:52Z bb-2 run-end 42m reason:other: review queue emptied (5 approvals); remaining stories need a stack, board measuring or KeyCloak repo access stories:ConductionNL/larpinq#1453
 - 2026-12-30T20:57:06Z bb-6 correction: the earlier run-end line above was written early by mistake; the run continued with reviews
 - 2026-12-30T20:57:06Z bb-6 end reviews: approved integriq#6016 promo, opencatalogi#4202 promo, hermiq#3159 promo, keepiq#2956, integriq#5856, humaniq#2201, keepiq#3149, larpinq#1699/#1697/#1696, openregister#21579/#22714/#22692/#22689, humaniq#2145, integriq#5843, keepiq#3150, shillinq#4956, keepiq#3079; fixed shillinq#5176 conflict; changes on integriq#5844; accepted pipelinq#6634
 - 2026-12-30T20:57:06Z bb-6 run-end 40m reason:other: review queue worked, remaining items claimed by siblings or red stories:ConductionNL/hermiq#2604,ConductionNL/opencatalogi#4123
 2026-12-30T21:03:20Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:12:32Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:27:33Z bb-5 end ConductionNL/larpinq#1453 slice EffectApplier PR larpinq#1700; learniq#3997 waits on nextcloud-vue#3713 (approved)
+- 2026-12-30T21:27:33Z bb-5 run-end 33m reason:other: review queue held by siblings, other stories need CI image runs; one coverage slice done stories:ConductionNL/larpinq#1453
 - 2026-12-30T21:20:46Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:33:07Z bb-6 end ConductionNL/openregister#22271 slice PR #22740 (schema attribution audit test); reviewed thematiq#4349 (approve)
+- 2026-12-30T21:33:07Z bb-6 run-end 44m reason:other: ladder worked, slice PR opened, reviews done stories:ConductionNL/openregister#22271
+2026-12-30T21:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:04:39Z bb-7 end ConductionNL/openregister#22271 reviewed 9 PRs (7 approved, design-system#1614 conflict resolved and fixed), 3 coverage slice PRs (#22747 #22748 #22753)
+- 2026-12-30T22:04:39Z bb-7 run-end 41m reason:other: run time used stories:ConductionNL/openregister#22271
+2026-12-30T21:35:47Z bb-5 end ConductionNL/hermiq#2871 slice ProviderFactory PR hermiq#3162; approved openregister#22735
+- 2026-12-30T21:35:47Z bb-5 run-end 29m reason:other: ladder worked to the cleanup streams, no ready story left that fits; slices done stories:ConductionNL/larpinq#1453,ConductionNL/hermiq#2871
+- 2026-12-30T21:33:33Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:35:49Z bb-4 end ConductionNL/openregister#22271 4 coverage slices (PR #22731, #22732, #22734, #22736) plus spec exclude PR #22742; 4 reviews posted (openregister#22729, #22184, hydra#999, learniq#4401)
+- 2026-12-30T21:35:49Z bb-4 run-end 38m reason:other: review queue empty and remaining slices need longer than the time left stories:ConductionNL/openregister#22271
+- 2026-12-30T21:43:50Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:03:21Z bb-1 end ConductionNL/nextcloud-vue#3783 PR #3865 opened; portaliq#5997 opened for #5245; hydra#996 moved to in-review
+- 2026-12-30T22:03:21Z bb-1 run-end 19m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3783,ConductionNL/portaliq#5245
+2026-12-30T21:58:19Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
