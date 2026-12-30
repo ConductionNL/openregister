@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Oas;
  * The severity is not part of the issue: the report records the same issue
  * as an error, a warning or an auto-correction (ADR-011 rule 2).
  *
- * @spec openspec/specs/text-extraction/spec.md
+ * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
  */
 final class OasIssue {
 

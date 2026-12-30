@@ -86,7 +86,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/text-extraction/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	public function add(OasIssue $issue, string $severity): void {
 		$entry = [
@@ -109,7 +109,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/text-extraction/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	public function addError(OasIssue $issue): void {
 		$this->add(issue: $issue, severity: self::SEVERITY_ERROR);
@@ -122,7 +122,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/text-extraction/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	public function addWarning(OasIssue $issue): void {
 		$this->add(issue: $issue, severity: self::SEVERITY_WARNING);
@@ -135,7 +135,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/text-extraction/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	public function addAutoCorrection(OasIssue $issue): void {
 		$this->add(issue: $issue, severity: self::SEVERITY_AUTO_CORRECTED);
@@ -191,7 +191,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/text-extraction/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	public function passed(): bool {
 		return $this->hasErrors() === false;
@@ -231,7 +231,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *                              autoCorrected  (int)          Count of auto-corrected issues.
 	 *                              issues         (list<array>)  Full issue list with path/message/code/severity.
 	 *
-	 * @spec openspec/specs/text-extraction/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	#[\Override]
 	public function toSummary(): array {
