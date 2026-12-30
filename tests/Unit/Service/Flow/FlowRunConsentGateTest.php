@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Service\Flow\DelegatedRun;
 use OCA\OpenRegister\Service\Flow\FlowRunConsentGate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -51,13 +52,13 @@ final class FlowRunConsentGateTest extends TestCase {
 	public function testARunThatActsAsItsDeclarerNeedsNoDelegationCheck(): void {
 		$this->verdicts->expects($this->never())->method('verdictFor');
 
-		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => 'sanne', 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'manual', declaredBy: 'sanne', runAs: 'sanne')));
 	}
 
 	public function testARunWithoutADeclarerNeedsNoDelegationCheck(): void {
 		$this->verdicts->expects($this->never())->method('verdictFor');
 
-		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => null, 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'manual', declaredBy: null, runAs: 'sanne')));
 	}
 
 	public function testAPermittedDelegationLetsTheRunStart(): void {
@@ -65,13 +66,13 @@ final class FlowRunConsentGateTest extends TestCase {
 			->with($this->callback(callback: static fn (DelegationRequest $request): bool => $request->principal === 'jan' && $request->actingAs === 'sanne'))
 			->willReturn(DelegationVerdict::self());
 
-		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'schedule', declaredBy: 'jan', runAs: 'sanne')));
 	}
 
 	public function testADelegationStillAwaitingAnAnswerAsksForTheRunToBeParked(): void {
 		$this->verdicts->method('verdictFor')->willReturn(DelegationVerdict::refused(DelegationVerdict::REASON_PENDING, 'waiting'));
 
-		$park = $this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']);
+		$park = $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'schedule', declaredBy: 'jan', runAs: 'sanne'));
 
 		$this->assertSame(expected: ['principal' => 'jan', 'actingAs' => 'sanne', 'reason' => DelegationVerdict::REASON_PENDING], actual: $park);
 	}
