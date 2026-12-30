@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of locking an object and uploading one: what each sends to
  * the store, the state it ends in, and when it closes.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import LockObject from './LockObject.vue'
 import UploadObject from './UploadObject.vue'
 import { objectStore } from '../../store/store.js'
