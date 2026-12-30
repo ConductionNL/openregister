@@ -35,6 +35,7 @@ EXIF SHALL be extracted on first photo view per file and cached in the link row.
 
 - **WHEN** a photo is viewed for the first time
 - **THEN** the system MUST extract its EXIF and cache it in the link row
+- @e2e exclude a cache rule with no screen of its own; covered by tests/Unit/Service/Photos/PhotoExifCacheTest.php::testExifIsExtractedOnFirstView (phpunit)
 
 ### Requirement: Optional GPS Stripping
 
@@ -46,6 +47,7 @@ Admin setting SHALL allow stripping GPS data from EXIF at link time. Default OFF
 - **WHEN** a photo is linked to an object
 - **THEN** the stored `exif_metadata` MUST NOT contain GPS coordinates
 - **AND** the original file MUST NOT be modified
+- @e2e exclude a storage rule with no screen of its own; covered by tests/Unit/Service/Photos/PhotoExifCacheTest.php::testTheGpsSettingKeepsGpsOutOfTheStoredExif (phpunit)
 
 ### Requirement: Widget Surfaces
 
