@@ -190,7 +190,21 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return $this->inRange(lexical: $lexical, range: self::INTEGER_RANGES[$local]);
 		}
 
-		$pattern = (self::LEXICAL[$local] ?? null);
+		return $this->lexicallyValid(lexical: $lexical, datatype: $datatype);
+	}//end wellFormed()
+
+	/**
+	 * Whether a lexical form matches its datatype's lexical pattern, and a date names a real day.
+	 *
+	 * @param string $lexical  The lexical form.
+	 * @param string $datatype The datatype IRI.
+	 *
+	 * @return bool True when the datatype has no pattern, or the form matches it.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private function lexicallyValid(string $lexical, string $datatype): bool {
+		$pattern = (self::LEXICAL[str_replace(self::XSD, '', $datatype)] ?? null);
 		if ($pattern === null) {
 			return true;
 		}
@@ -204,7 +218,7 @@ final class DatatypeConstraint implements ConstraintComponent {
 		}
 
 		return true;
-	}//end wellFormed()
+	}//end lexicallyValid()
 
 	/**
 	 * Whether an integer lexical form lies within an integer subtype's bounds.

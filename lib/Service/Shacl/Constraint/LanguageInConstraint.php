@@ -98,11 +98,25 @@ final class LanguageInConstraint implements ConstraintComponent {
 		}
 
 		foreach ($ranges as $range) {
-			if ($range === '*' || $range === $tag || str_starts_with($tag, $range.'-') === true) {
+			if (self::inRange(tag: $tag, range: $range) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end matches()
+
+	/**
+	 * Whether a language tag falls in one basic language range: the wildcard, the tag itself, or a prefix of it.
+	 *
+	 * @param string $tag   The lower-cased language tag.
+	 * @param string $range The lower-cased language range.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function inRange(string $tag, string $range): bool {
+		return $range === '*' || $range === $tag || str_starts_with($tag, $range.'-') === true;
+	}//end inRange()
 }//end class
