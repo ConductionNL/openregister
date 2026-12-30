@@ -2473,3 +2473,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T09:15:05Z bb-3 end ConductionNL/.github#1376 added the threshold spec (tables 0a73109), checked the 2,050-row filter on the API; browser and PostgreSQL runs still open
 2026-12-30T09:18:57Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:25:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:07:47Z bb-7 end ConductionNL/portaliq#5245 invoices table lists this year only, no Map column, Facturen {year} with total chip, Betaalafspraken on a card (branch feature/5245/invoices-board-columns 00953453, stacked on PR #5948); rendered nl at 1440 and 390
+- 2026-12-30T10:07:47Z bb-7 run-end 42m reason:other: 45-minute window nearly used, story continues (claim kept) stories:ConductionNL/portaliq#5245
