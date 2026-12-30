@@ -58,6 +58,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
 class FlowProgressAggregatesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

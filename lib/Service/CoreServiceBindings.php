@@ -311,8 +311,6 @@ use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\NextcloudSchemaFetchTransport;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
 use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
 use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
@@ -401,6 +399,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * Interface => service map of the Core area, registered by ServiceRegistrar.
@@ -694,7 +693,6 @@ final class CoreServiceBindings {
 		SchemaObjectReaderInterface::class => SchemaObjectReader::class,
 		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
-		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class => \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class,
 		ReferenceSource::class => FetchedReferenceSource::class,
 		BoundSchemaLookup::class => SchemaBoundLookup::class,

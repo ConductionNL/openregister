@@ -37,9 +37,9 @@ final class RegisterFolderKeeperTest extends TestCase {
 	private RegisterFolderKeeper $keeper;
 
 	protected function setUp(): void {
-		$this->files  = $this->createMock(originalClassName: EntityFolderInterface::class);
-		$this->mapper = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->files  = $this->createMock(type: EntityFolderInterface::class);
+		$this->mapper = $this->createMock(type: RegisterMapperInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->keeper = new RegisterFolderKeeper(fileService: $this->files, registerMapper: $this->mapper, logger: $this->logger);
 	}//end setUp()
 
@@ -50,7 +50,7 @@ final class RegisterFolderKeeperTest extends TestCase {
 	 */
 	public function testARegisterWithoutAFolderGetsOneAndItsIdIsSaved(): void {
 		$register = new Register();
-		$folder   = $this->createMock(originalClassName: Folder::class);
+		$folder   = $this->createMock(type: Folder::class);
 		$folder->method('getId')->willReturn(501);
 		$this->files->expects($this->once())->method('createEntityFolder')->with($register)->willReturn($folder);
 		$this->mapper->expects($this->once())->method('update')->with($register)->willReturn($register);

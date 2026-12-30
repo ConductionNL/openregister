@@ -63,7 +63,7 @@ class JourneyRunResumeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->submits = $this->createMock(originalClassName: FormSubmitServiceInterface::class);
+		$this->submits = $this->createMock(type: FormSubmitServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,7 +72,7 @@ class JourneyRunResumeTest extends TestCase {
 	 * @return JourneyRunResume The resume.
 	 */
 	private function resume(): JourneyRunResume {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new JourneyRunResume(submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n);

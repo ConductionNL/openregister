@@ -304,7 +304,7 @@ class PortalTaskNodeTest extends TestCase {
 
 		$this->delivery->expects($this->once())
 			->method('request')
-			->with($created, PortalTaskDelivery::KIND_ASK, $this->isType('array'));
+			->with($created, PortalTaskDelivery::KIND_ASK, $this->isArray());
 
 		try {
 			$this->node->execute(new FlowNodeCall(items: $this->items(), config: $this->config(), context: $this->context($state)));
@@ -592,7 +592,7 @@ class PortalTaskNodeTest extends TestCase {
 				'caseworker'
 			)
 			->willReturn($second);
-		$this->delivery->expects($this->once())->method('request')->with($second, PortalTaskDelivery::KIND_RE_ASK, $this->isType('array'));
+		$this->delivery->expects($this->once())->method('request')->with($second, PortalTaskDelivery::KIND_RE_ASK, $this->isArray());
 
 		$items = $this->items(['review' => ['outcome' => 'rejected', 'comment' => 'The scan is unreadable']]);
 		try {

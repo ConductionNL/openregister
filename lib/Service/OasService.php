@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Oas\OasMetaChecks;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
 use OCA\OpenRegister\Service\Oas\OasRbacAnnotator;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * OasService generates OpenAPI Specification documentation

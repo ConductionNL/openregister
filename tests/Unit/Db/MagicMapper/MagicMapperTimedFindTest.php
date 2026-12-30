@@ -77,7 +77,7 @@ final class MagicMapperTimedFindTest extends TestCase {
 				return $this->answer;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn($timer);
 		(new ReflectionProperty(MagicMapper::class, 'container'))->setValue($mapper, $container);
 

@@ -432,7 +432,7 @@ export default {
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 * @return {boolean}
 		 */
 		isAdmin() {
@@ -508,7 +508,7 @@ export default {
 		/**
 		 * The schema's catalogue description as label and value rows (OrSchema board).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+		 * @spec openspec/specs/schema-catalogue-metadata/spec.md
 		 */
 		catalogueRowsOf: catalogueRows,
 

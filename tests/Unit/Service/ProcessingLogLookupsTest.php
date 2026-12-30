@@ -26,8 +26,8 @@ class ProcessingLogLookupsTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepsTheCatalogAndTheActivities(): void {
-		$catalog    = $this->createMock(originalClassName: RegisterSchemaCatalogInterface::class);
-		$activities = $this->createMock(originalClassName: VerwerkingsactiviteitMapperInterface::class);
+		$catalog    = $this->createMock(type: RegisterSchemaCatalogInterface::class);
+		$activities = $this->createMock(type: VerwerkingsactiviteitMapperInterface::class);
 
 		$lookups = new ProcessingLogLookups(catalog: $catalog, activities: $activities);
 

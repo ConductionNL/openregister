@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\ConditionOperatorComparer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\ConditionOperatorComparer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\ConditionOperatorComparer::class)]
 class ConditionOperatorComparerTest extends TestCase {
 
 	/**

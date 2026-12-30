@@ -71,7 +71,7 @@ class ObjectSourceServicesTableTest extends TestCase {
 	 */
 	public function testRegisterBuildsAServiceFromTheTable(): void {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -79,11 +79,11 @@ class ObjectSourceServicesTableTest extends TestCase {
 		);
 		ObjectSourceWiring::register(context: $context);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
-				[IAppManager::class, $this->createMock(originalClassName: IAppManager::class)],
-				[LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)],
+				[IAppManager::class, $this->createMock(type: IAppManager::class)],
+				[LoggerInterface::class, $this->createMock(type: LoggerInterface::class)],
 			]
 		);
 

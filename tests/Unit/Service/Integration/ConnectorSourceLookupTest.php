@@ -79,7 +79,7 @@ final class ConnectorSourceLookupTest extends TestCase {
 	 * @return ConnectorSourceLookup The lookup.
 	 */
 	private function lookupOver(mixed $service): ConnectorSourceLookup {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): mixed {
 				if ($id === ObjectOperationsInterface::class) {
