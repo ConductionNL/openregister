@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 /**
  * A binding plus the scope that decides which tasks belong to it.
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 final class VtodoSelection {
 	/**

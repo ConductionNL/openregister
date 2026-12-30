@@ -58,6 +58,6 @@ final class HandoffServiceRolesTest extends TestCase {
 		}
 
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(5, (new ReflectionClass(HandoffServiceInterface::class))->getMethods());
+		$this->assertCount(6, (new ReflectionClass(HandoffServiceInterface::class))->getMethods());
 	}
 }

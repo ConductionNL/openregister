@@ -1,27 +1,26 @@
 <?php
 
 /**
- * The (event, listener) lines of the Core area, by slot.
- *
- * Moved out of CoreListenerRegistrar unchanged, so the registrar other areas
- * call stays a small entry point (backend-modularity, task 5).
+ * CoreListenerSlots: the event listener lines of each Core listener slot.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
  * @category Listener
  * @package  OCA\OpenRegister\Listener
+ *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @link https://www.OpenRegister.nl
  *
- * @spec openspec/specs/event-driven-architecture/spec.md
+ * @link https://www.OpenRegister.nl
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -30,21 +29,25 @@ use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Event\PersonLinkedEvent;
 use OCA\OpenRegister\Event\PersonLinkUpdatedEvent;
+use OCA\OpenRegister\Event\PersonLinkedEvent;
 use OCA\OpenRegister\Event\PersonUnlinkedEvent;
+use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
+use OCP\Authentication\Events\TokenInvalidatedEvent;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\User\Events\PostLoginEvent;
 use OCP\User\Events\UserLoggedInEvent;
-use OCP\Authentication\Events\TokenInvalidatedEvent;
-use InvalidArgumentException;
 
 /**
- * Slot => the (event, listener) lines it registers, in their order.
+ * The Core area's slot table: which (event, listener) lines each slot registers, in their order.
+ *
+ * Only CoreListenerRegistrar reads it. The registrar is the entry the other
+ * components call at each slot's position; the table stays inside Core, so a
+ * new Core listener changes no file another component depends on.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The table names every Core listener
  *   and every event it subscribes to; that coupling is what it is for.
@@ -58,7 +61,7 @@ final class CoreListenerSlots {
 	 *
 	 * @var array<string, list<array{0: class-string, 1: class-string}>>
 	 */
-	public const SLOTS = [
+	private const SLOTS = [
 		// Access derived from what an identity provider asserted, once per sign-in.
 		'identityClaims' => [[UserLoggedInEvent::class, IdentityClaimsLoginListener::class]],
 		// A revoked personal token takes its grant with it (scoped-api-tokens 1.1c).
@@ -105,7 +108,7 @@ final class CoreListenerSlots {
 		// A move takes the row away without a delete: a code-list value others hold is refused there as well.
 		'conceptLeavingGuard' => [[ObjectLeavingEvent::class, ConceptDeleteGuardListener::class]],
 		// Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach.
-		// The listener's interface is bound in CoreListenerRegistrar::uniqueConstraints(), so only Core names the listener class.
+		// The listener's interface is bound in uniqueConstraints(), so only Core names the listener class.
 		'uniqueConstraints' => [
 			[ObjectCreatingEvent::class, UniqueConstraintListener::class],
 			[ObjectUpdatingEvent::class, UniqueConstraintListener::class],
@@ -150,7 +153,7 @@ final class CoreListenerSlots {
 	 *
 	 * @spec exclude Container wiring; each listener carries its own spec.
 	 */
-	public static function linesOf(string $slot): array {
+	public function linesOf(string $slot): array {
 		if (isset(self::SLOTS[$slot]) === false) {
 			throw new InvalidArgumentException('Unknown Core listener slot "' . $slot . '"');
 		}

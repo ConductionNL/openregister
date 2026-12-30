@@ -18,12 +18,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
@@ -34,7 +34,7 @@ final class ReportInstanceRouteTest extends TestCase {
 	private function runner(): ReportInstanceObjects {
 		return new ReportInstanceObjects(
 			$this->createMock(RegisterSchemaPairsInterface::class),
-			new InstancePairAnswer($this->createMock(AggregationRunnerInterface::class), $this->createMock(LoggerInterface::class))
+			new InstancePairAnswer($this->createMock(AdhocAggregationInterface::class), $this->createMock(LoggerInterface::class))
 		);
 	}//end runner()
 

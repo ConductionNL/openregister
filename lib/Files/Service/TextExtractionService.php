@@ -81,7 +81,7 @@ use Throwable;
  * (PDF/DOCX/XLSX/EML/text/object/file) plus chunking strategies; splitting into sub-services would
  * break the encapsulated extraction workflow.
  */
-class TextExtractionService implements TextExtractionServiceInterface {
+class TextExtractionService implements TextExtractionServiceInterface, TextExtractionRunsInterface {
 	/**
 	 * Default chunk size in characters
 	 *

@@ -98,8 +98,8 @@ class ExampleSetChanges {
 		$this->resolver = new ExampleSetChangeResolver(store: $store, values: $values);
 		$this->written  = new ExampleSetWrittenValue(proof: new ExampleSetProof());
 		$this->fields   = new ExampleSetChangeFields(store: $store, paths: $this->paths);
-		$this->readBack = new ExampleSetChangeReadBack(store: $store, paths: $this->paths, fields: $this->fields, written: $this->written);
-		$this->follower = new ExampleSetChangeFollower(paths: $this->paths, fields: $this->fields, written: $this->written, store: $store);
+		$this->readBack = new ExampleSetChangeReadBack(store: $store, fields: $this->fields);
+		$this->follower = new ExampleSetChangeFollower(fields: $this->fields, store: $store);
 	}//end __construct()
 
 	/**

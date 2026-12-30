@@ -277,7 +277,7 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-a-calendar-trigger-starts-a-flow-at-a-date-held-on-a-record
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-calendar-trigger-starts-a-flow-at-a-date-held-on-a-record
 	 */
 	public function testACalendarRunActsAsTheCalendarTriggersIdentity(): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
@@ -297,7 +297,7 @@ class FlowRunAttributionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	public function testAWebhookRunActsAsTheWebhookTriggersIdentity(): void {
 		$flow = $this->ownedFlow('alice', 'org-a');
@@ -623,7 +623,7 @@ class FlowRunAttributionTest extends TestCase {
 			// send an operator to different places, and reporting a revocation
 			// as a permission error against the acted-as user sends them to the
 			// RBAC configuration of somebody who did nothing wrong.
-			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_REVOKED, $e->getVerdict()->reason());
 			$this->assertSame('alice', $e->getPrincipal());
 			$this->assertSame('carol', $e->getActingAs());
 		}
@@ -676,7 +676,7 @@ class FlowRunAttributionTest extends TestCase {
 			$this->service($this->delegatingFlow())->queueRun(flowId: 'flow-1', options: new FlowRunQueueOptions(trigger: 'schedule'));
 			$this->fail('an unverifiable delegation must not run');
 		} catch (DelegationRefused $e) {
-			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason);
+			$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $e->getVerdict()->reason());
 		}
 	}
 }

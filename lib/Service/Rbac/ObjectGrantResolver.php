@@ -220,14 +220,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private function resolve(string $userId): array {
 		$manager = $this->shareManager();
 		if ($manager === null) {
-			// Fail CLOSED: an unreachable share manager means "no grants", which
-			// hides objects rather than exposing them. It must never fall
-			// through to an open result.
-			$this->logger->error(
-				message: '[ObjectGrantResolver] Share manager unreachable; treating the caller as holding no grants',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
-			);
-			return [];
+			return $this->noGrantsWithoutShareManager(userId: $userId);
 		}
 
 		// MOST READERS HOLD NO GRANT. One query over the share table settles
@@ -240,10 +233,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		}
 
 		$run = new ShareGrantRun(manager: $manager, userId: $userId);
-		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
-			$run->shareType = $shareType;
-			$this->sharePages()->collect(run: $run);
-		}
+		$this->collectPrincipalShares(run: $run);
 
 		// THE ISSUER KEEPS WHAT THEY ISSUED (D-3). A grant the caller issued
 		// conveys its access to the caller too, read from the grant itself
@@ -251,15 +241,45 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		// folder check, so revoking the grant takes the issuer's access with
 		// it. Nothing is inferred from any other row.
 		$run->issued = true;
-		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
-			$run->shareType = $shareType;
-			$this->sharePages()->collect(run: $run);
-		}
+		$this->collectPrincipalShares(run: $run);
 
 		$this->admitCandidates(run: $run);
 
 		return $this->expandDownHierarchies(granted: $run->granted);
 	}//end resolve()
+
+	/**
+	 * No grants, because the share manager cannot be reached.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return array<string, int> Always empty.
+	 */
+	private function noGrantsWithoutShareManager(string $userId): array {
+		// Fail CLOSED: an unreachable share manager means "no grants", which
+		// hides objects rather than exposing them. It must never fall
+		// through to an open result.
+		$this->logger->error(
+			message: '[ObjectGrantResolver] Share manager unreachable; treating the caller as holding no grants',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
+		);
+
+		return [];
+	}//end noGrantsWithoutShareManager()
+
+	/**
+	 * Collect the run's shares for every principal share type, in the run's current mode.
+	 *
+	 * @param ShareGrantRun $run The run being filled.
+	 *
+	 * @return void
+	 */
+	private function collectPrincipalShares(ShareGrantRun $run): void {
+		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
+			$run->shareType = $shareType;
+			$this->sharePages()->collect(run: $run);
+		}
+	}//end collectPrincipalShares()
 
 	/**
 	 * Expand a direct grant map down every declared hierarchy.
@@ -456,26 +476,23 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private function admitCandidates(ShareGrantRun $run): void {
 		$this->storedFolderShares ??= new StoredFolderShares(logger: $this->logger, container: $this->container);
 		foreach ($this->storedFolderShares->admitted(candidates: $run->candidates) as [$uuid, $share]) {
-			$this->absorbShare(uuid: $uuid, share: $share, run: $run);
+			// A caller may hold several grants on one object (directly and
+			// through a group). The widest wins, which is how core itself
+			// composes overlapping shares.
+			$run->granted[$uuid] = (($run->granted[$uuid] ?? 0) | $share->getPermissions());
+			$this->absorbShareAttributes(uuid: $uuid, share: $share);
 		}
 	}//end admitCandidates()
 
 	/**
-	 * Add one share to the grant map for the object it was admitted on.
+	 * Record one share's extension verbs and inheritability for the object it was admitted on.
 	 *
-	 * @param string        $uuid  The object the share grants.
-	 * @param IShare        $share The share.
-	 * @param ShareGrantRun $run   The run whose grant map takes the share.
+	 * @param string $uuid  The object the share grants.
+	 * @param IShare $share The share.
 	 *
 	 * @return void
 	 */
-	private function absorbShare(string $uuid, IShare $share, ShareGrantRun $run): void {
-		// A caller may hold several grants on one object (directly and
-		// through a group). The widest wins, which is how core itself
-		// composes overlapping shares.
-		$existing = ($run->granted[$uuid] ?? 0);
-		$run->granted[$uuid] = ($existing | $share->getPermissions());
-
+	private function absorbShareAttributes(string $uuid, IShare $share): void {
 		// Extension verbs ride in IShare's attribute bag (ADR-010), not
 		// in the permission integer, because core's bitmask has no room
 		// for a verb it does not define. Unioned across overlapping
@@ -501,7 +518,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		if ($this->shareAttributes()->inheritableOf(share: $share) === false) {
 			$this->notInheritable[$uuid] = true;
 		}
-	}//end absorbShare()
+	}//end absorbShareAttributes()
 
 	/**
 	 * Whether a grant carries one EXTENSION verb for this caller.
@@ -556,7 +573,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	 *
 	 * @return bool True unless the grant is marked as local.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isInheritable(string $objectUuid): bool {
 		return (array_key_exists($objectUuid, $this->notInheritable) === false);

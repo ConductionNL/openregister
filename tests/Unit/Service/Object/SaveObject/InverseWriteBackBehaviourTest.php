@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectWriteBackInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
@@ -99,8 +100,8 @@ class InverseWriteBackBehaviourTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->objects = $this->createMock(MagicObjectFinderInterface::class);
-		$this->saver   = $this->createMock(SaveObjectWriterInterface::class);
-		$this->guard   = $this->createMock(SaveObjectRelatedUpdateGuardInterface::class);
+		$this->saver   = $this->createMock(SaveObjectWriteBackInterface::class);
+		$this->guard   = $this->saver;
 
 	}//end setUp()
 
@@ -142,8 +143,7 @@ class InverseWriteBackBehaviourTest extends TestCase {
 			$this->objects,
 			$this->saver,
 			new SaveLookups($schemas, $this->createMock(RegisterMapperInterface::class)),
-			$this->createMock(IURLGenerator::class),
-			$this->guard
+			$this->createMock(IURLGenerator::class)
 		))->write($run, $source);
 
 	}//end writeBack()

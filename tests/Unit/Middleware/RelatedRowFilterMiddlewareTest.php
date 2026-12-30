@@ -75,7 +75,7 @@ class RelatedRowFilterMiddlewareTest extends TestCase {
 	/**
 	 * An unreadable `_registry` lens is an actionable 400, not a 500.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 *
 	 * @return void
 	 */

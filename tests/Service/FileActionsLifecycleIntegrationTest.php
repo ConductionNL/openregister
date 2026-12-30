@@ -224,7 +224,7 @@ class FileActionsLifecycleIntegrationTest extends TestCase {
 		// 7. VERSIONS --------------------------------------------------
 		// listVersions degrades gracefully when files_versions is disabled —
 		// it MUST return an array (possibly empty), not throw.
-		$versions = $this->fileService
+		$versions = \OC::$server->get(\OCA\OpenRegister\Service\FileActionHandlersInterface::class)
 			->getVersioningHandler()
 			->listVersions($renamed);
 		$this->assertIsArray($versions);

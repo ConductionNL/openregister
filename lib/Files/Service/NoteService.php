@@ -70,7 +70,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @var string
 	 */
-	private const OBJECT_TYPE = 'openregister';
+	public const OBJECT_TYPE = 'openregister';
 
 	/**
 	 * The comment verb a locked note carries.
@@ -114,17 +114,6 @@ class NoteService implements NoteServiceInterface {
 	private readonly NotePoster $poster;
 
 	/**
-	 * How many notes are read per page when every note on an object is walked.
-	 *
-	 * `deleteNotesForObject()` has to name the comments before they go, and
-	 * `getForObject()` is paged, so an object with four hundred notes would
-	 * otherwise leave three hundred and fifty histories behind.
-	 *
-	 * @var integer
-	 */
-	private const SWEEP_PAGE = 100;
-
-	/**
 	 * Constructor.
 	 *
 	 * The lock rules of a note are built from the comments manager and the accounts (openregister#5146).
@@ -144,19 +133,37 @@ class NoteService implements NoteServiceInterface {
 	) {
 		$this->lockService = new NoteLockService(commentsManager: $commentsManager, accounts: $accounts);
 		$this->metadata    = new NoteMetadata(visibility: $timeline->visibility);
-		$this->view        = new NoteCommentView(
-			accounts: $accounts,
+		$this->view        = $this->commentView();
+		$this->poster      = $this->notePoster();
+	}//end __construct()
+
+	/**
+	 * The view that turns a comment into a note array, on the lock rules and metadata built above.
+	 *
+	 * @return NoteCommentView
+	 */
+	private function commentView(): NoteCommentView {
+		return new NoteCommentView(
+			accounts: $this->accounts,
 			lockService: $this->lockService,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
-		$this->poster      = new NotePoster(
-			commentsManager: $commentsManager,
-			timeline: $timeline,
+	}//end commentView()
+
+	/**
+	 * The poster that writes new notes and replies, on the metadata built above.
+	 *
+	 * @return NotePoster
+	 */
+	private function notePoster(): NotePoster {
+		return new NotePoster(
+			commentsManager: $this->commentsManager,
+			timeline: $this->timeline,
 			metadata: $this->metadata,
 			replies: $this->replies()
 		);
-	}//end __construct()
+	}//end notePoster()
 
 	/**
 	 * Get the first page of notes on an OpenRegister object, whatever their visibility.
@@ -167,7 +174,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array Array of note arrays in JSON-friendly format
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNotesForObject(string $objectUuid): array {
@@ -199,7 +206,7 @@ class NoteService implements NoteServiceInterface {
 		// round trips to draw.
 		$notes = $this->withEditSummaries(notes: $notes);
 
-		$notes = array_values(array_filter($notes, fn (array $note): bool => $this->mayReadNote(note: $note)));
+		$notes = array_values(array_filter($notes, fn (array $note): bool => $this->timeline->mayReadNote(note: $note)));
 
 		return $this->timeline->visibility->filterRows(rows: $notes, filter: $query->visibility);
 	}//end listNotes()
@@ -222,28 +229,6 @@ class NoteService implements NoteServiceInterface {
 	}//end pageToArray()
 
 	/**
-	 * Whether the current reader may read a note, given the groups it is restricted to.
-	 *
-	 * A note without groups is everyone's who may read the object's notes.
-	 * Without the audience service nobody is a member, so a restricted note
-	 * is read by nobody rather than by everybody.
-	 *
-	 * @param array<string, mixed> $note The note as commentToArray() returned it.
-	 *
-	 * @return boolean True when the reader may read it.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	private function mayReadNote(array $note): bool {
-		$groups = ($note['audienceGroups'] ?? []);
-		if ($groups === []) {
-			return true;
-		}
-
-		return $this->timeline->audience?->mayReadGroups(audience: $groups) === true;
-	}//end mayReadNote()
-
-	/**
 	 * Read one note by its id.
 	 *
 	 * The caller needs the value a note carries BEFORE it writes a new one, so
@@ -255,7 +240,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If the note is not found
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNote(int $noteId): array {
@@ -266,7 +251,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		$note = $this->view->commentToArray(comment: $comment);
-		if ($this->mayReadNote(note: $note) === false) {
+		if ($this->timeline->mayReadNote(note: $note) === false) {
 			throw new Exception('Note not found', 404);
 		}
 
@@ -298,7 +283,7 @@ class NoteService implements NoteServiceInterface {
 			throw new Exception('Note not found');
 		}
 
-		if ($this->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
+		if ($this->timeline->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
 			throw new Exception('Note not found', 404);
 		}
 
@@ -360,7 +345,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function createNote(NoteDraft $draft): array {
@@ -520,7 +505,7 @@ class NoteService implements NoteServiceInterface {
 	 */
 	private function readableComment(int $noteId): IComment {
 		$comment = $this->loadComment(noteId: $noteId);
-		if ($this->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
+		if ($this->timeline->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
 			throw new Exception('Note not found', 404);
 		}
 
@@ -612,7 +597,7 @@ class NoteService implements NoteServiceInterface {
 
 		// A note for groups the caller is not in does not exist for them: edit, lock, delete,
 		// history and a reply to it answer 404 like a note that is not there.
-		if ($this->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
+		if ($this->timeline->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
 			throw new Exception('Note not found', 404);
 		}
 	}//end requireNoteOf()
@@ -749,54 +734,12 @@ class NoteService implements NoteServiceInterface {
 		// there is no id left to delete a history by, and a prior text that
 		// outlives the object it was written on is exactly the row a
 		// retention review asks about.
-		$this->versions->forget(noteIds: $this->noteIdsForObject(objectUuid: $objectUuid));
+		$this->versions->forget(noteIds: (new NoteObjectSweep(commentsManager: $this->commentsManager))->noteIds(objectUuid: $objectUuid));
 
 		$this->commentsManager->deleteCommentsAtObject(
 			self::OBJECT_TYPE,
 			$objectUuid
 		);
 	}//end deleteNotesForObject()
-
-	/**
-	 * Every note id on an object, walked page by page.
-	 *
-	 * @param string $objectUuid The UUID of the OpenRegister object
-	 *
-	 * @return int[] The note ids
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	private function noteIdsForObject(string $objectUuid): array {
-		$ids = [];
-		$offset = 0;
-
-		do {
-			$page = $this->noteIdsOnPage(objectUuid: $objectUuid, offset: $offset);
-			$ids = array_merge($ids, $page);
-			$offset += self::SWEEP_PAGE;
-			$fullPage = (count($page) === self::SWEEP_PAGE);
-		} while ($fullPage === true);
-
-		return $ids;
-	}//end noteIdsForObject()
-
-	/**
-	 * The note ids on one sweep page of an object.
-	 *
-	 * @param string $objectUuid The UUID of the OpenRegister object
-	 * @param int    $offset     The first note of the page.
-	 *
-	 * @return int[] The note ids
-	 */
-	private function noteIdsOnPage(string $objectUuid, int $offset): array {
-		$comments = $this->commentsManager->getForObject(
-			self::OBJECT_TYPE,
-			$objectUuid,
-			self::SWEEP_PAGE,
-			$offset
-		);
-
-		return array_map(static fn (IComment $comment): int => (int) $comment->getId(), $comments);
-	}//end noteIdsOnPage()
 
 }//end class

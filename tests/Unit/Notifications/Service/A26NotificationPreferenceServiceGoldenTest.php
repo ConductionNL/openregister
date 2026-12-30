@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
@@ -101,14 +102,14 @@ class A26NotificationPreferenceServiceGoldenTest extends TestCase {
 		$service = $this->service(groups: []);
 		$long = str_repeat('s', 40);
 		$out['keys'] = [
-			$service->configKey('case', 'assigned'),
-			$service->configKey($long, 'assigned-to-you'),
-			$service->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'register:1')),
-			$service->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'register:1')),
-			$service->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'domain:x'), 'staff'),
-			$service->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'domain:x'), 'staff'),
-			$service->groupKeyFor('staff', new PreferenceAddress('case', 'assigned')),
-			$service->groupKeyFor('staff', new PreferenceAddress('case', 'assigned', 'schema:2')),
+			(new NotificationPreferenceKeys())->configKey('case', 'assigned'),
+			(new NotificationPreferenceKeys())->configKey($long, 'assigned-to-you'),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'register:1')),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'register:1')),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'domain:x'), 'staff'),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'domain:x'), 'staff'),
+			(new NotificationPreferenceKeys())->groupKeyFor('staff', new PreferenceAddress('case', 'assigned')),
+			(new NotificationPreferenceKeys())->groupKeyFor('staff', new PreferenceAddress('case', 'assigned', 'schema:2')),
 		];
 		return $out;
 	}//end staticCases()

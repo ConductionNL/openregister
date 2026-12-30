@@ -31,6 +31,8 @@ use Psr\Log\LoggerInterface;
  * Logs the start, batches, progress and chunks of a {@see MassValidationRun}.
  *
  * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
+ *
+ * @phpstan-type BatchProgress array{batchNumber: int, processed: int, successful: int, failed: int, duration: float}
  */
 final class MassValidationLog {
 
@@ -91,18 +93,20 @@ final class MassValidationLog {
 	/**
 	 * Log the progress after one serial batch.
 	 *
-	 * @param array $job   The batch job.
-	 * @param array $batch The batch counts.
-	 * @param array{batches: int, processed: int} $totals The batch count and the objects processed so far.
+	 * @param array $batch  The batch: its job's number, its counts and its duration.
+	 * @param array $totals The batch count and the objects processed so far.
+	 *
+	 * @phpstan-param BatchProgress                       $batch
+	 * @phpstan-param array{batches: int, processed: int} $totals
 	 *
 	 * @return void
 	 */
-	public function progress(array $job, array $batch, array $totals): void {
+	public function progress(array $batch, array $totals): void {
 		$this->logger->info(
 			message: '[SettingsService] 📈 MASS VALIDATION PROGRESS',
 			context: array_merge(
 				['file' => __FILE__, 'line' => __LINE__],
-				$this->progressContext(job: $job, batch: $batch, totals: $totals)
+				$this->progressContext(batch: $batch, totals: $totals)
 			)
 		);
 	}//end progress()
@@ -112,20 +116,22 @@ final class MassValidationLog {
 	 *
 	 * The run's batch count was recorded before any batch ran.
 	 *
-	 * @param array $job   The batch job.
-	 * @param array $batch The batch counts.
-	 * @param array{batches: int, processed: int} $totals The batch count and the objects processed so far.
+	 * @param array $batch  The batch: its job's number, its counts and its duration.
+	 * @param array $totals The batch count and the objects processed so far.
+	 *
+	 * @phpstan-param BatchProgress                       $batch
+	 * @phpstan-param array{batches: int, processed: int} $totals
 	 *
 	 * @return array<string, mixed> The log context, without file and line.
 	 */
-	private function progressContext(array $job, array $batch, array $totals): array {
+	private function progressContext(array $batch, array $totals): array {
 		return [
-			'batchNumber' => $job['batchNumber'],
+			'batchNumber' => $batch['batchNumber'],
 			'totalBatches' => $totals['batches'],
 			'processed' => $batch['processed'],
 			'successful' => $batch['successful'],
 			'failed' => $batch['failed'],
-			'batchDuration' => (string) round($batch['duration'] * 1000) . 'ms',
+			'batchDuration' => (string) round($batch['duration'] * 1000.0) . 'ms',
 			'objectsPerSecond' => $this->objectsPerSecond(batch: $batch),
 			'totalProcessed' => $totals['processed'],
 		];

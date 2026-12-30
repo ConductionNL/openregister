@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -43,11 +43,11 @@ final class InstancePairAnswer {
 	/**
 	 * Constructor.
 	 *
-	 * @param AggregationRunnerInterface $runner Runs one pair's query with the reader's rights.
+	 * @param AdhocAggregationInterface    $runner Runs one pair's query with the reader's rights.
 	 * @param LoggerInterface            $logger Logs a pair whose aggregation failed.
 	 */
 	public function __construct(
-		private readonly AggregationRunnerInterface $runner,
+		private readonly AdhocAggregationInterface $runner,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

@@ -39,7 +39,7 @@ use OCP\IL10N;
  * a privileged act: the author's own RBAC and tenancy decide which schemas
  * exist.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 class JourneyAuthoringValidator {
 
@@ -170,7 +170,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @return list<array<string, mixed>> The findings, each with `code` and `message`, and `step` where one is concerned.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function validate(array $body): array {
 		$journey = new JourneyDefinition(id: '', body: $body);
@@ -368,7 +368,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	private function stepWriteFindings(string $stepId, JourneyDefinition $journey): array {
 		$writes   = $journey->writesOf(stepId: $stepId);
@@ -380,7 +380,7 @@ class JourneyAuthoringValidator {
 			$made[$this->repeats->nameOf(write: $write, index: $index)] = true;
 		}
 
-		return array_merge($findings, $this->repeats->findings(writes: $writes, stepId: $stepId, journey: $journey));
+		return array_merge($findings, $this->repeats->findings(writes: $writes, step: new JourneyStepContext(stepId: $stepId, journey: $journey)));
 	}//end stepWriteFindings()
 
 	/**
@@ -398,7 +398,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	private function writeFindings(array $write, JourneyStepContext $step): array {
 		[$write, $findings] = $this->withReferencesJudgedAsIds(write: $write, step: $step);
@@ -414,31 +414,42 @@ class JourneyAuthoringValidator {
 				continue;
 			}
 
-			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
-			$findings    = array_merge($findings, $this->targetFindings(write: $targetWrite, value: $value, stepId: $step->stepId));
+			$ofTarget = $this->writeDestinations->findings(write: $this->targetWrite(write: $write, target: $target), stepId: $step->stepId);
+			$findings = array_merge($findings, $this->targetFindings(value: $value, findings: $ofTarget));
 		}
 
 		return $findings;
 	}//end writeFindings()
 
 	/**
+	 * The write as it goes into one target: the target's register and schema in place of the write's own.
+	 *
+	 * @param array<string, mixed> $write  The write.
+	 * @param array<mixed>         $target The target, with a schema.
+	 *
+	 * @return array<string, mixed> The write into that target.
+	 */
+	private function targetWrite(array $write, array $target): array {
+		return array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
+	}//end targetWrite()
+
+	/**
 	 * The findings of one target of a write that sends each item to its own target, each naming the value it is about.
 	 *
-	 * @param array<string, mixed> $write  The write, its `register` and `schema` those of the target.
-	 * @param int|string           $value  The value the target is for.
-	 * @param string               $stepId The step declaring the write.
+	 * @param int|string                 $value    The value the target is for.
+	 * @param list<array<string, mixed>> $findings The findings of the write into that target.
 	 *
 	 * @return list<array<string, mixed>> The findings.
 	 */
-	private function targetFindings(array $write, int|string $value, string $stepId): array {
-		$findings = [];
-		foreach ($this->writeDestinations->findings(write: $write, stepId: $stepId) as $finding) {
+	private function targetFindings(int|string $value, array $findings): array {
+		$named = [];
+		foreach ($findings as $finding) {
 			$finding['product'] = $value;
 			$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
-			$findings[] = $finding;
+			$named[] = $finding;
 		}
 
-		return $findings;
+		return $named;
 	}//end targetFindings()
 
 	/**
@@ -458,7 +469,7 @@ class JourneyAuthoringValidator {
 		$findings = [];
 		foreach ($fixed as $property => $value) {
 			if ($this->isWriteReference(value: $value) === true) {
-				$findings = array_merge($findings, $this->writeReferenceFindings(name: $value['$write'], property: (string)$property, step: $step));
+				$findings = array_merge($findings, $this->writeReferenceFindings(reference: [$value['$write'], (string)$property], step: $step));
 				$fixed[$property] = self::PENDING_ID;
 			}
 		}
@@ -471,13 +482,13 @@ class JourneyAuthoringValidator {
 	/**
 	 * The finding of a `{ "$write": "<as>" }` reference to a write the step does not make before it, or none.
 	 *
-	 * @param string             $name     The referenced write's name.
-	 * @param string             $property The property the reference fills.
-	 * @param JourneyStepContext $step     The step declaring it, and the names of its earlier writes.
+	 * @param array{string, string} $reference The referenced write's name, and the property the reference fills.
+	 * @param JourneyStepContext    $step      The step declaring it, and the names of its earlier writes.
 	 *
 	 * @return list<array<string, mixed>> The findings.
 	 */
-	private function writeReferenceFindings(string $name, string $property, JourneyStepContext $step): array {
+	private function writeReferenceFindings(array $reference, JourneyStepContext $step): array {
+		[$name, $property] = $reference;
 		if (isset($step->made[$name]) === true) {
 			return [];
 		}

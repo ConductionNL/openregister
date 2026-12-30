@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -68,7 +69,6 @@ class MagicInsertReturnsItsOwnIdTest extends TestCase {
 	}//end testTheIdIsReadBeforeTheObjectIndexInserts()
 
 	private function setPrivate(object $object, string $name, mixed $value): void {
-		$property = new \ReflectionProperty(MagicMapper::class, $name);
-		$property->setValue($object, $value);
+		MagicMapperFields::set($name, $object, $value);
 	}//end setPrivate()
 }//end class
