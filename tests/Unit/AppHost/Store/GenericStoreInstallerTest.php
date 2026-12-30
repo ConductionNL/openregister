@@ -35,6 +35,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 
 use OCA\OpenRegister\AppHost\Store\GenericStoreInstaller;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
@@ -67,6 +69,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallChoice::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallPlan::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericStoreInstallerTest extends TestCase {
 	/** @var ObjectService&MockObject */
@@ -138,7 +142,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [['schema' => 'caseType', 'object' => ['title' => 'Enforcement']]]]
 		);
 
@@ -163,7 +167,7 @@ class GenericStoreInstallerTest extends TestCase {
 			});
 
 		$this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [[
 				'schema' => 'caseType',
 				'object' => [
@@ -190,7 +194,7 @@ class GenericStoreInstallerTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [['schema' => 'case', 'object' => ['title' => 'A real record']]]]
 		);
 
@@ -209,7 +213,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [
 				['schema' => 'caseType', 'object' => ['title' => 'Config']],
 				['schema' => 'case', 'object' => ['title' => 'A record']],
@@ -235,7 +239,7 @@ class GenericStoreInstallerTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$result = $this->installer->install(
-			store: $this->store(installable: []),
+			plan: self::plan(store: $this->store(installable: [])),
 			item: ['components' => [['schema' => 'caseType', 'object' => ['title' => 'Config']]]]
 		);
 
@@ -254,7 +258,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => json_encode([['schema' => 'caseType', 'object' => ['title' => 'Config']]])]
 		);
 
@@ -271,7 +275,7 @@ class GenericStoreInstallerTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		foreach (['"just a string"', '42', 'not json at all'] as $payload) {
-			$result = $this->installer->install(store: $this->store(), item: ['components' => $payload]);
+			$result = $this->installer->install(plan: self::plan(store: $this->store()), item: ['components' => $payload]);
 			$this->assertFalse($result['success']);
 			$this->assertSame([], $result['components']);
 		}
@@ -289,7 +293,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [
 				'a bare string',
 				['schema' => 'caseType', 'object' => ['title' => 'Config']],
@@ -311,7 +315,7 @@ class GenericStoreInstallerTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [['schema' => 'caseType', 'object' => 'a string']]]
 		);
 
@@ -368,7 +372,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->willThrowException(new RuntimeException('constraint'));
 
 		$result = $this->installer->install(
-			store: $this->store(),
+			plan: self::plan(store: $this->store()),
 			item: ['components' => [['schema' => 'caseType', 'object' => ['title' => 'Config']]]]
 		);
 
@@ -384,7 +388,7 @@ class GenericStoreInstallerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnItemWithNoComponentsIsNotASuccess(): void {
-		$result = $this->installer->install(store: $this->store(), item: []);
+		$result = $this->installer->install(plan: self::plan(store: $this->store()), item: []);
 
 		$this->assertFalse($result['success']);
 		$this->assertSame([], $result['components']);
@@ -569,7 +573,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->method('setValueString')
 			->with('integriq', 'enableSoapAdapter', '1');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [
 				['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => true],
 			],
@@ -597,7 +601,7 @@ class GenericStoreInstallerTest extends TestCase {
 			->method('setValueString')
 			->with('integriq', 'opencatalogi.registryUrl', 'https://registry.invalid');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [
 				['op' => 'setAppConfig', 'app' => 'opencatalogi', 'key' => 'opencatalogi.registryUrl', 'value' => 'https://registry.invalid'],
 			],
@@ -623,7 +627,7 @@ class GenericStoreInstallerTest extends TestCase {
 		]);
 		$this->appConfig->expects($this->never())->method('setValueString');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [
 				['op' => 'setAppConfig', 'key' => 'store_registry_token', 'value' => 'stolen'],
 			],
@@ -646,7 +650,7 @@ class GenericStoreInstallerTest extends TestCase {
 		$store = StoreManifest::fromManifest('integriq', ['store' => ['schema' => 'catalog_item']]);
 		$this->appConfig->expects($this->never())->method('setValueString');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [['op' => 'setAppConfig', 'key' => 'anything', 'value' => true]],
 		]);
 
@@ -664,7 +668,7 @@ class GenericStoreInstallerTest extends TestCase {
 		]);
 		$this->appConfig->expects($this->never())->method('setValueString');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [['op' => 'setAppConfig', 'key' => 'someKey', 'value' => ['a' => 1]]],
 		]);
 
@@ -682,7 +686,7 @@ class GenericStoreInstallerTest extends TestCase {
 		]);
 		$this->objectService->expects($this->once())->method('saveObject');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [
 				['op' => 'summonDaemon', 'schema' => 'caseType'],
 				['schema' => 'caseType', 'object' => ['title' => 'A case type']],
@@ -705,10 +709,22 @@ class GenericStoreInstallerTest extends TestCase {
 		]);
 		$this->objectService->expects($this->once())->method('saveObject');
 
-		$report = $this->installer->install($store, [
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [['schema' => 'caseType', 'object' => ['title' => 'A case type']]],
 		]);
 
 		$this->assertTrue($report['success']);
 	}
+
+	/**
+	 * The install plan for a store block and an optional target.
+	 *
+	 * @param StoreManifest $store  The declared store block.
+	 * @param string        $target The chosen install target, '' for none.
+	 *
+	 * @return StoreInstallPlan The plan the installer takes.
+	 */
+	private static function plan(StoreManifest $store, string $target=''): StoreInstallPlan {
+		return new StoreInstallPlan(store: $store, choice: new StoreInstallChoice(slug: 'an-item', target: $target));
+	}//end plan()
 }
