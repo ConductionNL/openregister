@@ -2590,3 +2590,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T14:56:19Z bb-1 run-end 18m reason:context-full stories:ConductionNL/openregister#22419,ConductionNL/openregister#22271 (corrects the earlier run-end line)
 2026-12-30T14:57:02Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T15:14:48Z bb-3 end ConductionNL/portaliq#5729 duplicate of PR #5733, nothing pushed; openregister#22340 review post was refused by auto mode, unclaimed
+- 2026-12-30T15:14:48Z bb-3 run-end 45m reason:other: review post refused by the safety check; coverage slices all taken; portaliq#5729 already built in PR #5733 stories:ConductionNL/portaliq#5729,ConductionNL/versioniq#1207
