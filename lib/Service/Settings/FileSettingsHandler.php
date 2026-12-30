@@ -247,7 +247,7 @@ class FileSettingsHandler implements
 	 *
 	 * @throws \RuntimeException If File Management settings retrieval fails.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
 	 */
 	#[\Override]
 	public function getFileSettingsOnly(): array {
@@ -390,7 +390,7 @@ class FileSettingsHandler implements
 	 *     batchSize: 10|mixed,
 	 *     dolphinApiEndpoint: ''|mixed, dolphinApiKey: ''|mixed}
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
 	 */
 	public function updateFileSettingsOnly(array $fileData): array {
 		try {

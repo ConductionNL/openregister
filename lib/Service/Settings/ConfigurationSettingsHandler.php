@@ -78,8 +78,8 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return bool True if multi-tenancy is enabled, false otherwise
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-3
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function isMultiTenancyEnabled(): bool {
 		$multitenancyConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'multitenancy', '');
@@ -129,7 +129,7 @@ class ConfigurationSettingsHandler {
 	 *     }
 	 * }
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getSettings(): array {
 		try {
@@ -354,7 +354,7 @@ class ConfigurationSettingsHandler {
 	 *     }
 	 * }
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function updateSettings(array $data): array {
 		// The BEFORE half of the announcement (D-6). Taken here rather than
@@ -524,8 +524,8 @@ class ConfigurationSettingsHandler {
 	 *     availableGroups: array<string, string>,
 	 *     availableUsers: array<string, string>}
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getRbacSettingsOnly(): array {
 		try {
@@ -554,8 +554,8 @@ class ConfigurationSettingsHandler {
 	 *     availableGroups: array<string, string>,
 	 *     availableUsers: array<string, string>}
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function updateRbacSettingsOnly(array $rbacData): array {
 		$beforeChange = $this->support->changeRecorder?->snapshot(keys: ['rbac']);
@@ -585,8 +585,8 @@ class ConfigurationSettingsHandler {
 	 *     auto_create_default_organisation: mixed|true
 	 * }}
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getOrganisationSettingsOnly(): array {
 		try {
@@ -612,8 +612,8 @@ class ConfigurationSettingsHandler {
 	 *     auto_create_default_organisation: mixed|true
 	 * }}
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function updateOrganisationSettingsOnly(array $organisationData): array {
 		$beforeChange = $this->support->changeRecorder?->snapshot(keys: ['organisation']);
@@ -634,8 +634,8 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return string|null Default organisation UUID or null if not set
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-3
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getDefaultOrganisationUuid(): ?string {
 		try {
@@ -655,8 +655,8 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return string|null Tenant ID (default user tenant) or null if not set
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-3
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getTenantId(): ?string {
 		try {
@@ -676,7 +676,7 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return string|null Organisation ID or null if not set
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getOrganisationId(): ?string {
 		return $this->getDefaultOrganisationUuid();
@@ -689,8 +689,8 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-3
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function setDefaultOrganisationUuid(?string $uuid): void {
 		try {
@@ -721,8 +721,8 @@ class ConfigurationSettingsHandler {
 	 *     defaultUserTenant: ''|mixed, defaultObjectTenant: ''|mixed,
 	 *     adminOverride: mixed|true}, availableTenants: array}
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getMultitenancySettingsOnly(): array {
 		try {
@@ -744,8 +744,8 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return array Updated multitenancy config with settings and available tenants.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-1
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function updateMultitenancySettingsOnly(array $multitenancyData): array {
 		$beforeChange = $this->support->changeRecorder?->snapshot(keys: ['multitenancy']);
@@ -789,8 +789,8 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @return array Version info with name, version, description, author, licence, timestamp, and date.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-2
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
 	public function getVersionInfoOnly(): array {
 		try {

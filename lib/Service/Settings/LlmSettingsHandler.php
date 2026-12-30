@@ -115,7 +115,7 @@ class LlmSettingsHandler {
 	 *
 	 * @throws \RuntimeException If LLM settings retrieval fails.
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function getLLMSettingsOnly(): array {
 		try {
@@ -166,7 +166,7 @@ class LlmSettingsHandler {
 	 *
 	 * @throws \RuntimeException If LLM settings update fails.
 	 *
-	 * @spec openspec/specs/settings-management/spec.md
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
 	public function updateLLMSettingsOnly(array $llmData): array {
 		try {
