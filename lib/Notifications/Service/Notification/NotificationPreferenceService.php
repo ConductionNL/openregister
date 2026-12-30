@@ -512,7 +512,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		$userId = $resolution->userId;
 		$groupIds = ($resolution->groupIds ?? $this->groupsOf(userId: $userId));
 
-		return (new PreferenceLayerStack(store: $this))->stack(lookup: $lookup, base: $winner, groupIds: $groupIds, userId: $userId);
+		return (new PreferenceLayerStack(store: $this, reader: ['userId' => $userId, 'groupIds' => $groupIds]))->stack(lookup: $lookup, base: $winner);
 	}//end resolve()
 
 	/**

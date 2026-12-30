@@ -162,6 +162,19 @@ final class EffectivePreferenceListing {
 			return [];
 		}
 
+		return $this->schemasOwnedBy(members: $members);
+	}//end memberOrganisationSchemas()
+
+	/**
+	 * Every schema, across tenants, that has no organisation or belongs to one of these.
+	 *
+	 * @param array<string, true> $members The member organisation uuids, as keys.
+	 *
+	 * @return array<int, Schema>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 */
+	private function schemasOwnedBy(array $members): array {
 		$extra = [];
 		foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
 			$organisation = trim((string)($schema->getOrganisation() ?? ''));
@@ -171,7 +184,7 @@ final class EffectivePreferenceListing {
 		}
 
 		return $extra;
-	}//end memberOrganisationSchemas()
+	}//end schemasOwnedBy()
 	/**
 	 * The identity a schema is de-duplicated on: its owning app and its slug (or id).
 	 *

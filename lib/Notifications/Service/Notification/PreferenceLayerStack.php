@@ -40,10 +40,12 @@ final class PreferenceLayerStack {
 	/**
 	 * Constructor.
 	 *
-	 * @param NotificationPreferencesInterface $store Reads the stored group defaults and user overrides.
+	 * @param NotificationPreferencesInterface                    $store  Reads the stored group defaults and user overrides.
+	 * @param array{userId: string, groupIds: array<int, string>} $reader The user and their group ids, in order.
 	 */
 	public function __construct(
 		private readonly NotificationPreferencesInterface $store,
+		private readonly array $reader,
 	) {
 	}//end __construct()
 
@@ -53,17 +55,15 @@ final class PreferenceLayerStack {
 	 *
 	 * @param PreferenceLookup $lookup What is looked up, in which scopes and channels.
 	 * @param array<string, mixed> $base The schema-default layer.
-	 * @param array<int, string> $groupIds The user's group ids, in order.
-	 * @param string $userId The user.
 	 *
 	 * @return array<string, mixed> The winning preference with its `layers` record.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
-	public function stack(PreferenceLookup $lookup, array $base, array $groupIds, string $userId): array {
-		$group = $this->firstGroupValue(lookup: $lookup, groupIds: $groupIds);
+	public function stack(PreferenceLookup $lookup, array $base): array {
+		$group = $this->firstGroupValue(lookup: $lookup, groupIds: $this->reader['groupIds']);
 
-		return $this->stackLayers(lookup: $lookup, layers: [$base, $group, $this->ownValue(lookup: $lookup, userId: $userId)]);
+		return $this->stackLayers(lookup: $lookup, layers: [$base, $group, $this->ownValue(lookup: $lookup, userId: $this->reader['userId'])]);
 	}//end stack()
 
 	/**

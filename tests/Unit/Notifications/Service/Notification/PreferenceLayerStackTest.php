@@ -48,7 +48,7 @@ class PreferenceLayerStackTest extends TestCase {
 	}
 
 	public function testNoStoredValueKeepsTheSchemaDefault(): void {
-		$result = (new PreferenceLayerStack(store: $this->store()))->stack(lookup: $this->lookup(), base: self::BASE, groupIds: ['team'], userId: 'anna');
+		$result = (new PreferenceLayerStack(store: $this->store(), reader: ['userId' => 'anna', 'groupIds' => ['team']]))->stack(lookup: $this->lookup(), base: self::BASE);
 
 		$this->assertTrue($result['enabled']);
 		$this->assertSame('schema-default', $result['source']);
@@ -58,7 +58,7 @@ class PreferenceLayerStackTest extends TestCase {
 	public function testTheUserValueWinsOverTheGroupDefault(): void {
 		$store = $this->store(overrides: ['anna|global' => ['enabled' => true]], groupDefaults: ['team|global' => ['enabled' => false, 'channels' => ['email']]]);
 
-		$result = (new PreferenceLayerStack(store: $store))->stack(lookup: $this->lookup(), base: self::BASE, groupIds: ['team'], userId: 'anna');
+		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => ['team']]))->stack(lookup: $this->lookup(), base: self::BASE);
 
 		$this->assertTrue($result['enabled']);
 		$this->assertSame(['email'], $result['channels']);
@@ -70,7 +70,7 @@ class PreferenceLayerStackTest extends TestCase {
 	public function testAScopedValueBeatsTheSamePartysGlobalOne(): void {
 		$store = $this->store(overrides: ['anna|global' => ['enabled' => true], 'anna|vergunningen' => ['enabled' => false]]);
 
-		$result = (new PreferenceLayerStack(store: $store))->stack(lookup: $this->lookup(scopes: ['vergunningen']), base: self::BASE, groupIds: [], userId: 'anna');
+		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => []]))->stack(lookup: $this->lookup(scopes: ['vergunningen']), base: self::BASE);
 
 		$this->assertFalse($result['enabled']);
 		$this->assertSame('vergunningen', $result['scope']);
@@ -79,7 +79,7 @@ class PreferenceLayerStackTest extends TestCase {
 	public function testTheFirstGroupWithAValueDecides(): void {
 		$store = $this->store(groupDefaults: ['second|global' => ['enabled' => false], 'third|global' => ['enabled' => true]]);
 
-		$result = (new PreferenceLayerStack(store: $store))->stack(lookup: $this->lookup(), base: self::BASE, groupIds: ['first', 'second', 'third'], userId: 'anna');
+		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => ['first', 'second', 'third']]))->stack(lookup: $this->lookup(), base: self::BASE);
 
 		$this->assertFalse($result['enabled']);
 		$this->assertSame('group-default', $result['source']);
@@ -89,7 +89,7 @@ class PreferenceLayerStackTest extends TestCase {
 	public function testAGroupScopedValueBeatsAnyGroupsGlobalValue(): void {
 		$store = $this->store(groupDefaults: ['first|global' => ['enabled' => true], 'second|vergunningen' => ['enabled' => false]]);
 
-		$result = (new PreferenceLayerStack(store: $store))->stack(lookup: $this->lookup(scopes: ['vergunningen']), base: self::BASE, groupIds: ['first', 'second'], userId: 'anna');
+		$result = (new PreferenceLayerStack(store: $store, reader: ['userId' => 'anna', 'groupIds' => ['first', 'second']]))->stack(lookup: $this->lookup(scopes: ['vergunningen']), base: self::BASE);
 
 		$this->assertFalse($result['enabled']);
 		$this->assertSame('vergunningen', $result['scope']);
