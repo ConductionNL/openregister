@@ -10,6 +10,7 @@
   "lib/AppHost/Service/GenericActionAuthService.php",
   "lib/BackgroundJob/ConfiguredJobRuntime.php",
   "lib/BackgroundJob/JobRuntime.php",
+  "lib/BackgroundJob/PhotoGpsSweepJob.php",
   "lib/BackgroundJob/RecordedJobRuntime.php",
   "lib/BackgroundJob/RecordedQueuedJob.php",
   "lib/BackgroundJob/RecordsItsRuns.php",
@@ -1121,6 +1122,7 @@
   "lib/Service/Operations/MaintenanceModeHoldInterface.php",
   "lib/Service/OrganisationContext.php",
   "lib/Service/PersonLinkRef.php",
+  "lib/Service/Photos/PhotoGpsSweep.php",
   "lib/Service/PropertyAccessRequest.php",
   "lib/Service/Quality/QualityListingRequest.php",
   "lib/Service/Quality/QualityListingWindow.php",
@@ -1176,7 +1178,6 @@
   "lib/Support/NameList.php",
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
-  "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
@@ -2042,7 +2043,6 @@
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
-  "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16337,

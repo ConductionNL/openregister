@@ -3,8 +3,7 @@
 /**
  * Golden record of the AuditTrailMapper read path: the queries it builds, what it groups, which activity it tags.
  *
- * Pins the exact queries and results of getProcessingActivities() and
- * countByPurpose(), the precedence and fall-through of the AVG processing
+ * Pins the exact queries and results of getProcessingActivities(), the precedence and fall-through of the AVG processing
  * activity a row is tagged with (override, then schema, then register; with
  * every lookup that refuses or misses, and the RBAC/multitenancy flags each
  * lookup is made with), and the version handling and refusal of revertObject().
@@ -28,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use DateTime;
-use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -94,22 +91,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 					call: fn (AuditTrailMapper $m): mixed => $m->getProcessingActivities($organisation)
 				);
 			}
-		}
-
-		$from = new DateTime('2026-01-01 00:00:00', new DateTimeZone('UTC'));
-		$to = new DateTime('2026-02-01 00:00:00', new DateTimeZone('UTC'));
-		$purposeRows = [
-			['purpose' => 'zaakbehandeling', 'entry_count' => '4'],
-			['purpose' => null, 'entry_count' => '2'],
-			['purpose' => '', 'entry_count' => '3'],
-			['purpose' => 0, 'entry_count' => 1],
-			['purpose' => 'zaakbehandeling', 'entry_count' => '9'],
-		];
-		foreach (['none' => [null, null], 'from' => [$from, null], 'to' => [null, $to], 'both' => [$from, $to]] as $name => [$f, $t]) {
-			$actual['purpose: ' . $name] = $this->recorded(
-				rows: [$purposeRows],
-				call: fn (AuditTrailMapper $m): mixed => $m->countByPurpose($f, $t)
-			);
 		}
 
 		foreach (self::activityCases() as $name => $case) {

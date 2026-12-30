@@ -18,16 +18,16 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Support;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Support\RouteTemplateSource;
+use OCA\OpenRegister\Service\Object\RouteTemplateSource;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Support\RouteTemplateSource
+ * @covers \OCA\OpenRegister\Service\Object\RouteTemplateSource
  */
 class RouteTemplateSourceTest extends TestCase {
 	/**
