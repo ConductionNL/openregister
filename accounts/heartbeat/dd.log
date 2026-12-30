@@ -2963,3 +2963,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T03:05:23Z dd-3 run-end 37m reason:other: 45 minutes used stories:ConductionNL/integriq#5687,ConductionNL/portaliq#5264,ConductionNL/portaliq#5928
 2026-12-30T03:08:10Z dd-3 end ConductionNL/portaliq#5928 PR portaliq#5930 (Mappen counts papers; Alles 11 = table 11 on the stack)
 - 2026-12-30T03:08:10Z dd-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/integriq#5687,ConductionNL/portaliq#5264,ConductionNL/portaliq#5928
+2026-12-30T03:14:22Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
