@@ -688,5 +688,22 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T03:08:58Z ag-6 end ConductionNL/launchpad#5233,ConductionNL/stackiq#3676 resolved promotion conflicts, posted FIXED; approvals for learniq#4258 and portaliq#5926 refused by auto mode, claims released
 - 2026-12-30T03:08:58Z ag-6 run-end 16m reason:other: auto mode refused the APPROVE post on two promotion PRs stories:ConductionNL/launchpad#5233,ConductionNL/stackiq#3676
 2026-12-30T03:04:17Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:44:33Z ag-7 end ConductionNL/shillinq#4946 built in shillinq#5063 (levy posting gets journalEntryId), ready for review
+2026-12-30T03:44:33Z ag-7 end ConductionNL/workspace-demo#405 app menu opens on OpHeader (branch feature/405/northwind-app-menu, run 52669086052); header parts then drop out through compdiff covered(), progress comment posted, claim kept
+2026-12-30T03:44:33Z ag-7 end ConductionNL/shillinq#4222 slice PR shillinq#5064 (levy scenario marker); review: portaliq#5930 approved; pipelinq#6373 newman fix pushed (891ea39), review post refused and unclaimed; openregister#21200 and #20988 set to in-review
+- 2026-12-30T03:44:33Z ag-7 run-end 38m reason:other: review queue empty for this login, story progress saved stories:ConductionNL/shillinq#4946,ConductionNL/workspace-demo#405,ConductionNL/shillinq#4222
 2026-12-30T03:09:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:21:58Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:29:00Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:05:26Z ag-2 end ConductionNL/keepiq#2458 slice RequestedFields (keepiq#3043); openregister#17037 slices RdfTerm, PropertyShape, BrowseQuery (#22035, #22036, #22037); reviews approved: openregister#22025, #22029, #22030, buildiq#2902, filinq#3462, thematiq#4185; closed decidiq#3497 (promotion green)
+- 2026-12-30T04:05:26Z ag-2 run-end 39m reason:story-done-next-taken stories:keepiq#2458,openregister#17037,decidiq#3497 (a review post on shillinq#5057 was refused by auto mode; it was unclaimed, not retried)
+2026-12-30T03:36:59Z ag-3 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:12:55Z ag-3 end reviews: filinq#3462 learniq#4258 stackiq#3680 learniq#4275 shillinq#5034 keepiq#3045 keepiq#3047 opencatalogi#4166 approved
+- 2026-12-30T04:12:55Z ag-3 run-end 36m reason:other: review queue emptied for what I could claim (siblings took the rest; ag-5's handed-back openregister#22002 is not mine to accept for 2h); no story built stories:none
+2026-12-30T03:42:11Z ag-8 end ConductionNL/integriq#5915 FIXED (restored ExecutionTracesController coupling baseline entry, d60765bc); approved openregister#22016, openregister#22018, learniq#4267, stackiq#3678, pipelinq#6564; planninq#1922 PR #2010 opened; openregister#20247 conflict merged (2062d461), review in progress, all lib read
+- 2026-12-30T03:42:11Z ag-8 run-end 40m reason:other: review of openregister#20247 continues next run (tests and docs left) stories:ConductionNL/planninq#1922,ConductionNL/openregister#20247
+2026-12-30T03:44:05Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:07:37Z ag-4 run-end 24m reason:other: no budget stop; ran the ladder to a stop at about 24 minutes (handed-back PR belongs to ag-5, integriq#5654 promotion review too large for the time left) stories:ConductionNL/planninq#1741,ConductionNL/dossiq#10857
+2026-12-30T04:04:02Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

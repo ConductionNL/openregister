@@ -1427,14 +1427,34 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T03:00:42Z jc-1 end ConductionNL/openregister#21767 PR #22000 merges main into feature/refactoring (generated files regenerated); also approved buildiq#2901 promotion, openregister#21985/#21986, opencatalogi#4075, CHANGES opencatalogi#4079; closed integriq#5588
 - 2026-12-30T03:00:42Z jc-1 run-end ~48m reason:other: ladder worked to the end, remaining queue items were claimed by siblings or not green stories:ConductionNL/learniq#3964,ConductionNL/openregister#21767,ConductionNL/integriq#5588
 2026-12-30T02:47:30Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:56:06Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:35:25Z jc-5 end ConductionNL/filinq#3459,ConductionNL/portaliq#5932 opened PRs into feature/refactoring to green the filinq and portaliq promotions (phpmd/phpstan/psalm, openapi, duplicate actions key); no review posted (promotion checks pending or red)
+- 2026-12-30T03:35:25Z jc-5 run-end 41m reason:other: review claims mostly held by siblings, promotions still running checks stories:none
 2026-12-30T02:59:45Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:36:34Z jc-6 end ConductionNL/filinq#3458,larpinq#1677,keepiq#3040 promotion reds fixed and handed back (FIXED); approved integriq#5923,#5927, openregister#22013, thematiq#4193, learniq#4266; closed shillinq#4691 (already merged)
+- 2026-12-30T03:36:34Z jc-6 run-end 46m reason:other: ladder ran dry (remaining reviews held by siblings; story 22015 held by jc-7; one FIXED post on shillinq#4927 refused by the safety check, review released) stories:ConductionNL/shillinq#4691
 2026-12-30T03:04:52Z jc-1 end ConductionNL/thematiq#4186,#4187 approved
 - 2026-12-30T03:04:52Z jc-1 run-end 40m reason:other: review queue and ladder worked; the rest was claimed by siblings or not yet green (earlier run-end line of this run said ~48m, the real time was 40m) stories:ConductionNL/learniq#3964,ConductionNL/openregister#21767,ConductionNL/integriq#5588
 - 2026-12-30T03:06:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:40:26Z jc-7 end ConductionNL/openregister#22015 fix PR #22028 (tests baseline pruned and completed; follow-up #22027 for 64 post-rule files)
+- 2026-12-30T03:40:26Z jc-7 end promotions: gate/phpmd fix PRs humaniq#2121, learniq#4265, keepiq#3042 (TeamFolderQueryService left, plan on keepiq#3040); reviews integriq#5919 #5918 planninq#2010 filinq#3461 approved
+- 2026-12-30T03:40:26Z jc-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#22015,ConductionNL/openregister#22027
 2026-12-30T03:13:34Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:45:58Z jc-8 end ConductionNL/stackiq#3676 promotion reviewed CHANGES (new psalm, phpmd, phpunit reds); fixes in stackiq#3678 #3679 #3680 #3681 into feature/refactoring
 2026-12-30T03:24:35Z jc-4 end ConductionNL/keepiq#2459 slice gradeOnTeamFolder PR #3041; conflicts fixed on learniq#4258, portaliq#5926, integriq#5915 (FIXED); phpcs fix opencatalogi#4167; approved thematiq#4192 #4194, dossiq#10998, portaliq#5929, humaniq#2120, integriq#5921
 - 2026-12-30T03:24:35Z jc-4 run-end 37m reason:other: review queue drained or held by siblings; promotions red on gate 122/psalm/phpmd need refactor stories stories:ConductionNL/keepiq#2459,ConductionNL/opencatalogi#4166,ConductionNL/learniq#4258,ConductionNL/portaliq#5926,ConductionNL/integriq#5915
 2026-12-30T03:25:31Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:35:46Z jc-1 run-end 20m reason:other: reviews approved openregister#22018 #22020; shillinq#4927 conflict fixed on branch (7b67202a) but the FIXED post was refused by auto mode, claim released; no story built stories:ConductionNL/shillinq#4927
 2026-12-30T03:31:44Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:05:07Z jc-2 end portaliq#5796 config already on main; only the signed-in render check and archive remain (no stack data in sandbox), claim released, progress comment posted
+- 2026-12-30T04:05:07Z jc-2 reviews: openregister#22030 APPROVE, shillinq#5064 APPROVE, learniq#4274 APPROVE, portaliq#5930 APPROVE, opencatalogi#4168 FIXED (registry assign), filinq#3463 FIXED (l10n key), buildiq#2902 CHANGES (conflict, superseded on stream)
+- 2026-12-30T04:05:07Z jc-2 run-end 37m reason:other: reviews done, remaining queue held by siblings or promotions not green stories:ConductionNL/portaliq#5796
+2026-12-30T03:39:19Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:49:30Z jc-8 run-end 39m reason:other: promotion fixes done, next queue items too large or taken for the minutes left stories:ConductionNL/stackiq#3676
+- 2026-12-30T03:46:10Z jc-4 start
+  pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:56:25Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:14:05Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

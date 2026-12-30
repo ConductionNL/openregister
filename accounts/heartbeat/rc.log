@@ -2203,6 +2203,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T03:29:26Z rc-5 end ConductionNL/openregister#22002 approved, with larpinq#1677, integriq#5915, learniq#4259, learniq#4261, openregister#22010, #22011, #22016 and stackiq#3677; shillinq#5057 review post refused by the safety check and released
 - 2026-12-30T03:29:26Z rc-5 run-end 37m reason:other: auto mode refused the review post on shillinq#5057 (155-file PR read in part through filters, composer.lock unread); claim released, stories:none
 - 2026-12-30T03:03:54Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:42:26Z rc-6 end 14 reviews posted (13 approvals, 1 conflict fix on openregister#19254)
+- 2026-12-30T03:42:26Z rc-6 run-end 39m reason:other: free review items taken, the rest held by sibling workers or conflicts needing the author stories:none
 2026-12-30T03:09:47Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:09:47Z rc-7 budget-stop n/a/99
 - 2026-12-30T03:09:47Z rc-7 run-end 1m reason:other: budget-stop week 99% stories:
@@ -2212,3 +2214,16 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T03:28:41Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:28:41Z rc-1 budget-stop n/a/99
 - 2026-12-30T03:28:41Z rc-1 run-end 1m reason:other: budget-stop, week at 99% (USAGE.md 03:07Z) stories:none
+2026-12-30T03:34:44Z rc-2 budget-stop n/a/99
+- 2026-12-30T03:34:44Z rc-2 run-end 1m reason:other: budget-stop, week at 99% (USAGE.md 03:07Z) stories:none
+- 2026-12-30T03:50:20Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:50:28Z rc-4 budget-stop n/a/99
+- 2026-12-30T03:50:28Z rc-4 run-end 6m reason:other: budget-stop, week 99% (>=98%) stories:none
+2026-12-30T03:55:26Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:03:16Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:10:31Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:10:31Z rc-7 budget-stop n/a/99
+- 2026-12-30T04:10:31Z rc-7 run-end 2m reason:other: budget-stop week 99% stories:
