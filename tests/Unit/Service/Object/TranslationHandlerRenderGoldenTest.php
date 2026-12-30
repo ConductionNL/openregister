@@ -22,19 +22,20 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the language chain (resolved, register languages, register default), the any-variant fallback and the fallback flag.
- *
- * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
- * @uses   \OCA\OpenRegister\Service\Object\LanguageKeyedMap
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
 class TranslationHandlerRenderGoldenTest extends TestCase {
 
 	/**
