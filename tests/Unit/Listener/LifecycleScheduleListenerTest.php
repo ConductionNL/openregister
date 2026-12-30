@@ -149,4 +149,33 @@ class LifecycleScheduleListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectUpdatedEvent($this->object(), null));
 	}//end testAFailureIsLoggedAndNeverReachesTheWrite()
+
+	public function testASchemaIsReadOncePerBulkWrite(): void {
+		$this->schemas = $this->createMock(SchemaMapperInterface::class);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
+		$this->schemas->expects(self::once())->method('find')->willReturn($schema);
+		$this->reconciler->expects(self::never())->method('reconcile');
+		$listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
+
+		$listener->handle(new ObjectCreatedEvent($this->object()));
+		$listener->handle(new ObjectCreatedEvent($this->object()));
+		$listener->handle(new ObjectUpdatedEvent($this->object(), null));
+	}//end testASchemaIsReadOncePerBulkWrite()
+
+	public function testACachedLifecycleStillReconcilesEveryWrite(): void {
+		$annotation = ['field' => 'status', 'transitions' => []];
+		$this->schemas = $this->createMock(SchemaMapperInterface::class);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
+		$schema->setProperties(['bookingClosesAt' => ['type' => 'string']]);
+		$this->schemas->expects(self::once())->method('find')->willReturn($schema);
+		$this->reconciler->expects(self::exactly(2))
+			->method('reconcile')
+			->with(self::callback(static fn (LifecycleScheduleWrite $write): bool => $write->annotation === $annotation && $write->properties === ['bookingClosesAt' => ['type' => 'string']]));
+		$listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
+
+		$listener->handle(new ObjectCreatedEvent($this->object()));
+		$listener->handle(new ObjectUpdatedEvent($this->object(), null));
+	}//end testACachedLifecycleStillReconcilesEveryWrite()
 }//end class

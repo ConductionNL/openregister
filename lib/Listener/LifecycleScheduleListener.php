@@ -48,6 +48,18 @@ use Throwable;
 class LifecycleScheduleListener implements IEventListener {
 
 	/**
+	 * Seconds a schema's lifecycle declaration is remembered, so a bulk write reads each schema once.
+	 */
+	private const SCHEMA_TTL = 60;
+
+	/**
+	 * The lifecycle declaration per schema reference: its annotation (null when it declares none), its properties and when it was read.
+	 *
+	 * @var array<string, array{annotation: array<string, mixed>|null, properties: array<string, mixed>, readAt: int}>
+	 */
+	private array $declarations = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface       $schemaMapper Reads the object's schema.
@@ -141,12 +153,40 @@ class LifecycleScheduleListener implements IEventListener {
 			return null;
 		}
 
-		$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false) {
+		$declaration = $this->declarationOf(schemaRef: $schemaRef);
+		if ($declaration['annotation'] === null) {
 			return null;
 		}
 
-		return new LifecycleScheduleWrite(object: $object, annotation: $annotation, properties: $schema->getProperties(), now: new DateTimeImmutable());
+		return new LifecycleScheduleWrite(object: $object, annotation: $declaration['annotation'], properties: $declaration['properties'], now: new DateTimeImmutable());
 	}//end writeOf()
+
+	/**
+	 * The schema's lifecycle declaration, read once per minute.
+	 *
+	 * A schema changed within that minute is picked up by the next one; a write never waits on a stale read longer.
+	 *
+	 * @param string $schemaRef The schema reference of the object.
+	 *
+	 * @return array{annotation: array<string, mixed>|null, properties: array<string, mixed>, readAt: int} The declaration.
+	 */
+	private function declarationOf(string $schemaRef): array {
+		$now = time();
+		$known = ($this->declarations[$schemaRef] ?? null);
+		if ($known !== null && ($now - $known['readAt']) < self::SCHEMA_TTL) {
+			return $known;
+		}
+
+		$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
+		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		$hasAnnotation = is_array($annotation);
+
+		$this->declarations[$schemaRef] = [
+			'annotation' => ($hasAnnotation === true) ? $annotation : null,
+			'properties' => ($hasAnnotation === true) ? ($schema->getProperties() ?? []) : [],
+			'readAt'     => $now,
+		];
+
+		return $this->declarations[$schemaRef];
+	}//end declarationOf()
 }//end class
