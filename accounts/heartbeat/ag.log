@@ -744,3 +744,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:50:30Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:18:44Z ag-5 end ConductionNL/openregister#17037 five coverage slices opened (PRs 22119, 22121, 22122, 22123 and one more); reviewed openregister#22076 and hermiq#3048 (APPROVE)
+- 2026-12-30T06:18:44Z ag-5 run-end 35m reason:other: review queue and promotion check slow; run cut at the time cap stories:ConductionNL/openregister#17037
