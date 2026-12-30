@@ -393,13 +393,27 @@ final class LeanBoot {
 			self::runController(route: $route);
 		} catch (\Throwable $exception) {
 			// The same last resort as Nextcloud's index.php: log and answer 500 without leaking the exception.
-			self::container()->get(\Psr\Log\LoggerInterface::class)->error(
-				$exception->getMessage(),
-				['app' => 'openregister', 'exception' => $exception]
-			);
+			self::logException(container: self::container(), exception: $exception);
 			http_response_code(500);
 		}
 	}//end dispatch()
+
+	/**
+	 * Log an exception the lean path could not answer, through the container's logger.
+	 *
+	 * @param ContainerInterface $container The server container.
+	 * @param \Throwable         $exception The exception, logged with its message and as context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function logException(ContainerInterface $container, \Throwable $exception): void {
+		$container->get(\Psr\Log\LoggerInterface::class)->error(
+			$exception->getMessage(),
+			['app' => 'openregister', 'exception' => $exception]
+		);
+	}//end logException()
 
 	/**
 	 * The controller action through `App::main`, with the request's decoding error raised first.
