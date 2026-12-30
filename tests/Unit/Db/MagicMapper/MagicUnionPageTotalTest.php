@@ -17,7 +17,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.1
+ * @spec openspec/specs/upgrade-performance/spec.md
  */
 
 declare(strict_types=1);

@@ -127,7 +127,7 @@ describe('FlowConfiguration', () => {
 		expect(button.text()).toBe('Saving…')
 	})
 
-	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
+	// @spec openspec/specs/admin-settings/spec.md (1.5)
 	it('is a settings section card titled Flows, like every other section of its tab', async () => {
 		const wrapper = await mountIt()
 		const card = wrapper.findComponent(SettingsSection)

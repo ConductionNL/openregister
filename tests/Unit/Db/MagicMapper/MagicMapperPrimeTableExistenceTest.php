@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+ * @spec openspec/specs/upgrade-performance/spec.md
  */
 
 declare(strict_types=1);

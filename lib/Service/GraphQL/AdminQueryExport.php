@@ -69,6 +69,17 @@ class AdminQueryExport {
 			throw new NoTabularResultException(message: 'The result has no list to download. A download needs a query that returns a list of records.');
 		}
 
+		return $this->flatTable(rows: $rows);
+	}//end tableOf()
+
+	/**
+	 * Flatten every row and collect the column paths, in the order they first appear.
+	 *
+	 * @param list<mixed> $rows The list of records.
+	 *
+	 * @return array{columns: list<string>, rows: list<array<string, mixed>>} The table.
+	 */
+	private function flatTable(array $rows): array {
 		$flatRows = [];
 		$columns = [];
 		foreach ($rows as $row) {
@@ -80,7 +91,7 @@ class AdminQueryExport {
 		}
 
 		return ['columns' => array_keys($columns), 'rows' => $flatRows];
-	}//end tableOf()
+	}//end flatTable()
 
 	/**
 	 * Render a table as CSV: a byte order mark, a header row of the columns,
@@ -238,6 +249,18 @@ class AdminQueryExport {
 			return [$prefix => (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)];
 		}
 
+		return $this->flattenObject(value: $value, prefix: $prefix);
+	}//end flatten()
+
+	/**
+	 * Flatten an object (a map) to `path => scalar`, one key at a time.
+	 *
+	 * @param array<array-key, mixed> $value  The object.
+	 * @param string                  $prefix The dotted path so far.
+	 *
+	 * @return array<string, mixed> The flattened object.
+	 */
+	private function flattenObject(array $value, string $prefix): array {
 		$flat = [];
 		foreach ($value as $key => $nested) {
 			$path = $prefix . '.' . $key;
@@ -249,5 +272,5 @@ class AdminQueryExport {
 		}
 
 		return $flat;
-	}//end flatten()
+	}//end flattenObject()
 }//end class
