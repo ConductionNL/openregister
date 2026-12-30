@@ -1748,13 +1748,21 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T21:17:30Z cb-5 run-end 28m reason:other: tool-limit, no screenshots or lint yet; PR drafted stories:ConductionNL/nextcloud-vue#3859,ConductionNL/pipelinq#6699(review)
 2026-12-30T21:13:51Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:27:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:39:57Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:15:31Z cb-1 end reviews: humaniq#2202 buildiq#2932 learniq#4404 launchpad#5321 opencatalogi#4203 pipelinq#6696 openregister#22702 thematiq#4361 thematiq#4369 openregister#22748 openregister#22755 approved; opened launchpad#5323 (UsesClass fix for promotion launchpad#5320)
+- 2026-12-30T22:15:31Z cb-1 run-end 42m reason:other: queue empty after reviews, no ready story taken stories:none
 2026-12-30T22:08:33Z cb-8 end reviews: FIXED openregister#20879 (version bump, phpmd and phpcs-baseline renames), FIXED nextcloud-vue#3845 (file-pair reads objectData), FIXED opencatalogi#4203 (conflict), APPROVE thematiq#4361 #4365 #4366 #4372, learniq#4405, openregister#21823 #22749
 - 2026-12-30T22:08:33Z cb-8 run-end 44m reason:other: time used, review queue worked down stories:ConductionNL/openregister#20879,ConductionNL/nextcloud-vue#3845,ConductionNL/opencatalogi#4203,ConductionNL/opencatalogi#4124
 2026-12-30T21:51:34Z cb-6 end ConductionNL/openregister#22279 slice NullFilter, PR #22739 into feature/test-coverage; reviewed openregister#22732, planninq#2047, openregister#22741, openregister#22745 (all approved); resolved the merge conflict on openregister#20879 (not reviewed); released portaliq#5788 (needs the demo stack)
 - 2026-12-30T21:51:34Z cb-6 run-end 38m reason:other: ladder worked to the end of useful items, no further buildable slice found in the time left stories:ConductionNL/openregister#22279,ConductionNL/portaliq#5788
 2026-12-30T21:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:26:15Z cb-2 end ConductionNL/integriq#5159 5 coverage slices (PRs 6023-6027); reviews: opencatalogi#4203 approve, keepiq#3153 conflict fixed, openregister#22753/22759/22762 approve
+- 2026-12-30T22:26:15Z cb-2 run-end 41m reason:other: ladder worked to the 45-minute mark, remaining review-queue items were claimed by siblings stories:ConductionNL/integriq#5159
 2026-12-30T21:51:31Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:34:15Z cb-3 end ConductionNL/openregister#22279 PR #22750 (cache hit never reads the table); ConductionNL/openregister#22275 PR #22756 (BAG format excludes); 7 reviews approved: openregister#22751 #22754 #22757 #22760 #22766 #22771 #22772, keepiq#3159 #3162; shillinq#5115 checked, nothing built
+- 2026-12-30T22:34:15Z cb-3 run-end 45m reason:other: review queue emptied, coverage and perf stories checked or saturated stories:ConductionNL/openregister#22279,ConductionNL/openregister#22275
 2026-12-30T21:59:24Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:13:12Z cb-4 end ConductionNL/dossiq#11019 findings posted, claim released, no code
 - 2026-12-30T22:13:12Z cb-4 run-end 20m reason:other: review posts refused by auto mode; stories:ConductionNL/dossiq#11019
@@ -1762,3 +1770,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T22:13:58Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:38:04Z cb-6 end ConductionNL/integriq#5159 7 slice PRs into feature/test-coverage (#6028-#6034), uncovered 181->174 once merged
 - 2026-12-30T22:38:04Z cb-6 run-end 27m reason:other: remaining coverage scenarios in my picks are not built in code (listed on the story); no ready story left that fits stories:ConductionNL/integriq#5159
+2026-12-30T22:20:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:27:38Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:37:30Z cb-8 end ConductionNL/shillinq#4303 OpenSpec change and financial-dashboard template pushed (feature/4303/financial-dashboard-report-template c449452f); engine gaps opened as openregister#22781 and #22782; portaliq#5788 released (needs the demo stack)
+- 2026-12-30T22:37:30Z cb-8 run-end 38m reason:other: started the parity test slice too late to install composer and run it; claim kept, progress comment posted stories:ConductionNL/shillinq#4303,ConductionNL/portaliq#5788
+2026-12-30T22:38:00Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
