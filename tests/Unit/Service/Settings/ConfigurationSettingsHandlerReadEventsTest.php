@@ -37,18 +37,19 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler
- * @covers \OCA\OpenRegister\Service\Audit\ReadEventVisibility
- * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
- * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
- * @uses   \OCA\OpenRegister\Service\Audit\StoredGroupIds
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadEventVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\StoredGroupIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditSettings::class)]
 class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 
 	/**

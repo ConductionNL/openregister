@@ -17,6 +17,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -24,17 +26,16 @@ use RuntimeException;
 /**
  * An app provider's invocation is recorded as the built-in providers record
  * theirs: the key-sorted argument digest, a summary, and nothing raw.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
- * @uses \OCA\OpenRegister\Db\AuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class ToolInvocationRecorderTest extends TestCase
 {
 

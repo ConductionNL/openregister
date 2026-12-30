@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -26,6 +26,7 @@
  *
  * @e2e openspec/specs/edepot-bagit-output/spec.md#connection-configured-for-bagit-produces-a-valid-bag
  */
+
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'

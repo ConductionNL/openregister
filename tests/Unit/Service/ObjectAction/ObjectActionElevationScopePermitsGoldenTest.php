@@ -21,16 +21,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 use OCA\OpenRegister\Service\ObjectAction\ActionElevation;
 use OCA\OpenRegister\Service\ObjectAction\ElevatedWrite;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * permits(): allowed and refused writes, and the attribution an allowed one leaves.
- *
- * @covers \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses \OCA\OpenRegister\Service\ObjectAction\ActionElevation
- * @uses \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ActionElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
 class ObjectActionElevationScopePermitsGoldenTest extends TestCase {
 
 	/**

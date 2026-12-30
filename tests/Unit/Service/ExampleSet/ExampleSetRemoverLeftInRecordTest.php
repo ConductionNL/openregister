@@ -37,20 +37,20 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject::class)]
 class ExampleSetRemoverLeftInRecordTest extends TestCase {
 
 	private ExampleSetRegisters&MockObject $registers;

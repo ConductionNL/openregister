@@ -36,8 +36,6 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Pins the exact refusal payloads and log lines, not only the error code.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierListener
  */
 class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 

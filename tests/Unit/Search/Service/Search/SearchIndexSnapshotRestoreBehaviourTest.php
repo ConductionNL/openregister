@@ -25,14 +25,14 @@ use OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance;
 use OCA\OpenRegister\Search\Service\Search\SearchIndexPass;
 use OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore
- * @uses   \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexPass::class)]
 class SearchIndexSnapshotRestoreBehaviourTest extends TestCase
 {
     private string $path;

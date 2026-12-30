@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Rbac\HierarchyDescender;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectShareReader;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,13 +37,10 @@ use RuntimeException;
 /**
  * An unresolvable hierarchy is a warning for the panel and a refusal for the complete
  * reading; an unreadable ancestor is skipped.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\InheritedGrantLister
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\InheritedGrantLister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 class InheritedGrantListerFailureTest extends TestCase {
 
 	/**

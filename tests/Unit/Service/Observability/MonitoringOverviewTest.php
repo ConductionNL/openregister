@@ -38,16 +38,16 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\MonitoringOverview
- * @covers \OCA\OpenRegister\Controller\MonitoringController
- * @covers \OCA\OpenRegister\Service\Observability\MonitoringTotals
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringOverview::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\MonitoringController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringTotals::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class MonitoringOverviewTest extends TestCase {
 
 	/**

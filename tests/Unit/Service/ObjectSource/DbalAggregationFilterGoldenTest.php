@@ -31,26 +31,26 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregation
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregationQuery
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalColumnCriterion
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalFromClause
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalColumnCriterion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalFromClause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
 final class DbalAggregationFilterGoldenTest extends TestCase {
 
 	/**

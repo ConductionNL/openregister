@@ -17,23 +17,23 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStoreMove
- * @uses \OCA\OpenRegister\Service\File\DocumentMoveOutcome
- * @uses \OCA\OpenRegister\Service\File\DocumentStore
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMovePlatform
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
- * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
- * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
- * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStoreMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMovePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DocumentStoreMoveRecreateSharesTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

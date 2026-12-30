@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 
 use OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport::class)]
 class FailedRowExportBooleansTest extends TestCase {
 
 	/**

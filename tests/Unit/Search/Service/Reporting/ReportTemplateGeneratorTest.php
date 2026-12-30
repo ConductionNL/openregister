@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -198,6 +199,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('2026-01-01/2026-03-31', $report['widgets'][1]['widget']['subtitle']);
 		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
 	}//end testAPreviousPeriodSectionIsFollowedByTheQuarterBefore()
+
+	/**
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 *
+	 * @return void
+	 */
+	public function testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut(): void {
+		$template = $this->template();
+		$template['sections'] = [[
+			'key' => 'stopped', 'title' => 'Stopped', 'type' => 'grouped', 'groupBy' => 'synchronization',
+			'compareWithPreviousPeriod' => true, 'missingFromPeriod' => true,
+		]];
+		$groups = static function (AggregationQuery $query): array {
+			if (($query->filter['publicationDate']['gte'] ?? null) === '2026-01-01') {
+				return [['key' => 'A', 'value' => 12], ['key' => 'B', 'value' => 20]];
+			}
+
+			return [['key' => 'B', 'value' => 24]];
+		};
+		$rendered = $this->generator($groups)->generate($template, new ReportPeriod('2026-04-01', '2026-06-30'), 'pdf');
+		$report   = json_decode($rendered['bytes'], true);
+
+		$this->assertCount(1, $report['widgets']);
+		$this->assertSame([['key' => 'A', 'value' => 12]], $report['widgets'][0]['data']['groups']);
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
+	}//end testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut()
 
 	/**
 	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
@@ -528,6 +555,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 			$this->assertStringContainsString('Per-object values', $e->getMessage());
 		}
 	}//end testAHistogramIsASectionTypeTheTemplateAccepts()
+
+	/**
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	public function testAMalformedHistogramIsRefusedBeforeAnythingIsRead(): void {
+		$malformed = [
+			'descending buckets' => [['field' => 'doorlooptijd', 'buckets' => [30, 7]], 'ascending numbers'],
+			'text buckets' => [['field' => 'doorlooptijd', 'buckets' => ['7']], 'ascending numbers'],
+			'no buckets' => [['field' => 'doorlooptijd'], 'ascending numbers'],
+			'no field or dates' => [['buckets' => [7, 30]], 'Name a `field`'],
+			'dates without earlier' => [['dates' => ['later' => 'TODAY'], 'buckets' => [7]], 'Name a `field`'],
+		];
+
+		foreach ($malformed as $case => [$section, $message]) {
+			$template = $this->template();
+			$template['sections'] = [['key' => 'age', 'type' => 'histogram'] + $section];
+			try {
+				$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+				$this->fail(sprintf('%s is refused', $case));
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString($message, $e->getMessage(), $case);
+			}
+		}
+
+		$this->assertSame([], $this->runs, 'nothing is read');
+	}//end testAMalformedHistogramIsRefusedBeforeAnythingIsRead()
 
 	/**
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail

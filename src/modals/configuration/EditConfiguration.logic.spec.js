@@ -1,4 +1,4 @@
-/**
+/*!
  * The configuration modal's form logic: each field writes the configuration
  * item (creating it when absent), linked entities are stored by numeric id,
  * an existing configuration fills the selections, and saving closes the
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditConfiguration from './EditConfiguration.vue'
 
 jest.mock('../../store/store.js', () => ({

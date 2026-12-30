@@ -20,13 +20,13 @@ use OCA\OpenRegister\Migration\Version1Date20261113140100;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Both columns are added, the classification is indexed, and an instance that already has them is left alone.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113140100
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113140100::class)]
 class Version1Date20261113140100Test extends TestCase {
 	use SchemaTableMockTrait;
 

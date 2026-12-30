@@ -28,19 +28,19 @@ use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\UniqueHintWarnings
- * @covers \OCA\OpenRegister\Service\Sync\HarvestedRecord
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowSubquery
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCheck
- * @covers \OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey
- * @uses \OCA\OpenRegister\Db\SyncRecord
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\UniqueHintWarnings::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestedRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
 final class CollectorObjectsTest extends TestCase {
 
 	public function testUniqueHintWarningsAreDrainedOnce(): void {

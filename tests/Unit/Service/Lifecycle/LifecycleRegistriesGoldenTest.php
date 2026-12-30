@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry;
 use OCP\IServerContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,12 +48,12 @@ use Throwable;
  * the resolved service, or the refusal's class and message, plus every
  * logged error and every container lookup. The expected transcripts were
  * recorded from the code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry
- * @uses \OCA\OpenRegister\Service\Lifecycle\ContainerLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ContainerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\Action\SetFieldsAction::class)]
 class LifecycleRegistriesGoldenTest extends TestCase {
 
 	/**

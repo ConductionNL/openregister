@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-/**
+/*!
  * The script Nextcloud loads on every page does not load axios at boot.
  *
  * WHY THIS EXISTS. On 21 Dec 2026 `openregister-integration-global.js` had

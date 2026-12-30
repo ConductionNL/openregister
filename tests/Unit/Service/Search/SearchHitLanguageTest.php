@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\SearchHitLanguage;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchHitLanguage
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 final class SearchHitLanguageTest extends TestCase {
 
 	/**

@@ -51,32 +51,38 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Who may replace an object's own deny list, and what the endpoint answers.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectSharingController
- * @uses \OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectDenyWriter
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
- * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectSharingController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectDenyWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingContext::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingGranter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingReads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingStores::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingWrites::class)]
 final class ObjectSharingControllerDenyTest extends TestCase {
 
 	private const UUID = '11111111-1111-4111-8111-111111111111';

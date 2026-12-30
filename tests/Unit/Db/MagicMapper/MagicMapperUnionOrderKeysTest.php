@@ -27,20 +27,21 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch::class)]
 class MagicMapperUnionOrderKeysTest extends TestCase {
 	private function call(string $method, array $args): mixed {
 		$mapper = (new ReflectionClass(MagicMapper::class))->newInstanceWithoutConstructor();

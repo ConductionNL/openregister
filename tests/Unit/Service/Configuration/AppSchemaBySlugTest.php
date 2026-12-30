@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/schema-import/spec.md
  */
 #[CoversClass(AppSchemaBySlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class AppSchemaBySlugTest extends TestCase
 {
 

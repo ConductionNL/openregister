@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 #[CoversClass(TransparencyReportAnswers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest::class)]
 final class TransparencyReportAnswersTest extends TestCase {
 	/**
 	 * The report service.

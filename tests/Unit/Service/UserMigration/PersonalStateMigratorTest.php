@@ -38,6 +38,8 @@ use OCP\IUser;
 use OCP\UserMigration\IExportDestination;
 use OCP\UserMigration\IImportSource;
 use OCP\UserMigration\UserMigrationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -45,18 +47,18 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * REQ-PUM-001 and REQ-PUM-002.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
- * @covers \OCA\OpenRegister\Service\UserMigration\ImportReport
- * @covers \OCA\OpenRegister\Service\UserMigration\ImportTarget
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateStores
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Service\PersonalViews
- * @uses \OCA\OpenRegister\Db\CalendarFeedToken
- * @uses \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
- * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateExport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\ImportReport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\ImportTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\PersonalViews::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarFeedToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PreferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateRestore::class)]
 final class PersonalStateMigratorTest extends TestCase {
 
 	/** @var PersonalStateReader&MockObject */

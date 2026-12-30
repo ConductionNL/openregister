@@ -45,25 +45,25 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\GroupReconcilerJob
- * @uses   \OCA\OpenRegister\BackgroundJob\JobRuntime
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupRightsReconciler
- * @uses   \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupReconciler
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupDeclarationSources
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupProvisioner
- * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses   \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\GroupReconcilerJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupRightsReconciler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupReconciler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupDeclarationSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupProvisioner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class GroupReconcilerJobRightsTest extends TestCase {
 
 	public function testTheJobRevertsATamperedProductGroup(): void {

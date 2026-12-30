@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\NoteLockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A locked note answers 423, names the note and keeps the cause.
- *
- * @covers \OCA\OpenRegister\Exception\NoteLockedException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\NoteLockedException::class)]
 final class NoteLockedExceptionTest extends TestCase {
 
 	/**
