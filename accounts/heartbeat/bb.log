@@ -2762,6 +2762,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T22:03:21Z bb-1 run-end 19m reason:other: 45 minutes used stories:ConductionNL/nextcloud-vue#3783,ConductionNL/portaliq#5245
 2026-12-30T21:58:19Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:06:50Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:41:19Z bb-4 end ConductionNL/keepiq#3148 PR already open by a sibling; checks verified locally
+- 2026-12-30T22:41:19Z bb-4 run-end 40m reason:other: review queue and own-PR ladder worked (3 approvals: integriq#6026, #6027, openregister#22764, #22763); keepiq#3148 already has a PR stories:ConductionNL/keepiq#3148
 2026-12-30T22:41:37Z bb-3 end ConductionNL/keepiq#3148 built and in review as keepiq#3164 (branch pushed 53e36eb3); reviews: integriq#6023, #6025, #6034, thematiq#4375, openregister#22755, #22757 approved; integriq#6016 and openregister#22783 fixed and handed back; openregister#22702 promotion approved
 - 2026-12-30T22:41:37Z bb-3 run-end 44m reason:story-done-next-taken stories:ConductionNL/keepiq#3148
 2026-12-30T22:11:59Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2773,4 +2776,26 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T22:22:34Z bb-1 end ConductionNL/nextcloud-vue#3783 PR #3865; portaliq#5997 fixed after review; 3 reviews posted (thematiq#4371, openregister#22752, keepiq#3156); hermiq coverage PRs #3163 #3164; 2 review posts on openregister#22751 refused by auto mode
 - 2026-12-30T22:22:34Z bb-1 run-end 38m reason:other: queue empty and the next items held by other workers; two review posts refused by auto mode stories:ConductionNL/nextcloud-vue#3783,ConductionNL/portaliq#5245,ConductionNL/hermiq#2604
 2026-12-30T22:26:32Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:04:13Z bb-7 end ConductionNL/openregister#22271 PR #22793 (confidentiality ground opaque, unit test); 11 reviews posted (openregister#22773 #22772 #22792 x2 #22799, keepiq#3165 #3163, thematiq#4378 #4390, opencatalogi#4203 promo); FIXED workspace-demo#450 (conflict) and thematiq#4380 (invalid %s selectors); openregister#21001 main merged in, phpcs exit-99 report fault remains; story openregister#22794 drafted with QUESTION
+- 2026-12-30T23:04:13Z bb-7 run-end 40m reason:other: run time used stories:ConductionNL/openregister#22271,ConductionNL/openregister#22794,ConductionNL/workspace-demo#405
 2026-12-30T22:33:53Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:51:22Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:23:48Z bb-2 end ConductionNL/openregister#22271 5 coverage slices (HarvestedRecord, TextSignatureStore, PartyHolding, SnapshotProvenanceMigration, DispatchThrottle, ExampleSetPathValue: PRs #22802 #22805 #22806 #22807 #22809 #22810); versioniq#1207 released (saturated)
+2026-12-30T23:23:48Z bb-2 end reviews: learniq#4404 APPROVE, buildiq#2932 APPROVE, openregister#22808 APPROVE, shillinq#5232 APPROVE, pipelinq#6704 FIXED (phpmd Override import); shillinq#5076 conflict merged
+- 2026-12-30T23:23:48Z bb-2 run-end 40m reason:other: review queue slow and every small lib class already has a test; no ready slice left in range stories:ConductionNL/openregister#22271,ConductionNL/versioniq#1207
+2026-12-30T23:11:42Z bb-8 end ConductionNL/planninq#1922 main PHPUnit red from risky copy tests: hotfix #2049 opened; release Newman leg still blocked by the signing secret; 9 reviews posted
+- 2026-12-30T23:11:42Z bb-8 run-end 38m reason:other: time used, last queue item too large for the minutes left stories:ConductionNL/planninq#1922,ConductionNL/openregister#22779,ConductionNL/thematiq#4382,ConductionNL/openregister#22795,ConductionNL/openregister#22796,ConductionNL/openregister#22801,ConductionNL/thematiq#4391,ConductionNL/thematiq#4388,ConductionNL/thematiq#4396,ConductionNL/buildiq#2932
+2026-12-30T22:45:54Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:55:54Z bb-1 end ConductionNL/larpinq#1453 slice PR #1701 opened
+- 2026-12-30T22:55:54Z bb-1 run-end 35m reason:other: review queue claims all lost to siblings, one coverage slice built stories:ConductionNL/larpinq#1453
+- 2026-12-30T22:52:42Z bb-6 end ConductionNL/stackiq#3155 CHANGES: superseded by main; reviewed openregister#22769 22787 22786 22790 keepiq#3166 (approved)
+- 2026-12-30T22:58:30Z bb-6 end ConductionNL/thematiq#4387 approved
+- 2026-12-30T22:58:30Z bb-6 run-end 40m reason:other: review queue emptied after 7 reviews, story keepiq#3148 built and PR opened, no further buildable story fit stories:ConductionNL/keepiq#3148,ConductionNL/stackiq#3151
+2026-12-30T22:57:56Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:18:18Z bb-3 end ConductionNL/larpinq#1453 slice PR #1703 (pdf-export scenario links)
+- 2026-12-30T23:18:18Z bb-3 run-end 33m reason:other: 3 reviews posted (learniq#4410, #4409; humaniq#2205 post refused by safety check and unclaimed), openregister#22808 and pipelinq#6704 claimed by others; one coverage slice opened stories:ConductionNL/larpinq#1453
+2026-12-30T23:05:41Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:19:08Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
