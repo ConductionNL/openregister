@@ -121,11 +121,11 @@ final class ReportPeriodTest extends TestCase {
 
 		$this->assertSame(
 			['postingDate' => ['lt' => '2026-10-01']],
-			$period->narrow(filter: [], field: 'postingDate', cumulative: true)
+			$period->cap(filter: [], field: 'postingDate')
 		);
 		$this->assertSame(
 			['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30', 'lt' => '2026-10-01']],
-			$period->narrow(filter: ['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30']], field: 'postingDate', cumulative: true)
+			$period->cap(filter: ['postingDate' => ['gte' => '2025-01-01', 'lte' => '2026-09-30']], field: 'postingDate')
 		);
 		$this->assertSame(
 			['postingDate' => ['gte' => '2026-01-01', 'lt' => '2026-10-01']],

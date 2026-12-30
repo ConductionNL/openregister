@@ -316,19 +316,16 @@ final class ReportPeriod {
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition
-	 * already on that property is kept beside it. A cumulative source (a
-	 * balance to date) is only capped at the period's end, so the filter's
-	 * own lower bound, or none, stays.
+	 * already on that property is kept beside it.
 	 *
-	 * @param array<string, mixed> $filter     The filter map.
-	 * @param string               $field      The date property.
-	 * @param bool                 $cumulative Whether only the upper end is capped.
+	 * @param array<string, mixed> $filter The filter map.
+	 * @param string               $field  The date property.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function narrow(array $filter, string $field, bool $cumulative=false): array {
+	public function narrow(array $filter, string $field): array {
 		$existing = ($filter[$field] ?? []);
 		if (is_array($existing) === false) {
 			$existing = ['eq' => $existing];
@@ -339,14 +336,55 @@ final class ReportPeriod {
 			$bounds = ['gte' => $this->fromMoment, 'lt' => $this->toMoment];
 		}
 
-		if ($cumulative === true) {
-			unset($bounds['gte']);
-		}
-
 		$filter[$field] = array_merge($existing, $bounds);
 
 		return $filter;
 	}//end narrow()
+
+	/**
+	 * A section source's filter narrowed to this period on its date field:
+	 * capped at the period's end for a cumulative source, the whole period otherwise.
+	 *
+	 * @param ReportSectionSource $source The section source.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
+	 */
+	public function narrowSource(ReportSectionSource $source): array {
+		if ($source->cumulative === true) {
+			return $this->cap(filter: $source->filter, field: $source->dateField);
+		}
+
+		return $this->narrow(filter: $source->filter, field: $source->dateField);
+	}//end narrowSource()
+
+	/**
+	 * A filter map capped at this period's end on a date property; the
+	 * filter's own bounds on that property, a lower bound included, stay.
+	 *
+	 * @param array<string, mixed> $filter The filter map.
+	 * @param string               $field  The date property.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/cumulative-report-period/specs/rapportage-bi-export/spec.md
+	 */
+	public function cap(array $filter, string $field): array {
+		$existing = ($filter[$field] ?? []);
+		if (is_array($existing) === false) {
+			$existing = ['eq' => $existing];
+		}
+
+		$end = $this->exclusiveEnd();
+		if ($this->isHours() === true) {
+			$end = $this->toMoment;
+		}
+
+		$filter[$field] = array_merge($existing, ['lt' => $end]);
+
+		return $filter;
+	}//end cap()
 
 	/**
 	 * Parse one bound.
