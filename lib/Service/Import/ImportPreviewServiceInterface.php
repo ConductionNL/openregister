@@ -47,7 +47,7 @@ interface ImportPreviewServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When a parameter is missing or unknown.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function createPreview(array $params, ?IUser $currentUser = null): ImportPreview;
 
@@ -60,7 +60,7 @@ interface ImportPreviewServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the source can no longer be read.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function runPreview(ImportPreview $preview): ImportPreview;
 
@@ -72,7 +72,7 @@ interface ImportPreviewServiceInterface {
 	 *
 	 * @return ImportPreview The preview, in state previewed.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function preview(array $params, ?IUser $currentUser = null): ImportPreview;
 
@@ -91,7 +91,7 @@ interface ImportPreviewServiceInterface {
 	 *
 	 * @throws ImportPreviewRefusedException When the state or the hash refuses the commit.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function commit(ImportPreview $preview, ImportCommit $commit): ImportPreview;
 }//end interface
