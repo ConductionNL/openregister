@@ -2865,3 +2865,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-29T23:28:13Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:28:03Z dd-7 end ConductionNL/openregister#21667 deleted page declared over the endpoint source with row/bulk handlers (branch head cdb5267526, no PR yet, filters next); openregister#21767 conflicts resolved twice (967f6c84, 153ff5bb); #20915 main merged in, unit-ratchet fix planned; #17036 claimed, re-measure handed off
 - 2026-12-29T23:28:03Z dd-7 run-end 35m reason:other: time nearly used after resolving the promotion conflict a second time and handing off #17036 and #20915 stories:ConductionNL/openregister#21767,ConductionNL/openregister#20915,ConductionNL/openregister#21667,ConductionNL/openregister#17036
+2026-12-30T00:04:33Z dd-3 end ConductionNL/openregister#21572 merged main in, resolved report conflicts, ratchet clean locally
+2026-12-30T00:04:33Z dd-3 end ConductionNL/openregister#21868 approved
+2026-12-30T00:04:33Z dd-3 end ConductionNL/openregister#21878 FIXED (base conflict + 6 stream tests behind main), opened #21891
+- 2026-12-30T00:04:33Z dd-3 run-end 41m reason:other: next item (#21799 interface refactor) planned by dd-6 for the next run, too large to push half-done onto an open PR stories:ConductionNL/openregister#21572,ConductionNL/openregister#21868,ConductionNL/openregister#21878,ConductionNL/openregister#21891
