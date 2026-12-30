@@ -1656,3 +1656,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T17:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:45:11Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:51:30Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:29:47Z cb-3 end ConductionNL/pipelinq#6562 slug-collision lead tested in the sandbox, not reproduced; finding comment posted, claim kept
+- 2026-12-30T18:29:47Z cb-3 run-end 37m reason:other: review queue empty after 3 reviews (openregister#22227 approved, buildiq#2925 fixed and handed back, launchpad#5293 accepted), one story slice investigated; next story needed the demo's pinned OpenRegister stack stories:ConductionNL/pipelinq#6562
