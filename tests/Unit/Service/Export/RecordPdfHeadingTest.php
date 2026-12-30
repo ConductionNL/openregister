@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\Export\RecordPdfHeading;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A record's PDF table is titled by its name, else its id, else `Record`.
  *
- * @covers \OCA\OpenRegister\Service\Export\RecordPdfHeading
- *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
+#[CoversClass(RecordPdfHeading::class)]
 final class RecordPdfHeadingTest extends TestCase {
 
 	/**
