@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\GitHubApiCall;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The method, path and body each kind of GitHub call carries.
- *
- * @covers \OCA\OpenRegister\Service\Config\GitHubApiCall
  */
+#[CoversClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 class GitHubApiCallTest extends TestCase {
 
 	/**
