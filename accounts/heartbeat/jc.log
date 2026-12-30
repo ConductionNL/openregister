@@ -1879,3 +1879,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T22:25:41Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:44:29Z jc-1 run-end 40m reason:other: reviews integriq#6029 and #6031 approved; openregister#22205 follow-up branch pushed; thematiq#3757 slice PR #4381 opened stories:ConductionNL/openregister#22205,ConductionNL/thematiq#3757
 2026-12-30T22:46:51Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:55:45Z jc-4 end openregister#16959 two size slices (PRs 22799 and the ArchiveMemberReader one) into feature/refactoring
+- 2026-12-30T22:55:45Z jc-4 run-end 20m reason:other: thematiq#3742 has no per-set rule duplicates left, openregister#22205 waits on #22719 merge; two size slices done, auto mode stopped one call once stories:openregister#16959
