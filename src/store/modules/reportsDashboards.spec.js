@@ -1,10 +1,11 @@
-/**
+/*!
  * The reports store's dashboard list, single dashboard and dashboard-data
  * actions, and its getters.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useReportsStore } from './reports.js'

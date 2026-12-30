@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @e2e entity-management-modals::deleting-the-object-whose-page-is-open-leaves-that-page
  */
+
 import type { SeededObject, SeededTarget } from '../_fixtures.ts'
 
 import { expect, test } from '@playwright/test'
