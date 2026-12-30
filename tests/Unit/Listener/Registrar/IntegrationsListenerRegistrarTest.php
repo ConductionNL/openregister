@@ -39,12 +39,11 @@ use OCA\OpenRegister\Listener\Registrar\IntegrationWebhookEvents;
 use OCP\App\Events\AppEnableEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar
- * @covers \OCA\OpenRegister\Listener\Registrar\IntegrationWebhookEvents
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\IntegrationWebhookEvents::class)]
 class IntegrationsListenerRegistrarTest extends TestCase
 {
     /**
