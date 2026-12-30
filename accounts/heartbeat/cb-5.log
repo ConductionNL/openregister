@@ -310,3 +310,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T03:04:55Z cb-5 start pat-check as=clydebarcode-conduction verdict=NO-GRAPHQL write=WRITE
 - 2026-12-30T03:45:22Z cb-5 end reviews: 12 APPROVE (openregister#22012 #22013 #22014 #22019 #22026 #22028 #22030, learniq#4261 #4264 #4266 #4269 #4273, keepiq#3042, portaliq#5932); stackiq#3676 promo left to a sibling (checks still running)
 - 2026-12-30T03:45:22Z cb-5 run-end 42m reason:other: review queue worked to the end of the time, 14 approvals posted, no story built stories:none
+2026-12-30T09:06:54Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:39:06Z cb-5 end ConductionNL/openregister#22205 PR #22231 (miss path runs one search, refs, timings not measured); 7 coverage slice PRs on #17037 (#22234 #22236 #22238 #22240 #22241 #22245 #22247 #22251)
+- 2026-12-30T09:39:06Z cb-5 run-end 33m reason:other: review queue empty, remaining coverage slices need heavier scaffolding than the time left stories:ConductionNL/openregister#22205,ConductionNL/openregister#17037

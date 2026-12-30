@@ -2475,3 +2475,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T09:27:36Z bb-3 end ConductionNL/.github#1335 chart commits onto proto/integration, detail pages leave the page bar, file-column photo on cards (tables 5c926d30)
 - 2026-12-30T09:27:36Z bb-3 run-end 38m reason:other: the stories I took need a running stack or a new branch (tables prototypes) and the remaining ladder items were claimed by siblings; claims kept with progress comments stories:ConductionNL/.github#1376,ConductionNL/.github#1335,ConductionNL/dossiq#11005
 2026-12-30T09:25:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:32:31Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
