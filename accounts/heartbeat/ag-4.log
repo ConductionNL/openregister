@@ -613,3 +613,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T13:43:36Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:59:55Z ag-4 end ConductionNL/pipelinq#6586 two PRs open (#6643 five scenarios, #6644 two scenarios), claim released
 - 2026-12-30T13:59:55Z ag-4 run-end 17m reason:other: review queue empty (promotion PRs held by siblings); two coverage slices opened, the remaining listed scenarios are not built or already covered; clock-limited stories:ConductionNL/pipelinq#6586,ConductionNL/dossiq#11021
+2026-12-30T17:45:06Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:22:12Z ag-4 end ConductionNL/openregister#22415 PR #22681 adds the /flow-runs page and flow list columns; nextcloud-vue part already in #3856 by a sibling
+2026-12-30T18:22:12Z ag-4 end ConductionNL/hermiq#2940 closed, hermiq#3080 green on phpcs, phpmd and PHPUnit
+2026-12-30T18:22:12Z ag-4 end promotion PHPUnit reds: risky-test fixes opened as buildiq#2926, hermiq#3154, pipelinq#6688, shillinq#5218, opencatalogi#4197, launchpad#5313, openregister#22679; buildiq#2925 fixed on its branch (review FIXED at b109e665)
+- 2026-12-30T18:22:12Z ag-4 run-end 35m reason:other: review claims on #2041 and #22340 lost to siblings, time used on promotion fixes stories:ConductionNL/openregister#22415,ConductionNL/hermiq#2940

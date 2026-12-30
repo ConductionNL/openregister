@@ -1776,7 +1776,25 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T17:33:47Z jc-5 run-end 40m reason:other: review queue empty and ladder items taken by siblings or not yet takeable stories:none
 2026-12-30T17:02:04Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:44:01Z jc-6 end reviews: hermiq#3069 learniq#4329 launchpad#5294 thematiq#4303 keepiq#3069 shillinq#5093,5092,5091,5174 portaliq#5956,5957,5958 openregister#22556,22554,22561 approved; FIXED shillinq#5095 integriq#5982
+- 2026-12-30T17:44:01Z jc-6 run-end 43m reason:other: review queue worked down to the claims held by siblings; one auto-mode refusal on the openregister#22340 promotion approval (unclaimed) stories:none
 - 2026-12-30T17:07:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:44:50Z jc-7 end reviews: approved openregister#22002 #22401 #22395, pipelinq#6614, shillinq#5098 #5153 #5154, launchpad#5280, humaniq#2191, promotions keepiq#3111 decidiq#3619 humaniq#2197; fixed openregister#22396 (spec tags to apphost-settings-plane); accepted pipelinq#6636. Pushed an anchor fix to shillinq#5156 (1ab95f6) but the review post was refused, unclaimed; humaniq#2190 review post refused, unclaimed.
+- 2026-12-30T17:44:50Z jc-7 run-end 37m reason:other: two review posts refused by auto mode near the end, conflicts left in the queue too large for the time left stories:none
 - 2026-12-30T17:17:00Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:32:55Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:55:47Z jc-8 end ConductionNL/opencatalogi#4195 story opened, fix up as opencatalogi#4196 (completeness webhook test follows OR's WebhookPayloadFilter); reviewed 13 PRs (12 approve incl. 4 promotions, 1 FIXED on pipelinq#6686 promotion: UsesClass for WorkRequestCheck); opened decidiq#3620 (draft)
+- 2026-12-30T17:55:47Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4195,ConductionNL/decidiq#3620
+2026-12-30T17:50:54Z jc-2 end reviews: pipelinq#6600 pipelinq#6597 dossiq#11046 openregister#22463 approved; openregister#16642 conflict merged and pushed (73afed8b), FIXED post refused by safety check, claim released
+- 2026-12-30T17:50:54Z jc-2 run-end 32m reason:other: auto mode refused the review post on openregister#16642 stories:none
+2026-12-30T17:47:23Z jc-4 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:03:55Z jc-4 run-end 35m reason:other: priority review approved pipelinq#6686; other priority PRs conflict/already reviewed stories:ConductionNL/pipelinq#6686
+2026-12-30T18:00:11Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:19:03Z jc-6 end ConductionNL/keepiq#2459 7 refactoring slices as PRs #3113-#3124
+- 2026-12-30T18:19:03Z jc-6 run-end 19m reason:other: review queue items all held by siblings, cleanup slices done, stopping early (tool-call friction from repeated safety re-checks) stories:ConductionNL/keepiq#2459
+2026-12-30T18:08:26Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:16:22Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:27:27Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
