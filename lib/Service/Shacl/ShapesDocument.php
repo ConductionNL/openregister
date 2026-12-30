@@ -90,6 +90,9 @@ final class ShapesDocument
 	 * @param array<string, mixed> $about The keys to set, as in the constructor.
 	 *
 	 * @return self The document.
+
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function with(array $about): self {
 		$known = ['format' => $this->format, 'source' => $this->source, 'userId' => $this->userId, 'mode' => $this->mode, 'shape' => $this->shape];
@@ -101,6 +104,9 @@ final class ShapesDocument
 	 * The URL the document came from, if any.
 	 *
 	 * @return string|null The URL.
+
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function url(): ?string {
 		$url = ($this->source['url'] ?? null);
