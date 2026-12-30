@@ -1855,8 +1855,11 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T03:57:48Z rn-8 run-end 35m reason:other: review queue drained (remaining items claimed or already approved at their head), coverage slices turned up unbuilt specs recorded as stories stories:ConductionNL/integriq#5302,ConductionNL/decidiq#3238,ConductionNL/thematiq#3757
 2026-12-30T03:40:58Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:24:12Z rn-2 end ConductionNL/pipelinq#5723 PR pipelinq#6565 open (template nets refunds); reviews approved: buildiq#2903, portaliq#5930, integriq#5915, buildiq#2901, openregister#22047, #22043
+- 2026-12-30T04:24:12Z rn-2 run-end 41m reason:other: review queue held by siblings after 8 reviews, one story built stories:ConductionNL/pipelinq#5723
 - 2026-12-30T03:54:44Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:02:38Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:16:15Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:22:59Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
