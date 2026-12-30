@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\FlowReadCache;
+use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -32,15 +33,19 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Flow\FlowObjectFields;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Starts a new generation of the flow read cache when a `flow` object is written or deleted.
+ * Keeps the flow reads in step with the `flow` objects: the read cache on every write, the trigger index on a delete.
  *
  * The trigger lookup over the flow objects holds its answers in FlowReadCache.
  * A write through the flow table already starts a new generation; this does the
  * same for the objects, deletes included, so a trigger never matches a flow
  * object that changed or is gone for longer than the request that changed it.
+ * A deleted flow object also drops its rows from the trigger index, so the
+ * index never names a flow that can no longer be loaded. A create or update
+ * reaches the index through the flow table (RegisterFlowWriteThroughListener).
  *
  * @implements IEventListener<Event>
  *
@@ -51,14 +56,18 @@ final class FlowObjectReadsListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowReadCache           $reads     The shared flow lookup answers.
-	 * @param RegisterMapperInterface $registers Resolves the object's register slug.
-	 * @param SchemaMapperInterface   $schemas   Resolves the object's schema slug.
+	 * @param FlowReadCache              $reads     The shared flow lookup answers.
+	 * @param RegisterMapperInterface    $registers Resolves the object's register slug.
+	 * @param SchemaMapperInterface      $schemas   Resolves the object's schema slug.
+	 * @param FlowTriggerMapperInterface $triggers  The trigger index.
+	 * @param LoggerInterface            $logger    Records an index that could not be cleared.
 	 */
 	public function __construct(
 		private readonly FlowReadCache $reads,
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
+		private readonly FlowTriggerMapperInterface $triggers,
+		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -79,7 +88,29 @@ final class FlowObjectReadsListener implements IEventListener {
 		}
 
 		$this->reads->forget();
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->dropFromIndex(flowUuid: (string) $object->getUuid());
+		}
 	}//end handle()
+
+	/**
+	 * Drop a deleted flow's rows from the trigger index; a failure is logged, never thrown into the delete.
+	 *
+	 * @param string $flowUuid The deleted flow's uuid.
+	 *
+	 * @return void
+	 */
+	private function dropFromIndex(string $flowUuid): void {
+		if ($flowUuid === '') {
+			return;
+		}
+
+		try {
+			$this->triggers->deleteFor(flowUuid: $flowUuid);
+		} catch (Throwable $e) {
+			$this->logger->warning('[FlowObjectReadsListener] trigger rows of deleted flow '.$flowUuid.' stay until the orphan sweep: '.$e->getMessage());
+		}
+	}//end dropFromIndex()
 
 	/**
 	 * The object the event wrote or deleted, or null for any other event.

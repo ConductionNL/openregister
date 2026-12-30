@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\FlowReadCache;
+use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Listener\FlowObjectReadsListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -52,9 +54,25 @@ class FlowObjectReadsListenerTest extends TestCase {
 	 */
 	private FlowReadCache&MockObject $reads;
 
+	/**
+	 * The trigger index.
+	 *
+	 * @var FlowTriggerMapperInterface&MockObject
+	 */
+	private FlowTriggerMapperInterface&MockObject $triggers;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
 	protected function setUp(): void {
 		parent::setUp();
-		$this->reads = $this->createMock(FlowReadCache::class);
+		$this->reads    = $this->createMock(FlowReadCache::class);
+		$this->triggers = $this->createMock(FlowTriggerMapperInterface::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	private function listener(string $registerSlug, string $schemaSlug): FlowObjectReadsListener {
@@ -67,7 +85,7 @@ class FlowObjectReadsListenerTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new FlowObjectReadsListener($this->reads, $registers, $schemas);
+		return new FlowObjectReadsListener($this->reads, $registers, $schemas, $this->triggers, $this->logger);
 	}//end listener()
 
 	private static function object(): ObjectEntity {
@@ -123,7 +141,7 @@ class FlowObjectReadsListenerTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects(self::never())->method('find');
 
-		$listener = new FlowObjectReadsListener($this->reads, $this->createMock(RegisterMapperInterface::class), $schemas);
+		$listener = new FlowObjectReadsListener($this->reads, $this->createMock(RegisterMapperInterface::class), $schemas, $this->triggers, $this->logger);
 		$listener->handle(new ObjectCreatedEvent(new ObjectEntity()));
 	}//end testAnObjectWithoutRegisterOrSchemaKeepsThemWithoutALookup()
 
@@ -132,7 +150,7 @@ class FlowObjectReadsListenerTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willThrowException(new RuntimeException('gone'));
 
-		$listener = new FlowObjectReadsListener($this->reads, $this->createMock(RegisterMapperInterface::class), $schemas);
+		$listener = new FlowObjectReadsListener($this->reads, $this->createMock(RegisterMapperInterface::class), $schemas, $this->triggers, $this->logger);
 		$listener->handle(new ObjectCreatedEvent(self::object()));
 	}//end testASchemaThatCannotBeReadKeepsThem()
 
@@ -141,4 +159,28 @@ class FlowObjectReadsListenerTest extends TestCase {
 
 		$this->listener('flows', 'flow')->handle(new Event());
 	}//end testAnotherEventKeepsThem()
+	public function testADeletedFlowObjectLeavesTheTriggerIndex(): void {
+		$this->triggers->expects(self::once())->method('deleteFor')->with('flow-1');
+
+		$this->listener('flows', 'flow')->handle(new ObjectDeletedEvent(self::object()));
+	}//end testADeletedFlowObjectLeavesTheTriggerIndex()
+
+	public function testAnUpdatedFlowObjectKeepsItsIndexRows(): void {
+		$this->triggers->expects(self::never())->method('deleteFor');
+
+		$this->listener('flows', 'flow')->handle(new ObjectUpdatedEvent(self::object(), self::object()));
+	}//end testAnUpdatedFlowObjectKeepsItsIndexRows()
+
+	public function testAnIndexThatCannotBeClearedIsLoggedNotThrown(): void {
+		$this->triggers->method('deleteFor')->willThrowException(new RuntimeException('database gone'));
+		$this->logger->expects(self::once())->method('warning')->with(self::stringContains('flow-1'));
+
+		$this->listener('flows', 'flow')->handle(new ObjectDeletedEvent(self::object()));
+	}//end testAnIndexThatCannotBeClearedIsLoggedNotThrown()
+
+	public function testADeletedObjectOfAnotherSchemaKeepsTheIndex(): void {
+		$this->triggers->expects(self::never())->method('deleteFor');
+
+		$this->listener('flows', 'case')->handle(new ObjectDeletedEvent(self::object()));
+	}//end testADeletedObjectOfAnotherSchemaKeepsTheIndex()
 }//end class
