@@ -118,6 +118,8 @@ class PhotoExifCache {
 	 * @return array<string, mixed> The EXIF to serve
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExifGpsStripper is a stateless helper over its argument; there is nothing to inject.
 	 */
 	private function strippedInStorage(PhotoExifStamp $stamp, array $exif, bool $stripGps): array {
 		if ($stripGps === false) {
