@@ -1403,3 +1403,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T07:08:38Z cb-8 run-end 39m reason:other: 45-minute window nearly used; opencatalogi#4179 given back unreviewed (stacked on #4178, too large for the time left) stories:ConductionNL/pipelinq#5659,ConductionNL/openregister#22142
 2026-12-30T07:15:08Z cb-3 end ConductionNL/decidiq#3582 PR #3583 opened; shillinq#4374 closed (already merged); 5 reviews approved
 - 2026-12-30T07:15:08Z cb-3 run-end 24m reason:other: review queue emptied, two stories handled, run ended near the 45 minute mark stories:ConductionNL/decidiq#3582,ConductionNL/shillinq#4374
+2026-12-30T07:19:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
