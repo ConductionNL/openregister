@@ -2484,6 +2484,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T06:20:32Z bb-5 run-end 28m reason:other: review queue held by siblings, one coverage slice PR opened; session ended by operator limits stories:ConductionNL/versioniq#1207
 - 2026-12-30T06:12:04Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:17:49Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:18:13Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:30:29Z bb-6 end ConductionNL/pipelinq#6565 approved review
+- 2026-12-30T06:39:28Z bb-6 run-end 24m reason:other: GitHub REST limit reached at 06:39 (resets 06:58); review queue empty, no offline buildable slice found (checked larpinq, humaniq, keepiq coverage gaps) stories:ConductionNL/pipelinq#6565,ConductionNL/humaniq#2129
 2026-12-30T06:34:24Z bb-10 end ConductionNL/workspace-demo#436 first part of demos/dawo pushed on feature/436/dawo-demo-workspace (228b1816), claim kept; approved promotion integriq#5654
 - 2026-12-30T06:34:24Z bb-10 run-end 41m reason:other: time used, story continues next run stories:ConductionNL/workspace-demo#436,ConductionNL/integriq#5654
 2026-12-30T06:30:04Z bb-11 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2493,3 +2496,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:38:09Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:38:06Z bb-4 end ConductionNL/keepiq#3040 reviewed the three PR-less commits, fixed two phpmd reds (795f0d9), FIXED posted; approved openregister#22124, launchpad#5252, versioniq#1546; resolved the phpmd.xml conflict on openregister#22130 (FIXED)
 - 2026-12-30T06:38:06Z bb-4 run-end 36m reason:other: review queue emptied for what other workers had not claimed; no free buildable story fit the time left (the one assigned story needs a reference-stack profile) stories:ConductionNL/keepiq#3040,ConductionNL/openregister#22124,ConductionNL/launchpad#5252,ConductionNL/openregister#22130,ConductionNL/versioniq#1546
+2026-12-30T06:41:32Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
