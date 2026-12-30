@@ -7341,5 +7341,5 @@ Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Service/Photos/PhotoGpsSweep.php,,Service,,,,,Integrations
-Service/Integration/Providers/OutboundMessage.php,,Service,,,,,Kernel
-Service/Integration/Providers/MessageDispatcherInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications

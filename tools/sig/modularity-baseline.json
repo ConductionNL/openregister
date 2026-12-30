@@ -12,8 +12,6 @@
   "lib/Controller/ExportRunsController.php -> lib/AppInfo/Application.php",
   "lib/Controller/Support/HeldGrantChangeLog.php -> lib/Service/AuthorizationAuditService.php",
   "lib/Controller/SurveyResultsController.php -> lib/AppInfo/Application.php",
-  "lib/Notifications/Service/Notification/SmsMessage.php -> lib/Service/Integration/Providers/OutboundMessage.php",
-  "lib/Notifications/Service/Notification/SmsSender.php -> lib/Service/Integration/Providers/MessageDispatcherInterface.php",
   "lib/Repair/FillCalendarTimeZones.php -> lib/Repair/Support/WorkingCalendarStore.php"
  ],
  "exposed_files": [
@@ -27,7 +25,6 @@
   "lib/AppInfo/Application.php",
   "lib/BackgroundJob/ConfiguredJobRuntime.php",
   "lib/BackgroundJob/JobRuntime.php",
-  "lib/BackgroundJob/PhotoGpsSweepJob.php",
   "lib/BackgroundJob/RecordedJobRuntime.php",
   "lib/BackgroundJob/RecordedQueuedJob.php",
   "lib/BackgroundJob/RecordsItsRuns.php",
@@ -771,12 +768,14 @@
   "lib/Kernel/Contracts/Notifications/MailOptOutInterface.php",
   "lib/Kernel/Contracts/Notifications/MessageAudienceInterface.php",
   "lib/Kernel/Contracts/Notifications/MessageChannelsInterface.php",
+  "lib/Kernel/Contracts/Notifications/MessageDispatcherInterface.php",
   "lib/Kernel/Contracts/Notifications/NotificationRulesInterface.php",
   "lib/Kernel/Contracts/Notifications/NotificationRun.php",
   "lib/Kernel/Contracts/Notifications/NotificationRunRecorderInterface.php",
   "lib/Kernel/Contracts/Notifications/NotificationStatisticsInterface.php",
   "lib/Kernel/Contracts/Notifications/ObjectFollowsInterface.php",
   "lib/Kernel/Contracts/Notifications/ObjectTimelineInterface.php",
+  "lib/Kernel/Contracts/Notifications/OutboundMessage.php",
   "lib/Kernel/Contracts/Notifications/OverdueTaskSourceInterface.php",
   "lib/Kernel/Contracts/Notifications/PartyRecipientsInterface.php",
   "lib/Kernel/Contracts/Notifications/ScheduledMessageDeliveryInterface.php",
@@ -1120,8 +1119,6 @@
   "lib/Service/Integration/IntegrationProvider.php",
   "lib/Service/Integration/IntegrationRegistrar.php",
   "lib/Service/Integration/LeafRegistryInterface.php",
-  "lib/Service/Integration/Providers/MessageDispatcherInterface.php",
-  "lib/Service/Integration/Providers/OutboundMessage.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Interaction/ReadStateServiceInterface.php",
   "lib/Service/LanguageServiceInterface.php",
@@ -1161,7 +1158,6 @@
   "lib/Service/Operations/MaintenanceModeHoldInterface.php",
   "lib/Service/OrganisationContext.php",
   "lib/Service/PersonLinkRef.php",
-  "lib/Service/Photos/PhotoGpsSweep.php",
   "lib/Service/PropertyAccessRequest.php",
   "lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Service/Quality/QualityListingRequest.php",
@@ -1233,9 +1229,9 @@
   "Configuration": 96,
   "Core": 3464,
   "Files": 70,
-  "Integrations": 1028,
+  "Integrations": 981,
   "Kernel": 13299,
-  "Notifications": 260,
+  "Notifications": 279,
   "Platform": 213,
   "Processes": 548,
   "Search": 192
@@ -2097,6 +2093,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16376,
- "total_loc": 627050,
- "violation_degree": 0.0027
+ "total_loc": 626982,
+ "violation_degree": 0.0025
 }
