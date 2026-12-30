@@ -2605,3 +2605,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:25:46Z bb-2 end ConductionNL/dossiq#11014 PR #11082 (decidesk-absent scenario excluded as covered); keepiq#2955 approved; findings posted on dossiq#11013, dossiq#11014, pipelinq#6584
 - 2026-12-30T15:25:46Z bb-2 run-end 30m reason:other: reviews and priority PRs already handled, siblings held the claimed stories, coverage slices found scenarios not built (listed on the stories) stories:ConductionNL/openregister#22416,ConductionNL/dossiq#11013,ConductionNL/dossiq#11014,ConductionNL/pipelinq#6584
+2026-12-30T15:27:09Z bb-7 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
