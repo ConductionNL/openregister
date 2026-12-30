@@ -645,6 +645,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** an import-from-source request (GitHub, GitLab, or URL)
 - **WHEN** `importFromGitHub()` / `importFromGitLab()` / `importFromUrl()` runs
 - **THEN** a `Configuration` entity MUST be constructed from the fetched config and run through the standard import flow
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\ConfigurationControllerImportGoldenTest::testImportMatchesTheRecording (an admin's GitHub and GitLab import fetches the file, inserts a `Configuration` carrying the source type, URL and app of the fetched config, and hands the config and that entity to `importFromJson`; a non-admin and an invalid URL are refused before any fetch)
 
 #### Scenario: Publish a local configuration to GitHub
 - **GIVEN** a publishable local configuration and valid GitHub publish parameters
