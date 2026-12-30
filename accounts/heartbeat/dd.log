@@ -3344,3 +3344,16 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T18:03:27Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:03:27Z dd-8 budget-stop n/a/99
 - 2026-12-30T18:03:27Z dd-8 run-end 2m reason:other: budget-stop week 99% (USAGE 17:07Z, week resets Jan 2 so still valid) stories:
+- 2026-12-30T18:14:25Z dd-1 budget-stop n/a/99
+- 2026-12-30T18:14:25Z dd-1 run-end 1m reason:other: budget-stop week 99% (>=98%) stories:
+- 2026-12-30T18:21:28Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:21:28Z dd-2 budget-stop n/a/99
+- 2026-12-30T18:21:28Z dd-2 run-end 1m reason:other: budget-stop week 99% (USAGE 18:07Z, resets Jan 2) stories:
+- 2026-12-30T18:28:46Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:28:46Z dd-3 budget-stop n/a/99
+- 2026-12-30T18:28:46Z dd-3 run-end 1m reason:other: budget-stop week 99% (USAGE 18:07Z) stories:
+2026-12-30T18:35:36Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:35:36Z dd-4 budget-stop n/a/99
+- 2026-12-30T18:35:36Z dd-4 run-end 2m reason:other: budget-stop week 99% stories:
+2026-12-30T18:42:20Z dd-5 budget-stop n/a/99
+- 2026-12-30T18:42:20Z dd-5 run-end 1m reason:other: budget-stop week 99% stories:
