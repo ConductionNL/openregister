@@ -627,4 +627,16 @@ final class ReportRelationPathsTest extends TestCase {
 		// Sales: l1 (100) and l7 (20); Finance: l2 (40). Lines of other transactions are left out.
 		self::assertSame(expected: ['Finance' => 40.0, 'Sales' => 60.0], actual: array_column($groups, 'value', 'key'));
 	}
+
+	public function testANestedPathInAFilterIsRefusedNamingThePath(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: ['transaction.batch.status' => 'closed'], dateField: '@self.created');
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department'];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"transaction.batch.status" reads a nested field');
+
+		$this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => [], 'rows' => $rows, 'period' => $period]);
+	}
 }
