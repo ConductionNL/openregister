@@ -36,7 +36,7 @@ class UrnRelationTermsTest extends TestCase {
 	private const ZAAK = 'https://nc.example.org/objects/v/zaak/77';
 
 	private function terms(): UrnRelationTerms {
-		$urns = $this->createMock(originalClassName: UrnServiceInterface::class);
+		$urns = $this->createStub(type: UrnServiceInterface::class);
 		$urns->method('resolveUrl')->willReturnCallback(static fn (string $urn): ?string => $urn === self::LOCAL ? self::ZAAK : null);
 		return new UrnRelationTerms(urns: $urns);
 	}

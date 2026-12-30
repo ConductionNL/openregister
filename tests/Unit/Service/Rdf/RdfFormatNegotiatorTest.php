@@ -40,7 +40,7 @@ class RdfFormatNegotiatorTest extends TestCase {
 	}
 
 	private function request(?string $format, string $accept): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createStub(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key) => $key === '_format' ? $format : null);
 		$request->method('getHeader')->willReturnCallback(static fn (string $name) => $name === 'Accept' ? $accept : '');
 		return $request;
