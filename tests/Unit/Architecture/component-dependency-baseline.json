@@ -251,7 +251,6 @@
   "lib/Repair/FillCalendarTimeZones.php -> lib/Repair/Support/WorkingCalendarStore.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
   "lib/Repair/MigratedFlowOrigins.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Repair/ProtectStoredSecrets.php -> lib/Db/Support/SecretAtRest.php",
   "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/IntakeSourceRegisterSlugsInterface.php",
   "lib/Repair/Support/WorkingCalendarStore.php -> lib/Service/Flow/Timer/FlowTimerDefinitionStore.php",
