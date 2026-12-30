@@ -91,7 +91,7 @@ final class ShapeUnion {
 		foreach ($shapes as $slice) {
 			if (is_array($slice) === true && is_string($slice['body'] ?? null) === true && trim($slice['body']) !== '') {
 				$format = ($slice['format'] ?? 'turtle');
-				if (is_string($format) === false) {
+				if ($format !== 'jsonld') {
 					$format = 'turtle';
 				}
 

@@ -101,6 +101,13 @@ TTL;
 		self::assertSame(expected: ['https://data.example/shapes#Adres', self::URL.'#Shape'], actual: $shapes);
 	}//end testBothNodeShapesAreServed()
 
+	public function testASliceWithAnUnknownFormatIsReadAsTurtle(): void {
+		$union = self::serve(schema: self::adres(configuration: ['shacl' => ['shapes' => [['format' => 'rdfxml-ish', 'body' => self::SLICE]]]]));
+
+		self::assertSame(expected: [1], actual: self::valuesFor(graph: $union, path: self::POSTCODE, predicate: 'maxCount'));
+		self::assertCount(expectedCount: 2, haystack: $union->allOfType(type: self::SH.'NodeShape'));
+	}//end testASliceWithAnUnknownFormatIsReadAsTurtle()
+
 	public function testWithoutSlicesTheGeneratedShapeIsServedAsIs(): void {
 		$union = self::serve(schema: self::adres(configuration: []));
 
