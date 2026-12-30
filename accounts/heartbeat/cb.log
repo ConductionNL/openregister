@@ -1510,3 +1510,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:45:09Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:53:14Z cb-2 end ConductionNL/openregister#22142 pushed cd126de43 splitting the 16 maintainability units and adding @spec tags on PR #22349; gates result pending
+- 2026-12-30T11:53:14Z cb-2 run-end 30m reason:other: gate fixes pushed, CI result pending (late start) stories:ConductionNL/openregister#22142
