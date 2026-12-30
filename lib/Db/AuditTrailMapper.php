@@ -2892,7 +2892,10 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		}
 
 		$dialect = ($config[self::PROCESSING_DIALECT_KEY] ?? null);
-		$declared = (is_array($dialect) === true) ? ($dialect['attribution']['default'] ?? null) : null;
+		$declared = null;
+		if (is_array($dialect) === true) {
+			$declared = ($dialect['attribution']['default'] ?? null);
+		}
 
 		return self::nonEmptyString(value: $declared) ?? self::nonEmptyString(value: ($config['x-openregister-processing-activity'] ?? null));
 	}//end processingActivityAnnotation()
@@ -2905,7 +2908,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @return string|null The string, or null.
 	 */
 	private static function nonEmptyString(mixed $value): string|null {
-		return (is_string($value) === true && $value !== '') ? $value : null;
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
 	}//end nonEmptyString()
 
 	/**
