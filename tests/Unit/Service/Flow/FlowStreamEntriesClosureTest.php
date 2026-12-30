@@ -29,15 +29,15 @@ final class FlowStreamEntriesClosureTest extends TestCase {
 
 		$closure = (new FlowStreamEntries(runUuid: 'r1'))->closure(entries: $entries, halt: $halt, owner: 'pass-7', status: FlowRun::STATUS_FAILED);
 
-		self::assertSame('s1', $closure->stream->streamId);
-		self::assertSame('0.1', $closure->stream->path);
-		self::assertSame('s0', $closure->stream->parent);
-		self::assertSame('review', $closure->stream->place);
-		self::assertSame(FlowRun::STATUS_FAILED, $closure->status);
-		self::assertSame(['review'], $closure->release->claimedPlaces);
-		self::assertSame('pass-7', $closure->release->owner);
-		self::assertTrue($closure->release->enabled);
-		self::assertSame('step failed', $closure->error());
+		self::assertSame(expected: 's1', actual: $closure->stream->streamId);
+		self::assertSame(expected: '0.1', actual: $closure->stream->path);
+		self::assertSame(expected: 's0', actual: $closure->stream->parent);
+		self::assertSame(expected: 'review', actual: $closure->stream->place);
+		self::assertSame(expected: FlowRun::STATUS_FAILED, actual: $closure->status);
+		self::assertSame(expected: ['review'], actual: $closure->release->claimedPlaces);
+		self::assertSame(expected: 'pass-7', actual: $closure->release->owner);
+		self::assertTrue(condition: $closure->release->enabled);
+		self::assertSame(expected: 'step failed', actual: $closure->error());
 	}
 
 	public function testAStreamTheEntriesDoNotHoldClosesOnTheRootPathWithoutAReason(): void {
@@ -45,11 +45,11 @@ final class FlowStreamEntriesClosureTest extends TestCase {
 
 		$closure = (new FlowStreamEntries(runUuid: 'r1'))->closure(entries: [], halt: $halt, owner: 'pass-1', status: FlowRun::STATUS_SUSPENDED);
 
-		self::assertSame(FlowStream::ROOT_PATH, $closure->stream->path);
-		self::assertNull($closure->stream->place);
-		self::assertSame(FlowRun::STATUS_SUSPENDED, $closure->status);
-		self::assertSame([], $closure->release->claimedPlaces);
-		self::assertFalse($closure->release->enabled);
-		self::assertNull($closure->error());
+		self::assertSame(expected: FlowStream::ROOT_PATH, actual: $closure->stream->path);
+		self::assertNull(actual: $closure->stream->place);
+		self::assertSame(expected: FlowRun::STATUS_SUSPENDED, actual: $closure->status);
+		self::assertSame(expected: [], actual: $closure->release->claimedPlaces);
+		self::assertFalse(condition: $closure->release->enabled);
+		self::assertNull(actual: $closure->error());
 	}
 }//end class

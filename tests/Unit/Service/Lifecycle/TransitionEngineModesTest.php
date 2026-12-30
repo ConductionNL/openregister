@@ -57,13 +57,13 @@ final class TransitionEngineModesTest extends TestCase {
 	 */
 	private function services(): TransitionEngineServices {
 		return new TransitionEngineServices(
-			new TransitionSubjects(
-				$this->createMock(ObjectService::class),
-				new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class))
+			subjects: new TransitionSubjects(
+				objectService: $this->createMock(originalClassName: ObjectService::class),
+				catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))
 			),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->createMock(PermissionHandler::class)
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->createMock(originalClassName: PermissionHandler::class)
 		);
 	}//end services()
 
@@ -87,11 +87,11 @@ final class TransitionEngineModesTest extends TestCase {
 	public function testBothModesUseTheGivenParts(): void {
 		$inputs     = new TransitionInputs();
 		$save       = new TransitionSave(
-			writeBoundary: new LifecycleWriteBoundary(new LifecycleActionContext()),
-			objectService: $this->createMock(ObjectService::class),
-			userSession: $this->createMock(IUserSession::class)
+			writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()),
+			objectService: $this->createMock(originalClassName: ObjectService::class),
+			userSession: $this->createMock(originalClassName: IUserSession::class)
 		);
-		$permission = new LifecycleCallerPermission(permissionHandler: $this->createMock(PermissionHandler::class), userSession: $this->createMock(IUserSession::class));
+		$permission = new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: PermissionHandler::class), userSession: $this->createMock(originalClassName: IUserSession::class));
 		$announce   = static function (): void {
 		};
 
@@ -104,11 +104,11 @@ final class TransitionEngineModesTest extends TestCase {
 			loadSchema: static fn (ObjectEntity $object): mixed => null
 		);
 
-		self::assertSame($inputs, self::read($modes->providerMode, 'inputs'));
-		self::assertSame($announce, self::read($modes->providerMode, 'announce'));
-		self::assertSame($inputs, self::read($modes->graphMode, 'inputs'));
-		self::assertSame($save, self::read($modes->graphMode, 'save'));
-		self::assertSame($announce, self::read($modes->graphMode, 'announce'));
-		self::assertSame($permission, self::read(self::read($modes->graphMode, 'candidates'), 'permission'));
+		self::assertSame(expected: $inputs, actual: self::read(object: $modes->providerMode, name: 'inputs'));
+		self::assertSame(expected: $announce, actual: self::read(object: $modes->providerMode, name: 'announce'));
+		self::assertSame(expected: $inputs, actual: self::read(object: $modes->graphMode, name: 'inputs'));
+		self::assertSame(expected: $save, actual: self::read(object: $modes->graphMode, name: 'save'));
+		self::assertSame(expected: $announce, actual: self::read(object: $modes->graphMode, name: 'announce'));
+		self::assertSame(expected: $permission, actual: self::read(object: self::read(object: $modes->graphMode, name: 'candidates'), name: 'permission'));
 	}//end testBothModesUseTheGivenParts()
 }//end class

@@ -61,7 +61,7 @@ final class ShippedConflictSettlementTest extends TestCase {
 	 * @return ShippedBaselineStore&MockObject
 	 */
 	private function store(?array $baseline): ShippedBaselineStore&MockObject {
-		$store = $this->createMock(ShippedBaselineStore::class);
+		$store = $this->createMock(originalClassName: ShippedBaselineStore::class);
 		$store->method('schemaSubject')->willReturnCallback(static fn (string $slug): string => 'schema:' . $slug);
 		$store->method('read')->willReturnCallback(static fn (string $subject): ?array => ($subject === 'schema:learner' ? $baseline : null));
 		$store->method('record')->willReturnCallback(
@@ -101,14 +101,14 @@ final class ShippedConflictSettlementTest extends TestCase {
 		);
 
 		$moved = $this->recorded['schema:learner'];
-		$this->assertSame(['type' => 'integer'], $moved->definition['properties']['level']);
-		$this->assertSame(['type' => 'string'], $moved->definition['properties']['name']);
-		$this->assertSame('learniq', $moved->app);
-		$this->assertSame('1.4.0', $moved->appVersion);
+		$this->assertSame(expected: ['type' => 'integer'], actual: $moved->definition['properties']['level']);
+		$this->assertSame(expected: ['type' => 'string'], actual: $moved->definition['properties']['name']);
+		$this->assertSame(expected: 'learniq', actual: $moved->app);
+		$this->assertSame(expected: '1.4.0', actual: $moved->appVersion);
 
 		$kept = $this->pending['learner'];
-		$this->assertSame(['conflicts' => [$other]], $kept->definition);
-		$this->assertSame('1.5.0', $kept->appVersion);
+		$this->assertSame(expected: ['conflicts' => [$other]], actual: $kept->definition);
+		$this->assertSame(expected: '1.5.0', actual: $kept->appVersion);
 	}//end testTheBaselineMovesAndTheOtherConflictsStayPending()
 
 	/**
@@ -124,8 +124,8 @@ final class ShippedConflictSettlementTest extends TestCase {
 			leaf: new LeafReset(segments: ['properties', 'level'], to: null)
 		);
 
-		$this->assertSame([], $this->recorded);
-		$this->assertSame(['conflicts' => []], $this->pending['learner']->definition);
-		$this->assertSame('learniq', $this->pending['learner']->app);
+		$this->assertSame(expected: [], actual: $this->recorded);
+		$this->assertSame(expected: ['conflicts' => []], actual: $this->pending['learner']->definition);
+		$this->assertSame(expected: 'learniq', actual: $this->pending['learner']->app);
 	}//end testWithoutABaselineOnlyThePendingListChanges()
 }//end class
