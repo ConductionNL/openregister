@@ -2244,3 +2244,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T04:50:30Z rc-4 budget-stop n/a/99%
 2026-12-30T04:56:06Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T05:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:16:29Z rc-6 run-end 33m reason:other: one review post (openregister#22092 APPROVE) refused by auto mode, review unclaimed; other queue items claimed by siblings stories:ConductionNL/learniq#4284
