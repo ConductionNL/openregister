@@ -52,18 +52,18 @@ final class FlowDryRunWalkTest extends TestCase {
 	private function walker(?IUserSession $session=null): FlowDryRunWalk {
 		$this->mail = new DryRunCountingNode('mail');
 		$nodes      = ['mail' => $this->mail, 'set' => new DryRunPureNode('set')];
-		$registry   = $this->createMock(originalClassName: FlowNodeRegistry::class);
+		$registry   = $this->createMock(type: FlowNodeRegistry::class);
 		$registry->method('get')->willReturnCallback(static fn (string $type): IFlowNode => $nodes[$type]);
 
 		return new FlowDryRunWalk(
 			walk: new FlowRunWalkServices(
-				engine: new FlowEngine(builder: new FlowDefinitionBuilder(), logger: $this->createMock(originalClassName: LoggerInterface::class)),
+				engine: new FlowEngine(builder: new FlowDefinitionBuilder(), logger: $this->createMock(type: LoggerInterface::class)),
 				registry: $registry
 			),
 			lookups: new FlowDryRunLookups(
-				flows: $this->createMock(originalClassName: FlowServiceInterface::class),
-				locator: $this->createMock(originalClassName: FlowLocator::class),
-				objects: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+				flows: $this->createMock(type: FlowServiceInterface::class),
+				locator: $this->createMock(type: FlowLocator::class),
+				objects: $this->createMock(type: ObjectOperationsInterface::class),
 				session: $session
 			)
 		);
@@ -98,9 +98,9 @@ final class FlowDryRunWalkTest extends TestCase {
 	}
 
 	public function testWalksAsTheSignedInCallerAndWithoutOneWhenNobodyIsSignedIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$signedIn  = $this->walker(session: $session)->walk(flow: new FlowDryRunDocument(document: self::DOCUMENT, pins: []), object: self::object());

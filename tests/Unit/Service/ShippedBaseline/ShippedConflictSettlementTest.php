@@ -61,7 +61,7 @@ final class ShippedConflictSettlementTest extends TestCase {
 	 * @return ShippedBaselineStore&MockObject
 	 */
 	private function store(?array $baseline): ShippedBaselineStore&MockObject {
-		$store = $this->createMock(originalClassName: ShippedBaselineStore::class);
+		$store = $this->createMock(type: ShippedBaselineStore::class);
 		$store->method('schemaSubject')->willReturnCallback(static fn (string $slug): string => 'schema:' . $slug);
 		$store->method('read')->willReturnCallback(static fn (string $subject): ?array => ($subject === 'schema:learner' ? $baseline : null));
 		$store->method('record')->willReturnCallback(

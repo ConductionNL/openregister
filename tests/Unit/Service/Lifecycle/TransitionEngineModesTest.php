@@ -58,12 +58,12 @@ final class TransitionEngineModesTest extends TestCase {
 	private function services(): TransitionEngineServices {
 		return new TransitionEngineServices(
 			subjects: new TransitionSubjects(
-				objectService: $this->createMock(originalClassName: ObjectService::class),
-				catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))
+				objectService: $this->createMock(type: ObjectService::class),
+				catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->createMock(type: SchemaMapper::class), tables: $this->createMock(type: MagicMapperInterface::class))
 			),
-			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
-			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
-			permissionHandler: $this->createMock(originalClassName: PermissionHandler::class)
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->createMock(type: PermissionHandler::class)
 		);
 	}//end services()
 
@@ -88,10 +88,10 @@ final class TransitionEngineModesTest extends TestCase {
 		$inputs     = new TransitionInputs();
 		$save       = new TransitionSave(
 			writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()),
-			objectService: $this->createMock(originalClassName: ObjectService::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class)
+			objectService: $this->createMock(type: ObjectService::class),
+			userSession: $this->createMock(type: IUserSession::class)
 		);
-		$permission = new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: PermissionHandler::class), userSession: $this->createMock(originalClassName: IUserSession::class));
+		$permission = new LifecycleCallerPermission(permissionHandler: $this->createMock(type: PermissionHandler::class), userSession: $this->createMock(type: IUserSession::class));
 		$announce   = static function (): void {
 		};
 
