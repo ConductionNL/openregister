@@ -479,6 +479,7 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **WHEN** the export is generated
 - **THEN** the export MUST contain only `Gemeente Amersfoort`'s processing activities
 - **AND** no data, schema references, or processor information from other organisations MUST be included
+- @e2e exclude covered by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportIsTenantScoped (phpunit)
 
 ### Requirement: An audit trail specifically for privacy operations MUST be maintained
 All privacy-specific operations (data subject requests, consent changes, DPIA actions, erasure operations) MUST be tracked in a dedicated privacy audit trail that is separate from the general object audit trail, ensuring privacy operations cannot be obscured in high-volume general logs.
