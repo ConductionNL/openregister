@@ -1761,3 +1761,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T16:16:06Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:39:58Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:05:51Z jc-3 end launchpad#5310,dossiq#11027,dossiq#11029,openregister#22673,humaniq#2147,shillinq#5137 approved; keepiq#3090 and versioniq#1566 unclaimed after auto mode refused the review post
+- 2026-12-30T17:05:51Z jc-3 run-end 27m reason:other: auto mode refused two review posts (keepiq#3090, versioniq#1566), unclaimed both; 6 reviews posted stories:none
