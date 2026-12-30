@@ -1905,7 +1905,26 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T06:13:16Z rn-3 run-end 27m reason:other: GitHub REST rate limit hit after review races and one story PR; Actions billing outage hydra#985 means no CI result exists anywhere stories:ConductionNL/.github#1351,ConductionNL/workspace-demo#449
 2026-12-30T05:58:16Z rn-7 end also APPROVE openregister#22115; launchpad#5252 unclaimed unread (time)
 - 2026-12-30T05:58:16Z rn-7 run-end 44m reason:other: 45-minute run used on reviews and pipelinq#6562 diagnosis (corrects the 41m line above, written early) stories:ConductionNL/pipelinq#6562
+2026-12-30T06:02:14Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:39:54Z rn-5 end review-queue 11 approvals (learniq#4298 hermiq#3051 launchpad#5259 openregister#22119 #22127 #22126 #22140 #22029 shillinq#5066 humaniq#2126 #2129 portaliq#5938) plus portaliq#5761 conflict fixed; REST limit hit once (6 min)
+- 2026-12-30T06:39:54Z rn-5 run-end 40m reason:other: kept reviewing while the REST limit reset; no story built stories:none
 2026-12-30T06:09:04Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:43:46Z rn-6 end reviews: APPROVE launchpad#5261, thematiq#4199, integriq#5654, openregister#22140, #22141, versioniq#1546, opencatalogi#4177; CHANGES launchpad#5259 (duplicate of stream test)
+- 2026-12-30T06:43:46Z rn-6 run-end 36m reason:other: review queue worked until siblings held the rest; GitHub REST limit hit once at 06:12 and waited ~7m stories:none
 2026-12-30T06:16:16Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:23:38Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:00:15Z rn-8 end decidiq#3263 PR decidiq#3578 opened (four KPI cards on the engine, components removed); reviews: openregister#22126 FIXED, #22135 APPROVE, #22134 APPROVE, #22125 FIXED, opencatalogi#4176, portaliq#5938, keepiq#3051, integriq#5941, thematiq#4211, thematiq#4102 APPROVE; story openregister#22143 filed
+- 2026-12-30T07:00:15Z rn-8 run-end 38m reason:other: review queue empty for this worker and own story continued to a PR; under 8 minutes left stories:ConductionNL/decidiq#3263,ConductionNL/openregister#22143
 2026-12-30T06:37:43Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:41:28Z rn-2 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:44:52Z rn-6 end also APPROVE shillinq#5069
+- 2026-12-30T06:46:53Z rn-6 end also APPROVE openregister#22137, #20152
+- 2026-12-30T06:46:53Z rn-6 run-end 39m reason:other: review queue emptied for me (siblings hold the rest: openregister#20311, #22131, learniq#4284 red) stories:none
+2026-12-30T06:49:22Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:54:11Z rn-7 end reviews approved: humaniq#2127, openregister#22130, pipelinq#6568, openregister#22137, portaliq#5938, shillinq#5069, launchpad#5264; openregister#22125 unclaimed (already fixed by this account at its head, waits on the author's accept)
+- 2026-12-30T06:54:11Z rn-7 run-end 40m reason:other: review queue empty for me apart from PRs claimed by other workers; account story pipelinq#6562 held live by rn-2, under 6 minutes left stories:none
+2026-12-30T06:55:02Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:12:53Z rn-8 note decidiq#3263 follow-ups from PR #3578 approvals (jc-5, rc-6), not yet posted (REST limit): prune ActiveDecisions/OverdueActions/UpcomingMeetings KpiWidget from eslint-suppressions.json; name @today vs now for upcoming meetings in design.md; give the overdue-actions card link the overdue filter; open the dashboard once on a live engine
