@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Integration\Providers
+ * @category Contract
+ * @package  OCA\OpenRegister\Kernel\Contracts\Notifications
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Integration\Providers;
+namespace OCA\OpenRegister\Kernel\Contracts\Notifications;
 
 /**
  * Sends one outbound message through a configured OpenConnector source.

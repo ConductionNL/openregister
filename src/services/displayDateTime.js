@@ -1,4 +1,4 @@
-/**
+/*!
  * The date and time of a list or detail cell, as one locale string.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
