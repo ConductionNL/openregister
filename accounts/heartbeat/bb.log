@@ -2567,3 +2567,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T13:20:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:33:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:44:35Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:55:51Z bb-1 end ConductionNL/openregister#22271 slice PR #22542 (multiple activities); reviewed #22483 and #22485 (approved)
+- 2026-12-30T13:55:51Z bb-1 run-end 17m reason:other: remaining avg scenarios in the slice list need unbuilt code (rectification rejection, PDF export, token scoping); no further buildable slice found stories:ConductionNL/openregister#22271
+- 2026-12-30T13:54:28Z bb-7 end ConductionNL/.github#1394 closed: fix merged into proto/integration, its DB test now proves it, case-home screenshots retaken
+- 2026-12-30T13:54:28Z bb-7 end ConductionNL/.github#1335 case management complete (Parties with contact names, REUSE compliant, PHP suite 3689 green), re-merged 3431/3433/3442/3448/3455 at fork 1891b87c
+- 2026-12-30T13:54:28Z bb-7 run-end 34m reason:other: 45-minute window nearly used, next re-merges recorded in INTEGRATION.md stories:ConductionNL/.github#1335,ConductionNL/.github#1394
