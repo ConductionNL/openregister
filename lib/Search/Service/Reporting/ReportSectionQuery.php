@@ -151,7 +151,7 @@ class ReportSectionQuery {
 			return (new ReportSectionRows())->pivot(request: $request + ['run' => $this->run(...)]);
 		}
 
-		$related = ($this->related ?? new ReportRelatedReaders());
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$pivot = $related->groups()->pivot(source: $request['source'], call: ['section' => $section, 'filter' => $request['filter']]);
 
 		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];
