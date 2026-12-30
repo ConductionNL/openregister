@@ -1976,3 +1976,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T08:49:20Z rn-2 run-end 25m reason:other: session budget used stories:ConductionNL/hermiq#2940
 - 2026-12-30T08:43:19Z rn-1 run-end 20m reason:other: no testable slice left in the N to Z range without a spec decision; the earlier rn-1 run-end line of this run was written too early stories:ConductionNL/decidiq#3238
 2026-12-30T08:48:49Z rn-3 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL
+2026-12-30T08:56:34Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
