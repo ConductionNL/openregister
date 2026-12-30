@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaReadCheckInterface;
 /**
  * Answers the schema read port with the permission check's own read verdict.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class SchemaReadCheck implements SchemaReadCheckInterface {
 
@@ -40,7 +40,7 @@ final class SchemaReadCheck implements SchemaReadCheckInterface {
 	 *
 	 * @param PermissionCheckInterface $permissions The permission check.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly PermissionCheckInterface $permissions,
@@ -58,7 +58,7 @@ final class SchemaReadCheck implements SchemaReadCheckInterface {
 	 *
 	 * @return bool True when the read is allowed.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function canReadSchema(SchemaInterface $schema, string $register): bool {

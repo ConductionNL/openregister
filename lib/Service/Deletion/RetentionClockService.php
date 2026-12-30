@@ -119,7 +119,7 @@ class RetentionClockService implements RetentionClockRefusalInterface {
 	 */
 	private static function conflictOf(array $clocks, DateTimeImmutable $moment): ?array {
 		['avg' => $avg, 'archive' => $archive] = $clocks;
-		if ($clocks['legalHold'] === true || self::avgEndsFirst(avg: $avg, archive: $archive, moment: $moment) === false) {
+		if ($clocks['legalHold'] === true || self::avgEndsFirst(clocks: $clocks, moment: $moment) === false) {
 			return null;
 		}
 
@@ -129,13 +129,14 @@ class RetentionClockService implements RetentionClockRefusalInterface {
 	/**
 	 * Whether the AVG clock has run out before, and while, the archive clock still runs.
 	 *
-	 * @param array{date: string|null, rule: string} $avg     The AVG clock.
-	 * @param array{date: string|null, rule: string} $archive The Archiefwet clock.
-	 * @param DateTimeImmutable                      $moment  The reference moment.
+	 * @param array{avg: array{date: string|null, rule: string}, archive: array{date: string|null, rule: string}} $clocks The AVG
+	 *        clock and the Archiefwet clock.
+	 * @param DateTimeImmutable $moment The reference moment.
 	 *
 	 * @return bool
 	 */
-	private static function avgEndsFirst(array $avg, array $archive, DateTimeImmutable $moment): bool {
+	private static function avgEndsFirst(array $clocks, DateTimeImmutable $moment): bool {
+		['avg' => $avg, 'archive' => $archive] = $clocks;
 		return $avg['date'] !== null
 			&& $archive['date'] !== null
 			&& $avg['date'] < $archive['date']

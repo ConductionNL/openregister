@@ -17,20 +17,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Controller\GdprEntitiesController;
-use OCA\OpenRegister\Tests\Unit\Controller\Support\GdprEntitiesControllerFactory;
-use OCA\OpenRegister\Db\GdprEntityMapper;
-use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
-use OCA\OpenRegister\Service\Decision\DecisionVisibility;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Controller\Support\GdprEntityQueries;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use OCP\IGroupManager;
-use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
@@ -54,19 +45,9 @@ class GdprEntitiesControllerQueryPartsTest extends TestCase {
 	 * @return mixed What it returns.
 	 */
 	private function call(string $method, array $args): mixed {
-		$controller = GdprEntitiesControllerFactory::create(
-			$this->createMock(IRequest::class),
-			$this->createMock(GdprEntityMapper::class),
-			$this->createMock(EntityMentionDecisionsInterface::class),
-			$this->createMock(IDBConnection::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IGroupManager::class),
-			$this->createMock(OrganisationService::class),
-			$this->createMock(DecisionVisibility::class)
-		);
+		$queries = new GdprEntityQueries(db: $this->createMock(IDBConnection::class));
 
-		return (new ReflectionMethod(GdprEntitiesController::class, $method))->invoke($controller, ...$args);
+		return (new ReflectionMethod(GdprEntityQueries::class, $method))->invoke($queries, ...$args);
 	}
 
 	/**

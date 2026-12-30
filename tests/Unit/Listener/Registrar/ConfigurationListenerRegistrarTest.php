@@ -15,11 +15,10 @@ use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
 use OCA\OpenRegister\Listener\ShareableConfigTypeRegistrationListener;
 use OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar::class)]
 final class ConfigurationListenerRegistrarTest extends TestCase {
 
 	/**

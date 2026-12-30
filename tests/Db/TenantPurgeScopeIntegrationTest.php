@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\TenantUsage\UsageRange;
 use OCA\OpenRegister\Db\UsageMeasurement;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -39,9 +40,8 @@ use Symfony\Component\Uid\Uuid;
  * its result is narrowed to the organisations this test created. Without that,
  * running the suite against a developer's instance would purge that
  * instance's own expired organisations as a side effect.
- *
- * @group DB
  */
+#[Group('DB')]
 class TenantPurgeScopeIntegrationTest extends TestCase {
 
 	/**
