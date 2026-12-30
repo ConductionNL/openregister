@@ -19,15 +19,16 @@ use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyLabels;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Labels by stored value from the declaration the lookup resolves, or null without one.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\VocabularyLabels
- * @uses   \OCA\OpenRegister\Service\Vocabulary\DeclarationLookup
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\VocabularyLabels::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\DeclarationLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
 class VocabularyLabelsTest extends TestCase {
 
 	public function testNoDeclarationGivesNullAndListsNoOptions(): void {
