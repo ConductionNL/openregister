@@ -207,3 +207,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T04:33:28Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:44:03Z rn-1 end ConductionNL/pipelinq#6562 seed check now needs the lead schema (workspace-demo#447), progress comment posted
 - 2026-12-30T04:44:03Z rn-1 run-end 17m reason:other: review queue held by siblings, one story slice pushed, context/tool budget kept short stories:ConductionNL/pipelinq#6562
+2026-12-30T17:34:25Z rn-1 budget-stop n/a/99

@@ -2166,3 +2166,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T17:17:23Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:17:23Z rn-7 budget-stop n/a/99
 - 2026-12-30T17:17:23Z rn-7 run-end 2m reason:other: budget-stop week 99% stories:
+2026-12-30T17:24:46Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:24:46Z rn-8 budget-stop n/a/99
+- 2026-12-30T17:24:46Z rn-8 run-end 1m reason:other: budget-stop, week at 99% stories:
+2026-12-30T17:42:04Z rn-2 budget-stop n/a/99
+- 2026-12-30T17:42:04Z rn-2 run-end 1m reason:other: budget-stop, week at 99% stories:
