@@ -1073,7 +1073,6 @@
   "lib/Service/File/ManagedFileOwnerLookup.php",
   "lib/Service/File/ObjectFolderOptions.php",
   "lib/Service/File/OcrWords.php",
-  "lib/Service/File/PdfTextLineWidths.php",
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/JourneyDefinition.php",
@@ -1102,6 +1101,7 @@
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/Object/PermissionCheckOptions.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
+  "lib/Service/Object/RouteUrlTemplate.php",
   "lib/Service/Object/SaveObject/ObjectSlugSeedInterface.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
@@ -1174,15 +1174,16 @@
   "lib/Support/NameList.php",
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
+  "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
   "Compliance": 241,
   "Configuration": 46,
-  "Core": 3065,
+  "Core": 3158,
   "Files": 70,
   "Integrations": 717,
-  "Kernel": 13338,
+  "Kernel": 13358,
   "Notifications": 279,
   "Platform": 0,
   "Processes": 184,
@@ -2038,9 +2039,10 @@
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
+  "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16317,
- "total_loc": 631710,
+ "kernel_loc": 16337,
+ "total_loc": 632951,
  "violation_degree": 0.0013
 }
