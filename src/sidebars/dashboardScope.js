@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Client-side statistics scope shared by two sidebars.
  */
+
 import {
 	dashboardStore,
 	objectStore,

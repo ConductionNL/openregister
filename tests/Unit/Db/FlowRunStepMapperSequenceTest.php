@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunStepMapper
- * @uses \OCA\OpenRegister\Db\FlowRunStep
- * @uses \OCA\OpenRegister\Db\LinkColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunStepMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
 class FlowRunStepMapperSequenceTest extends TestCase {
 	use RecordsQueries;
 

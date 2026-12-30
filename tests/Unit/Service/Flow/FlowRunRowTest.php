@@ -16,13 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 final class FlowRunRowTest extends TestCase {
 
 	/**

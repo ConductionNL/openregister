@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Exchange;
 /**
  * The job a one-use key is stored for.
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class JobKeyRequest {
 
@@ -44,4 +44,21 @@ final class JobKeyRequest {
 		public readonly string $organisation,
 	) {
 	}//end __construct()
+
+	/**
+	 * The broker record the job's one-use key is stored under: a job key of this
+	 * organisation, owned by the administrator, named for the job (never a secret).
+	 *
+	 * @return BrokeredKeyRecord The record.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 */
+	public function record(): BrokeredKeyRecord {
+		return new BrokeredKeyRecord(
+			provider: BrokeredKeys::JOB_PROVIDER,
+			name: 'Job key ' . $this->jobName,
+			organisation: $this->organisation,
+			owner: $this->uid
+		);
+	}//end record()
 }//end class

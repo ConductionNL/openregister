@@ -56,12 +56,31 @@ final class H20JobHandlesTest extends TestCase {
 	public function testTheHandleIsTheJobClass(string $handle, string $class): void {
 		$this->assertSame($class, $handle);
 		$this->assertContains(QueuedJob::class, class_parents($class), $class . ' is a queued job');
-		$types = array_map(
-			static fn (\ReflectionParameter $parameter): string => (string) $parameter->getType(),
-			(new \ReflectionMethod($class, '__construct'))->getParameters()
-		);
-		$this->assertContains(ActorForwardedRunInterface::class, $types, $class . ' runs as the forwarded actor through the Kernel port');
+		$this->assertContains(ActorForwardedRunInterface::class, self::constructorTypes(class: $class), $class . ' runs as the forwarded actor through the Kernel port');
 	}//end testTheHandleIsTheJobClass()
+
+	/**
+	 * The job's constructor parameter types, and those of the BackgroundJob\Support
+	 * bundles it takes (such as DeferredEntryObjects, which takes the port itself).
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return list<string>
+	 */
+	private static function constructorTypes(string $class): array {
+		$types = [];
+		foreach ((new \ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
+			$type    = (string) $parameter->getType();
+			$types[] = $type;
+			if (str_starts_with($type, 'OCA\\OpenRegister\\BackgroundJob\\Support\\') === true && method_exists($type, '__construct') === true) {
+				foreach ((new \ReflectionMethod($type, '__construct'))->getParameters() as $inner) {
+					$types[] = (string) $inner->getType();
+				}
+			}
+		}
+
+		return $types;
+	}//end constructorTypes()
 
 	#[DataProvider('jobs')]
 	public function testNoFileOutsideBackgroundJobNamesTheJob(string $handle, string $class): void {

@@ -24,15 +24,16 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
 use OCA\OpenRegister\Service\Calendar\PublicLinkedEvents;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An object's public events: only links with public words, earliest first.
- *
- * @covers \OCA\OpenRegister\Service\Calendar\PublicLinkedEvents
- * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\PublicLinkedEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PublicLinkedEventsTest extends TestCase {
 
 	/**
@@ -76,7 +77,7 @@ class PublicLinkedEventsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
 	 */
 	public function testOnlyPublicDatedLinksComeBackEarliestFirst(): void {
 		$reader = $this->reader(links: [

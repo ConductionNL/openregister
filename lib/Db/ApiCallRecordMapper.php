@@ -181,7 +181,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 *
 	 * @return array<int, array{principal: string, calls: int, lastSeen: string|null}> The callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
 	public function findCallersOfRoutes(RouteCallWindow $window, int $limit = 500): array {
@@ -243,7 +243,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 *
 	 * @return int The number of distinct principals.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
 	public function countCallersOfRoutes(RouteCallWindow $window): int {

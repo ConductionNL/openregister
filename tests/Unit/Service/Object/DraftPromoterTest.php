@@ -39,6 +39,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\DraftAccess;
+use OCA\OpenRegister\Service\Object\DraftBaseAndLive;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -46,32 +47,34 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DraftPromoter
- * @covers \OCA\OpenRegister\Exception\DraftConflictException
- * @uses   \OCA\OpenRegister\Service\Object\DraftService
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\RevertOptions
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftPromotionWrites
- * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftPromoter::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\DraftConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftPromotionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftPromotionWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftBaseAndLive::class)]
 final class DraftPromoterTest extends TestCase {
 
 	private MockObject&DraftVersionMapper $draftVersions;
@@ -239,14 +242,14 @@ final class DraftPromoterTest extends TestCase {
 	public function testConflictsIgnoreAFieldTheObjectAlreadyHasTheDraftsValueFor(): void {
 		self::assertSame(
 			[],
-			DraftPromoter::conflicts(delta: ['status' => 'in_behandeling'], base: ['status' => 'nieuw'], live: ['status' => 'in_behandeling'])
+			DraftPromoter::conflicts(delta: ['status' => 'in_behandeling'], states: new DraftBaseAndLive(base: ['status' => 'nieuw'], live: ['status' => 'in_behandeling']))
 		);
 		self::assertSame(
 			[['field' => 'notitie', 'draft' => 'x', 'live' => 'y']],
-			DraftPromoter::conflicts(delta: ['notitie' => 'x'], base: [], live: ['notitie' => 'y']),
+			DraftPromoter::conflicts(delta: ['notitie' => 'x'], states: new DraftBaseAndLive(base: [], live: ['notitie' => 'y'])),
 			'A field added on the published object since the base is a change on that side.'
 		);
-		self::assertSame([], DraftPromoter::conflicts(delta: ['notitie' => 'x'], base: [], live: []));
+		self::assertSame([], DraftPromoter::conflicts(delta: ['notitie' => 'x'], states: new DraftBaseAndLive(base: [], live: [])));
 	}
 
 	public function testACallerWithoutWriteAccessMayNotPromoteEvenTheirOwnDraft(): void {

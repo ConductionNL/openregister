@@ -36,18 +36,19 @@ trait ConflictVeto {
 	 * Stop the delete, carrying the refusal and its 409.
 	 *
 	 * The errors read `code`, `message`, `status` and then the figures behind
-	 * the refusal, in that order.
+	 * the refusal, in that order. The status is always 409.
 	 *
 	 * @param ObjectDeletingEvent  $event   The delete event.
-	 * @param array<string,mixed> $refusal The `code` and `message` of the refusal.
-	 * @param array<string,mixed> $detail  The figures behind the refusal.
+	 * @param array<string,mixed> $refusal The `code` and `message` of the refusal, then the figures behind it.
 	 *
 	 * @return void
 	 */
-	private function vetoAsConflict(ObjectDeletingEvent $event, array $refusal, array $detail): void {
+	private function vetoAsConflict(ObjectDeletingEvent $event, array $refusal): void {
 		// A referenced or locked row refused is a conflict, not a malformed
 		// body; the delete handler reads this and answers 409.
-		$event->setErrors(array_merge($refusal, ['status' => 409], $detail));
+		$head    = array_intersect_key($refusal, ['code' => true, 'message' => true]);
+		$figures = array_diff_key($refusal, ['code' => true, 'message' => true, 'status' => true]);
+		$event->setErrors(array_merge($head, ['status' => 409], $figures));
 		$event->stopPropagation();
 	}//end vetoAsConflict()
 }//end trait

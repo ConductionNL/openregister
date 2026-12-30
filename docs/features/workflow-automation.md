@@ -649,6 +649,41 @@ does. A stored value that skipped validation is not trusted at runtime
 either. A non-rule `autoWhen` counts as not holding, and logs a warning
 instead of firing.
 
+### Transitions that fire when a date passes (`firesAt`)
+
+A transition can carry `firesAt`, the name of a date property of the schema.
+While an object is in one of the transition's `from` states and that date is
+set, OpenRegister keeps a timer for it. When the date passes, the timer sweep
+runs the transition. No app job and no listener are needed.
+
+```json
+"close-booking": {
+  "from": ["booking-open"],
+  "to": "booking-closed",
+  "firesAt": "bookingClosesAt"
+}
+```
+
+A conference round in `booking-open` moves to `booking-closed` on the first
+sweep after `bookingClosesAt`.
+
+- **The moment.** A `date-time` value fires at that instant. A `date` value
+  fires at the start of the next day in the server's time zone, so the whole
+  day counts as open.
+- **Keeping in step.** Every save checks the timer again. A moved date moves the
+  timer (the old one is kept as superseded, so the history shows the change).
+  Leaving the `from` states, or clearing the date, cancels it.
+- **Who moves it.** The sweep runs the transition on the system path, naming
+  `openregister` as the app that approved it, because no person is behind it.
+  The transition's guards, `actions[]` and notifications run as for any other
+  move, and the audit trail records the system path. A guard that refuses is
+  logged and the object stays where it is; the timer is not retried.
+- **What the save refuses.** `firesAt` must name a `string` property with format
+  `date` or `date-time`. It cannot sit beside `autoWhen` on one transition, and a
+  graph block cannot carry it. Each refusal names the transition: an unknown
+  property, a property that is not a date, `firesAt` beside `autoWhen`, and
+  `firesAt` on a graph block.
+
 ### Lifecycle action run records
 
 A declared action MAY carry a `key`, metadata an app uses to find its runs again:

@@ -22,17 +22,17 @@ use OCA\OpenRegister\Service\Import\BaseImportRun;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCA\OpenRegister\Service\Import\NocoDbConnection;
 use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ImportPreviewBasePlanning
- * @covers \OCA\OpenRegister\Controller\Support\ImportPreviewBaseRunning
- * @covers \OCA\OpenRegister\Controller\Support\ImportPreviewBases
- * @covers \OCA\OpenRegister\Controller\Support\ImportPreviewDomain
- * @covers \OCA\OpenRegister\Controller\Support\ImportPreviewFiles
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBasePlanning::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBaseRunning::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBases::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ImportPreviewFiles::class)]
 class ImportPreviewDomainTest extends TestCase {
 
 	/**

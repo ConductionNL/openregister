@@ -125,6 +125,6 @@ final class NamedTagResolver {
 	private function createNamedTag(string $tagName): ISystemTag {
 		$userFacing = str_starts_with($tagName, TaggingHandler::OBJECT_TAG_PREFIX) === false;
 
-		return $this->caller->createTag(tagName: $tagName, visible: $userFacing, assignable: $userFacing);
+		return $this->caller->createTag(tagName: $tagName, userFacing: $userFacing);
 	}//end createNamedTag()
 }//end class

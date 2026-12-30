@@ -10,6 +10,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\SchemaService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -20,10 +22,9 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 /**
  * Records the suggestions generateSuggestions() makes, per scenario, against
  * fixtures/schema-generate-suggestions-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\SchemaService
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 class SchemaServiceGenerateSuggestionsGoldenTest extends TestCase {
 
 	/**

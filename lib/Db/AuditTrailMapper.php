@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\RegisterAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailStatistics;
 use DateTime;
 use DateTimeInterface;
@@ -50,8 +50,8 @@ use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
 use OCA\OpenRegister\Service\Audit\AuditAggregationServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Service\Audit\AuditSinkShipperInterface;
@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\Audit\AuditTombstoneLedgerInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailCollaborators;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Service\AuditSessionDigest;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
@@ -297,7 +298,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The collaborator asks the elevation port the action run binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function applyElevation(AuditTrail $auditTrail): void {
 		$elevation = AuditTrailCollaborators::elevationAttribution(container: $this->container, row: $auditTrail);
@@ -479,7 +480,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return array<int, array{created: string, changed: array}> The changes.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findChangesForObject(string $objectUuid, int $limit = 1000): array {
@@ -527,7 +528,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @psalm-return list<string>
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findObjectUuidsAfter(string $afterUuid, int $limit): array {
@@ -558,7 +559,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return array<string, string> object uuid => newest purged row's `created`.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function findPurgedHorizons(int $limit): array {
@@ -988,7 +989,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @throws InvalidArgumentException When the list names an operator other than `notIn`.
 	 *
-	 * @spec openspec/changes/audit-trail-not-in-filter/specs/audit-trail-immutable/spec.md#requirement-a-history-read-can-leave-out-actions-and-actors-in-the-query
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-history-read-can-leave-out-actions-and-actors-in-the-query
 	 */
 	private function applyListFilter(IQueryBuilder $qb, AuditTrailFilterTerm $term): void {
 		$field = $term->field;
@@ -1881,13 +1882,30 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$auditTrail->setUserName($user->getDisplayName());
 		}
 
-		$auditTrail->setSession(session_id());
+		$auditTrail->setSession($this->storedSession());
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
 		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
+
+	/**
+	 * The session value an audit row stores: a keyed hash of the PHP session
+	 * id, never the id itself.
+	 *
+	 * @return string The stored form, '' without a session.
+	 *
+	 * @spec openspec/changes/audit-session-hash/specs/audit-trail-immutable/spec.md#requirement-an-audit-entry-stores-a-keyed-hash-of-the-session-id
+	 */
+	private function storedSession(): string {
+		$sessionId = session_id();
+		if ($sessionId === false || $sessionId === '') {
+			return '';
+		}
+
+		return $this->container->get(AuditSessionDigest::class)->of(sessionId: $sessionId);
+	}//end storedSession()
 
 	/**
 	 * Mark the row when the request tried to supply its own audit cause.
@@ -2109,7 +2127,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$auditTrail->setUserName($user->getDisplayName());
 		}
 
-		$auditTrail->setSession(session_id());
+		$auditTrail->setSession($this->storedSession());
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 	}//end stampIntegrityContext()
@@ -3858,6 +3876,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
+	 * @deprecated Since this release; removed in the next major. Call AuditTrailMapper::recordObjectEvent() with an ObjectAuditEvent instead.
 	 */
 	#[\Override]
 	public function createAuditTrailEntry(
@@ -4175,8 +4194,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	#[\Override]
 	public function recordSharedMasterDataRefusal(SharedMasterDataRefusal $refusal): AuditTrail {
@@ -4485,7 +4504,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return AuditTrail The persisted, hash-chained entry.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	#[\Override]
 	public function recordHardeningChange(HardeningChange $change, bool $accepted): AuditTrail {

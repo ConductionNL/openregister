@@ -1,4 +1,4 @@
-/**
+/*!
  * The join organisation dialog as rendered: the organisation and user options
  * its selects show, the searches and selections they report, the add button
  * and its states, and closing.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import JoinOrganisation from './JoinOrganisation.vue'
 

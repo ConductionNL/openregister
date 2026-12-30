@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -104,8 +104,8 @@ class AggregationRunnerArchiveDefaultTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->permissionHandler->method('hasPermission')->willReturn(true);
-		$this->cache->method('getAdhoc')->willReturn(null);
-		$this->cache->method('setAdhoc');
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->method('set');
 		$this->magicMapper->method('getTableNameForRegisterSchema')->willReturn('register_1_schema_zaak');
 	}//end setUp()
 

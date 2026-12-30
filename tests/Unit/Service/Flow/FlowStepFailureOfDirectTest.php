@@ -47,7 +47,7 @@ class FlowStepFailureOfDirectTest extends TestCase {
 	}//end now()
 
 	public function testWithoutRetryOrBranchTheStepFails(): void {
-		$failure = FlowStepFailure::of($this->hop(['type' => 'set']), new RuntimeException('boom'), new FlowResumeState(), self::now());
+		$failure = FlowStepFailure::of($this->hop(['type' => 'set']), ['error' => new RuntimeException('boom'), 'state' => new FlowResumeState(), 'now' => self::now()]);
 
 		$this->assertSame(FlowStepFailure::FAILED, $failure->outcome);
 		$this->assertSame('failed', $failure->entry['status']);
@@ -61,9 +61,7 @@ class FlowStepFailureOfDirectTest extends TestCase {
 		$state = new FlowResumeState();
 		$failure = FlowStepFailure::of(
 			$this->hop(['type' => 'set', 'retry' => ['attempts' => 2, 'delaySeconds' => 30]]),
-			new RuntimeException('boom'),
-			$state,
-			self::now()
+			['error' => new RuntimeException('boom'), 'state' => $state, 'now' => self::now()]
 		);
 
 		$this->assertSame(FlowStepFailure::RETRYING, $failure->outcome);
@@ -76,13 +74,12 @@ class FlowStepFailureOfDirectTest extends TestCase {
 
 	public function testTheLastAllowedAttemptFailsAndClearsTheCount(): void {
 		$state = new FlowResumeState();
-		FlowStepAttempts::record($state, 'check', 2);
+		FlowStepAttempts::recordFailure($state, 'check');
+		FlowStepAttempts::recordFailure($state, 'check');
 
 		$failure = FlowStepFailure::of(
 			$this->hop(['type' => 'set', 'retry' => ['attempts' => 2, 'delaySeconds' => 30]]),
-			new RuntimeException('boom'),
-			$state,
-			self::now()
+			['error' => new RuntimeException('boom'), 'state' => $state, 'now' => self::now()]
 		);
 
 		$this->assertSame(FlowStepFailure::FAILED, $failure->outcome);
@@ -94,9 +91,7 @@ class FlowStepFailureOfDirectTest extends TestCase {
 	public function testWithoutAResumeStateARetryPolicyCannotSuspend(): void {
 		$failure = FlowStepFailure::of(
 			$this->hop(['type' => 'set', 'retry' => ['attempts' => 2, 'delaySeconds' => 30]]),
-			new RuntimeException('boom'),
-			null,
-			self::now()
+			['error' => new RuntimeException('boom'), 'state' => null, 'now' => self::now()]
 		);
 
 		$this->assertSame(FlowStepFailure::FAILED, $failure->outcome);
@@ -106,9 +101,7 @@ class FlowStepFailureOfDirectTest extends TestCase {
 	public function testAStepThatBranchesOnErrorSendsEveryItemDownTheErrorExit(): void {
 		$failure = FlowStepFailure::of(
 			$this->hop(['type' => 'set', 'onError' => 'branch'], [['json' => ['a' => 1]], ['json' => ['a' => 2]]]),
-			new RuntimeException('boom'),
-			new FlowResumeState(),
-			self::now()
+			['error' => new RuntimeException('boom'), 'state' => new FlowResumeState(), 'now' => self::now()]
 		);
 
 		$this->assertSame(FlowStepFailure::BRANCHED, $failure->outcome);

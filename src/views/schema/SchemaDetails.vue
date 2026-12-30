@@ -351,6 +351,37 @@ import {
 	sizeChartOptions as sizeChartConfig,
 } from '../register/detailChartOptions.js'
 
+/**
+ * The identifiers a schema answers to: its id, uuid and slug, as strings.
+ *
+ * @param {object|null|undefined} schema The schema
+ * @return {Array<string>} The identifiers it has
+ */
+function identifiersOf(schema) {
+	return [schema?.id, schema?.uuid, schema?.slug]
+		.filter((value) => value !== undefined && value !== null)
+		.map(String)
+}
+
+/**
+ * The answer of a stats read: the one already in flight, else a fresh read of
+ * the schema on show. A failure is logged and handed back.
+ *
+ * @param {Promise<object>|null} pending A stats read already in flight, or null
+ * @return {Promise<{stats?: object, error?: Error}>} The stats, or the error
+ */
+async function readSchemaStats(pending) {
+	try {
+		return {
+			stats: await (pending
+				?? schemaStore.getSchemaStats(schemaStore.schemaItem.id)),
+		}
+	} catch (error) {
+		console.error('Error loading schema stats:', error)
+		return { error }
+	}
+}
+
 export default {
 	name: 'SchemaDetails',
 	components: {
@@ -401,7 +432,7 @@ export default {
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 * @return {boolean}
 		 */
 		isAdmin() {
@@ -460,13 +491,7 @@ export default {
 		const early = this.readsBesideTheSchema()
 		await this.loadRouteSchema()
 
-		const resolvedId = schemaStore.schemaItem?.id
-		const earlyHolds = early !== null && String(resolvedId) === String(early.id)
-		if (early !== null && earlyHolds === false) {
-			// The route named another schema than the one on show (a failed
-			// read keeps the page as it was): its early stats are dropped.
-			early.stats.catch(() => {})
-		}
+		const earlyHolds = this.settleEarlyReads(early)
 
 		// The charts (unless one is loaded already: the store starts with
 		// every chart key present and null, so a key count cannot tell, and
@@ -475,9 +500,7 @@ export default {
 		// out together instead of one wave after the other.
 		await Promise.all([
 			this.chartsAfterTheSchema(early, earlyHolds),
-			resolvedId
-				? this.loadSchemaStats(earlyHolds ? early.stats : null)
-				: null,
+			this.statsAfterTheSchema(early, earlyHolds),
 		])
 	},
 
@@ -485,7 +508,7 @@ export default {
 		/**
 		 * The schema's catalogue description as label and value rows (OrSchema board).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+		 * @spec openspec/specs/schema-catalogue-metadata/spec.md
 		 */
 		catalogueRowsOf: catalogueRows,
 
@@ -507,14 +530,10 @@ export default {
 		 */
 		async loadRouteSchema() {
 			const routeId = this.$route?.params?.id
-			if (!routeId) {
-				return
-			}
-			const current = schemaStore.schemaItem
-			const held = [current?.id, current?.uuid, current?.slug]
-				.filter((value) => value !== undefined && value !== null)
-				.map(String)
-			if (held.includes(String(routeId))) {
+			if (
+				!routeId
+				|| identifiersOf(schemaStore.schemaItem).includes(String(routeId))
+			) {
 				return
 			}
 			try {
@@ -555,12 +574,52 @@ export default {
 			return {
 				id: String(routeId),
 				stats: Promise.resolve(schemaStore.getSchemaStats(id)),
-				charts: hasLoadedCharts(dashboardStore)
-					? null
-					: Promise.resolve(
-							dashboardStore.fetchAllChartData({ schemaId: id }),
-						),
+				charts: this.earlyChartRead(id),
 			}
+		},
+
+		/**
+		 * The chart read for a schema sent beside the schema read, unless charts are loaded.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {number} id The schema id
+		 * @return {Promise<void>|null} The chart read
+		 */
+		earlyChartRead(id) {
+			if (hasLoadedCharts(dashboardStore)) return null
+			return Promise.resolve(
+				dashboardStore.fetchAllChartData({ schemaId: id }),
+			)
+		},
+
+		/**
+		 * Whether the early reads were for the schema now on show. When the route
+		 * named another schema than the one on show (a failed read keeps the page
+		 * as it was), its early stats are dropped.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {object|null} early The reads sent beside the schema read
+		 * @return {boolean} True when they can be used
+		 */
+		settleEarlyReads(early) {
+			if (early === null) return false
+			const holds = String(schemaStore.schemaItem?.id) === String(early.id)
+			if (!holds) early.stats.catch(() => {})
+			return holds
+		},
+
+		/**
+		 * The stats read the page waits for once its schema is known: the early
+		 * read when it was for that schema, else a fresh one; none without a schema.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {object|null} early The reads sent beside the schema read
+		 * @param {boolean} earlyHolds Whether they were for the schema on show
+		 * @return {Promise<void>|null} The stats read
+		 */
+		statsAfterTheSchema(early, earlyHolds) {
+			if (!schemaStore.schemaItem?.id) return null
+			return this.loadSchemaStats(earlyHolds ? early.stats : null)
 		},
 
 		/**
@@ -603,16 +662,13 @@ export default {
 
 			this.statsLoading = true
 			this.statsError = null
-
-			try {
-				this.schemaStats = await (pending
-					?? schemaStore.getSchemaStats(schemaStore.schemaItem.id))
-			} catch (error) {
-				console.error('Error loading schema stats:', error)
+			const { stats, error } = await readSchemaStats(pending)
+			if (error) {
 				this.statsError = error.message
-			} finally {
-				this.statsLoading = false
+			} else {
+				this.schemaStats = stats
 			}
+			this.statsLoading = false
 		},
 
 		/**

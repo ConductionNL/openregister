@@ -618,7 +618,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		subSteps() {
 			return subStepsByNode(this.run)
@@ -817,7 +817,7 @@ export default {
 		 *
 		 * @param {object} step The step row.
 		 * @return {{substeps: Array<object>, omitted: object|null, failed: boolean}} The sub-steps.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		subStepsOf(step) {
 			const recorded = this.subSteps.get(step.nodeId) ?? {
@@ -919,6 +919,11 @@ export default {
 		 * keeps only this run's tasks.
 		 *
 		 * @param {Array} panels flow, versions, catalog, objects and tasks
+		 * @param {*} panels."0" Element of the destructured array.
+		 * @param {*} panels."1" Element of the destructured array.
+		 * @param {*} panels."2" Element of the destructured array.
+		 * @param {*} panels."3" Element of the destructured array.
+		 * @param {*} panels."4" Element of the destructured array.
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 * @return {void}
 		 */

@@ -83,7 +83,7 @@ final class ChunkKeywordSearch {
 	 *                                   keeps its documented empty-on-non-Postgres behaviour.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 * @spec openspec/specs/zoeken-filteren/spec.md
@@ -160,7 +160,7 @@ final class ChunkKeywordSearch {
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#3.3
 	 */
@@ -197,7 +197,7 @@ final class ChunkKeywordSearch {
 			$params['sourceType'] = $search->sourceType();
 		}
 
-		$sql = 'SELECT id, source_type, source_id, text_content, chunk_index, position_reference, '
+		$sql = 'SELECT id, source_type, source_id, source_uuid, text_content, chunk_index, position_reference, '
 			. $rank . ' AS score '
 			. 'FROM *PREFIX*openregister_chunks '
 			. 'WHERE ' . implode(' AND ', $where) . ' '
@@ -358,15 +358,17 @@ final class ChunkKeywordSearch {
 	 *
 	 * A chunk of an archive member carries the member's path in `metadata.member`,
 	 * so a hit can say which file inside the archive matched; any other chunk has
-	 * empty metadata.
+	 * empty metadata. An object's chunk stamped with the object's uuid carries it
+	 * in `entity_uuid`.
 	 *
 	 * @param array $row   The chunk row.
 	 * @param float $score The hit's score.
 	 *
 	 * @return array{entity_type: string, entity_id: string, score: float,
-	 *               chunk_text: string|null, chunk_index: int, metadata: array}
+	 *               chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -382,8 +384,25 @@ final class ChunkKeywordSearch {
 			'chunk_text' => $row['text_content'],
 			'chunk_index' => (int)$row['chunk_index'],
 			'metadata' => $metadata,
-		];
+		] + self::entityUuid(uuid: ($row['source_uuid'] ?? null));
 	}//end keywordHit()
+
+	/**
+	 * A hit's `entity_uuid` when the chunk carries its object's uuid: the numeric id may name another table's object.
+	 *
+	 * @param mixed $uuid The chunk's `source_uuid` column.
+	 *
+	 * @return array{entity_uuid?: string} The key, or nothing when the chunk names no uuid.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	private static function entityUuid(mixed $uuid): array {
+		if (is_string($uuid) === true && $uuid !== '') {
+			return ['entity_uuid' => $uuid];
+		}
+
+		return [];
+	}//end entityUuid()
 
 	/**
 	 * The archive member path a chunk's stored position reference names, or null.
@@ -392,7 +411,7 @@ final class ChunkKeywordSearch {
 	 *
 	 * @return string|null The member path, or null for a chunk that is not an archive member's.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(mixed $positionReference): string|null {
 		if (is_string($positionReference) === true) {
@@ -423,14 +442,14 @@ final class ChunkKeywordSearch {
 	 * @param KeywordChunkSearch $search Query text, result cap and filters.
 	 *
 	 * @return array<int, array{entity_type: string, entity_id: string, score: float,
-	 *                          chunk_text: string|null, chunk_index: int, metadata: array}>
+	 *                          chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function searchByKeywordUnranked(KeywordChunkSearch $search): array {
 		$qb = $this->db->getQueryBuilder();
 
-		$qb->select('id', 'source_type', 'source_id', 'text_content', 'chunk_index', 'position_reference')
+		$qb->select('id', 'source_type', 'source_id', 'source_uuid', 'text_content', 'chunk_index', 'position_reference')
 			->from(self::TABLE)
 			->where($this->containsTerm(qb: $qb, search: $search))
 			->orderBy('id', 'ASC')

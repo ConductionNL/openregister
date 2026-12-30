@@ -138,7 +138,7 @@ final class NlLicensePlates {
 		foreach ($this->candidates(pattern: self::HYPHENATED, text: $text) as [$candidate, $offset]) {
 			$sidecode = $this->format->sidecode(value: $candidate);
 			if ($sidecode !== null) {
-				$plates[] = $this->plate(candidate: $candidate, offset: $offset, found: [$sidecode, self::HYPHENATED_CONFIDENCE]);
+				$plates[] = $this->plate(match: [$candidate, $offset], found: [$sidecode, self::HYPHENATED_CONFIDENCE]);
 			}
 		}
 
@@ -159,7 +159,7 @@ final class NlLicensePlates {
 		foreach ($this->candidates(pattern: self::COMPACT, text: $text) as [$candidate, $offset]) {
 			$sidecode = $this->format->sidecode(value: $candidate);
 			if ($sidecode !== null && $this->hasContextBefore(text: $text, offset: $offset) === true) {
-				$plates[] = $this->plate(candidate: $candidate, offset: $offset, found: [$sidecode, self::COMPACT_CONFIDENCE]);
+				$plates[] = $this->plate(match: [$candidate, $offset], found: [$sidecode, self::COMPACT_CONFIDENCE]);
 			}
 		}
 
@@ -205,13 +205,13 @@ final class NlLicensePlates {
 	/**
 	 * One plate entity.
 	 *
-	 * @param string                    $candidate The matched text.
-	 * @param int                       $offset    Its byte offset.
-	 * @param array{0: int, 1: float} $found     The sidecode and the confidence.
+	 * @param array{0: string, 1: int} $match The matched text and its byte offset.
+	 * @param array{0: int, 1: float}  $found The sidecode and the confidence.
 	 *
 	 * @return array{type: string, value: string, category: string, position_start: int, position_end: int, confidence: float, sidecode: int}
 	 */
-	private function plate(string $candidate, int $offset, array $found): array {
+	private function plate(array $match, array $found): array {
+		[$candidate, $offset] = $match;
 		return [
 			'type' => EntityVocabulary::ENTITY_TYPE_LICENSE_PLATE,
 			'value' => $candidate,

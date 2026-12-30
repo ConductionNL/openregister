@@ -110,11 +110,7 @@ final class IntegrationProviderCallsTest extends TestCase {
 
 		$answer = $this->calls()->list(
 			provider: $this->provider([['id' => 'a'], ['id' => 'b']]),
-			ref: $this->ref(),
-			integrationId: 'files',
-			filters: [],
-			object: null,
-			visibilityParam: null
+			call: ['ref' => $this->ref(), 'integrationId' => 'files', 'filters' => [], 'object' => null, 'requested' => null]
 		);
 
 		$this->assertCount(2, $answer['items']);
@@ -134,11 +130,7 @@ final class IntegrationProviderCallsTest extends TestCase {
 
 		$answer = $this->calls()->list(
 			provider: $provider,
-			ref: $this->ref(),
-			integrationId: 'mail',
-			filters: [],
-			object: null,
-			visibilityParam: null
+			call: ['ref' => $this->ref(), 'integrationId' => 'mail', 'filters' => [], 'object' => null, 'requested' => null]
 		);
 
 		$this->assertSame(3, $answer['unread']);
@@ -156,11 +148,7 @@ final class IntegrationProviderCallsTest extends TestCase {
 
 		$answer = $this->calls()->list(
 			provider: $this->provider(['items' => [['id' => 'a']], 'total' => 1, 'unread' => 3]),
-			ref: $this->ref(),
-			integrationId: 'mail',
-			filters: [],
-			object: null,
-			visibilityParam: null
+			call: ['ref' => $this->ref(), 'integrationId' => 'mail', 'filters' => [], 'object' => null, 'requested' => null]
 		);
 
 		$this->assertArrayNotHasKey('unread', $answer);
@@ -179,11 +167,7 @@ final class IntegrationProviderCallsTest extends TestCase {
 
 		$answer = $this->calls()->list(
 			provider: $this->provider([['id' => 'a'], ['id' => 'b']]),
-			ref: $this->ref(),
-			integrationId: 'notes',
-			filters: [],
-			object: null,
-			visibilityParam: 'internal'
+			call: ['ref' => $this->ref(), 'integrationId' => 'notes', 'filters' => [], 'object' => null, 'requested' => 'internal']
 		);
 
 		$this->assertSame([['id' => 'a']], $answer['items']);
@@ -212,13 +196,34 @@ final class IntegrationProviderCallsTest extends TestCase {
 	public function testACreateRunsTheProvider(): void {
 		$result = $this->calls()->create(
 			provider: $this->provider([]),
-			integrationId: 'notes',
-			ref: $this->ref(),
-			payload: ['title' => 't'],
-			key: ''
+			call: ['integrationId' => 'notes', 'ref' => $this->ref(), 'payload' => ['title' => 't'], 'key' => '']
 		);
 
 		$this->assertSame(['id' => 'new'], $result['answer']);
 		$this->assertFalse($result['replayed']);
 	}//end testACreateRunsTheProvider()
+
+	/**
+	 * A create hands the provider the object and the payload of its call, and a list the object and the filters.
+	 *
+	 * @return void
+	 */
+	public function testTheCallReachesTheProviderWithItsObjectPayloadAndFilters(): void {
+		$ref      = new ObjectRef(register: 'r2', schema: 's2', id: 'u2');
+		$provider = $this->createMock(RefIntegrationProvider::class);
+		$provider->expects($this->once())->method('create')->with($ref, ['title' => 't'])->willReturn(['id' => 'new']);
+		$provider->expects($this->once())->method('list')->with($ref, ['_limit' => 5])->willReturn([]);
+
+		$created = $this->calls()->create(
+			provider: $provider,
+			call: ['integrationId' => 'notes', 'ref' => $ref, 'payload' => ['title' => 't'], 'key' => '']
+		);
+		$listed  = $this->calls()->list(
+			provider: $provider,
+			call: ['ref' => $ref, 'integrationId' => 'files', 'filters' => ['_limit' => 5], 'object' => null, 'requested' => null]
+		);
+
+		$this->assertSame(['id' => 'new'], $created['answer']);
+		$this->assertSame(0, $listed['total']);
+	}//end testTheCallReachesTheProviderWithItsObjectPayloadAndFilters()
 }//end class

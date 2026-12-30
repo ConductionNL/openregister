@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Service\Export\ColumnRendering;
 use OCA\OpenRegister\Service\Export\ExportValueRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\ExportValueRenderer
- * @uses \OCA\OpenRegister\Service\Export\ColumnRendering
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ColumnRendering::class)]
 class ExportValueRendererTest extends TestCase {
 
 	/**

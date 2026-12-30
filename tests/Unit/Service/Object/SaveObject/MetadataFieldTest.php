@@ -13,14 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataField;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the name column resolves relation fields against the schema properties.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataField
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MetadataFieldTest extends TestCase {
 	private const PROPERTIES = ['owner' => ['$ref' => 'person']];
 

@@ -46,20 +46,25 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The caller's own previews, paged and filtered; a whole-base rollback for administrators only.
- *
- * @covers \OCA\OpenRegister\Controller\ImportPreviewController
- * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewDomain
- * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewMappers
- * @uses \OCA\OpenRegister\Controller\Support\ImportPreviewPlatform
- * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ImportPreviewController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBasePlanning::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBaseRunning::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewBases::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewFiles::class)]
 class ImportPreviewIndexRollbackTest extends TestCase {
 	/**
 	 * The preview mapper double.

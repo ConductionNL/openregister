@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\RequestMetricKeyPart;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the two key parts: the duration bucket's bounds and the cleaned label.
  *
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricKeyPart
- *
  * @spec openspec/specs/production-observability/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricKeyPart::class)]
 final class RequestMetricKeyPartTest extends TestCase {
 
 	public function testADurationFallsInTheFirstBucketItDoesNotExceed(): void {

@@ -303,24 +303,36 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	private function fieldDescriptions(Schema $schema, array $declared): array {
 		$fields = [];
 		foreach ($declared as $order => $field) {
-			$reason = $this->reader->unrenderableReason(schema: $schema, field: $field['field']);
-			$described = [
-				'field' => $field['field'],
-				'required' => $field['required'],
-				'order' => $order,
-				'renderable' => ($reason === null),
-				'reason' => $reason,
-			];
-			if (($field['answer'] ?? false) === true) {
-				// Kept on the task, not written to the subject.
-				$described['answer'] = true;
-			}
-
-			$fields[] = $described;
+			$fields[] = $this->describeField(schema: $schema, field: ['order' => $order] + $field);
 		}
 
 		return $fields;
 	}//end fieldDescriptions()
+
+	/**
+	 * One declared field as the form describes it: whether it can be rendered, and why not.
+	 *
+	 * @param Schema               $schema The schema the field belongs to.
+	 * @param array<string, mixed> $field  The declared field (`field`, `required`, `answer`?) and its `order`.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function describeField(Schema $schema, array $field): array {
+		$reason    = $this->reader->unrenderableReason(schema: $schema, field: $field['field']);
+		$described = [
+			'field' => $field['field'],
+			'required' => $field['required'],
+			'order' => $field['order'],
+			'renderable' => ($reason === null),
+			'reason' => $reason,
+		];
+		if (($field['answer'] ?? false) === true) {
+			// Kept on the task, not written to the subject.
+			$described['answer'] = true;
+		}
+
+		return $described;
+	}//end describeField()
 
 	/**
 	 * Ready when every field renders, broken otherwise.

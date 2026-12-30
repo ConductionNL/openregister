@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,16 +43,15 @@ use Psr\Log\LoggerInterface;
  * REQ-EXP-002 / REQ-EXP-003: delete or anonymise by the object's action,
  * skip legal holds, audit each action, log each schema, respect the batch,
  * and change nothing in a dry run.
- *
- * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
- * @covers \OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes
- * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Retention\ExpiredTableSweep
  */
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredTableSweep::class)]
 final class ExpiredObjectSweeperTest extends TestCase {
 
 	/**

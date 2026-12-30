@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowScalarText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowScalarText
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
 final class FlowScalarTextTest extends TestCase {
 
 	/**

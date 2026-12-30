@@ -196,20 +196,31 @@ class ObjectIntegrationsController extends Controller {
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-an-integration-may-declare-extra-top-level-keys-of-its-list-answer
 	 */
 	private function listed(ObjectIntegrationRoute $route, object $provider): array {
-		$requested = $this->request->getParam('visibility');
-		if (is_string($requested) === false) {
-			$requested = null;
-		}
-
 		return $this->calls->list(
 			provider: $provider,
-			ref: $this->guardedRef(route: $route),
-			integrationId: $route->integrationId,
-			filters: $this->collectFilters(),
-			object: $this->guard->object(),
-			visibilityParam: $requested
+			call: [
+				'ref'           => $this->guardedRef(route: $route),
+				'integrationId' => $route->integrationId,
+				'filters'       => $this->collectFilters(),
+				'object'        => $this->guard->object(),
+				'requested'     => $this->requestedVisibility(),
+			]
 		);
 	}//end listed()
+
+	/**
+	 * The `visibility` query parameter, when the caller sent it as a string.
+	 *
+	 * @return string|null The requested visibility, or null when absent or not a string.
+	 */
+	private function requestedVisibility(): ?string {
+		$requested = $this->request->getParam('visibility');
+		if (is_string($requested) === false) {
+			return null;
+		}
+
+		return $requested;
+	}//end requestedVisibility()
 
 	/**
 	 * GET /api/objects/{register}/{schema}/{id}/integrations/{integrationId}/{entityId}
@@ -303,7 +314,7 @@ class ObjectIntegrationsController extends Controller {
 		$call     = $this->createCall(integrationId: $integrationId, object: $object);
 		$replayed = false;
 		$create   = function ($provider) use ($call, &$replayed): array {
-			$result   = $this->calls->create($provider, ...$call);
+			$result   = $this->calls->create(provider: $provider, call: $call);
 			$replayed = $result['replayed'];
 
 			return $result['answer'];

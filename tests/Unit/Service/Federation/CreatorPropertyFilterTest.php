@@ -29,20 +29,20 @@ use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter
- * @covers \OCA\OpenRegister\Service\Federation\ShareCreatorCheck
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\CreatorPropertyFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class CreatorPropertyFilterTest extends TestCase {
 
 	/**

@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ContentSearchHandler {
 	/**
@@ -189,7 +191,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->activeOrgUuid);
+		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->reach->activeOrgUuid);
 		$candidates = $this->resolveCandidates(widening: $widening, guards: $guards);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
@@ -236,7 +238,7 @@ class ContentSearchHandler {
 		}
 
 		if (is_array($countQuery['@self'] ?? null) === true) {
-			foreach (ContentSearchProbes::PROBE_DROPPED_SELF_KEYS as $key) {
+			foreach ($this->probes->droppedSelfKeys() as $key) {
 				unset($countQuery['@self'][$key]);
 			}
 		}
@@ -497,7 +499,7 @@ class ContentSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
@@ -522,7 +524,7 @@ class ContentSearchHandler {
 	 *
 	 * @psalm-assert-if-true string $uuid
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function isNewFileMatch(array $hit, ?string $uuid): bool {
 		if ($uuid === null || ($hit['entity_type'] ?? 'file') === 'object') {
@@ -539,7 +541,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The member's path inside the archive.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function archiveMember(array $hit): ?string {
 		$member = ($hit['metadata']['member'] ?? null);
@@ -564,7 +566,7 @@ class ContentSearchHandler {
 	 * @return ObjectEntity[] The same rows.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
 		foreach ($rows as $row) {

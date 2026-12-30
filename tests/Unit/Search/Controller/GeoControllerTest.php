@@ -40,19 +40,19 @@ use OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Controller\GeoController
- * @uses \OCA\OpenRegister\Search\Service\Geo\FeatureShape
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
- * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
- * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
- * @uses \OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer
- * @uses \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
- */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\GeoController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\FeatureShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\SpatialFilter::class)]
 class GeoControllerTest extends TestCase {
 
 	/**

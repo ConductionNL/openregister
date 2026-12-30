@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20240924200009;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
@@ -22,6 +23,13 @@ use PHPUnit\Framework\TestCase;
  */
 class Version1Date20240924200009Test extends TestCase {
 	use SchemaTableMockTrait;
+
+	/**
+	 * Per `table.column`, the type and options it was added with.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private array $columns = [];
 
 	public function testEveryAbsentTableIsCreatedInOrderWithItsShape(): void {
 		$shapes = [];
@@ -50,6 +58,17 @@ class Version1Date20240924200009Test extends TestCase {
 				'object_entity_uuid', 'object_entity_register', 'object_entity_schema'],
 			$shapes['openregister_objects']
 		);
+	}
+
+	public function testColumnsKeepTheirTypesAndOptions(): void {
+		$shapes = [];
+		$this->createdWith(existing: [], shapes: $shapes);
+
+		$this->assertSame([Types::BIGINT, ['autoincrement' => true, 'notnull' => true]], $this->columns['openregister_sources.id']);
+		$this->assertSame([Types::STRING, ['notnull' => true, 'length' => 255, 'default' => '0.0.1']], $this->columns['openregister_schemas.version']);
+		$this->assertSame([Types::JSON, ['notnull' => false]], $this->columns['openregister_schemas.properties']);
+		$this->assertSame([Types::STRING, ['notnull' => false, 'length' => 64, 'default' => 'internal']], $this->columns['openregister_registers.source']);
+		$this->assertSame([Types::STRING, ['notnull' => true, 'length' => 64]], $this->columns['openregister_registers.table_prefix']);
 	}
 
 	public function testOnlyAbsentTablesAreCreated(): void {
@@ -83,8 +102,9 @@ class Version1Date20240924200009Test extends TestCase {
 			$shapes[$name] = [];
 			$table         = $this->createTableMock();
 			$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
-			$table->method('addColumn')->willReturnCallback(function (string $column) use (&$shapes, $name) {
-				$shapes[$name][] = $column;
+			$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options) use (&$shapes, $name) {
+				$shapes[$name][]                    = $column;
+				$this->columns[$name . '.' . $column] = [$type, $options];
 				return $this->createColumnMock();
 			});
 			$table->method('addIndex')->willReturnCallback(static function (array $columns, string $index) use (&$shapes, $name, $table) {

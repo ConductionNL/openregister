@@ -15,12 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\JourneyDefinition;
 use OCA\OpenRegister\Service\Form\JourneyStepContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyStepContext
- * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
 final class JourneyStepContextTest extends TestCase {
 
 	/**

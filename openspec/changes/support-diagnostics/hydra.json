@@ -1,0 +1,8 @@
+{
+  "spec_slug": "support-diagnostics",
+  "title": "Support diagnostics and redacted log excerpt for the report-a-bug dialog",
+  "app": "openregister",
+  "repo": "https://github.com/ConductionNL/openregister",
+  "depends_on": [],
+  "issue": null
+}

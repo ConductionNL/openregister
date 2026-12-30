@@ -45,6 +45,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
@@ -52,12 +53,12 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
 /**
  * Covers the reverse "extended by" map over realistic allOf shapes.
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads
  */
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads::class)]
 class SchemaMapperExtendedByTest extends TestCase {
 	/**
 	 * A result that yields the given rows once, then false.

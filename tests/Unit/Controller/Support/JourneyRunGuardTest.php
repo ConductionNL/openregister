@@ -13,15 +13,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\JourneyRunGuard;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The guard counts an attempt and never lets a throttler failure escape.
- *
- * @covers \OCA\OpenRegister\Controller\Support\JourneyRunGuard
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
 class JourneyRunGuardTest extends TestCase {
 
 	/**

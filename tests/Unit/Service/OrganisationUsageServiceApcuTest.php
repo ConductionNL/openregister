@@ -14,12 +14,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSizeTotalsInterface;
 use OCA\OpenRegister\Service\OrganisationUsageService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\OrganisationUsageService
- */
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationUsageService::class)]
 class OrganisationUsageServiceApcuTest extends TestCase {
 
 	/**

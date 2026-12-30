@@ -26,11 +26,10 @@ use OCA\OpenRegister\Service\Schemas\PortalPropertyPolicy;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables::class)]
 class PropertyVocabularyTablesTest extends TestCase {
 
 	/**

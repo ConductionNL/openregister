@@ -33,19 +33,44 @@ namespace OCA\OpenRegister\Reference;
 final class TeamResourceSlice {
 
 	/**
+	 * The schema searched.
+	 *
+	 * @var integer
+	 */
+	public readonly int $schemaId;
+
+	/**
+	 * The rows returned.
+	 *
+	 * @var list<mixed>
+	 */
+	public readonly array $rows;
+
+	/**
+	 * The offset inside the schema just after the last row.
+	 *
+	 * @var integer
+	 */
+	public readonly int $reached;
+
+	/**
+	 * The schema's total for the team.
+	 *
+	 * @var integer
+	 */
+	public readonly int $total;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int         $schemaId The schema searched.
-	 * @param list<mixed> $rows     The rows returned.
-	 * @param int         $reached  The offset inside the schema just after the last row.
-	 * @param int         $total    The schema's total for the team.
+	 * @param TeamResourcePosition $start Where the search started: the schema and the offset inside it.
+	 * @param TeamResourceFound    $found The rows returned and the schema's total for the team.
 	 */
-	public function __construct(
-		public readonly int $schemaId,
-		public readonly array $rows,
-		public readonly int $reached,
-		public readonly int $total,
-	) {
+	public function __construct(TeamResourcePosition $start, TeamResourceFound $found) {
+		$this->schemaId = $start->schemaId;
+		$this->rows     = $found->rows;
+		$this->reached  = ($start->offset + count($found->rows));
+		$this->total    = $found->total;
 	}//end __construct()
 
 	/**

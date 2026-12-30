@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the yes/no choices the migration-pack editor offers: the
  * stored value of a row in a yes/no table, and the value a yes/no table uses
  * for other values. The placeholder shows only while nothing is chosen.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import TransformDialog from '../../dialogs/migrationPack/TransformDialog.vue'
 import KeyValueRows from './KeyValueRows.vue'

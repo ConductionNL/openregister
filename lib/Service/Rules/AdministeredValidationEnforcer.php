@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * wiring detail of Nextcloud's event bus; whether a write is refused is not,
  * and the two were only in one class because the listener grew into it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidationEnforcer implements AdministeredValidationEnforcerInterface {
 
@@ -81,7 +81,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 *
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function refusalFor(ObjectEntity $newObject, ?ObjectEntity $oldObject): ?array {
@@ -107,7 +107,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 */
 	private function refusalOfWrite(ValidatedWrite $write, array $document): ?array {
 		$outcome = $this->evaluation->evaluate(write: $write, document: $document);
-		$this->recordOutcome(write: $write, outcome: $outcome, document: $document);
+		$this->recordOutcome(outcome: $outcome, side: new WriteVerdictSide(write: $write, document: $document));
 		if ($outcome['refusals'] === []) {
 			// The write proceeds: its warnings travel to the response beside
 			// the event, which carries errors only. A refused write carries
@@ -146,49 +146,25 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	/**
 	 * Put every warning and the first refusal on the run log.
 	 *
-	 * @param ValidatedWrite $write The object being saved and its schema.
 	 * @param array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} $outcome The outcome.
-	 * @param array<string, mixed> $document The document the validations read, for which side decided.
+	 * @param WriteVerdictSide $side The write and the document its validations read, for which side decided.
 	 *
 	 * @return void
 	 */
-	private function recordOutcome(ValidatedWrite $write, array $outcome, array $document): void {
+	private function recordOutcome(array $outcome, WriteVerdictSide $side): void {
+		$declared = ($this->evaluation->declaredOn(schema: $side->write->schema) ?? []);
 		foreach ($outcome['warnings'] as $warning) {
 			// Recorded AND returned: the run log keeps the evaluation
 			// visible after the fact, and `refusalOfWrite()` hands the
 			// warning to the response through `SaveWarningsInterface`.
-			$this->runLog->recordWarning(write: $write, entry: $warning, decidedBy: $this->decidedBy(write: $write, entry: $warning, document: $document));
+			$this->runLog->recordWarning(write: $side->write, entry: $warning, decidedBy: $side->of(entry: $warning, declared: $declared));
 		}
 
 		if ($outcome['refusals'] !== []) {
 			$first = $outcome['refusals'][0];
-			$this->runLog->recordRefusal(write: $write, entry: $first, decidedBy: $this->decidedBy(write: $write, entry: $first, document: $document));
+			$this->runLog->recordRefusal(write: $side->write, entry: $first, decidedBy: $side->of(entry: $first, declared: $declared));
 		}
 	}//end recordOutcome()
-
-	/**
-	 * Which side of the write a recorded verdict turned on (task 2.3b).
-	 *
-	 * Null for a check that could not be evaluated: it turned on nothing.
-	 *
-	 * @param ValidatedWrite       $write    The write, whose schema declares the validation.
-	 * @param array<string, mixed> $entry    The recorded outcome, naming its validation.
-	 * @param array<string, mixed> $document The document it was evaluated against.
-	 *
-	 * @return string|null `transition`, `after` or `unchanged`; null when unevaluable.
-	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
-	 */
-	private function decidedBy(ValidatedWrite $write, array $entry, array $document): ?string {
-		if (($entry['unevaluable'] ?? false) === true) {
-			return null;
-		}
-
-		$declared  = ($this->evaluation->declaredOn(schema: $write->schema) ?? []);
-		$condition = ($declared[(string)($entry['validation'] ?? '')]['condition'] ?? null);
-
-		return (new TransitionDocument())->decidedBy(node: $condition, document: $document);
-	}//end decidedBy()
 
 	/**
 	 * The refusal to put on the event, led by the first refusing validation.

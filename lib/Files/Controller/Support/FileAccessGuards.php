@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
 
 /**
@@ -36,7 +36,7 @@ final class FileAccessGuards {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ?ObjectFileAccess        $objectFileAccess The object file access check.
+	 * @param ?ObjectFileAccessInterface        $objectFileAccess The object file access check.
 	 * @param ?FileWriteGuardInterface $fileWriteGuard   The file write guard.
 	 * @param ?FileRestrictionGuard    $fileRestrictions The file restriction guard.
 	 * @param ?FileAuditHandler        $fileAuditHandler The file audit handler.
@@ -44,7 +44,7 @@ final class FileAccessGuards {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
-		public readonly ?ObjectFileAccess $objectFileAccess = null,
+		public readonly ?ObjectFileAccessInterface $objectFileAccess = null,
 		public readonly ?FileWriteGuardInterface $fileWriteGuard = null,
 		public readonly ?FileRestrictionGuard $fileRestrictions = null,
 		public readonly ?FileAuditHandler $fileAuditHandler = null,

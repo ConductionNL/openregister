@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadableFileHitsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use Throwable;
 
@@ -176,12 +177,13 @@ class VectorResultFilter {
 	 */
 	private function mayReadObject(int|string $id, array $metadata): bool {
 		try {
-			$object = $this->objects->find(
+			// A permission check on a search hit is a lookup, not a person opening the object.
+			$object = (new WriteCause())->asLookup(fn () => $this->objects->find(
 				id: $id,
 				options: $this->findOptionsOf(metadata: $metadata),
 				_rbac: true,
 				_multitenancy: true
-			);
+			));
 		} catch (Throwable $e) {
 			return false;
 		}

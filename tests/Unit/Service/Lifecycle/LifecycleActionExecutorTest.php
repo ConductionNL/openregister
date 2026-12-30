@@ -36,14 +36,16 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\Action\SetFieldsAction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPayload::class)]
 class LifecycleActionExecutorTest extends TestCase {
 	private LifecycleActionRegistry&MockObject $registry;
 	private LifecycleActionExecutor $executor;

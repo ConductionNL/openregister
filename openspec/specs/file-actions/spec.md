@@ -709,11 +709,25 @@ The system SHALL log all file download events to the audit trail for compliance 
   - `userId: "behandelaar-1"`
   - `objectUuid: "abc-123"`
   - `data: {"fileId": 42, "fileName": "rapport.pdf", "fileSize": 245760, "mimeType": "application/pdf"}`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Controller\FilesDownloadAuditNamesTheFileTest::testTheDownloadRowNamesTheFile
 
 #### Scenario: Anonymous download logged
 - **GIVEN** file 42 is published and accessed via a public endpoint
 - **WHEN** the file is downloaded without authentication
 - **THEN** an audit trail entry MUST be created with `userId: "anonymous"` and `data` including the remote IP address and user-agent
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Files\Service\File\FileAuditHandlerTest::testAnAnonymousDownloadNamesTheCallersAddressAndBrowser
+
+#### Scenario: A background job run by AJAX or webcron is recorded as System
+- **GIVEN** Nextcloud runs background jobs in AJAX or webcron mode
+- **WHEN** a job writes a file action (for example a lock expiry) inside that web request without a session
+- **THEN** the audit row's user MUST be `System`, not `anonymous`, and the row MUST carry no caller address
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\File\FileAuditHandlerFileActionGoldenTest::testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress
+
+#### Scenario: An anonymous bulk download reads like a single one
+- **GIVEN** a caller without a session downloads several files of an object as one ZIP
+- **WHEN** the bulk row is written
+- **THEN** its user MUST be `anonymous` and its data MUST hold the remote address and user-agent, as for a single download
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\File\FileAuditHandlerBulkDownloadGoldenTest::testAnAnonymousDownloadIsAttributedToTheRemoteAddress
 
 #### Scenario: Download count in file metadata
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
