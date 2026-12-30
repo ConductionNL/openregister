@@ -404,16 +404,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			return $this->geoFenceMovePayload(event: $event);
 		}
 
-		$object = $event->getObject();
-		return [
-			'objectType' => 'object',
-			'action' => 'createdInGeoFence',
-			'object' => $object->jsonSerialize(),
-			'objectUuid' => $object->getUuid(),
-			'register' => $object->getRegister(),
-			'schema' => $object->getSchema(),
-			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
-		];
+		return $this->fencePayload(event: $event, action: 'createdInGeoFence');
 	}//end geoFencePayload()
 
 	/**
@@ -430,12 +421,27 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			return null;
 		}
 
-		$object = $event->getObject();
 		$action = 'exitedGeoFence';
 		if ($event instanceof ObjectEnteredGeoFenceEvent) {
 			$action = 'enteredGeoFence';
 		}
 
+		return $this->fencePayload(event: $event, action: $action)
+			+ ['occurredAt' => $event->getOccurredAt()->format(\DateTimeInterface::ATOM)];
+	}//end geoFenceMovePayload()
+
+	/**
+	 * The payload every geo-fence event shares: the object, its register and schema, and the geo-fence.
+	 *
+	 * @param ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event The geo-fence event
+	 * @param string $action The webhook action name
+	 *
+	 * @return array<string, mixed> The payload
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function fencePayload(ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event, string $action): array {
+		$object = $event->getObject();
 		return [
 			'objectType' => 'object',
 			'action' => $action,
@@ -444,9 +450,8 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			'register' => $object->getRegister(),
 			'schema' => $object->getSchema(),
 			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
-			'occurredAt' => $event->getOccurredAt()->format(\DateTimeInterface::ATOM),
 		];
-	}//end geoFenceMovePayload()
+	}//end fencePayload()
 
 	/**
 	 * Build the payload of a saved or deleted object.
