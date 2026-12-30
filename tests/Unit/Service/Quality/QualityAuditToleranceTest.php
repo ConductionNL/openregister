@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\QualityAuditEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditEvaluator::class)]
 final class QualityAuditToleranceTest extends TestCase {
 
 	private const FAULT = 'tolerance: a number from 0 to 1.';

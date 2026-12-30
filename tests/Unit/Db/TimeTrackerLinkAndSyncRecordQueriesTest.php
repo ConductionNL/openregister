@@ -37,16 +37,17 @@ use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TimeTrackerLinkMapper
- * @covers \OCA\OpenRegister\Db\SyncRecordMapper
- * @covers \OCA\OpenRegister\Db\SyncRecordTombstones
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\SyncRecord
- * @uses   \OCA\OpenRegister\Db\TimeTrackerLink
- */
+#[CoversClass(\OCA\OpenRegister\Db\TimeTrackerLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecordMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecordTombstones::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TombstoneMoment::class)]
 final class TimeTrackerLinkAndSyncRecordQueriesTest extends TestCase {
 
 	private const LINKS = 'openregister_timetracker_links';

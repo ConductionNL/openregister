@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A list answer the browser keeps and revalidates.
- *
- * @covers \OCA\OpenRegister\Controller\Support\RevalidatedJson
- * @covers \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RevalidatedJson::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
 class RevalidatedJsonTest extends TestCase {
 	public function testTheAnswerCarriesItsPayloadAnETagAndRevalidation(): void {
 		$data     = ['results' => [['id' => 1, 'title' => 'Case']]];

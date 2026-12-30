@@ -26,15 +26,15 @@ use OCA\OpenRegister\Service\Sharing\ObjectShareLookup;
 use OCP\Files\Folder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * The container lookups behind the share listing degrade to null.
- *
- * @covers \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
 class ObjectShareLookupTest extends TestCase {
 	/**
 	 * A container that resolves the given services and throws for any other id.

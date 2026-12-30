@@ -18,6 +18,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -25,13 +27,12 @@ use Psr\Log\NullLogger;
  * A schema or register referenced by its UUID resolves to its id through a direct
  * lookup, with or without a query string, and in the system scope the
  * referenced-address notifier uses.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\EntityLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\EntityLookup::class)]
 class RelationCascadeUuidReferenceTest extends TestCase {
 	private const UUID = '21aab6e0-2177-4920-beb0-391492fed04b';
 

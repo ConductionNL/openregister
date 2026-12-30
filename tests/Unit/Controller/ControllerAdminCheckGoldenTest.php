@@ -15,6 +15,8 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -30,16 +32,16 @@ use ReflectionClass;
  * session user, and compares the recording with
  * fixtures/controller-admin-check-golden.json. Only `alice` is an
  * administrator. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\EndpointsController
- * @covers \OCA\OpenRegister\Controller\RegistersController
- * @covers \OCA\OpenRegister\Controller\ConfigurationController
- * @covers \OCA\OpenRegister\Controller\SourcesController
- * @covers \OCA\OpenRegister\Controller\OrganisationController
- * @covers \OCA\OpenRegister\Files\Controller\FileTextController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\EndpointsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ConfigurationController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\SourcesController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\OrganisationController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
 class ControllerAdminCheckGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/controller-admin-check-golden.json';
 

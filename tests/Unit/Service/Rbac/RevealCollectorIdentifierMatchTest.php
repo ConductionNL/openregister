@@ -17,13 +17,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RevealCollector
- * @uses \OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RevealCollectorIdentifierMatchTest extends TestCase {
 
 	/**

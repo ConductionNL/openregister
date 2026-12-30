@@ -34,6 +34,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
@@ -61,40 +63,29 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\MoveObject
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- *
  * @spec openspec/specs/objects-crud/spec.md
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MoveObjectTest extends TestCase {
 
 	private const UUID = 'obj-2026-0042';

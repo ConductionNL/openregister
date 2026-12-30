@@ -15,11 +15,10 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Listener\CoreListenerRegistrar;
 use OCA\OpenRegister\Listener\CoreListenerSlots;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CoreListenerSlots
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CoreListenerSlots::class)]
 final class CoreListenerSlotsTest extends TestCase {
 
 	/**

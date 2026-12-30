@@ -35,18 +35,18 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\FederationController
- * @uses   \OCA\OpenRegister\Controller\Support\FederationControllerServices
- * @uses   \OCA\OpenRegister\Service\Federation\ShareCrosses
- * @uses \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\OrganisationFieldTrait
- */
+#[CoversClass(\OCA\OpenRegister\Controller\FederationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCrosses::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OrganisationFieldTrait::class)]
 final class FederationControllerRemoteRecipientTest extends TestCase {
 
 	/**

@@ -52,6 +52,8 @@ final class PatternTranslator {
 	 * @return string A PCRE that preg_match() accepts.
 	 *
 	 * @throws UnsupportedPatternException When PCRE cannot express the pattern.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function translate(string $pattern, string $flags=''): string {
 		if (preg_match('/^[smixq]*$/', $flags) !== 1) {

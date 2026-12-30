@@ -26,18 +26,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\Object\FacetableFieldDiscovery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Discovery asks the profile it was given, once per advertised property, and reports its answer.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetableFieldDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
 final class FacetableFieldDiscoveryTest extends TestCase {
 
 	/**

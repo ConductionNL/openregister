@@ -35,27 +35,27 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\SchemaMapper
- * @uses   \OCA\OpenRegister\Db\IdentifierArms
- * @uses   \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\RegisterLookup
- * @uses \OCA\OpenRegister\Db\RegisterMapperServices
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Db\RequestIdentityMap
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
 class RegisterMapperIdentifierArmsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

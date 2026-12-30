@@ -54,7 +54,9 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\FlowTaskMootness;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -121,58 +123,57 @@ class GoldenWalkLogger extends AbstractLogger {
 
 /**
  * The golden master.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowEngine
- * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamHop
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamPass
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemPlacement
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTokenRouter
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunMarkingStore
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses   \OCA\OpenRegister\Service\Flow\FlowOversightRegistry
- * @uses   \OCA\OpenRegister\Service\Flow\FlowFiringResult
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowStream
- * @covers \OCA\OpenRegister\Service\Flow\FlowHop
- * @covers \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @covers \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowFiring
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamHalt
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
- * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
- * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeExits
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutput
- * @uses \OCA\OpenRegister\Service\Flow\FlowTokenWithdrawal
- * @uses \OCA\OpenRegister\Service\Flow\ItemFiring
- * @uses \OCA\OpenRegister\Service\Flow\ItemSeed
- * @uses \OCA\OpenRegister\Service\Flow\PlacesPruning
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailure
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamHop::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowOversightRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiringResult::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamHalt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EdgeArrival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeExits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenWithdrawal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\PlacesPruning::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
 class FlowEngineWalkGoldenTest extends TestCase {
 
 	/**

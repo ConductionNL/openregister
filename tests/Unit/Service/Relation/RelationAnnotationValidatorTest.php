@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
 use OCA\OpenRegister\Service\Relation\RelationDeclarationException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @covers \OCA\OpenRegister\Service\Relation\RelationDeclarationException
- * @uses \OCA\OpenRegister\Service\Relation\DeclaredProperty
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Relation\RelationDeclarationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DeclaredProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 class RelationAnnotationValidatorTest extends TestCase {
 	private RelationAnnotationValidator $validator;
 

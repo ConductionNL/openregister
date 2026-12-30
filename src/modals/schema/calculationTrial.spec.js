@@ -1,10 +1,11 @@
-/**
+/*!
  * The calculation trial's parsing of the expression and the sample.
  *
  * @spec exclude Client-side schema property form handling.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { parseCalculationTrial } from './calculationTrial.js'
 
 describe('parseCalculationTrial', () => {

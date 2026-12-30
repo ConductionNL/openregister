@@ -26,15 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Computed types are a list of names, every mapped type reads as one of BaseColumn's neutral
  * types, and no computed type is also mapped.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class NocoDbFieldTypesFileTest extends TestCase {
 	private const FILE = __DIR__ . '/../../../../lib/Service/Import/nocodb-field-types.json';
 

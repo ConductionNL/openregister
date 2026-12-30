@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper::class)]
 final class FilinqRuleMapperTest extends TestCase {
 
 	/**

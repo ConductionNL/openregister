@@ -134,6 +134,11 @@ final class SchemaDeclarationOrder {
 	public const MERGE = 170;
 
 	/**
+	 * The processing annotation: the legal basis of a catalogue entry and the `logReads` switch.
+	 */
+	public const PROCESSING = 175;
+
+	/**
 	 * The party annotation, advisory.
 	 */
 	public const PARTY = 180;
@@ -147,6 +152,11 @@ final class SchemaDeclarationOrder {
 	 * The widget annotation.
 	 */
 	public const WIDGETS = 200;
+
+	/**
+	 * The geo-fences of the schema's configuration.
+	 */
+	public const GEO_FENCES = 205;
 
 	/**
 	 * The archival annotation.

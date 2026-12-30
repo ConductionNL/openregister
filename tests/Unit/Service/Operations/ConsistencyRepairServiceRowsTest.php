@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\Service\Operations\ConsistencyRepairService;
 use OCA\OpenRegister\Exception\RepairRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Operations\ConsistencyRepairService
- * @uses   \OCA\OpenRegister\Exception\RepairRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\ConsistencyRepairService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RepairRefusedException::class)]
 final class ConsistencyRepairServiceRowsTest extends TestCase {
 
 	/**

@@ -15,15 +15,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\VocabularyCsvReader;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
 /**
  * Golden test for VocabularyCsvReader: pins the scheme node and the concept
  * nodes read from CSV files written to a private temp directory.
- *
- * @covers \OCA\OpenRegister\Service\VocabularyCsvReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\VocabularyCsvReader::class)]
 final class VocabularyCsvReaderGoldenTest extends TestCase {
 
 	/** @var array<int,string> Files written by this test */

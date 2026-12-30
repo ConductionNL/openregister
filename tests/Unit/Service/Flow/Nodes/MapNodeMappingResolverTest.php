@@ -15,13 +15,12 @@ use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver::class)]
 final class MapNodeMappingResolverTest extends TestCase {
 
 	/**

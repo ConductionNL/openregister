@@ -18,11 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrderPath::class)]
 class ExampleSetOrderPathTest extends TestCase {
 	/**
 	 * A step moves on, keeps the target and adds the step to what was seen.

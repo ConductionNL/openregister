@@ -32,17 +32,18 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\DeckBoardRequest;
 
 /**
  * Golden pins for the Deck rows an example set removes.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\DeckBoardRequest
- * @uses \OCA\OpenRegister\Service\ExampleSet\DeckColumn
- * @uses \OCA\OpenRegister\Service\ExampleSet\DeckTitled
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeckBoardRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeckColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\DeckTitled::class)]
 class ExampleSetDeckStoreWritesGoldenTest extends TestCase {
 
 	/**

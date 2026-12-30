@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
 final class BucketWindowAndBoundObjectsTest extends TestCase {
 
 	public function testAFreshOrUnreadableBucketStartsFull(): void {

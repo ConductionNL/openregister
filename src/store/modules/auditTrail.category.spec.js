@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail store reads one category at a time (REQ-HSA-011): record
  * history by default, the administrative changes on request, kept apart from
  * the sidebar filters, which replace theirs wholesale.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuditTrailStore } from './auditTrail.js'
 

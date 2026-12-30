@@ -35,17 +35,17 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectStateController
- * @uses \OCA\OpenRegister\Exception\ArchiveNotOfferedException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Controller\Support\ObjectStateControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Object\ObjectStateRequest
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectStateController::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchiveNotOfferedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectStateControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectStateRequest::class)]
 final class ObjectStateControllerTest extends TestCase {
 
 	private const REGISTER = '1';

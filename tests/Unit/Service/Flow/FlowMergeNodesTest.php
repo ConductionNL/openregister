@@ -17,12 +17,11 @@ use OCA\OpenRegister\Service\Flow\FlowInclusiveJoin;
 use OCA\OpenRegister\Service\Flow\FlowMergeNodes;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowMergeNodes
- * @covers \OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowMergeNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges::class)]
 class FlowMergeNodesTest extends TestCase {
 
 	/**

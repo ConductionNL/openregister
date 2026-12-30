@@ -29,19 +29,20 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The suffix stamp is the clock's moment in UTC as `YmdHis`, whatever zone the clock answers in.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
 final class ObjectSlugHandlerCurrentStampDirectTest extends TestCase {
 	use BuildsObjectSlugHandler;
 

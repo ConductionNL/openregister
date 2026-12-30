@@ -44,7 +44,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
@@ -289,4 +289,38 @@ class MessageDispatchProviderTest extends TestCase {
 		$this->assertArrayNotHasKey('messageId', $mail);
 		$this->assertTrue($mail['unavailable']);
 	}//end testAMessageWithoutAMessageIdOrThatDidNotLeaveAnswersAsBefore()
+
+	/**
+	 * The configuration of an allowed source is read with that source as the target, and the
+	 * advertised default comes back afterwards.
+	 *
+	 * @return void
+	 */
+	public function testConfigurationOfReadsTheChosenSource(): void {
+		$seen = null;
+		$this->router->expects($this->once())
+			->method('sourceConfiguration')
+			->willReturnCallback(function ($provider) use (&$seen): array {
+				$seen = $provider->getOpenConnectorSource();
+				return ['smsPath' => '/messages', 'smsSender' => 'Gemeente'];
+			});
+
+		$this->assertSame(['smsPath' => '/messages', 'smsSender' => 'Gemeente'], $this->provider->configurationOf(' messagebird-sms '));
+		$this->assertSame('messagebird-sms', $seen);
+		$this->assertSame(MessageDispatchProvider::SOURCE_ID, $this->provider->getOpenConnectorSource());
+	}//end testConfigurationOfReadsTheChosenSource()
+
+	/**
+	 * An unknown source is never read, and a missing source gives an empty configuration.
+	 *
+	 * @return void
+	 */
+	public function testConfigurationOfAnUnknownOrMissingSourceIsEmpty(): void {
+		$this->router->expects($this->once())
+			->method('sourceConfiguration')
+			->willThrowException(new ProviderUnavailableException('no source', ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING));
+
+		$this->assertSame([], $this->provider->configurationOf('evil-source'));
+		$this->assertSame([], $this->provider->configurationOf('twilio-sms'));
+	}//end testConfigurationOfAnUnknownOrMissingSourceIsEmpty()
 }//end class

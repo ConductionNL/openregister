@@ -27,17 +27,18 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectReadStateMapper;
 use OCA\OpenRegister\Db\RecordTemplateMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden queries of three mapper methods.
- *
- * @covers \OCA\OpenRegister\Db\RecordTemplateMapper
- * @covers \OCA\OpenRegister\Db\ObjectReadStateMapper
- * @covers \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class MapperQueryStepsGoldenTest extends TestCase {
 	use RecordsQueries;
 

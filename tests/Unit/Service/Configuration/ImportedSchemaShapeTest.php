@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaShape;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -19,9 +20,8 @@ use stdClass;
 
 /**
  * What an imported schema must look like, and how its properties are normalised.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaShape::class)]
 class ImportedSchemaShapeTest extends TestCase {
 
 	/**

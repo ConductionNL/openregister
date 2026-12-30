@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,10 +32,9 @@ use PHPUnit\Framework\TestCase;
  *
  * Fixed declarations and nodes; the expected values were recorded from the
  * code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionGraph
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionGraph::class)]
 class NamedConditionLibraryGoldenTest extends TestCase {
 
 	/**

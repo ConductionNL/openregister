@@ -198,7 +198,7 @@ class ReportRowSections {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
 		}
 
-		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
+		return ['groups' => (new ReportSectionRows())->countsShaped(groups: $groups, section: $section)];
 	}//end conditionData()
 
 	/**
@@ -210,14 +210,7 @@ class ReportRowSections {
 	 * @return array<string, mixed>
 	 */
 	private static function metricData(array $section, int $value): array {
-		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		$metric = [
-			'value' => $value,
-			'decimals' => 0,
-			'unit' => (string)($section['unit'] ?? ''),
-			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
-			'thresholds' => $thresholds,
-		];
+		$metric = (new ReportSectionRows())->metricBlock(section: $section, value: $value, decimals: 0);
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()

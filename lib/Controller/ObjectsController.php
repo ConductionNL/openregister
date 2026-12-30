@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
+use OCA\OpenRegister\Controller\Support\MalformedJsonBody;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
@@ -4845,7 +4846,7 @@ class ObjectsController extends Controller implements
 		$controls = new ObjectCreateControls(request: $this->request, caller: $this->writeCaller());
 		$create = new ObjectCreate(object: $object, resolved: $resolved, objectService: $objectService, controls: $controls);
 
-		return ($this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
+		return ($this->malformedBodyRefusal() ?? $this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
 	}//end create()
 
 	/**
@@ -5097,6 +5098,19 @@ class ObjectsController extends Controller implements
 
 		return $kept;
 	}//end rawBodyValues()
+
+	/**
+	 * The 400 for a write whose JSON body does not decode, or null.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the body may go on.
+	 *
+	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
+	 */
+	private function malformedBodyRefusal(): ?JSONResponse {
+		$this->rawRequestBody ??= new RawRequestBody();
+
+		return (new MalformedJsonBody(request: $this->request, raw: $this->rawRequestBody, maxBytes: self::RAW_BODY_MAX_BYTES))->refusal();
+	}//end malformedBodyRefusal()
 
 	/**
 	 * The decoded request body alone, without the route's or the query's parameters.
@@ -5627,7 +5641,7 @@ class ObjectsController extends Controller implements
 			return $existing;
 		}
 
-		return $this->updatedResponse(update: $update, existing: $existing);
+		return ($this->malformedBodyRefusal() ?? $this->updatedResponse(update: $update, existing: $existing));
 	}//end update()
 
 	/**
@@ -5870,7 +5884,7 @@ class ObjectsController extends Controller implements
 		$this->logPatchScope(patch: $patch);
 
 		try {
-			return $this->patchedResponse(patch: $patch);
+			return ($this->malformedBodyRefusal() ?? $this->patchedResponse(patch: $patch));
 		} catch (\Exception $exception) {
 			return ($this->knownPatchRefusal(exception: $exception, objectService: $objectService) ?? $this->unexpectedPatchFailure(exception: $exception));
 		}

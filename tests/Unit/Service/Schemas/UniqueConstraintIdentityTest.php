@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which constraint is a schema's identity, which identity declarations are refused, and an object's key.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
 final class UniqueConstraintIdentityTest extends TestCase {
 
 	/**

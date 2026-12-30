@@ -35,15 +35,16 @@ use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The flow endpoints' three authorisation answers.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowAccess
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowAccessTest extends TestCase {
 
 	/**

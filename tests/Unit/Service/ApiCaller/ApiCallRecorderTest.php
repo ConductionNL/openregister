@@ -32,23 +32,24 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
- * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext
- * @covers \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCallKeys
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallObservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiClientName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 class ApiCallRecorderTest extends TestCase {
 
 	/**

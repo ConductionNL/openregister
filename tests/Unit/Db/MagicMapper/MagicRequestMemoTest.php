@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -29,9 +30,8 @@ use ReflectionMethod;
 /**
  * Pins the memos' starting values, what forgetting the tables clears, and that a mapper built
  * without its constructor still has one memo object for the whole request.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo::class)]
 class MagicRequestMemoTest extends TestCase {
 
 	/**

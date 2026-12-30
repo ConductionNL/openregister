@@ -22,16 +22,16 @@ use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Service\Import\ImportJobTracker;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\SourceRowReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The store keeps what it is given and reads source files with a reader of its own.
  *
- * @covers \OCA\OpenRegister\Service\Import\ImportPreviewStore
- *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
  */
+#[CoversClass(ImportPreviewStore::class)]
 class ImportPreviewStoreTest extends TestCase {
 
 	/**

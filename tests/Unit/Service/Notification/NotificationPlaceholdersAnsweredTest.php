@@ -42,6 +42,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
 use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -49,11 +51,10 @@ use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 
 /**
  * The evaluator's rule, and the shipped templates held to it.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 class NotificationPlaceholdersAnsweredTest extends TestCase {
 
 	/**

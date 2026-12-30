@@ -34,7 +34,6 @@ use RuntimeException;
 /**
  * The listener over the real journey validator.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\JourneyValidationListener::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyAuthoringValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
@@ -48,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
 class JourneyValidationListenerTest extends TestCase {
 
 	/**

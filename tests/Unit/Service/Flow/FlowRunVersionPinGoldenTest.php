@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowRunVersionPin;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -31,16 +33,14 @@ use RuntimeException;
 use stdClass;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
- * @uses   \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEnd
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEndSteps
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunVersionPin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEnd::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
 class FlowRunVersionPinGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/flow-run-version-pin-golden.json';
 

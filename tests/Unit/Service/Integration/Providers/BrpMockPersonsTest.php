@@ -34,18 +34,19 @@ use OCA\OpenRegister\Service\Flow\Nodes\LockStepContext;
 use OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister;
 use OCP\IL10N;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * BrpMockRegister::persons, LockStepContext::runUuid and MagicIdentifierProbe.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class BrpMockPersonsTest extends TestCase {
 
 	/**

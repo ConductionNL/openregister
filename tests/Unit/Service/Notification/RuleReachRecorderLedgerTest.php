@@ -32,14 +32,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
 class RuleReachRecorderLedgerTest extends TestCase {
 
 	/**

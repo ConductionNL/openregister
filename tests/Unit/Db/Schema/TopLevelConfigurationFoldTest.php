@@ -18,11 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
 class TopLevelConfigurationFoldTest extends TestCase {
 
 	/**

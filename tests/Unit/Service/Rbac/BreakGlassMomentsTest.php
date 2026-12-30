@@ -18,12 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassMoments
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassMoments::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
 class BreakGlassMomentsTest extends TestCase {
 
 	public function testTheTakeCarriesEachMomentItWasGiven(): void {
