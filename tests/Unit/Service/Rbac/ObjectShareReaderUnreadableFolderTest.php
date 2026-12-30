@@ -29,6 +29,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -36,12 +38,11 @@ use Stringable;
 
 /**
  * The lenient reading answers what it can; the complete reading says why it cannot.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectShareReader
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Rbac\FolderShareScan
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectShareReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\FolderShareScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
 final class ObjectShareReaderUnreadableFolderTest extends TestCase {
 
 	/**

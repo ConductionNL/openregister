@@ -9,5 +9,4 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/Configuration/ImportHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Credential/CredentialBrokerService.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Service/FileService.php"/>
-  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/WebhookService.php"/>
 </phpmd-baseline>

@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableLifecycleInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -50,13 +50,13 @@ final class ImportedSchemaTables
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registerMapper Finds the registers that own a schema.
-	 * @param MagicMapperInterface    $magicMapper    Creates or syncs the magic tables.
-	 * @param LoggerInterface         $logger         The logger.
+	 * @param RegisterMapperInterface       $registerMapper Finds the registers that own a schema.
+	 * @param ObjectTableLifecycleInterface $magicMapper    Creates or syncs the magic tables.
+	 * @param LoggerInterface               $logger         The logger.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTableLifecycleInterface $magicMapper,
 		private readonly LoggerInterface $logger
 	) {
 	}//end __construct()

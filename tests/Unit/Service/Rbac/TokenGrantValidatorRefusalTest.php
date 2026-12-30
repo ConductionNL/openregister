@@ -28,25 +28,21 @@ use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTerms;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unreadable end dates, a non-list axis, rate limits and the lapse warning's edges.
  *
  * The clock is fixed; nothing here reads the real time.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantValidator
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrantValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 class TokenGrantValidatorRefusalTest extends TestCase {
 
 	private const NOW = '2026-09-18T12:00:00+00:00';
