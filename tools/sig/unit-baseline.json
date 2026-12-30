@@ -7212,7 +7212,7 @@
   "lib/Service/ExampleSet/ExampleSetRecordInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "5040ba26e4cd"},
   "lib/Service/ExampleSet/ExampleSetRecordPart.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "6838e57a18c3"},
   "lib/Service/ExampleSet/ExampleSetRecordedObject.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "b1fd0cbd6780"},
-  "lib/Service/ExampleSet/ExampleSetRegisters.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 74, "s": [21, 0, 0], "sha": "f33fe32cef72"},
+  "lib/Service/ExampleSet/ExampleSetRegisters.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 78, "s": [0, 0, 0], "sha": "beb9186be516"},
   "lib/Service/ExampleSet/ExampleSetRegistration.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 71, "s": [0, 0, 0], "sha": "582a9826d4b7"},
   "lib/Service/ExampleSet/ExampleSetRemovalRun.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "dab14e849d69"},
   "lib/Service/ExampleSet/ExampleSetRemover.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 168, "s": [16, 0, 0], "sha": "f8e6a6cf84b1"},
