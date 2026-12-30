@@ -19,25 +19,26 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Calculation\CalculationRematerialiser;
 use OCA\OpenRegister\Service\Calculation\RecomputeResult;
 use OCA\OpenRegister\Service\Calculation\RecomputeSelection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The run's two refusals that need no row work.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser
- * @uses \OCA\OpenRegister\Command\RematerialiseRun
- * @uses \OCA\OpenRegister\Command\Support\RematerialiseEvaluation
- * @uses \OCA\OpenRegister\Command\Support\RematerialiseStorage
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Calculation\RecomputeResult
- * @uses \OCA\OpenRegister\Service\Calculation\RecomputeSelection
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationRematerialiser::class)]
+#[UsesClass(\OCA\OpenRegister\Command\RematerialiseRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialiseEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Command\Support\RematerialiseStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RecomputeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RecomputeSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class CalculationRematerialiserTailTest extends TestCase {
 
 	/**

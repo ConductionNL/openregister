@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Db\SchemaFollower;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaFollowerMapper
- * @covers \OCA\OpenRegister\Db\SchemaFollower
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaFollowerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaFollower::class)]
 final class SchemaFollowerMapperTest extends TestCase {
 	use RecordsQueries;
 

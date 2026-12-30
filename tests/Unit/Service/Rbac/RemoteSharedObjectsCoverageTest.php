@@ -28,15 +28,15 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RemoteSharedObjects
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RemoteSharedObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RemoteSharedObjectsCoverageTest extends TestCase {
 
 	private const UUID = '0b6f6f4e-6d1a-4c55-9f43-2f3a1c9b7e10';

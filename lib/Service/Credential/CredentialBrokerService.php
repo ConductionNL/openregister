@@ -471,7 +471,11 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		// Guard 2 — allowed app.
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		return $this->injectableSecret(data: $data, credentialId: $request->credentialId);
+		return $this->injectables()->secret(
+			data: $data,
+			credentialId: $request->credentialId,
+			kind: $this->kindAt(data: $data, credentialId: $request->credentialId)
+		);
 	}//end resolveInjectableFor()
 
 	/**
@@ -622,65 +626,15 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		$this->assertAppAllowed(data: $data, appId: $request->appId, credentialId: $request->credentialId);
 
-		if ($this->answersOneField(data: $data, credentialId: $request->credentialId) === true) {
-			$secret = $this->injectableSecret(data: $data, credentialId: $request->credentialId);
-			if ($secret === null) {
-				return null;
-			}
-
-			return CredentialSecretReader::asKeyField(secret: $secret);
-		}
-
-		return $this->storedInjectableFields(data: $data, credentialId: $request->credentialId);
+		return $this->injectables()->fields(
+			data: $data,
+			credentialId: $request->credentialId,
+			kind: $this->kindAt(data: $data, credentialId: $request->credentialId)
+		);
 	}//end resolveInjectableFields()
 
 	/**
-	 * The named fields of an inject-only credential whose store holds several values.
-	 *
-	 * @param array<string, mixed> $data         The credential's data.
-	 * @param string               $credentialId The credential id, for the refusal.
-	 *
-	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null for a credential that never resolves app-side.
-	 *
-	 * @throws CredentialAccessDeniedException When the connection is an outside vault or nothing is stored.
-	 */
-	private function storedInjectableFields(array $data, string $credentialId): ?array {
-		// The same routing as injectableSecret(), without reading the single value twice.
-		$kind = $this->kindAt(data: $data, credentialId: $credentialId);
-		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
-		}
-
-		if ($kind->readsStoredFields() === false) {
-			return null;
-		}
-
-		// AnswersOneField() answered false, so the store reads fields.
-		return $this->requiredFields(credentialId: $credentialId, data: $data);
-	}//end storedInjectableFields()
-
-	/**
-	 * The stored fields of an inject-only credential, refusing when none are stored.
-	 *
-	 * @param string               $credentialId The credential id.
-	 * @param array<string, mixed> $data         The credential's data.
-	 *
-	 * @return array<string, array{value: string, secret: bool}> The fields.
-	 *
-	 * @throws CredentialAccessDeniedException When nothing is stored.
-	 */
-	private function requiredFields(string $credentialId, array $data): array {
-		$fields = $this->secrets()->fieldsOf(credentialId: $credentialId, data: $data);
-		if ($fields === null || $fields === []) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
-		}
-
-		return $fields;
-	}//end requiredFields()
-
-	/**
-	 * Hand the stored secret of an inject-only credential to a matcher, behind the access and
-	 * allowed-app guards, and answer only the matcher's verdict; the secret is never returned.
+	 * Check an inbound HMAC against the secret held under a credential; the secret never leaves this method.
 	 *
 	 * Runs Guard 1 (access) and Guard 2 (allowed app) with the acting user as the identity and
 	 * any user session ignored, exactly as {@see requestForBackgroundUser()}. Only an inject-only
@@ -743,90 +697,6 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		return 'invalid';
 	}//end injectOnlyMatch()
-
-	/**
-	 * Whether a credential answers the single `key` field: a single-value store, an outside
-	 * credential, or a GitHub App credential (which answers its minted token, never the key document).
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The credential uuid.
-	 *
-	 * @return bool
-	 */
-	private function answersOneField(array $data, string $credentialId): bool {
-		if ($this->secrets()->holdsFields(data: $data) === false) {
-			return true;
-		}
-
-		return $this->kindAt(data: $data, credentialId: $credentialId)->kind === CredentialKind::GITHUB_APP;
-	}//end answersOneField()
-
-	/**
-	 * The stored secret of an admitted credential, or null when its provider keeps it inside OpenRegister.
-	 *
-	 * @param array<string, mixed> $data         The admitted credential's data.
-	 * @param string               $credentialId The `credential` object UUID.
-	 *
-	 * @return string|null The raw secret for an inject-only credential, or null for a proxy credential or a token set.
-	 *
-	 * @throws CredentialAccessDeniedException When the provider is unknown or an inject-only credential has no stored secret.
-	 */
-	private function injectableSecret(array $data, string $credentialId): ?string {
-		// Only inject-only credentials may be resolved app-side; a proxy credential's secret
-		// stays inside OR — signal that with null so the caller routes to request() instead.
-		$kind = $this->kindAt(data: $data, credentialId: $credentialId);
-		if ($this->staysInCustody(kind: $kind, credentialId: $credentialId) === true
-			|| $kind->injectOnly === false
-		) {
-			return null;
-		}
-
-		// Both guards ran in resolveInjectableFor() before this point, so an app
-		// they refuse never makes the broker contact an outside vault.
-		$secret = $this->secrets()->requiredSecret(data: $data, credentialId: $credentialId);
-		if ($kind->kind === CredentialKind::GITHUB_APP) {
-			return $this->secrets()->installationToken(document: $secret, credentialId: $credentialId);
-		}
-
-		return $secret;
-	}//end injectableSecret()
-
-	/**
-	 * Whether a credential of this kind keeps its secret in the broker's custody, refusing an outside-vault one.
-	 *
-	 * An OAuth2 token set is NEVER offered app-side, and the check deliberately runs BEFORE
-	 * the inject-only one rather than resting on it. A token set's whole point is that the
-	 * refresh token — a long-lived credential the owner cannot revoke piecemeal — stays in
-	 * custody, and ADR-064 decision #8 says so; handing the stored document to an app would
-	 * give it exactly that, plus a JSON blob where it expected a bearer token. Resting on
-	 * `inject_only` being false would make the guarantee an accident of how a catalogue entry
-	 * happens to be written, so a future entry that set both flags would silently start
-	 * leaking. Both paths then refuse such an entry, which is the right answer for a catalogue
-	 * that contradicts itself. A client secret is the same kind of long-lived custody secret:
-	 * only the token it is exchanged for ever leaves the broker, and only inside a proxied call.
-	 *
-	 * @param string $kind         The provider's credential kind.
-	 * @param string $credentialId The `credential` object UUID.
-	 *
-	 * @return bool True when the secret stays inside OpenRegister (the caller answers null).
-	 *
-	 * @throws CredentialAccessDeniedException When the kind is an outside-vault connection.
-	 */
-	private function staysInCustody(CredentialKind $kind, string $credentialId): bool {
-		if ($kind->staysInside() === true) {
-			$this->outbound->logger->warning(
-				'[CredentialBroker] resolveInjectable refused for the ' . $kind->kind . ' kind: ' . $credentialId
-			);
-
-			return true;
-		}
-
-		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
-		}
-
-		return false;
-	}//end staysInCustody()
 
 	/**
 	 * Mint a credential: persist its metadata object and store its secret to the vault.
@@ -1082,6 +952,15 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	private function secrets(): CredentialSecretReader {
 		return new CredentialSecretReader(sources: $this->sources, outbound: $this->outbound);
 	}//end secrets()
+
+	/**
+	 * The secret and field reads of admitted inject-only credentials.
+	 *
+	 * @return InjectableSecretRead
+	 */
+	private function injectables(): InjectableSecretRead {
+		return new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound);
+	}//end injectables()
 
 	/**
 	 * The kind of an admitted credential's provider.

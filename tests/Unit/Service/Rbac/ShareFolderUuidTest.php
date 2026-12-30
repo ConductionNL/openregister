@@ -30,17 +30,17 @@ use OCA\OpenRegister\Controller\ObjectShareLinkController;
 use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCP\Files\Node;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @covers \OCA\OpenRegister\Controller\ObjectShareLinkController
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectShareLinkController::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ShareFolderUuidTest extends TestCase {
 
 	private const UUID = '550e8400-e29b-41d4-a716-446655440000';

@@ -1,12 +1,7 @@
 {
  "against_order": [
   "lib/Controller/TranslationController.php -> lib/Controller/Support/TranslationControllerServices.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper/SchemaPage.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper/SchemaSearchConditions.php",
-  "lib/Notifications/Service/Notification/SmsMessage.php -> lib/Service/Integration/Providers/OutboundMessage.php",
-  "lib/Notifications/Service/Notification/SmsSender.php -> lib/Service/Integration/Providers/MessageDispatcherInterface.php",
-  "lib/Service/RegisterServiceListInterface.php -> lib/Service/RegisterSearch.php"
+  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper.php"
  ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",
@@ -361,7 +356,6 @@
   "lib/Kernel/Contracts/Core/ActionRightsInterface.php",
   "lib/Kernel/Contracts/Core/ActorForwardedRunInterface.php",
   "lib/Kernel/Contracts/Core/AdhocAggregationInterface.php",
-  "lib/Kernel/Contracts/Core/AggregateVisibilities.php",
   "lib/Kernel/Contracts/Core/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/Core/AnonymousRedactionInterface.php",
   "lib/Kernel/Contracts/Core/ApiVersionsInterface.php",
@@ -1010,6 +1004,7 @@
   "lib/Notifications/Service/Notification/NoticeRule.php",
   "lib/Notifications/Service/Notification/OptOutQuestion.php",
   "lib/Notifications/Service/Notification/PlaceholderValues.php",
+  "lib/Notifications/Service/Notification/PreferenceLookup.php",
   "lib/Notifications/Service/Notification/PreferenceResolution.php",
   "lib/Notifications/Service/Notification/PreferenceTopic.php",
   "lib/Notifications/Service/Notification/PushRideAlong.php",
@@ -1188,11 +1183,11 @@
  "exposed_loc": {
   "Compliance": 241,
   "Configuration": 59,
-  "Core": 4631,
+  "Core": 4546,
   "Files": 70,
-  "Integrations": 747,
-  "Kernel": 13182,
-  "Notifications": 291,
+  "Integrations": 728,
+  "Kernel": 13334,
+  "Notifications": 260,
   "Platform": 0,
   "Processes": 184,
   "Search": 192
@@ -1365,6 +1360,8 @@
   "lib/Db/SchemaMapper/ParentReference.php",
   "lib/Db/SchemaMapper/SchemaAnnotation.php",
   "lib/Db/SchemaMapper/SchemaDeclarationOrder.php",
+  "lib/Db/SchemaMapper/SchemaPage.php",
+  "lib/Db/SchemaMapper/SchemaSearchConditions.php",
   "lib/Db/SchemaMapperInterface.php",
   "lib/Db/SchemaPreloadInterface.php",
   "lib/Db/SchemaRelationsInterface.php",
@@ -1896,6 +1893,9 @@
   "lib/Notifications/Service/Notification/NoticeRule.php",
   "lib/Notifications/Service/Notification/OptOutQuestion.php",
   "lib/Notifications/Service/Notification/PlaceholderValues.php",
+  "lib/Notifications/Service/Notification/PreferenceLookup.php",
+  "lib/Notifications/Service/Notification/PreferenceResolution.php",
+  "lib/Notifications/Service/Notification/PreferenceTopic.php",
   "lib/Notifications/Service/Notification/PushRideAlong.php",
   "lib/Notifications/Service/Notification/RecipientResolverInterface.php",
   "lib/Notifications/Service/Notification/RecipientSource.php",
@@ -1956,12 +1956,15 @@
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Form/JourneyDefinition.php",
   "lib/Service/Form/JourneyFieldNames.php",
+  "lib/Service/Integration/Providers/MessageDispatcherInterface.php",
+  "lib/Service/Integration/Providers/OutboundMessage.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Lifecycle/TransitionActor.php",
   "lib/Service/Lifecycle/TransitionMove.php",
   "lib/Service/LinkSessionRuntime.php",
   "lib/Service/MdiIconRenderer.php",
   "lib/Service/Oas/OasRequestValidatorInterface.php",
+  "lib/Service/Object/AccessFlags.php",
   "lib/Service/Object/CorrectionTarget.php",
   "lib/Service/Object/DenialQuestion.php",
   "lib/Service/Object/DraftAddress.php",
@@ -1997,6 +2000,7 @@
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/RecordUpdate.php",
   "lib/Service/Reference/ReferenceCardDeclaration.php",
+  "lib/Service/RegisterSearch.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/RegisterServiceListInterface.php",
   "lib/Service/RegisterServiceReaderInterface.php",
@@ -2041,7 +2045,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16161,
- "total_loc": 628568,
- "violation_degree": 0.0019
+ "kernel_loc": 16313,
+ "total_loc": 628845,
+ "violation_degree": 0.0015
 }
