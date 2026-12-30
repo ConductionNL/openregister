@@ -74,6 +74,7 @@ access-control bug in both directions.
 
 - **WHEN** a share is deleted through Nextcloud's own share machinery rather than through OpenRegister
 - **THEN** the next OpenRegister access decision for that principal denies
+- @e2e exclude an access contract with no screen of its own; asserted by phpunit:Service\Rbac\ObjectGrantResolverGoldenTest::testARevokedGrantDeniesOnTheNextDecisionWithoutWaiting (the share record is removed from the share manager, which stands for core deleting it, and the next decision denies; OpenRegister keeps no copy of the share)
 
 #### Scenario: An expired share stops admitting
 
