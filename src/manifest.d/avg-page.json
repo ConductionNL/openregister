@@ -46,6 +46,8 @@
 							"endpointSource": { "url": "/apps/openregister/api/v1/avg/processing-activities", "responsePath": "results" },
 							"presentation": "table",
 							"limit": 200,
+							"rowRoute": "avg-activity",
+							"rowIdField": "uuid",
 							"columns": [
 								{ "label": "Name", "value": "{name}" },
 								{ "label": "Code", "value": "{code}" },
@@ -119,6 +121,16 @@
 				"layout": [
 					{ "id": "avg-1", "widgetId": "avg-tabs", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 10 }
 				]
+			}
+		},
+		{
+			"id": "avg-activity",
+			"route": "/avg/activities/:id",
+			"type": "detail",
+			"title": "Processing activity",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": { "url": "/apps/openregister/api/v1/avg/processing-activities/{id}" }
 			}
 		}
 	]

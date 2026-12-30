@@ -65,6 +65,21 @@ describe('the AVG page', () => {
 		})
 	})
 
+	it('opens an activity on its detail page, read from its own endpoint', () => {
+		const activities = widgets['avg-activities'].content
+		expect(activities).toMatchObject({ rowRoute: 'avg-activity', rowIdField: 'uuid' })
+
+		const detail = fragment.pages.find((p) => p.id === 'avg-activity')
+		expect(detail).toMatchObject({
+			route: '/avg/activities/:id',
+			type: 'detail',
+			config: {
+				entitySource: 'endpoint',
+				sourceConfig: { url: `${API}/processing-activities/{id}` },
+			},
+		})
+	})
+
 	it('reads the accountability document and the compliance scan from their endpoints', () => {
 		expect(widgets['avg-accountability'].content.endpointSource).toEqual({
 			url: `${API}/accountability`,
