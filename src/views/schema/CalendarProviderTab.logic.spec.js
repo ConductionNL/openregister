@@ -1,4 +1,4 @@
-/**
+/*!
  * The calendar provider tab's own logic: which schema properties it offers as
  * date and text fields, when the form counts as valid, how a stored provider
  * is read back with its defaults, and that a failed save still ends saving.
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import CalendarProviderTab from './CalendarProviderTab.vue'
 import { schemaStore } from '../../store/store.js'
 

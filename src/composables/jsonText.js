@@ -1,4 +1,4 @@
-/**
+/*!
  * The JSON text field of the upload dialogs: whether the text parses.
  * A plain function: list it in a component's `methods` as `validateJson: isValidJson`.
  *

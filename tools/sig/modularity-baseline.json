@@ -1076,7 +1076,7 @@
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/JourneyDefinition.php",
   "lib/Service/Hardening/AllowedOriginsInterface.php",
-  "lib/Service/Integration/IntegrationRegistrar.php",
+  "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldRulesInterface.php",
@@ -1179,8 +1179,8 @@
   "Configuration": 46,
   "Core": 3065,
   "Files": 70,
-  "Integrations": 728,
-  "Kernel": 13334,
+  "Integrations": 717,
+  "Kernel": 13315,
   "Notifications": 279,
   "Platform": 0,
   "Processes": 184,
@@ -2037,7 +2037,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16313,
- "total_loc": 630792,
+ "kernel_loc": 16294,
+ "total_loc": 631256,
  "violation_degree": 0.0013
 }
