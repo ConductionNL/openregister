@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\BackgroundJob\WebPushDispatchJob;
 use OCA\OpenRegister\Notifications\Service\Notification\InAppNotice;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeContent;
 use OCA\OpenRegister\Notifications\Service\Notification\NoticeRule;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
@@ -23,20 +24,22 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Pins the notification row and the web-push jobs NcNotificationSender produces.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\InAppNotice
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NoticeContent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NoticeRule
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\InAppNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue::class)]
 class NcNotificationSenderCharacterisationTest extends TestCase
 {
 
@@ -154,7 +157,7 @@ class NcNotificationSenderCharacterisationTest extends TestCase
 
     public function testNotifyWithoutUuidFallsBackToTheRuleNameAndDefaults(): void
     {
-        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), null, null, $this->policy(true));
+        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), new NcWebPushQueue(), $this->policy(true));
 
         $sender->notify(
             new InAppNotice(
@@ -178,7 +181,7 @@ class NcNotificationSenderCharacterisationTest extends TestCase
 
     public function testNotifyWithTheChannelSwitchedOffDoesNothing(): void
     {
-        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), null, null, $this->policy(false));
+        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), new NcWebPushQueue(), $this->policy(false));
 
         $this->assertSame(
             NcNotificationSender::OUTCOME_KILL_SWITCH,
@@ -244,7 +247,7 @@ class NcNotificationSenderCharacterisationTest extends TestCase
                 return $uid !== 'ghost';
             }
         );
-        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), $users, $this->jobList($jobs), $this->policy(true));
+        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), new NcWebPushQueue($users, $this->jobList($jobs)), $this->policy(true));
 
         $sender->enqueuePush(
             new PushRideAlong(
@@ -268,7 +271,7 @@ class NcNotificationSenderCharacterisationTest extends TestCase
     public function testEnqueuePushWithoutUserManagerTrustsTheRecipientsAndTagsByRule(): void
     {
         $jobs   = [];
-        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), null, $this->jobList($jobs));
+        $sender = new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), new NcWebPushQueue(null, $this->jobList($jobs)));
 
         $sender->enqueuePush(
             new PushRideAlong(
@@ -286,7 +289,7 @@ class NcNotificationSenderCharacterisationTest extends TestCase
     public function testEnqueuePushIsSkippedWithoutJobListOrWithTheSwitchOff(): void
     {
         $jobs = [];
-        (new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), null, null))
+        (new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), new NcWebPushQueue()))
             ->enqueuePush(
                 new PushRideAlong(
                     recipients: ['a'],
@@ -295,7 +298,7 @@ class NcNotificationSenderCharacterisationTest extends TestCase
                     content: new NoticeContent(subjectKey: '', subject: 't', message: 'b')
                 )
             );
-        (new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), null, $this->jobList($jobs), $this->policy(false)))
+        (new NcNotificationSender($this->manager(), $this->createMock(LoggerInterface::class), new NcWebPushQueue(null, $this->jobList($jobs)), $this->policy(false)))
             ->enqueuePush(
                 new PushRideAlong(
                     recipients: ['a'],

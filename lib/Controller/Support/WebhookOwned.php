@@ -109,7 +109,7 @@ final class WebhookOwned {
 			return self::forbiddenResponse();
 		}
 
-		$checked = $this->ownership->validator->check(data: $data, owner: $uid, creating: true);
+		$checked = $this->ownership->validator->checkCreate(data: $data, owner: $uid);
 		if ($checked['refusal'] !== null) {
 			return self::ownedWebhookRefused(refusal: $checked['refusal']);
 		}
@@ -185,7 +185,7 @@ final class WebhookOwned {
 			'configuration' => ($data['configuration'] ?? $webhook->getConfigurationArray()),
 		];
 		$owner   = trim((string)$webhook->getOwner());
-		$checked = $this->ownership->validator->check(data: $after, owner: $owner, creating: false);
+		$checked = $this->ownership->validator->checkUpdate(data: $after, owner: $owner);
 		if ($checked['refusal'] !== null) {
 			return self::ownedWebhookRefused(refusal: $checked['refusal']);
 		}

@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * Row readers for a paginated search result.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class SearchResultRows {
 
@@ -39,7 +39,7 @@ class SearchResultRows {
 	 *
 	 * @return string|null The uuid, or null when no row carries one.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function firstUuid(array $result): ?string {
 		foreach (($result['results'] ?? []) as $row) {
@@ -59,7 +59,7 @@ class SearchResultRows {
 	 *
 	 * @return string|null The uuid, or null when the row carries no usable one.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function uuidOf(mixed $row): ?string {
 		if (is_object($row) === true && method_exists($row, 'getUuid') === true) {
@@ -80,7 +80,7 @@ class SearchResultRows {
 	 *
 	 * @return string|null The uuid, or null when it is missing, empty or not a string.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function serialisedUuid(array $row): ?string {
 		$uuid = (($row['@self']['id'] ?? null) ?? ($row['id'] ?? null));
@@ -98,7 +98,7 @@ class SearchResultRows {
 	 *
 	 * @return array<int, array<string, mixed>> The payloads.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function payloads(array $result): array {
 		$rows = [];
