@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\OwnedWebhookView;
  * A field may arrive as a JSON string; it is decoded before it is checked.
  * Every refusal names the field it refuses.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  */
 final class OwnedWebhookFieldRules
 {
@@ -55,7 +55,7 @@ final class OwnedWebhookFieldRules
      *
      * @return array{field: string, message: string}|null
      *
-     * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+     * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
      */
     public function eventsRefusal(mixed $events): ?array
     {
@@ -79,7 +79,7 @@ final class OwnedWebhookFieldRules
      *
      * @return array{field: string, message: string}|null
      *
-     * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+     * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
      */
     public function configurationRefusal(mixed $configuration): ?array
     {
@@ -102,7 +102,7 @@ final class OwnedWebhookFieldRules
      *
      * @return mixed
      *
-     * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+     * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
      */
     public function decoded(mixed $value): mixed
     {
@@ -124,7 +124,7 @@ final class OwnedWebhookFieldRules
      *
      * @return array{field: string, message: string}
      *
-     * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+     * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
      */
     public function refusal(string $field, string $message): array
     {

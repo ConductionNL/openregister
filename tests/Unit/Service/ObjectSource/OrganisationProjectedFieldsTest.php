@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-the-identity-facet-is-writable-req-orp-107
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-only-the-identity-facet-is-writable-req-orp-107
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationListing;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IGroupManager;
@@ -79,7 +80,7 @@ class OrganisationProjectedFieldsTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 			organisationService: $service
 		);
-		$provider->update(source: new SourcedTable(new RegisterSchema(new Register(), new Schema())), id: 'org-uuid', data: $data);
+		$provider->update(source: new SourcedTable(new RegisterSchema(new Register(), new Schema())), update: new SourcedObjectUpdate(id: 'org-uuid', data: $data));
 
 		return [$existing, $saves];
 	}

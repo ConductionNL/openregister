@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 #[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundServices::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier::class)]
 class RegistrySubscriptionStateTest extends TestCase {
 
 	private RegistrySubscriptionMapperInterface&MockObject $mapper;

@@ -51,7 +51,7 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 /**
- * @spec openspec/changes/create-over-taken-identifier-runs-update-path/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]

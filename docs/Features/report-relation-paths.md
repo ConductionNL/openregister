@@ -39,4 +39,26 @@ How it works:
 - A section grouped by a relation path counts objects, or sums, averages, or takes the minimum or maximum of a field of its own objects (`metric` `sum`, `avg`, `min` or `max` with a `field`). Values of that field that are not a number are left out; a group without a number has `0` as its sum and no value for the others. Any other metric, a missing `field`, or a `field` that is itself a relation path is refused before anything is read.
 - A name without a dot, and metadata such as `@self.created`, keep their usual meaning.
 
+## Filter and date through a relation
+
+A filter and the `dateField` can read a related object too. Sum the sales lines of settled transactions in the period, per department, when only the transaction carries the status and the date:
+
+```json
+{
+  "name": "Sales per department",
+  "dataSource": { "register": "sales", "schema": "line", "filters": { "transaction.status": "settled" } },
+  "dateField": "transaction.settledAt",
+  "sections": [
+    { "key": "perDepartment", "type": "grouped", "groupBy": "person.department", "metric": "sum", "field": "amount" }
+  ]
+}
+```
+
+- A filter on a relation path takes a value (equal), a list (one of) or the operators `eq`, `ne`, `gt`, `gte`, `lt`, `lte` and `in`. Any other operator is refused, naming the path.
+- A line counts in the period by its related object's date.
+- A line whose relation is empty, points to an object that no longer exists or to one the reader may not see is left out, not counted under `unknown`.
+- A `series` section counts the rows per interval of the related date, with every interval of the period present.
+- It works in a series, a total and a grouped section, with or without `columnBy`. In a grouped section on a plain field, a line without a value for that field counts under `unknown`.
+- A calculated metric is answered from the kept rows too, with or without `groupBy`, for `COUNT`, `SUM`, `AVG`, `MIN` and `MAX` with their own conditions. Other calls (`DATEDIFF`, `MEDIAN`, `SUMEXPR` and the like) and other section types, such as a histogram, are refused for now, with a message saying so.
+
 A calculated metric can use a related date in `DATEDIFF`, for example `DATEDIFF(caseType.deadline, closedAt)`; an object without that related value is left out of the average, as an object without one of its own dates is.

@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug ose uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Puna {id} po pret që ta kryeni, në faqen e punëve masive.",
         "Last run": "Ekzekutimi i fundit",
+        "Runs this week": "Ekzekutimet këtë javë",
         "Leave empty to search every register": "Lëreni bosh për të kërkuar në çdo regjistër",
         "Never": "Kurrë",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Asnjë motor nuk e mban operatorin \"{op}\". Ruajtja e skemës do ta refuzonte këtë.",

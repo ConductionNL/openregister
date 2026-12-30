@@ -54,12 +54,12 @@ class DeckCardBackLink {
 	/**
 	 * Constructor.
 	 *
-	 * @param DeckPlatform       $deck    The container Deck's services are resolved from.
-	 * @param LinkServiceRuntime $runtime The logger.
+	 * @param DeckPlatform                $deck    The container Deck's services are resolved from.
+	 * @param LinkServiceRuntimeInterface $runtime The logger.
 	 */
 	public function __construct(
 		private readonly DeckPlatform $deck,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->cardReader = new DeckCardFieldReader(runtime: $this->runtime);
 	}//end __construct()

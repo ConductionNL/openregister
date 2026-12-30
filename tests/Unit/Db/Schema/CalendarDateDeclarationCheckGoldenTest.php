@@ -135,7 +135,7 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	#[DataProvider('cases')]
-	public function testThePortRefusesWhatTheCheckRefuses(array $config): void {
+	public function testThePortRefusesWhatTheCheckRefuses(array $config, ?array $expected): void {
 		$port = new CalendarDateDeclarationCheck();
 		$this->assertInstanceOf(expected: CalendarDateDeclarationCheckInterface::class, actual: $port);
 		$this->assertSame(
@@ -169,7 +169,7 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testTheCheckRefusesWhatTheReaderRefuses(array $config): void {
+	public function testTheCheckRefusesWhatTheReaderRefuses(array $config, ?array $expected): void {
 		$this->assertSame(
 			$this->outcome(call: fn () => ObjectDateDeclaration::allFromConfig(calendarConfig: $config)),
 			$this->outcome(call: fn () => CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config))

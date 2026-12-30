@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogue;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -154,14 +154,14 @@ final class TokenGrantValidatorMutationTest extends TestCase {
 
 	#[DataProvider('lapseWindow')]
 	public function testLapsesSoonWindowDefaultsToFourteenDays(string $expiresAt, bool $expected): void {
-		$grant = TokenGrant::fromStored(['verbs' => ['read'], 'expiresAt' => $expiresAt]);
+		$grant = StoredTokenGrant::read(['verbs' => ['read'], 'expiresAt' => $expiresAt]);
 		$this->assertNotNull($grant);
 
 		$this->assertSame($expected, $this->validator()->lapsesSoon($grant, $this->now()));
 	}//end testLapsesSoonWindowDefaultsToFourteenDays()
 
 	public function testLapsesSoonHonoursANarrowerWindow(): void {
-		$grant = TokenGrant::fromStored(['verbs' => ['read'], 'expiresAt' => '2026-11-16T12:00:00+00:00']);
+		$grant = StoredTokenGrant::read(['verbs' => ['read'], 'expiresAt' => '2026-11-16T12:00:00+00:00']);
 		$this->assertNotNull($grant);
 
 		$this->assertTrue(TokenGrantValidator::lapsesWithin($grant->daysLeft($this->now()), 7));

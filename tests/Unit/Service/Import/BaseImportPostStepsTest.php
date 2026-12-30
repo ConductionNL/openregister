@@ -23,6 +23,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseHistoryWrite;
+use OCA\OpenRegister\Service\Import\BaseTable;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaseImportPostSteps;
@@ -37,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseStagedImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseImportPostStepsTest extends TestCase {
 
 	private function pass(): BaseImportPass {
@@ -86,5 +91,32 @@ final class BaseImportPostStepsTest extends TestCase {
 
 	public function testWithoutAHistoryWriterTheReportHasNoHistory(): void {
 		self::assertSame([], (new BaseImportPostSteps())->historyReport(read: $this->pass()->set, pass: $this->pass()));
+	}
+
+	public function testAHistoryTableIsWrittenOntoItsParentAndReported(): void {
+		$set = new BaseSet(
+			name: 'Meldingen',
+			source: 'baserow',
+			tables: [
+				new BaseTable(name: 'Meldingen', columns: [new BaseColumn(name: 'Titel', type: BaseColumn::TYPE_STRING)], rows: ['1' => ['Titel' => 'Lantaarn kapot']]),
+				new BaseTable(
+					name: 'Historie',
+					columns: [
+						new BaseColumn(name: 'Status', type: BaseColumn::TYPE_STRING),
+						new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, linkTable: 'Meldingen'),
+					],
+					rows: ['1' => ['Status' => 'Ontvangen', 'Melding' => ['1']]]
+				),
+			]
+		);
+		$pass    = new BaseImportPass(set: $set, proposal: ['outcomes' => []], registerId: 3, schemaIds: ['Meldingen' => 10], policy: 'upsert', user: null);
+		$outcome = ['table' => 'Historie', 'parent' => 'Meldingen', 'entries' => 1, 'skipped' => 0];
+
+		$history = $this->createMock(BaseImportHistory::class);
+		$history->expects($this->once())->method('write')
+			->with($this->callback(static fn (BaseHistoryWrite $write): bool => $write->table->name === 'Historie' && $write->entry['parent'] === 'Meldingen'), $pass)
+			->willReturn($outcome);
+
+		self::assertSame(['history' => [$outcome]], (new BaseImportPostSteps(history: $history))->historyReport(read: $set, pass: $pass));
 	}
 }//end class

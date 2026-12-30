@@ -25,7 +25,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelationRowFilter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRelationSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
@@ -504,5 +506,159 @@ final class ReportRelationPathsTest extends TestCase {
 		}
 
 		self::assertCount(1, $this->reads, 'the related schema is never read');
+	}
+
+	/**
+	 * Sales lines that carry neither a status nor a date: both live on their transaction.
+	 */
+	private function salesLines(): ReportSectionSource {
+		$this->register->setSchemas([12, 13, 14, 15, 16]);
+		$this->schemaIds['transactions'] = 16;
+		$this->source->setProperties(
+			[
+				'person' => ['type' => 'string', '$ref' => 'people'],
+				'transaction' => ['type' => 'string', '$ref' => 'transactions'],
+				'amount' => ['type' => 'number'],
+			]
+		);
+		$this->objects['cases'] = [
+			self::object(uuid: 'l1', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 100]),
+			self::object(uuid: 'l2', data: ['person' => 'p-bob', 'transaction' => 't-march', 'amount' => 40]),
+			self::object(uuid: 'l3', data: ['person' => 'p-ann', 'transaction' => 't-april', 'amount' => 20]),
+			self::object(uuid: 'l4', data: ['person' => 'p-ann', 'transaction' => 't-open', 'amount' => 5]),
+			self::object(uuid: 'l5', data: ['person' => 'p-bob', 'transaction' => null, 'amount' => 7]),
+			self::object(uuid: 'l6', data: ['person' => 'p-ann', 'transaction' => 't-gone', 'amount' => 3]),
+		];
+		$this->objects['people'] = [
+			self::object(uuid: 'p-ann', data: ['department' => 'Sales']),
+			self::object(uuid: 'p-bob', data: ['department' => 'Finance']),
+		];
+		$this->objects['transactions'] = [
+			self::object(uuid: 't-march', data: ['status' => 'settled', 'settledAt' => '2026-03-14T10:00:00']),
+			self::object(uuid: 't-april', data: ['status' => 'settled', 'settledAt' => '2026-04-02']),
+			self::object(uuid: 't-open', data: ['status' => 'open', 'settledAt' => '2026-03-20']),
+		];
+
+		$template = ['dataSource' => ['register' => 'zaken', 'schema' => 'cases', 'filters' => ['transaction.status' => 'settled']], 'dateField' => 'transaction.settledAt'];
+
+		return new ReportSectionSource(template: $template, section: []);
+	}
+
+	public function testAGroupedSumIsFilteredAndDatedThroughTheLinesTransaction(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'];
+		$call = ['section' => $section, 'filter' => $rows->databaseFilter(period: $period, dateField: $source->dateField), 'rows' => $rows, 'period' => $period];
+		$result = $this->relationGroups()->groups(source: $source, call: $call);
+
+		// Only the March lines of the settled transaction count; the April, open, empty and missing ones are left out.
+		self::assertSame(expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 100]], actual: $result);
+		self::assertSame(expected: [], actual: $this->reads[0]['filter'], message: 'no relation path reaches the database filter');
+		self::assertSame(expected: ['person', 'transaction', 'amount'], actual: $this->reads[0]['fields']);
+		self::assertCount(expectedCount: 3, haystack: $this->reads, message: 'the lines, then each relation once for the section');
+	}
+
+	public function testLinesOfATransactionTheReaderMayNotSeeAreLeftOut(): void {
+		$source = $this->salesLines();
+		$this->unreadable[] = 'transactions';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'];
+		$call = ['section' => $section, 'filter' => [], 'rows' => $rows, 'period' => $period];
+
+		self::assertSame(expected: [], actual: $this->relationGroups()->groups(source: $source, call: $call));
+	}
+
+	public function testASeriesCountsTheLinesPerMonthOfTheirTransactionsDate(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-04-30');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$call = ['filter' => [], 'rows' => $rows, 'period' => $period, 'dateField' => $source->dateField, 'gap' => 'month'];
+
+		// l1 and l2 settled in March, l3 in April; the open, empty and missing transactions add nothing.
+		self::assertSame(expected: ['2026-03' => 2, '2026-04' => 1], actual: $this->relationGroups()->seriesCounts(source: $source, call: $call));
+		self::assertSame(expected: ['transaction'], actual: $this->reads[0]['fields']);
+	}
+
+	public function testAPivotIsFilteredAndDatedThroughTheLinesTransaction(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 1, 'side' => 'debit']);
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'columnBy' => 'transaction.status', 'metric' => 'sum', 'field' => 'amount'];
+		$pivot = $this->relationGroups()->pivot(source: $source, call: ['section' => $section, 'filter' => [], 'rows' => $rows, 'period' => $period]);
+
+		self::assertSame(expected: [['key' => 'Finance', 'value' => 40], ['key' => 'Sales', 'value' => 101]], actual: $pivot['rowTotals']);
+		self::assertSame(expected: ['settled'], actual: $pivot['columns']);
+	}
+
+	public function testATotalAndAPlainGroupingCountOnlyTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 1, 'side' => 'debit']);
+		$this->objects['cases'][0]['side'] = 'credit';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+		$call = ['filter' => [], 'rows' => $rows, 'period' => $period];
+
+		$total = $this->relationGroups()->total(source: $source, call: $call + ['section' => ['type' => 'total', 'metric' => 'sum', 'field' => 'amount']]);
+		$bySide = $this->relationGroups()->groups(source: $source, call: $call + ['section' => ['type' => 'grouped', 'groupBy' => 'side', 'metric' => 'count']]);
+
+		self::assertSame(expected: 141, actual: $total);
+		self::assertSame(expected: [['key' => 'credit', 'value' => 1], ['key' => 'debit', 'value' => 1], ['key' => 'unknown', 'value' => 1]], actual: $bySide);
+	}
+
+	public function testACalculatedMetricIsAnsweredFromTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][0]['side'] = 'credit';
+		$this->objects['cases'][1]['side'] = 'debit';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => $period];
+		$metric = fn (string $expression): ?float => $this->relationGroups()->metricValue(source: $source, call: $call + ['section' => ['type' => 'metric', 'expression' => $expression]]);
+
+		// Kept: l1 (100, credit) and l2 (40, debit) of the settled March transaction.
+		self::assertSame(expected: 70.0, actual: $metric("SUM(amount) / COUNT(*)"));
+		self::assertSame(expected: 1.0, actual: $metric("COUNT(side='credit')"));
+		self::assertSame(expected: 40.0, actual: $metric("SUM(amount, side!='credit')"));
+		self::assertNull(actual: $metric("AVG(amount, side='none')"));
+	}
+
+	public function testACalculatedMetricOverARelationRefusesACallItCannotAnswerFromRows(): void {
+		$source = $this->salesLines();
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => new ReportPeriod(from: '2026-03-01', to: '2026-03-31')];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('supports COUNT, SUM, AVG, MIN and MAX');
+
+		$this->relationGroups()->metricValue(source: $source, call: $call + ['section' => ['type' => 'metric', 'expression' => 'MEDIAN(amount)']]);
+	}
+
+	public function testAGroupedCalculatedMetricIsAnsweredPerGroupFromTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][] = self::object(uuid: 'l7', data: ['person' => 'p-ann', 'transaction' => 't-march', 'amount' => 20]);
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => $period];
+		$section = ['type' => 'metric', 'groupBy' => 'person.department', 'expression' => 'SUM(amount) / COUNT(*)', 'decimals' => 1];
+
+		$groups = $this->relationGroups()->metricGroups(source: $source, call: $call + ['section' => $section]);
+
+		// Sales: l1 (100) and l7 (20); Finance: l2 (40). Lines of other transactions are left out.
+		self::assertSame(expected: ['Finance' => 40.0, 'Sales' => 60.0], actual: array_column($groups, 'value', 'key'));
+	}
+
+	public function testANestedPathInAFilterIsRefusedNamingThePath(): void {
+		$source = $this->salesLines();
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$rows = ReportRelationRowFilter::split(filter: ['transaction.batch.status' => 'closed'], dateField: '@self.created');
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department'];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"transaction.batch.status" reads a nested field');
+
+		$this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => [], 'rows' => $rows, 'period' => $period]);
 	}
 }

@@ -83,8 +83,9 @@ final class PatternEscapes {
 			return $this->categoryEscape(chars: $chars, at: $at, state: $state);
 		}
 
-		if (preg_match('/^[1-9]$/', $next) === 1 && $state['inClass'] === false) {
-			return ['\\g{'.$next.'}', ($at + 1)];
+		$backReference = $this->backReference(letter: $next, state: $state);
+		if ($backReference !== null) {
+			return [$backReference, ($at + 1)];
 		}
 
 		$class = $this->classEscape(letter: $next, state: $state);
@@ -94,6 +95,22 @@ final class PatternEscapes {
 
 		return [$this->singleEscape(letter: $next, pattern: $state['pattern']), ($at + 1)];
 	}//end escape()
+
+	/**
+	 * A back-reference `\1` to `\9`, which has no meaning inside a character class.
+	 *
+	 * @param string               $letter The character after the backslash.
+	 * @param array<string, mixed> $state  The state.
+	 *
+	 * @return string|null The PCRE back-reference, or null when this is no back-reference.
+	 */
+	private function backReference(string $letter, array $state): ?string {
+		if (preg_match('/^[1-9]$/', $letter) !== 1 || $state['inClass'] !== false) {
+			return null;
+		}
+
+		return '\\g{'.$letter.'}';
+	}//end backReference()
 
 	/**
 	 * A single-character escape: `\n`, `\r`, `\t` and the escaped metacharacters.

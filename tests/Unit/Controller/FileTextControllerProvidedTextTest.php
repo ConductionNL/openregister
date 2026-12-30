@@ -159,6 +159,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 		$response = $this->controller(['text' => 'Iets anders'], [$this->file(false)])->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: ['success' => false, 'message' => 'You may not change this file.', 'fileId' => 42], actual: $response->getData());
 	}//end testAReadOnlyShareMayNotRewriteTheText()
 
 	public function testAFileTheCallerCannotOpenIsNotFound(): void {
@@ -167,6 +168,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 		$response = $this->controller(['text' => 'Iets'], [])->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(expected: ['success' => false, 'message' => 'File not found.', 'fileId' => 42], actual: $response->getData());
 	}//end testAFileTheCallerCannotOpenIsNotFound()
 
 	public function testABoxOutsideTheImageIsRefusedBeforeAnythingIsStored(): void {

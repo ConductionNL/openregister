@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 class ContentProviderRegistrationListenerTest extends TestCase {
 	/**
 	 * 6.1: registration fires only when `isContextChatAvailable()` is true.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
 	public function testRegistersProviderWhenContextChatAvailable(): void {
 		$contentManager = $this->createMock(IContentManager::class);
@@ -51,6 +53,8 @@ class ContentProviderRegistrationListenerTest extends TestCase {
 	 * `context_chat` app is not installed — NC core's ContentManager
 	 * implementation reports `isContextChatAvailable() === false` in that
 	 * case and this listener must not call registerContentProvider()).
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
 	public function testDoesNotRegisterProviderWhenContextChatUnavailable(): void {
 		$contentManager = $this->createMock(IContentManager::class);
@@ -66,6 +70,8 @@ class ContentProviderRegistrationListenerTest extends TestCase {
 
 	/**
 	 * Non-matching events are ignored without touching the content manager.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-openregister-registers-a-context-chat-content-provider-only-when-the-platform-is-available
 	 */
 	public function testIgnoresUnrelatedEvents(): void {
 		$contentManager = $this->createMock(IContentManager::class);
