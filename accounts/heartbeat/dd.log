@@ -3072,3 +3072,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/portaliq#5229 first signed-in render of PtAccount/PtTeam (route written on the story); PR portaliq#5939 adds the board's four team rail links; remaining gaps listed (seat line, four-role model, top-menu Team, pipelinq data)
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/thematiq#4209 reviewed, APPROVE
 - 2026-12-30T07:06:42Z dd-3 run-end 40m reason:other: 45-minute run nearly used, story continued with claim kept until #5939 merges stories:ConductionNL/portaliq#5229,ConductionNL/thematiq#4209
+2026-12-30T07:29:27Z dd-6 end ConductionNL/pipelinq#6509 Leads and Features & roadmap declared on feature/6509/declarative-pages-own-gap (1d6fba29); library PRs nextcloud-vue#3840 and #3841 open; PR waits on their release, claim kept
+- 2026-12-30T07:29:27Z dd-6 run-end 40m reason:other: story continues next run (waits on library release, stack screenshots) stories:ConductionNL/pipelinq#6509
