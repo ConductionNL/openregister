@@ -363,3 +363,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T07:25:28Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:42:24Z jc-1 end ConductionNL/portaliq#5268 read-only pass, progress comment (English switch likely a missing language choice, render still to do); larpinq#1663 waits on nextcloud-vue#3828 release; openregister#16959 measured, no big unit left
 - 2026-12-30T07:42:24Z jc-1 run-end 17m reason:other: review queue held only claimed PRs; portaliq#5268 needs a render with shillinq and thematiq, larpinq#1663 waits on nextcloud-vue#3828, openregister#16959 has no large unit left stories:ConductionNL/portaliq#5268,ConductionNL/larpinq#1663,ConductionNL/openregister#16959
+2026-12-30T08:26:30Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:02:00Z jc-1 end ConductionNL/.github#1376 pushed paging fixes to the tables proto branch and proto/integration, four progress comments
+2026-12-30T09:02:00Z jc-1 end ConductionNL/keepiq#2459 three refactor slices, PRs #3058, #3059, #3060 into feature/refactoring
+- 2026-12-30T09:02:00Z jc-1 run-end 37m reason:other: time used, stories worked and handed on stories:ConductionNL/.github#1376,ConductionNL/keepiq#2459
