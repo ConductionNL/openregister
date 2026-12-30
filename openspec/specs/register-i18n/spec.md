@@ -337,6 +337,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "en": "Passport application"}`
 - **WHEN** the user exports to JSON format
 - **THEN** the exported JSON SHALL preserve the language-keyed structure: `{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Passport application"}}`
+- @e2e exclude covered by tests/Unit/Service/ExportJsonTranslationsTest.php::testTheJsonExportKeepsEveryLanguageOfATranslatableProperty (phpunit)
 
 #### Scenario: CSV export flattens translations to columns
 - **GIVEN** an object with translatable property `omschrijving` and register languages `["nl", "en"]`
