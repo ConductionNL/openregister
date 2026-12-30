@@ -1045,6 +1045,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T19:12:56Z ag-3 run-end 46m reason:other: time used reviewing, one large review (keepiq#3102) continues next run stories:none
 2026-12-30T19:05:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:12:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:22:21Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:58:37Z ag-1 end reviews: pipelinq#6694, openregister#22696, #22695, #22514 approved; learniq#4342 approved; keepiq#3134 promotion approved; integriq#6015 approved; dossiq#10890, #11051 approved; launchpad#5292, thematiq#4232, shillinq#5093 conflicts resolved and handed back
+- 2026-12-30T19:58:37Z ag-1 run-end 38m reason:other: review queue worked down, remaining items conflicts claimed by siblings or checks still red stories:none
 - 2026-12-30T19:49:46Z ag-8 end reviews: humaniq#2167 FIXED (baseline conflict), launchpad#5302 FIXED (baseline conflict, blank-line runs), keepiq#2839 FIXED (spec conflict, stubs), shillinq#4953 APPROVE (follow-up story shillinq#5221), dossiq#11086/#11084/#11083 APPROVE (draft story dossiq#11109 for expiry drift), shillinq#5193/#5192 APPROVE; openregister#20910 and launchpad#5301 CHANGES (superseded by base); openregister#22680 CHANGES (branch cut from main); openregister#22372 merge pushed (c95ad665) but the FIXED post was refused, unclaimed for another reviewer
 - 2026-12-30T19:49:46Z ag-8 run-end 38m reason:other: review queue held by siblings, too little time left for a new slice stories:ConductionNL/shillinq#5221,ConductionNL/dossiq#11109
 2026-12-30T19:31:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1056,3 +1059,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T19:44:44Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:51:27Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:05:32Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:05:04Z ag-5 end ConductionNL/openregister#22419 PR #22710 failed flow runs counted in Jobs pane; UI link left
+- 2026-12-30T20:05:04Z ag-5 run-end 33m reason:other: review post refused by auto mode (hermiq#3158 promotion approve, unclaimed); built one slice stories:ConductionNL/openregister#22419,ConductionNL/pipelinq#6642
+2026-12-30T20:12:10Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

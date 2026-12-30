@@ -2698,7 +2698,19 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:28:37Z bb-6 run-end 12m reason:other: auto mode refused review post on buildiq#2918 (unclaimed); approved buildiq#2919 stories:ConductionNL/buildiq#2919
 - 2026-12-30T19:27:23Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:03:47Z bb-7 end ConductionNL/decidiq#3606 approved (conflict resolved identically by author); integriq#5976 FIXED (phpmd baseline conflict); openregister#22563 FIXED (view-share tags to user-share requirement); approved learniq#4380, buildiq#2926, openregister#22569, openregister#22601; nextcloud-vue#3713 merged development to start its missing CI; portaliq#5986 review in progress (claim kept)
+- 2026-12-30T20:03:47Z bb-7 run-end 42m reason:other: 45 minutes used stories:ConductionNL/decidiq#3606,ConductionNL/integriq#5976,ConductionNL/openregister#22563,ConductionNL/learniq#4380,ConductionNL/buildiq#2926,ConductionNL/openregister#22569,ConductionNL/openregister#22601,ConductionNL/nextcloud-vue#3713,ConductionNL/portaliq#5986
 - 2026-12-30T19:33:18Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:14:05Z bb-8 end ConductionNL/planninq#2044 reviews: approved thematiq#4338 decidiq#3623; fixed planninq#2044 (gate 122, +planninq#2045 into feature/refactoring), humaniq#2199, portaliq#5774, hermiq#3116, dossiq#11051, dossiq#11084 (conflicts); changes portaliq#5776, openregister#22447 (superseded); hermiq#3158 unclaimed, checks still running
+- 2026-12-30T20:14:05Z bb-8 run-end 41m reason:other: 45-minute window nearly used after a review-only run stories:ConductionNL/planninq#2044,ConductionNL/humaniq#2199,ConductionNL/portaliq#5774,ConductionNL/portaliq#5776,ConductionNL/hermiq#3116,ConductionNL/openregister#22447,ConductionNL/dossiq#11051,ConductionNL/dossiq#11084
 2026-12-30T19:45:51Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:54:57Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:12:26Z bb-2 end ConductionNL/larpinq#1453 four coverage slices (#1695 #1696 #1697 #1699); workspace-demo#405 progress comment, claim kept
+- 2026-12-30T20:12:26Z bb-2 run-end 28m reason:other: review post refused by auto mode, then coverage slices; stories:ConductionNL/larpinq#1453,ConductionNL/workspace-demo#405
+- 2026-12-30T19:58:45Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:05:31Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:16:18Z bb-4 run-end 20m reason:other: ran short on session time budget after one coverage slice stories:ConductionNL/openregister#22271
+2026-12-30T20:19:33Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
