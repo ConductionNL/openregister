@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Quality;
 /**
  * The register, the schema, the optional status filter and the window of one lowest-quality listing.
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 final class QualityListingRequest {
 
