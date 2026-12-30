@@ -1762,6 +1762,7 @@ Mcp/McpProviderDiscovery.php,317,Mcp,Mcp,Mcp/McpProviderDiscovery.php,0,,Integra
 Mcp/RegisterMcpToolProvidersEvent.php,13,Mcp,Mcp,Mcp/RegisterMcpToolProvidersEvent.php,0,,Integrations
 Mcp/Service/Chat/ContextRetrievalHandler.php,367,Mcp,Mcp,Mcp/Service/Chat/ContextRetrievalHandler.php,1,,Integrations
 Mcp/Service/Chat/ConversationManagementHandler.php,304,Mcp,Mcp,Mcp/Service/Chat/ConversationManagementHandler.php,1,,Integrations
+Mcp/Service/Chat/LlmChatProbe.php,30,Mcp,Mcp,Mcp/Service/Chat/LlmChatProbe.php,0,,Integrations
 Mcp/Service/Chat/MessageHistoryHandler.php,127,Mcp,Mcp,Mcp/Service/Chat/MessageHistoryHandler.php,1,,Integrations
 Mcp/Service/Chat/ResponseGenerationHandler.php,335,Mcp,Mcp,Mcp/Service/Chat/ResponseGenerationHandler.php,1,,Integrations
 Mcp/Service/Chat/StreamYieldChannel.php,32,Mcp,Mcp,Mcp/Service/Chat/StreamYieldChannel.php,1,456,Platform
