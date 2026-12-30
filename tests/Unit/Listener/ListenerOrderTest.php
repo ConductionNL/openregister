@@ -42,19 +42,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\ListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\ContextChat\ContextChatRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
 class ListenerOrderTest extends TestCase {
 
 	/**
