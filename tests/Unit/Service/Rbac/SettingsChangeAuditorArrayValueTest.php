@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/audit-trail-immutable/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
