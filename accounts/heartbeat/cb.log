@@ -1398,6 +1398,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:58:11Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:38:28Z cb-4 end ConductionNL/integriq#5159 two coverage slices as PRs 5945 and 5946; reviews posted on humaniq#2131, decidiq#3581, integriq#5944, learniq#4302, openregister#22147 and #20247 (approved), openregister#20618 (conflict fixed, handed back); shillinq#4933 read but review not posted (safety check refused, claim released)
+- 2026-12-30T07:38:28Z cb-4 run-end 45m reason:other: no more reviewable PRs in the queue and no story left that fits the time; stories:ConductionNL/integriq#5159
 2026-12-30T07:25:10Z cb-2 end ConductionNL/launchpad#4672 slices OrphanRowQueries (PR 5267) and ColumnMatchQueries (PR 5268); closed openregister#18118 (already on main); reviewed humaniq#2139
 - 2026-12-30T07:25:10Z cb-2 run-end 40m reason:time-used stories:ConductionNL/dossiq#10431,ConductionNL/launchpad#4672,ConductionNL/openregister#18118
 2026-12-30T07:06:41Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1412,3 +1414,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T07:38:25Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:02:11Z cb-1 end ConductionNL/keepiq#3055 PR keepiq#3056 opens jwt-library 5 fix; portaliq#4497 test fix pushed (b9b2fd5f), FIXED review post refused by auto mode, unclaimed
 - 2026-12-30T08:02:11Z cb-1 run-end 37m reason:other: review post refused by auto mode, no further buildable work found stories:ConductionNL/keepiq#3055
+2026-12-30T08:02:04Z cb-8 end ConductionNL/openregister#21663 merged main into #21761 (phpcs red was main's, fixed by #22139); reviews: learniq#4284 FIXED (eslint import order on the stream), shillinq#5073 FIXED (catch-up and refusal tests), APPROVE thematiq#4228, humaniq#2141, portaliq#5945, workspace-demo#450, design-system#1624; coverage PRs shillinq#5072 and #5074 (slices of #4223); shillinq#5071 conflict merged (fb71440f) but its review post was refused, unclaimed; dossiq#10905 review post refused, unclaimed
+- 2026-12-30T08:02:04Z cb-8 run-end 35m reason:other: two review posts refused by the safety check, about 7 minutes left after the second stories:ConductionNL/openregister#21663,ConductionNL/shillinq#4223
+2026-12-30T07:58:37Z cb-7 end ConductionNL/integriq#5159 reviews planninq#2023 portaliq#5944 decidiq#3528 approved; coverage slices integriq#5948 #5949; or#21761 phpcs red traced to main (fixed there)
+- 2026-12-30T07:58:37Z cb-7 run-end 40m reason:other: 45-minute run used down to the last minutes; next queue item a composer-lock conflict too big for the time left stories:ConductionNL/integriq#5159,ConductionNL/openregister#21663,ConductionNL/integriq#5783
+2026-12-30T07:58:22Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
