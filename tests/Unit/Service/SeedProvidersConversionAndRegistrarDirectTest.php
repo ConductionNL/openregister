@@ -48,24 +48,25 @@ use OCA\OpenRegister\Service\ObjectSource\VtodoSelection;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Direct calls on five small classes.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent
- * @covers \OCA\OpenRegister\Files\Service\File\Office\ConversionJob
- * @covers \OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun
- * @covers \OCA\OpenRegister\Service\ObjectSource\VtodoSelection
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoScope
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Office\ConversionJob::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\VtodoSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\VtodoScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SeedProvidersConversionAndRegistrarDirectTest extends TestCase {
 
 	/**

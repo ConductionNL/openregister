@@ -27,14 +27,14 @@ use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Compliance entry is one alias, registered once, to the same class as before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ComplianceServiceBindingsTest extends TestCase {
 
 	/**

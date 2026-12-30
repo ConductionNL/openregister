@@ -27,17 +27,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 use OCA\OpenRegister\Service\File\FileTransfer;
 
-/**
- * @covers \OCA\OpenRegister\Service\FileService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\FileTransfer
- */
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTransfer::class)]
 class FileServiceMoveFileTest extends TestCase {
 
 	/**
