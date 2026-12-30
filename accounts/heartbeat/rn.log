@@ -1955,3 +1955,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T07:52:05Z rn-7 run-end 35m reason:other: review queue empty for me apart from sibling claims; story claim kept with PR up stories:ConductionNL/pipelinq#6502
 2026-12-30T07:55:12Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:09:31Z rn-6 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
