@@ -653,3 +653,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:03:23Z ag-7 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:35:51Z ag-7 end ConductionNL/openregister#21904 FIXED: added the 13 deptrac entries main already had, opened follow-up story openregister#21975 (draft)
+- 2026-12-30T02:35:51Z ag-7 run-end 40m reason:other: review done, too little time left for another full review stories:ConductionNL/openregister#21904,ConductionNL/openregister#21975
