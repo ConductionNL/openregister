@@ -113,7 +113,7 @@ final class ReportGroupRanking {
 	 */
 	private static function choiceProblem(array $section): ?string {
 		foreach (['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS] as $option => $allowed) {
-			if ($option === 'orderBy' && ReportGroupedColumns::orders(section: $section) === true) {
+			if ($option === 'orderBy' && is_array($section['orderBy'] ?? null) === true) {
 				continue;
 			}
 

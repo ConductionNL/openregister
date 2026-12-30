@@ -44,6 +44,12 @@ use EasyRdf\Resource;
  * EVALUATION_CAP shape evaluations in one `validate()`, it throws
  * PathLimitExceededException (`shacl_limits_exceeded`), never a silent pass.
  *
+ * The counters, the depth, the compiled shapes and the data graph of one
+ * `validate()` live in fields that every call resets, so one instance runs
+ * one validation at a time: a `validate()` started from inside another on the
+ * same instance (a listener, a nested check) resets the outer call's state.
+ * Use a separate instance for a nested validation.
+ *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ShapeEvaluator {

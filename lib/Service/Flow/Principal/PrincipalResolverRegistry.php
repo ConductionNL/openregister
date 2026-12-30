@@ -200,6 +200,20 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 			return null;
 		}
 
+		return $this->askExistence(resolver: $resolver, reference: $reference);
+	}//end exists()
+
+	/**
+	 * Ask one resolver whether the principal exists, null when it throws.
+	 *
+	 * @param IPrincipalExistence $resolver  The resolver for the reference's type.
+	 * @param PrincipalReference  $reference The reference.
+	 *
+	 * @return bool|null Whether it exists, or null when the resolver failed.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
+	 */
+	private function askExistence(IPrincipalExistence $resolver, PrincipalReference $reference): ?bool {
 		try {
 			return $resolver->exists(id: $reference->id);
 		} catch (Throwable $e) {
@@ -210,8 +224,7 @@ class PrincipalResolverRegistry implements PrincipalResolverRegistryInterface {
 
 			return null;
 		}
-
-	}//end exists()
+	}//end askExistence()
 
 	/**
 	 * The ids one resolver gives for a reference, or none when it throws.
