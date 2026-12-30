@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ final class GeneratedIdentifierIssuer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function fill(ObjectEntity $object, ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
 		$declarations = $this->declarations->forObject(object: $object);
@@ -110,7 +110,7 @@ final class GeneratedIdentifierIssuer {
 	 *
 	 * @return array<string, string>|null The issued values by property, or null when the write was refused.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	private function issueAll(GeneratedIdentifierIssueRun $run): ?array {
 		$issued = [];
@@ -138,7 +138,7 @@ final class GeneratedIdentifierIssuer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	private function refuseUnavailable(GeneratedIdentifierIssueRun $run, string $field): void {
 		$message = sprintf('The identifier for "%s" could not be issued, so the object was not created.', $field);

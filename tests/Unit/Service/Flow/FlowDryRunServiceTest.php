@@ -156,7 +156,7 @@ class FlowDryRunServiceTest extends TestCase {
 	public function testTakesTheBranchTheObjectLeadsToAndPerformsNoSideEffect(): void {
 		$this->objectIs(['amount' => 5000]);
 
-		$result = $this->service->dryRun(flowId: 'f1', register: 'dossiq', schema: 'case', objectId: 'o1');
+		$result = $this->service->dryRunObject(flowId: 'f1', ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'o1'));
 
 		self::assertSame(['check', 'tell'], array_column($result['steps'], 'nodeId'));
 		self::assertSame(['Large amount?', 'Tell the controller'], array_column($result['steps'], 'label'));
@@ -168,7 +168,7 @@ class FlowDryRunServiceTest extends TestCase {
 	public function testTakesTheOtherBranchForAnotherObject(): void {
 		$this->objectIs(['amount' => 20]);
 
-		$result = $this->service->dryRun(flowId: 'f1', register: 'dossiq', schema: 'case', objectId: 'o1');
+		$result = $this->service->dryRunObject(flowId: 'f1', ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'o1'));
 
 		self::assertSame(['check', 'mark'], array_column($result['steps'], 'nodeId'));
 		self::assertTrue($result['steps'][1]['preview']['performed']);
@@ -201,14 +201,14 @@ class FlowDryRunServiceTest extends TestCase {
 
 	public function testRefusesAFlowTheCallerCannotSee(): void {
 		$this->expectException(DoesNotExistException::class);
-		$this->service->dryRun(flowId: 'other', register: 'dossiq', schema: 'case', objectId: 'o1');
+		$this->service->dryRunObject(flowId: 'other', ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'o1'));
 	}
 
 	public function testRefusesAnObjectTheCallerCannotRead(): void {
 		$this->objects->method('find')->willReturn(null);
 
 		$this->expectException(DoesNotExistException::class);
-		$this->service->dryRun(flowId: 'f1', register: 'dossiq', schema: 'case', objectId: 'o1');
+		$this->service->dryRunObject(flowId: 'f1', ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'o1'));
 	}
 
 	public function testWalksAnExamplePayloadAsItWouldAnObject(): void {
@@ -249,6 +249,6 @@ class FlowDryRunServiceTest extends TestCase {
 
 		$this->expectException(DoesNotExistException::class);
 		$this->expectExceptionMessage('No such flow');
-		$service->dryRun(flowId: 'f1', register: 'dossiq', schema: 'case', objectId: 'o1');
+		$service->dryRunObject(flowId: 'f1', ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'o1'));
 	}
 }

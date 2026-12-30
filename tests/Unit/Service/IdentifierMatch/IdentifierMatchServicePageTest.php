@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\IdentifierMatch;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;

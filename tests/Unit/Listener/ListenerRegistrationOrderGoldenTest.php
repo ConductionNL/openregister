@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 305;
+	private const LISTENER_COUNT = 306;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -107,8 +107,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then GeoFenceMoveListener on ObjectUpdatedEvent, right after GeoFenceCreateListener, and webhook
 	 * delivery on ObjectEnteredGeoFenceEvent and ObjectExitedGeoFenceEvent, right after the
 	 * ObjectCreatedInGeoFenceEvent registration (geo-fence-enter-exit-events, #17335; 302 -> 305).
+	 * Then LifecycleScheduleListener on ObjectDeletedEvent, right after the two lifecycle registrations on
+	 * ObjectCreatedEvent and ObjectUpdatedEvent (cancels a deleted object's lifecycle timers; 305 -> 306).
 	 */
-	private const SEQUENCE_SHA256 = '4e902c65544cef0ffcdc006e0810c5fd71d335a698cd1132a171810ee1817d71';
+	private const SEQUENCE_SHA256 = '2f0449b096aae671822fd171951b9a1ccebf456f3a79cc7ea0bdb439b937459d';
 
 	/**
 	 * The registration calls, in call order, with every argument.

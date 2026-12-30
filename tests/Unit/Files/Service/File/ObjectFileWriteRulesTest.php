@@ -35,7 +35,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
-use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\FileChangeScope;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
@@ -119,8 +118,7 @@ final class ObjectFileWriteRulesTest extends TestCase {
 			catalogue: new ManualEntityCatalogue(
 				gdprEntityMapper: $this->createMock(GdprEntityMapper::class),
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
-				chunkMapper: $chunks,
-				matcher: new ChunkTextMatcher()
+				chunkMapper: $chunks
 			),
 			recording: new ManualEntityRecording(
 				auditTrailMapper: $this->createMock(AuditTrailMapper::class),

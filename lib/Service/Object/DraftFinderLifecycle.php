@@ -147,7 +147,7 @@ trait DraftFinderLifecycle {
 	 *
 	 * @throws LogicException When this finder was built without the event dispatcher.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	#[\Override]
 	public function leftDraft(ObjectEntity $object, DateTimeImmutable $receivedAt): void {

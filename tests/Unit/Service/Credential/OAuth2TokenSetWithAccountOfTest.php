@@ -36,7 +36,7 @@ final class OAuth2TokenSetWithAccountOfTest extends TestCase {
 		return OAuth2TokenSet::fromResponse(
 			['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'expires_in' => 3600, 'scope' => 'read write', 'extra' => 'kept'],
 			new TokenResponseOptions(now: new DateTimeImmutable('2026-09-04T12:00:00+00:00'))
-		)->withAccount('1', '@old', 'Old');
+		)->withAccountOf(['id' => '1', 'handle' => '@old', 'displayName' => 'Old']);
 	}
 
 	/**
@@ -74,19 +74,5 @@ final class OAuth2TokenSetWithAccountOfTest extends TestCase {
 			$set->withAccountOf(['displayName' => 'Seven', 'id' => 7, 'email' => 'x@example.org'])->getAccount()
 		);
 		$this->assertSame(['id' => '', 'handle' => '@h', 'displayName' => ''], $set->withAccountOf(['handle' => '@h', 'id' => null])->getAccount());
-	}
-
-	/**
-	 * withAccount() is withAccountOf() over its three arguments.
-	 *
-	 * @return void
-	 */
-	public function testWithAccountIsTheSameAsWithAccountOf(): void {
-		$set = self::issued();
-
-		$this->assertSame(
-			$set->withAccountOf(['id' => '42', 'handle' => '@example', 'displayName' => 'Example'])->toStoredJson(),
-			$set->withAccount('42', '@example', 'Example')->toStoredJson()
-		);
 	}
 }//end class

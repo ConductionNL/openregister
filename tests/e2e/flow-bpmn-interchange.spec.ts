@@ -20,8 +20,8 @@ import type { APIRequestContext } from '@playwright/test'
  * asserted "the malformed one fails" would pass against an importer that
  * refuses everything.
  *
- * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md
- * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
+ * @spec openspec/specs/flow-bpmn-interchange/spec.md
+ * @spec openspec/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
  */
 import { request as apiRequest, expect, test } from '@playwright/test'
 
@@ -86,7 +86,7 @@ test.describe('BPMN interchange over the API', () => {
 	test.use({ storageState: NO_SESSION, extraHTTPHeaders: API_HEADERS })
 
 	/**
-	 * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
 	 * Scenario: Malformed and unsupported are two different answers
 	 */
 	test('a malformed file is answered as malformed, and creates nothing', async ({
@@ -118,7 +118,7 @@ test.describe('BPMN interchange over the API', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
 	 * Scenario: Malformed and unsupported are two different answers
 	 */
 	test('a valid file we cannot fully express still imports, with the construct named', async ({
@@ -148,7 +148,7 @@ test.describe('BPMN interchange over the API', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md#requirement-a-flow-exports-to-conformant-bpmn-20-xml
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#requirement-a-flow-exports-to-conformant-bpmn-20-xml
 	 */
 	test('what the export hands back is a BPMN document, served as XML', async ({
 		request,
@@ -193,7 +193,7 @@ test.describe('BPMN interchange refuses the anonymous caller', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/flow-bpmn-interchange/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#requirement-bpmn-import-accepts-a-documented-subset-and-reports-every-loss
 	 */
 	test('an unauthenticated import is refused before anything is read', async ({
 		request,

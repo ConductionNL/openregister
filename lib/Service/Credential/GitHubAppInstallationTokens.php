@@ -125,7 +125,7 @@ final class GitHubAppInstallationTokens {
 			return $cached;
 		}
 
-		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId, now: $now);
+		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId);
 		$ttl = $expires - self::REUSE_MARGIN - $now;
 		if ($ttl > 0) {
 			$this->cache()->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
@@ -176,14 +176,14 @@ final class GitHubAppInstallationTokens {
 	 *
 	 * @param array<string, mixed> $config       The parsed document (see parse()).
 	 * @param string               $credentialId The credential uuid (log context).
-	 * @param int                  $now          The current time.
 	 *
 	 * @return array{0: string, 1: int} The token and its expiry (unix time).
 	 *
 	 * @throws CredentialUpstreamException When GitHub does not issue a token.
 	 */
-	private function mint(array $config, string $credentialId, int $now): array {
-		$jwt = $this->appJwt(config: $config, credentialId: $credentialId, now: $now);
+	private function mint(array $config, string $credentialId): array {
+		$now = $this->timeFactory->getTime();
+		$jwt = $this->appJwt(config: $config, credentialId: $credentialId);
 		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
 
 		try {
@@ -271,14 +271,13 @@ final class GitHubAppInstallationTokens {
 	 *
 	 * @param array{appId: string, privateKey: string} $config       The parsed document.
 	 * @param string                                   $credentialId The credential uuid (log context).
-	 * @param int                                      $now          The current time.
 	 *
 	 * @return string The compact JWT.
 	 *
 	 * @throws CredentialAccessDeniedException When the private key cannot sign.
 	 */
-	private function appJwt(array $config, string $credentialId, int $now): string {
-		$input = $this->signingInput(appId: (string)$config['appId'], now: $now);
+	private function appJwt(array $config, string $credentialId): string {
+		$input = $this->signingInput(appId: (string)$config['appId'], now: $this->timeFactory->getTime());
 		$key   = openssl_pkey_get_private($config['privateKey']);
 		if ($key === false) {
 			$this->document->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);

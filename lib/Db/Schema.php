@@ -1861,7 +1861,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return bool True when the schema declares `x-openregister-archive` with
 	 *              `enabled: true`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function isArchivingEnabled(): bool {

@@ -106,77 +106,77 @@ final class TaskInboxCriteria {
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $states;
+	public private(set) array $states;
 
 	/**
 	 * Restrict on terminality, or null for both.
 	 *
 	 * @var bool|null
 	 */
-	public readonly ?bool $isTerminal;
+	public private(set) ?bool $isTerminal;
 
 	/**
 	 * Restrict to one priority.
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $priority;
+	public private(set) ?string $priority;
 
 	/**
 	 * Restrict to tasks anchored to this object.
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $objectUuid;
+	public private(set) ?string $objectUuid;
 
 	/**
 	 * Restrict to the tasks one flow run raised.
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $runUuid;
+	public private(set) ?string $runUuid;
 
 	/**
 	 * Only tasks due strictly before this instant.
 	 *
 	 * @var DateTime|null
 	 */
-	public readonly ?DateTime $overdueAt;
+	public private(set) ?DateTime $overdueAt;
 
 	/**
 	 * Only tasks due at or after this instant.
 	 *
 	 * @var DateTime|null
 	 */
-	public readonly ?DateTime $dueAfter;
+	public private(set) ?DateTime $dueAfter;
 
 	/**
 	 * Only tasks due strictly before this instant.
 	 *
 	 * @var DateTime|null
 	 */
-	public readonly ?DateTime $dueBefore;
+	public private(set) ?DateTime $dueBefore;
 
 	/**
 	 * One of the SORT_* values.
 	 *
 	 * @var string
 	 */
-	public readonly string $sort;
+	public private(set) string $sort;
 
 	/**
 	 * Whether to invert the sort.
 	 *
 	 * @var bool
 	 */
-	public readonly bool $sortDescending;
+	public private(set) bool $sortDescending;
 
 	/**
 	 * Only tasks carrying this kind.
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $kind;
+	public private(set) ?string $kind;
 
 	/**
 	 * Words every listed task's title or description must hold, case
@@ -184,35 +184,35 @@ final class TaskInboxCriteria {
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $term;
+	public private(set) ?string $term;
 
 	/**
 	 * Whether tasks whose blocker is still open are listed.
 	 *
 	 * @var bool
 	 */
-	public readonly bool $includeBlocked;
+	public private(set) bool $includeBlocked;
 
 	/**
 	 * Restrict to the tasks the runs of this flow raised.
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $flowId;
+	public private(set) ?string $flowId;
 
 	/**
 	 * Restrict to the tasks of this flow node.
 	 *
 	 * @var string|null
 	 */
-	public readonly ?string $nodeId;
+	public private(set) ?string $nodeId;
 
 	/**
 	 * Whether open tasks sort before finished ones.
 	 *
 	 * @var bool
 	 */
-	public readonly bool $openFirst;
+	public private(set) bool $openFirst;
 
 	/**
 	 * Constructor.

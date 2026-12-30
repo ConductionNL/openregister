@@ -53,7 +53,7 @@ final class TypeMapperHandlerSharedTypesTest extends TestCase {
 		$names = $this->createMock(GraphQLNames::class);
 		$names->method('toFieldName')->willReturnArgument(0);
 		$names->method('toTypeName')->willReturnArgument(0);
-		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$rbac->method('propertyAuthorizations')->willReturn([]);
 		return new TypeMapperHandler($scalars, static fn () => null, $names, $rbac);
 	}//end handler()

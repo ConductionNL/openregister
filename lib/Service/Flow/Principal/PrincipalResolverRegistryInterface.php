@@ -36,7 +36,7 @@ interface PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The types, sorted so the list is stable.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function types(): array;
 
@@ -50,7 +50,7 @@ interface PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The user ids, possibly empty.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function resolve(PrincipalReference $reference): array;
 
@@ -64,7 +64,7 @@ interface PrincipalResolverRegistryInterface {
 	 *
 	 * @return bool Whether a resolver answers for it.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function has(string $type): bool;
 
@@ -75,7 +75,7 @@ interface PrincipalResolverRegistryInterface {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function resolveAll(array $references): array;
 

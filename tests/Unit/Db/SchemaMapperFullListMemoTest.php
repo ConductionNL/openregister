@@ -22,7 +22,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -37,7 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
@@ -62,13 +65,51 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 final class SchemaMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
 	private function executedQueries(): int {
 		return count(array_filter($this->queryLog, static fn (string $line): bool => str_ends_with($line, ' executeQuery()')));
 	}//end executedQueries()
+
+	/**
+	 * The typed listing and the deprecated findAll() wrapper share one memo of every row.
+	 *
+	 * @return void
+	 */
+	public function testTheTypedListingSharesTheMemoWithFindAll(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [self::rows()];
+
+		$typed = $mapper->listSchemas(
+			search: new SchemaSearchConditions(),
+			page: new SchemaPage(query: new ListQuery(limit: ListQuery::UNBOUNDED), multitenancy: false)
+		);
+		$wrapped = $mapper->findAll(_multitenancy: false);
+
+		$this->assertSame(1, $this->executedQueries());
+		$this->assertSame([7, 8], self::ids($typed));
+		$this->assertSame([7, 8], self::ids($wrapped));
+	}//end testTheTypedListingSharesTheMemoWithFindAll()
+
+	/**
+	 * A typed listing with search conditions reads the table each time.
+	 *
+	 * @return void
+	 */
+	public function testATypedListingWithConditionsIsReadEachTime(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [[['id' => 7, 'slug' => 'seven']], [['id' => 7, 'slug' => 'seven']]];
+		$search = new SchemaSearchConditions(conditions: ['slug = :s'], params: ['s' => 'seven']);
+		$page = new SchemaPage(query: new ListQuery(limit: ListQuery::UNBOUNDED), multitenancy: false);
+
+		$mapper->listSchemas(search: $search, page: $page);
+		$found = $mapper->listSchemas(search: $search, page: $page);
+
+		$this->assertSame(2, $this->executedQueries());
+		$this->assertSame([7], self::ids($found));
+	}//end testATypedListingWithConditionsIsReadEachTime()
 
 	/**
 	 * @return list<array<string, mixed>>
