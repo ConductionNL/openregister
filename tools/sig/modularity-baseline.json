@@ -1,7 +1,9 @@
 {
  "against_order": [
   "lib/Controller/TranslationController.php -> lib/Controller/Support/TranslationControllerServices.php",
-  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper.php"
+  "lib/Db/SchemaListingInterface.php -> lib/Db/SchemaMapper.php",
+  "lib/Notifications/Service/Notification/SmsMessage.php -> lib/Service/Integration/Providers/OutboundMessage.php",
+  "lib/Notifications/Service/Notification/SmsSender.php -> lib/Service/Integration/Providers/MessageDispatcherInterface.php"
  ],
  "exposed_files": [
   "lib/AppHost/AppHostRegistrar.php",

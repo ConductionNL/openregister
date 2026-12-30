@@ -705,4 +705,60 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 			$this->assertSame('no such field', $e->getPrevious()?->getMessage());
 		}
 	}
+
+	/**
+	 * An update that merges translations finds its stored row once: the update reads the row the merge found (openregister#21028).
+	 *
+	 * @return void
+	 */
+	public function testATranslationSaveFindsTheStoredRowOnce(): void {
+		$uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
+		$stored = new ObjectEntity();
+		$stored->setUuid($uuid);
+		$stored->setObject(['title' => 'Hallo']);
+		$this->tables->expects($this->once())->method('find')->willReturn($stored);
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = $uuid;
+
+		$this->assertSame('Hallo', $this->call('storedDataForTranslationTarget', $call)['title']);
+		$this->assertSame($stored, $this->call('findAndValidateExistingObject', $call));
+	}
+
+	/**
+	 * A uuid that names no stored row is looked up once too: the update reads the miss and creates.
+	 *
+	 * @return void
+	 */
+	public function testAMissIsLookedUpOnce(): void {
+		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
+		$this->tables->expects($this->once())->method('find')->willThrowException(new DoesNotExistException('gone'));
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+		$this->assertSame([], $this->call('storedDataForTranslationTarget', $call));
+		$this->assertNull($this->call('findAndValidateExistingObject', $call));
+	}
+
+	/**
+	 * A lookup that failed for another reason is not kept: the update tries again, and its failure refuses the save.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupIsTriedAgain(): void {
+		$this->translations->method('targetLanguage')->willReturn('nl');
+		$this->translations->method('getTranslatableProperties')->willReturn(['title']);
+		$this->tables->expects($this->exactly(2))->method('find')->willThrowException(new RuntimeException('db down'));
+
+		$call = self::saveCall(self::register(1), self::schema(2));
+		$call->uuid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+		$this->assertSame([], $this->call('storedDataForTranslationTarget', $call));
+		$this->expectException(RuntimeException::class);
+		$this->call('findAndValidateExistingObject', $call);
+	}
 }
