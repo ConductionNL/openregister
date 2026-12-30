@@ -686,3 +686,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T03:04:17Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:09:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:21:58Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:29:00Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:05:26Z ag-2 end ConductionNL/keepiq#2458 slice RequestedFields (keepiq#3043); openregister#17037 slices RdfTerm, PropertyShape, BrowseQuery (#22035, #22036, #22037); reviews approved: openregister#22025, #22029, #22030, buildiq#2902, filinq#3462, thematiq#4185; closed decidiq#3497 (promotion green)
+- 2026-12-30T04:05:26Z ag-2 run-end 39m reason:story-done-next-taken stories:keepiq#2458,openregister#17037,decidiq#3497 (a review post on shillinq#5057 was refused by auto mode; it was unclaimed, not retried)
