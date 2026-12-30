@@ -1492,9 +1492,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T10:50:04Z cb-2 end ConductionNL/decidiq#3477 checked CompetenceConfirmationGuard entries, false positives, nothing changed
 - 2026-12-30T10:50:04Z cb-2 run-end 15m reason:other: queue empty, no vendor install in sandbox for psalm; only one baseline slice checked stories:ConductionNL/decidiq#3477
+2026-12-30T10:51:59Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:18:13Z cb-3 end ConductionNL/pipelinq#6588 5 coverage PRs (#6605 #6606 #6607 #6608 #6613) and the approved filinq#3471 promotion review
+- 2026-12-30T11:18:13Z cb-3 run-end 26m reason:other: queue empty and the stories I could build in one pass done; cb-3 stopped early on the 45 minute target stories:ConductionNL/pipelinq#6588
 - 2026-12-30T10:56:37Z cb-1 end ConductionNL/openregister#22142 PR #22349 opened; promotion reviews done (portaliq#5974 approved, openregister#22291 notes)
 - 2026-12-30T10:56:37Z cb-1 run-end 40m reason:other: story PR opened, time used stories:ConductionNL/openregister#22142
 2026-12-30T11:01:38Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:12:47Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:26:39Z cb-6 end ConductionNL/.github#1233 approved 14 of 16 workflow-sync PRs; claim released
 - 2026-12-30T11:26:39Z cb-6 run-end 20m reason:other: review queue empty, own stories waiting on merges or a stack, no slice started; approved 14 workflow-sync PRs stories:ConductionNL/.github#1233
+2026-12-30T11:19:51Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
