@@ -1842,6 +1842,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T20:20:08Z jc-5 run-end 30m reason:other: review queue held only red promotions, one review posted, one coverage slice opened stories:ConductionNL/shillinq#5109,ConductionNL/openregister#22449
 2026-12-30T20:08:08Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:14:38Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:52:09Z jc-8 end ConductionNL/openregister#22205 PR #22719 opened (uuid miss scans once); reviews: approved openregister#22340 and pipelinq#6691, changes on launchpad#5287 (conflict resolved); two review posts refused by auto mode (keepiq#3102, planninq#2047), unclaimed
+- 2026-12-30T20:52:09Z jc-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/openregister#22205,ConductionNL/keepiq#3151
 2026-12-30T20:27:07Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:33:52Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
