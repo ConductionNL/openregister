@@ -40,6 +40,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,13 +51,13 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
 
 /**
  * Save-time policy for lifecycle conditions.
- * @uses \OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
  */
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
 class SchemaMapperLifecycleConditionTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

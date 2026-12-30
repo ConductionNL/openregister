@@ -31,36 +31,77 @@ use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Search contributes the widgets check in the WIDGETS slot, and the check
  * refuses a malformed block exactly as the mapper's own check did.
- *
- * @covers \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
- * @uses   \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class SearchDeclarationChecksListenerTest extends TestCase {
 
 	/**
-	 * The listener adds exactly one check, in the WIDGETS slot.
+	 * The listener adds two checks: the widgets, then the geo-fences.
 	 *
 	 * @return void
 	 */
-	public function testItContributesOneCheckInTheWidgetsSlot(): void {
+	public function testItContributesTheWidgetsAndGeoFencesChecks(): void {
 		$event = new SchemaDeclarationChecksEvent();
 		$this->listener()->handle(event: $event);
 
-		$this->assertCount(1, $event->checks());
+		$this->assertCount(2, $event->checks());
 		$this->assertSame(SchemaDeclarationOrder::WIDGETS, $event->checks()[0]->position());
-	}//end testItContributesOneCheckInTheWidgetsSlot()
+		$this->assertSame(SchemaDeclarationOrder::GEO_FENCES, $event->checks()[1]->position());
+	}//end testItContributesTheWidgetsAndGeoFencesChecks()
+
+	/**
+	 * A schema saving a valid geo-fence passes the geo-fences check.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-define-a-geo-fence-on-a-schema
+	 */
+	public function testAValidGeoFencePasses(): void {
+		$this->runCheck(schema: $this->schemaWithGeoFence(ring: [[4.89, 52.37], [4.90, 52.37], [4.90, 52.38], [4.89, 52.38], [4.89, 52.37]]), index: 1);
+		$this->addToAssertionCount(1);
+	}//end testAValidGeoFencePasses()
+
+	/**
+	 * A geo-fence whose ring is not closed refuses the save, naming the geo-fence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-define-a-geo-fence-on-a-schema
+	 */
+	public function testAGeoFenceThatIsNotClosedRefusesTheSave(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('geoFences: Geo-fence "low-emission-zone-centre" has a ring that is not closed.');
+		$this->runCheck(schema: $this->schemaWithGeoFence(ring: [[4.89, 52.37], [4.90, 52.37], [4.90, 52.38], [4.89, 52.38], [4.89, 52.375]]), index: 1);
+	}//end testAGeoFenceThatIsNotClosedRefusesTheSave()
+
+	/**
+	 * A geo-fence of 100 m² or less refuses the save, naming the geo-fence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-define-a-geo-fence-on-a-schema
+	 */
+	public function testATinyGeoFenceRefusesTheSave(): void {
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessageMatches('/^geoFences: Geo-fence "low-emission-zone-centre" covers \d+ m²/');
+		$this->runCheck(schema: $this->schemaWithGeoFence(ring: [[4.89, 52.37], [4.89005, 52.37], [4.89005, 52.37005], [4.89, 52.37005], [4.89, 52.37]]), index: 1);
+	}//end testATinyGeoFenceRefusesTheSave()
 
 	/**
 	 * A malformed block refuses the save with the validator's messages.
@@ -155,12 +196,34 @@ final class SearchDeclarationChecksListenerTest extends TestCase {
 	 * Run the contributed check on the schema.
 	 *
 	 * @param Schema $schema The schema being saved.
+	 * @param int    $index  Which contributed check to run: 0 widgets, 1 geo-fences.
 	 *
 	 * @return void
 	 */
-	private function runCheck(Schema $schema): void {
+	private function runCheck(Schema $schema, int $index = 0): void {
 		$event = new SchemaDeclarationChecksEvent();
 		$this->listener()->handle(event: $event);
-		$event->checks()[0]->check(schema: $schema, discarded: new DiscardedAnnotations());
+		$event->checks()[$index]->check(schema: $schema, discarded: new DiscardedAnnotations());
 	}//end runCheck()
+
+	/**
+	 * A schema declaring one geo-fence over the given ring.
+	 *
+	 * @param list<list<float>> $ring The polygon's outer ring.
+	 *
+	 * @return Schema
+	 */
+	private function schemaWithGeoFence(array $ring): Schema {
+		$schema = new Schema();
+		$schema->setSlug('vehicles');
+		$schema->setConfiguration([
+			'geoFences' => [[
+				'name' => 'low-emission-zone-centre',
+				'property' => 'location',
+				'polygon' => ['type' => 'Polygon', 'coordinates' => [$ring]],
+				'events' => ['create', 'enter', 'exit'],
+			]],
+		]);
+		return $schema;
+	}//end schemaWithGeoFence()
 }//end class

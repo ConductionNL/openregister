@@ -29,15 +29,15 @@ use OCA\OpenRegister\Service\Case\CasePlanDefinition;
 use OCA\OpenRegister\Service\Case\CasePlanEnsureWriter;
 use OCA\OpenRegister\Service\Case\CasePlanStore;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\CasePlanEnsureWriter
- * @uses   \OCA\OpenRegister\Service\Case\CasePlanStore
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanEnsureWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanStore::class)]
 class CasePlanEnsurerRollbackTest extends TestCase {
 
 	/**

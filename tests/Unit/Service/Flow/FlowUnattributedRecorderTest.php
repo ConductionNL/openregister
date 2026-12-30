@@ -30,15 +30,15 @@ use OCA\OpenRegister\Service\Flow\FlowUnattributed;
 use OCA\OpenRegister\Service\Flow\FlowUnattributedRecorder;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowUnattributedRecorder
- * @uses   \OCA\OpenRegister\Service\Flow\FlowUnattributed
- * @uses   \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowUnattributedRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowUnattributed::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 final class FlowUnattributedRecorderTest extends TestCase {
 
 	/**

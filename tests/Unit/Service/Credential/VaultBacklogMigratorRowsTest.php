@@ -37,21 +37,22 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The vault listing and the throwing credential lookup.
- *
- * @covers \OCA\OpenRegister\Service\Credential\VaultBacklogMigrator
- * @covers \OCA\OpenRegister\Service\Credential\VaultBacklogStores
- * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\VaultBacklogMigrator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\VaultBacklogStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class VaultBacklogMigratorRowsTest extends TestCase {
 	use ResultRowReaderTrait;
 

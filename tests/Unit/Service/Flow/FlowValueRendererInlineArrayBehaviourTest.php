@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowValueRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 class FlowValueRendererInlineArrayBehaviourTest extends TestCase {
 
 	public function testAnArrayInsideAStringRendersAsJson(): void {

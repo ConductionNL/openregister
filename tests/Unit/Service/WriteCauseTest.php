@@ -40,15 +40,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\WriteCause;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\CauseFrame
- *
  * @spec openspec/specs/enhanced-audit-trail/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 final class WriteCauseTest extends TestCase {
 
 	/**

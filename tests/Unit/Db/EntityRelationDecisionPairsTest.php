@@ -17,14 +17,14 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service given to a pair is reachable on it under its own name.
- *
- * @covers \OCA\OpenRegister\Db\EntityRelationDecisionNotices
- * @covers \OCA\OpenRegister\Db\EntityRelationDecisionStore
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationDecisionStore::class)]
 class EntityRelationDecisionPairsTest extends TestCase {
 
 	/**

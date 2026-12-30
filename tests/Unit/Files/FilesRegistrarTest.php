@@ -59,6 +59,8 @@ use OCA\OpenRegister\Kernel\Contracts\Files\PreviewDimensionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
@@ -74,15 +76,13 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 
-/**
- * @covers \OCA\OpenRegister\Files\FilesRegistrar
- * @uses \OCA\OpenRegister\Files\Service\NoteService
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\Service\FilesServiceBindings
- * @uses \OCA\OpenRegister\Files\Service\NoteTimeline
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[CoversClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FilesServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

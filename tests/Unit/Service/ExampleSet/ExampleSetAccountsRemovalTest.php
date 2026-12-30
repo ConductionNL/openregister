@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccounts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsRemoval::class)]
 class ExampleSetAccountsRemovalTest extends TestCase {
 	/**
 	 * What cannot be removed stays and is named; what can goes and is counted; an adopted account is only left.

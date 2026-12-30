@@ -28,13 +28,13 @@ use OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup;
 use OCA\OpenRegister\Service\Survivorship\TierResolutionRun;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolverInterface;
 use OCA\OpenRegister\Service\Survivorship\TrustTuple;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SurvivorshipTrustLookup::tierOf asks the resolver for a tuple at the lookup's own instant and rows.
- *
- * @covers \OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
 final class SurvivorshipTrustLookupTest extends TestCase {
 
 	public function testTierOfAsksTheResolverWithTheLookupsInstantAndRows(): void {

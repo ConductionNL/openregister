@@ -32,30 +32,31 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A temporary upload file that exists and is readable but whose read fails is
  * refused with its own name, and the rest of the batch is still stored.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessCheck
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileObjectRoute
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\WriteCause
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class FilesControllerUnreadableUploadTest extends TestCase {
 

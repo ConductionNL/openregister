@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,10 +31,9 @@ use RuntimeException;
 /**
  * The tables are listed under the configured prefix by `<register>_<schema>`, and their rows are read in chunks.
  *
- * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables
- *
  * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables::class)]
 class SearchIndexObjectTablesTest extends TestCase {
 
 	/**

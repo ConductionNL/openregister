@@ -32,6 +32,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,41 +48,40 @@ use Psr\Log\LoggerInterface;
  * fixtures/registers-index-golden.json. Anonymous callers only see registers
  * whose authorization grants read to `public`; a caller-supplied userId does
  * not make a request authenticated. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\RegistersController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\RegisterDownloads
- * @uses \OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher
- * @uses \OCA\OpenRegister\Controller\Support\RegisterAccessAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterUpdate
- * @uses \OCA\OpenRegister\Controller\Support\RegisterStatistics
- * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
- * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
- * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses \OCA\OpenRegister\Controller\Support\RequestListPage
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterExpansion
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterListExtension
- * @uses \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
- * @uses \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\RevalidatedJson
- * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
- * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
- * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterDownloads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterAccessAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegistersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RequestListPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterExpansion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterListExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\SchemaObjectCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RevalidatedJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RegistersControllerIndexGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-index-golden.json';
 

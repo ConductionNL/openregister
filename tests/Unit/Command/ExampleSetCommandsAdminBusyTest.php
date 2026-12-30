@@ -25,16 +25,19 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\ExampleSetAdminBusy
- * @covers \OCA\OpenRegister\Command\ExampleSetInstallCommand
- * @covers \OCA\OpenRegister\Command\ExampleSetRemoveCommand
- * @covers \OCA\OpenRegister\Command\ExampleSetListCommand
- */
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetAdminBusy::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetInstallCommand::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetRemoveCommand::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetListCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetListSources::class)]
 class ExampleSetCommandsAdminBusyTest extends TestCase {
 	private ExampleSetCatalogueInterface&MockObject $catalogue;
 	private ExampleSetInstallerInterface&MockObject $installer;
@@ -102,7 +105,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 	public function testListShowsAWebRunNextToItsSet(): void {
 		$record = $this->createMock(ExampleSetRecordInterface::class);
 		$record->method('read')->willReturn([]);
-		$record->method('isEmpty')->willReturn(true);
+		$record->method('isInstalled')->willReturn(false);
 		$this->admin->method('activeRun')->willReturnCallback(
 			static fn (string $set): ?array => $set === 'kvk' ? ['action' => 'remove', 'state' => 'running'] : null
 		);

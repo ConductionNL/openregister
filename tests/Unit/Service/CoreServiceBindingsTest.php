@@ -32,14 +32,14 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\SemanticProviderCatalogue;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Core entry is one alias, registered once, to the same class as before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class CoreServiceBindingsTest extends TestCase {
 
 	/**

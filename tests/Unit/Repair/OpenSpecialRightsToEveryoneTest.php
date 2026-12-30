@@ -41,18 +41,20 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone
- * @uses   \OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights
- * @uses   \OCA\OpenRegister\Db\Organisation
- *
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\SpecialRightsStore::class)]
 class OpenSpecialRightsToEveryoneTest extends TestCase {
 
 	/**

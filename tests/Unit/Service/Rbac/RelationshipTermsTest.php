@@ -19,12 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use DateTime;
 use OCA\OpenRegister\Service\Rbac\PartyRelationship;
 use OCA\OpenRegister\Service\Rbac\RelationshipTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RelationshipTerms
- * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RelationshipTerms::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PartyRelationship::class)]
 class RelationshipTermsTest extends TestCase {
 
 	public function testTheTermsAreOpenUnlessADayIsGiven(): void {

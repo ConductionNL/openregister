@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 use OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk;
 use OCA\OpenRegister\Service\Oas\OasReferenceRepair;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk::class)]
 final class OasDocumentReferenceWalkTest extends TestCase {
 
 	private const GONE = ['$ref' => '#/components/schemas/Gone'];

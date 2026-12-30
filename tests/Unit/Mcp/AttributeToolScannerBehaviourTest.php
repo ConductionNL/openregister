@@ -29,20 +29,20 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Mcp\AttributeToolScanner;
 use OCA\OpenRegister\Mcp\ToolScanSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\AttributeToolScanner
- * @uses   \OCA\OpenRegister\Mcp\Attribute\McpTool
- * @uses   \OCA\OpenRegister\Mcp\ReflectionJsonType
- * @uses   \OCA\OpenRegister\Mcp\ToolScanSubject
- * @uses   \OCA\OpenRegister\Mcp\ToolDocblock
- * @uses   \OCA\OpenRegister\Mcp\ToolDescriptorExtras
- * @uses   \OCA\OpenRegister\Mcp\ToolDeclarationCheck
- * @uses \OCA\OpenRegister\Mcp\MethodScanRun
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\AttributeToolScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\MethodScanRun::class)]
 class AttributeToolScannerBehaviourTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

@@ -37,13 +37,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The write-side comparison refuses anything it does not recognise.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ReferenceFilterMatchTest extends TestCase {
 
 	/**

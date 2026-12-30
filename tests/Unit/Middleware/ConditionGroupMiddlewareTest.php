@@ -24,13 +24,13 @@ use OCA\OpenRegister\Exception\ConditionGroupException;
 use OCA\OpenRegister\Middleware\ConditionGroupMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\ConditionGroupMiddleware
- * @uses   \OCA\OpenRegister\Exception\ConditionGroupException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
 class ConditionGroupMiddlewareTest extends TestCase {
 
 	/**

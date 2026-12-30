@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Flow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Flow
- */
+#[CoversClass(\OCA\OpenRegister\Db\Flow::class)]
 class FlowDispatchTest extends TestCase {
 
 	/**

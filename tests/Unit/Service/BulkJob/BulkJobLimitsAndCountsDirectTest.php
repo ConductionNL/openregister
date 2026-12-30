@@ -42,27 +42,27 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobService
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobExecutor
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobActions
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobStore
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobExecutorServices
- * @uses   \OCA\OpenRegister\Db\BulkJob
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobExecutor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobExecutorServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class BulkJobLimitsAndCountsDirectTest extends TestCase {
 
 	/**

@@ -13,13 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\Archival\RetentionMagicSources;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\RetentionMagicSources
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RetentionMagicSources::class)]
 final class RetentionMagicSourcesSchemaIdsTest extends TestCase {
 
 	/**
