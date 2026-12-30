@@ -3084,3 +3084,9 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T07:32:03Z dd-1 end ConductionNL/portaliq#5772 server side on feature/5772/client-sign-in-link-settings (90a88929): operator-only GET/PUT client-signin, 9 unit tests; screen and Playwright next, claim kept
 - 2026-12-30T07:32:03Z dd-1 run-end 18m reason:other: 45-minute run used, story continued with claim kept stories:ConductionNL/portaliq#5264,ConductionNL/portaliq#5772
 - 2026-12-30T07:28:59Z dd-7 end ConductionNL/.github#1340 week strip of tables#3473 built (draft PR ConductionNL/tables#156); reviewed openregister#21998 and #21803 (approved), merged main into the #19871 promotion
+- 2026-12-30T07:32:51Z dd-7 run-end 38m reason:other: 45-minute run used; claim on .github#1340 kept for the timeline renderer stories:ConductionNL/.github#1340,ConductionNL/openregister#21998,ConductionNL/openregister#21803,ConductionNL/openregister#19871
+- 2026-12-30T07:35:08Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:37:33Z dd-8 end ConductionNL/portaliq#5264 PR #5944 open-invoice cards (Refs, claim kept)
+2026-12-30T07:37:33Z dd-8 end ConductionNL/pipelinq#5660 branch feature/5660/loyalty-report-template at 0cc0191: change, ledger programmeId + backfill, template shipped; engine-backed routes next (claim kept)
+- 2026-12-30T07:37:33Z dd-8 run-end 36m reason:other: both stories progressed and pushed, review queue empty stories:ConductionNL/portaliq#5264,ConductionNL/pipelinq#5660
+2026-12-30T07:42:14Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
