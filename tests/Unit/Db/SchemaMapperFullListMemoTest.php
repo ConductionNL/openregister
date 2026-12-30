@@ -22,8 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
@@ -65,7 +65,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 final class SchemaMapperFullListMemoTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

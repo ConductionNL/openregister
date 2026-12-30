@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Db\SchemaMapper
+ * @package  OCA\OpenRegister\Tests\Unit\Db\SchemaListing
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,9 +18,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
+namespace OCA\OpenRegister\Tests\Unit\Db\SchemaListing;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The page and tenancy flag of one schema listing.
  */
-#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaListing\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class SchemaPageTest extends TestCase {
