@@ -934,7 +934,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TmloRecords[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TranslationControllerServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TranslationFilter[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TranslationMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TranslationSearchOptions[.]php$'
         - type: directory
@@ -6039,10 +6043,6 @@ deptrac:
           value: 'lib/Controller/Support/SetupControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SpreadsheetExportFormats[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/TranslationControllerServices[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/TranslationMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/UserSettingsControllerServices[.]php$'
         - type: directory
