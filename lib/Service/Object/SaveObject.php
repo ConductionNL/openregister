@@ -142,6 +142,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\ICache;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use InvalidArgumentException;
@@ -157,6 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Support\RouteTemplateSource;
 use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
 use LogicException;
 
@@ -390,6 +392,20 @@ class SaveObject implements SaveObjectInterface {
 	private readonly IURLGenerator $urlGenerator;
 
 	/**
+	 * Cache shared between processes for the object URL template, or null.
+	 *
+	 * @var ICache|null
+	 */
+	private readonly ?ICache $routeTemplates;
+
+	/**
+	 * Gives the scope of the object URL template's key (OpenRegister's version), or null.
+	 *
+	 * @var RouteTemplateSource|null
+	 */
+	private readonly ?RouteTemplateSource $routeTemplateSource;
+
+	/**
 	 * Tenancy collaborators (organisations, groups, app config), the services bundle's own group.
 	 *
 	 * @var SaveObjectTenancy
@@ -453,6 +469,8 @@ class SaveObject implements SaveObjectInterface {
 		$this->logger = $platform->logger;
 		$this->eventDispatcher = $platform->eventDispatcher;
 		$this->nestedSave = new NestedSaveTransaction(db: $platform->db);
+		$this->routeTemplates      = $platform->routeTemplates?->cache();
+		$this->routeTemplateSource = $platform->routeTemplates;
 
 		$this->versionHandler = new ObjectVersionHandler();
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
@@ -4284,7 +4302,9 @@ class SaveObject implements SaveObjectInterface {
 						'register' => $objectEntity->getRegister(),
 						'schema' => $objectEntity->getSchema(),
 						'id' => $objectEntity->getUuid(),
-					]
+					],
+					templates: $this->routeTemplates,
+					scope: ($this->routeTemplateSource?->scope() ?? '')
 				)
 			)
 		);

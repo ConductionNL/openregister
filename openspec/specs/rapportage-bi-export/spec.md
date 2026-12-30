@@ -773,6 +773,17 @@ A report section of source `objects` MAY declare `scope: instance`, on the secti
 - **THEN** it is refused with the existing message
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
 
+### Requirement: A template keeps its run-time parameters through an import
+
+The `report-templates` schema MUST declare `parameters` so that a template shipped as a seed object keeps the parameters its filters name with `{"$param": "<name>"}`, and a render can bind them.
+
+#### Scenario: A shipped template keeps its parameters
+- **GIVEN** a template seed object with `parameters: [{name: administrationId, type: string, required: true}]` and a filter `{"$param": "administrationId"}`
+- **WHEN** the register is imported and the object is read back
+- **THEN** `parameters` is still on the object
+- **AND** `POST /api/reports/generate` with `parameters: {administrationId: ...}` binds it
+- @e2e exclude an HTTP contract with no screen of its own; asserted end to end by newman:tests/integration/openregister-report-template-parameters.postman_collection.json (import, read back, render bound and refused) and by phpunit:Search\Service\Reporting\ReportTemplatesRegisterTest::testTheSchemaDeclaresRunTimeParameters
+
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
 - **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.
