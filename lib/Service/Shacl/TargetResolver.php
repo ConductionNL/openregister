@@ -104,6 +104,23 @@ final class TargetResolver {
 			return [];
 		}
 
+		$nodes = array_merge(
+			$this->classAndNodeTargets(data: $data, targets: $targets),
+			$this->predicateTargets(data: $data, targets: $targets)
+		);
+
+		return $this->distinct(nodes: $nodes);
+	}//end focusNodes()
+
+	/**
+	 * The focus nodes the class targets and the node targets name, in that order.
+	 *
+	 * @param Graph                $data    The data graph.
+	 * @param array<string, mixed> $targets What targets() returned.
+	 *
+	 * @return array<int, Resource|Literal>
+	 */
+	private function classAndNodeTargets(Graph $data, array $targets): array {
 		$nodes = [];
 		foreach ($targets['class'] ?? [] as $class) {
 			$nodes = array_merge($nodes, $data->allOfType($class));
@@ -113,6 +130,19 @@ final class TargetResolver {
 			$nodes[] = $this->term(data: $data, term: $term);
 		}
 
+		return $nodes;
+	}//end classAndNodeTargets()
+
+	/**
+	 * The focus nodes the subjects-of and objects-of targets reach, in that order.
+	 *
+	 * @param Graph                $data    The data graph.
+	 * @param array<string, mixed> $targets What targets() returned.
+	 *
+	 * @return array<int, Resource|Literal>
+	 */
+	private function predicateTargets(Graph $data, array $targets): array {
+		$nodes = [];
 		foreach ($targets['subjectsOf'] ?? [] as $predicate) {
 			$nodes = array_merge($nodes, $data->resourcesMatching($predicate));
 		}
@@ -121,8 +151,8 @@ final class TargetResolver {
 			$nodes = array_merge($nodes, $this->objectsOf(data: $data, predicate: $predicate));
 		}
 
-		return $this->distinct(nodes: $nodes);
-	}//end focusNodes()
+		return $nodes;
+	}//end predicateTargets()
 
 	/**
 	 * Every object of a predicate in the data graph.
