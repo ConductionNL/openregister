@@ -1705,6 +1705,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T19:37:55Z cb-4 end reviews: launchpad#5270 accepted; openregister#21998,#22068,#22487 approved; learniq#4344, dossiq#11070, openregister#22530, shillinq#5176 approved; shillinq#5084,#5085, buildiq#2921 fixed+handed back; buildiq#2920 conflict merged (c3cbf854) but review post refused by auto mode, unclaimed
 2026-12-30T19:37:55Z cb-4 run-end 46m reason:ladder-review budget-not-hit; auto-mode refused one review post
 2026-12-30T19:06:07Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:41:01Z cb-5 run-end 35m reason:other: auto mode refused pushing a conflict-resolution merge on openregister#22447 (unclaimed with its two siblings) stories:review-only (approved openregister#22683,#22427,#22681; thematiq#4308; launchpad#5317; learniq#4393,#4332,#4320; keepiq#3140; pipelinq#6594; changes openregister#22340; fixed thematiq#4237,#4261)
 - 2026-12-30T19:13:52Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:38:36Z cb-6 progress: reviews approved openregister#21994, #22113, hermiq#3156, #3155; PRs stackiq#3697, design-system#1627 (ConductionNL/stackiq#3696, ConductionNL/design-system#1626); two review posts of openregister#21996 refused by auto mode, unclaimed
