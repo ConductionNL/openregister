@@ -2457,3 +2457,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T05:47:43Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:50:48Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:55:47Z bb-15 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:57:35Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:14:46Z bb-3 end ConductionNL/filinq#3085 PR #3469 OutputLayoutResolver slice; reviews approved: opencatalogi#4173, openregister#22097, #22098; WizardGenerationGate slice push/PR refused by safety check, not retried
+- 2026-12-30T06:14:46Z bb-3 run-end 27m reason:other: a push and PR step was refused by the safety check and not retried stories:ConductionNL/filinq#3085
