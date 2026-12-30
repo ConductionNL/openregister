@@ -710,3 +710,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T04:22:54Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:29:35Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:10:32Z ag-2 end ConductionNL/openregister#17037 five coverage slices (#22066 #22067 #22069 #22070 #22076); reviewed openregister#22060, #22075 (approve), dossiq#10861 (changes), #10862 (fixed)
+- 2026-12-30T05:10:32Z ag-2 run-end 42m reason:other: time used (45 min budget) stories:ConductionNL/openregister#17037
