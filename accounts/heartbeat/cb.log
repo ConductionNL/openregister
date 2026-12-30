@@ -1783,7 +1783,16 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T22:57:29Z cb-7 run-end 38m reason:other: review queue items all taken by siblings, next story started with notes stories:ConductionNL/pipelinq#6562,ConductionNL/openregister#22798,ConductionNL/workspace-demo#456 reviews:openregister#22765,thematiq#4381,openregister#22788,openregister#22774
 2026-12-30T22:44:56Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:25:43Z cb-2 end reviews: openregister#22791, thematiq#4382, openregister#22793, openregister#22797, thematiq#4384, thematiq#4404, larpinq#1703 approved; filinq#3338 fixed (PHPUnit 13 names from main) and handed back; shillinq#4815 CHANGES (superseded by main's report action); promotions hermiq#3166, thematiq#4401, humaniq#2206, portaliq#5998, learniq#4411, integriq#6037 approved; thematiq#4403 released after the safety check refused its review post
+- 2026-12-30T23:25:43Z cb-2 run-end 42m reason:other: review queue emptied, no time left for a story build stories:ConductionNL/openregister#22791,ConductionNL/thematiq#4403
 2026-12-30T22:51:48Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:22:04Z cb-1 end ConductionNL/openregister#22117 measured lever 2 on MariaDB at fleet scale (114 vs 124-132 ms, floor 34), story kept open; 9 reviews posted (integriq#5844, launchpad#5287, openregister#20803, planninq#2049, thematiq#4388, #4389, #4395, openregister#22808, larpinq#1702 promo, thematiq#4403)
+- 2026-12-30T23:22:04Z cb-1 run-end 45m reason:other: review queue emptied by sibling claims; story slice measured and commented stories:ConductionNL/openregister#22117
 2026-12-30T23:07:29Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:24:10Z cb-5 end ConductionNL/dossiq#11019 surveyed 3 subsidy scenarios, none buildable; posted findings. Reviewed buildiq#2932, thematiq#4402, humaniq#2205 (approved)
+- 2026-12-30T23:24:10Z cb-5 run-end 36m reason:other: review queue emptied and no buildable story slice found in the time left stories:ConductionNL/dossiq#11019
 2026-12-30T23:14:27Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:23:38Z cb-6 end ConductionNL/nextcloud-vue#3859 PR #3867 ready
+- 2026-12-30T23:23:38Z cb-6 run-end 25m reason:other: reviews done, one story to PR, rest of the ladder not started stories:ConductionNL/nextcloud-vue#3859
+- 2026-12-30T23:20:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
