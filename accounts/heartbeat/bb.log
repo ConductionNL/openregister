@@ -2439,3 +2439,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:11:38Z bb-9 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:17:51Z bb-10 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:51:32Z bb-10 end ConductionNL/openregister#21507 merged main in (conflict resolved, ratchet green locally)
+2026-12-30T05:51:32Z bb-10 end ConductionNL/portaliq#5245 first signed-in render with real data; six board gaps listed, claim kept
+- 2026-12-30T05:51:32Z bb-10 run-end 33m reason:other: time used stories:ConductionNL/openregister#21507,ConductionNL/portaliq#5245
