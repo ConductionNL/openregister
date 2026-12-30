@@ -2561,3 +2561,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T13:20:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:33:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:58:08Z bb-8 end ConductionNL/openregister#22451 PR #22543 open (fixture fetch transport, stubbed lookups, guard cases and DON fixtures); CI part split to ConductionNL/.github#1396
+- 2026-12-30T13:58:08Z bb-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#22451,ConductionNL/.github#1396
