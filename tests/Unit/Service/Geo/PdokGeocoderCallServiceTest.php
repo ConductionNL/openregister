@@ -41,7 +41,7 @@ use RuntimeException;
  * that must not leak into tests pinning the "not loadable" branch.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Geo\PdokGeocoder::class)]
-#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
 #[RunTestsInSeparateProcesses]
