@@ -1958,5 +1958,14 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T15:58:56Z cc-2 run-end 45m reason:other: 45 minutes used stories:ConductionNL/buildiq#2746,ConductionNL/openregister#22340
 2026-12-30T15:56:08Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:35:24Z cc-3 end ConductionNL/pipelinq#6397 not fixed: push refused by safety check; handed back to queue. 12 PR reviews posted (portaliq#5970, thematiq#4268, openregister#22641/#22640/#22638/#22636, pipelinq#6674/#6673, dossiq#11088, opencatalogi#4185/#4186/#4184, integriq#5953/#5952, keepiq#3059/#3058, planninq#2034), 1 conflict fixed (integriq#5724), 1 changes (integriq#5723 duplicate of #5741)
+- 2026-12-30T16:35:25Z cc-3 run-end 41m reason:other: review queue worked; pipelinq#6397 push refused stories:none
 2026-12-30T16:02:56Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:15:52Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:53:15Z cc-6 run-end 39m reason:other: review queue worked (15 reviews/approvals posted, 1 conflict resolved and handed back); no story built stories:none
+2026-12-30T16:23:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:30:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:45:33Z cc-4 end ConductionNL/pipelinq#6665 +13 more: 14 reviews posted (all APPROVE), no builds
+- 2026-12-30T16:45:33Z cc-4 run-end 43m reason:other: 45 minutes used (14 PR reviews; queue not empty) stories:none
+2026-12-30T16:41:50Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
