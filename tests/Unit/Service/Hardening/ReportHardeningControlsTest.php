@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Service\Rbac\AdminGateInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Hardening\ReportHardeningControls;
@@ -29,9 +30,6 @@ use OCA\OpenRegister\Service\Hardening\HardeningControl;
 use OCA\OpenRegister\Service\Hardening\HardeningControlLabel;
 use OCA\OpenRegister\Service\Hardening\HardeningReading;
 use OCA\OpenRegister\Service\Hardening\HardeningReportService;
-use OCP\IGroupManager;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -71,14 +69,10 @@ class ReportHardeningControlsTest extends TestCase {
 	private function source(bool $admin = true): ReportHardeningControls {
 		$hardening = $this->createMock(HardeningReportService::class);
 		$hardening->method('controls')->willReturn($this->controls());
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->with('alice')->willReturn($admin);
+		$gate = $this->createMock(AdminGateInterface::class);
+		$gate->method('isAdmin')->willReturn($admin);
 
-		return new ReportHardeningControls(hardening: $hardening, session: $session, groups: $groups);
+		return new ReportHardeningControls(hardening: $hardening, admin: $gate);
 	}
 
 	/**

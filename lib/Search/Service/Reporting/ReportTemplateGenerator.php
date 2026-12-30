@@ -92,9 +92,7 @@ class ReportTemplateGenerator {
 	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
-	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
-	 * @param ReportHardeningControlsSource|null $hardeningControls Lists or counts the hardening controls; without it a
-	 *                                                       `hardeningControls` template is refused.
+	 * @param ReportSourceReaders $sources Reads an audit-trail or hardening-controls template; without the reader such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
@@ -102,8 +100,7 @@ class ReportTemplateGenerator {
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
-		private readonly ?ReportHardeningControlsSource $hardeningControls = null,
+		private readonly ReportSourceReaders $sources = new ReportSourceReaders(),
 	) {
 	}//end __construct()
 
@@ -371,17 +368,12 @@ class ReportTemplateGenerator {
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
-		if ($run->source->type === 'hardeningControls') {
-			return ($this->hardeningControls?->data(run: $run)
-				?? throw new InvalidArgumentException('The hardening controls are not available as a report data source here'));
+		if ($this->sources->reads(type: $run->source->type) === true) {
+			return $this->sources->data(run: $run);
 		}
 
-		if ($run->source->type !== 'auditTrail') {
-			$run->assertCountsObjects();
-			return $this->objectData(run: $run, sets: $sets);
-		}
-
-		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+		$run->assertCountsObjects();
+		return $this->objectData(run: $run, sets: $sets);
 	}//end sectionData()
 
 	/**

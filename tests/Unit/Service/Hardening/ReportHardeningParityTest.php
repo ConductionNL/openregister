@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
+use OCA\OpenRegister\Service\Rbac\AdminGateInterface;
 use OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
@@ -34,9 +35,6 @@ use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsStore;
 use OCA\OpenRegister\Service\Hardening\PlatformSecurityReader;
 use OCP\IAppConfig;
-use OCP\IGroupManager;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -103,13 +101,9 @@ class ReportHardeningParityTest extends TestCase {
 	 * @return array<string, array<string, mixed>>
 	 */
 	private function rendered(HardeningReportService $service): array {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn(true);
-		$source = new ReportHardeningControls(hardening: $service, session: $session, groups: $groups);
+		$gate = $this->createMock(AdminGateInterface::class);
+		$gate->method('isAdmin')->willReturn(true);
+		$source = new ReportHardeningControls(hardening: $service, admin: $gate);
 
 		$template = $this->template();
 		$data = [];
@@ -151,13 +145,9 @@ class ReportHardeningParityTest extends TestCase {
 
 	public function testTheRouteAnswerFromTheEngineEqualsTheOldReport(): void {
 		$service = $this->service();
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn(true);
-		$answer = new HardeningReportAnswer(controls: new ReportHardeningControls(hardening: $service, session: $session, groups: $groups), hardening: $service);
+		$gate = $this->createMock(AdminGateInterface::class);
+		$gate->method('isAdmin')->willReturn(true);
+		$answer = new HardeningReportAnswer(controls: new ReportHardeningControls(hardening: $service, admin: $gate), hardening: $service);
 
 		$old = json_decode((string)json_encode($this->oldReport(service: $service)), true);
 		$new = json_decode((string)json_encode($answer->answer(template: $this->template())), true);

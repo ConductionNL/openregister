@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -46,9 +46,11 @@ final class HardeningTemplateReportTest extends TestCase {
 	/**
 	 * A catalogue whose report-templates register and schema are the two doubles above.
 	 *
+	 * @param MagicMapperInterface|null $tables The object tables the template is found in.
+	 *
 	 * @return RegisterSchemaCatalogInterface
 	 */
-	private function catalog(): RegisterSchemaCatalogInterface {
+	private function catalog(?MagicMapperInterface $tables = null): RegisterSchemaCatalogInterface {
 		$this->register = new Register();
 		$this->schema   = new Schema();
 
@@ -60,17 +62,18 @@ final class HardeningTemplateReportTest extends TestCase {
 		$catalog = $this->createMock(RegisterSchemaCatalogInterface::class);
 		$catalog->method('registers')->willReturn($registers);
 		$catalog->method('schemas')->willReturn($schemas);
+		$catalog->method('tables')->willReturn($tables ?? $this->createMock(MagicMapperInterface::class));
 
 		return $catalog;
 	}
 
 	public function testTheTemplateIsLookedUpOnlyInTheReportTemplatesRegisterAndSchema(): void {
-		$catalog  = $this->catalog();
 		$template = ['slug' => 'hardening-report', 'sections' => [['key' => 'controls']]];
 		$entity   = $this->createMock(ObjectEntity::class);
 		$entity->method('getObject')->willReturn($template);
 
-		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
+		$catalog = $this->catalog(tables: $objects);
 		$objects->expects($this->once())->method('find')
 			->with('hardening-report', $this->identicalTo($this->register), $this->identicalTo($this->schema))
 			->willReturn($entity);
@@ -78,19 +81,19 @@ final class HardeningTemplateReportTest extends TestCase {
 		$answer = $this->createMock(HardeningReportAnswer::class);
 		$answer->expects($this->once())->method('answer')->with($template)->willReturn(['meetsAllFloors' => false, 'failing' => ['csp']]);
 
-		$report = (new HardeningTemplateReport(objects: $objects, answer: $answer, catalog: $catalog))->report();
+		$report = (new HardeningTemplateReport(answer: $answer, catalog: $catalog))->report();
 
 		$this->assertSame(['meetsAllFloors' => false, 'failing' => ['csp']], $report);
 	}
 
 	public function testAMissingTemplateIsNotAnsweredAndThrows(): void {
-		$objects = $this->createMock(MagicObjectFinderInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('find')->willThrowException(new DoesNotExistException('no template'));
 
 		$answer = $this->createMock(HardeningReportAnswer::class);
 		$answer->expects($this->never())->method('answer');
 
 		$this->expectException(DoesNotExistException::class);
-		(new HardeningTemplateReport(objects: $objects, answer: $answer, catalog: $this->catalog()))->report();
+		(new HardeningTemplateReport(answer: $answer, catalog: $this->catalog(tables: $objects)))->report();
 	}
 }

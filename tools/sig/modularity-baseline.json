@@ -1179,6 +1179,7 @@
   "lib/Service/Quality/QualityScopeMappers.php",
   "lib/Service/Quality/TextSignature.php",
   "lib/Service/Quality/UniqueHintAnnotationValidatorInterface.php",
+  "lib/Service/Rbac/AdminGateInterface.php",
   "lib/Service/Rbac/GrantLookup.php",
   "lib/Service/Rbac/GrantRequest.php",
   "lib/Service/Rbac/GrantTerms.php",

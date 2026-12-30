@@ -22,12 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
+use OCA\OpenRegister\Service\Rbac\AdminGateInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControlsSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
-use OCP\IGroupManager;
-use OCP\IUserSession;
 
 /**
  * Lists or counts the hardening controls in force at the render moment; the template's period does not apply.
@@ -64,13 +63,11 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	 * Constructor.
 	 *
 	 * @param HardeningReportServiceInterface $hardening Reads the controls, with the value in force and the floor beside it.
-	 * @param IUserSession           $session   The signed-in user.
-	 * @param IGroupManager          $groups    Says whether that user is an administrator.
+	 * @param AdminGateInterface     $admin     Says whether the signed-in caller is an administrator.
 	 */
 	public function __construct(
 		private readonly HardeningReportServiceInterface $hardening,
-		private readonly IUserSession $session,
-		private readonly IGroupManager $groups,
+		private readonly AdminGateInterface $admin,
 	) {
 	}//end __construct()
 
@@ -161,8 +158,7 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	 * @throws NotAuthorizedException When nobody is signed in or the user is not an administrator.
 	 */
 	private function assertAdministrator(): void {
-		$uid = ($this->session->getUser()?->getUID() ?? '');
-		if ($uid === '' || $this->groups->isAdmin($uid) === false) {
+		if ($this->admin->isAdmin() === false) {
 			throw new NotAuthorizedException(message: 'Only an administrator may read the hardening controls.');
 		}
 	}//end assertAdministrator()
