@@ -5782,6 +5782,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/TransitionEngineInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/TransitionEngineModes[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/TransitionEngineParts[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/TransitionEngineServices[.]php$'
@@ -8277,6 +8279,8 @@ deptrac:
           value: 'lib/Mcp/Service/Chat/ConversationStores[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/FireworksBaseUrl[.]php$'
+        - type: directory
+          value: 'lib/Mcp/Service/Chat/LlmChatProbe[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/MessageHistoryHandler[.]php$'
         - type: directory
