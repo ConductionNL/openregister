@@ -14369,7 +14369,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function deferNextInsertAnnouncement(): void {
-		$this->writeState()->deferNextAnnouncement = true;
+		$this->writeState()->holdNextInsert = true;
 	}//end deferNextInsertAnnouncement()
 
 	/**
@@ -14378,8 +14378,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return bool Whether this insert holds its announcement back.
 	 */
 	private function takeDeferNextAnnouncement(): bool {
-		$defer = $this->writeState()->deferNextAnnouncement;
-		$this->writeState()->deferNextAnnouncement = false;
+		$defer = $this->writeState()->holdNextInsert;
+		$this->writeState()->holdNextInsert = false;
 		return $defer;
 	}//end takeDeferNextAnnouncement()
 
@@ -14401,7 +14401,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return;
 		}
 
-		$this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] = [
+		$this->writeState()->heldAnnouncements[spl_object_id($inserted)] = [
 			'entity'   => $inserted,
 			'target'   => $target,
 			'replaced' => $this->writeState()->replacedByLastInsert,
@@ -14424,12 +14424,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function announceDeferredInsert(ObjectEntity $inserted): void {
-		$held = ($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
+		$held = ($this->writeState()->heldAnnouncements[spl_object_id($inserted)] ?? null);
 		if ($held === null) {
 			return;
 		}
 
-		unset($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)]);
+		unset($this->writeState()->heldAnnouncements[spl_object_id($inserted)]);
 		// A listener writing this object must not change what the insert answers about this row.
 		$writeAction = $this->writeState()->lastWriteAction;
 		$this->writeState()->replacedByLastInsert = $held['replaced'];
