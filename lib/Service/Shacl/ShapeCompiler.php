@@ -80,17 +80,33 @@ final class ShapeCompiler {
 				continue;
 			}
 
-			$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
-			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
-			$pending = array_merge(
-				$pending,
-				array_filter($properties, static fn ($node): bool => $node instanceof Resource),
-				$this->referencedShapes(shapes: $shapes, constraints: $compiled[$shape->getUri()]['constraints'])
-			);
+			[$compiled[$shape->getUri()], $next] = $this->compileOne(shapes: $shapes, shape: $shape);
+			$pending = array_merge($pending, $next);
 		}
 
 		return ['shapes' => (new CompiledShapeLinks())->link(compiled: $compiled)];
 	}//end compile()
+
+	/**
+	 * One shape compiled, with the shapes it leads to: its property shapes and the shapes its components name.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return array{0: array<string, mixed>, 1: list<Resource>}
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function compileOne(Graph $shapes, Resource $shape): array {
+		$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
+		$compiled   = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
+		$next       = array_merge(
+			array_values(array_filter($properties, static fn ($node): bool => $node instanceof Resource)),
+			$this->referencedShapes(shapes: $shapes, constraints: $compiled['constraints'])
+		);
+
+		return [$compiled, $next];
+	}//end compileOne()
 
 	/**
 	 * The shapes a shape-based component of these constraints names (logical, sh:node, sh:qualifiedValueShape).
