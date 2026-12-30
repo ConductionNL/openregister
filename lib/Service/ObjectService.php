@@ -3409,15 +3409,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $run->stored = $this->assertMayUpdateStored(request: $request);
             return $run->stored->getUuid();
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            $stored = $this->assertMayWriteUnseen(request: $request);
-            if ($stored === null) {
-                $this->refuseANumericUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
-                $this->refuseAnUpperCaseUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
-            }
-
-            return $stored;
+            return $this->authoriseUnseenWrite(request: $request);
         }
     }//end authoriseSave()
+
+    /**
+     * Authorise a write whose uuid names no row the caller can see: a hidden row, or a create with a caller-chosen uuid.
+     *
+     * @param SaveAccessRequest $request What the save asks for; its uuid is set.
+     *
+     * @return string|null The uuid of the hidden stored row the write lands on, null for a create.
+     *
+     * @throws Exception If permission check fails, or the uuid may not name a new object.
+     *
+     * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     */
+    private function authoriseUnseenWrite(SaveAccessRequest $request): ?string
+    {
+        $stored = $this->assertMayWriteUnseen(request: $request);
+        if ($stored === null) {
+            $this->refuseANumericUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
+            $this->refuseAnUpperCaseUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
+        }
+
+        return $stored;
+    }//end authoriseUnseenWrite()
 
     /**
      * Refuse a new object whose caller-chosen uuid is only digits.
