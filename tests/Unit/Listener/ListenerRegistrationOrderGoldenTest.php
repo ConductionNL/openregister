@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 300;
+	private const LISTENER_COUNT = 301;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -100,8 +100,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * the same listeners, in the same order (count unchanged).
 	 * Then LifecycleScheduleListener on ObjectCreatedEvent and ObjectUpdatedEvent, right after
 	 * AutoTransitionRecordListener (scheduled-lifecycle-transition: `firesAt` timers; 298 -> 300).
+	 * Then LifecycleScheduleListener on ObjectDeletedEvent, right after those two (cancels a deleted
+	 * object's lifecycle timers; 300 -> 301).
 	 */
-	private const SEQUENCE_SHA256 = '9619cf19c5466187c3fdc4b4f44f58995b0c15ef9c2146b1adde3fc23e9a12c2';
+	private const SEQUENCE_SHA256 = '810e67dbdbafe8a76bf55cccd1b1a2b0c4d431c10873c99933b19c23a6c66a4a';
 
 	/**
 	 * The registration calls, in call order, with every argument.

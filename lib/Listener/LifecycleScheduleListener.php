@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleWrite;
@@ -35,7 +36,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * After a create or an update, arms, re-arms or cancels the object's lifecycle timers.
+ * After a create or an update, arms, re-arms or cancels the object's lifecycle timers; after a delete, cancels them.
  *
  * A failure here is logged and never reaches the write: the object is saved,
  * and the next save reconciles again.
@@ -77,6 +78,12 @@ class LifecycleScheduleListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->cancelDeleted(object: $event->getObject());
+
+			return;
+		}
+
 		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
 			return;
 		}
@@ -90,6 +97,21 @@ class LifecycleScheduleListener implements IEventListener {
 			$this->logFailure(object: $event->getObject(), error: $e);
 		}
 	}//end handle()
+
+	/**
+	 * Cancel the lifecycle timers of a deleted object, so no refused transition is logged when their moment passes.
+	 *
+	 * @param ObjectEntity $object The deleted object.
+	 *
+	 * @return void
+	 */
+	private function cancelDeleted(ObjectEntity $object): void {
+		try {
+			$this->reconciler->cancelAll(object: $object, now: new DateTimeImmutable());
+		} catch (Throwable $e) {
+			$this->logFailure(object: $object, error: $e);
+		}
+	}//end cancelDeleted()
 
 	/**
 	 * Log a reconciliation that failed; the write itself stands.

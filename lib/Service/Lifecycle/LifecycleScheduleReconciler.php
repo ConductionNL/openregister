@@ -25,7 +25,9 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
+use OCP\IConfig;
 
 /**
  * Arms, re-arms and cancels the timers that fire `firesAt` transitions (design D-2).
@@ -58,12 +60,14 @@ class LifecycleScheduleReconciler {
 	 *
 	 * @param FlowTimerService         $timers  The timer engine.
 	 * @param FlowTimerMapperInterface $store   Reads the object's open timers.
-	 * @param LifecycleFireMoment|null $moments Reads date values; null reads them in the server's zone.
+	 * @param LifecycleFireMoment|null $moments Reads date values; null reads them in the instance's default time zone.
+	 * @param IConfig|null             $config  Holds the instance's `default_timezone`.
 	 */
 	public function __construct(
 		private readonly FlowTimerService $timers,
 		private readonly FlowTimerMapperInterface $store,
 		private ?LifecycleFireMoment $moments = null,
+		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
 
@@ -128,6 +132,26 @@ class LifecycleScheduleReconciler {
 
 		return $done;
 	}//end reconcile()
+
+	/**
+	 * Cancel every open lifecycle timer of a deleted object.
+	 *
+	 * @param ObjectEntity      $object The deleted object.
+	 * @param DateTimeImmutable $now    The clock.
+	 *
+	 * @return array<string, string> `cancelled` per transition that had an open timer.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function cancelAll(ObjectEntity $object, DateTimeImmutable $now): array {
+		$done = [];
+		foreach ($this->timers()->open(uuid: (string)$object->getUuid()) as $name => $timer) {
+			$step = new LifecycleScheduleStep(object: $object, name: $name, moment: null, timer: $timer, now: $now, reason: 'The object was deleted.');
+			$done[$name] = $this->leave(step: $step);
+		}
+
+		return $done;
+	}//end cancelAll()
 
 	/**
 	 * One step per scheduled transition, plus one cancelling each timer whose transition dropped its `firesAt`.
@@ -243,13 +267,17 @@ class LifecycleScheduleReconciler {
 	}//end timers()
 
 	/**
-	 * The date reader, in the server's zone unless one was given.
+	 * The date reader, in the instance's default time zone unless one was given.
+	 *
+	 * PHP's own default zone is UTC under Nextcloud, so a `date` would otherwise
+	 * fire at UTC midnight instead of the start of the day where the instance is.
 	 *
 	 * @return LifecycleFireMoment The reader.
 	 */
 	private function moments(): LifecycleFireMoment {
 		if ($this->moments === null) {
-			$this->moments = new LifecycleFireMoment();
+			$zone = (string)($this->config?->getSystemValueString('default_timezone', '') ?? '');
+			$this->moments = new LifecycleFireMoment(zone: $zone);
 		}
 
 		return $this->moments;

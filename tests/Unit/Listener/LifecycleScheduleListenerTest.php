@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\LifecycleScheduleListener;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
@@ -108,6 +109,23 @@ class LifecycleScheduleListenerTest extends TestCase {
 
 		$this->listener->handle($event($this->object()));
 	}//end testAWriteReconcilesTheObjectAgainstItsLifecycle()
+
+	public function testADeletedObjectHasItsLifecycleTimersCancelled(): void {
+		$this->schemas->expects(self::never())->method('find');
+		$this->reconciler->expects(self::never())->method('reconcile');
+		$this->reconciler->expects(self::once())
+			->method('cancelAll')
+			->with(self::callback(static fn (ObjectEntity $object): bool => $object->getUuid() === 'round-1'), self::isInstanceOf(\DateTimeImmutable::class));
+
+		$this->listener->handle(new ObjectDeletedEvent($this->object()));
+	}//end testADeletedObjectHasItsLifecycleTimersCancelled()
+
+	public function testAFailedCancellationIsLoggedAndNeverReachesTheDelete(): void {
+		$this->reconciler->method('cancelAll')->willThrowException(new RuntimeException('database gone'));
+		$this->logger->expects(self::once())->method('warning');
+
+		$this->listener->handle(new ObjectDeletedEvent($this->object()));
+	}//end testAFailedCancellationIsLoggedAndNeverReachesTheDelete()
 
 	public function testASchemaWithoutALifecycleIsLeftAlone(): void {
 		$this->schema(null);
