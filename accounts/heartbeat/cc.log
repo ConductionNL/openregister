@@ -2031,6 +2031,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T19:20:47Z cc-1 run-end 39m reason:other: review queue left only conflicting PRs too big for the minutes left stories:ConductionNL/openregister#22687
 2026-12-30T18:47:51Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:20:48Z cc-2 end reviews: learniq#4392 promo APPROVE, keepiq#3107 #3105 #3108 #3133 APPROVE, hermiq#3083 #3098 APPROVE, integriq#5031 #6006 #6007 APPROVE, integriq#6005 + shillinq#4951 FIXED, openregister#20892 CHANGES (superseded); openregister#22269 given back (post refused); openregister#22340 waits on red PHPUnit/ratchet
+- 2026-12-30T19:20:48Z cc-2 run-end 40m reason:other: review queue worked, no story built; auto mode refused one review post (openregister#22269, unclaimed) stories:none
 2026-12-30T18:54:28Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:13:53Z cc-3 end ConductionNL/hydra#996 PR hydra#997 opened; pipelinq#6413 conflict fixed (FIXED posted)
 - 2026-12-30T19:13:53Z cc-3 run-end 25m reason:other: a shell command that committed and pushed a test slice for openregister#22272 was refused by the safety check twice, so the slice stayed local stories:ConductionNL/hydra#996,ConductionNL/pipelinq#6413
