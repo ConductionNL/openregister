@@ -1942,3 +1942,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T15:23:15Z cc-6 end ConductionNL/openregister#22279 slice PR #22626 (MariaDB keyword fallback)
 - 2026-12-30T15:23:15Z cc-6 run-end 25m reason:other: one coverage slice opened; review queue empty, own PRs need only a reviewer stories:ConductionNL/openregister#22279
 - 2026-12-30T15:26:02Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:03:29Z cc-7 end ConductionNL/dossiq#11016 six coverage slices up (#11084 #11087 #11089 #11090 #11092 #11093); ConductionNL/dossiq#11020 five slices up (#11095 #11100 #11101 #11103 #11104); not-built scenarios named on both stories
+- 2026-12-30T16:03:29Z cc-7 run-end 39m reason:other: 45-minute window nearly used stories:ConductionNL/dossiq#11016,ConductionNL/dossiq#11020
