@@ -129,6 +129,32 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	}//end testOutcomesMatchGolden()
 
 	/**
+	 * A schema's `x-openregister-processing.attribution.default` tags its writes, ahead of the legacy annotation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	public function testSchemaAttributionDefaultTagsWrites(): void {
+		$known = ['pa-default' => 'uuid-default', 'pa-legacy' => 'uuid-legacy'];
+		$dialect = static fn (string $ref): array => ['x-openregister-processing' => ['attribution' => ['default' => $ref]]];
+
+		$only = $this->tagged(case: ['schema' => 3, 'schemaConfig' => $dialect('pa-default'), 'known' => $known]);
+		$this->assertSame('uuid-default', $only['result']);
+
+		$both = $this->tagged(case: ['schema' => 3, 'schemaConfig' => ($dialect('pa-default') + ['x-openregister-processing-activity' => 'pa-legacy']), 'known' => $known]);
+		$this->assertSame('uuid-default', $both['result']);
+		$this->assertNotContains('resolveReference(pa-legacy)', $both['calls']);
+
+		$override = $this->tagged(case: ['override' => 'pa-legacy', 'schema' => 3, 'schemaConfig' => $dialect('pa-default'), 'known' => $known]);
+		$this->assertSame('uuid-legacy', $override['result']);
+
+		$unknown = $this->tagged(case: ['schema' => 3, 'schemaConfig' => $dialect('typo'), 'known' => $known]);
+		$this->assertNull($unknown['result']);
+		$this->assertContains('resolveReference(typo)', $unknown['calls']);
+	}//end testSchemaAttributionDefaultTagsWrites()
+
+	/**
 	 * Keep one collaborator call or log line.
 	 *
 	 * @param string $call The call.
