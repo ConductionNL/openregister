@@ -3057,6 +3057,7 @@ components:
       - ".*/lib/Service/Configuration/AppImportJobRecorder[.]php"
       - ".*/lib/Service/Configuration/AppImportJobRun[.]php"
       - ".*/lib/Service/Configuration/AppSchemaBySlug[.]php"
+      - ".*/lib/Service/Configuration/ApplicationMagicTables[.]php"
       - ".*/lib/Service/Configuration/ApplicationRegisterImport[.]php"
       - ".*/lib/Service/Configuration/ApplicationRegisterStore[.]php"
       - ".*/lib/Service/Configuration/ArrayStructure[.]php"
