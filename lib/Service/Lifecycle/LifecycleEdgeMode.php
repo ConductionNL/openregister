@@ -81,13 +81,26 @@ final class LifecycleEdgeMode {
 			return $annotation;
 		}
 
-		$annotation['transitions'] = [];
-		if ($this->resolver !== null) {
-			$annotation['transitions'] = $this->resolver->transitionsFor(object: $object, edges: $edges)['transitions'];
-		}
+		$annotation['transitions'] = $this->edgeTransitions(edges: $edges, object: $object);
 
 		return $annotation;
 	}//end annotationFor()
+
+	/**
+	 * The transitions the definition's edges give the object, or none without a resolver.
+	 *
+	 * @param array<string, mixed> $edges  The annotation's edges.
+	 * @param ObjectEntity         $object The object.
+	 *
+	 * @return array<string, array<string, mixed>> The transitions.
+	 */
+	private function edgeTransitions(array $edges, ObjectEntity $object): array {
+		if ($this->resolver === null) {
+			return [];
+		}
+
+		return $this->resolver->transitionsFor(object: $object, edges: $edges)['transitions'];
+	}//end edgeTransitions()
 
 	/**
 	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
