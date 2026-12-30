@@ -3042,6 +3042,7 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:55:50Z dd-4 run-end 46m reason:other: 45-minute window used, story continued with claim kept stories:ConductionNL/openregister#21505
 2026-12-30T05:49:07Z dd-6 start pat-check dd as=DannyDeployConduction pat=present verdict=NO-GRAPHQL
 2026-12-30T05:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:25:57Z dd-2 end ConductionNL/openregister#22148 hotfix for red main: WiringFactoriesBuildTest (SchemaMapper declaration checks); phpcs no-JSON failures on #22113 #22115 #22118 explained (main, #22139)
 2026-12-30T06:34:59Z dd-7 end ConductionNL/openregister#19871 reviews: APPROVE 19871 (promotion), 20131, 22029, 22126; CHANGES 21955, 21949 (empty diffs, main already has the slices); own 20915 on hold awaiting Ruben on #17844
 - 2026-12-30T06:34:59Z dd-7 run-end 41m reason:other: reviews done, run time used stories:ConductionNL/openregister#19871,ConductionNL/openregister#20131,ConductionNL/openregister#22029,ConductionNL/openregister#22126,ConductionNL/openregister#21955,ConductionNL/openregister#21949
 2026-12-30T06:03:09Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -3068,9 +3069,15 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T06:41:58Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:49:04Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:56:21Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:20:53Z dd-5 end ConductionNL/.github#1339 all 33 prototype branches checked (build, psalm, eslint, unit; 7 header fixes pushed); server-mode DB tests of 13 branches still need their own migrated instance
+- 2026-12-30T07:20:53Z dd-5 run-end 39m reason:other: 45 minutes used stories:ConductionNL/.github#1339
 2026-12-30T07:03:26Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/portaliq#5229 first signed-in render of PtAccount/PtTeam (route written on the story); PR portaliq#5939 adds the board's four team rail links; remaining gaps listed (seat line, four-role model, top-menu Team, pipelinq data)
 - 2026-12-30T07:06:42Z dd-3 end ConductionNL/thematiq#4209 reviewed, APPROVE
 - 2026-12-30T07:06:42Z dd-3 run-end 40m reason:other: 45-minute run nearly used, story continued with claim kept until #5939 merges stories:ConductionNL/portaliq#5229,ConductionNL/thematiq#4209
 2026-12-30T07:29:27Z dd-6 end ConductionNL/pipelinq#6509 Leads and Features & roadmap declared on feature/6509/declarative-pages-own-gap (1d6fba29); library PRs nextcloud-vue#3840 and #3841 open; PR waits on their release, claim kept
 - 2026-12-30T07:29:27Z dd-6 run-end 40m reason:other: story continues next run (waits on library release, stack screenshots) stories:ConductionNL/pipelinq#6509
+2026-12-30T07:13:59Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:28:59Z dd-7 end ConductionNL/.github#1340 week strip of tables#3473 built (draft PR ConductionNL/tables#156); reviewed openregister#21998 and #21803 (approved), merged main into the #19871 promotion
