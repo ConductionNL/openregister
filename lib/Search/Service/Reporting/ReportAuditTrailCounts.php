@@ -46,7 +46,7 @@ class ReportAuditTrailCounts {
 	 *
 	 * @var array<int, string>
 	 */
-	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause'];
+	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause', 'purpose'];
 
 	/**
 	 * Constructor.
@@ -173,8 +173,34 @@ class ReportAuditTrailCounts {
 			);
 		}
 
+		if ($field === 'purpose') {
+			return static fn (array $entry): string => self::purposeOf(entry: $entry);
+		}
+
 		return static fn (array $entry): string => (string)($entry[$field] ?? '');
 	}//end groupKey()
+
+	/**
+	 * The purpose an entry was written under, or `null` when nobody declared one.
+	 *
+	 * The entry carries the sealed copy in its result summary; the purpose column is the indexed
+	 * projection of that value and stays outside the entry's canonical form. An unattributed entry
+	 * counts under the key `null` instead of being left out, so the report cannot say that
+	 * doelbinding is complete when it is not.
+	 *
+	 * @param array<string, mixed> $entry A readable audit trail entry.
+	 *
+	 * @return string The purpose code, or `null`.
+	 */
+	private static function purposeOf(array $entry): string {
+		$summary = ($entry['resultSummary'] ?? null);
+		$purpose = ($entry['purpose'] ?? ((is_array($summary) === true) ? ($summary['purpose'] ?? null) : null));
+		if (is_string($purpose) === true && $purpose !== '') {
+			return $purpose;
+		}
+
+		return 'null';
+	}//end purposeOf()
 
 	/**
 	 * The groups a section answers with, from the counts per key.
