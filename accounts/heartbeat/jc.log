@@ -1739,3 +1739,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T15:42:10Z jc-1 end ConductionNL/pipelinq#6585 slices pipelinq#6673, pipelinq#6674 (cov-unit), shillinq#5199, dossiq#11091; review queue empty, own PRs all approved
 2026-12-30T15:42:10Z jc-1 run-end 27m reason:other: review queue empty, coverage slices opened, remaining scenarios of the three stories do not match the code (named in story comments) stories:ConductionNL/pipelinq#6585,ConductionNL/shillinq#5107,ConductionNL/dossiq#11015
 - 2026-12-30T15:32:22Z jc-2 start
+2026-12-30T15:46:46Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
