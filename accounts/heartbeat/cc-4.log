@@ -320,3 +320,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T16:00:32Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T16:35:26Z cc-4 end ConductionNL/workspace-demo#435 PR #444 opened, Collabora image run green
 - 2026-12-29T16:35:26Z cc-4 run-end 40m reason:other: review queue held by siblings except portaliq#5588 (conflict fixed and handed back), then workspace-demo#435 PR and four learniq coverage slices until the time was used stories:ConductionNL/workspace-demo#435,ConductionNL/learniq#3614
+2026-12-30T02:01:37Z cc-4 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:16:03Z cc-4 end ConductionNL/shillinq#4860 slice 3 PR #5057 opened; reviewed openregister#21948 (approved)
+- 2026-12-30T02:16:03Z cc-4 run-end 40m reason:other: review post refused once (hermiq#3037 unclaimed), then one PHPUnit 13 slice opened stories:ConductionNL/shillinq#4860
