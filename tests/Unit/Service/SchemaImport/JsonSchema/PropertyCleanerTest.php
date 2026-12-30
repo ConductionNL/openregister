@@ -35,16 +35,16 @@ class PropertyCleanerTest extends TestCase {
 
 		$result = $cleaner->all(['name' => ['type' => 'string', 'readOnly' => true]], []);
 
-		$this->assertSame(['name' => ['type' => 'string']], $result);
-		$this->assertSame('properties.name.readOnly', $cleaner->warnings[0]['path']);
-		$this->assertSame('keyword_dropped', $cleaner->warnings[0]['code']);
+		$this->assertSame(expected: ['name' => ['type' => 'string']], actual: $result);
+		$this->assertSame(expected: 'properties.name.readOnly', actual: $cleaner->warnings[0]['path']);
+		$this->assertSame(expected: 'keyword_dropped', actual: $cleaner->warnings[0]['code']);
 	}
 
 	public function testATopLevelRequiredNameBecomesAFlag(): void {
 		$result = (new PropertyCleaner())->all(['a' => ['type' => 'string'], 'b' => ['type' => 'string']], ['a']);
 
-		$this->assertTrue($result['a']['required']);
-		$this->assertArrayNotHasKey('required', $result['b']);
+		$this->assertTrue(condition: $result['a']['required']);
+		$this->assertArrayNotHasKey(key: 'required', array: $result['b']);
 	}
 
 	public function testANestedRequiredListBecomesAFlagPerChild(): void {
@@ -52,9 +52,9 @@ class PropertyCleanerTest extends TestCase {
 
 		$result = (new PropertyCleaner())->all(['contact' => $property], ['contact']);
 
-		$this->assertTrue($result['contact']['required']);
-		$this->assertTrue($result['contact']['properties']['x']['required']);
-		$this->assertArrayNotHasKey('required', $result['contact']['properties']['y']);
+		$this->assertTrue(condition: $result['contact']['required']);
+		$this->assertTrue(condition: $result['contact']['properties']['x']['required']);
+		$this->assertArrayNotHasKey(key: 'required', array: $result['contact']['properties']['y']);
 	}
 
 	public function testItemsAreCleanedAndReportedUnderTheirPath(): void {
@@ -62,8 +62,8 @@ class PropertyCleanerTest extends TestCase {
 
 		$result = $cleaner->all(['list' => ['type' => 'array', 'items' => ['type' => 'object', 'xml' => ['name' => 'i'], 'required' => ['q'], 'properties' => ['q' => ['type' => 'string']]]]], []);
 
-		$this->assertArrayNotHasKey('xml', $result['list']['items']);
-		$this->assertTrue($result['list']['items']['properties']['q']['required']);
-		$this->assertSame('properties.list.items.xml', $cleaner->warnings[0]['path']);
+		$this->assertArrayNotHasKey(key: 'xml', array: $result['list']['items']);
+		$this->assertTrue(condition: $result['list']['items']['properties']['q']['required']);
+		$this->assertSame(expected: 'properties.list.items.xml', actual: $cleaner->warnings[0]['path']);
 	}
 }
