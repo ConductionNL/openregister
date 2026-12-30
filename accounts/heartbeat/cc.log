@@ -1684,3 +1684,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T04:41:35Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:54:37Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:34:36Z cc-3 end ConductionNL/openregister#17037 slice QuietEventTrait test (PR #22095); reviewed learniq#4283 humaniq#2122 filinq#3466 launchpad#5241 openregister#22096 stackiq#3685 openregister#22002 stackiq#3684 openregister#22097 pipelinq#6565 hermiq#3043 openregister#21994 stackiq#3689 opencatalogi#4175 (all approved); released portaliq#5380
+- 2026-12-30T05:34:36Z cc-3 run-end 41m reason:other: review queue emptied for what was claimable (rest held by sibling workers), one review post refused by auto mode and unclaimed stories:ConductionNL/openregister#17037,ConductionNL/portaliq#5380
