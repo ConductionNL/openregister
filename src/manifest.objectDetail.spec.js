@@ -1,10 +1,11 @@
-/**
+/*!
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  *
  * #21663: a deep link to one object is the declarative `objectDetail` page,
  * not ObjectsIndex with a route-param loader.
  */
+
 const fs = require('fs')
 const path = require('path')
 const manifest = require('./manifest.json')

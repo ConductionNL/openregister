@@ -1,9 +1,10 @@
-/**
+/*!
  * The flow runs that changed an object, from its audit rows.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flowRunsOf } from './objectFlowRuns.js'
 
 describe('flowRunsOf', () => {

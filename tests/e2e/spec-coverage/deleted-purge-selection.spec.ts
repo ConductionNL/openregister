@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  * The Deleted page's list and the purge request are answered by
  * `page.route()`, so nothing on the instance is purged.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

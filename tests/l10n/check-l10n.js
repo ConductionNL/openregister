@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * l10n extraction / drift check — FRONTEND catalogue.
  *
  * Scans the frontend source for translation calls — t('<app>', '...'),

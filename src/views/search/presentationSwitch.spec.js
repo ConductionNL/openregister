@@ -1,4 +1,4 @@
-/**
+/*!
  * The switch handler for the open view's presentation: an editor saves,
  * a reader changes the page only and can save it as a new view.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	mayEditView,
 	newViewFrom,

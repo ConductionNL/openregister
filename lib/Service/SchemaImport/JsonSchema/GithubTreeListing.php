@@ -196,6 +196,30 @@ class GithubTreeListing
     }//end urlOf()
 
     /**
+     * Where a listed file is read from the repository itself, at the commit the listing came from.
+     *
+     * Used when the published site answers 404 for a file the repository lists.
+     *
+     * @param SchemaProvider $provider The tree provider.
+     * @param string         $file     Path relative to the provider path.
+     *
+     * @return string The raw GitHub URL at the listed commit.
+     *
+     * @spec openspec/specs/schema-import/spec.md
+     */
+    public function repositoryUrlOf(SchemaProvider $provider, string $file): string
+    {
+        $commit  = $this->version(provider: $provider)->commit ?? $this->ref(provider: $provider);
+        $encoded = implode('/', array_map('rawurlencode', explode('/', $file)));
+        $path    = trim((string) ($provider->config['path'] ?? ''), '/');
+        if ($path !== '') {
+            $path .= '/';
+        }
+
+        return self::RAW . $provider->config['repository'] . '/' . rawurlencode($commit) . '/' . $path . $encoded;
+    }//end repositoryUrlOf()
+
+    /**
      * The head commit of the tracked ref as the upstream version (commit date and short SHA).
      *
      * @param SchemaProvider $provider The tree provider.

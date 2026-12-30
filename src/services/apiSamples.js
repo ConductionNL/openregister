@@ -1,4 +1,4 @@
-/**
+/*!
  * Code samples for one API operation (api-explorer-in-the-app, REQ-APIX-001).
  *
  * A pure function from an operation, its parameters and the instance URL to a
