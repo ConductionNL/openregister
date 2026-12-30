@@ -1343,3 +1343,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T04:52:11Z cb-7 run-end 33m reason:other: wrapped up with the story progress posted; review queue was all claimed by siblings stories:ConductionNL/pipelinq#5659,ConductionNL/openregister#22064
 2026-12-30T04:59:07Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:25:43Z cb-3 end ConductionNL/openregister#17037 slices DocumentColumnRewriter (PR #22097), BookmarkDraft (PR #22098); reviews: openregister#19370 APPROVE; openregister#16642 post refused by auto mode (unclaimed)
+- 2026-12-30T05:25:43Z cb-3 run-end 33m reason:other: review queue tooling timed out repeatedly (list/mine 2 to 3 min per call) and remaining queue items were claimed by siblings; two coverage slices built stories:ConductionNL/openregister#17037
