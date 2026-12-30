@@ -1,0 +1,62 @@
+<?php
+
+/**
+ * Tests for a report template whose data source is the NL GOV rule results.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportApiConformanceCounts;
+use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(ReportTemplateGenerator::class)]
+class ReportTemplateGeneratorApiConformanceTest extends TestCase {
+	public function testAConformanceTemplateIsCountedByTheRuleResultsNotTheObjectQuery(): void {
+		$template = ['name' => 'Conformance', 'dataSource' => ['type' => 'apiConformance'], 'sections' => [['type' => 'grouped', 'groupBy' => 'result']]];
+		$objects  = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$counts = $this->createMock(ReportApiConformanceCounts::class);
+		$counts->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'fail', 'value' => 4]]]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (ReportContent $content, string $format): array {
+				$this->assertSame([['key' => 'fail', 'value' => 4]], $content->resolvedWidgets[0]['data']['groups']);
+				return ['mime' => 'text/csv', 'filename' => 'conformance.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, apiConformance: $counts))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	public function testAConformanceTemplateWithoutTheCounterIsRefused(): void {
+		$template  = ['dataSource' => ['type' => 'apiConformance'], 'sections' => [['type' => 'total']]];
+		$generator = new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $this->createMock(ReportRenderService::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+}
