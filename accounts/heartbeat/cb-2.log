@@ -296,3 +296,4 @@
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T04:22:50Z cb-2 end ConductionNL/launchpad#4672 slices PR #5234 (clock) and #5235 (weather) link scenarios to tests; 9 reviews approved (openregister#22032 #22029 #22046 #22051, integriq#5915, launchpad#5233, keepiq#3048, learniq#4276, opencatalogi#4170)
 - 2026-12-30T04:22:50Z cb-2 run-end 40m reason:other: review queue emptied for my reach (the rest was claimed by siblings), then a coverage slice stories:ConductionNL/launchpad#4672
+2026-12-30T09:45:37Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
