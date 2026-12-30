@@ -356,7 +356,6 @@
   "lib/Kernel/Contracts/Core/ActionRightsInterface.php",
   "lib/Kernel/Contracts/Core/ActorForwardedRunInterface.php",
   "lib/Kernel/Contracts/Core/AdhocAggregationInterface.php",
-  "lib/Kernel/Contracts/Core/AggregateVisibilities.php",
   "lib/Kernel/Contracts/Core/AggregationCacheInterface.php",
   "lib/Kernel/Contracts/Core/AnonymousRedactionInterface.php",
   "lib/Kernel/Contracts/Core/ApiVersionsInterface.php",
@@ -1182,11 +1181,11 @@
  "exposed_loc": {
   "Compliance": 241,
   "Configuration": 59,
-  "Core": 4631,
+  "Core": 4546,
   "Files": 70,
-  "Integrations": 786,
-  "Kernel": 13089,
-  "Notifications": 310,
+  "Integrations": 728,
+  "Kernel": 13299,
+  "Notifications": 260,
   "Platform": 0,
   "Processes": 184,
   "Search": 192
@@ -1251,10 +1250,12 @@
   "lib/Controller/Support/RawRequestBody.php",
   "lib/Controller/Support/RegisterAccessAudit.php",
   "lib/Controller/Support/RequestListPage.php",
+  "lib/Controller/Support/ResourceWrite.php",
   "lib/Controller/Support/ResultWindow.php",
   "lib/Controller/Support/RetentionPlatform.php",
   "lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/TasksPlatform.php",
+  "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/HandlesExceptionsTrait.php",
   "lib/Controller/Trait/RequiresJsonBodyTrait.php",
   "lib/Db/AfterCommitQueue.php",
@@ -1955,6 +1956,8 @@
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Form/JourneyDefinition.php",
   "lib/Service/Form/JourneyFieldNames.php",
+  "lib/Service/Integration/Providers/MessageDispatcherInterface.php",
+  "lib/Service/Integration/Providers/OutboundMessage.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Lifecycle/TransitionActor.php",
   "lib/Service/Lifecycle/TransitionMove.php",
@@ -2042,7 +2045,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16188,
- "total_loc": 628615,
- "violation_degree": 0.0018
+ "kernel_loc": 16398,
+ "total_loc": 628767,
+ "violation_degree": 0.0015
 }
