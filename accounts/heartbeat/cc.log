@@ -1573,3 +1573,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-29T23:48:44Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:02:06Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:15:19Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:53:57Z cc-6 end reviews: hermiq#3034, humaniq#2116, hermiq#2912 approved; openregister#19556, #21140, #21124, #19687 fixed and handed back; filinq#3398, stackiq#3520, #3514, keepiq#2874, openregister#21148 changes requested (superseded by the stream)
+- 2026-12-30T00:53:57Z cc-6 run-end 46m reason:other: spent on review and conflict queue, no story built stories:none
