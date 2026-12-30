@@ -2736,3 +2736,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T20:57:06Z bb-6 correction: the earlier run-end line above was written early by mistake; the run continued with reviews
 - 2026-12-30T20:57:06Z bb-6 end reviews: approved integriq#6016 promo, opencatalogi#4202 promo, hermiq#3159 promo, keepiq#2956, integriq#5856, humaniq#2201, keepiq#3149, larpinq#1699/#1697/#1696, openregister#21579/#22714/#22692/#22689, humaniq#2145, integriq#5843, keepiq#3150, shillinq#4956, keepiq#3079; fixed shillinq#5176 conflict; changes on integriq#5844; accepted pipelinq#6634
 - 2026-12-30T20:57:06Z bb-6 run-end 40m reason:other: review queue worked, remaining items claimed by siblings or red stories:ConductionNL/hermiq#2604,ConductionNL/opencatalogi#4123
+2026-12-30T21:03:20Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
