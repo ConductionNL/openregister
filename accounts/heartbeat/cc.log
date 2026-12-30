@@ -1963,8 +1963,25 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T16:02:56Z cc-4 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:15:52Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T16:53:15Z cc-6 run-end 39m reason:other: review queue worked (15 reviews/approvals posted, 1 conflict resolved and handed back); no story built stories:none
 2026-12-30T16:23:28Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:01:58Z cc-7 end ConductionNL/openregister#22340 five test-fix PRs into feature/test-coverage (#22671 #22673 #22674 #22675 #22676) for the promotion PHPUnit job
+- 2026-12-30T17:01:58Z cc-7 run-end 39m reason:other: 45-minute window nearly used, next slice ExampleSetExportRunWriterTest left unclaimed stories:ConductionNL/openregister#22340
 2026-12-30T16:30:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:11:38Z cc-8 end ConductionNL/portaliq#5945 reviews: portaliq#5945 FIXED (unchanged save answered 502, a9a7209c; follow-up story portaliq#5988), APPROVE decidiq#3589, openregister#22310, openregister#22460, openregister#22428, decidiq#3612, integriq#5967, launchpad#5306, integriq#5966, integriq#5964; shillinq#5073 unclaimed after a refused post
+- 2026-12-30T17:11:38Z cc-8 run-end 42m reason:other: 45-minute run used, review queue worked stories:ConductionNL/portaliq#5945,ConductionNL/portaliq#5988
 - 2026-12-30T16:45:33Z cc-4 end ConductionNL/pipelinq#6665 +13 more: 14 reviews posted (all APPROVE), no builds
 - 2026-12-30T16:45:33Z cc-4 run-end 43m reason:other: 45 minutes used (14 PR reviews; queue not empty) stories:none
 2026-12-30T16:41:50Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:22:59Z cc-1 end review-only: 15 approvals (keepiq#3110, shillinq#5121 #5123 #5135 #5073, dossiq#11065, openregister#22145 #22603, thematiq#4276, keepiq#3106, launchpad#5270, versioniq#1554 #1553 #1571)
+- 2026-12-30T17:22:59Z cc-1 run-end 43m reason:other: review queue worked (14 approvals, promotion PRs first); no story built stories:none
+- 2026-12-30T16:56:51Z cc-6 run-end 44m reason:other: review queue worked (17 reviews posted, 1 conflict resolved); no story built stories:none
+2026-12-30T17:02:07Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:23:50Z cc-4 end ConductionNL/dossiq#11016 slice PR dossiq#11107; reviewed openregister#22414, shillinq#5212 #5105 #5104 #5102, openregister#22662 (all APPROVE); promotion openregister#22340 left with my earlier change request (ratchet red, PHPUnit running)
+- 2026-12-30T17:23:50Z cc-4 run-end 44m reason:other: time used after 6 reviews and one coverage slice stories:ConductionNL/dossiq#11016
+2026-12-30T17:09:43Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:19:43Z cc-6 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T17:24:14Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
