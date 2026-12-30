@@ -304,11 +304,12 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertCount(1, $this->reads, 'only the source is read; the hidden schema is never queried');
 	}
 
-	public function testARelatedSchemaInAnotherRegisterIsRefusedNamingTheRelation(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('"owner" references a schema in another register');
+	public function testARelatedSchemaInAnotherRegisterIsFollowed(): void {
+		$this->objects['elsewhere'] = [self::object(uuid: 'o-1', data: ['name' => 'Bo'])];
 
-		$this->fill(rows: [['owner' => 'o-1']], fields: ['owner.name']);
+		$filled = $this->fill(rows: [['owner' => 'o-1']], fields: ['owner.name']);
+
+		self::assertSame('Bo', $filled[0]['owner.name']);
 	}
 
 	public function testARelatedSchemaTheRegisterListsIsRead(): void {

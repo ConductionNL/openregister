@@ -106,6 +106,27 @@ class ReportRowReaderTest extends TestCase {
 		$this->assertSame($schema, $this->reader($registers, $schemas)->pair('zaken', 'case')[1]);
 	}//end testANamedSchemaIsFoundBySlugInTheRegister()
 
+	/**
+	 * A schema the asked register does not list is read in the register that does.
+	 *
+	 * @return void
+	 */
+	public function testASchemaOfAnotherRegisterIsPairedWithTheRegisterHoldingIt(): void {
+		$holder = new Register();
+		$holder->setId(9);
+		$holder->setSchemas([7]);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willReturnCallback(fn (int|string $ref): Register => (int)$ref === 9 ? $holder : $this->register([8]));
+		$registers->expects($this->once())->method('getFirstRegisterWithSchema')->with(7)->willReturn(9);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($this->schema());
+
+		[$foundRegister, $schema] = $this->reader($registers, $schemas)->pair('zaken', '7');
+
+		$this->assertSame($holder, $foundRegister);
+		$this->assertSame(7, $schema->getId());
+	}//end testASchemaOfAnotherRegisterIsPairedWithTheRegisterHoldingIt()
+
 	public function testRowsReadEveryPageAsArraysInUuidOrder(): void {
 		$entity = new ObjectEntity();
 		$entity->setUuid('u-entity');

@@ -94,8 +94,36 @@ class ReportRowReader {
 		$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
 			->find(schemaRef: $schemaRef, register: $register);
 
-		return [$register, $schema];
+		return [$this->holdingRegister(register: $register, schema: $schema), $schema];
 	}//end pair()
+
+	/**
+	 * The register to read a schema's objects in: the given one when it lists the schema, else the first that does.
+	 *
+	 * A relation path may follow a relation into a schema of another register; its objects live there.
+	 *
+	 * @param Register $register The register the schema was asked for in.
+	 * @param Schema   $schema   The schema found.
+	 *
+	 * @return Register
+	 */
+	private function holdingRegister(Register $register, Schema $schema): Register {
+		$listed = array_map('strval', $register->getSchemas());
+		$names  = array_filter(
+			[(string)$schema->getId(), (string)$schema->getUuid(), (string)$schema->getSlug()],
+			static fn (string $name): bool => $name !== ''
+		);
+		if ($names === [] || array_intersect($names, $listed) !== []) {
+			return $register;
+		}
+
+		$holder = $this->registers->getFirstRegisterWithSchema(schemaId: (int)$schema->getId());
+		if ($holder === null) {
+			return $register;
+		}
+
+		return $this->registers->find($holder);
+	}//end holdingRegister()
 
 	/**
 	 * The id of a register's only schema, for a pair that names none.
