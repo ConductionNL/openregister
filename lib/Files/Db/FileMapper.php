@@ -28,6 +28,7 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use RuntimeException;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -556,7 +557,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return array<int, array> List of files as associative arrays with share information
 	 *
-	 * @throws \RuntimeException If more than one node is found for the object's uuid
+	 * @throws RuntimeException If more than one node is found for the object's uuid
 	 *
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
@@ -993,7 +994,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 
 		$qb->values(values: $values);
 		if ($qb->executeStatement() !== 1) {
-			throw new \RuntimeException('Failed to create public share in database');
+			throw new RuntimeException('Failed to create public share in database');
 		}
 
 		// Get the ID of the newly created share.
