@@ -1647,7 +1647,23 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T12:14:59Z jc-6 end ConductionNL/thematiq#3757 slice menu-labels: PR #4297 (5 scenarios linked); review of learniq#4349 approved
 - 2026-12-30T12:14:59Z jc-6 run-end 13m reason:other: tool budget, one coverage slice and one promotion review done stories:ConductionNL/thematiq#3757
 2026-12-30T12:07:22Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:44:35Z jc-7 end ConductionNL/buildiq#2876 manage menu, setup note, unreadable-descriptor badge and server-side GitHub credential on the branch (head 10f47df4); deps nextcloud-vue#3849 and openregister#22484 opened
+2026-12-30T12:44:35Z jc-7 end ConductionNL/openregister#22478 built in PR openregister#22484
+2026-12-30T12:44:35Z jc-7 end ConductionNL/dossiq#11017 slices milestone-tracking (#11064) and my-work (#11065); offline inspection named not built
+2026-12-30T12:44:35Z jc-7 end ConductionNL/pipelinq#6585 slices contactmomenten (#6619) and customer-portal (#6620)
+- 2026-12-30T12:44:35Z jc-7 run-end 40m reason:other: run time used, ladder worked to step 6 stories:ConductionNL/buildiq#2876,ConductionNL/openregister#22478,ConductionNL/dossiq#11017,ConductionNL/pipelinq#6585
 2026-12-30T12:14:14Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:31:46Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:06:39Z jc-2 end ConductionNL/shillinq#5107 slices: pipelinq bridge, widget slots, confirm flow, service catalogue, resource calendar, app-administration (PRs #5158-#5165); pipelinq#6585 crm-mcp (PR #6622); openregister#22272 credential-broker (PR #22498), #22278 (PR #22501), #22273 dsar (PR #22502); stories opened shillinq#5163 and openregister#22500
 - 2026-12-30T13:06:39Z jc-2 run-end 37m reason:other: ten coverage slices opened, more candidates were built, blocked or taken by siblings; no ready story left that fit stories:ConductionNL/shillinq#5107,ConductionNL/pipelinq#6585,ConductionNL/openregister#22272,ConductionNL/openregister#22273,ConductionNL/openregister#22278
+2026-12-30T12:39:06Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:47:03Z jc-3 end ConductionNL/thematiq#3757 PR 4303 spec line for one scenario
+- 2026-12-30T12:47:03Z jc-3 run-end 20m reason:other: ladder empty, stories waiting on merges or a stack; one coverage slice stories:ConductionNL/thematiq#3757
+2026-12-30T12:27:51Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:43:56Z jc-1 run-end 33m reason:other: review queue empty, own PRs (#22320 etc.) all awaiting review/merge, remaining stories claimed by siblings or out of repo scope (Nextcloud-base), no untested lib class left for a coverage slice stories:ConductionNL/openregister#22313
+2026-12-30T12:46:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:02:14Z jc-4 run-end 20m reason:other: run finished with the slices pushed stories:ConductionNL/openregister#17037
+2026-12-30T12:51:20Z jc-8 end ConductionNL/.github#1333 tables#3471 done (Markdown, mouse arranging, header image, preferences fix, Playwright walk), review asked; tables#3476 shell spec green
+- 2026-12-30T12:51:20Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/.github#1333
+2026-12-30T12:57:19Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
