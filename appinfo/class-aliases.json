@@ -1920,6 +1920,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

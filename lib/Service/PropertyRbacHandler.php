@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * Property-level RBAC handler for fine-grained access control
