@@ -1,0 +1,148 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "activity_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "action": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16,
+                "default": "read"
+            }
+        ],
+        "actor": [
+            "string",
+            {
+                "notnull": true,
+                "length": 191,
+                "default": ""
+            }
+        ],
+        "channel": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16,
+                "default": "ui"
+            }
+        ],
+        "register_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "schema_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "subject_id_type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "subject_id_value": [
+            "string",
+            {
+                "notnull": false,
+                "length": 191
+            }
+        ],
+        "object_count": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 1,
+                "unsigned": true
+            }
+        ],
+        "confidential": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": false
+            }
+        ],
+        "organisation_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_proclog_uuid": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "idx_proclog_subject": [
+            [
+                "subject_id_type",
+                "subject_id_value"
+            ],
+            false
+        ],
+        "idx_proclog_slice": [
+            [
+                "register_id",
+                "activity_id",
+                "created"
+            ],
+            false
+        ],
+        "idx_proclog_created": [
+            [
+                "created"
+            ],
+            false
+        ],
+        "idx_proclog_actor": [
+            [
+                "actor"
+            ],
+            false
+        ]
+    }
+}

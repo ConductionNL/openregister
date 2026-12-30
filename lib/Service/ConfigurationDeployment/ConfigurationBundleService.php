@@ -253,21 +253,33 @@ class ConfigurationBundleService {
 
 		$listed = [];
 		foreach ($this->bindings->findByBundle(bundle: $bundle) as $binding) {
-			$subject = (string)$binding->getSubject();
-			$overrides = $this->overridesOf(subject: $subject, carried: $carried);
-
-			$listed[] = [
-				'subject' => $subject,
-				'subjectType' => $binding->getSubjectType(),
-				'boundBy' => $binding->getCreatedBy(),
-				'overriding' => ($overrides !== []),
-				'overrides' => $overrides,
-			];
+			$listed[] = $this->bindingEntry(binding: $binding, carried: $carried);
 		}
 
 		return $listed;
 
 	}//end bindingsOf()
+
+	/**
+	 * Describe one bound subject, and the bundle values it overrides.
+	 *
+	 * @param ConfigurationBinding $binding The binding.
+	 * @param string[]             $carried The keys the bundle carries.
+	 *
+	 * @return array<string, mixed> The subject, its type, who bound it and its overrides.
+	 */
+	private function bindingEntry(ConfigurationBinding $binding, array $carried): array {
+		$subject   = (string)$binding->getSubject();
+		$overrides = $this->overridesOf(subject: $subject, carried: $carried);
+
+		return [
+			'subject' => $subject,
+			'subjectType' => $binding->getSubjectType(),
+			'boundBy' => $binding->getCreatedBy(),
+			'overriding' => ($overrides !== []),
+			'overrides' => $overrides,
+		];
+	}//end bindingEntry()
 
 	/**
 	 * Every bundle that exists, with what it carries and who follows it.
@@ -470,6 +482,18 @@ class ConfigurationBundleService {
 			return 'a matrix is named by a key prefix ending in a dot, such as "permission."';
 		}
 
+		return self::endpointRefusal(fromRef: $fromRef, toRef: $toRef);
+	}//end addressRefusal()
+
+	/**
+	 * Why a copy's source and target cannot be used, when they cannot.
+	 *
+	 * @param string $fromRef The source.
+	 * @param string $toRef   The target.
+	 *
+	 * @return string|null The reason, or null when both are given and differ.
+	 */
+	private static function endpointRefusal(string $fromRef, string $toRef): ?string {
 		if ($fromRef === '' || $toRef === '') {
 			return 'a copy needs a source and a target';
 		}
@@ -479,7 +503,7 @@ class ConfigurationBundleService {
 		}
 
 		return null;
-	}//end addressRefusal()
+	}//end endpointRefusal()
 
 	/**
 	 * Which of a bundle's keys one subject answers for itself.

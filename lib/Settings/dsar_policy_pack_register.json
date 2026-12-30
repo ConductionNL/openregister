@@ -30,8 +30,14 @@
             "templates": { "acknowledgement": "template:ack-default", "denial": "template:denial-default" },
             "denialGrounds": [
               { "key": "manifestly-unfounded", "label": "Manifestly unfounded or excessive request", "citation": "GDPR Art 12(5)" },
+              { "key": "excessive-request", "label": "Excessive request, in particular because it is repetitive", "citation": "GDPR Art 12(5)" },
+              { "key": "identity-unverified", "label": "The identity of the requester could not be verified", "citation": "GDPR Art 12(2) and 12(6)" },
+              { "key": "legal-exemption", "label": "A restriction laid down in Union or Member State law applies", "citation": "GDPR Art 23(1)" },
               { "key": "third-party-rights", "label": "Would adversely affect the rights of third parties", "citation": "GDPR Art 15(4)" },
-              { "key": "overriding-legitimate-grounds", "label": "Compelling legitimate grounds override the objection", "citation": "GDPR Art 21(1)" }
+              { "key": "overriding-legitimate-grounds", "label": "Compelling legitimate grounds override the objection", "citation": "GDPR Art 21(1)" },
+              { "key": "legal-claims", "label": "Needed for the establishment, exercise or defence of legal claims", "citation": "GDPR Art 17(3)(e)" },
+              { "key": "public-interest", "label": "Needed for a task in the public interest or in the exercise of official authority", "citation": "GDPR Art 17(3)(b)" },
+              { "key": "professional-secrecy", "label": "The data must stay confidential under an obligation of professional secrecy", "citation": "GDPR Art 14(5)(d)" }
             ],
             "retentionWindows": [
               { "key": "standard", "durationMonths": 12 },
@@ -57,7 +63,15 @@
             "roleMapping": { "fg": "<role-id>", "handler": "<role-id>" },
             "templates": { "denial": "template:denial-nl-example" },
             "denialGrounds": [
-              { "key": "manifestly-unfounded", "label": "Kennelijk ongegrond of buitensporig verzoek", "citation": "AVG art. 12 lid 5 (illustratief)" }
+              { "key": "manifestly-unfounded", "label": "Kennelijk ongegrond of buitensporig verzoek", "citation": "AVG art. 12 lid 5 (illustratief)" },
+              { "key": "excessive-request", "label": "Buitensporig verzoek, met name omdat het steeds wordt herhaald", "citation": "AVG art. 12 lid 5 (illustratief)" },
+              { "key": "identity-unverified", "label": "De identiteit van de verzoeker kon niet worden vastgesteld", "citation": "AVG art. 12 lid 2 en 6 (illustratief)" },
+              { "key": "legal-exemption", "label": "Een wettelijke beperking is van toepassing", "citation": "UAVG art. 41 (illustratief)" },
+              { "key": "third-party-rights", "label": "Zou afbreuk doen aan de rechten en vrijheden van anderen", "citation": "AVG art. 15 lid 4 (illustratief)" },
+              { "key": "overriding-legitimate-grounds", "label": "Dwingende gerechtvaardigde gronden wegen zwaarder dan het bezwaar", "citation": "AVG art. 21 lid 1 (illustratief)" },
+              { "key": "legal-claims", "label": "Nodig voor de instelling, uitoefening of onderbouwing van een rechtsvordering", "citation": "AVG art. 17 lid 3 sub e (illustratief)" },
+              { "key": "public-interest", "label": "Nodig voor een taak van algemeen belang of de uitoefening van openbaar gezag", "citation": "AVG art. 17 lid 3 sub b (illustratief)" },
+              { "key": "professional-secrecy", "label": "De gegevens vallen onder een beroepsgeheim", "citation": "AVG art. 14 lid 5 sub d (illustratief)" }
             ],
             "retentionWindows": [
               { "key": "boekhoudplicht", "durationMonths": 84 }
@@ -334,8 +348,14 @@
             "templates": { "acknowledgement": "template:ack-default", "denial": "template:denial-default" },
             "denialGrounds": [
               { "key": "manifestly-unfounded", "label": "Manifestly unfounded or excessive request", "citation": "GDPR Art 12(5)" },
+              { "key": "excessive-request", "label": "Excessive request, in particular because it is repetitive", "citation": "GDPR Art 12(5)" },
+              { "key": "identity-unverified", "label": "The identity of the requester could not be verified", "citation": "GDPR Art 12(2) and 12(6)" },
+              { "key": "legal-exemption", "label": "A restriction laid down in Union or Member State law applies", "citation": "GDPR Art 23(1)" },
               { "key": "third-party-rights", "label": "Would adversely affect the rights of third parties", "citation": "GDPR Art 15(4)" },
-              { "key": "overriding-legitimate-grounds", "label": "Compelling legitimate grounds override the objection", "citation": "GDPR Art 21(1)" }
+              { "key": "overriding-legitimate-grounds", "label": "Compelling legitimate grounds override the objection", "citation": "GDPR Art 21(1)" },
+              { "key": "legal-claims", "label": "Needed for the establishment, exercise or defence of legal claims", "citation": "GDPR Art 17(3)(e)" },
+              { "key": "public-interest", "label": "Needed for a task in the public interest or in the exercise of official authority", "citation": "GDPR Art 17(3)(b)" },
+              { "key": "professional-secrecy", "label": "The data must stay confidential under an obligation of professional secrecy", "citation": "GDPR Art 14(5)(d)" }
             ],
             "retentionWindows": [
               { "key": "standard", "durationMonths": 12 },
@@ -365,7 +385,15 @@
             "roleMapping": { "fg": "<role-id>", "handler": "<role-id>" },
             "templates": { "denial": "template:denial-nl-example" },
             "denialGrounds": [
-              { "key": "manifestly-unfounded", "label": "Kennelijk ongegrond of buitensporig verzoek", "citation": "AVG art. 12 lid 5 (illustratief)" }
+              { "key": "manifestly-unfounded", "label": "Kennelijk ongegrond of buitensporig verzoek", "citation": "AVG art. 12 lid 5 (illustratief)" },
+              { "key": "excessive-request", "label": "Buitensporig verzoek, met name omdat het steeds wordt herhaald", "citation": "AVG art. 12 lid 5 (illustratief)" },
+              { "key": "identity-unverified", "label": "De identiteit van de verzoeker kon niet worden vastgesteld", "citation": "AVG art. 12 lid 2 en 6 (illustratief)" },
+              { "key": "legal-exemption", "label": "Een wettelijke beperking is van toepassing", "citation": "UAVG art. 41 (illustratief)" },
+              { "key": "third-party-rights", "label": "Zou afbreuk doen aan de rechten en vrijheden van anderen", "citation": "AVG art. 15 lid 4 (illustratief)" },
+              { "key": "overriding-legitimate-grounds", "label": "Dwingende gerechtvaardigde gronden wegen zwaarder dan het bezwaar", "citation": "AVG art. 21 lid 1 (illustratief)" },
+              { "key": "legal-claims", "label": "Nodig voor de instelling, uitoefening of onderbouwing van een rechtsvordering", "citation": "AVG art. 17 lid 3 sub e (illustratief)" },
+              { "key": "public-interest", "label": "Nodig voor een taak van algemeen belang of de uitoefening van openbaar gezag", "citation": "AVG art. 17 lid 3 sub b (illustratief)" },
+              { "key": "professional-secrecy", "label": "De gegevens vallen onder een beroepsgeheim", "citation": "AVG art. 14 lid 5 sub d (illustratief)" }
             ],
             "retentionWindows": [
               { "key": "boekhoudplicht", "durationMonths": 84 }

@@ -36,40 +36,41 @@ use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasSources;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pass 6's schema, error and document rules, and the x-nl-api-design-rules marker.
- *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovConformance
- * @covers \OCA\OpenRegister\Service\Oas\NlGovDateTimeRules
- * @covers \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @covers \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @covers \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @covers \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Formats\SemVerFormat
- * @uses   \OCA\OpenRegister\Service\OasService
- * @uses   \OCA\OpenRegister\Service\OasSources
- * @uses   \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- * @uses   \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses   \OCA\OpenRegister\Service\Oas\OasReferenceRepair
- * @uses   \OCA\OpenRegister\Service\Oas\OasRbacAnnotator
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Oas\OasByKeyPaths
- * @uses \OCA\OpenRegister\Service\Oas\OasNames
- * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Formats\FormatFactory
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovConformance::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OasService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OasSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRbacAnnotator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasByKeyPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\EffectiveAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
 class OasServiceNlGovDocumentRulesTest extends TestCase {
 
 	/**

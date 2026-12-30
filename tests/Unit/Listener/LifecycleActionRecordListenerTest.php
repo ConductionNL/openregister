@@ -16,14 +16,15 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\LifecycleActionRecordListener;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\LifecycleActionRecordListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleActionRecordListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
 final class LifecycleActionRecordListenerTest extends TestCase {
 
 	/**

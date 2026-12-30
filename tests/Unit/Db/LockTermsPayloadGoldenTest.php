@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden lock payloads.
- *
- * @covers \OCA\OpenRegister\Db\LockTerms
  */
+#[CoversClass(\OCA\OpenRegister\Db\LockTerms::class)]
 final class LockTermsPayloadGoldenTest extends TestCase {
 
 	/**

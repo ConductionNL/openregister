@@ -36,22 +36,23 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Listener\ObjectMetricsListener
- * @covers \OCA\OpenRegister\Search\Service\MetricsService::recordMetric
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses \OCA\OpenRegister\Search\Service\MetricsService
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Search\Service\MetricOutcome
- * @uses \OCA\OpenRegister\Search\Service\MetricRecord
- * @uses \OCA\OpenRegister\Search\Service\MetricSubject
- */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\ObjectMetricsListener::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\Service\MetricsService::class, 'recordMetric')]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricsService::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\MetricSubject::class)]
 class ObjectMetricsListenerTest extends TestCase {
 	/**
 	 * Captured `values()` payload of the INSERT the service builds.

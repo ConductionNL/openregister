@@ -30,7 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskProjectionState;
 use OCA\OpenRegister\Event\TaskTransitionedEvent;
 use Psr\Log\LoggerInterface;
@@ -47,12 +47,12 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 * Constructor.
 	 *
 	 * @param TaskCalendarProjector $calendar The CalDAV projection writer.
-	 * @param TaskMapper $tasks Resolves a task by uuid for reconciliation.
+	 * @param TaskMapperInterface $tasks Resolves a task by uuid for reconciliation.
 	 * @param LoggerInterface $logger Names failed tasks and surfaces.
 	 */
 	public function __construct(
 		private readonly TaskCalendarProjector $calendar,
-		private readonly TaskMapper $tasks,
+		private readonly TaskMapperInterface $tasks,
 		private readonly LoggerInterface $logger,
 	) {
 

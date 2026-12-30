@@ -18,15 +18,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\RowFailure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bookkeeping of one import run.
- *
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally
- * @uses   \OCA\OpenRegister\Service\Object\BatchOperationStatus
- * @uses   \OCA\OpenRegister\Service\Object\RowFailure
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RowFailure::class)]
 final class RecordImportTallyTest extends TestCase {
 
 	/**

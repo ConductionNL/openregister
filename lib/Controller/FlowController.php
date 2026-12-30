@@ -676,7 +676,7 @@ class FlowController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -723,7 +723,7 @@ class FlowController extends Controller {
 	 *
 	 * @return array<string, mixed> The answer, with `runSummary` and `runSummarySince` when asked and readable.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	private function withRunSummary(array $answer, array $results): array {
 		$since = $this->runSummary?->parseSince(raw: $this->request->getParam('runSummarySince'));

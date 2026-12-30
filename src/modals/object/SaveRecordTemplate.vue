@@ -120,6 +120,7 @@ import {
 	templateValues,
 } from '../../services/recordTemplates.js'
 import { navigationStore, objectStore, schemaStore } from '../../store/store.js'
+import { schemaMatches } from '../../views/object/recordFollow.js'
 
 /**
  * The register or schema id a record names in its metadata, or on itself.
@@ -245,11 +246,7 @@ export default {
 			const wanted = String(
 				recordScope(objectStore.objectItem, 'schema') ?? '',
 			)
-			const matches = (schema) =>
-				schema
-				&& (String(schema.id) === wanted
-					|| schema.uuid === wanted
-					|| schema.slug === wanted)
+			const matches = (schema) => schemaMatches(schema, wanted)
 			if (matches(schemaStore.schemaItem)) return schemaStore.schemaItem
 			return (schemaStore.schemaList || []).find(matches) || null
 		},

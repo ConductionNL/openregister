@@ -48,6 +48,8 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -57,60 +59,62 @@ use ZipArchive;
 /**
  * The exception ground in the placeholder (REQ-PIS-011) and the mask form
  * computed where the placeholder is built (REQ-PIS-010).
- *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses   \OCA\OpenRegister\Service\FileService
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses   \OCA\OpenRegister\Service\File\FileContentHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileFolderHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileHistoryHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileLifecycleHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileNodeHandlers
- * @uses   \OCA\OpenRegister\Service\File\FileServicePlatform
- * @uses   \OCA\OpenRegister\Service\File\FileStorageHandlers
- * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Service\File\FileListOptions
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileContentHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileFolderHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileHistoryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLifecycleHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileNodeHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileStorageHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 class PlaceholderGroundTest extends TestCase {
 
 	/**
@@ -374,7 +378,7 @@ class PlaceholderGroundTest extends TestCase {
 		$this->assertSame(['a b'], PlaceholderText::groundsOf(bases: ['a]b']), 'a bracket cannot end the placeholder');
 		$this->assertSame([], PlaceholderText::groundsOf(bases: null));
 		$this->assertSame([], PlaceholderText::groundsOf(bases: 'not json'));
-		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(label: 'PERSOON', number: '1', grounds: []));
+		$this->assertSame('[PERSOON: 1]', PlaceholderText::placeholder(entity: 'PERSOON: 1', grounds: []));
 		$this->assertSame('**43', PlaceholderText::masked(masked: '**43', grounds: []));
 	}//end testGroundsAreReadAsStored()
 

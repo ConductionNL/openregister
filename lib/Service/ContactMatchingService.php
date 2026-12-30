@@ -53,62 +53,14 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private const CACHE_TTL = 60;
 
 	/**
-	 * Property names that indicate an email field.
+	 * The name patterns, read once from contact-matching-patterns.json: property names
+	 * that indicate an email (`emailProperties`), a name (`nameProperties`) or an
+	 * organisation (`organisationProperties`) field, and schema names indicating an
+	 * organisation-type schema (`organisationSchemas`).
 	 *
-	 * @var array<string>
+	 * @var array<string, list<string>>|null
 	 */
-	private const EMAIL_PROPERTY_PATTERNS = [
-		'email',
-		'e-mail',
-		'mail',
-		'emailadres',
-		'emailaddress',
-	];
-
-	/**
-	 * Property names that indicate a name field.
-	 *
-	 * @var array<string>
-	 */
-	private const NAME_PROPERTY_PATTERNS = [
-		'naam',
-		'name',
-		'voornaam',
-		'achternaam',
-		'firstname',
-		'lastname',
-		'first_name',
-		'last_name',
-		'fullname',
-		'full_name',
-		'volledigenaam',
-	];
-
-	/**
-	 * Property names that indicate an organization field.
-	 *
-	 * @var array<string>
-	 */
-	private const ORG_PROPERTY_PATTERNS = [
-		'organisation',
-		'organization',
-		'organisation',
-		'bedrijf',
-		'company',
-	];
-
-	/**
-	 * Schema name patterns indicating an organization-type schema.
-	 *
-	 * @var array<string>
-	 */
-	private const ORG_SCHEMA_PATTERNS = [
-		'organisat',
-		'company',
-		'bedrijf',
-		'organization',
-		'organisation',
-	];
+	private static ?array $patternLists = null;
 
 	/**
 	 * The distributed cache instance.
@@ -188,7 +140,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			search: fn (): array => $this->searchAndFilter(
 				query: (new ContactMatchQuery(searchTerm: $email, matchType: 'email'))
 					->withScoring(confidence: 1.0, exactMatch: true)
-					->withPatterns(propertyPatterns: self::EMAIL_PROPERTY_PATTERNS)
+					->withPatterns(propertyPatterns: self::patterns(name: 'emailProperties'))
 			)
 		);
 	}//end matchByEmail()
@@ -273,8 +225,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		return (new ContactMatchQuery(searchTerm: $organization, matchType: 'organization'))
 			->withScoring(confidence: 0.5, exactMatch: false)
 			->withPatterns(
-				propertyPatterns: array_merge(self::ORG_PROPERTY_PATTERNS, ['naam', 'name']),
-				schemaFilter: self::ORG_SCHEMA_PATTERNS
+				propertyPatterns: array_merge(self::patterns(name: 'organisationProperties'), ['naam', 'name']),
+				schemaFilter: self::patterns(name: 'organisationSchemas')
 			);
 	}//end organisationQuery()
 
@@ -504,7 +456,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 */
 	private function isEmailProperty(int|string $key): bool {
 		$keyLower = strtolower((string)$key);
-		foreach (self::EMAIL_PROPERTY_PATTERNS as $pattern) {
+		foreach (self::patterns(name: 'emailProperties') as $pattern) {
 			if (str_contains($keyLower, $pattern) === true) {
 				return true;
 			}
@@ -563,14 +515,25 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			return null;
 		}
 
+		return self::markedCached(matches: $results);
+	}//end cachedMatches()
+
+	/**
+	 * The matches, each marked as read from the cache.
+	 *
+	 * @param array $matches The decoded matches.
+	 *
+	 * @return array The matches with `cached` set to true.
+	 */
+	private static function markedCached(array $matches): array {
 		return array_map(
 			static function (array $match): array {
 				$match['cached'] = true;
 				return $match;
 			},
-			$results
+			$matches
 		);
-	}//end cachedMatches()
+	}//end markedCached()
 
 	/**
 	 * Store matches under a key for CACHE_TTL seconds, when a cache is available.
@@ -600,24 +563,36 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private function searchResults(string $searchTerm, string $failureMessage): array {
 		$results = [];
 		foreach ($this->mappers->contactPairs() as $pair) {
-			try {
-				$found = $this->objectService->searchObjects(
-					query: ['_search' => $searchTerm, '@self' => $pair],
-					_rbac: true,
-					_multitenancy: true
-				);
-			} catch (\Exception $e) {
-				$this->logger->warning($failureMessage, ['error' => $e->getMessage()]);
-				continue;
-			}
-
-			if (is_array($found) === true) {
-				$results = array_merge($results, array_values($found));
-			}
+			$found   = $this->searchPair(pair: $pair, probe: ['searchTerm' => $searchTerm, 'failureMessage' => $failureMessage]);
+			$results = array_merge($results, $found);
 		}
 
 		return $results;
 	}//end searchResults()
+
+	/**
+	 * The search results of one register and schema; none when the search fails.
+	 *
+	 * @param array                                           $pair  The register and schema to search.
+	 * @param array{searchTerm: string, failureMessage: string} $probe The term to search for and the warning to log on failure.
+	 *
+	 * @return array The results, as a list.
+	 */
+	private function searchPair(array $pair, array $probe): array {
+		try {
+			$query = ['_search' => $probe['searchTerm'], '@self' => $pair];
+			$found = $this->objectService->searchObjects(query: $query, _rbac: true, _multitenancy: true);
+		} catch (\Exception $e) {
+			$this->logger->warning($probe['failureMessage'], ['error' => $e->getMessage()]);
+			return [];
+		}
+
+		if (is_array($found) === true) {
+			return array_values($found);
+		}
+
+		return [];
+	}//end searchPair()
 
 
 	/**
@@ -661,18 +636,43 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 				continue;
 			}
 
-			$confidence = 0.4;
-			if ($matchedParts === count($nameParts)) {
-				$confidence = 0.7;
-			}
-
-			$query = (new ContactMatchQuery(searchTerm: $searchTerm, matchType: 'name'))
-				->withScoring(confidence: $confidence, exactMatch: false);
-			$matches[] = $this->formatter->formatMatch(result: $result, query: $query);
+			$confidence = self::nameConfidence(matchedParts: $matchedParts, totalParts: count($nameParts));
+			$matches[]  = $this->nameMatch(result: $result, scoring: ['searchTerm' => $searchTerm, 'confidence' => $confidence]);
 		}//end foreach
 
 		return $matches;
 	}//end searchAndFilterByName()
+
+	/**
+	 * The confidence of a name match: higher when every name part matched.
+	 *
+	 * @param int $matchedParts The name parts the result matched.
+	 * @param int $totalParts   The name parts searched for.
+	 *
+	 * @return float 0.7 for a full match, else 0.4.
+	 */
+	private static function nameConfidence(int $matchedParts, int $totalParts): float {
+		if ($matchedParts === $totalParts) {
+			return 0.7;
+		}
+
+		return 0.4;
+	}//end nameConfidence()
+
+	/**
+	 * One result formatted as a name match.
+	 *
+	 * @param array                                       $result  The search result.
+	 * @param array{searchTerm: string, confidence: float} $scoring The term searched for and the confidence.
+	 *
+	 * @return array The formatted match.
+	 */
+	private function nameMatch(array $result, array $scoring): array {
+		$query = (new ContactMatchQuery(searchTerm: $scoring['searchTerm'], matchType: 'name'))
+			->withScoring(confidence: $scoring['confidence'], exactMatch: false);
+
+		return $this->formatter->formatMatch(result: $result, query: $query);
+	}//end nameMatch()
 
 	/**
 	 * Count how many name parts appear in name-like properties.
@@ -728,7 +728,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 */
 	private function isNameProperty(int|string $key): bool {
 		$keyLower = strtolower((string)$key);
-		foreach (self::NAME_PROPERTY_PATTERNS as $pattern) {
+		foreach (self::patterns(name: 'nameProperties') as $pattern) {
 			if (str_contains($keyLower, strtolower($pattern)) === true) {
 				return true;
 			}
@@ -736,4 +736,22 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 
 		return false;
 	}//end isNameProperty()
+
+	/**
+	 * One of the pattern lists read from contact-matching-patterns.json.
+	 *
+	 * @param string $name The list: emailProperties, nameProperties, organisationProperties or organisationSchemas.
+	 *
+	 * @return list<string> The patterns.
+	 *
+	 * @spec exclude reader of tables moved out of this class into JSON, no capability of its own
+	 */
+	private static function patterns(string $name): array {
+		if (self::$patternLists === null) {
+			$json = (string) file_get_contents(__DIR__.'/contact-matching-patterns.json');
+			self::$patternLists = json_decode($json, true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$patternLists[$name];
+	}//end patterns()
 }//end class

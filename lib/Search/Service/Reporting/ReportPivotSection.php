@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use Closure;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
@@ -115,14 +116,37 @@ final class ReportPivotSection {
 	 * @param array<int, string>               $fields The row field and the column field.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function cells(array $groups, array $fields): array {
 		$cells = [];
 		foreach ($groups as $group) {
 			$keys = (array)($group['keys'] ?? []);
-			$cells[] = ['row' => (string)($keys[$fields[0]] ?? ''), 'column' => (string)($keys[$fields[1]] ?? ''), 'value' => ($group['value'] ?? 0)];
+			$cells[] = [
+				'row'    => self::keyOf(keys: $keys, field: $fields[0]),
+				'column' => self::keyOf(keys: $keys, field: $fields[1]),
+				'value'  => ($group['value'] ?? 0),
+			];
 		}
 
 		return $cells;
 	}//end cells()
+
+	/**
+	 * A group's key for one field, read the way AggregateReportEnvelope reads it.
+	 *
+	 * A multi-field run keys a metadata field under its column alias
+	 * (`@self.created` under `_created`), a plain field under its own name.
+	 *
+	 * @param array<string, mixed> $keys  The group's keys.
+	 * @param string               $field The field as the section names it.
+	 *
+	 * @return string The key, or '' when the group carries none.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private static function keyOf(array $keys, string $field): string {
+		return (string)($keys[AggregateReportEnvelope::column(field: $field)] ?? ($keys[$field] ?? ''));
+	}//end keyOf()
 }//end class

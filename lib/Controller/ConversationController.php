@@ -25,21 +25,19 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\TitleClaim;
 use DateTime;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
 use OCA\OpenRegister\Controller\Support\ConversationControllerServices;
 use OCA\OpenRegister\Controller\Support\ConversationChange;
 use OCA\OpenRegister\Controller\Support\ConversationFailure;
+use OCA\OpenRegister\Controller\Support\ConversationListing;
+use OCA\OpenRegister\Controller\Support\NewConversationRequest;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
@@ -90,11 +88,18 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	private FeedbackMapperInterface $feedbackMapper;
 
 	/**
-	 * Agent mapper
+	 * Reads the fields of a new conversation from a create request
 	 *
-	 * @var AgentMapperInterface
+	 * @var NewConversationRequest
 	 */
-	private AgentMapperInterface $agentMapper;
+	private NewConversationRequest $newRequest;
+
+	/**
+	 * Lists a user's conversations a page at a time
+	 *
+	 * @var ConversationListing
+	 */
+	private ConversationListing $listing;
 
 	/**
 	 * Organisation service
@@ -102,13 +107,6 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 * @var TenancyInterface
 	 */
 	private TenancyInterface $organisationService;
-
-	/**
-	 * Chat service
-	 *
-	 * @var ChatServiceInterface
-	 */
-	private ChatServiceInterface $chatService;
 
 	/**
 	 * Logger
@@ -136,10 +134,14 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 		$this->conversationMapper = $services->mappers->conversationMapper;
 		$this->messageMapper = $services->mappers->messageMapper;
 		$this->feedbackMapper = $services->mappers->feedbackMapper;
-		$this->agentMapper = $services->mappers->agentMapper;
 		$this->organisationService = $services->domain->organisationService;
-		$this->chatService = $services->domain->chatService;
 		$this->logger = $services->platform->logger;
+		$this->newRequest = new NewConversationRequest(
+			agentMapper: $services->mappers->agentMapper,
+			chatService: $services->domain->chatService,
+			logger: $this->logger
+		);
+		$this->listing = new ConversationListing(conversationMapper: $this->conversationMapper);
 		$this->userId = (string)$userId;
 	}//end __construct()
 
@@ -169,15 +171,13 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 */
 	public function index(): JSONResponse {
 		try {
-			$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
 			$params = $this->request->getParams();
 			$page   = $this->paging(params: $params);
-			if (filter_var($params['_deleted'] ?? false, FILTER_VALIDATE_BOOLEAN) === true) {
-				$list = $this->listDeletedConversations(organisationUuid: $organisationUuid, page: $page);
-				return new JSONResponse(data: $list + $page, statusCode: 200);
-			}
-
-			$list = $this->listActiveConversations(organisationUuid: $organisationUuid, page: $page);
+			$list   = $this->listing->page(
+				scope: new ConversationScope(userId: $this->userId, organisation: $this->organisationService->getActiveOrganisation()?->getUuid()),
+				page: $page,
+				deleted: filter_var($params['_deleted'] ?? false, FILTER_VALIDATE_BOOLEAN) === true
+			);
 			return new JSONResponse(data: $list + $page, statusCode: 200);
 		} catch (\Exception $e) {
 			$this->logFailure(log: 'Failed to list conversations', e: $e);
@@ -199,54 +199,6 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 			'offset' => (int)($params['offset'] ?? $params['_offset'] ?? 0),
 		];
 	}//end paging()
-
-	/**
-	 * One page of the current user's archived (soft-deleted) conversations in an organisation.
-	 *
-	 * @param string|null                   $organisationUuid The active organisation
-	 * @param array{limit: int, offset: int} $page             The page
-	 *
-	 * @return array{results: array, total: int}
-	 */
-	private function listDeletedConversations(?string $organisationUuid, array $page): array {
-		$scope         = new ConversationScope(userId: $this->userId, organisation: $organisationUuid);
-		$conversations = $this->conversationMapper->findDeletedByUser(
-			scope: $scope,
-			page: new ListQuery(limit: $page['limit'], offset: $page['offset'])
-		);
-		$total         = $this->conversationMapper->countDeletedByUser(scope: $scope);
-		return ['results' => $this->serialized(conversations: $conversations), 'total' => $total];
-	}//end listDeletedConversations()
-
-	/**
-	 * One page of the current user's active conversations in an organisation.
-	 *
-	 * @param string|null                   $organisationUuid The active organisation
-	 * @param array{limit: int, offset: int} $page             The page
-	 *
-	 * @return array{results: array, total: int}
-	 */
-	private function listActiveConversations(?string $organisationUuid, array $page): array {
-		$scope         = new ConversationScope(userId: $this->userId, organisation: $organisationUuid);
-		$conversations = $this->conversationMapper->findByUser(
-			scope: $scope,
-			page: new ListQuery(limit: $page['limit'], offset: $page['offset'])
-		);
-		$total         = $this->conversationMapper->countByUser(scope: $scope);
-
-		return ['results' => $this->serialized(conversations: $conversations), 'total' => $total];
-	}//end listActiveConversations()
-
-	/**
-	 * Serialize a list of conversations.
-	 *
-	 * @param array<Entity&ConversationInterface> $conversations The conversations
-	 *
-	 * @return array The serialized conversations
-	 */
-	private function serialized(array $conversations): array {
-		return array_map(fn (Entity&ConversationInterface $conv) => $conv->jsonSerialize(), $conversations);
-	}//end serialized()
 
 	/**
 	 * Get a single conversation (without messages)
@@ -415,16 +367,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
 		try {
-			$data             = $this->request->getParams();
-			$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
-			$conversation     = $this->conversationMapper->start($this->newConversation(data: $data, organisationUuid: $organisationUuid));
-			$this->logger->info(
-				message: '[ConversationController] Conversation created',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $conversation->getUuid(),
-					'userId' => $this->userId, 'organisation' => $organisationUuid]
-			);
-
-			return new JSONResponse(data: $conversation->jsonSerialize(), statusCode: 201);
+			return new JSONResponse(data: $this->started(data: $this->request->getParams())->jsonSerialize(), statusCode: 201);
 		} catch (\Exception $e) {
 			$this->logFailure(log: 'Failed to create conversation', e: $e);
 			return $this->failure(error: 'Failed to create conversation', e: $e);
@@ -432,95 +375,24 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	}//end create()
 
 	/**
-	 * A new conversation owned by the current user in the active
-	 * organisation; the request cannot set either. The mapper mints the
-	 * uuid and timestamps when it inserts it.
-	 *
-	 * @param array<string, mixed> $data             The request parameters
-	 * @param string|null          $organisationUuid The active organisation
-	 *
-	 * @return NewConversation The fields of the conversation, not yet inserted
-	 */
-	private function newConversation(array $data, ?string $organisationUuid): NewConversation {
-		$agentId = $this->requestedAgentId(data: $data);
-		if ($agentId !== null) {
-			// Cast before the default title is asked for: TitleClaim takes an int, and a form post sends "7".
-			$agentId = (int) $agentId;
-		}
-
-		$title = $this->titleFor(data: $data, agentId: $agentId);
-
-		if ($title !== null) {
-			$title = (string) $title;
-		}
-
-		return new NewConversation(
-			userId: $this->userId,
-			agentId: $agentId,
-			title: $title,
-			organisation: $organisationUuid,
-			metadata: $data['metadata'] ?? []
-		);
-	}//end newConversation()
-
-	/**
-	 * The agent of a new conversation: `agentId`, else the id of the agent
-	 * `agentUuid` names, else none.
+	 * Start a conversation for the current user in the active organisation, and log it.
 	 *
 	 * @param array<string, mixed> $data The request parameters
 	 *
-	 * @return mixed The agent id, or null
+	 * @return Entity The stored conversation
 	 */
-	private function requestedAgentId(array $data): mixed {
-		if (($data['agentId'] ?? null) !== null) {
-			return $data['agentId'];
-		}
-
-		if (($data['agentUuid'] ?? null) === null) {
-			return null;
-		}
-
-		return $this->agentIdByUuid(agentUuid: $data['agentUuid']);
-	}//end requestedAgentId()
-
-	/**
-	 * The id of the agent with a UUID; an unknown agent is logged and gives null.
-	 *
-	 * @param mixed $agentUuid The agent UUID
-	 *
-	 * @return int|null The agent id
-	 */
-	private function agentIdByUuid(mixed $agentUuid): ?int {
-		try {
-			return $this->agentMapper->findByUuid($agentUuid)->getId();
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ConversationController] Agent UUID not found',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'agentUuid' => $agentUuid]
-			);
-			return null;
-		}
-	}//end agentIdByUuid()
-
-	/**
-	 * The title of a new conversation: the requested one, else a unique
-	 * default when there is an agent, else none.
-	 *
-	 * @param array<string, mixed> $data    The request parameters
-	 * @param int|null             $agentId The agent id, or null
-	 *
-	 * @return mixed The title, or null
-	 */
-	private function titleFor(array $data, ?int $agentId): mixed {
-		$title = $data['title'] ?? null;
-		if ($title !== null || $agentId === null) {
-			return $title;
-		}
-
-		return $this->chatService->ensureUniqueTitle(
-			claim: new TitleClaim(baseTitle: 'New Conversation', userId: $this->userId, agentId: $agentId)
+	private function started(array $data): Entity {
+		$organisationUuid = $this->organisationService->getActiveOrganisation()?->getUuid();
+		$conversation     = $this->conversationMapper->start(
+			$this->newRequest->conversation(data: $data, userId: $this->userId, organisationUuid: $organisationUuid)
 		);
-	}//end titleFor()
+		$this->logger->info(
+			message: '[ConversationController] Conversation created',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $conversation->getUuid(),
+				'userId' => $this->userId, 'organisation' => $organisationUuid]
+		);
+		return $conversation;
+	}//end started()
 
 	/**
 	 * Update a conversation (e.g., rename)
@@ -820,7 +692,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *
 	 * @return JSONResponse The error answer.
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -860,7 +732,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *
 	 * @return JSONResponse The error response
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(string $error, \Exception $e): JSONResponse {
 		if ($this->exceptionStatus(e: $e) !== null) {

@@ -22,46 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheAdminInterface;
 
 /**
  * The administrative clears and counts of CacheHandler.
  *
  * Callers that need only this role depend on it, not on the whole class.
+ * Its methods live on the Kernel port ObjectCacheAdminInterface, so a caller
+ * outside Core types against the port instead.
  */
-interface ObjectCacheMaintenanceInterface extends ObjectNameCacheInterface {
-
-	/**
-	 * Clear the cache (legacy method - kept for backward compatibility)
-	 *
-	 * @deprecated Use clearAllCaches() instead
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function clearCache(): void;
-
-	/**
-	 * Clear object name caches
-	 *
-	 * Removes all cached object names from both in-memory and distributed caches.
-	 * Called when objects are modified to ensure name consistency.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function clearNameCache(): void;
-
-	/**
-	 * Get the name cache count from distributed cache metadata
-	 *
-	 * Returns the count of names stored in the distributed cache,
-	 * useful for cross-request statistics.
-	 *
-	 * @return int The number of names in distributed cache, or 0 if unavailable
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public function getDistributedNameCacheCount(): int;
+interface ObjectCacheMaintenanceInterface extends ObjectCacheAdminInterface {
 }//end interface

@@ -60,27 +60,37 @@ class Version1Date20260423100000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_audit_trails');
-		$changed = false;
 
 		foreach (['object', 'user_name', 'session'] as $columnName) {
-			if ($table->hasColumn($columnName) === false) {
-				continue;
+			if ($this->relaxNotNull(table: $table, columnName: $columnName) === true) {
+				$output->info("Relaxed NOT NULL on openregister_audit_trails.$columnName");
 			}
-
-			$column = $table->getColumn($columnName);
-			if ($column->getNotnull() === false) {
-				continue;
-			}
-
-			$column->setNotnull(false);
-			$output->info("Relaxed NOT NULL on openregister_audit_trails.$columnName");
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Make one column nullable when it exists and is still NOT NULL.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table      The audit trail table (ITable or Doctrine Table).
+	 * @param string $columnName The column.
+	 *
+	 * @return bool True when the column was changed.
+	 */
+	private function relaxNotNull(object $table, string $columnName): bool {
+		if ($table->hasColumn($columnName) === false) {
+			return false;
+		}
+
+		$column = $table->getColumn($columnName);
+		if ($column->getNotnull() === false) {
+			return false;
+		}
+
+		$column->setNotnull(false);
+		return true;
+	}//end relaxNotNull()
 }//end class

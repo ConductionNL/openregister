@@ -87,13 +87,9 @@ class FlowDryRunController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function dryRun(string $id): JSONResponse {
-		$user = $this->access->currentUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->access->may(user: $user, action: 'flow.update') === false) {
-			return new JSONResponse(['error' => 'You do not have the "flow.update" right.'], Http::STATUS_FORBIDDEN);
+		$refusal = $this->accessRefusal();
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -107,6 +103,24 @@ class FlowDryRunController extends Controller {
 			return new JSONResponse(['error' => 'The dry run could not be completed.'], Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 	}//end dryRun()
+
+	/**
+	 * The 401 for an anonymous caller or the 403 for one without the "flow.update" right, else null.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function accessRefusal(): ?JSONResponse {
+		$user = $this->access->currentUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->access->may(user: $user, action: 'flow.update') === false) {
+			return new JSONResponse(['error' => 'You do not have the "flow.update" right.'], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end accessRefusal()
 
 	/**
 	 * Try the flow with what the body names: an example payload, else an object.

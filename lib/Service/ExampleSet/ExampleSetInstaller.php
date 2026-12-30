@@ -149,10 +149,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$record    = $this->objects->record->read(set: (string) $plan['set']);
 		$ready     = $this->setup->prerequisites->ensure(plan: $plan, record: $record);
 		$run       = new ExampleSetCheckRun(plan: $plan, record: $record);
-		$run->base = $this->withIds(plan: $plan, base: $this->setup->prerequisites->context(plan: $plan, today: $request->today));
-		// Only app config values may quote the run password (configContext()).
-		$run->base['setValues'] = $request->setValues();
-		$run->base['setGroups'] = $this->setup->people->groupsOfSet(plan: $plan, record: $run->record);
+		$run->base = $this->checkBase(request: $request, run: $run);
 		$vouched       = new ExampleSetVouchedAccounts(record: $run->record, adopt: $request->adopt);
 		$run->refusals = array_merge($ready['refusals'], $this->setup->people->refusals(plan: $plan, vouched: $vouched));
 		$run->users    = $this->setup->people->declaredUids(plan: $plan);
@@ -162,6 +159,24 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		return self::checkOutcome(run: $run, registers: $ready['registers']);
 	}//end checked()
+
+	/**
+	 * The context a check's placeholders draw on: the prerequisites' context
+	 * with the plan's ids, the set's values and the set's groups.
+	 *
+	 * @param ExampleSetInstallRequest $request The plan, the adoptable account ids and the install day.
+	 * @param ExampleSetCheckRun       $run     The check run, its record read.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function checkBase(ExampleSetInstallRequest $request, ExampleSetCheckRun $run): array {
+		$plan = $request->plan;
+		$base = $this->withIds(plan: $plan, base: $this->setup->prerequisites->context(plan: $plan, today: $request->today));
+		// Only app config values may quote the run password (configContext()).
+		$base['setValues'] = $request->setValues();
+		$base['setGroups'] = $this->setup->people->groupsOfSet(plan: $plan, record: $run->record);
+		return $base;
+	}//end checkBase()
 
 	/**
 	 * What a check run found: its refusals, what it skipped and checked, and the registers ready for it.
@@ -757,9 +772,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return void
 	 */
 	private function createObject(ExampleSetInstallRun $run, array $object): void {
-		$resolved = $this->resolve(object: $object, scope: new ExampleSetResolveScope(context: $run->objectContext()));
-		if (($resolved['skippable'] ?? false) === true) {
-			$run->report['skipped'][] = $run->fragment['file'].': object "'.$object['key'].'": '.$resolved['refusal'];
+		$resolved = $this->resolvedOrSkipped(run: $run, object: $object);
+		if ($resolved === null) {
 			return;
 		}
 
@@ -773,6 +787,25 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$this->rememberObject(run: $run, object: array_merge($object, ['id' => $made['id']]));
 		$this->recordCreated(run: $run, created: $created);
 	}//end createObject()
+
+	/**
+	 * How a declared object resolves, or null when it may be skipped, in which
+	 * case the report names it as skipped and why.
+	 *
+	 * @param ExampleSetInstallRun $run    The install; its report grows on a skip.
+	 * @param array<string, mixed> $object The declared object.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function resolvedOrSkipped(ExampleSetInstallRun $run, array $object): ?array {
+		$resolved = $this->resolve(object: $object, scope: new ExampleSetResolveScope(context: $run->objectContext()));
+		if (($resolved['skippable'] ?? false) === true) {
+			$run->report['skipped'][] = $run->fragment['file'].': object "'.$object['key'].'": '.$resolved['refusal'];
+			return null;
+		}
+
+		return $resolved;
+	}//end resolvedOrSkipped()
 
 	/**
 	 * Note a written object in the set's record, under its fragment's app and its key.
@@ -800,16 +833,25 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return ['id' => '', 'error' => $declared->resolved['refusal']];
 		}
 
-		return $this->forSetOrganisation(
-			run: $run,
-			write: fn (): array => $this->objects->store->create(
-				register: $declared->object['register'],
-				schema: $declared->object['schema'],
-				data: $declared->resolved['sent'],
-				owner: $declared->resolved['owner']
-			)
-		);
+		return $this->forSetOrganisation(run: $run, write: fn (): array => $this->storeCreated(declared: $declared));
 	}//end writeObject()
+
+	/**
+	 * Create a resolved object in the store, as what it resolved to send and
+	 * the owner it resolved to.
+	 *
+	 * @param ExampleSetResolvedObject $declared The object and how it resolved.
+	 *
+	 * @return array{id: string, error: string} The created id, or '' and why not.
+	 */
+	private function storeCreated(ExampleSetResolvedObject $declared): array {
+		return $this->objects->store->create(
+			register: $declared->object['register'],
+			schema: $declared->object['schema'],
+			data: $declared->resolved['sent'],
+			owner: $declared->resolved['owner']
+		);
+	}//end storeCreated()
 
 	/**
 	 * The organisation a set's objects belong to: the one whose slug is the set's id (Gemeente Zuiddrecht for the
@@ -1437,11 +1479,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array{id: string, reason: string, missing: bool} `missing` is true only when nothing matched.
 	 */
 	private function lookedUp(ExampleSetResolveScope $scope, array $lookup): array {
-		$gaps   = [];
-		$where  = (array) $this->objects->values->fill(
-			value: (array) ($lookup['where'] ?? []),
-			scope: new ExampleSetFillScope(context: $scope->context, gaps: $gaps)
-		);
+		[$where, $gaps] = $this->filledWhere(scope: $scope, lookup: $lookup);
 		$schema = (string) ($lookup['schema'] ?? '');
 		$from   = (string) $lookup['register'];
 		if ($gaps !== []) {
@@ -1454,6 +1492,24 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 
 		return $this->matchedRow(planned: $scope->planned, query: ['register' => $from, 'schema' => $schema, 'where' => $where]);
 	}//end lookedUp()
+
+	/**
+	 * A lookup's `where` with its placeholders filled, and the placeholders
+	 * that could not be filled.
+	 *
+	 * @param ExampleSetResolveScope $scope  The context placeholders draw on.
+	 * @param array<string, mixed>   $lookup The lookup, with its `where`.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<int, string>}
+	 */
+	private function filledWhere(ExampleSetResolveScope $scope, array $lookup): array {
+		$gaps  = [];
+		$where = (array) $this->objects->values->fill(
+			value: (array) ($lookup['where'] ?? []),
+			scope: new ExampleSetFillScope(context: $scope->context, gaps: $gaps)
+		);
+		return [$where, $gaps];
+	}//end filledWhere()
 
 	/**
 	 * The id of the one stored row a filled lookup matches, else of the one object a check declared earlier.
@@ -1679,9 +1735,63 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		$lost = $this->objects->proof->lostPaths(declared: ($run->written[$name] ?? []), stored: $read['row']);
+		$lost = self::notChangedLater(lost: $lost, changed: self::changedPaths(record: $run->record, id: (string) ($held['id'] ?? '')));
 
 		return ['missing' => [], 'lost' => array_map(static fn ($path): string => $type.' '.$name.': '.$path, $lost), 'arrived' => $type];
 	}//end provenObject()
+
+	/**
+	 * The paths that the recorded changes wrote on the object with this id.
+	 *
+	 * A set may create an object and move it on with a change of its own, such as activating a contract that
+	 * its lifecycle creates as a draft. The change's own read-back proves the value it wrote.
+	 *
+	 * @param array<string, mixed> $record The record as written.
+	 * @param string               $id     The object's id; '' matches nothing.
+	 *
+	 * @return array<int, string> Dot paths.
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	private static function changedPaths(array $record, string $id): array {
+		$paths = [];
+		if ($id === '') {
+			return $paths;
+		}
+
+		foreach ((array) ($record['changes'] ?? []) as $entry) {
+			if ((string) ($entry['id'] ?? '') !== $id) {
+				continue;
+			}
+
+			$rows  = array_merge((array) ($entry['set'] ?? []), (array) ($entry['append'] ?? []));
+			$paths = array_merge($paths, array_map(static fn ($row): string => (string) ($row['path'] ?? ''), $rows));
+		}
+
+		return array_values(array_filter(array_unique($paths), static fn (string $path): bool => $path !== ''));
+	}//end changedPaths()
+
+	/**
+	 * The lost paths that no change wrote, at that path or above it.
+	 *
+	 * @param array<int, string> $lost    The declared paths the stored object does not hold.
+	 * @param array<int, string> $changed The paths the changes wrote.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	private static function notChangedLater(array $lost, array $changed): array {
+		$kept = [];
+		foreach ($lost as $path) {
+			$under = array_filter($changed, static fn (string $done): bool => $path === $done || str_starts_with($path, $done.'.'));
+			if ($under === []) {
+				$kept[] = $path;
+			}
+		}
+
+		return $kept;
+	}//end notChangedLater()
 
 	/**
 	 * How a missing object is reported: a read that failed is not "not there", so it names why,
@@ -1799,22 +1909,42 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$refusals = [];
 		foreach (($fragment['appConfig'] ?? []) as $entry) {
 			$where   = $fragment['file'].': app config "'.$entry['key'].'"';
-			$refusal = $this->setup->appConfig->refusal(at: new ExampleSetConfigKey(app: $fragment['app'], key: $entry['key']), generate: $entry['generate']);
-			if ($refusal !== '') {
-				$refusals[] = $where.': '.$refusal;
-				continue;
+			$at      = new ExampleSetConfigKey(app: self::entryApp(fragment: $fragment, entry: $entry), key: $entry['key']);
+			$refusal = $this->setup->appConfig->refusal(at: $at, generate: $entry['generate']);
+			if ($refusal === '') {
+				$refusal = $this->configValueRefusal(entry: $entry, context: $context);
 			}
 
-			$gaps  = [];
-			$scope = new ExampleSetFillScope(context: self::configContext(context: $context), gaps: $gaps);
-			$this->objects->values->fill(value: (string) $entry['value'], scope: $scope);
-			if ($entry['generate'] === false && $gaps !== []) {
-				$refusals[] = $where.': cannot resolve '.implode(', ', array_unique($gaps));
+			if ($refusal !== '') {
+				$refusals[] = $where.': '.$refusal;
 			}
 		}
 
 		return $refusals;
 	}//end checkAppConfig()
+
+	/**
+	 * Why an app config entry's value cannot be written: the placeholders it
+	 * quotes that cannot be filled, unless the value is generated; '' when
+	 * it can.
+	 *
+	 * @param array<string, mixed> $entry   The declared entry.
+	 * @param array<string, mixed> $context The context placeholders draw on.
+	 *
+	 * @return string
+	 */
+	private function configValueRefusal(array $entry, array $context): string {
+		$gaps = [];
+		$this->objects->values->fill(
+			value: (string) $entry['value'],
+			scope: new ExampleSetFillScope(context: self::configContext(context: $context), gaps: $gaps)
+		);
+		if ($entry['generate'] !== false || $gaps === []) {
+			return '';
+		}
+
+		return 'cannot resolve '.implode(', ', array_unique($gaps));
+	}//end configValueRefusal()
 	/**
 	 * Write the app config of one fragment that the record does not hold.
 	 *
@@ -1839,7 +1969,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	private function installConfigEntry(ExampleSetInstallRun $run, array $entry): void {
 		$fragment = $run->fragment;
-		$name     = $fragment['app'].'/'.$entry['key'];
+		$name     = self::entryApp(fragment: $fragment, entry: $entry).'/'.$entry['key'];
 		$run->report['appConfig'][$name] = 'kept';
 		$target = $this->configTarget(run: $run, entry: $entry);
 		if (isset($run->record['appConfig'][$name]) === true) {
@@ -1870,7 +2000,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$gaps  = [];
 		$scope = new ExampleSetFillScope(context: self::configContext(context: $run->context), gaps: $gaps);
 		return new ExampleSetConfigValue(
-			at: new ExampleSetConfigKey(app: $run->fragment['app'], key: $entry['key']),
+			at: new ExampleSetConfigKey(app: self::entryApp(fragment: $run->fragment, entry: $entry), key: $entry['key']),
 			value: (string) $this->objects->values->fill(value: (string) $entry['value'], scope: $scope),
 			type: (string) ($entry['type'] ?? 'string'),
 			kind: ExampleSetConfigValue::kindOf(entry: $entry)
@@ -1955,9 +2085,10 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	private function checkUserPreferences(ExampleSetCheckRun $run, array $context): array {
 		$fragment = $run->fragment;
 		$refusals = [];
-		foreach (($fragment['userPreferences'] ?? []) as $entry) {
+		foreach (self::preferenceEntries(declared: (array) ($fragment['userPreferences'] ?? []), users: $run->users) as $entry) {
 			$filled  = $this->filledPreference(entry: $entry, context: $context);
-			$refusal = $this->filledPreferenceRefusal(run: $run, filled: ($filled + ['key' => $entry['key']]));
+			$filled += ['key' => $entry['key'], 'app' => self::entryApp(fragment: $fragment, entry: $entry)];
+			$refusal = $this->filledPreferenceRefusal(run: $run, filled: $filled);
 			if ($refusal !== '') {
 				$refusals[] = $fragment['file'].': user preference "'.$entry['key'].'": '.$refusal;
 			}
@@ -1981,7 +2112,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		return $this->setup->userPreferences->refusal(
-			preference: new UserPreferenceKey(entry: ['user' => $filled['uid'], 'app' => $run->fragment['app'], 'key' => $filled['key']]),
+			preference: new UserPreferenceKey(entry: ['user' => $filled['uid'], 'app' => $filled['app'], 'key' => $filled['key']]),
 			users: $run->users
 		);
 	}//end filledPreferenceRefusal()
@@ -2006,6 +2137,46 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	}//end filledPreference()
 
 	/**
+	 * The app an app config or preference entry writes: the listed Nextcloud app it names, else the fragment's own.
+	 *
+	 * @param array<string, mixed> $fragment The fragment.
+	 * @param array<string, mixed> $entry    The shaped entry.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	private static function entryApp(array $fragment, array $entry): string {
+		return (string) ($entry['app'] ?? $fragment['app']);
+	}//end entryApp()
+
+	/**
+	 * The declared preferences with each `everyone` entry made into one entry per account of the set.
+	 *
+	 * @param array<int|string, mixed> $declared The shaped preferences.
+	 * @param array<int, string>       $users    The account ids the set creates or adopts.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-a-user-preference-may-be-for-every-account-of-the-set-req-exs-030
+	 */
+	private static function preferenceEntries(array $declared, array $users): array {
+		$entries = [];
+		foreach ($declared as $entry) {
+			if (($entry['everyone'] ?? false) !== true) {
+				$entries[] = $entry;
+				continue;
+			}
+
+			foreach ($users as $uid) {
+				$entries[] = array_merge($entry, ['user' => $uid, 'everyone' => false]);
+			}
+		}
+
+		return $entries;
+	}//end preferenceEntries()
+
+	/**
 	 * Write the user preferences of one fragment that the record does not hold, for the set's own accounts only.
 	 *
 	 * @param ExampleSetInstallRun $run The install: the fragment and the context placeholders draw on; its report and
@@ -2016,7 +2187,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-set-its-own-apps-preferences-for-the-sets-own-accounts-req-exs-024
 	 */
 	private function installUserPreferences(ExampleSetInstallRun $run): void {
-		foreach (($run->fragment['userPreferences'] ?? []) as $entry) {
+		$users = array_map('strval', array_keys($run->record['users']));
+		foreach (self::preferenceEntries(declared: (array) ($run->fragment['userPreferences'] ?? []), users: $users) as $entry) {
 			$this->installPreference(run: $run, entry: $entry);
 		}
 	}//end installUserPreferences()
@@ -2056,7 +2228,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$value = (string) $this->objects->values->fill(value: $entry['value'], scope: new ExampleSetFillScope(context: $run->context, gaps: $gaps));
 
 		return new ExampleSetDeclaredPreference(
-			key: new UserPreferenceKey(entry: ['user' => $uid, 'app' => $run->fragment['app'], 'key' => $entry['key']]),
+			key: new UserPreferenceKey(entry: ['user' => $uid, 'app' => self::entryApp(fragment: $run->fragment, entry: $entry), 'key' => $entry['key']]),
 			value: $value,
 			gaps: $gaps
 		);

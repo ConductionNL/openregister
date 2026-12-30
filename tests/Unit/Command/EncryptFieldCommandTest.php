@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\EncryptFieldCommand;
+use OCA\OpenRegister\Command\EncryptedColumns;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -179,8 +180,7 @@ class EncryptFieldCommandTest extends TestCase {
 
 		return new EncryptFieldCommand(
 			selection: new MagicTableSelection(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper)),
-			fieldEncryptionHandler: $fieldEncryptionHandler,
-			db: $this->buildDb()
+			columns: new EncryptedColumns(encryption: $fieldEncryptionHandler, db: $this->buildDb())
 		);
 	}
 

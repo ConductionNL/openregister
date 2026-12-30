@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
+use OCA\OpenRegister\Command\EncryptedColumns;
+use OCA\OpenRegister\Command\FieldKeyRewrap;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\RotateFieldEncryptionKeyCommand;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -155,9 +157,10 @@ final class RotateFieldEncryptionKeyCommandTest extends TestCase {
 
 		return new RotateFieldEncryptionKeyCommand(
 			selection: new MagicTableSelection(new SchemaCatalog($registers, $schemas, $magic)),
-			keyRing: $this->ring(),
-			encryption: $this->handler(),
-			db: $db
+			rewrap: new FieldKeyRewrap(
+				keyRing: $this->ring(),
+				columns: new EncryptedColumns(encryption: $this->handler(), db: $db)
+			)
 		);
 	}//end command()
 

@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Search;
 
 use OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts::class)]
 class SearchIndexRowCountsBehaviourTest extends TestCase
 {
     public function testNothingAddedReportsAZeroTotal(): void

@@ -26,6 +26,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,17 +37,16 @@ use RuntimeException;
  * English text through OpenRegister's catalogue when the catalogue translates
  * it; otherwise the map's own fallback chain still decides. The auto-derived
  * body goes through the catalogue as well.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\MessageTarget
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 final class RuleMessageRendererCatalogueFallbackTest extends TestCase {
 
 	/**

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\OperationsConsistencyControll
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,15 +44,14 @@ use PHPUnit\Framework\TestCase;
  * 500 that names the probe); the repair endpoints need a `check` slug, refuse
  * a repair with a 422 that names the reason, and pass the acting user to apply.
  *
- * @covers \OCA\OpenRegister\Controller\OperationsConsistencyController
- * @uses \OCA\OpenRegister\Controller\Support\OperationsActingRequest
- * @uses \OCA\OpenRegister\Controller\Support\OperationsConsistencyControllerServices
- * @uses \OCA\OpenRegister\Exception\ConsistencyCheckWouldWriteException
- * @uses \OCA\OpenRegister\Exception\RepairRefusedException
- *
  * @spec openspec/specs/production-observability/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\OperationsConsistencyController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OperationsActingRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OperationsConsistencyControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConsistencyCheckWouldWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RepairRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OperationsConsistencyControllerTest extends TestCase {
 
 	/** @var ConsistencyCheckServiceInterface&MockObject */

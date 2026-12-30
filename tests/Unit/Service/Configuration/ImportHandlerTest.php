@@ -716,7 +716,7 @@ class ImportHandlerTest extends TestCase {
 			'version' => '1.0.0',
 		];
 		// No `components`, so the hash falls back to the whole payload, after the generation of the import's rules.
-		$contentHash = hash('sha256', 'seed-content-3:'.json_encode($data));
+		$contentHash = hash('sha256', 'seed-content-4:'.json_encode($data));
 
 		$this->appConfig->method('getValueString')
 			->willReturnCallback(function (string $app, string $key, string $default = '') use ($contentHash) {
@@ -792,6 +792,57 @@ class ImportHandlerTest extends TestCase {
 		);
 
 	}//end testImportFromJsonProceedsWhenContentHashDiffers()
+
+	/**
+	 * A configuration with the same version and `components` whose seed data gained an object hashes
+	 * differently, so the unchanged-configuration skip does not fire and the seed import runs; a change
+	 * outside both leaves the hash as it was.
+	 */
+	public function testTheDefinitionHashCoversTheSeedData(): void {
+		$before = [
+			'appId'          => 'myapp',
+			'version'        => '1.0.0',
+			'components'     => ['schemas' => []],
+			'x-openregister' => ['seedData' => ['objects' => ['person' => [['name' => 'Ada']]]]],
+		];
+		$after = $before;
+		$after['x-openregister']['seedData']['objects']['person'][] = ['name' => 'Grace'];
+		$elsewhere = $before;
+		$elsewhere['description'] = 'not definitional';
+
+		$hash = new \ReflectionMethod($this->handler, 'computeDefinitionHash');
+
+		$this->assertNotSame($hash->invoke($this->handler, $before), $hash->invoke($this->handler, $after));
+		$this->assertSame($hash->invoke($this->handler, $before), $hash->invoke($this->handler, $elsewhere));
+	}//end testTheDefinitionHashCoversTheSeedData()
+
+	/**
+	 * The same configuration, seed data included, still takes the fast skip and writes nothing.
+	 */
+	public function testImportFromJsonStillSkipsWhenComponentsAndSeedDataAreUnchanged(): void {
+		$configuration = $this->makeConfiguration(1);
+		$data = [
+			'appId'          => 'myapp',
+			'version'        => '1.0.0',
+			'components'     => ['schemas' => []],
+			'x-openregister' => ['seedData' => ['objects' => ['person' => [['name' => 'Ada']]]]],
+		];
+		$hash = hash('sha256', 'seed-content-4:'.json_encode(['components' => $data['components'], 'seedData' => $data['x-openregister']['seedData']]));
+
+		$this->appConfig->method('getValueString')
+			->willReturnCallback(function (string $app, string $key, string $default = '') use ($hash) {
+				return match ($key) {
+					'imported_config_myapp_version' => '1.0.0',
+					'imported_config_myapp_hash'    => $hash,
+					default                         => $default,
+				};
+			});
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$result = $this->handler->importFromJson(data: $data, configuration: $configuration, force: false);
+
+		$this->assertSame([], $result['objects']);
+	}//end testImportFromJsonStillSkipsWhenComponentsAndSeedDataAreUnchanged()
 
 	/**
 	 * importFromJson() processes schemas from components.schemas.

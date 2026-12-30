@@ -56,22 +56,32 @@ class FlowPublishedState {
 	public function shippedUpdateHeld(Flow $flow, FlowVersion $published): bool {
 		$flowId = (string)$flow->getUuid();
 		if ((string)($published->getPublishedBy() ?? '') !== '') {
-			$this->logger->info(
+			return $this->held(
 				message: '[FlowVersionService] Flow "' . $flowId . '" has a version published by '
 					. $published->getPublishedBy() . '; the shipped update stays on the head until a person publishes it.'
 			);
-			return true;
 		}
 
 		if ($flow->getLifecycleStatus() !== FlowVersion::STATUS_PUBLISHED) {
-			$this->logger->info(
+			return $this->held(
 				message: '[FlowVersionService] Flow "' . $flowId . '" has an open draft; the shipped update is not published over it.'
 			);
-			return true;
 		}
 
 		return false;
 	}//end shippedUpdateHeld()
+
+	/**
+	 * Log why a shipped update is held back.
+	 *
+	 * @param string $message Why.
+	 *
+	 * @return true Always: the update is held.
+	 */
+	private function held(string $message): bool {
+		$this->logger->info(message: $message);
+		return true;
+	}//end held()
 
 	/**
 	 * The stored graph of a published version, or null when it cannot be read.

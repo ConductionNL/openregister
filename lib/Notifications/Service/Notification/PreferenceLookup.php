@@ -64,18 +64,29 @@ final class PreferenceLookup {
 	public function applyLayer(array $base, array $found): array {
 		$value = $found['value'];
 		$enabled = (bool)($value['enabled'] ?? $base['enabled']);
-		$channels = $base['channels'];
-		if (isset($value['channels']) === true && is_array($value['channels']) === true) {
-			$channels = array_values(
-				array_intersect($value['channels'], ($this->allowedChannels ?? $value['channels']))
-			);
-		}
-
 		return [
 			'enabled' => $enabled,
-			'channels' => $channels,
+			'channels' => $this->channelsOf(value: $value, fallback: $base['channels']),
 			'source' => $found['layer'],
 			'scope' => $found['scope'],
 		];
 	}//end applyLayer()
+
+	/**
+	 * The channels a layer's value sets, limited to the allowed ones; the fallback when it sets none.
+	 *
+	 * @param array<string, mixed> $value The layer's stored value.
+	 * @param array<int, string>|null $fallback The channels before this layer.
+	 *
+	 * @return array<int, string>|null
+	 */
+	private function channelsOf(array $value, ?array $fallback): ?array {
+		if (isset($value['channels']) === true && is_array($value['channels']) === true) {
+			return array_values(
+				array_intersect($value['channels'], ($this->allowedChannels ?? $value['channels']))
+			);
+		}
+
+		return $fallback;
+	}//end channelsOf()
 }//end class

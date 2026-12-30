@@ -1,0 +1,13 @@
+{
+    "uuid": "string",
+    "statusCode": "integer",
+    "statusMessage": "string",
+    "request": "json",
+    "response": "json",
+    "endpointId": "integer",
+    "userId": "string",
+    "sessionId": "string",
+    "expires": "datetime",
+    "created": "datetime",
+    "size": "integer"
+}

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\Flow\RegistryStepDispatcher;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
@@ -89,52 +91,52 @@ class UnresolvableNodeSubject {
 	public $marking = [];
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @covers \OCA\OpenRegister\Service\Flow\FlowEngine
- * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowExitChoice
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemPlacement
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeExits
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuard
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutput
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\ItemFiring
- * @uses \OCA\OpenRegister\Service\Flow\ItemSeed
- * @uses \OCA\OpenRegister\Service\Flow\LoweredFlow
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\Service\Flow\StepDispatch
- * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeInvoker
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
- * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailure
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\RegistryStepDispatcher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EdgeArrival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeExits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\StepDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepFailure::class)]
 class FlowUnresolvableNodeTypeTest extends TestCase {
 
 	private CountingStepNode $node;

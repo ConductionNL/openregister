@@ -31,7 +31,7 @@ use OCP\IDBConnection;
  * A numeric object id repeats across magic tables, so it cannot name one object's chunks; the uuid can.
  * File chunks keep using ChunkMapper's source-id methods.
  *
- * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
  */
 class ObjectChunks {
 

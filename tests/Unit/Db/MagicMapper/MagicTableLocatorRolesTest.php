@@ -53,10 +53,10 @@ final class MagicTableLocatorRolesTest extends TestCase {
 		$this->assertContains(MagicTableLocatorInterface::class, class_implements(MagicMapper::class));
 	}
 
-	public function testTheLocatorKeepsItsTwelveMethods(): void {
+	public function testTheLocatorKeepsItsThirteenMethods(): void {
 		$names = array_map(static fn ($method) => $method->getName(), (new ReflectionClass(MagicTableLocatorInterface::class))->getMethods());
 
-		$this->assertCount(12, array_unique($names));
+		$this->assertCount(13, array_unique($names));
 	}
 
 	public function testTheTwoNewRolesShareNoMethod(): void {
@@ -64,7 +64,7 @@ final class MagicTableLocatorRolesTest extends TestCase {
 		$mapping  = array_map(static fn ($method) => $method->getName(), (new ReflectionClass(MagicTableMappingInterface::class))->getMethods());
 
 		$this->assertCount(7, $presence);
-		$this->assertCount(5, $mapping);
+		$this->assertCount(6, $mapping);
 		$this->assertSame([], array_intersect($presence, $mapping));
 	}
 }

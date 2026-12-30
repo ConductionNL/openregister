@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Decision;
 
 use OCA\OpenRegister\Db\Decision;
-use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent;
 use OCP\IGroupManager;
@@ -93,7 +92,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	/**
 	 * The relation as the caller may see it.
 	 *
-	 * @param EntityRelation       $relation   The relation.
+	 * @param EntityRelationInterface       $relation   The relation.
 	 * @param string               $userId     The caller ('' for nobody signed in).
 	 * @param array<string, mixed> $serialised The serialisation to mask; the relation's own when omitted.
 	 *
@@ -102,7 +101,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	#[\Override]
-	public function present(EntityRelation $relation, string $userId, ?array $serialised=null): array {
+	public function present(EntityRelationInterface $relation, string $userId, ?array $serialised=null): array {
 		$data = ($serialised ?? $relation->jsonSerialize());
 		if ($this->isHidden(relation: $relation, userId: $userId) === false) {
 			return $data;
@@ -145,8 +144,6 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 		$presented = [];
 		foreach ($relations as $relation) {
 			// The relation store's one implementation hands out the stored rows.
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- PHPStan only reads @var from a /** */ block.
-			/** @var EntityRelation $relation */
 			$presented[] = $this->present(relation: $relation, userId: $userId);
 		}
 
@@ -161,14 +158,14 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 * and the app that owns the subject does not show it to them (REQ-DEC-003).
 	 * A decision whose record is gone is hidden too: its taker is unknown.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 * @param string         $userId   The caller.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function isHidden(EntityRelation $relation, string $userId): bool {
+	public function isHidden(EntityRelationInterface $relation, string $userId): bool {
 		$resolved = $this->hidingResolution(relation: $relation);
 		if ($resolved === null) {
 			return false;
@@ -187,11 +184,11 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	/**
 	 * The resolved policy of a relation's decision when that policy hides it from others; null otherwise.
 	 *
-	 * @param EntityRelation $relation The relation.
+	 * @param EntityRelationInterface $relation The relation.
 	 *
 	 * @return array{policy: ReviewPolicy, subject: array<string, mixed>}|null Null for no decision, or a policy that does not hide.
 	 */
-	private function hidingResolution(EntityRelation $relation): ?array {
+	private function hidingResolution(EntityRelationInterface $relation): ?array {
 		$decisionUuid = (string)($relation->getDecisionUuid() ?? '');
 		if ($decisionUuid === '') {
 			return null;
@@ -238,12 +235,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 * @return bool True when a listener allowed it.
 	 */
 	private function shownByEvent(?Decision $decision, DecisionQuestion $question): bool {
-		$event = new DecisionVisibilityRequestedEvent(
-			decision: $decision,
-			actorId: $question->actorId,
-			policy: $question->policy,
-			subject: $question->subject
-		);
+		$event = self::visibilityQuestion(decision: $decision, question: $question);
 
 		try {
 			$this->platform->eventDispatcher->dispatchTyped($event);
@@ -257,6 +249,23 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 
 		return $event->isAllowed();
 	}//end shownByEvent()
+
+	/**
+	 * The event that asks the subject's app whether the caller may see the decision.
+	 *
+	 * @param Decision|null    $decision The hidden decision.
+	 * @param DecisionQuestion $question The caller, the policy and what the decision is on.
+	 *
+	 * @return DecisionVisibilityRequestedEvent The question, not yet answered.
+	 */
+	private static function visibilityQuestion(?Decision $decision, DecisionQuestion $question): DecisionVisibilityRequestedEvent {
+		return new DecisionVisibilityRequestedEvent(
+			decision: $decision,
+			actorId: $question->actorId,
+			policy: $question->policy,
+			subject: $question->subject
+		);
+	}//end visibilityQuestion()
 
 	/**
 	 * Whether the caller is an administrator or in one of the policy's supervisor groups.
