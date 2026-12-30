@@ -65,6 +65,7 @@ use RuntimeException;
  * IntegrationWiring.
  *
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
@@ -548,6 +549,10 @@ class IntegrationWiringTest extends TestCase {
 	 */
 	public function testTheRegistrarHandsOutTheWiringMap(): void {
 		$this->assertSame(expected: IntegrationWiring::bindings(), actual: \OCA\OpenRegister\Service\Integration\IntegrationRegistrar::bindings());
-		$this->assertCount(expectedCount: 107, haystack: IntegrationWiring::bindings());
+		$this->assertCount(expectedCount: 108, haystack: IntegrationWiring::bindings());
+		$this->assertSame(
+			expected: \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			actual: IntegrationWiring::bindings()[\OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class]
+		);
 	}//end testTheRegistrarHandsOutTheWiringMap()
 }//end class

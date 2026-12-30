@@ -19,14 +19,14 @@ use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolverInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
 final class PrincipalResolverRegistrationListenerTest extends TestCase {
 
 	private PrincipalResolverRegistry $registry;

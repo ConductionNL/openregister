@@ -1,0 +1,26 @@
+{
+  "change": "orphan-auth-deferred-validator",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 18749,
+  "feature_branch": "feature/18749/orphan-auth-spec-drift",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Write the spec delta for the deferred-validator scenario",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Link or add the tests",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Archive the change and sync the spec",
+      "status": "done"
+    }
+  ]
+}

@@ -86,13 +86,13 @@ class PhotoLinkService implements PhotoLinkServiceInterface {
 	 * @param PhotoLinkMapperInterface $photoLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Photos classes.
 	 * @param IURLGenerator $urlGenerator URL generator for deep links / thumbnails.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly PhotoLinkMapperInterface $photoLinkMapper,
 		ContainerInterface $container,
 		IURLGenerator $urlGenerator,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->albums = new PhotoAlbumReader(container: $container, urlGenerator: $urlGenerator, runtime: $runtime);
 	}//end __construct()

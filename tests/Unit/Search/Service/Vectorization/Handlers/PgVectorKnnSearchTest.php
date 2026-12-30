@@ -31,16 +31,16 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement::class)]
 class PgVectorKnnSearchTest extends TestCase {
 
 	/** @var IDBConnection&MockObject */
