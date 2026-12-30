@@ -182,7 +182,7 @@ class MagicMapperLiveRowWriteTest extends TestCase {
 	 * @return void
 	 */
 	private function liveOnly(MagicMapper $mapper, HookStoppedException $refusal): void {
-		(new ReflectionProperty(MagicMapper::class, 'liveRowOnlyWrites'))->setValue($mapper, [self::UUID => $refusal]);
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'liveRowOnlyWrites'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), [self::UUID => $refusal]);
 	}//end liveOnly()
 
 	/**

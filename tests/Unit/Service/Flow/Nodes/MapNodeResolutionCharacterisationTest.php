@@ -28,6 +28,7 @@ use RuntimeException;
 use Throwable;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]

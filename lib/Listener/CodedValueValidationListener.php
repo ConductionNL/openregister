@@ -143,7 +143,7 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
 	#[\Override]
-	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
+	public function check(array $object, Schema $schema, ObjectEntity|null $existing): array {
 		try {
 			$refusal = $this->refusalFor(data: $object, schema: $schema);
 		} catch (Throwable $failure) {
@@ -155,6 +155,17 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 			return [];
 		}
 
+		return self::violationsOf(refusal: $refusal);
+	}//end check()
+
+	/**
+	 * The refusal's errors as violations, each with the rule that refused it.
+	 *
+	 * @param array{code: string, errors: array<string, string>} $refusal The refusal.
+	 *
+	 * @return list<array{property: string, message: string, rule: string}>
+	 */
+	private static function violationsOf(array $refusal): array {
 		$rule = 'coded-value';
 		if ($refusal['code'] === self::ERROR_CODE_SHAPE) {
 			$rule = 'concept-shape';
@@ -166,7 +177,7 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 		}
 
 		return $violations;
-	}//end check()
+	}//end violationsOf()
 
 	/**
 	 * The refusal of a written object, or null when it may be saved.

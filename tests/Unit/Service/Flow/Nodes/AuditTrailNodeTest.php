@@ -59,6 +59,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase::class)]
 class AuditTrailNodeTest extends TestCase {

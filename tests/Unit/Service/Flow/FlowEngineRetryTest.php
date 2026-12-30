@@ -36,6 +36,7 @@ use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 /**
  * Holds the marking across walks, as the run row does.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RetrySubject {
 	public array $marking = [];
 }//end class
@@ -76,6 +77,7 @@ class FlakyDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
@@ -92,11 +94,11 @@ class FlakyDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowEngineRetryTest extends TestCase {
 	private FlowEngine $engine;
 	private RetrySubject $subject;

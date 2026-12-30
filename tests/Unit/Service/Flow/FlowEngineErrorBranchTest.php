@@ -35,6 +35,7 @@ use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 /**
  * Holds the marking for one walk.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ErrorBranchSubject {
 	public array $marking = [];
 }//end class
@@ -108,6 +109,7 @@ class ErrorBranchDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemPlacement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
@@ -123,11 +125,11 @@ class ErrorBranchDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenWithdrawal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowEngineErrorBranchTest extends TestCase {
 
 	private static function flow(string $onError='branch', bool $errorEdge=true): array {

@@ -57,19 +57,15 @@ final class LifecycleEdgeList {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function read(array $definition, array $edges): array {
-		$keys = $this->keyNames(declared: ($edges['keys'] ?? []));
-		$defaults = ($edges['defaults'] ?? []);
-		if (is_array($defaults) === false) {
-			$defaults = [];
-		}
+		$shape = $this->shapeOf(edges: $edges);
 
 		$list = $this->decodedList(value: ($definition[(string)($edges['list'] ?? '')] ?? null));
 
 		$transitions = [];
 		$skipped = [];
 		foreach ($list as $position => $edge) {
-			$transition = $this->transitionOf(edge: $edge, keys: $keys, defaults: $defaults);
-			$id = $this->idOf(edge: $edge, key: $keys['id'], position: $position);
+			$transition = $this->transitionOf(edge: $edge, shape: $shape);
+			$id = $shape->idOf(edge: $edge, position: $position);
 			if ($transition === null || isset($transitions[$id]) === true) {
 				$skipped[] = $position;
 				continue;
@@ -80,6 +76,22 @@ final class LifecycleEdgeList {
 
 		return ['transitions' => $transitions, 'skipped' => $skipped];
 	}//end read()
+
+	/**
+	 * The key names and defaults the `edges` block declares.
+	 *
+	 * @param array<string, mixed> $edges The `edges` block.
+	 *
+	 * @return LifecycleEdgeShape
+	 */
+	private function shapeOf(array $edges): LifecycleEdgeShape {
+		$defaults = ($edges['defaults'] ?? []);
+		if (is_array($defaults) === false) {
+			$defaults = [];
+		}
+
+		return new LifecycleEdgeShape(keys: $this->keyNames(declared: ($edges['keys'] ?? [])), defaults: $defaults);
+	}//end shapeOf()
 
 	/**
 	 * The edge key names, the declared ones over the defaults.
@@ -125,53 +137,27 @@ final class LifecycleEdgeList {
 	/**
 	 * One edge in the static transition shape, null when it cannot be read.
 	 *
-	 * @param mixed                 $edge     The edge.
-	 * @param array<string, string> $keys     Edge key to property name.
-	 * @param array<string, mixed>  $defaults Values for edge keys the edge does not set (`edges.defaults`).
+	 * @param mixed              $edge  The edge.
+	 * @param LifecycleEdgeShape $shape The definition's key names and defaults.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function transitionOf(mixed $edge, array $keys, array $defaults): ?array {
+	private function transitionOf(mixed $edge, LifecycleEdgeShape $shape): ?array {
 		if (is_array($edge) === false) {
 			return null;
 		}
 
-		$from = ($edge[$keys['from']] ?? null);
-		$to = ($edge[$keys['to']] ?? null);
+		$from = $shape->valueOf(edge: $edge, key: 'from');
+		$to = $shape->valueOf(edge: $edge, key: 'to');
 		if ($this->isEndpoint(value: $from, allowList: true) === false || $this->isEndpoint(value: $to, allowList: false) === false) {
 			return null;
 		}
 
 		return array_merge(
 			['from' => $from, 'to' => $to],
-			$this->optionsOf(edge: $edge, keys: $keys, defaults: $defaults)
+			$shape->optionsOf(edge: $edge)
 		);
 	}//end transitionOf()
-
-	/**
-	 * The defaultable keys of an edge: its own value, else the `edges.defaults` value, else absent.
-	 *
-	 * @param array<string, mixed>  $edge     The edge.
-	 * @param array<string, string> $keys     Edge key to property name.
-	 * @param array<string, mixed>  $defaults Values for edge keys the edge does not set.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function optionsOf(array $edge, array $keys, array $defaults): array {
-		$options = [];
-		foreach (LifecycleEdgesOptionsCheck::DEFAULTABLE_KEYS as $key) {
-			if (isset($edge[$keys[$key]]) === true) {
-				$options[$key] = $edge[$keys[$key]];
-				continue;
-			}
-
-			if (isset($defaults[$key]) === true) {
-				$options[$key] = $defaults[$key];
-			}
-		}
-
-		return $options;
-	}//end optionsOf()
 
 	/**
 	 * Whether a value is a usable endpoint: a non-empty string, or for `from` a non-empty list of them.
@@ -219,26 +205,4 @@ final class LifecycleEdgeList {
 	private static function isNonEmptyString(mixed $value): bool {
 		return is_string($value) === true && $value !== '';
 	}//end isNonEmptyString()
-
-	/**
-	 * The action name of an edge: its id, or `edge-<position>`.
-	 *
-	 * @param mixed  $edge     The edge.
-	 * @param string $key      The id property name.
-	 * @param int    $position The edge's zero-based position.
-	 *
-	 * @return string
-	 */
-	private function idOf(mixed $edge, string $key, int $position): string {
-		$id = null;
-		if (is_array($edge) === true) {
-			$id = ($edge[$key] ?? null);
-		}
-
-		if ((is_string($id) === true && $id !== '') || is_int($id) === true) {
-			return (string)$id;
-		}
-
-		return 'edge-'.$position;
-	}//end idOf()
 }//end class

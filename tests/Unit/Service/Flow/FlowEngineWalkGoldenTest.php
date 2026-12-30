@@ -55,8 +55,8 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\FlowTaskMootness;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -128,6 +128,7 @@ class GoldenWalkLogger extends AbstractLogger {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamHop::class)]

@@ -54,6 +54,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]

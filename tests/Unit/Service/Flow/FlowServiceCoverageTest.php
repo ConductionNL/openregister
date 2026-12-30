@@ -59,7 +59,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidator::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
 final class FlowServiceCoverageTest extends TestCase {

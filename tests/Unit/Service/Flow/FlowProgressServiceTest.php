@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressTaskReads::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
@@ -147,9 +149,9 @@ class FlowProgressServiceTest extends TestCase {
 			}
 		);
 		$this->runs->method('countByStatusInWindow')->willReturnCallback(
-			function (array $flowIds, string $organisation): array {
+			function (array $flowIds, FlowRunWindow $window): array {
 				$this->assertSame(['flow-1'], $flowIds);
-				$this->assertSame('org-a', $organisation);
+				$this->assertSame('org-a', $window->organisation);
 				return [];
 			}
 		);

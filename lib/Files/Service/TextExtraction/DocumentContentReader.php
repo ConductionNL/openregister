@@ -107,16 +107,14 @@ class DocumentContentReader {
 	 * A table's rows, each a list of cell texts, as written (a cell's lines are joined by a newline),
 	 * and the pictures found in its cells.
 	 *
-	 * @param DOMElement $table A `w:tbl` element.
-	 * @param Relationships $relationships The document part's relationships.
-	 * @param int $depth How deeply the table is nested.
+	 * @param DOMElement   $table A `w:tbl` element.
+	 * @param BlockReadRun $run   The read: the document part's relationships and how deeply the table is nested.
 	 *
 	 * @return TableContent The rows and the pictures.
 	 *
 	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-tables-come-back-as-rows-of-cell-text-req-docx-005
 	 */
-	public function table(DOMElement $table, array $relationships, int $depth): TableContent {
-		$run = new BlockReadRun(relationships: $relationships, depth: $depth);
+	public function table(DOMElement $table, BlockReadRun $run): TableContent {
 		$rows = $this->rowsOf(run: $run, table: $table);
 
 		return new TableContent(rows: $rows, images: $run->images);

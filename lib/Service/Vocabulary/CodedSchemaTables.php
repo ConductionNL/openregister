@@ -40,17 +40,23 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 final class CodedSchemaTables {
 
 	/**
+	 * Reads a schema's coded declarations. Stateless, so this class builds it itself.
+	 *
+	 * @var CodedPropertyDeclarationFactory
+	 */
+	public readonly CodedPropertyDeclarationFactory $declarations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface           $schemas      Finds and lists schemas.
-	 * @param CodedPropertyDeclarationFactory $declarations Reads a schema's coded declarations.
 	 * @param MagicMapperInterface            $objects      Counts the objects in a schema's table.
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemas,
-		public readonly CodedPropertyDeclarationFactory $declarations,
 		public readonly MagicMapperInterface $objects,
 	) {
+		$this->declarations = new CodedPropertyDeclarationFactory();
 
 	}//end __construct()
 }//end class

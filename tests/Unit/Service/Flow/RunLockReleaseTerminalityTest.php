@@ -61,7 +61,7 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkParts;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Tests\Unit\Db\FluentQueryBuilderTrait;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -77,6 +77,7 @@ use stdClass;
  * A mapper that reads its locked row from memory and writes through the real
  * `update()` — the dispatch predicate under test.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class InMemoryFlowRunMapper extends FlowRunMapper {
 
 	/**
@@ -178,6 +179,7 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamHop::class)]
@@ -189,6 +191,7 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeDeclarations::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\LoweredFlow::class)]
@@ -220,7 +223,6 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepFailure::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RunLockReleaseTerminalityTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -276,7 +278,7 @@ class RunLockReleaseTerminalityTest extends TestCase {
 
 		// The listener, wired to the dispatcher exactly as Application.php
 		// wires it, over a registry that records what it was asked to release.
-		$registry = $this->createMock(ObjectWriterInterface::class);
+		$registry = $this->createMock(ObjectRunLocksInterface::class);
 		$registry->method('releaseRunLocks')->willReturnCallback(function (string $runUuid): int {
 			$this->released[] = $runUuid;
 			return 1;

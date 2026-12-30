@@ -191,7 +191,6 @@ final class ConceptSchemeBySlugTest extends TestCase {
 			self::access($this->repository()),
 			new CodedSchemaTables(
 				$this->createMock(SchemaMapperInterface::class),
-				new CodedPropertyDeclarationFactory(),
 				$this->createMock(MagicMapperInterface::class)
 			)
 		);

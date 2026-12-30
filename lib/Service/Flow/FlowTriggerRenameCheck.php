@@ -120,13 +120,27 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 	private static function renamesOf(SchemaChangeSet $changeSet): array {
 		$renames = [];
 		foreach ($changeSet->getChanges() as $change) {
-			if (($change['kind'] ?? null) === 'renamed' && is_string($change['old'] ?? null) === true && is_string($change['new'] ?? null) === true) {
+			if (self::isRename(change: $change) === true) {
 				$renames[$change['old']] = $change['new'];
 			}
 		}
 
 		return $renames;
 	}//end renamesOf()
+
+	/**
+	 * Whether a schema change is a rename with both a string old and a string new name.
+	 *
+	 * @param mixed $change One change of the set.
+	 *
+	 * @return bool
+	 */
+	private static function isRename(mixed $change): bool {
+		return is_array($change) === true
+			&& ($change['kind'] ?? null) === 'renamed'
+			&& is_string($change['old'] ?? null) === true
+			&& is_string($change['new'] ?? null) === true;
+	}//end isRename()
 
 	/**
 	 * The uuid of every flow, page by page; an unreadable page ends the list.
