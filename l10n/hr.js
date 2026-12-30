@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Površina",
     "Floor area in square meters" : "Površina u kvadratnim metrima",
     "Flow" : "Tok",
+    "Flow run history" : "Povijest izvršavanja tokova",
     "Flow settings updated" : "Postavke toka ažurirane",
     "Flow steps" : "Koraci toka",
     "Flows" : "Tokovi",

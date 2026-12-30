@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Sipërfaqja",
     "Floor area in square meters" : "Sipërfaqja në metra katrorë",
     "Flow" : "Rrjedhë",
+    "Flow run history" : "Historiku i ekzekutimeve të rrjedhave",
     "Flow settings updated" : "Cilësimet e rrjedhës u përditësuan",
     "Flow steps" : "Hapat e rrjedhës",
     "Flows" : "Rrjedhat",

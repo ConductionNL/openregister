@@ -30,6 +30,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
 use OCA\OpenRegister\BackgroundJob\BulkJobRunner;
+use OCA\OpenRegister\BackgroundJob\FlowCalendarWorker;
+use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
+use OCA\OpenRegister\BackgroundJob\FlowScheduleWorker;
+use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
+use OCA\OpenRegister\BackgroundJob\RecordsFlowRuns;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
@@ -209,6 +214,30 @@ final class OperationsConsoleServiceTest extends TestCase {
 			array_column($jobs['unobserved'], 'name'),
 			'An unobserved job is named rather than left out, so an empty failure list cannot be read as a healthy one.'
 		);
+	}
+
+	public function testAFlowWorkerIsObservedThroughTheFlowRunHistory(): void {
+		$this->jobList = $this->createMock(IJobList::class);
+		$this->jobList->method('getJobsIterator')->willReturn(
+			[
+				$this->realJob(FlowScheduleWorker::class),
+				$this->realJob(NotificationQueueFlushJob::class),
+			]
+		);
+
+		$jobs = $this->service()->jobs();
+		$rows = array_column($jobs['registered'], null, 'name');
+
+		$this->assertTrue($rows['FlowScheduleWorker']['observed'], 'Its work is recorded as flow runs.');
+		$this->assertSame('flow-runs', $rows['FlowScheduleWorker']['history']);
+		$this->assertNull($rows['NotificationQueueFlushJob']['history']);
+		$this->assertSame(['NotificationQueueFlushJob'], array_column($jobs['unobserved'], 'name'));
+	}
+
+	public function testEveryFlowWorkerPointsAtTheFlowRunHistory(): void {
+		foreach ([FlowRunWorker::class, FlowScheduleWorker::class, FlowTimerWorker::class, FlowCalendarWorker::class] as $class) {
+			$this->assertTrue(is_subclass_of($class, RecordsFlowRuns::class), $class . ' records its work as flow runs.');
+		}
 	}
 
 	public function testTheNotificationPaneCountsEveryUndeliveredOutcomeAndTheEventsWithNoWords(): void {

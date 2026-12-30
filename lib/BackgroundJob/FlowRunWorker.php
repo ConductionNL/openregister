@@ -64,7 +64,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The pass owns recovery for runs, claims and
  * streams alike; each mapper is one table the reaper has to read.
  */
-class FlowRunWorker extends TimedJob {
+class FlowRunWorker extends TimedJob implements RecordsFlowRuns {
 
 	/**
 	 * How many runs one pass may claim, per category.

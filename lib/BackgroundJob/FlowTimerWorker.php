@@ -43,7 +43,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface
  * is PHP's own conversion of the job clock.
  */
-class FlowTimerWorker extends TimedJob {
+class FlowTimerWorker extends TimedJob implements RecordsFlowRuns {
 
 	/**
 	 * The sweep interval, matching FlowScheduleWorker. A business timer's

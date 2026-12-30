@@ -38,7 +38,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
-class FlowCalendarWorker extends TimedJob {
+class FlowCalendarWorker extends TimedJob implements RecordsFlowRuns {
 
 	/**
 	 * Constructor.

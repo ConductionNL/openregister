@@ -49,6 +49,7 @@ namespace OCA\OpenRegister\Service;
 
 use DateInterval;
 use DateTime;
+use OCA\OpenRegister\BackgroundJob\RecordsFlowRuns;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCP\BackgroundJob\IJob;
@@ -486,6 +487,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'queued' => 1,
 			'lastRun' => $job->getLastRun(),
 			'observed' => $this->isObserved(class: $class),
+			'history' => $this->historyOf(class: $class),
 		];
 	}//end inventoryRow()
 
@@ -513,8 +515,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			return true;
 		}
 
-		return is_subclass_of($class, RecordsItsRuns::class);
+		return is_subclass_of($class, RecordsItsRuns::class) || $this->historyOf(class: $class) !== null;
 	}//end isObserved()
+
+	/**
+	 * Where a job's runs are kept when not in the job run log: `flow-runs` for
+	 * a job whose work is recorded as flow runs, else null.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return string|null The history.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function historyOf(string $class): ?string {
+		if (is_subclass_of($class, RecordsFlowRuns::class) === true) {
+			return 'flow-runs';
+		}
+
+		return null;
+	}//end historyOf()
 
 	/**
 	 * One page of the instance's job list, or none when it cannot be read.

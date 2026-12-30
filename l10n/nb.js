@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Bruksareal",
     "Floor area in square meters" : "Areal i kvadratmeter",
     "Flow" : "Flyt",
+    "Flow run history" : "Kjørehistorikk for flyter",
     "Flow settings updated" : "Flytinnstillinger oppdatert",
     "Flow steps" : "Flyttrinn",
     "Flows" : "Flyter",

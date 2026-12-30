@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Plotas",
     "Floor area in square meters" : "Plotas kvadratiniais metrais",
     "Flow" : "Srautas",
+    "Flow run history" : "Srautų vykdymų istorija",
     "Flow settings updated" : "Srauto nustatymai atnaujinti",
     "Flow steps" : "Srauto žingsniai",
     "Flows" : "Srautai",

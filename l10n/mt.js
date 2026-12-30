@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Erja tal-art",
     "Floor area in square meters" : "Erja f'metri kwadri",
     "Flow" : "Fluss",
+    "Flow run history" : "Storja tal-eżekuzzjonijiet tal-flussi",
     "Flow settings updated" : "L-issettjar tal-fluss ġie aġġornat",
     "Flow steps" : "Passi tal-fluss",
     "Flows" : "Flussi",

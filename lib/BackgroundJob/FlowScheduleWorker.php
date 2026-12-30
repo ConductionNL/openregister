@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Fires the scheduled flows that are due, once per interval.
  */
-class FlowScheduleWorker extends TimedJob {
+class FlowScheduleWorker extends TimedJob implements RecordsFlowRuns {
 	/**
 	 * Logger, taken from the JobRuntime.
 	 *
