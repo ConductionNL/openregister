@@ -1792,3 +1792,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T09:11:26Z cc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16984,ConductionNL/openregister#21996
 2026-12-30T09:16:54Z cc-6 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:23:29Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
