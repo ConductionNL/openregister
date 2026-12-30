@@ -281,6 +281,25 @@ class PlaceholderGroundTest extends TestCase {
 		return $this->written['brief_anonymized.txt'];
 	}//end anonymiseText()
 
+	/**
+	 * A payload entry that carries a `bases` field is replaced as if it did not: grounds come from the stored relations only.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-existing-anonymise-call-ignores-extra-fields-on-payload-entries
+	 *
+	 * @return void
+	 */
+	public function testAPayloadEntryWithABasesFieldChangesNothing(): void {
+		$entities = array_map(
+			static fn (array $entity): array => ($entity + ['bases' => ['9.9.9z']]),
+			self::entities()
+		);
+		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: null), self::row(value: 'NL91ABNA0417164300', bases: null)]);
+
+		$handler->anonymize(request: new DocumentAnonymisationRequest(node: $this->node(name: 'brief.txt', content: self::SENTENCE, mime: 'text/plain'), entities: $entities));
+
+		$this->assertSame('Brief aan [PERSOON: 1] over rekening [IBAN: 2].', $this->written['brief_anonymized.txt']);
+	}//end testAPayloadEntryWithABasesFieldChangesNothing()
+
 	public function testAGroundIsPrintedInThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: ['5.1.2e']), self::row(value: 'Maria Bakker', bases: ['5.1.2e', '5.1.1d'])]);
 
