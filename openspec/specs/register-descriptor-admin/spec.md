@@ -250,3 +250,4 @@ A flow saved as an object in register `flows`, schema `flow`, SHALL be copied in
 - **WHEN** the register object's name and description are edited
 - **THEN** the table copy carries the new name and description
 - **AND** it is still enabled
+- @e2e exclude covered by tests/Unit/Repair/MigrateRegisterFlowsToTableCopyOneTest.php::testAnEditRefreshesTheDefinitionAndKeepsEnabledAndTenant (phpunit), which edits the name and description of an enabled table copy through copyOne, the call RegisterFlowWriteThroughListener makes on an update, and asserts the new name and description and that the copy is still enabled
