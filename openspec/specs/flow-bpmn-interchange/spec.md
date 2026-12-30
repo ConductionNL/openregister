@@ -55,7 +55,19 @@ the canvas, not as an unlaid-out graph.
 
 - **GIVEN** a flow whose end node carries `config.error: true`
 - **WHEN** it is exported
-- **THEN** that node MUST serialise as an error end event, not a plain one
+- **THEN** that node MUST serialise as an error end event (an `endEvent` with an `errorEventDefinition`), not a plain one
+
+#### Scenario: A plain end stays plain
+
+- **GIVEN** an end node without `config.error`, or with `config.error: false`
+- **WHEN** it is exported
+- **THEN** it MUST serialise as a plain `endEvent`
+
+#### Scenario: An error end event imports back as a failing end
+
+- **GIVEN** an exported file with an error end event
+- **WHEN** it is imported
+- **THEN** the end node MUST come back with `config.error: true`
 
 #### Scenario: Export requires only read access
 

@@ -38,10 +38,12 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\StateEntryFreezeListener;
-use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
+use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,20 +51,19 @@ use RuntimeException;
 
 /**
  * Tests for StateEntryFreezeListener.
- *
- * @covers \OCA\OpenRegister\Listener\StateEntryFreezeListener
- * @uses   \OCA\OpenRegister\Listener\Support\EventSchemaLookup
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Listener\StateEntryFreezeListener::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class StateEntryFreezeListenerTest extends TestCase {
 
 	/**

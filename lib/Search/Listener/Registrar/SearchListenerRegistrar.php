@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -90,6 +90,6 @@ final class SearchListenerRegistrar {
 	 * @spec exclude Container wiring; the listener carries its own spec.
 	 */
 	public static function declarationChecks(IRegistrationContext $context): void {
-		$context->registerEventListener(SchemaDeclarationChecksEvent::class, SearchDeclarationChecksListener::class);
+		$context->registerEventListener(SchemaDeclarationChecksInterface::class, SearchDeclarationChecksListener::class);
 	}//end declarationChecks()
 }//end class

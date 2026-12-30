@@ -36,6 +36,8 @@ use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IL10N;
 use OCP\Search\SearchResultEntry;
 use OCP\Teams\TeamResource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,33 +47,34 @@ use ReflectionMethod;
 
 /**
  * Tests for ObjectTeamResourceProvider.
- *
- * @covers \OCA\OpenRegister\Reference\ObjectTeamResourceProvider
- * @uses   \OCA\OpenRegister\Reference\TeamResourceDeclaration
- * @uses   \OCA\OpenRegister\Reference\TeamResourcePage
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper
- * @uses \OCA\OpenRegister\Reference\TeamResourceQuery
- * @uses \OCA\OpenRegister\Reference\TeamResourceSlice
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Reference\ObjectTeamResourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourcePage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourceQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourceSlice::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourcePosition::class)]
+#[UsesClass(\OCA\OpenRegister\Reference\TeamResourceFound::class)]
 final class ObjectTeamResourceProviderTest extends TestCase {
 
 	/**
@@ -291,7 +294,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFullPageCarriesACursorIntoTheSameSchema(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', limit: 2);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['limit' => 2]);
 
 		$this->assertSame(['a', 'b'], self::ids($page->resources));
 		$this->assertSame('3:2', $page->nextCursor);
@@ -303,7 +306,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCursorResumesAndCrossesIntoTheNextSchema(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '3:2', limit: 2);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => '3:2', 'limit' => 2]);
 
 		$this->assertSame(['c', 'd'], self::ids($page->resources));
 		$this->assertNull($page->nextCursor);
@@ -322,7 +325,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '5:2', limit: 2);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => '5:2', 'limit' => 2]);
 
 		$this->assertSame(['d'], self::ids($page->resources));
 		$this->assertNull($page->nextCursor);
@@ -341,7 +344,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testACursorPastEverySchemaListsNothing(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '10:4');
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => '10:4']);
 
 		$this->assertSame([], $page->resources);
 		$this->assertNull($page->nextCursor);
@@ -354,12 +357,12 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPageEndingAtASchemaPointsToTheNextSchema(): void {
-		$page = $this->provider->listPage(teamId: 'wijkteam', limit: 3);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['limit' => 3]);
 
 		$this->assertSame(['a', 'b', 'c'], self::ids($page->resources));
 		$this->assertSame('9:0', $page->nextCursor);
 
-		$last = $this->provider->listPage(teamId: 'wijkteam', cursor: $page->nextCursor, limit: 3);
+		$last = $this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => $page->nextCursor, 'limit' => 3]);
 		$this->assertSame(['d'], self::ids($last->resources));
 		$this->assertNull($last->nextCursor);
 	}//end testAPageEndingAtASchemaPointsToTheNextSchema()
@@ -440,7 +443,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	public function testThePageLimitCapsARequest(): void {
 		$this->stored[3] = array_map(static fn (int $n): array => self::row(id: 'o' . $n), range(1, 30));
 
-		$page = $this->provider->listPage(teamId: 'wijkteam', limit: 100);
+		$page = $this->provider->listPage(teamId: 'wijkteam', page: ['limit' => 100]);
 
 		$this->assertCount(ObjectTeamResourceProvider::PAGE_LIMIT, $page->resources);
 		$this->assertSame('3:25', $page->nextCursor);
@@ -452,7 +455,7 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testABadCursorRestartsAndAnEmptyTeamListsNothing(): void {
-		$this->assertSame(['a', 'b'], self::ids($this->provider->listPage(teamId: 'wijkteam', cursor: 'nonsense', limit: 2)->resources));
+		$this->assertSame(['a', 'b'], self::ids($this->provider->listPage(teamId: 'wijkteam', page: ['cursor' => 'nonsense', 'limit' => 2])->resources));
 
 		$this->queries = [];
 		$empty = $this->provider->listPage(teamId: ' ');

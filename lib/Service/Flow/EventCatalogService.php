@@ -52,46 +52,6 @@ use Throwable;
  */
 class EventCatalogService implements EventCatalogServiceInterface {
 	/**
-	 * The canonical trigger catalog. Order is display order.
-	 *
-	 * Each entry:
-	 *  - id:     stable catalog trigger id (what a flow stores as its `trigger`).
-	 *  - label:  human label for the builder.
-	 *  - group:  palette grouping.
-	 *  - legacy: optional pre-catalog alias that MUST keep firing the same flows.
-	 *
-	 * @var array<int, array{id: string, label: string, group: string, legacy?: string}>
-	 */
-	private const CATALOG = [
-		['id' => 'object.created', 'label' => 'An object is created', 'group' => 'Object', 'legacy' => 'created'],
-		['id' => 'object.updated', 'label' => 'An object is updated', 'group' => 'Object', 'legacy' => 'updated'],
-		['id' => 'object.deleted', 'label' => 'An object is deleted', 'group' => 'Object', 'legacy' => 'deleted'],
-		['id' => 'object.locked', 'label' => 'An object is locked', 'group' => 'Object'],
-		['id' => 'object.unlocked', 'label' => 'An object is unlocked', 'group' => 'Object'],
-		['id' => 'object.reverted', 'label' => 'An object is reverted', 'group' => 'Object'],
-		['id' => 'object.transitioned', 'label' => 'An object changes state', 'group' => 'Object'],
-		['id' => 'object.noteAdded', 'label' => 'A note is added to an object', 'group' => 'Object'],
-		['id' => 'object.noteEdited', 'label' => 'A note on an object is edited', 'group' => 'Object'],
-		['id' => 'object.noteDeleted', 'label' => 'A note on an object is deleted', 'group' => 'Object'],
-		['id' => 'file.created', 'label' => 'A file is created', 'group' => 'File'],
-		['id' => 'file.updated', 'label' => 'A file is written', 'group' => 'File'],
-		['id' => 'file.deleted', 'label' => 'A file is deleted', 'group' => 'File'],
-		['id' => 'user.created', 'label' => 'A user is created', 'group' => 'User'],
-		['id' => 'user.deleted', 'label' => 'A user is deleted', 'group' => 'User'],
-		['id' => 'share.created', 'label' => 'A share is created', 'group' => 'Share'],
-		['id' => 'share.deleted', 'label' => 'A share is deleted', 'group' => 'Share'],
-		['id' => 'tag.assigned', 'label' => 'A tag is assigned', 'group' => 'Tag'],
-		['id' => 'tag.unassigned', 'label' => 'A tag is removed', 'group' => 'Tag'],
-		// Plan-item lifecycle (flow-cmmn-case-semantics). Dispatched by the case
-		// layer as CaseItemTransitionedEvent against the anchoring object, so one
-		// plan item's outcome can satisfy another item's sentry or start a flow.
-		// Additive: aliasesFor() is unchanged and no row enters the trigger index.
-		['id' => 'case.item.completed', 'label' => 'A plan item is completed', 'group' => 'Case'],
-		['id' => 'case.item.terminated', 'label' => 'A plan item is terminated', 'group' => 'Case'],
-		['id' => 'case.item.disabled', 'label' => 'A plan item is disabled', 'group' => 'Case'],
-	];
-
-	/**
 	 * The triggers other apps contributed, collected on the first read.
 	 *
 	 * @var list<array{id: string, label: string, group: string}>|null
@@ -124,7 +84,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 */
 	#[\Override]
 	public function getCatalog(): array {
-		return array_merge(self::CATALOG, $this->contributed());
+		return array_merge(self::catalog(), $this->contributed());
 	}//end getCatalog()
 
 	/**
@@ -158,7 +118,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 * @return array<int, string> The equivalent trigger strings (always includes $dispatched).
 	 */
 	public function aliasesFor(string $dispatched): array {
-		foreach (self::CATALOG as $entry) {
+		foreach (self::catalog() as $entry) {
 			if ($entry['id'] === $dispatched || (($entry['legacy'] ?? null) === $dispatched)) {
 				$set = [$entry['id']];
 				if (isset($entry['legacy']) === true) {
@@ -254,11 +214,36 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 */
 	private static function ownIds(): array {
 		$ids = [];
-		foreach (self::CATALOG as $entry) {
+		foreach (self::catalog() as $entry) {
 			$ids[] = $entry['id'];
 			$ids[] = $entry['legacy'] ?? $entry['id'];
 		}
 
 		return $ids;
 	}//end ownIds()
+
+	/**
+	 * The canonical trigger catalog. Order is display order.
+	 *
+	 * Each entry:
+	 *  - id:     stable catalog trigger id (what a flow stores as its `trigger`).
+	 *  - label:  human label for the builder.
+	 *  - group:  palette grouping.
+	 *  - legacy: optional pre-catalog alias that MUST keep firing the same flows.
+	 *
+	 * Read once per process from event-catalog.json beside this class. The plan-item
+	 * entries (case.item.*) come from flow-cmmn-case-semantics: the case layer dispatches
+	 * them as CaseItemTransitionedEvent against the anchoring object; they are additive,
+	 * so aliasesFor() is unchanged and none enters the trigger index.
+	 *
+	 * @return array<int, array{id: string, label: string, group: string, legacy?: string}> The catalog.
+	 */
+	private static function catalog(): array {
+		static $catalog = null;
+		if ($catalog === null) {
+			$catalog = json_decode((string) file_get_contents(__DIR__ . '/event-catalog.json'), true, 3, JSON_THROW_ON_ERROR);
+		}
+
+		return $catalog;
+	}//end catalog()
 }//end class

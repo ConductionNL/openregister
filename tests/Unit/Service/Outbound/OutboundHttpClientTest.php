@@ -39,8 +39,8 @@ use ReflectionClass;
 #[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundHttpClient::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Outbound\OutboundClientFactory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Outbound\ProxySettings::class)]
-#[UsesClass(\OCA\OpenRegister\Support\AppConfigValue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class OutboundHttpClientTest extends TestCase {
 
 	/**

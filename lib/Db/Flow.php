@@ -569,9 +569,12 @@ class Flow extends Entity implements JsonSerializable {
 
 	/**
 	 * Constructor: declare field types so the mapper hydrates them correctly.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowFieldTypes is the entity's own column-type table, split out of
+	 *                                       this class; Nextcloud builds entities with `new`, so nothing can be injected.
 	 */
 	public function __construct() {
-		foreach (FlowFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

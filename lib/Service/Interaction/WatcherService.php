@@ -56,7 +56,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
-use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -90,25 +89,11 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	private ?array $watchedByCallerMemo = null;
 
 	/**
-	 * Watcher counts per object uuid, loaded once per request.
+	 * The watcher counts this request already knows.
 	 *
-	 * @var array<string, int>|null
+	 * @var WatcherCountCache
 	 */
-	private ?array $countsMemo = null;
-
-	/**
-	 * Whether the grouped count map is complete, or hit its cap.
-	 *
-	 * @var boolean
-	 */
-	private bool $countsComplete = true;
-
-	/**
-	 * Exact watcher counts of the objects a list render primed, by uuid.
-	 *
-	 * @var array<string, int>
-	 */
-	private array $primedCounts = [];
+	private readonly WatcherCountCache $counts;
 
 	/**
 	 * Constructor.
@@ -124,6 +109,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 		private readonly PermissionCheckInterface $permissions,
 		private readonly ObjectAccessInterface $scopeResolver,
 	) {
+		$this->counts = new WatcherCountCache(store: $store);
 	}//end __construct()
 
 	/**
@@ -426,34 +412,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function watcherCount(string $objectUuid): int {
-		if ($objectUuid === '') {
-			return 0;
-		}
-
-		if (array_key_exists($objectUuid, $this->primedCounts) === true) {
-			return $this->primedCounts[$objectUuid];
-		}
-
-		$counts = $this->countMap();
-		if (array_key_exists($objectUuid, $counts) === true) {
-			return $counts[$objectUuid];
-		}
-
-		// Absent from a COMPLETE map means "nobody watches it", which is a real
-		// zero. Absent from a map that hit its cap means "not loaded", and the
-		// only honest answer is to go and count that one object.
-		if ($this->countsComplete === true) {
-			return 0;
-		}
-
-		try {
-			return (int)array_sum($this->store->mapper->countsForObjects(objectUuids: [$objectUuid]));
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(
-				sprintf('[WatcherService] watcher count failed for "%s": %s', $objectUuid, $e->getMessage())
-			);
-			return 0;
-		}
+		return $this->counts->count(objectUuid: $objectUuid);
 	}//end watcherCount()
 
 	/**
@@ -472,24 +431,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function primeWatcherCounts(array $objectUuids): void {
-		$wanted = array_values(array_filter(
-			array_unique($objectUuids),
-			fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false
-		));
-		if ($wanted === []) {
-			return;
-		}
-
-		try {
-			$counts = $this->store->mapper->countsForObjects(objectUuids: $wanted);
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(sprintf('[WatcherService] watcher counts for a page failed: %s', $e->getMessage()));
-			return;
-		}
-
-		foreach ($wanted as $uuid) {
-			$this->primedCounts[$uuid] = ($counts[$uuid] ?? 0);
-		}
+		$this->counts->prime(objectUuids: $objectUuids);
 	}//end primeWatcherCounts()
 
 	/**
@@ -503,23 +445,36 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function maySeeWatchers(ObjectEntity $object): bool {
-		try {
-			$schema = $this->store->schemaMapper->find(id: $object->getSchema(), _rbac: false, _multitenancy: false);
-		} catch (\Throwable $e) {
-			// No schema, no verdict, and the fail-closed answer hides the count.
+		$ask = $this->updateAsk(object: $object);
+		if ($ask === null) {
 			return false;
 		}
 
 		try {
-			return $this->permissions->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
+			return $this->permissions->hasPermission(ask: $ask);
 		} catch (\Throwable $e) {
 			return false;
 		}
 	}//end maySeeWatchers()
+
+	/**
+	 * The question whether the caller has `update` on the object's schema; null without a schema.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return PermissionAsk|null The ask, or null when the schema cannot be read.
+	 */
+	private function updateAsk(ObjectEntity $object): ?PermissionAsk {
+		try {
+			$schema = $this->store->schemaMapper->find(id: $object->getSchema(), _rbac: false, _multitenancy: false);
+			return (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null);
+		} catch (\Throwable $e) {
+			// No schema, no verdict, and the fail-closed answer hides the count.
+			return null;
+		}
+	}//end updateAsk()
 
 	/**
 	 * The uids following one object with notifications on, for the dispatcher.
@@ -548,6 +503,17 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 			return [];
 		}
 
+		return self::distinctUids(rows: $rows);
+	}//end watcherUids()
+
+	/**
+	 * The distinct, non-empty user ids of watcher rows, in first-seen order.
+	 *
+	 * @param array<int, Watcher> $rows The watcher rows.
+	 *
+	 * @return array<int, string> The uids.
+	 */
+	private static function distinctUids(array $rows): array {
 		$uids = [];
 		foreach ($rows as $row) {
 			$uid = (string)$row->getUserId();
@@ -557,7 +523,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 		}
 
 		return array_values(array_unique($uids));
-	}//end watcherUids()
+	}//end distinctUids()
 
 	/**
 	 * Drop a watcher who may no longer read the object.
@@ -705,8 +671,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	private function forgetMemos(): void {
 		$this->watchedByCallerMemo = null;
-		$this->countsMemo = null;
-		$this->primedCounts = [];
+		$this->counts->forget();
 	}//end forgetMemos()
 
 	/**
@@ -723,31 +688,6 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 
 		return $this->watchedByCallerMemo;
 	}//end watchedSetForCaller()
-
-	/**
-	 * The per-request map of watcher counts.
-	 *
-	 * @return array<string, int> Uuid to count.
-	 */
-	private function countMap(): array {
-		if ($this->countsMemo !== null) {
-			return $this->countsMemo;
-		}
-
-		try {
-			$counts = $this->store->mapper->countsByObject();
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(
-				sprintf('[WatcherService] watcher count map failed: %s', $e->getMessage())
-			);
-			$counts = [];
-		}
-
-		$this->countsComplete = (count($counts) < WatcherMapperInterface::COUNT_MAP_LIMIT);
-		$this->countsMemo = $counts;
-
-		return $counts;
-	}//end countMap()
 
 	/**
 	 * The calling uid, or a refusal.
@@ -853,16 +793,9 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @return void
 	 */
 	private function requireManage(ObjectEntity $object): void {
-		$uid = $this->callerUid();
-		$groups = [];
-		$user = $this->caller->userSession->getUser();
-		if ($user !== null) {
-			$groups = $this->caller->groupManager->getUserGroupIds($user);
-		}
-
 		if ($this->scopeResolver->admitsUnconditionally(
-			userId: $uid,
-			userGroups: $groups,
+			userId: $this->callerUid(),
+			userGroups: $this->callerGroupIds(),
 			objectOwner: $object->getOwner(),
 			authorization: $object->getAuthorization()
 		) === false
@@ -872,4 +805,18 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 			);
 		}
 	}//end requireManage()
+
+	/**
+	 * The group ids of the signed-in caller; none without a session user.
+	 *
+	 * @return array<int, string> The caller's group ids.
+	 */
+	private function callerGroupIds(): array {
+		$user = $this->caller->userSession->getUser();
+		if ($user === null) {
+			return [];
+		}
+
+		return $this->caller->groupManager->getUserGroupIds($user);
+	}//end callerGroupIds()
 }//end class

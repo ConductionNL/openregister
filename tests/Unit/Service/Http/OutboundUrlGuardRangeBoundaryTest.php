@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 final class OutboundUrlGuardRangeBoundaryTest extends TestCase {
 
 	/**

@@ -29,8 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use Psr\Container\ContainerInterface;
 
 /**
  * One kind of row an example set writes through an OpenRegister service: the
@@ -68,21 +66,33 @@ abstract class ExampleSetEngineRows {
 	];
 
 	/**
-	 * The object a row names, read as an install reads it: raw, without an audit entry, with rbac and multitenancy off.
+	 * The object a row names, read as an install reads it (unscoped). Null when the uuid is blank or the read fails.
 	 *
-	 * An install runs from occ without a user, so a scoped read would miss objects a schema keeps from "Anonymous".
-	 * Null when the uuid is blank or the read fails, as the party service's unscoped read answered before.
+	 * @param object $container The container that hands out the object layer.
+	 * @param string $uuid      The object's uuid from the row.
 	 *
-	 * @param ContainerInterface $container Hands out the object layer on first use.
-	 * @param string             $uuid      The object's uuid from the row.
-	 *
-	 * @return ObjectEntity|null
+	 * @return object|null
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
-	protected function objectOfRow(ContainerInterface $container, string $uuid): ?ObjectEntity {
-		return (new ExampleSetRowObjects())->objectOfRow(container: $container, uuid: $uuid);
+	protected function objectOfRow(object $container, string $uuid): ?object {
+		return (new ExampleSetEngineReads())->object(container: $container, uuid: $uuid);
 	}//end objectOfRow()
+
+	/**
+	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
+	 *
+	 * @param string $field     The field name.
+	 * @param mixed  $value     The filled value.
+	 * @param mixed  $notBefore The install day for an end, which may not lie before it; null for a start.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	protected function dateRefusal(string $field, mixed $value, mixed $notBefore): string {
+		return (new ExampleSetEngineReads())->dateRefusal(field: $field, value: $value, notBefore: $notBefore);
+	}//end dateRefusal()
 
 	/**
 	 * The fragment part and record part this kind lives in (`tasks`, `views`).
@@ -166,33 +176,6 @@ abstract class ExampleSetEngineRows {
 	private function carries(mixed $object, string $uuid): bool {
 		return is_array($object) === true && in_array($uuid, [($object['id'] ?? null), ($object['uuid'] ?? null)], true) === true;
 	}//end carries()
-
-	/**
-	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
-	 *
-	 * @param string               $field   The field name.
-	 * @param mixed                $value   The filled value.
-	 * @param array<string, mixed> $context The context; `today` is the install day.
-	 * @param bool                 $isEnd   Whether the date is an end, which may not lie before the install day.
-	 *
-	 * @return string
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An end and a start differ in one rule only; both callers name it.
-	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
-	 */
-	protected function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		$dates = new ExampleSetDateRefusals(today: ($context['today'] ?? null));
-		if ($isEnd === true) {
-			return $dates->endRefusal(field: $field, value: $value);
-		}
-
-		return $dates->startRefusal(field: $field, value: $value);
-	}//end dateRefusal()
-
-
-
-
 
 	/**
 	 * Write one row.
@@ -326,10 +309,15 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-record-lets-go-of-a-held-entry-the-set-no-longer-declares
-	 *
 	 */
 	public function installFragment(ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
-		$install = new ExampleSetFragmentInstall(rows: $this, steps: ['refusal' => $this->refusalIn(...), 'fill' => $this->fillContext(...)]);
-		return $install->install(write: $write, ledger: $ledger);
+		$fragment = $write->fragment;
+		$install  = new ExampleSetRowInstall(rows: $this, refusal: $this->refusalIn(...), fill: $this->fillContext(...), values: $write->values);
+		$changed  = $install->fragment(write: $write, ledger: $ledger);
+		if ((new ExampleSetLetGo())->undeclared(fragment: $fragment, part: $this->part(), noun: $this->noun(), ledger: $ledger) === true) {
+			$changed = true;
+		}
+
+		return $changed;
 	}//end installFragment()
 }//end class

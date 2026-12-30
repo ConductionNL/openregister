@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Outbound\ProxySettings::class)]
-#[UsesClass(\OCA\OpenRegister\Support\AppConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class ProxySettingsTest extends TestCase {
 
 	/**

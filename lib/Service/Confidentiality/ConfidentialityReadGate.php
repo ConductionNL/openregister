@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Confidentiality;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,11 +58,11 @@ final class ConfidentialityReadGate {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher Evaluates the derived match conditions.
+	 * @param ConditionMatcherInterface $matcher Evaluates the derived match conditions.
 	 * @param LoggerInterface  $logger  Records a block that fails closed.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -155,16 +155,28 @@ final class ConfidentialityReadGate {
 		}
 
 		self::logFailClosed(logger: $this->logger, schema: $ask->schema, rule: $rule);
+		return $this->anyRuleQualifies(ask: $ask, rule: $rule) === false;
+	}//end refuses()
+
+	/**
+	 * Whether the caller satisfies any of the rule's derived read rules.
+	 *
+	 * @param ConfidentialityReadAsk $ask  The read being decided.
+	 * @param ConfidentialityRule       $rule The schema's confidentiality rule.
+	 *
+	 * @return bool True when one derived rule lets the caller read.
+	 */
+	private function anyRuleQualifies(ConfidentialityReadAsk $ask, ConfidentialityRule $rule): bool {
 		foreach ($rule->readRules() as $derived) {
 			if ($this->qualifies(group: $derived['group'], groups: $ask->groups) === true
 				&& $this->matcher->objectMatchesConditions(object: $ask->envelope, match: $derived['match']) === true
 			) {
-				return false;
+				return true;
 			}
 		}
 
-		return true;
-	}//end refuses()
+		return false;
+	}//end anyRuleQualifies()
 
 	/**
 	 * Whether a derived condition's group applies to the caller.

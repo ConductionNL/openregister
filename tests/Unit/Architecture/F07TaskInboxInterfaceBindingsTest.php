@@ -80,7 +80,7 @@ final class F07TaskInboxInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract, string $registrar, string $component): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound in ' . $registrar);
 	}//end testTheInterfaceIsImplementedAndBound()
 

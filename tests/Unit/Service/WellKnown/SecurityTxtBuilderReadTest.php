@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class)]
-#[UsesClass(\OCA\OpenRegister\Support\AppConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class SecurityTxtBuilderReadTest extends TestCase {
 
 	public function testValuesAreReadTrimmedFromThisAppAndBlankIsUnset(): void {

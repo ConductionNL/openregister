@@ -68,46 +68,67 @@ class Version1Date20260916223000 extends TargetedMigrationStep {
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_processing_purposes') === false) {
-			$table = $schema->createTable('openregister_processing_purposes');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			// The code a caller names. Short, readable, and the value that
-			// travels on the request, so it is what the refusal quotes back.
-			$table->addColumn('code', Types::STRING, ['notnull' => true, 'length' => 128]);
-			$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
-			$table->addColumn('description', Types::TEXT, ['notnull' => false]);
-			// The verwerkingsactiviteit this purpose is bound to, as the
-			// administrator wrote it (code or uuid), and as resolved. Both are
-			// kept: the reference survives a rename, the uuid is what the audit
-			// row is attributed to.
-			$table->addColumn('activity', Types::STRING, ['notnull' => false, 'length' => 128]);
-			$table->addColumn('activity_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-			$table->addColumn('organisation_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-			$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'active']);
-			$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-			$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['code'], 'or_purpose_code_uniq');
-			$table->addIndex(['uuid'], 'or_purpose_uuid_idx');
-			$table->addIndex(['activity_uuid'], 'or_purpose_activity_idx');
-			$table->addIndex(['status'], 'or_purpose_status_idx');
+			$this->createPurposeTable(schema: $schema);
 		}
 
 		if ($schema->hasTable('openregister_audit_trails') === true) {
-			$audit = $schema->getTable('openregister_audit_trails');
-			if ($audit->hasColumn('purpose') === false) {
-				$audit->addColumn('purpose', Types::STRING, ['notnull' => false, 'length' => 128]);
-			}
-
-			// "Countable per purpose" is a reporting query over millions of
-			// rows; without the index it is a table scan on the largest table
-			// this app has.
-			if ($audit->hasIndex('or_audit_purpose_idx') === false) {
-				$audit->addIndex(['purpose'], 'or_audit_purpose_idx');
-			}
+			$this->extendAuditTrails(audit: $schema->getTable('openregister_audit_trails'));
 		}
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Create the processing purposes table.
+	 *
+	 * @param ISchemaWrapper $schema The schema being changed.
+	 *
+	 * @return void
+	 */
+	private function createPurposeTable(ISchemaWrapper $schema): void {
+		$table = $schema->createTable('openregister_processing_purposes');
+		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
+		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
+		// The code a caller names. Short, readable, and the value that
+		// travels on the request, so it is what the refusal quotes back.
+		$table->addColumn('code', Types::STRING, ['notnull' => true, 'length' => 128]);
+		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
+		$table->addColumn('description', Types::TEXT, ['notnull' => false]);
+		// The verwerkingsactiviteit this purpose is bound to, as the
+		// administrator wrote it (code or uuid), and as resolved. Both are
+		// kept: the reference survives a rename, the uuid is what the audit
+		// row is attributed to.
+		$table->addColumn('activity', Types::STRING, ['notnull' => false, 'length' => 128]);
+		$table->addColumn('activity_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
+		$table->addColumn('organisation_id', Types::STRING, ['notnull' => false, 'length' => 64]);
+		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'active']);
+		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
+		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
+
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['code'], 'or_purpose_code_uniq');
+		$table->addIndex(['uuid'], 'or_purpose_uuid_idx');
+		$table->addIndex(['activity_uuid'], 'or_purpose_activity_idx');
+		$table->addIndex(['status'], 'or_purpose_status_idx');
+	}//end createPurposeTable()
+
+	/**
+	 * Add the purpose column and its index to the audit trails when they are missing.
+	 *
+	 * @param mixed $audit The audit trails table.
+	 *
+	 * @return void
+	 */
+	private function extendAuditTrails(mixed $audit): void {
+		if ($audit->hasColumn('purpose') === false) {
+			$audit->addColumn('purpose', Types::STRING, ['notnull' => false, 'length' => 128]);
+		}
+
+		// "Countable per purpose" is a reporting query over millions of
+		// rows; without the index it is a table scan on the largest table
+		// this app has.
+		if ($audit->hasIndex('or_audit_purpose_idx') === false) {
+			$audit->addIndex(['purpose'], 'or_audit_purpose_idx');
+		}
+	}//end extendAuditTrails()
 }//end class

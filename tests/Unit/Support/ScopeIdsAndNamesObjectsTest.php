@@ -30,17 +30,17 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notification\DisplayNames;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\EndpointLogScope
- * @covers \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @covers \OCA\OpenRegister\Calendar\CalendarDefinition
- * @covers \OCA\OpenRegister\Notification\DisplayNames
- * @covers \OCA\OpenRegister\Db\CospendEntryKey
- * @covers \OCA\OpenRegister\Db\AuditTrail\RevertOptions
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogScope::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[CoversClass(\OCA\OpenRegister\Calendar\CalendarDefinition::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ScopeIdsAndNamesObjectsTest extends TestCase {
 
 	public function testAnAskedEndpointMustBeVisible(): void {

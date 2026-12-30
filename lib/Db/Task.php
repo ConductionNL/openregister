@@ -761,7 +761,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
 	public function __construct() {
-		foreach (TaskFieldTypes::TYPES as $fieldName => $type) {
+		foreach (TaskFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

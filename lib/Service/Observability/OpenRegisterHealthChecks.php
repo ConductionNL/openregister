@@ -59,21 +59,27 @@ final class OpenRegisterHealthChecks implements IHealthCheckProvider {
 	public const SEARCH_TABLE = 'openregister_chunks';
 
 	/**
+	 * The timed database round-trip, on the same connection, clock and logger.
+	 *
+	 * @var DatabaseHealthMetricsProvider
+	 */
+	private readonly DatabaseHealthMetricsProvider $database;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection                 $db       The database connection.
-	 * @param WebhookLogMapperInterface     $logs     The webhook delivery log.
-	 * @param DatabaseHealthMetricsProvider $database The timed database round-trip.
-	 * @param ITimeFactory                  $time     The clock.
-	 * @param LoggerInterface               $logger   The logger.
+	 * @param IDBConnection             $db     The database connection.
+	 * @param WebhookLogMapperInterface $logs   The webhook delivery log.
+	 * @param ITimeFactory              $time   The clock.
+	 * @param LoggerInterface           $logger The logger.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly WebhookLogMapperInterface $logs,
-		private readonly DatabaseHealthMetricsProvider $database,
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->database = new DatabaseHealthMetricsProvider(db: $db, time: $time, logger: $logger);
 	}//end __construct()
 
 	/**

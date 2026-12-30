@@ -34,18 +34,18 @@ class TranslatedNamePicker {
 	/**
 	 * The translated name among the translatable properties, or null when the stored name stays.
 	 *
-	 * @param array        $stored    The object data before translation, with its language maps.
-	 * @param array        $resolved  The same data after resolving translations.
-	 * @param list<string> $propNames The translatable property names a render resolves.
-	 * @param Schema       $schema    The object's schema.
-	 * @param string       $name      The stored object name.
+	 * @param TranslatedNameSource $source The stored and resolved value of each property a name may come from.
+	 * @param Schema               $schema The object's schema.
+	 * @param string               $name   The stored object name.
 	 *
 	 * @return string|null The translated name, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function pick(array $stored, array $resolved, array $propNames, Schema $schema, string $name): ?string {
+	public function pick(TranslatedNameSource $source, Schema $schema, string $name): ?string {
 		$candidates = [];
-		foreach ($propNames as $propName) {
-			$candidates[$propName] = $this->nameTranslation(map: ($stored[$propName] ?? null), text: ($resolved[$propName] ?? null), name: $name);
+		foreach ($source->maps as $propName => $map) {
+			$candidates[$propName] = $this->nameTranslation(map: $map, text: ($source->texts[$propName] ?? null), name: $name);
 		}
 
 		$candidates = array_filter($candidates, 'is_string');

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
+use OCA\OpenRegister\Service\Survivorship\SourceSchemaIds;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -53,6 +54,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceSchemaIds::class)]
 final class SourceRecordResolverSchemaSlugScopeTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
@@ -62,13 +64,13 @@ final class SourceRecordResolverSchemaSlugScopeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		// The memo is static and lives across requests; start every case from empty.
-		(new ReflectionProperty(SourceRecordResolver::class, 'schemaIdCache'))->setValue(null, []);
+		(new ReflectionProperty(SourceSchemaIds::class, 'schemaIdCache'))->setValue(null, []);
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 	}
 
 	protected function tearDown(): void {
-		(new ReflectionProperty(SourceRecordResolver::class, 'schemaIdCache'))->setValue(null, []);
+		(new ReflectionProperty(SourceSchemaIds::class, 'schemaIdCache'))->setValue(null, []);
 		parent::tearDown();
 	}
 

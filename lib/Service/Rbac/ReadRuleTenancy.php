@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 
 /**
  * Reads the tenancy meaning of a read rule.
@@ -79,19 +79,30 @@ final class ReadRuleTenancy {
 		}
 
 		foreach ($readRules as $rule) {
-			if ($rule === 'public') {
-				return true;
-			}
-
-			if (is_array($rule) === true && ($rule['group'] ?? null) === 'public'
-				&& (is_array($rule['match'] ?? null) === false || $rule['match'] === [])
-			) {
+			if ($rule === 'public' || self::isUnmatchedPublicGroup(rule: $rule) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end readsPublicUnconditionally()
+
+	/**
+	 * Whether a rule is `{"group": "public"}` with no match, or an empty one.
+	 *
+	 * @param mixed $rule One read rule.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private static function isUnmatchedPublicGroup(mixed $rule): bool {
+		if (is_array($rule) === false || ($rule['group'] ?? null) !== 'public') {
+			return false;
+		}
+
+		return is_array($rule['match'] ?? null) === false || $rule['match'] === [];
+	}//end isUnmatchedPublicGroup()
 
 	/**
 	 * Whether a rule's match binds a field other than `_organisation` to the
@@ -153,6 +164,6 @@ final class ReadRuleTenancy {
 			$value = $value['$eq'];
 		}
 
-		return is_string($value) === true && in_array($value, ConditionMatcher::ORGANISATION_TOKENS, true) === true;
+		return is_string($value) === true && in_array($value, ConditionMatcherInterface::ORGANISATION_TOKENS, true) === true;
 	}//end pinsCallerOrganisation()
 }//end class

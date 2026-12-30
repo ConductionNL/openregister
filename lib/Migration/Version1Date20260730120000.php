@@ -69,6 +69,13 @@ class Version1Date20260730120000 extends SimpleMigrationStep {
 	private const ACTIVE_RUNS_INDEX = 'or_flowrun_org_status_idx';
 
 	/**
+	 * What is said once the index is added, and why it was needed.
+	 */
+	private const ADDED_MESSAGE = 'Added ' . self::ACTIVE_RUNS_INDEX . ' on openregister_flow_runs(organisation, status, id): '
+		. 'the active-runs read previously walked the primary key backwards and filtered, '
+		. 'reading tens of thousands of rows to return one.';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -99,11 +106,7 @@ class Version1Date20260730120000 extends SimpleMigrationStep {
 		}
 
 		$table->addIndex(['organisation', 'status', 'id'], self::ACTIVE_RUNS_INDEX);
-		$output->info(
-			'Added ' . self::ACTIVE_RUNS_INDEX . ' on openregister_flow_runs(organisation, status, id): '
-			. 'the active-runs read previously walked the primary key backwards and filtered, '
-			. 'reading tens of thousands of rows to return one.'
-		);
+		$output->info(self::ADDED_MESSAGE);
 
 		return $schema;
 	}//end changeSchema()

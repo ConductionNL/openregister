@@ -84,9 +84,8 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 * Retrieves all execution logs for a specific endpoint with optional pagination.
 	 * Results are ordered by creation date descending (newest first).
 	 *
-	 * @param int $endpointId Endpoint ID to filter logs by
-	 * @param int|null $limit Maximum number of results to return (null = no limit)
-	 * @param int|null $offset Starting offset for pagination (null = no offset)
+	 * @param int            $endpointId Endpoint ID to filter logs by
+	 * @param ListQuery|null $query      The page; null or unbounded for no limit, a null offset for none
 	 *
 	 * @return EndpointLog[]
 	 *
@@ -95,8 +94,8 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
 	#[\Override]
-	public function findByEndpoint(int $endpointId, ?int $limit = null, ?int $offset = null): array {
-		return $this->findByEndpoints(endpointIds: [$endpointId], query: self::page(limit: $limit, offset: $offset));
+	public function findByEndpoint(int $endpointId, ?ListQuery $query = null): array {
+		return $this->findByEndpoints(endpointIds: [$endpointId], query: ($query ?? ListQuery::unbounded()));
 	}//end findByEndpoint()
 
 	/**
@@ -192,18 +191,6 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 			$qb->setFirstResult($query->offset);
 		}
 	}//end applyPaging()
-
-	/**
-	 * The listing of a limit and an offset, each optional.
-	 *
-	 * @param int|null $limit  Maximum rows, or null for no limit.
-	 * @param int|null $offset Rows to skip, or null for none.
-	 *
-	 * @return ListQuery The page.
-	 */
-	private static function page(?int $limit, ?int $offset): ListQuery {
-		return new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset);
-	}//end page()
 
 	/**
 	 * One page of logs, and their total, of the given visible endpoints or of one of them

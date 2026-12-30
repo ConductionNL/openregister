@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\DateDeclarationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateExtent::class)]
 class ObjectDateDeclarationShapeTest extends TestCase
 {
     /**

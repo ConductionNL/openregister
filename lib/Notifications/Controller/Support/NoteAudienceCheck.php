@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Notifications\Controller\Support;
 
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -59,8 +59,7 @@ final class NoteAudienceCheck {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function of(array $data): array {
-		$requested = ($data['audienceGroups'] ?? null);
-		if ($requested === null || $requested === [] || $requested === '') {
+		if (in_array(($data['audienceGroups'] ?? null), [null, [], ''], true) === true) {
 			return ['groups' => [], 'refusal' => null];
 		}
 
@@ -91,7 +90,7 @@ final class NoteAudienceCheck {
 			return self::audienceRefusal(error: 'This instance cannot restrict a note to groups');
 		}
 
-		if ($this->services->visibility->normalise(value: $this->visibility) === TimelineVisibilityService::PUBLIC_ENTRY) {
+		if ($this->services->visibility->normalise(value: $this->visibility) === TimelineVisibilityServiceInterface::PUBLIC_ENTRY) {
 			return self::audienceRefusal(error: 'A note for named groups is internal and cannot be public');
 		}
 

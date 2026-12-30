@@ -29,14 +29,15 @@ use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * AnonymisationLogMapper::find() and insert().
- *
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLogMapper
- * @uses \OCA\OpenRegister\Files\Db\AnonymisationLog
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLogMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
 final class AnonymisationLogMapperQueriesTest extends TestCase {
 	use RecordsQueries;
 

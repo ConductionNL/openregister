@@ -271,7 +271,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @return string|null The body.
 	 */
-	private function storedBodyAt(string $path): ?string {
+	private function storedBodyAt(string $path): string|null {
 		if ($this->isCalendarPath(path: $path) === false || $this->server === null) {
 			return null;
 		}
@@ -342,7 +342,7 @@ class TaskVtodoWriteBackPlugin extends ServerPlugin {
 	 *
 	 * @return string|null The principal.
 	 */
-	private function currentPrincipal(): ?string {
+	private function currentPrincipal(): string|null {
 		if ($this->server === null) {
 			return null;
 		}

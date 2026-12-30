@@ -53,11 +53,11 @@ final class BulkRowRules {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-areas-reference-only-lower-areas
 	 */
 	public function __construct(
-		public readonly ?BulkRowRefusalsInterface $decisionTables = null,
-		public readonly ?PropertyRbacHandlerInterface $propertyRbac = null,
-		public readonly ?BulkWriteEvents $bulkWriteEvents = null,
-		public readonly ?CurrentFlowRunInterface $runContext = null,
-		public readonly ?BulkObjectQuota $quota = null,
+		public readonly BulkRowRefusalsInterface|null $decisionTables = null,
+		public readonly PropertyRbacHandlerInterface|null $propertyRbac = null,
+		public readonly BulkWriteEvents|null $bulkWriteEvents = null,
+		public readonly CurrentFlowRunInterface|null $runContext = null,
+		public readonly BulkObjectQuota|null $quota = null,
 	) {
 	}//end __construct()
 }//end class

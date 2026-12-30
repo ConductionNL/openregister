@@ -88,13 +88,25 @@ final class VtodoReader {
 			return strtolower(trim($status));
 		}
 
-		$percent = $this->text(vtodo: $vtodo, property: 'PERCENT-COMPLETE');
-		if ($this->date(vtodo: $vtodo, property: 'COMPLETED') !== null || ($percent !== null && (int)$percent >= 100)) {
+		if ($this->isCompleted(vtodo: $vtodo) === true) {
 			return 'completed';
 		}
 
 		return 'needs-action';
 	}//end statusOf()
+
+	/**
+	 * Whether a VTODO without a STATUS is done: it has a COMPLETED date or is 100 percent complete.
+	 *
+	 * @param mixed $vtodo The VTODO component.
+	 *
+	 * @return bool True when it is done.
+	 */
+	private function isCompleted(mixed $vtodo): bool {
+		$percent = $this->text(vtodo: $vtodo, property: 'PERCENT-COMPLETE');
+
+		return $this->date(vtodo: $vtodo, property: 'COMPLETED') !== null || ($percent !== null && (int)$percent >= 100);
+	}//end isCompleted()
 
 	/**
 	 * Extract X-OPENREGISTER-* properties from a VTODO component.

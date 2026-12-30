@@ -30,7 +30,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder::class)]
-#[UsesClass(\OCA\OpenRegister\Support\AppConfigValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\AppConfigValue::class)]
 class SecurityTxtBuilderTest extends TestCase {
 
 	/**

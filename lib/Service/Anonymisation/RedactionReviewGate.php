@@ -84,7 +84,7 @@ class RedactionReviewGate {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
-	public function assertMayAnonymise(int $fileId, ?bool $fourEyes = null): void {
+	public function assertMayAnonymise(int $fileId, bool|null $fourEyes = null): void {
 		// Four eyes needs a check by someone, so it requires review on its own.
 		$requireFourEyes = ($fourEyes === true || $this->settings->fourEyes() === true);
 		if ($requireFourEyes === false && $this->settings->requireReview() === false) {

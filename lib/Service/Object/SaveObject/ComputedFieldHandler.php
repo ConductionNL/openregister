@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\TwigFunctionsInstallerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TwigSandboxFilters;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
+use OCA\OpenRegister\Support\NameList;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\UuidV4;
 use Twig\Environment;
@@ -52,6 +53,8 @@ use Twig\Sandbox\SecurityPolicy;
  * @category Handler
  * @package  OCA\OpenRegister\Service\Objects\SaveObject
  *
+ * @spec openspec/specs/computed-fields/spec.md
+ *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Handler requires Twig and mapper dependencies
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
@@ -60,38 +63,9 @@ class ComputedFieldHandler {
 	/**
 	 * Twig keywords and built-in helpers that are not dependencies of a computed expression.
 	 *
-	 * @var list<string>
+	 * The names are in twig-reserved-words.json, beside this class, read through NameList.
 	 */
-	private const TWIG_RESERVED_WORDS = [
-		'and',
-		'or',
-		'not',
-		'in',
-		'is',
-		'as',
-		'with',
-		'true',
-		'false',
-		'null',
-		'if',
-		'else',
-		'elseif',
-		'endif',
-		'for',
-		'endfor',
-		'set',
-		'do',
-		'block',
-		'endblock',
-		'date',
-		'now',
-		'min',
-		'max',
-		'range',
-		'random',
-		'length',
-		'count',
-	];
+	private const TWIG_RESERVED_WORDS_FILE = __DIR__ . '/twig-reserved-words.json';
 
 	/**
 	 * The filters the Twig sandbox allows in computed expressions.
@@ -291,13 +265,12 @@ class ComputedFieldHandler {
 		if (isset($this->orderBySchema[$key]) === false) {
 			$properties = $schema->getProperties();
 			$graph      = $this->dependencyGraph(properties: $properties, computedNames: $this->computedNames(properties: $properties));
-			$seen       = [];
-			$order      = [];
+			$walk       = ['seen' => [], 'order' => []];
 			foreach (array_keys($graph) as $node) {
-				self::placeAfterDependencies(node: (string)$node, graph: $graph, seen: $seen, order: $order);
+				self::placeAfterDependencies(node: (string)$node, graph: $graph, walk: $walk);
 			}
 
-			$this->orderBySchema[$key] = $order;
+			$this->orderBySchema[$key] = $walk['order'];
 		}
 
 		return $this->orderBySchema[$key];
@@ -306,24 +279,23 @@ class ComputedFieldHandler {
 	/**
 	 * Place a node after every node it depends on.
 	 *
-	 * @param string                       $node  The computed property.
-	 * @param array<string, array<string>> $graph Computed property => the computed properties it references.
-	 * @param array<string, true>          $seen  The nodes already placed or being placed.
-	 * @param array<int, string>           $order The order built so far.
+	 * @param string                                                     $node  The computed property.
+	 * @param array<string, array<string>>                               $graph Computed property => the computed properties it references.
+	 * @param array{seen: array<string, true>, order: array<int, string>} $walk  The nodes already placed or being placed, and the order built so far.
 	 *
 	 * @return void
 	 */
-	private static function placeAfterDependencies(string $node, array $graph, array &$seen, array &$order): void {
-		if (isset($seen[$node]) === true) {
+	private static function placeAfterDependencies(string $node, array $graph, array &$walk): void {
+		if (isset($walk['seen'][$node]) === true) {
 			return;
 		}
 
-		$seen[$node] = true;
+		$walk['seen'][$node] = true;
 		foreach ($graph[$node] ?? [] as $dependency) {
-			self::placeAfterDependencies(node: $dependency, graph: $graph, seen: $seen, order: $order);
+			self::placeAfterDependencies(node: $dependency, graph: $graph, walk: $walk);
 		}
 
-		$order[] = $node;
+		$walk['order'][] = $node;
 	}//end placeAfterDependencies()
 
 	/**
@@ -851,7 +823,7 @@ class ComputedFieldHandler {
 		$identifiers = [];
 		if (preg_match_all('/(?<![\\w.])([A-Za-z_][A-Za-z0-9_]*)/', $body, $matches) > 0) {
 			foreach ($matches[1] as $name) {
-				if (in_array($name, self::TWIG_RESERVED_WORDS, true) === false) {
+				if (in_array($name, NameList::read(file: self::TWIG_RESERVED_WORDS_FILE), true) === false) {
 					$identifiers[$name] = true;
 				}
 			}

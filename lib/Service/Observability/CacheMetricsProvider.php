@@ -50,6 +50,16 @@ class CacheMetricsProvider implements IMetricsProvider {
 	public const CACHES = ['object', 'name'];
 
 	/**
+	 * The counter family and its help text, by lookup outcome.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const FAMILIES = [
+		'hit'  => ['cache_hits_total', 'Cache lookups answered from the cache, by cache'],
+		'miss' => ['cache_misses_total', 'Cache lookups that went to the database, by cache'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RequestMetricsStore $store  The flushed rows.
@@ -70,11 +80,29 @@ class CacheMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
+		$totals = $this->filledTotals();
+		if ($totals === null) {
+			return [];
+		}
+
+		return [
+			$this->counter(totals: $totals, outcome: 'hit'),
+			$this->counter(totals: $totals, outcome: 'miss'),
+		];
+	}//end metrics()
+
+	/**
+	 * The hit and miss totals of every known cache, zero-filled and sorted by
+	 * cache name; null when the store cannot be read (logged).
+	 *
+	 * @return array<string, array{hit: int, miss: int}>|null The totals, or null.
+	 */
+	private function filledTotals(): ?array {
 		try {
 			$totals = $this->store->cacheTotals();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Observability] cache metrics unavailable: '.$e->getMessage());
-			return [];
+			return null;
 		}
 
 		foreach (self::CACHES as $cache) {
@@ -82,24 +110,19 @@ class CacheMetricsProvider implements IMetricsProvider {
 		}
 
 		ksort($totals);
-
-		return [
-			$this->counter(name: 'cache_hits_total', help: 'Cache lookups answered from the cache, by cache', totals: $totals, outcome: 'hit'),
-			$this->counter(name: 'cache_misses_total', help: 'Cache lookups that went to the database, by cache', totals: $totals, outcome: 'miss'),
-		];
-	}//end metrics()
+		return $totals;
+	}//end filledTotals()
 
 	/**
-	 * One counter family over the caches.
+	 * One counter family over the caches, named and described by its outcome.
 	 *
-	 * @param string                                    $name    The family name.
-	 * @param string                                    $help    Its help text.
 	 * @param array<string, array{hit: int, miss: int}> $totals  The totals per cache.
 	 * @param string                                    $outcome `hit` or `miss`.
 	 *
 	 * @return MetricSample
 	 */
-	private function counter(string $name, string $help, array $totals, string $outcome): MetricSample {
+	private function counter(array $totals, string $outcome): MetricSample {
+		[$name, $help] = self::FAMILIES[$outcome];
 		$samples = [];
 		foreach ($totals as $cache => $counts) {
 			$samples[] = ['labels' => ['cache' => (string) $cache], 'value' => $counts[$outcome]];

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassHistory;
+use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassPolicy;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassMoments
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BreakGlassPolicyTest extends TestCase {
@@ -149,6 +151,31 @@ class BreakGlassPolicyTest extends TestCase {
 	}//end testAShortLimitDoesNotShortenAFirstTake()
 
 	/**
+	 * When the declared period is longer than the administered limit, the run may last the declared period.
+	 *
+	 * A one-hour take, followed by a take under a four-hour declaration with a one-hour limit, runs
+	 * to four hours from the run's start, not one.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredPeriodLongerThanTheLimitBoundsTheRun(): void {
+		$policy = new BreakGlassPolicy(limitSeconds: self::HOUR);
+		$first  = $policy->take(
+			declaration: new BreakGlassDeclaration(verbs: ['read'], durationSeconds: self::HOUR, notifyUsers: ['teamlead']),
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW)
+		);
+
+		$second = $policy->take(
+			declaration: self::fourHoursRead(),
+			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [$first], now: self::NOW + 30 * 60)
+		);
+
+		$this->assertSame(self::NOW + 4 * self::HOUR, $second->until);
+		$this->assertSame(self::NOW, $second->chainStart);
+		$this->assertSame(self::NOW + 30 * 60, $second->takenAt);
+	}//end testADeclaredPeriodLongerThanTheLimitBoundsTheRun()
+
+	/**
 	 * After a run has ended a new take starts a new run.
 	 *
 	 * @return void
@@ -186,7 +213,7 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testATakeRoundTripsThroughTheTrailContext(): void {
-		$take = new BreakGlassTake(grantee: 'ana', verbs: ['read'], takenAt: self::NOW, until: self::NOW + self::HOUR, chainStart: self::NOW - 60);
+		$take = new BreakGlassTake(grantee: 'ana', verbs: ['read'], moments: new BreakGlassMoments(takenAt: self::NOW, until: self::NOW + self::HOUR, chainStart: self::NOW - 60));
 		$context = $take->toContext(reason: 'aan de balie');
 
 		$this->assertSame('aan de balie', $context['reason']);

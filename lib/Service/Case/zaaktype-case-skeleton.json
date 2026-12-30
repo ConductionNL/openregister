@@ -1,0 +1,81 @@
+{
+    "handled": [
+        "statustypen",
+        "roltypen",
+        "resultaattypen",
+        "doorlooptijd",
+        "servicenorm"
+    ],
+    "identity": [
+        "url",
+        "uuid",
+        "identificatie",
+        "omschrijving",
+        "omschrijvingGeneriek",
+        "catalogus",
+        "versiedatum",
+        "beginGeldigheid",
+        "eindeGeldigheid",
+        "concept"
+    ],
+    "statusExtras": [
+        "statustekst",
+        "informeren",
+        "toelichting",
+        "doorlooptijd",
+        "checklistitemStatustype"
+    ],
+    "archivalTerms": [
+        "archiefnominatie",
+        "archiefactietermijn",
+        "brondatumArchiefprocedure",
+        "selectielijstklasse"
+    ],
+    "notes": {
+        "authorization": [
+            "unmapped",
+            "No zaaktype element says who may administer the plan.",
+            "Declare `settings.authorization` (groups, user:<uid>, role:<name>) before publishing; until then only administrators may act."
+        ],
+        "writeThrough": [
+            "approximate",
+            "Field names `status`, `statusReachedAt`, `resultaat`, `resultaatReachedAt` were assumed for the write-through.",
+            "Check them against the zaak schema; rename or remove the mapping."
+        ],
+        "noStatuses": [
+            "unmapped",
+            "The zaaktype carries no statustypen, so no milestones could be produced.",
+            "Add milestones by hand."
+        ],
+        "noVolgnummer": [
+            "approximate",
+            "No `volgnummer`; the status was placed after every numbered one.",
+            "Move the milestone to its place in the sequence."
+        ],
+        "statusExtra": [
+            "unmapped",
+            "A statustype attribute with no counterpart on a milestone.",
+            "Carry it in the milestone description if it matters to the caseworker."
+        ],
+        "noResults": [
+            "unmapped",
+            "No resultaattypen, so the case has no constrained end-state set.",
+            "Declare `settings.results` by hand, or any result will be refused."
+        ],
+        "resultUnnamed": [
+            "unmapped",
+            "No `omschrijving`.",
+            "Name the result."
+        ],
+        "archival": [
+            "carried",
+            "Archival terms are carried as metadata; the archival capabilities act on them, not the case layer.",
+            "Nothing here; configure archival separately."
+        ],
+        "rest": [
+            "unmapped",
+            "The case-plan mapping has no counterpart for this zaaktype element.",
+            "Decide whether it belongs on the zaak schema, on a plan item, or nowhere; it was not carried."
+        ]
+    }
+}

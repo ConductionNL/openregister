@@ -152,7 +152,7 @@ class AffectedSet implements AffectedSetInterface {
 			$type = (string)($edge['type'] ?? '');
 			if ($query->prunes(type: $type) === true) {
 				[$near, $far] = [(string)($edge['from'] ?? ''), (string)($edge['to'] ?? '')];
-				if (($edge['direction'] ?? null) === RelationTypeResolver::DIRECTION_INCOMING) {
+				if (($edge['direction'] ?? null) === RelationTypeResolverInterface::DIRECTION_INCOMING) {
 					[$near, $far] = [$far, $near];
 				}
 
@@ -273,21 +273,12 @@ class AffectedSet implements AffectedSetInterface {
 	private function adjacency(array $edges): array {
 		$adjacent = [];
 		foreach ($edges as $edge) {
-			$from = (string)($edge['from'] ?? '');
-			$to = (string)($edge['to'] ?? '');
-			if ($from === '' || $to === '') {
+			$walked = $this->walkedStep(edge: $edge);
+			if ($walked === null) {
 				continue;
 			}
 
-			$step = ['from' => $from, 'to' => $to, 'type' => (string)($edge['type'] ?? '')];
-			[$near, $far] = [$from, $to];
-			if (isset($edge['direction']) === true) {
-				$step['direction'] = (string)$edge['direction'];
-				if ($edge['direction'] === RelationTypeResolver::DIRECTION_INCOMING) {
-					[$near, $far] = [$to, $from];
-				}
-			}
-
+			[$near, $far, $step] = $walked;
 			if (isset($adjacent[$near][$far]) === false) {
 				$adjacent[$near][$far] = $step;
 			}
@@ -295,4 +286,43 @@ class AffectedSet implements AffectedSetInterface {
 
 		return $adjacent;
 	}//end adjacency()
+
+	/**
+	 * The end the walk came from, the end it reaches and the step of one edge, or null for an edge without both ends.
+	 *
+	 * @param array<string, mixed> $edge The kept edge.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, string>}|null
+	 */
+	private function walkedStep(array $edge): ?array {
+		$from = (string)($edge['from'] ?? '');
+		$to   = (string)($edge['to'] ?? '');
+		if ($from === '' || $to === '') {
+			return null;
+		}
+
+		return self::oriented(edge: $edge, step: ['from' => $from, 'to' => $to, 'type' => (string)($edge['type'] ?? '')]);
+	}//end walkedStep()
+
+	/**
+	 * The near end, the far end and the step of an edge: an incoming edge is walked from its
+	 * `to` end, and a declared direction is kept on the step.
+	 *
+	 * @param array<string, mixed>  $edge The kept edge.
+	 * @param array<string, string> $step The step with its `from`, `to` and `type`.
+	 *
+	 * @return array{0: string, 1: string, 2: array<string, string>}
+	 */
+	private static function oriented(array $edge, array $step): array {
+		if (isset($edge['direction']) === false) {
+			return [$step['from'], $step['to'], $step];
+		}
+
+		$step['direction'] = (string)$edge['direction'];
+		if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
+			return [$step['to'], $step['from'], $step];
+		}
+
+		return [$step['from'], $step['to'], $step];
+	}//end oriented()
 }//end class

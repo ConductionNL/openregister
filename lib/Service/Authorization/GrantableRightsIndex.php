@@ -360,7 +360,7 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
-	private function owningApp(Schema $schema, ?string $registerApplication): ?string {
+	private function owningApp(Schema $schema, string|null $registerApplication): string|null {
 		$own = $schema->getApplication();
 		if (is_string($own) === true && $own !== '') {
 			return $own;

@@ -38,6 +38,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * TimelineEntryServiceCoverageTest.
@@ -102,7 +104,9 @@ class TimelineEntryServiceCoverageTest extends TestCase {
 				languages: new LanguageDetector()
 			),
 			$visibility,
-			$this->userSession,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->userSession, groups: null)
+			),
 			$this->logger
 		);
 	}//end setUp()

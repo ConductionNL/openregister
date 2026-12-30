@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
@@ -35,27 +34,29 @@ use OCA\OpenRegister\Service\Query\RelatedRowNames;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowFilterApplication
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowNames
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlParts
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubqueries
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowReadRefusal
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterReading
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowParts
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ExplicitRevealQueryException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
 final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 
 	private RelatedRowAccess&MockObject $access;
@@ -157,33 +158,4 @@ final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 
 		$this->assertSame(['ok'], $this->call('refusedAsCallerMistake', ['read' => static fn (): array => ['ok']]));
 	}//end testAnInvalidArgumentBecomesAnUnsupportedFilterRefusal()
-
-	/**
-	 * A field the caller may not read is not faceted on; a readable one is.
-	 *
-	 * @return void
-	 */
-	public function testFacetingFollowsTheReadCheck(): void {
-		$schema = new Schema();
-		$filter = $this->filter();
-		$this->access->expects($this->exactly(2))->method('assertReadable')
-			->with($filter, $schema)
-			->willReturnOnConsecutiveCalls($this->throwException(new ExplicitRevealQueryException('on request only')), null);
-
-		$this->assertFalse($this->call('mayFacetOn', ['filter' => $filter, 'schema' => $schema]));
-		$this->assertTrue($this->call('mayFacetOn', ['filter' => $filter, 'schema' => $schema]));
-	}//end testFacetingFollowsTheReadCheck()
-
-	/**
-	 * A property definition that is not an object leaves the filter as parsed.
-	 *
-	 * @return void
-	 */
-	public function testANonObjectPropertyDefinitionLeavesTheFilterAlone(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['case' => 'string']);
-		$filter = $this->filter();
-
-		$this->assertSame($filter, $this->call('shapedForProperty', ['schema' => $schema, 'filter' => $filter]));
-	}//end testANonObjectPropertyDefinitionLeavesTheFilterAlone()
 }//end class

@@ -1,0 +1,59 @@
+{
+    "table absent": [
+        [
+            "output",
+            "warning",
+            "openregister_organisations is absent; skipping the chain-partner columns"
+        ]
+    ],
+    "table present": [
+        [
+            "openregister_organisations",
+            "addColumn",
+            "contact_email",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "comment": "Where to reach this organisation about the work, as opposed to any individual user account inside it."
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "default_permission_level",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "comment": "The access level a share with this organisation starts at. A DEFAULT, never an authorization decision: ADR-002 Rule 1 keeps the organisation UUID as the only tenant key, and nothing may read this column to decide whether an actor may act."
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "quality_score",
+            "integer",
+            {
+                "notnull": false,
+                "comment": "Chain-partner quality score, as scored by the installation that works with them. Nullable with no default: a zero would read as \"scored badly\" rather than \"not scored\"."
+            }
+        ],
+        [
+            "openregister_organisations",
+            "addColumn",
+            "quality_status",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "comment": "The qualitative reading of quality_score."
+            }
+        ],
+        [
+            "output",
+            "info",
+            "openregister_organisations: added contact_email, default_permission_level, quality_score, quality_status"
+        ]
+    ]
+}

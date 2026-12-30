@@ -74,8 +74,7 @@ class ScheduledMessageAudit {
 	public function sent(array $message): void {
 		$this->record(
 			message: $message,
-			action: self::AUDIT_SENT,
-			context: ['messageId' => (string)($message['messageId'] ?? '')]
+			entry: ['action' => self::AUDIT_SENT, 'context' => ['messageId' => (string)($message['messageId'] ?? '')]]
 		);
 	}//end sent()
 
@@ -94,11 +93,13 @@ class ScheduledMessageAudit {
 	public function failed(array $message, array $outcome): void {
 		$this->record(
 			message: $message,
-			action: self::AUDIT_FAILED,
-			context: [
-				'error' => (string)($outcome['lastError'] ?? ''),
-				'attempt' => (int)($message['attempts'] ?? 0),
-				'parked' => (($outcome['state'] ?? null) === ScheduledMessagePolicy::PARKED),
+			entry: [
+				'action' => self::AUDIT_FAILED,
+				'context' => [
+					'error' => (string)($outcome['lastError'] ?? ''),
+					'attempt' => (int)($message['attempts'] ?? 0),
+					'parked' => (($outcome['state'] ?? null) === ScheduledMessagePolicy::PARKED),
+				],
 			]
 		);
 	}//end failed()
@@ -106,29 +107,37 @@ class ScheduledMessageAudit {
 	/**
 	 * Write one entry on the bound object; nothing for an unbound message.
 	 *
-	 * @param array<string,mixed> $message The stored message.
-	 * @param string              $action  The audit action.
-	 * @param array<string,mixed> $context What the entry says beside the message.
+	 * @param array<string,mixed>                                    $message The stored message.
+	 * @param array{action: string, context: array<string,mixed>} $entry   The audit action and what the entry says beside the message.
 	 *
 	 * @return void
 	 */
-	private function record(array $message, string $action, array $context): void {
+	private function record(array $message, array $entry): void {
 		$objectUuid = (string)($message['objectUuid'] ?? '');
 		if ($objectUuid === '') {
 			return;
 		}
 
+		$context = self::entryContext(message: $message, context: $entry['context']);
 		try {
-			$this->activity->record(
-				objectUuid: $objectUuid,
-				action: $action,
-				context: ['message' => (string)($message['id'] ?? ''), 'channel' => (string)($message['channel'] ?? '')] + $context
-			);
+			$this->activity->record(objectUuid: $objectUuid, action: $entry['action'], context: $context);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ScheduledMessageAudit] audit entry failed',
-				['action' => $action, 'message' => (string)($message['id'] ?? ''), 'error' => $e->getMessage()]
+				['action' => $entry['action'], 'message' => (string)($message['id'] ?? ''), 'error' => $e->getMessage()]
 			);
 		}
 	}//end record()
+
+	/**
+	 * What an entry says: the message's id and channel, then the rest of the context.
+	 *
+	 * @param array<string,mixed> $message The stored message.
+	 * @param array<string,mixed> $context What the entry says beside the message.
+	 *
+	 * @return array<string,mixed> The entry's context.
+	 */
+	private static function entryContext(array $message, array $context): array {
+		return ['message' => (string)($message['id'] ?? ''), 'channel' => (string)($message['channel'] ?? '')] + $context;
+	}//end entryContext()
 }//end class

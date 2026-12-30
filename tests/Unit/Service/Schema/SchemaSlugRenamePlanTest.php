@@ -20,12 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
+use OCA\OpenRegister\Service\Schema\SchemaSlugMove;
 use OCA\OpenRegister\Service\Schema\SchemaSlugRename;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins SchemaSlugRename::isSlugRename(), problems(), rewriteReferences() and formerSlugsAfter().
+ * Pins SchemaSlugRename::isSlugRename(), problems() and rewriteReferences(), and SchemaSlugMove::formerSlugsAfter().
  */
 class SchemaSlugRenamePlanTest extends TestCase {
 
@@ -94,7 +95,7 @@ class SchemaSlugRenamePlanTest extends TestCase {
 			'legacy' => 'person',
 		];
 
-		[$rewritten, $changes] = SchemaSlugRename::rewriteReferences(properties: $properties, from: 'person', to: 'persoon');
+		[$rewritten, $changes] = SchemaSlugRename::rewriteReferences(properties: $properties, move: new SchemaSlugMove(from: 'person', to: 'persoon'));
 
 		$this->assertSame('persoon', $rewritten['owner']['$ref']);
 		$this->assertSame('#/components/schemas/persoon', $rewritten['members']['items']['$ref']);
@@ -118,7 +119,7 @@ class SchemaSlugRenamePlanTest extends TestCase {
 	 */
 	public function testNothingToRewrite(): void {
 		$properties = ['owner' => ['$ref' => 'organisation', 'items' => 'person']];
-		$this->assertSame([$properties, []], SchemaSlugRename::rewriteReferences(properties: $properties, from: 'person', to: 'persoon'));
+		$this->assertSame([$properties, []], SchemaSlugRename::rewriteReferences(properties: $properties, move: new SchemaSlugMove(from: 'person', to: 'persoon')));
 	}//end testNothingToRewrite()
 
 	/**
@@ -127,7 +128,7 @@ class SchemaSlugRenamePlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormerSlugsAfter(): void {
-		$this->assertSame(['person'], SchemaSlugRename::formerSlugsAfter(former: [], from: 'person', to: 'persoon'));
-		$this->assertSame(['mens', 'person'], SchemaSlugRename::formerSlugsAfter(former: ['person', 'mens', 'persoon', 7], from: 'person', to: 'persoon'));
+		$this->assertSame(['person'], (new SchemaSlugMove(from: 'person', to: 'persoon'))->formerSlugsAfter(former: []));
+		$this->assertSame(['mens', 'person'], (new SchemaSlugMove(from: 'person', to: 'persoon'))->formerSlugsAfter(former: ['person', 'mens', 'persoon', 7]));
 	}//end testFormerSlugsAfter()
 }//end class
