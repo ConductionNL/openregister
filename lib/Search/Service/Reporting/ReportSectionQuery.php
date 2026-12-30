@@ -96,7 +96,8 @@ class ReportSectionQuery {
 		}
 
 		if ((string)($section['type'] ?? 'grouped') === 'series') {
-			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
+			$series = new ReportSeriesSection(services: $this->services, run: $this->run(...));
+			return ['groups' => $series->groups(source: $source, section: $section, period: $period)];
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
@@ -485,54 +486,10 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function objectSection(array $request): array {
-		if ($this->objects === null) {
-			throw new InvalidArgumentException('SUMEXPR is not available here');
-		}
+		$objects = ($this->objects ?? throw new InvalidArgumentException('SUMEXPR is not available here'));
 
-		return $this->objects->section(request: $request);
+		return $objects->section(request: $request);
 	}//end objectSection()
-
-	/**
-	 * A series section: one labelled bucket per interval of the period, none missing.
-	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function seriesGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
-		$gap = strtolower((string)($section['interval'] ?? 'month'));
-		$range = ['from' => $period->from, 'to' => $period->exclusiveEnd()];
-		$query = $this->seriesQuery(source: $source, gap: $gap, range: $range);
-
-		return $period->labelledSeries(groups: ($this->run(source: $source, query: $query)['groups'] ?? []), gap: $gap);
-	}//end seriesGroups()
-
-	/**
-	 * The validated count-per-interval query of a series section.
-	 *
-	 * @param ReportSectionSource               $source Where the section counts.
-	 * @param string                            $gap    The interval.
-	 * @param array{from: mixed, to: mixed}     $range  The period, its end exclusive.
-	 *
-	 * @return AggregationQuery The query.
-	 */
-	private function seriesQuery(ReportSectionSource $source, string $gap, array $range): AggregationQuery {
-		return $this->services->validator->validate(
-			input: [
-				'field' => $source->dateField,
-				'interval' => $gap,
-				'from' => $range['from'],
-				'to' => $range['to'],
-				'metric' => AggregationQuery::METRIC_COUNT,
-				'metricField' => null,
-				'filter' => $source->filter,
-				'cumulative' => false,
-			],
-			schema: $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)
-		);
-	}//end seriesQuery()
 
 	/**
 	 * The validated query of a total or grouped section.
