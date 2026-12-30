@@ -1086,3 +1086,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T21:04:05Z ag-5 run-end 28m reason:tool-limit stories:ConductionNL/pipelinq#5660
 2026-12-30T21:05:15Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:11:45Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:48:05Z ag-7 end ConductionNL/openregister#22451 PR #22730 (Objecttypen and OpenAPI fixtures, realpath check, review notes of #22543); stacked branch feature/22451/schema-import-fixtures-3 (head 7e1fb437: provider import over DON fixtures, GGM and Turtle SHACL fixtures) waits for #22730. openregister#21506: all slice PRs merged, full-tree phpmd compare started but did not finish in time; note on the story.
+- 2026-12-30T21:48:05Z ag-7 run-end 44m reason:other: run time used stories:ConductionNL/openregister#22451,ConductionNL/openregister#21506
