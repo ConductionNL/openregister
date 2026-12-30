@@ -2587,3 +2587,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T14:45:01Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:55:05Z bb-1 end ConductionNL/openregister#22419 PR 22572 built, story part-done, claim kept
 - 2026-12-30T14:55:05Z bb-1 run-end 22m reason:other: context pressure, story part-built with PR stories:ConductionNL/openregister#22419
+2026-12-30T15:05:44Z bb-7 end ConductionNL/workspace-demo#405 PR #452 seeds the OpenProject content the boards, calendar, meeting, wiki and time boards draw; rows on feature/405/northwind-measure-seeded-boards, Image run 52775683095; team planner needs Enterprise
+- 2026-12-30T15:05:44Z bb-7 run-end 42m reason:other: run time used; #405 progressed (PR #452 open, rows branch pushed, Image run dispatched), its next step waits on #450/#452 merging; review queue empty all run stories:ConductionNL/workspace-demo#405
