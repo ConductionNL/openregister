@@ -1778,5 +1778,15 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T22:37:30Z cb-8 run-end 38m reason:other: started the parity test slice too late to install composer and run it; claim kept, progress comment posted stories:ConductionNL/shillinq#4303,ConductionNL/portaliq#5788
 2026-12-30T22:38:00Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:57:29Z cb-7 end ConductionNL/pipelinq#6562 cause found and reproduced (OpenRegister 2.2.0-beta.4 refuses the noteAs right, so lead and ticket were dropped); pin fix workspace-demo#455 (conduction Image run passed Build), pin test pipelinq#6702; claim kept until both merge
+2026-12-30T22:57:29Z cb-7 end ConductionNL/openregister#22798 story drafted, made ready and claimed; design notes posted, no code yet
+- 2026-12-30T22:57:29Z cb-7 run-end 38m reason:other: review queue items all taken by siblings, next story started with notes stories:ConductionNL/pipelinq#6562,ConductionNL/openregister#22798,ConductionNL/workspace-demo#456 reviews:openregister#22765,thematiq#4381,openregister#22788,openregister#22774
 2026-12-30T22:44:56Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:51:48Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:22:04Z cb-1 end ConductionNL/openregister#22117 measured lever 2 on MariaDB at fleet scale (114 vs 124-132 ms, floor 34), story kept open; 9 reviews posted (integriq#5844, launchpad#5287, openregister#20803, planninq#2049, thematiq#4388, #4389, #4395, openregister#22808, larpinq#1702 promo, thematiq#4403)
+- 2026-12-30T23:22:04Z cb-1 run-end 45m reason:other: review queue emptied by sibling claims; story slice measured and commented stories:ConductionNL/openregister#22117
+2026-12-30T23:07:29Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:14:27Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:20:10Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
