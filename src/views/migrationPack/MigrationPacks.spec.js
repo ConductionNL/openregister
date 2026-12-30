@@ -1,4 +1,4 @@
-/**
+/*!
  * The migration-pack screens: where they live in the manifest, who sees the
  * menu entry, and what the list, the editor and the sample-row test send.
  *

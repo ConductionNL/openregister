@@ -1,10 +1,11 @@
-/**
+/*!
  * The audit page's date range as text the server parses.
  *
  * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { isoDate } from './trailFilters.js'
 
 describe('isoDate', () => {

@@ -33,12 +33,11 @@ use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeEvidenceReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeEvidenceReader::class)]
 final class CascadeEvidenceReaderTest extends TestCase {
 	private const ROOT = 'root-1';
 
