@@ -1489,3 +1489,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T05:29:46Z jc-6 run-end 41m reason:other: review queue emptied by sibling claims; one post refused by auto mode stories:none
 2026-12-30T05:07:15Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:14:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:32:10Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:43:06Z jc-2 end ConductionNL/thematiq#3757 two scenario-link slices, PRs #4200 #4201
+- 2026-12-30T05:43:06Z jc-2 run-end 25m reason:context-budget stories:ConductionNL/thematiq#3757
