@@ -28,10 +28,13 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\AuditSessionDigest;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,10 +42,9 @@ use RuntimeException;
 
 /**
  * The metadata fields of an update's audit row.
- *
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class AuditTrailMetadataFieldsTest extends TestCase {
 
 	/**
@@ -56,8 +58,19 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$user->method('getDisplayName')->willReturn('Jan de Vries');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getSystemValueString')->willReturnMap(valueMap: [['secret', '', 'instance-secret']]);
+		$digest    = new AuditSessionDigest(config: $config);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willThrowException(new RuntimeException('not registered'));
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($digest): object {
+				if ($id === AuditSessionDigest::class) {
+					return $digest;
+				}
+
+				throw new RuntimeException(message: 'not registered');
+			}
+		);
 		$request = $this->createMock(IRequest::class);
 		$request->method('getId')->willReturn('req-42');
 		$request->method('getRemoteAddress')->willReturn('192.0.2.10');
@@ -89,7 +102,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 	}//end state()
 
 	/**
-	 * An update's row names the user and display name, the session, the request, the client address,
+	 * An update's row names the user and display name, the session (as a keyed hash), the request, the client address,
 	 * a server-side timestamp taken at the write, and the version the update produced.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#scenario-metadata-fields-on-every-audit-trail-entry
@@ -113,7 +126,11 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: 'update', actual: $row->getAction());
 		$this->assertSame(expected: 'behandelaar-1', actual: $row->getUser());
 		$this->assertSame(expected: 'Jan de Vries', actual: $row->getUserName());
-		$this->assertSame(expected: 'sess-behandelaar-1', actual: $row->getSession());
+		// The session is stored as a keyed hash, never as the raw id (audit-session-hash).
+		$this->assertSame(
+			expected: 'h1:'.hash_hmac(algo: 'sha256', data: 'sess-behandelaar-1', key: 'openregister-audit-session|instance-secret'),
+			actual: $row->getSession()
+		);
 		$this->assertSame(expected: 'req-42', actual: $row->getRequest());
 		$this->assertSame(expected: '192.0.2.10', actual: $row->getIpAddress());
 		$this->assertSame(expected: '1.0.1', actual: $row->getVersion(), message: 'the version the update produced, not the one it replaced');

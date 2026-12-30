@@ -8,10 +8,10 @@ Total: 73 points over 11 lanes.
 
 Depends on: nothing.
 
-- [ ] 1.1 `shacl` in `ConfigurationEntryRules::CONFIG_PASS_THROUGH` with value rules: the four scalar keys, `shapes[]` with exactly the keys of design 3.1, body parsed in its declared format on save, caps 256 KiB per slice, 1 MiB per schema, 20 slices; `shacl_config_invalid`, `shapes_parse_failed`, `shapes_too_large`; the block as one part for the shipped-baseline guard. REQ-SHV-001, REQ-SHV-002. 2 pt
-- [ ] 1.2 `ShapesParser` over `RdfDocumentParser` (Turtle, JSON-LD, remote `@context` refused, 8 MiB cap) and `ShapeSlicer` (reachable shapes through `sh:property`, `sh:node`, `sh:and`, `sh:or`, `sh:xone`, `sh:not`, `sh:qualifiedValueShape`; `shapes_no_target` with the targets found). REQ-SHV-001. 2 pt
-- [ ] 1.3 `ShapeAttachment::attach()` from body, URL (`SchemaDocumentFetcher`) or provider reference, appending to `configuration.shacl.shapes` through the schema update path (version bump, changelog); `off` becomes `enforce` on attach; `refresh()` by sha256; `remove()`; `QueuedJob` `ShaclAttachJob` for documents over 1 MiB with a "preparing" state. REQ-SHV-001, REQ-SHX-003. 2 pt
-- [ ] 1.4 Unit tests: slicer on the recorded GGM excerpt fixture (`tests/fixtures/shacl/ggm-nummeraanduiding-excerpt.ttl`), parse positions, no-target refusal, pass-through and refusal of unknown keys, caps; sizes of the ten largest GGM class slices and peak memory of parsing the full file measured once and reported in the PR body. 1 pt
+- [x] 1.1 `shacl` in `ConfigurationEntryRules::CONFIG_PASS_THROUGH` with value rules: the four scalar keys, `shapes[]` with exactly the keys of design 3.1, body parsed in its declared format on save, caps 256 KiB per slice, 1 MiB per schema, 20 slices; `shacl_config_invalid`, `shapes_parse_failed`, `shapes_too_large`; the block as one part for the shipped-baseline guard. REQ-SHV-001, REQ-SHV-002. 2 pt
+- [x] 1.2 `ShapesParser` over `RdfDocumentParser` (Turtle, JSON-LD, remote `@context` refused, 8 MiB cap) and `ShapeSlicer` (reachable shapes through `sh:property`, `sh:node`, `sh:and`, `sh:or`, `sh:xone`, `sh:not`, `sh:qualifiedValueShape`; `shapes_no_target` with the targets found). REQ-SHV-001. 2 pt
+- [x] 1.3 `ShapeAttachment::attach()` from body, URL (`SchemaDocumentFetcher`) or provider reference, appending to `configuration.shacl.shapes` through the schema update path (version bump, changelog); `off` becomes `enforce` on attach; `refresh()` by sha256; `remove()`; `QueuedJob` `ShaclAttachJob` for documents over 1 MiB with a "preparing" state. REQ-SHV-001, REQ-SHX-003. 2 pt
+- [x] 1.4 Unit tests: slicer on the recorded GGM excerpt fixture (`tests/fixtures/shacl/ggm-nummeraanduiding-excerpt.ttl`), parse positions, no-target refusal, pass-through and refusal of unknown keys, caps; sizes of the ten largest GGM class slices and peak memory of parsing the full file measured once and reported in the PR body. 1 pt
 
 Acceptance: attaching the GGM shapes URL to a `Nummeraanduiding` schema stores one slice under 64 KiB in `configuration.shacl.shapes` and sets `enforce`; a schema save keeps the block byte for byte.
 
@@ -19,12 +19,12 @@ Acceptance: attaching the GGM shapes URL to a `Nummeraanduiding` schema stores o
 
 Depends on: nothing (works on `EasyRdf\Graph` inputs).
 
-- [ ] 2.1 `ShapeGraph`, `ShapeCompiler`, `CompiledShapes` (plain array tree), `ConstraintRegistry`, `ShaclResult`, `ShaclReport` with `conforms` and results. REQ-SHV-006. 2 pt
-- [ ] 2.2 `TargetResolver`: `sh:targetClass` with in-graph `rdfs:subClassOf`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, implicit class target; `sh:deactivated`; `sh:severity` default. REQ-SHV-011. 1 pt
-- [ ] 2.3 `PropertyPath`: predicate, inverse, sequence, alternative, zero-or-more, one-or-more, zero-or-one with a visited set and the visit cap. REQ-SHV-011, REQ-SHV-015. 1 pt
-- [ ] 2.4 Constraints `Class`, `Datatype` (lexical validity per XSD type, number leniency of decision 11), `NodeKind`, `MinCount`, `MaxCount`, `MinExclusive`, `MinInclusive`, `MaxExclusive`, `MaxInclusive`, `MinLength`, `MaxLength`, `Pattern`, `LanguageIn`, `UniqueLang`. REQ-SHV-008, REQ-SHV-009. 2 pt
-- [ ] 2.5 `PatternTranslator` (XPath regex to PCRE; subtraction and unsupported categories refused). REQ-SHV-009. 1 pt
-- [ ] 2.6 W3C conformance harness `W3cConformanceTest` reading the data-shapes Core manifests from a fixture checkout (not shipped; CI fetches the pinned commit), with a skip list that must carry a reason per entry; manifests for this lane's components green. 1 pt
+- [x] 2.1 `ShapeGraph`, `ShapeCompiler`, `CompiledShapes` (plain array tree), `ConstraintRegistry`, `ShaclResult`, `ShaclReport` with `conforms` and results. REQ-SHV-006. 2 pt
+- [x] 2.2 `TargetResolver`: `sh:targetClass` with in-graph `rdfs:subClassOf`, `sh:targetNode`, `sh:targetSubjectsOf`, `sh:targetObjectsOf`, implicit class target; `sh:deactivated`; `sh:severity` default. REQ-SHV-011. 1 pt
+- [x] 2.3 `PropertyPath`: predicate, inverse, sequence, alternative, zero-or-more, one-or-more, zero-or-one with a visited set and the visit cap. REQ-SHV-011, REQ-SHV-015. 1 pt
+- [x] 2.4 Constraints `Class`, `Datatype` (lexical validity per XSD type, number leniency of decision 11), `NodeKind`, `MinCount`, `MaxCount`, `MinExclusive`, `MinInclusive`, `MaxExclusive`, `MaxInclusive`, `MinLength`, `MaxLength`, `Pattern`, `LanguageIn`, `UniqueLang`. REQ-SHV-008, REQ-SHV-009. 2 pt
+- [x] 2.5 `PatternTranslator` (XPath regex to PCRE; subtraction and unsupported categories refused). REQ-SHV-009. 1 pt
+- [x] 2.6 W3C conformance harness `W3cConformanceTest` reading the data-shapes Core manifests from a fixture checkout (not shipped; CI fetches the pinned commit), with a skip list that must carry a reason per entry; manifests for this lane's components green. 1 pt
 
 Acceptance: every W3C manifest for the components of this lane passes or is on the reasoned skip list; the PR body lists the pass count.
 

@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Mail;
 
 use OCA\OpenRegister\Service\Mail\MailThreadAssembler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Mail\MailThreadAssembler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
 class MailThreadAssemblerOrderTest extends TestCase {
 
 	/**

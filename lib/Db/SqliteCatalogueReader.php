@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
+use OCA\OpenRegister\Kernel\Contracts\Core\TableCatalogueInterface;
 use OCP\IDBConnection;
 
 /**
@@ -30,7 +31,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
  */
-final class SqliteCatalogueReader {
+final class SqliteCatalogueReader implements TableCatalogueInterface {
 	/**
 	 * Constructor.
 	 *
@@ -44,6 +45,7 @@ final class SqliteCatalogueReader {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function applies(): bool {
 		return SqliteCatalogue::appliesTo(db: $this->db);
 	}//end applies()
@@ -55,6 +57,7 @@ final class SqliteCatalogueReader {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function tableExists(string $fullTableName): bool {
 		return (new SqliteCatalogue(db: $this->db))->tableExists(fullTableName: $fullTableName);
 	}//end tableExists()
@@ -66,6 +69,7 @@ final class SqliteCatalogueReader {
 	 *
 	 * @return list<string>
 	 */
+	#[\Override]
 	public function tableNamesLike(string $pattern): array {
 		return array_column((new SqliteCatalogue(db: $this->db))->tablesLike(pattern: $pattern), 'table_name');
 	}//end tableNamesLike()

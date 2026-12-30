@@ -53,6 +53,24 @@ class ReportObjectMetrics {
 	}//end __construct()
 
 	/**
+	 * The SUMPRODUCT of two number fields per value of `groupBy`, with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $call    `{filter, args: {factors}}`.
+	 * @param string               $groupBy The field the groups are on.
+	 *
+	 * @return array<string, float> The sum by group key.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a property.
+	 * @throws \InvalidArgumentException When the arguments or the filter cannot be read or too many objects match.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function productsByGroup(ReportSectionSource $source, array $call, string $groupBy): array {
+		return $this->products->sumByGroup(source: $source, call: $call, groupBy: $groupBy);
+	}//end productsByGroup()
+
+	/**
 	 * The answer to a DATEDIFF or SUMPRODUCT call, or null when it has none.
 	 *
 	 * The call names ReportMetricExpression::DATEDIFF or ::SUMPRODUCT, the section filter

@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Depth, language, string, CSV and list parameters of the relations routes.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
 class ObjectRelationsRequestTest extends TestCase {
 	/**
 	 * A request reader answering from the given parameters.

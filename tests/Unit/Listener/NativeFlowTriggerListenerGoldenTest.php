@@ -36,15 +36,15 @@ use OCP\Share\Events\ShareDeletedEvent;
 use OCP\Share\IShare;
 use OCP\User\Events\UserCreatedEvent;
 use OCP\User\Events\UserDeletedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Records every fire() call for each kind of event, with readable and unreadable
  * fields, with and without a signed-in user, against a recorded golden.
- *
- * @covers \OCA\OpenRegister\Listener\NativeFlowTriggerListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\NativeFlowTriggerListener::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NativeFlowTriggerListenerGoldenTest extends TestCase {
 

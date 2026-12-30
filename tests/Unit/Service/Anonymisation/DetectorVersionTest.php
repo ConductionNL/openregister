@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
 final class DetectorVersionTest extends TestCase {
 
 	public function testEveryKeyIsPresentAndAMissingValueIsUnknown(): void {

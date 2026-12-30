@@ -22,6 +22,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorPlatform;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -29,11 +31,9 @@ use Psr\Log\LoggerInterface;
  * Pins the branches the existing tests leave open: wrong-dimension and
  * non-string BLOBs, a failing sidecar write, a failing count query and a
  * failing select, plus the batch limit and the log lines.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 final class VectorStorageHandlerBackfillGoldenTest extends TestCase {
 
 	/**

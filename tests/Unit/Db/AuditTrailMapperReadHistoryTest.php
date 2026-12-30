@@ -31,8 +31,6 @@ use Psr\Log\NullLogger;
 
 /**
  * Distinct objects, newest read first, one reader only, reads only.
- *
- * @coversDefaultClass \OCA\OpenRegister\Db\AuditTrailMapper
  */
 class AuditTrailMapperReadHistoryTest extends TestCase {
 

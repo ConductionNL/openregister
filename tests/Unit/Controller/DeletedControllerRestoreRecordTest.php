@@ -31,19 +31,19 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\DeletedController
- * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
- * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Controller\DeletedController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class DeletedControllerRestoreRecordTest extends TestCase {
 
 	/**

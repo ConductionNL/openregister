@@ -38,6 +38,7 @@ use RuntimeException;
  * An unknown schema is one finding; a found schema's mapping findings carry the step.
  */
 #[CoversClass(JourneyWriteDestinationCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class JourneyWriteDestinationCheckTest extends TestCase {
 
 	/**

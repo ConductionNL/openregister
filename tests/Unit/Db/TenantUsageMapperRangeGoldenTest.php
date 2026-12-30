@@ -29,14 +29,14 @@ use OCA\OpenRegister\Db\TenantUsageMapper;
 use OCA\OpenRegister\Db\TenantUsage\UsageRange;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TenantUsageMapper
- * @uses \OCA\OpenRegister\Db\TenantUsage
- * @uses \OCA\OpenRegister\Db\TenantUsage\UsageRange
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\TenantUsageMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage\UsageRange::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TenantUsageMapperRangeGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

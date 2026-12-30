@@ -24,7 +24,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Loads a BAG address extract into the bag register as an upsert keyed on `identificatie`.
@@ -57,16 +56,6 @@ class BagBulkLoader {
 	 * The audit action of a load.
 	 */
 	public const AUDIT_ACTION = 'bag.load';
-
-	/**
-	 * The status of an address in use.
-	 */
-	public const ISSUED = 'Naamgeving uitgegeven';
-
-	/**
-	 * The namespace the uuid of a new address is derived in, so a repeated load finds the same object.
-	 */
-	private const UUID_NAMESPACE = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
 
 	/**
 	 * The properties a load writes and compares.
@@ -171,7 +160,7 @@ class BagBulkLoader {
 	 */
 	private static function addresses(iterable $rows, array &$counts): Generator {
 		foreach ($rows as $row) {
-			$address = self::normalise(row: $row);
+			$address = BagAddressRecord::normalise(row: $row);
 			if ($address === null) {
 				$counts['invalid']++;
 				continue;
@@ -202,101 +191,6 @@ class BagBulkLoader {
 			yield $chunk;
 		}
 	}//end chunks()
-
-	/**
-	 * A row as the register stores it, or null when it is no address.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array<string, mixed>|null The normalised address.
-	 *
-	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
-	 */
-	public static function normalise(array $row): ?array {
-		$address = self::numbering(row: $row);
-		if ($address === null) {
-			return null;
-		}
-
-		$address['status'] = (self::text(value: ($row['status'] ?? null)) ?? self::ISSUED);
-		foreach (['typeAdresseerbaarObject', 'openbareRuimteNaam', 'woonplaatsNaam', 'adresseerbaarObject'] as $property) {
-			$address[$property] = self::text(value: ($row[$property] ?? null));
-		}
-
-		return array_filter($address, static fn (mixed $value): bool => $value !== null);
-	}//end normalise()
-
-	/**
-	 * The identificatie, number, letter, addition and postcode of a row, or null when one is invalid.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array<string, int|string|null>|null The normalised parts, the identificatie first.
-	 */
-	private static function numbering(array $row): ?array {
-		$identificatie = self::identificatie(row: $row);
-		if ($identificatie === null) {
-			return null;
-		}
-
-		$parts = self::numberParts(row: $row);
-		if ($parts === null) {
-			return null;
-		}
-
-		return ['identificatie' => $identificatie] + $parts;
-	}//end numbering()
-
-	/**
-	 * The nummeraanduiding id of a row, or null when it is not sixteen digits.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return string|null The identificatie.
-	 */
-	private static function identificatie(array $row): ?string {
-		$identificatie = trim((string) ($row['identificatie'] ?? ''));
-		if (preg_match('/^[0-9]{16}$/', $identificatie) !== 1) {
-			return null;
-		}
-
-		return $identificatie;
-	}//end identificatie()
-
-	/**
-	 * The number, letter, addition and postcode of a row, or null when one is invalid.
-	 *
-	 * @param array<string, mixed> $row The row.
-	 *
-	 * @return array<string, int|string|null>|null The normalised parts.
-	 */
-	private static function numberParts(array $row): ?array {
-		try {
-			return [
-				'huisnummer' => BagAddressRecord::normaliseNumber(number: (string) ($row['huisnummer'] ?? '')),
-				'huisletter' => BagAddressRecord::normaliseLetter(letter: self::text(value: ($row['huisletter'] ?? null))),
-				'huisnummertoevoeging' => BagAddressRecord::normaliseAddition(addition: self::text(value: ($row['huisnummertoevoeging'] ?? null))),
-				'postcode' => BagAddressRecord::normalisePostcode(postcode: (string) ($row['postcode'] ?? '')),
-			];
-		} catch (InvalidArgumentException $e) {
-			return null;
-		}
-	}//end numberParts()
-
-	/**
-	 * The uuid a new address gets, the same on every load.
-	 *
-	 * @param string $identificatie The nummeraanduiding id.
-	 *
-	 * @return string The uuid.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v5/fromString are the standard symfony/uid factories.
-	 *
-	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
-	 */
-	public static function uuidFor(string $identificatie): string {
-		return Uuid::v5(Uuid::fromString(self::UUID_NAMESPACE), 'openregister:bag:nummeraanduiding:' . $identificatie)->toRfc4122();
-	}//end uuidFor()
 
 	/**
 	 * Compare one chunk with the register and save what is new or changed.
@@ -339,7 +233,7 @@ class BagBulkLoader {
 			$bucket        = self::bucketFor(stored: $stored, address: $address);
 			$counts[$bucket]++;
 			if ($bucket !== 'unchanged') {
-				$uuid   = ($stored['uuid'] ?? self::uuidFor(identificatie: $identificatie));
+				$uuid   = ($stored['uuid'] ?? BagAddressRecord::uuidFor(identificatie: $identificatie));
 				$save[] = $address + ['@self' => ['id' => $uuid, 'slug' => $identificatie]];
 			}
 		}
@@ -460,7 +354,7 @@ class BagBulkLoader {
 	 */
 	private static function uuidAndData(mixed $row): array {
 		if (is_object($row) === true && method_exists($row, 'getObject') === true && method_exists($row, 'getUuid') === true) {
-			return [self::text(value: $row->getUuid()), (array) $row->getObject()];
+			return [BagAddressRecord::text(value: $row->getUuid()), (array) $row->getObject()];
 		}
 
 		if (is_array($row) === false) {
@@ -483,7 +377,7 @@ class BagBulkLoader {
 			$self = [];
 		}
 
-		return self::text(value: ($self['id'] ?? ($self['uuid'] ?? ($row['id'] ?? null))));
+		return BagAddressRecord::text(value: ($self['id'] ?? ($self['uuid'] ?? ($row['id'] ?? null))));
 	}//end rowUuid()
 
 	/**
@@ -496,7 +390,8 @@ class BagBulkLoader {
 	 */
 	private static function sameAddress(array $stored, array $address): bool {
 		foreach (self::PROPERTIES as $property) {
-			if ((string) self::text(value: ($stored[$property] ?? null)) !== (string) self::text(value: ($address[$property] ?? null))) {
+			$was = (string) BagAddressRecord::text(value: ($stored[$property] ?? null));
+			if ($was !== (string) BagAddressRecord::text(value: ($address[$property] ?? null))) {
 				return false;
 			}
 		}
@@ -536,24 +431,4 @@ class BagBulkLoader {
 
 		return basename($source);
 	}//end sourceLabel()
-
-	/**
-	 * A scalar as trimmed text, or null when empty.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The text.
-	 */
-	private static function text(mixed $value): ?string {
-		if (is_scalar($value) === false) {
-			return null;
-		}
-
-		$value = trim((string) $value);
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end text()
 }//end class

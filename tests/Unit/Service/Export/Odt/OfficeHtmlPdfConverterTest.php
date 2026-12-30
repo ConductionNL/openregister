@@ -22,13 +22,13 @@ use OCA\OpenRegister\Kernel\Contracts\Search\HtmlPdfConverterInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
 use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see OfficeHtmlPdfConverter}.
- *
- * @covers \OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter::class)]
 class OfficeHtmlPdfConverterTest extends TestCase {
 
 	/**
@@ -44,8 +44,24 @@ class OfficeHtmlPdfConverterTest extends TestCase {
 
 		$converter = new OfficeHtmlPdfConverter(officeConverter: $office, odtWriter: $odtWriter);
 
-		$this->assertSame('%PDF-1.7', $converter->htmlToPdf(html: '<p>Kwartaal</p>', landscape: true));
+		$this->assertSame('%PDF-1.7', $converter->htmlToLandscapePdf(html: '<p>Kwartaal</p>'));
 	}//end testTheHtmlIsWrittenAsAnOdtAndThatOdtIsConverted()
+
+	/**
+	 * The portrait entry point writes the ODT without landscape pages.
+	 *
+	 * @return void
+	 */
+	public function testThePortraitConversionWritesNoLandscapePages(): void {
+		$odtWriter = $this->createMock(OdtWriterInterface::class);
+		$odtWriter->expects($this->once())->method('fromHtml')->with('<p>Kwartaal</p>', false)->willReturn('odt-bytes');
+		$office = $this->createMock(NcOfficeConverterInterface::class);
+		$office->expects($this->once())->method('odtToPdf')->with('odt-bytes')->willReturn('%PDF-1.7');
+
+		$converter = new OfficeHtmlPdfConverter(officeConverter: $office, odtWriter: $odtWriter);
+
+		$this->assertSame('%PDF-1.7', $converter->htmlToPdf(html: '<p>Kwartaal</p>'));
+	}//end testThePortraitConversionWritesNoLandscapePages()
 
 	/**
 	 * Availability is the office server's.

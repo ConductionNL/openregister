@@ -37,6 +37,7 @@ use RuntimeException;
  */
 #[CoversClass(HeldAccessLinks::class)]
 #[UsesClass(HeldAccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
 class HeldAccessLinksTest extends TestCase {
 
 	/**

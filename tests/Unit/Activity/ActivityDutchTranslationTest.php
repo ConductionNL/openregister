@@ -28,17 +28,17 @@ use OCP\Activity\IEvent;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A Dutch user reads the activity stream, its filter and its settings in Dutch.
- *
- * @covers \OCA\OpenRegister\Activity\ProviderSubjectHandler
- * @covers \OCA\OpenRegister\Activity\Filter
- * @covers \OCA\OpenRegister\Activity\Setting\ObjectSetting
- * @covers \OCA\OpenRegister\Activity\Setting\RegisterSetting
- * @covers \OCA\OpenRegister\Activity\Setting\SchemaSetting
  */
+#[CoversClass(\OCA\OpenRegister\Activity\ProviderSubjectHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Filter::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\ObjectSetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\RegisterSetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\SchemaSetting::class)]
 class ActivityDutchTranslationTest extends TestCase {
 
 	/**

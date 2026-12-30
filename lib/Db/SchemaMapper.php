@@ -329,7 +329,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->eventDispatcher    = $services->eventDispatcher;
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
-		$this->configurationCheck = new ConfigurationCheck(calendarDates: $services->calendarDates);
+		$this->configurationCheck = new ConfigurationCheck(
+			calendarDates: $services->checks?->calendarDates(),
+			shapesBodies: $services->checks?->shapesBodies()
+		);
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
 		$this->cacheFactory       = $services->cacheFactory;
 		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
@@ -2768,6 +2771,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			SchemaDeclarationOrder::HINGE => static fn () => $advisory->checkHinge(schema: $schema),
 			SchemaDeclarationOrder::SURVIVORSHIP => static fn () => $advisory->checkSurvivorship(schema: $schema),
 			SchemaDeclarationOrder::MERGE => static fn () => $advisory->checkMerge(schema: $schema),
+			SchemaDeclarationOrder::PROCESSING => static fn () => $records->checkProcessing(schema: $schema),
 			SchemaDeclarationOrder::SEARCH_RESULT => static fn () => $records->checkSearchResult(schema: $schema),
 		];
 	}//end dataSteps()

@@ -16,20 +16,20 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStoreMove
- * @uses \OCA\OpenRegister\Service\File\DocumentStore
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMovePlatform
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveContent
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoveRecords
- * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
- * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
- * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStoreMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMovePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveRecords::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
 final class DocumentStoreMoveSwitchRootTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

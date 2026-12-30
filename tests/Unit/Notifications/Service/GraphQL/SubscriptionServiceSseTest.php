@@ -21,11 +21,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService::class)]
 final class SubscriptionServiceSseTest extends TestCase {
 
 	public function testAnEventBecomesIdTypeAndJsonData(): void {
