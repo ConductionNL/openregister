@@ -142,6 +142,7 @@ Schema-level `create`/`update`/`delete` authorization SHALL be enforced BEFORE t
 #### Scenario: Denied create never reaches the external database
 - **WHEN** a user without create permission POSTs to a writable `dbal-source` schema
 - **THEN** the request is denied exactly like a native schema denial and no connection or statement is issued to the external database
+- @e2e exclude a denied write is refused before any source is reached, with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectServiceDeleteOnObjectSourceTest::testADeniedCreateNeverReachesTheObjectSource (seen red with the permission check skipped)
 
 ### Requirement: Correct pagination metadata for object-source schemas
 The object-source pagination dispatch SHALL pass the query's limit and offset through to the provider, SHALL consult the provider's `count()` for the true total, and SHALL compute `page`, `pages`, `next`, and `prev` from total, limit, and offset. When a provider signals no count support (its `count()` throws or returns a value inconsistent with the returned window), the dispatch SHALL fall back to the current in-memory behaviour (total = returned result count, single page) so the existing providers remain backward compatible.
@@ -170,7 +171,7 @@ When the external database is unreachable or returns an error during a read, the
 #### Scenario: External database down during a read
 - **WHEN** the external database becomes unreachable while a client lists a `dbal-source` schema
 - **THEN** the system responds with a 503-class error and a logged warning, not a 500
-- @e2e exclude requires an unreachable external host in the e2e stack; asserted by phpunit:Middleware\ObjectSourceErrorMiddlewareTest::testAReadOnAnUnreachableDatabaseAnswers503AndLogsAWarning (the provider's 503 becomes a 503 response and one logged warning), with the provider side in DbalObjectSourceProviderEdgeTest::testListOnAnUnreachableDatabaseIsA503
+- @e2e exclude an unreachable external database cannot be staged in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalObjectSourceProviderEdgeTest::testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning; also asserted at the middleware by phpunit:Middleware\ObjectSourceErrorMiddlewareTest::testAReadOnAnUnreachableDatabaseAnswers503AndLogsAWarning (the provider's 503 becomes a 503 response and one logged warning)
 
 #### Scenario: Driver extension missing degrades gracefully
 - **WHEN** the `pdo_pgsql` extension is not installed and a schema bound to a pgsql source is read

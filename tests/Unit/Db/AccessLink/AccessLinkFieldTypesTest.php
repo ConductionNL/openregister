@@ -72,7 +72,7 @@ class AccessLinkFieldTypesTest extends TestCase {
 	 */
 	public function testTheTypesNameExactlyTheEntityColumns(): void {
 		$columns = array_keys(self::columns());
-		$typed   = array_keys(AccessLinkFieldTypes::TYPES);
+		$typed   = array_keys(AccessLinkFieldTypes::types());
 		sort($columns);
 		sort($typed);
 
@@ -90,7 +90,7 @@ class AccessLinkFieldTypesTest extends TestCase {
 			$declared = $property->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $declared, $name);
 			$this->assertArrayHasKey($declared->getName(), self::COLUMN_TYPE_OF, $name);
-			$this->assertSame(self::COLUMN_TYPE_OF[$declared->getName()], AccessLinkFieldTypes::TYPES[$name], $name);
+			$this->assertSame(self::COLUMN_TYPE_OF[$declared->getName()], AccessLinkFieldTypes::types()[$name], $name);
 		}
 
 	}//end testEachTypeAgreesWithThePropertyDeclaration()
@@ -103,7 +103,7 @@ class AccessLinkFieldTypesTest extends TestCase {
 	public function testTheEntityRegistersTheseTypes(): void {
 		$registered = (new AccessLink())->getFieldTypes();
 
-		foreach (AccessLinkFieldTypes::TYPES as $field => $type) {
+		foreach (AccessLinkFieldTypes::types() as $field => $type) {
 			$this->assertArrayHasKey($field, $registered);
 			$this->assertSame($type, $registered[$field], $field);
 		}

@@ -12,7 +12,7 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **THEN** `ExportService::exportToPdf()` returns bytes beginning with the `%PDF` magic header
 - **AND** the document is A4 landscape with a title section naming the register and schema, the export timestamp, and "12" as the object count
 - **AND** the table contains one row per object with columns `id`, `titel`, `status`, `locatie` matching the same header set `getHeaders()` produces for CSV/Excel
-- @e2e exclude a service output with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testAnExportOfTwelveObjectsIsALandscapeTableWithOneRowEach (the bytes begin with %PDF, the page is landscape, the register, schema and count 12 are named, the property columns are the headers and every object has its row) and ::testExportToPdfProducesValidPdfMagicBytes
+- @e2e exclude a PDF export of the export service with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testExportToPdfProducesValidPdfMagicBytes (the `%PDF` header), ::testExportToPdfIsMadeFromAnA4LandscapeDocumentOfTheObjects (A4 landscape page and the count of 12) and ::testBuildPdfSectionNamesTheSchemaCountsTheObjectsAndHasOneRowPerObject (title, timestamp, count, one row per object and the columns); also asserted end to end by ::testAnExportOfTwelveObjectsIsALandscapeTableWithOneRowEach (register, schema, count 12, the property columns as headers and one row per object)
 
 #### Scenario: Column selection and property-RBAC parity with CSV/Excel
 - **GIVEN** a schema property is hidden via `hideOnCollection: true` or denied by `PropertyRbacHandler::canReadProperty()` for the current user

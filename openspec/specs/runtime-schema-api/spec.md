@@ -526,12 +526,14 @@ bounds SHALL be refused.
 - **GIVEN** the same group and an item missing a required member
 - **WHEN** it is saved
 - **THEN** the refusal names the item's position and the member property
+- @e2e exclude a save-time validation with no screen of its own; asserted by phpunit:Service\Object\RepeatingGroupValidatorTest::testAViolationNamesTheRowAndTheMember
 
 #### Scenario: the maximum is enforced
 
 - **GIVEN** the same group with a maximum of three
 - **WHEN** four items are saved
 - **THEN** the write is refused, naming the maximum
+- @e2e exclude a save-time validation with no screen of its own; asserted by phpunit:Service\Object\RepeatingGroupValidatorTest::testTheMaximumIsEnforced
 
 ### Requirement: A property records that a value was not supplied, with a reason (REQ-RGC-002)
 
@@ -544,12 +546,14 @@ satisfy a required-value rule, and SHALL be readable with the object.
 - **GIVEN** a required property and an administered reason
 - **WHEN** the property is marked not supplied with that reason
 - **THEN** the object saves and the property reads as not supplied with the reason
+- @e2e exclude a save-time rule with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testAnAdministeredReasonIsAccepted and ::testNotSuppliedIsExcusedFromTheRequiredRule
 
 #### Scenario: not supplied is not empty
 
 - **GIVEN** one object with an empty property and one marked not supplied
 - **WHEN** both are read
 - **THEN** the two states are distinguishable
+- @e2e exclude a data-shape rule with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty
 
 ### Requirement: A schema can be downloaded as a standard JSON Schema document
 
