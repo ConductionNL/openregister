@@ -4862,6 +4862,8 @@ components:
       - ".*/lib/Notifications/Service/Notification/ScheduledMessageStore[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledMessageStoreInterface[.]php"
       - ".*/lib/Notifications/Service/Notification/ScheduledMessageSweep[.]php"
+      - ".*/lib/Notifications/Service/Notification/SmsMessage[.]php"
+      - ".*/lib/Notifications/Service/Notification/SmsSender[.]php"
       - ".*/lib/Notifications/Service/Notification/SystemEntityChange[.]php"
       - ".*/lib/Notifications/Service/Notification/SystemEntityObjectAdapter[.]php"
       - ".*/lib/Notifications/Service/Notification/SystemSchemaRules[.]php"
