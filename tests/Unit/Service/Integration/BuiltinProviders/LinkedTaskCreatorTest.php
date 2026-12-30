@@ -165,6 +165,7 @@ final class LinkedTaskCreatorTest extends TestCase {
 		$this->taskAnswers(null);
 
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('createObjectTask returned null');
 		$this->creator()->create(new ObjectRef(register: 4, schema: 9, id: 'obj-1'), []);
 	}
 }
