@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  * insertObjectInRegisterSchemaTable chain over a fake one-row table whose UPDATE
  * honours the WHERE conditions it is given.
  *
- * @spec openspec/changes/create-over-taken-identifier-runs-update-path/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption::class)]

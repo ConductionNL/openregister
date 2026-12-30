@@ -119,17 +119,16 @@ class KvkMockRegister {
 	/**
 	 * The companies a free-text search finds, one page.
 	 *
-	 * @param string $text  The text; empty lists every company.
-	 * @param int    $limit The page size.
-	 * @param int    $page  The page, from 1.
+	 * @param string           $text  The text; empty lists every company.
+	 * @param MockRegisterPage $asked The page size and the page asked for.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
-	public function search(string $text, int $limit, int $page): array {
-		$limit  = max(1, min(100, $limit));
-		$config = ['filters' => [], 'limit' => $limit, 'offset' => (max(1, $page) - 1) * $limit];
+	public function search(string $text, MockRegisterPage $asked): array {
+		$limit  = max(1, min(100, $asked->limit));
+		$config = ['filters' => [], 'limit' => $limit, 'offset' => (max(1, $asked->page) - 1) * $limit];
 		if (trim($text) !== '') {
 			$config['search'] = trim($text);
 		}

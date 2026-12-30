@@ -36,6 +36,7 @@ use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\StateFieldRuleListener;
 use OCA\OpenRegister\Service\Archival\DependantRetentionIndex;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluatorInterface;
+use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
@@ -87,7 +88,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 final class A29SaveGuardsGoldenTest extends TestCase {
 
 	/**
@@ -276,8 +277,8 @@ final class A29SaveGuardsGoldenTest extends TestCase {
 		$resolver = $this->createStub(StateFieldRuleResolverInterface::class);
 		$resolver->method('annotationOf')->willReturn(['field' => 'status', 'states' => []]);
 		$resolver->method('stateOf')->willReturnCallback(static fn (array $annotation, array $data): ?string => ($data['status'] ?? null));
-		$resolver->method('resolveFromAnnotation')->willReturnCallback(
-			static fn (array $annotation, array $data, ?string $state=null): StateFieldRules => ($rules[$state] ?? new StateFieldRules())
+		$resolver->method('resolveInState')->willReturnCallback(
+			static fn (array $annotation, ObjectInState $object): StateFieldRules => ($rules[$object->state] ?? new StateFieldRules())
 		);
 		$conditions = $this->createStub(StateConditionEvaluatorInterface::class);
 		$conditions->method('refusal')->willReturn($condition);

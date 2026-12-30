@@ -202,7 +202,7 @@ final class RecordPdfControllerTest extends TestCase {
 			}
 		);
 		$this->export->expects($this->once())->method('recordToPdf')
-			->with($record, $this->schema, $this->user)
+			->with($record, ['schema' => $this->schema, 'user' => $this->user])
 			->willReturn('%PDF-1.7 record');
 
 		$response = $this->controller()->show(register: 'zaken', schema: 'zaak', id: 'uuid-42');

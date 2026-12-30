@@ -20,6 +20,7 @@ use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeState;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
+use OCA\OpenRegister\Notifications\Db\ReminderSighting;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -78,9 +79,10 @@ class ReminderLedgerTest extends TestCase {
 		$this->dedupe->expects($this->once())->method('recordReminder')
 			->with(
 				$this->callback(static fn (NotificationDedupeKey $key): bool => $key->objectUuid === 'u-1'),
-				$progress,
-				$fire->seenAt,
-				true
+				$this->callback(static fn (ReminderSighting $sighting): bool => $sighting->progress === $progress
+					&& $sighting->seen->fingerprint === 'f-1'
+					&& $sighting->seen->now === $fire->seenAt
+					&& $sighting->seen->dispatched === true)
 			);
 		$this->logger->expects($this->never())->method('warning');
 
@@ -93,9 +95,10 @@ class ReminderLedgerTest extends TestCase {
 		$this->dedupe->expects($this->once())->method('recordReminder')
 			->with(
 				$this->callback(static fn (NotificationDedupeKey $key): bool => $key->ruleKey === 'chase' && $key->objectUuid === 'u-1'),
-				$progress,
-				$fire->seenAt,
-				false
+				$this->callback(static fn (ReminderSighting $sighting): bool => $sighting->progress === $progress
+					&& $sighting->seen->fingerprint === 'f-1'
+					&& $sighting->seen->now === $fire->seenAt
+					&& $sighting->seen->dispatched === false)
 			);
 
 		$this->ledger->keep(hit: new ReminderHit(fire: $fire, object: $this->object()), progress: $progress);

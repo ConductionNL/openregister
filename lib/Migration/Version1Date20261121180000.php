@@ -48,6 +48,18 @@ class Version1Date20261121180000 extends TargetedMigrationStep {
 	private const COLUMN = 'former_slugs';
 
 	/**
+	 * The column's options. TEXT, like every other JSON field on this table: the entity encodes
+	 * and decodes it. Nullable: an existing schema was never renamed.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+		'comment' => 'JSON list of the slugs this schema had before a rename',
+	];
+
+	/**
 	 * Add the column when it is absent.
 	 *
 	 * @param IOutput $output Migration output.
@@ -73,17 +85,7 @@ class Version1Date20261121180000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		// TEXT, like every other JSON field on this table: the entity encodes
-		// and decodes it. Nullable: an existing schema was never renamed.
-		$table->addColumn(
-			self::COLUMN,
-			Types::TEXT,
-			[
-				'notnull' => false,
-				'default' => null,
-				'comment' => 'JSON list of the slugs this schema had before a rename',
-			]
-		);
+		$table->addColumn(self::COLUMN, Types::TEXT, self::COLUMN_OPTIONS);
 
 		$output->info('schema renames: added the former_slugs column to ' . self::TABLE);
 

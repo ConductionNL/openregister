@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkCollectorInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 
 /**
  * The deep-link registration and resolution other components call on DeepLinkRegistryService.
@@ -45,7 +46,7 @@ interface DeepLinkRegistryServiceInterface extends DeepLinkResolverInterface, De
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	public function requestRegistrations(?IEventDispatcher $dispatcher = null): void;
 

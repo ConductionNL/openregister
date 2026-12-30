@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
 
 /**
  * A handoff request with its loaded source object, source schema and the

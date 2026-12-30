@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
+use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
+
 /**
  * One vector similarity query: what to compare against, how many results, and which entities.
  *
@@ -43,4 +45,20 @@ final readonly class VectorQuery {
 		public array $filters = [],
 	) {
 	}//end __construct()
+
+	/**
+	 * The same query widened for the vector half of a hybrid search: the limit times
+	 * HybridSearchRequest::CANDIDATE_FACTOR, the widening the keyword half gets too.
+	 *
+	 * @return self The widened query, with the same embedding and filters.
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-execute-vector-queries-via-semantic-knncosine-similarity-and-hybrid-reciprocal-rank-fusion-search
+	 */
+	public function hybridCandidates(): self {
+		return new self(
+			embedding: $this->embedding,
+			limit: $this->limit * HybridSearchRequest::CANDIDATE_FACTOR,
+			filters: $this->filters
+		);
+	}//end hybridCandidates()
 }//end class

@@ -356,8 +356,10 @@ final class PollLinkServiceDatabaseTest extends TestCase {
 
 	public function testWithoutASignedInReaderNoAnswerIsMarkedAsOwn(): void {
 		$tally = PollLinkService::tallyRows(
-			options: [['id' => 1, 'poll_option_text' => 'X']],
-			votes: [['vote_option_text' => 'X', 'vote_answer' => 'yes', 'user_id' => '']],
+			rows: [
+				'options' => [['id' => 1, 'poll_option_text' => 'X']],
+				'votes' => [['vote_option_text' => 'X', 'vote_answer' => 'yes', 'user_id' => '']],
+			],
 			uid: ''
 		);
 		$this->assertSame('', $tally['options'][0]['ownAnswer']);

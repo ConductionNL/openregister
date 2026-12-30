@@ -410,7 +410,7 @@ class DepartmentMatrixCompilerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testTheMatrixKeyIsNotReadAsAVerb(): void {
 		$catalogue = new PermissionCatalogue();

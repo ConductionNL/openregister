@@ -71,7 +71,7 @@
         "OCA\\OpenRegister\\Service\\XwikiLinkService": {
             "xwikiLinkMapper": "OCA\\OpenRegister\\Db\\XwikiLinkMapperInterface",
             "container": "@container",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface",
             "cacheFactory": "OCP\\ICacheFactory"
         },
         "OCA\\OpenRegister\\Service\\Integration\\Providers\\KvkProvider": {
@@ -106,7 +106,6 @@
                 "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterLookupSource",
                 {
                     "http": "OCA\\OpenRegister\\Service\\ObjectSource\\OpenConnectorHttpProvider",
-                    "degrade": "OCA\\OpenRegister\\Service\\Integration\\ExternalRegisterDegrade",
                     "caches": "OCP\\ICacheFactory",
                     "time": "OCP\\AppFramework\\Utility\\ITimeFactory"
                 }
@@ -124,7 +123,7 @@
             "openProjectLinkMapper": "OCA\\OpenRegister\\Db\\OpenProjectLinkMapperInterface",
             "provider": "OCA\\OpenRegister\\Service\\Integration\\Providers\\OpenProjectProvider",
             "router": "OCA\\OpenRegister\\Service\\Integration\\ExternalIntegrationRouter",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface"
         },
         "OCA\\OpenRegister\\Service\\Integration\\Providers\\CalendarProvider": {
             "calendar": [
@@ -199,7 +198,7 @@
                 "OCA\\OpenRegister\\Service\\TalkLink\\TalkGateway",
                 {
                     "container": "@container",
-                    "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+                    "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface"
                 }
             ],
             "l10n": "OCP\\IL10N",
@@ -215,7 +214,7 @@
         },
         "OCA\\OpenRegister\\Service\\ActivityFilterService": {
             "db": "OCP\\IDBConnection",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface"
         },
         "OCA\\OpenRegister\\Service\\Integration\\Providers\\MapsProvider": {
             "leaf": "@bundle:leafMarkerScanning",
@@ -225,7 +224,7 @@
             "mapLinkMapper": "OCA\\OpenRegister\\Db\\MapLinkMapperInterface",
             "container": "@container",
             "urlGenerator": "OCP\\IURLGenerator",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface"
         },
         "OCA\\OpenRegister\\Service\\Integration\\Providers\\PhotosProvider": {
             "leaf": "@bundle:leafMarkerScanning",
@@ -235,7 +234,7 @@
             "photoLinkMapper": "OCA\\OpenRegister\\Db\\PhotoLinkMapperInterface",
             "container": "@container",
             "urlGenerator": "OCP\\IURLGenerator",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface"
         },
         "OCA\\OpenRegister\\Service\\Integration\\Providers\\CollectivesProvider": {
             "leaf": "@bundle:leafMarkerScanning",
@@ -252,18 +251,18 @@
         "OCA\\OpenRegister\\Service\\CospendLinkService": {
             "cospendLinkMapper": "OCA\\OpenRegister\\Db\\CospendLinkMapperInterface",
             "container": "@container",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface",
             "db": "OCP\\IDBConnection"
         },
         "OCA\\OpenRegister\\Service\\CollectiveLinkService": {
             "collectiveLinkMapper": "OCA\\OpenRegister\\Db\\CollectiveLinkMapperInterface",
             "container": "@container",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface",
             "urlGenerator": "OCP\\IURLGenerator"
         },
         "OCA\\OpenRegister\\Service\\AnalyticsLinkService": {
             "analyticsLinkMapper": "OCA\\OpenRegister\\Db\\AnalyticsLinkMapperInterface",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime",
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface",
             "container": "@container"
         },
         "OCA\\OpenRegister\\Service\\Integration\\Providers\\TimeProvider": {
@@ -275,7 +274,7 @@
             "timeTrackerLinkMapper": "OCA\\OpenRegister\\Db\\TimeTrackerLinkMapperInterface",
             "db": "OCP\\IDBConnection",
             "container": "@container",
-            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
+            "runtime": "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface"
         },
         "OCA\\OpenRegister\\Service\\ObjectSource\\OpenConnectorHttpProvider": {
             "router": "OCA\\OpenRegister\\Service\\Integration\\ExternalIntegrationRouterInterface",

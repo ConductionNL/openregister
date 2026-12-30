@@ -30,7 +30,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Event dispatched when a configuration is updated.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class ConfigurationUpdatedEvent extends Event {
 
@@ -76,7 +76,7 @@ class ConfigurationUpdatedEvent extends Event {
 	 *
 	 * @return ConfigurationInterface&Entity The configuration after update.
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getConfiguration(): ConfigurationInterface {
 		return $this->newConfiguration;
@@ -87,7 +87,7 @@ class ConfigurationUpdatedEvent extends Event {
 	 *
 	 * @return ConfigurationInterface&Entity The configuration after update.
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getNewConfiguration(): ConfigurationInterface {
 		return $this->newConfiguration;
@@ -98,7 +98,7 @@ class ConfigurationUpdatedEvent extends Event {
 	 *
 	 * @return ConfigurationInterface&Entity The configuration before update.
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getOldConfiguration(): ConfigurationInterface {
 		return $this->oldConfiguration;

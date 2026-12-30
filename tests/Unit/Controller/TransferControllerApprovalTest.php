@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\TransferController;
@@ -54,9 +56,9 @@ class TransferControllerApprovalTest extends TestCase {
 	private TransferListService&MockObject $listService;
 
 	protected function setUp(): void {
-		$this->records = $this->createMock(TransferRecordService::class);
-		$this->jobList = $this->createMock(IJobList::class);
-		$this->listService = $this->createMock(TransferListService::class);
+		$this->records = $this->createMock(originalClassName: TransferRecordService::class);
+		$this->jobList = $this->createMock(originalClassName: IJobList::class);
+		$this->listService = $this->createMock(originalClassName: TransferListService::class);
 	}//end setUp()
 
 	/**
@@ -68,10 +70,10 @@ class TransferControllerApprovalTest extends TestCase {
 	 * @return TransferController
 	 */
 	private function controllerFor(?string $uid, ?IGroupManager $groups): TransferController {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createMock(originalClassName: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -79,10 +81,10 @@ class TransferControllerApprovalTest extends TestCase {
 
 		return TransferControllerFactory::create(
 			'openregister',
-			$this->createMock(IRequest::class),
+			$this->createMock(originalClassName: IRequest::class),
 			$this->records,
 			$this->jobList,
-			$this->createMock(LoggerInterface::class),
+			$this->createMock(originalClassName: LoggerInterface::class),
 			$this->listService,
 			$session,
 			null,
@@ -100,7 +102,7 @@ class TransferControllerApprovalTest extends TestCase {
 	 * @return IGroupManager
 	 */
 	private function groupsWith(bool $archivist, bool $admin): IGroupManager {
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(
 			fn (string $uid, string $group): bool => ($archivist === true && $group === TransferController::ARCHIVIST_GROUP)
 		);
@@ -143,8 +145,8 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: $this->groupsWith(archivist: true, admin: false))->approve(id: 'tl-8');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame('approved', $response->getData()['status']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(expected: 'approved', actual: $response->getData()['status']);
 	}//end testArchivistApprovalQueuesTheTransferAndAuditsIt()
 
 	/**
@@ -160,7 +162,7 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: 'admin', groups: $this->groupsWith(archivist: false, admin: true))->approve(id: 'tl-8');
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 	}//end testAdministratorMayApprove()
 
 	/**
@@ -175,7 +177,7 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: 'clerk', groups: $this->groupsWith(archivist: false, admin: false))->approve(id: 'tl-8');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testOtherUserIsRefused()
 
 	/**
@@ -188,7 +190,7 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: null)->approve(id: 'tl-8');
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testMissingGroupManagerFailsClosed()
 
 	/**
@@ -201,7 +203,7 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: null, groups: $this->groupsWith(archivist: true, admin: true))->approve(id: 'tl-8');
 
-		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
 	}//end testAnonymousCallerGets401()
 
 	/**
@@ -217,7 +219,7 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: $this->groupsWith(archivist: true, admin: false))->approve(id: 'tl-8');
 
-		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 	}//end testRefusedApprovalStartsNothing()
 
 	/**
@@ -232,6 +234,6 @@ class TransferControllerApprovalTest extends TestCase {
 
 		$response = $this->controllerFor(uid: 'archivist-1', groups: $this->groupsWith(archivist: true, admin: false))->approve(id: 'missing');
 
-		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_NOT_FOUND, actual: $response->getStatus());
 	}//end testUnknownListStartsNothing()
 }//end class

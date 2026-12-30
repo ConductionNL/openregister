@@ -171,6 +171,17 @@ final class AutomationRecordServiceTest extends TestCase {
 		$this->assertSame([0, 2], $offsets);
 	}
 
+	public function testNoObjectIsLookedUpOnceThePageIsFull(): void {
+		$this->signIn('medewerker', false);
+		$first = $this->record('mine');
+		$this->mapper->method('findFiltered')->willReturn([$first, $this->record('second'), $this->record('third')]);
+		$this->objects->expects($this->once())->method('find')->willReturn(new ObjectEntity());
+
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 1)));
+
+		$this->assertSame([$first], $visible);
+	}
+
 	public function testTheRouteRefusesAnAnonymousCaller(): void {
 		$this->session->method('getUser')->willReturn(null);
 		$controller = new AutomationRecordsController($this->createMock(IRequest::class), $this->service(), $this->session);
