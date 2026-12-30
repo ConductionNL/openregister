@@ -1492,3 +1492,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T10:50:04Z cb-2 run-end 15m reason:other: queue empty, no vendor install in sandbox for psalm; only one baseline slice checked stories:ConductionNL/decidiq#3477
 - 2026-12-30T10:56:37Z cb-1 end ConductionNL/openregister#22142 PR #22349 opened; promotion reviews done (portaliq#5974 approved, openregister#22291 notes)
 - 2026-12-30T10:56:37Z cb-1 run-end 40m reason:other: story PR opened, time used stories:ConductionNL/openregister#22142
+2026-12-30T11:01:38Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
