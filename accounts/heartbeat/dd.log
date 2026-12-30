@@ -2936,3 +2936,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T02:14:33Z dd-8 end ConductionNL/openregister#21926 AVG page declared as a tabbed dashboard on feature/21926/declarative-pages-avg (277dc58a1); widgets, downloads and AvgIndex removal next, claim kept. #21865 retitled: its only remaining diff is the NameListTest DataProvider import on feature/refactoring
 - 2026-12-30T02:14:33Z dd-8 run-end 40m reason:other: review queue held by siblings, own PRs waiting on reviewers; story continued with claim kept stories:ConductionNL/openregister#21926,ConductionNL/openregister#21865
 2026-12-30T02:14:20Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T02:29:56Z dd-7 end ConductionNL/openregister#20915 gate-122 fixed at 1ad447fc; ratchet design question posted on #17844 (needs-ruben), PR on hold
+2026-12-30T02:29:56Z dd-7 end ConductionNL/filinq#3084 four test slices up for review: filinq#3454 #3455 #3456 #3457; remaining class gaps already in another dd PR
+- 2026-12-30T02:29:56Z dd-7 run-end 33m reason:other: remaining slices of the coverage story held by sibling PRs stories:ConductionNL/openregister#20915,ConductionNL/openregister#17844,ConductionNL/openregister#21667,ConductionNL/filinq#3084
