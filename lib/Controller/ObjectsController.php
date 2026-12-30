@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
+use OCA\OpenRegister\Controller\Support\DraftKeysRequest;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\FormerSlugSignal;
@@ -115,6 +116,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
@@ -2556,7 +2558,10 @@ class ObjectsController extends Controller implements
 			return $compute();
 		}
 
-		return $cache->facets(query: $listing['query'], organisation: $this->activeOrganisationUuid(), compute: $compute);
+		return $cache->facets(
+			question: ['query' => $listing['query'], 'organisation' => $this->activeOrganisationUuid()],
+			compute: $compute
+		);
 	}//end magicFacets()
 
 	/**
@@ -2729,7 +2734,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function draftKeysAnnotation(array $listing, ObjectOperationsInterface $objectService): ?DraftKeysOnList {
 		$schemaEntity = ($listing['resolved']['schemaEntity'] ?? null);
-		if (DraftKeysOnList::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
+		if (DraftKeysRequest::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
 			return null;
 		}
 
@@ -3790,12 +3795,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function showByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3817,12 +3822,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The updated object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function updateByKey(string $register, string $schema, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3844,12 +3849,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The patched object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patchByKey(string $register, string $schema, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3871,12 +3876,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The deletion's answer, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function destroyByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3892,19 +3897,16 @@ class ObjectsController extends Controller implements
 	 * a key no readable object carries are both 404; a missing value is 400;
 	 * two matches (data from before the identity) are 409 with both uuids.
 	 *
-	 * @param array{0:string,1:string}  $path          The register and schema from the path.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param ObjectKeyResolver         $keys          Resolves the identity values.
+	 * @param array|JSONResponse $target The resolved register and schema (see keyTarget()), or the 404 that resolving gave.
+	 * @param ObjectKeyResolver  $keys   Resolves the identity values.
 	 *
 	 * @return string|JSONResponse The uuid, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
-	private function idByKey(array $path, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): string|JSONResponse {
-		try {
-			$target = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+	private function idByKey(array|JSONResponse $target, ObjectKeyResolver $keys): string|JSONResponse {
+		if ($target instanceof JSONResponse) {
+			return $target;
 		}
 
 		$target['identity'] = $keys->identityOf(schema: $target['schemaEntity']);
@@ -3914,6 +3916,24 @@ class ObjectsController extends Controller implements
 
 		return $this->idForIdentity(target: $target, keys: $keys);
 	}//end idByKey()
+
+	/**
+	 * The register and schema a by-key request names, or 404 when either is unknown.
+	 *
+	 * @param array{0:string,1:string}  $path          The register and schema from the path.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array|JSONResponse The resolved register and schema, or the 404.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function keyTarget(array $path, ObjectOperationsInterface $objectService): array|JSONResponse {
+		try {
+			return $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+		}
+	}//end keyTarget()
 
 	/**
 	 * The uuid the query string's identity values point at in a resolved register and schema.
@@ -8878,8 +8898,7 @@ class ObjectsController extends Controller implements
 
 		return $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 			object: $object,
-			query: $query,
-			_rbac: $rbac
+			request: new ReferencedByRequest(query: $query, rbac: $rbac)
 		);
 	}//end referencingGroups()
 

@@ -34,7 +34,8 @@ use InvalidArgumentException;
  * register its listeners in a block of its own: each slot holds the lines of
  * one position, and the registrar that owns the ordered list calls the slot
  * exactly where those lines stood. The sequence is unchanged; only the file
- * that names the Core listeners is Core's own.
+ * that names the Core listeners is Core's own. The lines of each slot are
+ * in CoreListenerSlots, which only this registrar reads.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every listener
  *   and every event it subscribes to; that coupling is what it is for.
@@ -56,18 +57,16 @@ final class CoreListenerRegistrar {
 	 * Register the lines of one slot, in their order.
 	 *
 	 * @param IRegistrationContext $context The registration context.
-	 * @param string               $slot    A key of {@see CoreListenerSlots::SLOTS}.
+	 * @param string               $slot    A key of {@see CoreListenerSlots}.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the slot is not declared.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CoreListenerSlots is a constant table; linesOf() is its lookup.
-	 *
 	 * @spec exclude Container wiring; each listener carries its own spec.
 	 */
 	public static function slot(IRegistrationContext $context, string $slot): void {
-		foreach (CoreListenerSlots::linesOf(slot: $slot) as [$event, $listener]) {
+		foreach ((new CoreListenerSlots())->linesOf(slot: $slot) as [$event, $listener]) {
 			$context->registerEventListener($event, $listener);
 		}
 	}//end slot()

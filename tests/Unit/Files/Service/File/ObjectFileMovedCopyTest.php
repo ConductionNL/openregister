@@ -1,24 +1,24 @@
 <?php
 
 /**
- * Tests for deciding whether a source file is a moved copy of a file the target already holds.
+ * Unit tests for {@see \OCA\OpenRegister\Files\Service\File\ObjectFileMovedCopy}.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Test
+ * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Files\Service\File
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://www.OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
-
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
@@ -33,149 +33,162 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Same name, same size, same SHA-256 and no shares on the source: a moved copy. Anything else,
- * or anything that cannot be compared, is not.
- *
- * @spec openspec/specs/file-actions/spec.md
+ * A source file is a moved copy only when the target holds the same name, size
+ * and content hash, and the source has no shares.
  */
 #[CoversClass(ObjectFileMovedCopy::class)]
-final class ObjectFileMovedCopyTest extends TestCase {
+class ObjectFileMovedCopyTest extends TestCase {
 
-	/**
-	 * The share lookup.
-	 *
-	 * @var ObjectFileShareReowner&MockObject
-	 */
 	private ObjectFileShareReowner&MockObject $shares;
 
-	/**
-	 * The logger.
-	 *
-	 * @var LoggerInterface&MockObject
-	 */
 	private LoggerInterface&MockObject $logger;
 
+	private ObjectFileMovedCopy $movedCopy;
+
 	/**
-	 * Build the mocks.
+	 * Builds the checker over mocked collaborators.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->shares = $this->createMock(ObjectFileShareReowner::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->shares    = $this->createMock(originalClassName: ObjectFileShareReowner::class);
+		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->movedCopy = new ObjectFileMovedCopy(shareReowner: $this->shares, logger: $this->logger);
 	}//end setUp()
 
 	/**
-	 * The decision under test.
+	 * A file mock with a name, size, hash and id.
 	 *
-	 * @return ObjectFileMovedCopy The decision.
+	 * @param int          $size The size in bytes.
+	 * @param string|false $hash The SHA-256 hash the storage reports.
+	 * @param int          $id   The file id.
+	 *
+	 * @return File&MockObject
 	 */
-	private function movedCopy(): ObjectFileMovedCopy {
-		return new ObjectFileMovedCopy(shareReowner: $this->shares, logger: $this->logger);
-	}//end movedCopy()
-
-	/**
-	 * A file named report.pdf with a size and a hash.
-	 *
-	 * @param int         $size The size.
-	 * @param string|null $hash The SHA-256, or null when it cannot be computed.
-	 *
-	 * @return File&MockObject The file.
-	 */
-	private function file(int $size=100, ?string $hash='abc'): File&MockObject {
-		$file = $this->createMock(File::class);
+	private function file(int $size, string|false $hash, int $id=7): File&MockObject {
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getName')->willReturn('report.pdf');
-		$file->method('getId')->willReturn(42);
 		$file->method('getPath')->willReturn('/alice/files/report.pdf');
 		$file->method('getSize')->willReturn($size);
-		$file->method('hash')->with('sha256')->willReturn($hash ?? false);
-
+		$file->method('hash')->with('sha256')->willReturn($hash);
+		$file->method('getId')->willReturn($id);
 		return $file;
 	}//end file()
 
 	/**
-	 * A target folder holding the given node under report.pdf, or nothing when null.
+	 * A target folder that holds the given node under the source's name, or nothing.
 	 *
-	 * @param mixed $existing The node it holds.
+	 * @param mixed $existing The node of the same name, or null for none.
 	 *
-	 * @return Folder&MockObject The folder.
+	 * @return Folder&MockObject
 	 */
 	private function target(mixed $existing): Folder&MockObject {
-		$folder = $this->createMock(Folder::class);
-		$folder->method('nodeExists')->with('report.pdf')->willReturn($existing !== null);
-		$folder->method('get')->with('report.pdf')->willReturn($existing);
+		$target = $this->createMock(originalClassName: Folder::class);
+		$target->method('nodeExists')->with('report.pdf')->willReturn($existing !== null);
+		if ($existing !== null) {
+			$target->method('get')->with('report.pdf')->willReturn($existing);
+		}
 
-		return $folder;
+		return $target;
 	}//end target()
 
 	/**
-	 * An identical, unshared file under the same name is a moved copy.
+	 * The same name, size and hash without shares is a moved copy, checked against the source's id.
 	 *
 	 * @return void
 	 */
-	public function testAnIdenticalUnsharedFileIsAMovedCopy(): void {
+	public function testIdenticalUnsharedFileIsAMovedCopy(): void {
 		$this->shares->expects($this->once())->method('hasShares')->with(42)->willReturn(false);
 
-		self::assertTrue($this->movedCopy()->isMovedCopy($this->file(), $this->target($this->file())));
-	}//end testAnIdenticalUnsharedFileIsAMovedCopy()
+		$source = $this->file(size: 10, hash: 'abc', id: 42);
+		$this->assertTrue(condition: $this->movedCopy->isMovedCopy($source, $this->target(existing: $this->file(size: 10, hash: 'abc'))));
+	}//end testIdenticalUnsharedFileIsAMovedCopy()
 
 	/**
-	 * A shared source is never a moved copy, however identical.
+	 * A shared source is never a moved copy, because removing it would lose its shares.
 	 *
 	 * @return void
 	 */
-	public function testASharedSourceIsNeverAMovedCopy(): void {
+	public function testSharedSourceIsNotAMovedCopy(): void {
 		$this->shares->method('hasShares')->willReturn(true);
 
-		self::assertFalse($this->movedCopy()->isMovedCopy($this->file(), $this->target($this->file())));
-	}//end testASharedSourceIsNeverAMovedCopy()
+		$source = $this->file(size: 10, hash: 'abc');
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($source, $this->target(existing: $this->file(size: 10, hash: 'abc'))));
+	}//end testSharedSourceIsNotAMovedCopy()
 
 	/**
-	 * A source that is a folder, or a name the target does not hold, is not a moved copy.
+	 * A folder is not a file, so it is never a moved copy, and the target is not read.
 	 *
 	 * @return void
 	 */
-	public function testAFolderSourceOrAnAbsentNameIsNotAMovedCopy(): void {
+	public function testFolderSourceIsNotAMovedCopy(): void {
+		$source = $this->createMock(originalClassName: Folder::class);
+		$source->method('getName')->willReturn('report.pdf');
+		$target = $this->createMock(originalClassName: Folder::class);
+		$target->expects($this->never())->method('get');
 		$this->shares->expects($this->never())->method('hasShares');
-		$folder = $this->createMock(Folder::class);
-		$folder->method('getName')->willReturn('report.pdf');
 
-		self::assertFalse($this->movedCopy()->isMovedCopy($folder, $this->target($this->file())));
-		self::assertFalse($this->movedCopy()->isMovedCopy($this->file(), $this->target(null)));
-	}//end testAFolderSourceOrAnAbsentNameIsNotAMovedCopy()
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($source, $target));
+	}//end testFolderSourceIsNotAMovedCopy()
 
 	/**
-	 * A folder under the name, another size, another hash, or an empty or uncomputable hash is not a moved copy.
+	 * Nothing of that name in the target: not a moved copy.
 	 *
 	 * @return void
 	 */
-	public function testAnythingThatDiffersIsNotAMovedCopy(): void {
+	public function testMissingTargetFileIsNotAMovedCopy(): void {
 		$this->shares->expects($this->never())->method('hasShares');
-		$decision = $this->movedCopy();
 
-		self::assertFalse($decision->isMovedCopy($this->file(), $this->target($this->createMock(Folder::class))), 'folder under the name');
-		self::assertFalse($decision->isMovedCopy($this->file(), $this->target($this->file(size: 101))), 'other size');
-		self::assertFalse($decision->isMovedCopy($this->file(), $this->target($this->file(hash: 'abd'))), 'other hash');
-		self::assertFalse($decision->isMovedCopy($this->file(hash: ''), $this->target($this->file(hash: ''))), 'empty hash');
-		self::assertFalse($decision->isMovedCopy($this->file(hash: null), $this->target($this->file(hash: null))), 'no hash');
-	}//end testAnythingThatDiffersIsNotAMovedCopy()
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target(existing: null)));
+	}//end testMissingTargetFileIsNotAMovedCopy()
 
 	/**
-	 * A comparison that throws is logged with the source path and counts as different.
+	 * A folder of that name in the target: not a moved copy.
 	 *
 	 * @return void
 	 */
-	public function testAComparisonThatThrowsIsLoggedAndCountsAsDifferent(): void {
+	public function testFolderOfThatNameIsNotAMovedCopy(): void {
 		$this->shares->expects($this->never())->method('hasShares');
-		$target = $this->createMock(Folder::class);
+
+		$existing = $this->createMock(originalClassName: Folder::class);
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target(existing: $existing)));
+	}//end testFolderOfThatNameIsNotAMovedCopy()
+
+	/**
+	 * A different size, a different hash or no usable source hash: not a moved copy.
+	 *
+	 * @return void
+	 */
+	public function testDifferentContentIsNotAMovedCopy(): void {
+		$this->shares->expects($this->never())->method('hasShares');
+
+		$cases = [
+			'size' => [$this->file(size: 10, hash: 'abc'), $this->file(size: 11, hash: 'abc')],
+			'hash' => [$this->file(size: 10, hash: 'abc'), $this->file(size: 10, hash: 'abd')],
+			'empty hash' => [$this->file(size: 10, hash: ''), $this->file(size: 10, hash: '')],
+			'no hash' => [$this->file(size: 10, hash: false), $this->file(size: 10, hash: false)],
+		];
+		foreach ($cases as $label => [$source, $existing]) {
+			$this->assertFalse(condition: $this->movedCopy->isMovedCopy($source, $this->target(existing: $existing)), message: $label);
+		}
+	}//end testDifferentContentIsNotAMovedCopy()
+
+	/**
+	 * A comparison that throws counts as different and is logged with the source path.
+	 *
+	 * @return void
+	 */
+	public function testFailedComparisonIsLoggedAndNotAMovedCopy(): void {
+		$target = $this->createMock(originalClassName: Folder::class);
 		$target->method('nodeExists')->willReturn(true);
 		$target->method('get')->willThrowException(new NotFoundException('gone'));
-		$this->logger->expects($this->once())->method('info')
-			->with(
-				$this->stringContains('could not compare {path}'),
-				$this->callback(static fn (array $context): bool => $context['path'] === '/alice/files/report.pdf')
-			);
+		$this->shares->expects($this->never())->method('hasShares');
+		$this->logger->expects($this->once())->method('info')->with(
+			$this->stringContains(string: 'could not compare'),
+			$this->callback(callback: static fn (array $context): bool => $context['path'] === '/alice/files/report.pdf'
+				&& $context['exception'] instanceof NotFoundException)
+		);
 
-		self::assertFalse($this->movedCopy()->isMovedCopy($this->file(), $target));
-	}//end testAComparisonThatThrowsIsLoggedAndCountsAsDifferent()
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $target));
+	}//end testFailedComparisonIsLoggedAndNotAMovedCopy()
 }//end class

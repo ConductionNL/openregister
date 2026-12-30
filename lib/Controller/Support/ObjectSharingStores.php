@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 /**
  * The stores the object sharing API writes grants and deny lists to.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingStores {
 	/**
@@ -37,7 +37,7 @@ final class ObjectSharingStores {
 	 * @param ObjectSharingServiceInterface $sharing Performs the checked writes.
 	 * @param ObjectDenyWriter|null         $denies  Writes an object's own deny list (REQ-PPD-002).
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectSharingServiceInterface $sharing,

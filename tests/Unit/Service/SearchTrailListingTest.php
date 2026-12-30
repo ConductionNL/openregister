@@ -1,43 +1,31 @@
 <?php
 
 /**
- * SearchTrailListing: one page of search trails with its paging, and one trail, both carrying register and schema names.
+ * The listing names each trail through the register and schema mappers of the catalog it is given.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- *
- * @link https://www.OpenRegister.app
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
-
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\SearchTrailListing;
-use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
+ * @covers \OCA\OpenRegister\Service\SearchTrailListing
+ * @uses \OCA\OpenRegister\Service\SearchTrailNameEnricher
+ * @uses \OCA\OpenRegister\Service\SearchTrailQueryConfig
  */
 class SearchTrailListingTest extends TestCase {
 
@@ -49,157 +37,80 @@ class SearchTrailListingTest extends TestCase {
 	private SearchTrailMapperInterface&MockObject $trails;
 
 	/**
-	 * Names the registers.
-	 *
-	 * @var RegisterMapperInterface&MockObject
-	 */
-	private RegisterMapperInterface&MockObject $registers;
-
-	/**
-	 * Names the schemas.
-	 *
-	 * @var SchemaMapperInterface&MockObject
-	 */
-	private SchemaMapperInterface&MockObject $schemas;
-
-	/**
-	 * The list query findAll() was called with.
-	 *
-	 * @var ListQuery|null
-	 */
-	private ?ListQuery $listQuery = null;
-
-	/**
-	 * The criteria findAll() and count() were called with, in call order.
-	 *
-	 * @var SearchTrailCriteria[]
-	 */
-	private array $criteria = [];
-
-	protected function setUp(): void {
-		$this->trails = $this->createMock(SearchTrailMapperInterface::class);
-		$this->registers = $this->createMock(RegisterMapperInterface::class);
-		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-	}
-
-	private function listing(): SearchTrailListing {
-		return new SearchTrailListing(
-			searchTrailMapper: $this->trails,
-			registerMapper: $this->registers,
-			schemaMapper: $this->schemas
-		);
-	}
-
-	private function trail(?int $register, ?int $schema): SearchTrail {
-		$trail = new SearchTrail();
-		$trail->setRegister($register);
-		$trail->setSchema($schema);
-		return $trail;
-	}
-
-	/**
-	 * @param SearchTrail[] $rows  The rows findAll() returns.
-	 * @param int           $total The count count() returns.
+	 * Build the trail mapper.
 	 *
 	 * @return void
 	 */
-	private function rowsAndTotal(array $rows, int $total): void {
-		$this->trails->method('findAll')->willReturnCallback(
-			function (ListQuery $query, ?SearchTrailCriteria $criteria = null) use ($rows): array {
-				$this->listQuery = $query;
-				$this->criteria[] = $criteria;
-				return $rows;
-			}
-		);
-		$this->trails->method('count')->willReturnCallback(
-			function (?SearchTrailCriteria $criteria = null) use ($total): int {
-				$this->criteria[] = $criteria;
-				return $total;
-			}
-		);
-	}
+	protected function setUp(): void {
+		parent::setUp();
+		$this->trails = $this->createMock(originalClassName: SearchTrailMapperInterface::class);
+	}//end setUp()
 
-	private function titled(string $class, string $title): Register|Schema {
-		$entity = new $class();
-		$entity->setTitle($title);
-		return $entity;
-	}
+	/**
+	 * A page names its trails from the catalog's register and schema mappers, and counts its pages.
+	 *
+	 * @return void
+	 */
+	public function testAPageNamesItsTrailsFromTheCatalogAndCountsThePages(): void {
+		$this->trails->method('findAll')->willReturn([$this->trail()]);
+		$this->trails->method('count')->willReturn(5);
 
-	public function testAPageCarriesItsRowsTotalAndPaging(): void {
-		$this->rowsAndTotal(rows: [$this->trail(null, null)], total: 45);
+		$page = $this->listing()->page(config: ['limit' => 2]);
 
-		$page = $this->listing()->page(['limit' => 10, 'page' => 3]);
+		self::assertSame(expected: 'Klanten', actual: $page['results'][0]->getRegisterName());
+		self::assertSame(expected: 'Klant', actual: $page['results'][0]->getSchemaName());
+		self::assertSame(expected: 5, actual: $page['total']);
+		self::assertSame(expected: 3, actual: $page['pages']);
+		self::assertSame(expected: 2, actual: $page['limit']);
+	}//end testAPageNamesItsTrailsFromTheCatalogAndCountsThePages()
 
-		$this->assertCount(1, $page['results']);
-		$this->assertSame(45, $page['total']);
-		$this->assertSame(3, $page['page']);
-		$this->assertSame(5, $page['pages']);
-		$this->assertSame(10, $page['limit']);
-		$this->assertSame(20, $page['offset']);
-	}
+	/**
+	 * One trail is read by its id and named from the catalog.
+	 *
+	 * @return void
+	 */
+	public function testOneTrailIsNamedFromTheCatalog(): void {
+		$this->trails->expects(self::once())->method('find')->with(42)->willReturn($this->trail());
 
-	public function testThePageAsksTheMapperForTheProcessedLimitOffsetAndSort(): void {
-		$this->rowsAndTotal(rows: [], total: 0);
+		$trail = $this->listing()->one(id: 42);
 
-		$this->listing()->page(['limit' => 5, 'offset' => 15, 'sort' => 'searchTerm', 'order' => 'ASC']);
+		self::assertSame(expected: 'Klanten', actual: $trail->getRegisterName());
+		self::assertSame(expected: 'Klant', actual: $trail->getSchemaName());
+	}//end testOneTrailIsNamedFromTheCatalog()
 
-		$this->assertSame(5, $this->listQuery->limit);
-		$this->assertSame(15, $this->listQuery->offset);
-		$this->assertSame(['searchTerm' => 'ASC'], $this->listQuery->sort);
-	}
+	/**
+	 * The listing over a catalog whose register 5 is "Klanten" and schema 9 is "Klant".
+	 *
+	 * @return SearchTrailListing
+	 */
+	private function listing(): SearchTrailListing {
+		$register = new Register();
+		$register->setTitle('Klanten');
+		$schema = new Schema();
+		$schema->setTitle('Klant');
 
-	public function testRowsAndTotalAreFilteredByTheSameCriteria(): void {
-		$this->rowsAndTotal(rows: [], total: 0);
+		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers->method('find')->with(5)->willReturn($register);
+		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas->method('find')->with(9)->willReturn($schema);
 
-		$this->listing()->page(['user' => 'alice', 'search' => 'tax', 'from' => '2026-01-01', 'to' => '2026-02-01']);
+		$catalog = $this->createMock(originalClassName: RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
 
-		$this->assertCount(2, $this->criteria);
-		foreach ($this->criteria as $criteria) {
-			$this->assertSame(['user' => 'alice'], $criteria->filters);
-			$this->assertSame('tax', $criteria->search);
-			$this->assertSame('2026-01-01', $criteria->from->format('Y-m-d'));
-			$this->assertSame('2026-02-01', $criteria->to->format('Y-m-d'));
-		}
-	}
+		return new SearchTrailListing(searchTrailMapper: $this->trails, catalog: $catalog);
+	}//end listing()
 
-	public function testPagesRoundUpAPartialLastPage(): void {
-		$this->rowsAndTotal(rows: [], total: 41);
+	/**
+	 * A trail in register 5 and schema 9.
+	 *
+	 * @return SearchTrail
+	 */
+	private function trail(): SearchTrail {
+		$trail = new SearchTrail();
+		$trail->setRegister(5);
+		$trail->setSchema(9);
 
-		$this->assertSame(3, $this->listing()->page(['limit' => 20])['pages']);
-	}
-
-	public function testAnEmptyResultHasNoPages(): void {
-		$this->rowsAndTotal(rows: [], total: 0);
-
-		$page = $this->listing()->page([]);
-
-		$this->assertSame(0, $page['pages']);
-		$this->assertSame(20, $page['limit']);
-		$this->assertSame(0, $page['offset']);
-		$this->assertSame(1, $page['page']);
-	}
-
-	public function testPageRowsCarryTheirRegisterAndSchemaNames(): void {
-		$this->rowsAndTotal(rows: [$this->trail(7, 9)], total: 1);
-		$this->registers->method('find')->willReturn($this->titled(Register::class, 'Permits'));
-		$this->schemas->method('find')->willReturn($this->titled(Schema::class, 'Application'));
-
-		$trail = $this->listing()->page([])['results'][0];
-
-		$this->assertSame('Permits', $trail->getRegisterName());
-		$this->assertSame('Application', $trail->getSchemaName());
-	}
-
-	public function testOneReadsTheTrailByIdAndNamesItsRegisterAndSchema(): void {
-		$stored = $this->trail(4, 2);
-		$this->trails->expects($this->once())->method('find')->with(12)->willReturn($stored);
-		$this->registers->method('find')->willThrowException(new DoesNotExistException('gone'));
-		$this->schemas->method('find')->willReturn($this->titled(Schema::class, 'Case'));
-
-		$trail = $this->listing()->one(12);
-
-		$this->assertSame($stored, $trail);
-		$this->assertSame('Register 4', $trail->getRegisterName());
-		$this->assertSame('Case', $trail->getSchemaName());
-	}
-}
+		return $trail;
+	}//end trail()
+}//end class

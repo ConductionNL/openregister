@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
  * open on its own page: a grant narrows access inside a tenant and never crosses one
  * (design D7, task 6.3).
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 final class SharedWithMeRows {
 
@@ -58,7 +58,7 @@ final class SharedWithMeRows {
 	 *
 	 * @return list<array<string, mixed>> The rows, unsorted.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
 	 */
 	public function readableRows(array $granted): array {
 		$located = $this->objects->findMultipleAcrossAllMagicTables(uuids: array_keys($granted));

@@ -174,16 +174,16 @@ class ExampleSetDeckStore {
 	/**
 	 * The board's label with this title, written when absent.
 	 *
-	 * @param int    $board The board id.
-	 * @param string $title The label title.
-	 * @param string $color The colour of a label written now, hex without '#'.
+	 * @param int                                 $board The board id.
+	 * @param array{title: string, color: string} $label The label title, and the colour of a label written now,
+	 *                                                   hex without '#'.
 	 *
 	 * @return array{id: int, created: bool}
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
-	public function label(int $board, string $title, string $color): array {
-		return $this->labelOn(label: new DeckTitled(parent: $board, title: $title), color: $color);
+	public function label(int $board, array $label): array {
+		return $this->labelOn(label: new DeckTitled(parent: $board, title: $label['title']), color: $label['color']);
 	}//end label()
 
 	/**

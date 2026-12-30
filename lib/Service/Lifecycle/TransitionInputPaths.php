@@ -65,7 +65,7 @@ final class TransitionInputPaths {
 				continue;
 			}
 
-			$unfolded = $this->setPath(data: $unfolded, path: explode('.', $key), value: $value);
+			$unfolded = (new PayloadPathWrite(path: explode('.', $key), value: $value))->into(data: $unfolded);
 		}
 
 		return $unfolded;
@@ -82,7 +82,7 @@ final class TransitionInputPaths {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function undeclared(array $declared, array $data): array {
-		return $this->undeclaredUnder(paths: array_keys($declared), data: $data, prefix: '');
+		return $this->undeclaredUnder(paths: array_keys($declared), data: $data);
 	}//end undeclared()
 
 	/**
@@ -134,50 +134,70 @@ final class TransitionInputPaths {
 				continue;
 			}
 
-			$stored = $objectData[$key] ?? [];
-			if (is_array($stored) === false) {
-				$stored = [];
-			}
-
 			$children = $this->childPaths(paths: array_keys($declared), parent: $key);
-			$objectData[$key] = $this->merge(objectData: $stored, accepted: $value, declared: $children);
+			$objectData[$key] = $this->merge(objectData: self::storedArray(data: $objectData, key: $key), accepted: $value, declared: $children);
 		}
 
 		return $objectData;
 	}//end merge()
 
 	/**
+	 * The stored value under a key when it is an array, else an empty array.
+	 *
+	 * @param array<string, mixed> $data The stored payload at this level.
+	 * @param string               $key  The key to read.
+	 *
+	 * @return array<string, mixed> The stored array.
+	 */
+	private static function storedArray(array $data, string $key): array {
+		$stored = ($data[$key] ?? []);
+		if (is_array($stored) === true) {
+			return $stored;
+		}
+
+		return [];
+	}//end storedArray()
+
+	/**
 	 * The undeclared paths of one payload level.
 	 *
-	 * @param array<int, string|int> $paths  The declared paths, relative to this level.
-	 * @param array<string, mixed>   $data   The payload at this level.
-	 * @param string                 $prefix The dotted path of this level, '' at the top.
+	 * @param array<int, string|int> $paths The declared paths, relative to this level.
+	 * @param array<string, mixed>   $data  The payload at this level.
 	 *
-	 * @return array<int, string> The undeclared paths, dotted from the top.
+	 * @return array<int, string> The undeclared paths, dotted from this level.
 	 */
-	private function undeclaredUnder(array $paths, array $data, string $prefix): array {
+	private function undeclaredUnder(array $paths, array $data): array {
 		$paths = array_map('strval', $paths);
 		$unknown = [];
 		foreach ($data as $key => $value) {
-			$key = (string)$key;
-			if (in_array($key, $paths, true) === true) {
-				continue;
+			if (in_array((string)$key, $paths, true) === false) {
+				$unknown = array_merge($unknown, $this->undeclaredAt(paths: $paths, entry: [(string)$key => $value]));
 			}
-
-			$children = $this->childPaths(paths: $paths, parent: $key);
-			if (self::isLeaf(children: $children, value: $value) === true) {
-				$unknown[] = $prefix.$key;
-				continue;
-			}
-
-			$unknown = array_merge(
-				$unknown,
-				$this->undeclaredUnder(paths: array_keys($children), data: $value, prefix: $prefix.$key.'.')
-			);
 		}
 
 		return $unknown;
 	}//end undeclaredUnder()
+
+	/**
+	 * The undeclared paths of one payload entry whose key is not itself declared: the key for a leaf, else the dotted paths below it.
+	 *
+	 * @param array<int, string> $paths The declared paths, relative to this level.
+	 * @param array<string, mixed> $entry One payload key and its value.
+	 *
+	 * @return array<int, string> The undeclared paths, dotted from this level.
+	 */
+	private function undeclaredAt(array $paths, array $entry): array {
+		$key      = (string)array_key_first($entry);
+		$children = $this->childPaths(paths: $paths, parent: $key);
+		if (self::isLeaf(children: $children, value: $entry[$key]) === true) {
+			return [$key];
+		}
+
+		return array_map(
+			static fn (string $below): string => $key.'.'.$below,
+			$this->undeclaredUnder(paths: array_keys($children), data: $entry[$key])
+		);
+	}//end undeclaredAt()
 
 	/**
 	 * Whether an undeclared key is reported whole: nothing is declared below it, or its value is no map to walk.
@@ -232,31 +252,6 @@ final class TransitionInputPaths {
 
 		return ['present' => true, 'value' => $current];
 	}//end readPath()
-
-	/**
-	 * Write one path into a payload, creating parents as needed.
-	 *
-	 * @param array<string, mixed> $data  The payload.
-	 * @param array<int, string>   $path  The path segments.
-	 * @param mixed                $value The leaf value.
-	 *
-	 * @return array<string, mixed> The payload with the leaf set.
-	 */
-	private function setPath(array $data, array $path, mixed $value): array {
-		$head = array_shift($path);
-		if ($path === []) {
-			$data[$head] = $value;
-			return $data;
-		}
-
-		$child = $data[$head] ?? [];
-		if (is_array($child) === false) {
-			$child = [];
-		}
-
-		$data[$head] = $this->setPath(data: $child, path: $path, value: $value);
-		return $data;
-	}//end setPath()
 
 	/**
 	 * Combine a nested value with one already unfolded under the same key.

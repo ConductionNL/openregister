@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
@@ -52,7 +53,7 @@ class MagicMapperPartialReadWriteTest extends TestCase {
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		$values += ['logger' => $this->createMock(LoggerInterface::class)];
 		foreach ($values as $name => $value) {
-			$reflection->getProperty($name)->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

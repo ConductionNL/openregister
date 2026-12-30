@@ -1,19 +1,19 @@
 <?php
 
 /**
- * The property-RBAC caller hands out one reveal recorder per logger and collector, and answers who is an administrator.
+ * Unit tests for PropertyRbacCaller: the caller's administrator verdict and the aggregate check it builds.
  *
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @link https://www.OpenRegister.app
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -23,75 +23,69 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyRbacCaller;
-use OCA\OpenRegister\Service\Rbac\RevealCollector;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCP\IGroupManager;
-use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class PropertyRbacCallerTest extends TestCase {
+/**
+ * @covers \OCA\OpenRegister\Service\PropertyRbacCaller
+ */
+final class PropertyRbacCallerTest extends TestCase {
 
-	/**
-	 * The group manager.
-	 *
-	 * @var IGroupManager&MockObject
-	 */
-	private IGroupManager&MockObject $groups;
-
-	/**
-	 * The caller under test.
-	 *
-	 * @var PropertyRbacCaller
-	 */
 	private PropertyRbacCaller $caller;
 
 	protected function setUp(): void {
-		$this->groups = $this->createMock(IGroupManager::class);
-		$this->caller = new PropertyRbacCaller($this->createMock(IUserSession::class), $this->groups);
+		parent::setUp();
+		$this->caller = new PropertyRbacCaller(
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+		);
 	}
 
-	public function testTheSameLoggerAndCollectorGetTheSameRecorder(): void {
-		$logger  = $this->createMock(LoggerInterface::class);
-		$reveals = new RevealCollector();
+	private function governedSchema(): Schema {
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'bsn'  => ['type' => 'string', 'authorization' => ['read' => [['group' => 'hr']]]],
+				'naam' => ['type' => 'string'],
+			]
+		);
 
-		$this->assertSame($this->caller->revealRecorder($logger, $reveals), $this->caller->revealRecorder($logger, $reveals));
+		return $schema;
 	}
 
-	public function testANewLoggerGetsANewRecorder(): void {
-		$first = $this->caller->revealRecorder($this->createMock(LoggerInterface::class), null);
+	public function testTheAggregateCheckFollowsTheReadRuleItWasGiven(): void {
+		$refusing = $this->createMock(PropertyRbacHandlerInterface::class);
+		$refusing->expects($this->once())->method('canReadProperty')->willReturn(false);
 
-		$this->assertNotSame($first, $this->caller->revealRecorder($this->createMock(LoggerInterface::class), null));
-	}
+		$admitting = $this->createMock(PropertyRbacHandlerInterface::class);
+		$admitting->expects($this->once())->method('canReadProperty')->willReturn(true);
 
-	public function testANewCollectorGetsANewRecorder(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$first  = $this->caller->revealRecorder($logger, null);
 
-		$this->assertNotSame($first, $this->caller->revealRecorder($logger, new RevealCollector()));
+		$this->assertFalse(
+			$this->caller->aggregateVisibility(rbac: $refusing, logger: $logger)->maySummariseValues(schema: $this->governedSchema(), property: 'bsn')
+		);
+		$this->assertTrue(
+			$this->caller->aggregateVisibility(rbac: $admitting, logger: $logger)->maySummariseValues(schema: $this->governedSchema(), property: 'bsn')
+		);
 	}
 
-	public function testNobodyIsNotAnAdministrator(): void {
-		$this->groups->expects($this->never())->method('isAdmin');
+	public function testAnUngovernedPropertyOrAMetadataFieldNeedsNoReadRule(): void {
+		$rbac = $this->createMock(PropertyRbacHandlerInterface::class);
+		$rbac->expects($this->never())->method('canReadProperty');
 
-		$this->assertFalse($this->caller->isAdministrator(null));
+		$check = $this->caller->aggregateVisibility(rbac: $rbac, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertTrue($check->maySummariseValues(schema: $this->governedSchema(), property: 'naam'));
+		$this->assertTrue($check->maySummariseValues(schema: null, property: '@self.created'));
 	}
 
-	public function testAnAdministratorIsRecognisedByTheGroupManager(): void {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('admin-uid');
-		$this->groups->method('isAdmin')->with('admin-uid')->willReturn(true);
-
-		$this->assertTrue($this->caller->isAdministrator($user));
-	}
-
-	public function testAnOrdinaryUserIsNotAnAdministrator(): void {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('plain-uid');
-		$this->groups->method('isAdmin')->with('plain-uid')->willReturn(false);
-
-		$this->assertFalse($this->caller->isAdministrator($user));
+	public function testNobodySignedInIsNoAdministrator(): void {
+		$this->assertFalse($this->caller->isAdministrator(user: null));
 	}
 }

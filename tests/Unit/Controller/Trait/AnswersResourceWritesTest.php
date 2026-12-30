@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Trait;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -48,11 +49,11 @@ class AnswersResourceWritesTest extends TestCase {
 			}
 
 			public function failed(Throwable $error, string $noun, string $verb): JSONResponse {
-				return $this->writeFailed(error: $error, noun: $noun, verb: $verb);
+				return $this->writeFailed(error: $error, write: new ResourceWrite(noun: $noun, verb: $verb));
 			}
 
 			public function failedQuietly(Throwable $error, string $noun, string $verb): JSONResponse {
-				return $this->writeFailedWithoutDetail(error: $error, noun: $noun, verb: $verb);
+				return $this->writeFailedWithoutDetail(error: $error, write: new ResourceWrite(noun: $noun, verb: $verb));
 			}
 		};
 	}//end host()

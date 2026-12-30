@@ -1,8 +1,21 @@
 <?php
 
 /**
+ * Unit tests for the configuration flows column migration.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Migration
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -20,74 +33,50 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Adds the nullable flows column to the configurations table, once.
+ * Version1Date20261106140000: a nullable `flows` text column on the configurations table.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20261106140000
  */
-final class Version1Date20261106140000Test extends TestCase {
+class Version1Date20261106140000Test extends TestCase {
 	use SchemaTableMockTrait;
 
-	/**
-	 * Changes made, in order.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $changes = [];
+	public function testTheFlowsColumnIsAddedAsNullableText(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('flows')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')
+			->with('flows', Types::TEXT, $this->identicalTo(['notnull' => false, 'default' => null]))
+			->willReturn($this->createColumnMock());
 
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
-
-	private function reporter(): IOutput {
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
-		return $output;
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, $this->change(schema: $schema));
 	}
 
-	/**
-	 * @param array<int, string> $present Columns the table already has.
-	 */
-	private function schema(bool $hasTable, array $present=[]): ISchemaWrapper {
+	public function testAnExistingColumnIsLeftAlone(): void {
 		$table = $this->createTableMock();
-		$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $present, true));
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options=[]) {
-			$this->changes[] = 'add ' . $name . ' ' . $type . ' ' . json_encode($options);
-			return $this->createColumnMock();
-		});
+		$table->method('hasColumn')->with('flows')->willReturn(true);
+		$table->expects($this->never())->method('addColumn');
 
+		$schema = $this->schemaWith(table: $table);
+		$this->assertSame($schema, $this->change(schema: $schema));
+	}
+
+	public function testAMissingTableIsLeftAlone(): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => $hasTable && $t === 'openregister_configurations');
-		if ($hasTable === true) {
-			$schema->method('getTable')->with('openregister_configurations')->willReturn($table);
-		} else {
-			$schema->expects($this->never())->method('getTable');
-		}
+		$schema->method('hasTable')->with('openregister_configurations')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
+
+		$this->assertSame($schema, $this->change(schema: $schema));
+	}
+
+	private function schemaWith(object $table): ISchemaWrapper {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_configurations')->willReturn(true);
+		$schema->method('getTable')->with('openregister_configurations')->willReturn($table);
+
 		return $schema;
 	}
 
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
-		return (new Version1Date20261106140000())->changeSchema($this->reporter(), static fn () => $schema, []);
+	private function change(ISchemaWrapper $schema): ?ISchemaWrapper {
+		return (new Version1Date20261106140000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
 	}
-
-	public function testWithoutTheTableNothingChanges(): void {
-		$schema = $this->schema(hasTable: false);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-	}
-
-	public function testTheColumnIsAddedWhenMissing(): void {
-		$schema = $this->schema(hasTable: true);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame(['add flows ' . Types::TEXT . ' {"notnull":false,"default":null}'], $this->changes);
-	}
-
-	public function testAnExistingColumnIsLeft(): void {
-		$schema = $this->schema(hasTable: true, present: ['flows']);
-
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-	}
-}
+}//end class

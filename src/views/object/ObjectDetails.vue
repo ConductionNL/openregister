@@ -1409,7 +1409,7 @@ export default {
 		 * The unread count per tab from the record's `@self.unreadCounts`,
 		 * shown as a badge on the tab (task 2.3).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+		 * @spec openspec/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
 		 * @return {{[key: string]: number}}
 		 */
 		unreadBadges() {

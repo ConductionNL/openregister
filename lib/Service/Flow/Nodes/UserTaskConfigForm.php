@@ -186,7 +186,7 @@ final class UserTaskConfigForm {
 	 * @return array<string, mixed> The field description, with `principalTypes`
 	 *                              when a registry is wired.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-user-task-node/spec.md
+	 * @spec openspec/specs/flow-user-task-node/spec.md
 	 */
 	private function principalField(NodeFormField $field): array {
 		$described = $this->field(field: $field);

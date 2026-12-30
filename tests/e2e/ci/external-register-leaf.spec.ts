@@ -19,7 +19,7 @@
  * Skipped without petstore's placement. The card's other states are covered
  * by its jest specs.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  * @e2e openspec/specs/object-source-providers/spec.md#scenario-a-case-shows-its-bag-address
  */
 

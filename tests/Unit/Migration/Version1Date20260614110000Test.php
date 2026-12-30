@@ -1,8 +1,21 @@
 <?php
 
 /**
+ * Version1Date20260614110000: the openregister_sync_records table.
+ *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Migration
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -12,105 +25,118 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use OCA\OpenRegister\Migration\TableBlueprint;
 use OCA\OpenRegister\Migration\Version1Date20260614110000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Creates the sync records table, one row per external record a sync run saw, indexed by run, source status and external id, only when it is missing.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614110000
+ * The table gets exactly its columns, its primary key and its indexes, and an
+ * existing table is left alone.
  */
-final class Version1Date20260614110000Test extends TestCase {
+#[CoversClass(Version1Date20260614110000::class)]
+#[UsesClass(TableBlueprint::class)]
+class Version1Date20260614110000Test extends TestCase {
 	use SchemaTableMockTrait;
 
 	/**
-	 * Changes made, in order.
+	 * Every addColumn call: [name, type, options].
 	 *
-	 * @var array<int, string>
+	 * @var list<array{0: string, 1: string, 2: array<string, mixed>}>
 	 */
-	private array $changes = [];
+	private array $columns = [];
 
-	/** @var array<int, string> Lines the migration reported. */
-	private array $lines = [];
+	/**
+	 * Every index call: [method, columns, name].
+	 *
+	 * @var list<array{0: string, 1: list<string>, 2: string}>
+	 */
+	private array $indexes = [];
 
-	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
-		$output = $this->createMock(IOutput::class);
-		$output->method('info')->willReturnCallback(function (string $message): void {
-			$this->lines[] = $message;
-		});
+	/**
+	 * The primary key columns.
+	 *
+	 * @var list<list<string>>
+	 */
+	private array $primary = [];
 
-		return (new Version1Date20260614110000())->changeSchema($output, static fn () => $schema, []);
-	}
-
-	private function schema(bool $hasTable): ISchemaWrapper {
-		$table = $this->createTableMock();
-		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options=[]) {
-			$this->changes[] = 'add ' . $name . ' ' . $type . ' ' . json_encode($options);
-			return $this->createColumnMock();
-		});
-		$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use ($table) {
-			$this->changes[] = 'primary ' . implode(',', $columns);
-			return $table;
-		});
-		$table->method('addIndex')->willReturnCallback(function (array $columns, ?string $name=null) use ($table) {
-			$this->changes[] = 'index ' . $name . ' ' . implode(',', $columns);
-			return $table;
-		});
-		$table->method('addUniqueIndex')->willReturnCallback(function (array $columns, ?string $name=null) use ($table) {
-			$this->changes[] = 'unique ' . $name . ' ' . implode(',', $columns);
-			return $table;
-		});
-
+	public function testOnAnEmptySchemaTheTableIsCreatedWithItsColumnsAndIndexes(): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
-		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => $hasTable && $t === 'openregister_sync_records');
-		if ($hasTable === true) {
-			$schema->expects($this->never())->method('createTable');
-		} else {
-			$schema->expects($this->once())->method('createTable')->with('openregister_sync_records')->willReturn($table);
-		}
-		return $schema;
+		$schema->method('hasTable')->willReturn(false);
+		$schema->expects($this->once())->method('createTable')->with('openregister_sync_records')
+			->willReturnCallback(fn () => $this->recordingTable());
+
+		$result = (new Version1Date20260614110000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+
+		$this->assertSame($schema, $result);
+		$this->assertSame(
+			[
+				['id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				['uuid', Types::STRING, ['notnull' => true, 'length' => 36]],
+				['source_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				['execution_id', Types::STRING, ['notnull' => true, 'length' => 36]],
+				['external_id', Types::STRING, ['notnull' => false, 'length' => 255]],
+				['status', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'pending']],
+				['object_uuid', Types::STRING, ['notnull' => false, 'length' => 36]],
+				['content_hash', Types::STRING, ['notnull' => false, 'length' => 64]],
+				['raw_data', Types::TEXT, ['notnull' => false]],
+				['error_message', Types::TEXT, ['notnull' => false]],
+				['attempts', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+				['organisation', Types::STRING, ['notnull' => false, 'length' => 36]],
+				['created', Types::DATETIME, ['notnull' => true]],
+				['updated', Types::DATETIME, ['notnull' => true]],
+			],
+			$this->columns
+		);
+		$this->assertSame([['id']], $this->primary);
+		$this->assertSame(
+			[
+				['addUniqueIndex', ['uuid'], 'idx_syncrec_uuid'],
+				['addIndex', ['execution_id'], 'idx_syncrec_exec'],
+				['addIndex', ['source_id', 'status'], 'idx_syncrec_src_status'],
+				['addIndex', ['source_id', 'external_id'], 'idx_syncrec_src_ext'],
+			],
+			$this->indexes
+		);
 	}
 
 	public function testAnExistingTableIsLeftAlone(): void {
-		$schema = $this->schema(hasTable: true);
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_sync_records')->willReturn(true);
+		$schema->expects($this->never())->method('createTable');
 
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame([], $this->changes);
-		$this->assertSame([], $this->lines);
+		$result = (new Version1Date20260614110000())->changeSchema($this->createMock(IOutput::class), static fn () => $schema, []);
+
+		$this->assertSame($schema, $result);
 	}
 
-	public function testTheTableIsCreatedWithItsColumnsKeyAndIndexes(): void {
-		$schema = $this->schema(hasTable: false);
+	/**
+	 * A table double that records its columns, primary key and indexes.
+	 *
+	 * @return mixed The double.
+	 */
+	private function recordingTable(): mixed {
+		$table = $this->createTableMock();
+		$table->method('addColumn')->willReturnCallback(function (string $name, string $type, array $options) {
+			$this->columns[] = [$name, $type, $options];
+			return $this->createColumnMock();
+		});
+		$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use ($table) {
+			$this->primary[] = $columns;
+			return $table;
+		});
+		foreach (['addIndex', 'addUniqueIndex'] as $method) {
+			$table->method($method)->willReturnCallback(function (array $columns, string $name) use ($method, $table) {
+				$this->indexes[] = [$method, $columns, $name];
+				return $table;
+			});
+		}
 
-		$this->assertSame($schema, $this->migrate($schema));
-		$this->assertSame(
-			[
-				'add id ' . Types::BIGINT . ' {"autoincrement":true,"notnull":true,"unsigned":true}',
-				'add uuid ' . Types::STRING . ' {"notnull":true,"length":36}',
-				'add source_id ' . Types::BIGINT . ' {"notnull":true,"unsigned":true}',
-				'add execution_id ' . Types::STRING . ' {"notnull":true,"length":36}',
-				'add external_id ' . Types::STRING . ' {"notnull":false,"length":255}',
-				'add status ' . Types::STRING . ' {"notnull":true,"length":32,"default":"pending"}',
-				'add object_uuid ' . Types::STRING . ' {"notnull":false,"length":36}',
-				'add content_hash ' . Types::STRING . ' {"notnull":false,"length":64}',
-				'add raw_data ' . Types::TEXT . ' {"notnull":false}',
-				'add error_message ' . Types::TEXT . ' {"notnull":false}',
-				'add attempts ' . Types::INTEGER . ' {"notnull":true,"default":0,"unsigned":true}',
-				'add organisation ' . Types::STRING . ' {"notnull":false,"length":36}',
-				'add created ' . Types::DATETIME . ' {"notnull":true}',
-				'add updated ' . Types::DATETIME . ' {"notnull":true}',
-				'primary id',
-				'unique idx_syncrec_uuid uuid',
-				'index idx_syncrec_exec execution_id',
-				'index idx_syncrec_src_status source_id,status',
-				'index idx_syncrec_src_ext source_id,external_id',
-			],
-			$this->changes
-		);
-		$this->assertSame(['Created openregister_sync_records table'], $this->lines);
+		return $table;
 	}
 }

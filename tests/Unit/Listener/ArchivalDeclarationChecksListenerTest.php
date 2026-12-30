@@ -52,8 +52,8 @@ use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 class ArchivalDeclarationChecksListenerTest extends TestCase {
 
 	public function testItContributesTheMdtoMappingArchivalAndRetentionSlots(): void {
