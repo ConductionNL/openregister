@@ -2610,6 +2610,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T15:27:09Z bb-7 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:39:03Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T16:16:29Z bb-8 end ConductionNL/.github#1400 gate-122 counts a clone that only moved as inherited (PR .github#1401), which unblocks launchpad#5310's red Hydra Gates
+2026-12-30T16:16:29Z bb-8 end ConductionNL/openregister#22451 Objecttypen and OpenAPI fixtures pushed on feature/22451/schema-import-fixtures-2 (stacked on #22543)
+2026-12-30T16:16:29Z bb-8 end ConductionNL/openregister#22271 coverage slices #22664 CodeRunFailedException, #22666 FlowTaskInboxWiring
+- 2026-12-30T16:16:29Z bb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/.github#1400,ConductionNL/openregister#22451,ConductionNL/openregister#22271
 2026-12-30T15:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:51:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:10:21Z bb-2 reviews approved: or#22379 #22376 #22375 #22374 hermiq#3143 integriq#5989 #5988
