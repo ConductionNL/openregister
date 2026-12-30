@@ -1,4 +1,4 @@
-/**
+/*!
  * Follow and read state of the record the detail page shows
  * (record-star-follow-and-unread-on-screen): the props of its
  * CnFollowToggle and the read-state requests the page sends.

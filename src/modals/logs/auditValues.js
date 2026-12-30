@@ -1,4 +1,4 @@
-/**
+/*!
  * How the audit trail modals print a logged value.
  *
  * @spec exclude Client-side display formatting of audit trail values.

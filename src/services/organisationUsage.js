@@ -1,4 +1,4 @@
-/**
+/*!
  * Usage against quota for the organisations page: the quota column's share
  * and the usage panel's "X of Y" lines.
  *

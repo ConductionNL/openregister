@@ -1,10 +1,11 @@
-/**
+/*!
  * Characterisation of the EditWebhook form defaults: their exact shape and key order, and that each call is fresh.
  *
  * @spec exclude Client-side form defaults.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	defaultWebhookConfiguration,
 	defaultWebhookItem,
