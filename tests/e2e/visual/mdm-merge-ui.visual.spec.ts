@@ -6,7 +6,7 @@ import type { Page } from '@playwright/test'
  *
  * Visual-regression baselines for the mdm-merge-ui change (ADR-045 follow-on
  * #C, hydra gate-26). Covers the two new surfaces:
- *   - MergeOperationsIndex (src/views/quality/MergeOperationsIndex.vue)
+ *   - MergeOperationsIndex (the manifest index page on /mergeOperations)
  *   - MdmMergeWizardModal (src/modals/mdm/MdmMergeWizardModal.vue), opened
  *     from a candidate pair on DuplicatesIndex.
  *

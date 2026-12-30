@@ -96,13 +96,9 @@ export default {
 	EntitiesIndex: page(() => import('./views/entities/EntitiesIndex.vue')),
 	EntityDetail: page(() => import('./views/entities/EntityDetail.vue')),
 	TemplatesIndex: page(() => import('./views/templates/TemplatesIndex.vue')),
-	MyAccount: page(() => import('./views/account/MyAccount.vue')),
 	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
 	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
-	FeaturesRoadmapIndex: page(
-		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
-	),
 	IntegrationsView: page(() => import('./views/integration/IntegrationsView.vue')),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
 	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),
@@ -112,8 +108,5 @@ export default {
 	QueueHealthIndex: page(() => import('./views/quality/QueueHealthIndex.vue')),
 	OperationsConsoleIndex: page(
 		() => import('./views/operations/OperationsConsoleIndex.vue'),
-	),
-	MergeOperationsIndex: page(
-		() => import('./views/quality/MergeOperationsIndex.vue'),
 	),
 }

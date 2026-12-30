@@ -117,10 +117,6 @@ jest.mock('./views/templates/TemplatesIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'TemplatesIndex' },
 }))
-jest.mock('./views/account/MyAccount.vue', () => ({
-	__esModule: true,
-	default: { name: 'MyAccount' },
-}))
 jest.mock('./views/avg/AvgIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'AvgIndex' },
@@ -132,10 +128,6 @@ jest.mock('./views/reports/ReportsIndex.vue', () => ({
 jest.mock('./views/reports/ReportView.vue', () => ({
 	__esModule: true,
 	default: { name: 'ReportView' },
-}))
-jest.mock('./views/roadmap/FeaturesRoadmapIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'FeaturesRoadmapIndex' },
 }))
 jest.mock('./views/integration/IntegrationsView.vue', () => ({
 	__esModule: true,
@@ -160,10 +152,6 @@ jest.mock('./views/quality/QueueHealthIndex.vue', () => ({
 jest.mock('./views/operations/OperationsConsoleIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'OperationsConsoleIndex' },
-}))
-jest.mock('./views/quality/MergeOperationsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'MergeOperationsIndex' },
 }))
 
 const EXPECTED = [
@@ -194,18 +182,15 @@ const EXPECTED = [
 	['EntitiesIndex', 'EntitiesIndex'],
 	['EntityDetail', 'EntityDetail'],
 	['TemplatesIndex', 'TemplatesIndex'],
-	['MyAccount', 'MyAccount'],
 	['AvgIndex', 'AvgIndex'],
 	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
-	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['IntegrationsView', 'IntegrationsView'],
 	['QualityIndex', 'QualityIndex'],
 	['DuplicatesIndex', 'DuplicatesIndex'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],
 	['QueueHealthIndex', 'QueueHealthIndex'],
 	['OperationsConsoleIndex', 'OperationsConsoleIndex'],
-	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
 describe('page registry', () => {

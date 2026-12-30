@@ -91,10 +91,10 @@ export const AvgIndex = '/avg'
 /** `src/views/reports/ReportsIndex.vue` — report/dashboard list. */
 export const ReportsIndex = '/reports'
 
-/** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */
+/** Old account page: redirects to the user settings dialog (`#user-settings`), which holds the scoped app passwords. */
 export const MyAccount = '/mijn-account'
 
-/** `src/views/roadmap/FeaturesRoadmapIndex.vue` — features roadmap. */
+/** Manifest `roadmap` page (CnFeaturesAndRoadmapPage) — features roadmap. */
 export const FeaturesRoadmapIndex = '/features-roadmap'
 
 /** `src/views/flows/FlowsIndex.vue` — flow list. */
@@ -121,7 +121,7 @@ export const MasterEntitiesIndex = '/master-entities'
 /** `src/views/quality/QueueHealthIndex.vue` — webhook delivery health. */
 export const QueueHealthIndex = '/queue-health'
 
-/** `src/views/quality/MergeOperationsIndex.vue` — reversible merge audit trail. */
+/** Manifest index over the merge-operation register — reversible merge audit trail. */
 export const MergeOperationsIndex = '/mergeOperations'
 
 // ─────────────────────────────────────────────────────────────────────────────

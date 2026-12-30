@@ -305,10 +305,10 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 				},
 				{
 					id: 'op-done',
-					into: 'done-survivor',
-					from: 'done-duplicate',
+					mergedIntoUuid: 'done-survivor',
+					mergedFromUuids: ['done-duplicate'],
 					reason: 'manual-bulk',
-					created: '2026-12-01 08:00',
+					mergedAt: '2026-12-01 08:00',
 					reversible: false,
 				},
 			],
@@ -334,10 +334,11 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 		if (!(await entry.isVisible())) await header.click()
 		await expect(entry).toContainText('Merge operations')
 		await entry.click()
-		await expect(page.locator('.viewHeader h1')).toHaveText('Merge operations')
-
-		const rows = page.getByTestId('mdm-merge-operation-row')
-		await expect(rows).toHaveCount(3)
+		// The page is the shared index over the merge-operation register (story
+		// #21664): one table row per operation, Reverse in the row's Actions menu,
+		// offered only while the operation is still marked reversible.
+		const rows = page.locator('tbody tr')
+		await expect(rows).toHaveCount(3, { timeout: 15_000 })
 		await expect(rows.nth(0).locator('td').nth(0)).toHaveText('client-survivor')
 		await expect(rows.nth(0).locator('td').nth(1)).toHaveText(
 			'client-duplicate, client-third',
@@ -345,28 +346,32 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 		await expect(rows.nth(0).locator('td').nth(2)).toHaveText(
 			'duplicate-confirmed',
 		)
-		await expect(rows.nth(0).locator('td').nth(3)).toHaveText('2026-12-06 10:00')
-		await expect(rows.nth(0).locator('td').nth(4)).toHaveText('Reversible')
-		await expect(rows.nth(0).getByTestId('mdm-merge-reverse')).toBeVisible()
-		// Window closed, or already final: no reverse.
-		await expect(rows.nth(1).locator('td').nth(4)).toHaveText('Reversed / final')
-		await expect(rows.nth(1).getByTestId('mdm-merge-reverse')).toHaveCount(0)
 		await expect(rows.nth(2).locator('td').nth(0)).toHaveText('done-survivor')
-		await expect(rows.nth(2).getByTestId('mdm-merge-reverse')).toHaveCount(0)
 
-		await rows.nth(0).getByTestId('mdm-merge-reverse').click()
-		await expect(rows.nth(0).locator('td').nth(4)).toHaveText('Reversed / final')
-		await expect(page.getByTestId('mdm-merge-reverse')).toHaveCount(0)
-		expect(writes(seen)).toEqual([
-			{ method: 'POST', path: '/objects/merge/op-open/reverse', body: null },
-		])
+		const reverseIn = async (index: number): Promise<number> => {
+			const actions = rows.nth(index).getByRole('button', { name: 'Actions' })
+			if ((await actions.count()) === 0) return 0
+			await actions.click()
+			const count = await page.getByRole('menuitem', { name: 'Reverse' }).count()
+			await page.keyboard.press('Escape')
+			return count
+		}
+		// Window closed, or already final: no reverse.
+		expect(await reverseIn(1)).toBe(0)
+		expect(await reverseIn(2)).toBe(0)
+
+		await rows.nth(0).getByRole('button', { name: 'Actions' }).click()
+		await page.getByRole('menuitem', { name: 'Reverse' }).click()
+		await expect.poll(() => reversed).toBe(true)
+		// The list reads itself again after the call: the operation is final now.
+		await expect.poll(() => reverseIn(0)).toBe(0)
+		expect(
+			writes(seen).map((w) => `${w.method} ${w.path}`),
+		).toEqual(['POST /objects/merge/op-open/reverse'])
 		const reads = seen.filter((s) =>
-			s.path.startsWith('/objects/merge-operation/'),
+			s.path.startsWith('/objects/merge-operation/mergeOperation'),
 		)
 		expect(reads.length).toBeGreaterThanOrEqual(2)
-		expect(reads[0].path).toBe(
-			'/objects/merge-operation/mergeOperation?_limit=20&_offset=0',
-		)
 	})
 })
 

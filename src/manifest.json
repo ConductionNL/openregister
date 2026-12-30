@@ -456,14 +456,6 @@
       "_note": "Bespoke template editor; not a generic object list."
     },
     {
-      "id": "myAccount",
-      "route": "/mijn-account",
-      "type": "custom",
-      "title": "My account",
-      "component": "MyAccount",
-      "_note": "Bespoke account/profile view bound to the current Nextcloud user."
-    },
-    {
       "id": "avg",
       "route": "/avg",
       "type": "custom",
@@ -490,10 +482,11 @@
     {
       "id": "features-roadmap",
       "route": "/features-roadmap",
-      "type": "custom",
+      "type": "roadmap",
       "title": "Features & roadmap",
-      "component": "FeaturesRoadmapIndex",
-      "_note": "OR's own roadmap surface; the built-in roadmap page is not adopted in this shell-swap change."
+      "config": {
+        "repo": "ConductionNL/openregister"
+      }
     },
     {
       "id": "integrationsView",
@@ -629,10 +622,56 @@
     {
       "id": "mergeOperations",
       "route": "/mergeOperations",
-      "type": "custom",
+      "type": "index",
       "title": "Merge operations",
-      "component": "MergeOperationsIndex",
-      "_note": "MDM steward surface (ADR-045 follow-on #C): audit list of recent mergeOperation rows with an in-window reverse action, read through the generic object-read surface (design.md D2)."
+      "_note": "MDM steward surface (ADR-045 follow-on #C): the audit list of mergeOperation objects with a reverse row action, an ordinary index over the merge-operation register (story #21664). Reverse shows only on a row still marked reversible and runs at once, as the old page's button did (an index row action has no confirmation step); the merge engine refuses a reverse past the reversal window and its error is the toast.",
+      "config": {
+        "register": "merge-operation",
+        "schema": "mergeOperation",
+        "description": "Audit trail of recent reversible merges. Reverse an operation while it is still within its reversal window.",
+        "emptyText": "No merge operations found",
+        "showAdd": false,
+        "selectable": false,
+        "showEditAction": false,
+        "showCopyAction": false,
+        "showDeleteAction": false,
+        "columns": [
+          {
+            "key": "mergedIntoUuid",
+            "label": "Survivor"
+          },
+          {
+            "key": "mergedFromUuids",
+            "label": "Merged from"
+          },
+          {
+            "key": "reason",
+            "label": "Reason"
+          },
+          {
+            "key": "mergedAt",
+            "label": "Merged at"
+          },
+          {
+            "key": "reversible",
+            "label": "Reversible"
+          }
+        ],
+        "actions": [
+          {
+            "id": "reverse",
+            "label": "Reverse",
+            "type": "api-call",
+            "method": "POST",
+            "url": "/apps/openregister/api/v1/objects/merge/@objectId/reverse",
+            "visibleWhen": {
+              "field": "reversible",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "operationsConsole",

@@ -198,12 +198,13 @@ test.describe('feature-pages — real UI render + actions', () => {
 		expect(e.console, e.console.join(' | ')).toHaveLength(0)
 	})
 
-	test('My account: heading + scoped app passwords, no own password or profile forms', async ({
+	// The old account page redirects to the user settings dialog, which holds
+	// the scoped app passwords section (story #21664).
+	test('My account: the old route opens the scoped app passwords in user settings, no own password or profile forms', async ({
 		page,
 	}) => {
 		const e = trackErrors(page)
 		await gotoPage(page, MyAccount)
-		await expectHeading(page, /My Account/i)
 		await expectHeading(page, /Scoped app passwords/i)
 		await expectButton(page, /Scope an app password/i)
 		await expect(

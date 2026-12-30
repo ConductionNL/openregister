@@ -39,6 +39,13 @@
 			:appCredentials="(manifest && manifest.credentials) || []" />
 	</NcAppSettingsSection>
 
+	<!-- The signed-in user's app passwords that carry a grant. This was the
+	     whole of the old /mijn-account page (story #21664: no /settings/user
+	     pages; a personal setting lives in this dialog). -->
+	<NcAppSettingsSection id="scoped-app-passwords" :name="t('openregister', 'Scoped app passwords')">
+		<TokensSection />
+	</NcAppSettingsSection>
+
 	<!-- The federated store's own choices: which GitHub credential it uses,
 	     this instance's signing key, browse by type (federated-config-sharing). -->
 	<CnConfigurationStore />
@@ -77,6 +84,7 @@ import {
 import { NcAppSettingsSection, NcButton } from '@nextcloud/vue'
 import BrowserNotificationsSection from '../../components/userSettings/BrowserNotificationsSection.vue'
 import OAuth2ConnectionsSection from '../../components/userSettings/OAuth2ConnectionsSection.vue'
+import TokensSection from '../../components/userSettings/TokensSection.vue'
 
 export default {
 	name: 'UserSettings',
@@ -89,6 +97,7 @@ export default {
 		NcAppSettingsSection,
 		NcButton,
 		OAuth2ConnectionsSection,
+		TokensSection,
 	},
 
 	props: {
