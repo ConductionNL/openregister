@@ -1009,6 +1009,13 @@ export default {
 			immediate: true,
 		},
 
+		/**
+		 * Put the run's title on the browser tab once the run is shown.
+		 *
+		 * @param {string} title The title, or "" while no run is shown.
+		 * @return {void}
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
 		documentTitle(title) {
 			if (title) {
 				document.title = title
