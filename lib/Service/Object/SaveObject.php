@@ -2189,16 +2189,30 @@ class SaveObject implements SaveObjectInterface {
 		$call->flags->multitenancy = $guards->multitenancy;
 		$call->flags->persist = $guards->persist;
 		$call->stored = $guards->stored;
-		$call->flags->silent = $options->policy->silent;
-		$call->flags->currentUser = $options->actor->currentUser;
-		$call->flags->failIfExists = $options->policy->failIfExists;
-		$call->flags->unowned = $options->actor->unowned;
-		$call->flags->dedupOverride = $options->policy->dedupOverride;
-		$call->flags->owner = $options->actor->owner;
-		$call->flags->organisation = $options->actor->organisation;
+		self::takeActorAndPolicy(flags: $call->flags, options: $options);
 
 		return $call;
 	}//end newSaveCall()
+
+	/**
+	 * Copy the save's actor and policy onto its flags.
+	 *
+	 * @param ObjectSaveFlags   $flags   The save call's flags.
+	 * @param ObjectSaveOptions $options The save options: actor and policy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function takeActorAndPolicy(ObjectSaveFlags $flags, ObjectSaveOptions $options): void {
+		$flags->silent = $options->policy->silent;
+		$flags->currentUser = $options->actor->currentUser;
+		$flags->failIfExists = $options->policy->failIfExists;
+		$flags->unowned = $options->actor->unowned;
+		$flags->dedupOverride = $options->policy->dedupOverride;
+		$flags->owner = $options->actor->owner;
+		$flags->organisation = $options->actor->organisation;
+	}//end takeActorAndPolicy()
 
 	/**
 	 * Read what the body asks of the save, then resolve its schema and register to entities.
