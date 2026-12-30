@@ -253,7 +253,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The updated entity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
 	 */
 	#[\Override]
 	public function setPublicationWindowForFile(int $fileId, PublicationWindow $window): File {
@@ -878,7 +878,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return (int|string)[]
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
+	 * @spec openspec/specs/file-publication-window/spec.md#requirement-a-depublication-date-expires-the-public-share-req-fpw-102
 	 *
 	 * @throws \Exception If the share creation fails
 	 *
