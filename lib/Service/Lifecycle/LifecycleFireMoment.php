@@ -67,16 +67,32 @@ final class LifecycleFireMoment {
 	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
 	 */
 	public function of(mixed $value, ?string $format): ?DateTimeImmutable {
-		if (is_string($value) === false || trim($value) === '') {
+		$text = $this->trimmedText(value: $value);
+		if ($text === '') {
 			return null;
 		}
 
 		if ($format === 'date') {
-			return $this->ofDate(value: trim($value));
+			return $this->ofDate(value: $text);
 		}
 
-		return $this->ofDateTime(value: trim($value));
+		return $this->ofDateTime(value: $text);
 	}//end of()
+
+	/**
+	 * A stored value as trimmed text, empty when it is not a string.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string The trimmed text.
+	 */
+	private function trimmedText(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end trimmedText()
 
 	/**
 	 * A `date` value as the start of the next day, or null when it is not a `Y-m-d` date.
