@@ -35,21 +35,22 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Ordered predicate log of applyFilters() and applyBlockedExclusion().
- *
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
 class TaskMapperFilterPredicatesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -176,7 +177,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 * The flow filter reads the run table through a subquery on run_uuid, and
 	 * the node filter is one equality on node_id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function testFlowAndNodeFiltersNarrowToOneStepOfOneFlow(): void {
 		$node = new TaskInboxSelection(anchor: new TaskInboxAnchor(nodeId: 'legal-review'));
@@ -195,7 +196,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	/**
 	 * A flow or node filter is not an anchor: the blocked exclusion still applies.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function testAFlowFilterKeepsTheInboxRules(): void {
 		$criteria = self::criteria(new TaskInboxSelection(anchor: new TaskInboxAnchor(flowId: 'flow-1', nodeId: 'n-1')));

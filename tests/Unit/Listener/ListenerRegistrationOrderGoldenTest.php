@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 298;
+	private const LISTENER_COUNT = 303;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -98,8 +98,16 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then the schema declaration check listeners register on the Kernel port's name
 	 * (SchemaDeclarationChecksInterface) instead of Core's SchemaDeclarationChecksEvent;
 	 * the same listeners, in the same order (count unchanged).
+	 * Then LifecycleScheduleListener on ObjectCreatedEvent and ObjectUpdatedEvent, right after
+	 * AutoTransitionRecordListener (scheduled-lifecycle-transition: `firesAt` timers; 298 -> 300).
+	 * Then GeoFenceCreateListener on ObjectCreatedEvent, right after the threshold evaluator
+	 * (geo-fence-create-events, #17334: a new object fires an event per geo-fence; 300 -> 301),
+	 * and webhook delivery on ObjectCreatedInGeoFenceEvent, right after its ObjectRevertedEvent
+	 * registration (301 -> 302).
+	 * Then LifecycleScheduleListener on ObjectDeletedEvent, right after the two lifecycle registrations on
+	 * ObjectCreatedEvent and ObjectUpdatedEvent (cancels a deleted object's lifecycle timers; 302 -> 303).
 	 */
-	private const SEQUENCE_SHA256 = '731b054607ad447b7d9293bf0840d6f16a33c7e17fc98d00bddac7cc147a3e73';
+	private const SEQUENCE_SHA256 = 'f98fd8db32667fd5c95b3d807b19dade98414a08d2102df934e08b68c4f2b216';
 
 	/**
 	 * The registration calls, in call order, with every argument.

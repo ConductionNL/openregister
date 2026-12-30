@@ -55,13 +55,12 @@ interface ReindexSelectionServiceInterface {
 	/**
 	 * Reindex the selection a queued run stored, as the administrator who started it.
 	 *
-	 * @param string   $runKey     The key start() returned.
-	 * @param string   $actor      The administrator who started it.
-	 * @param callable $onProgress Called with the progress details at the start, every 100 objects and at the end.
+	 * @param ReindexRun $run        The run key start() returned and the administrator who started it.
+	 * @param callable   $onProgress Called with the progress details at the start, every 100 objects and at the end.
 	 *
 	 * @return ReindexProgress The counts at the end.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
-	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress;
+	public function run(ReindexRun $run, callable $onProgress): ReindexProgress;
 }//end interface

@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
 final class StateFieldRulesShapeTest extends TestCase {
 
 	/**

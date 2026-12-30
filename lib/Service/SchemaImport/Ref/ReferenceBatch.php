@@ -62,6 +62,11 @@ class ReferenceBatch {
 	 */
 	public function around(array $references, BatchRun $run): BatchRun {
 		foreach ($references as $reference) {
+			if (($reference['kind'] ?? '') === 'allOf') {
+				$this->parent(reference: $reference + ['depth' => 0], run: $run);
+				continue;
+			}
+
 			$run->root[(string) $reference['property']] = $this->decide(reference: $reference + ['depth' => 0], run: $run);
 		}
 
@@ -117,6 +122,32 @@ class ReferenceBatch {
 
 		$run->record(item: $item, resolution: $resolution);
 	}//end resolveItem()
+
+	/**
+	 * An allOf parent of the root under its decision: linked (imported too, or an existing schema) or merged inline.
+	 *
+	 * @param array<string, mixed> $reference The allOf reference-list entry with its depth.
+	 * @param BatchRun             $run       The run.
+	 *
+	 * @return void
+	 */
+	private function parent(array $reference, BatchRun $run): void {
+		$suggested = ['mode' => $reference['suggested'], 'schema' => ''];
+		$decision  = $run->request->plan->decision(reference: $reference) ?? $suggested;
+		if ($decision['mode'] === 'inline') {
+			return;
+		}
+
+		$slug = (string) ($decision['schema'] ?? '');
+		if ($decision['mode'] !== 'bound') {
+			$title = (string) $reference['title'];
+			$item  = ['document' => null, 'depth' => $reference['depth'] + 1, 'url' => (string) $reference['resolvedUrl']];
+			$slug  = $run->enqueue(item: $item + ['slug' => $this->slug(title: $title, run: $run), 'title' => $title]);
+		}
+
+		$run->parents[]   = $slug;
+		$run->inherited = array_merge($run->inherited, array_map('strval', (array) ($reference['inherited'] ?? [])));
+	}//end parent()
 
 	/**
 	 * The property a reference becomes under its decision (the root's plan, else its suggestion).

@@ -57,7 +57,7 @@ use Throwable;
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class ObjectStateWriteException extends Exception {
 
@@ -137,7 +137,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return self The refusal naming the archive, the archiver and the time.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function archived(ObjectEntity $object): self {
 		$marker = new ObjectStateMarker(marker: ($object->getArchived() ?? []));
@@ -156,7 +156,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return self The refusal naming the freeze, its actor and the time.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function frozen(ObjectEntity $object): self {
 		$marker = new ObjectStateMarker(marker: ($object->getFrozen() ?? []));
@@ -188,7 +188,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return string|null `archived`, `frozen`, or null when not built by a factory.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getState(): ?string {
 		return $this->state;
@@ -199,7 +199,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return string|null The user id, or null when the marker did not record one.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getActor(): ?string {
 		return $this->actor;
@@ -210,7 +210,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return string|null An ISO 8601 string, or null when the marker did not record one.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getAt(): ?string {
 		return $this->occurredAt;
@@ -221,7 +221,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return string|null The reason from the marker, or null when it recorded none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function getReason(): ?string {
 		return $this->reason;
@@ -236,7 +236,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return array{error: string, state: string|null, by: string|null, at: string|null, reason: string|null}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function toResponseBody(): array {
 		return [
@@ -284,7 +284,7 @@ class ObjectStateWriteException extends Exception {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		string $message = 'Cannot write to this object in its current state',

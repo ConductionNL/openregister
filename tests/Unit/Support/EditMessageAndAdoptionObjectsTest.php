@@ -60,7 +60,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMoment::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 
 	public function testADateDifferenceInSeconds(): void {

@@ -502,7 +502,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The affected set.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 *
 	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
 	 *   multitenancy) and refuses a purpose the caller did not name; the sets are derived from the same RBAC-loaded, purpose-narrowed graph.
@@ -563,7 +563,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return array<string, mixed> The graph.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function graphWithinPurpose(ObjectEntity $object): array {
 		return $this->purposeScope->narrow(

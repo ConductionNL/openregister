@@ -141,7 +141,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
+	 * @spec openspec/specs/flow-sub-flow/spec.md#requirement-a-waited-sub-flow-can-keep-its-own-items-req-sfk-001
 	 */
 	public function testKeepItemsStillRaisesOnAFailedChild(): void {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
@@ -157,7 +157,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
+	 * @spec openspec/specs/flow-sub-flow/spec.md#requirement-the-node-form-offers-keepitems-req-sfk-002
 	 */
 	public function testTheFormOffersKeepItemsAsASwitch(): void {
 		$fields = $this->node->configForm();
@@ -288,7 +288,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation(): void {
 		$this->resolvers->expects($this->once())->method('resolveFlowReference')

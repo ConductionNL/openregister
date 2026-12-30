@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\ReferrerRecipients;
 use OCA\OpenRegister\Service\Object\ObjectReadRights;
@@ -47,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 #[CoversClass(ReferrerRecipients::class)]
 #[CoversClass(NotificationRecipientResolver::class)]
 #[UsesClass(ReadableRecipients::class)]
+#[UsesClass(ReadTarget::class)]
 #[UsesClass(RecipientSource::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]

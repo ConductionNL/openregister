@@ -78,6 +78,13 @@ final class ReportJsonCacheTest extends TestCase {
 		$this->assertNotSame($alice, $this->cache($backend, null)->key(template: $template, period: $this->period()));
 		$this->assertNotSame($alice, $this->cache($backend, 'alice')->key(template: ['id' => 't1', 'sections' => []], period: $this->period()));
 		$this->assertNotSame($alice, $this->cache($backend, 'alice')->key(template: $template, period: $this->period(to: '2026-06-30')));
+
+		$sevenAm = ReportPeriod::lastHours(end: new \DateTimeImmutable('2026-11-13T07:00:00Z'), hours: 24);
+		$eightAm = ReportPeriod::lastHours(end: new \DateTimeImmutable('2026-11-13T08:00:00Z'), hours: 24);
+		$this->assertNotSame(
+			$this->cache($backend, 'alice')->key(template: $template, period: $sevenAm),
+			$this->cache($backend, 'alice')->key(template: $template, period: $eightAm)
+		);
 	}
 
 	public function testARenderIsKeptForTheCacheLifetimeAndReadBack(): void {

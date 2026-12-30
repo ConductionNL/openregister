@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -31,12 +33,11 @@ use Psr\Log\LoggerInterface;
  * Unit tests for SearchBackendHandler
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Comprehensive coverage requires many test methods
- *
- * @covers \OCA\OpenRegister\Service\Settings\SearchBackendHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\SearchBackendHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class)]
 class SearchBackendHandlerTest extends TestCase {
 	/** @var SearchBackendHandler */
 	private SearchBackendHandler $handler;
@@ -115,7 +116,7 @@ class SearchBackendHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testAccentFoldingIsOnByDefaultWhereAvailable(): void {
 		$handler = $this->accentHandler(foldable: true);
@@ -137,7 +138,7 @@ class SearchBackendHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testUnavailableFoldingNamesTheReasonAndRefusesEnabling(): void {
 		$handler = $this->accentHandler(foldable: false);

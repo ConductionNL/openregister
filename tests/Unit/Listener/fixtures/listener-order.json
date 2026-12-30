@@ -58,6 +58,7 @@
 	"OCA\\OpenRegister\\Event\\ObjectCreatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
@@ -73,10 +74,14 @@
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Listener\\AssigneeFollowListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
+		"OCA\\OpenRegister\\Search\\Listener\\GeoFenceCreateListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\GraphQLSubscriptionListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ObjectWritePushInterface",
 		"OCA\\OpenRegister\\Notifications\\Listener\\ActivityEventListener"
+	],
+	"OCA\\OpenRegister\\Event\\ObjectCreatedInGeoFenceEvent": [
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectCreatingEvent": [
 		"OCA\\OpenRegister\\Listener\\PartyTreeGuardListener",
@@ -103,6 +108,7 @@
 		"OCA\\OpenRegister\\Listener\\ChangeGateListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectDeletedEvent": [
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
@@ -175,6 +181,7 @@
 	"OCA\\OpenRegister\\Event\\ObjectUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",

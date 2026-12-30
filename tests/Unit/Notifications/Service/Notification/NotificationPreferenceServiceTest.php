@@ -9,6 +9,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
@@ -42,7 +43,7 @@ class NotificationPreferenceServiceTest extends TestCase {
 	public function testConfigKeyShape(): void {
 		$this->assertSame(
 			'notification_pref/meldingen/object_created',
-			$this->service->configKey('meldingen', 'object_created')
+			(new NotificationPreferenceKeys())->configKey('meldingen', 'object_created')
 		);
 	}
 
@@ -52,7 +53,7 @@ class NotificationPreferenceServiceTest extends TestCase {
 	 * already-stored preference keeps resolving (full backward compatibility).
 	 */
 	public function testConfigKeyUnchangedWhenItFitsTheColumn(): void {
-		$key = $this->service->configKey('meldingen', 'object_created');
+		$key = (new NotificationPreferenceKeys())->configKey('meldingen', 'object_created');
 		$this->assertLessThanOrEqual(64, strlen($key));
 		$this->assertSame('notification_pref/meldingen/object_created', $key);
 	}
@@ -72,7 +73,7 @@ class NotificationPreferenceServiceTest extends TestCase {
 		$natural = 'notification_pref/' . $slug . '/' . $note;
 		$this->assertGreaterThan(64, strlen($natural));
 
-		$key = $this->service->configKey($slug, $note);
+		$key = (new NotificationPreferenceKeys())->configKey($slug, $note);
 
 		// Compressed key fits the column.
 		$this->assertLessThanOrEqual(64, strlen($key));
@@ -88,9 +89,9 @@ class NotificationPreferenceServiceTest extends TestCase {
 	 * stored override is always found again.
 	 */
 	public function testConfigKeyCompressionIsDeterministicAndDistinct(): void {
-		$a1 = $this->service->configKey('openregister_configuration', 'configuration-changed');
-		$a2 = $this->service->configKey('openregister_configuration', 'configuration-changed');
-		$b = $this->service->configKey('openregister_configuration', 'configuration-removed');
+		$a1 = (new NotificationPreferenceKeys())->configKey('openregister_configuration', 'configuration-changed');
+		$a2 = (new NotificationPreferenceKeys())->configKey('openregister_configuration', 'configuration-changed');
+		$b = (new NotificationPreferenceKeys())->configKey('openregister_configuration', 'configuration-removed');
 
 		$this->assertSame($a1, $a2, 'Same pair must map to the same compressed key.');
 		$this->assertNotSame($a1, $b, 'Distinct pairs must map to distinct compressed keys.');

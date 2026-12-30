@@ -1,4 +1,4 @@
-/**
+/*!
  * The remaining getters, setters, refusals and failure paths of the
  * navigation, views, quality, search, search-trail, source, translations and
  * webhook stores.
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useNavigationStore } from './navigation.js'

@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class OwnershipHandoverTest extends TestCase {
 
 	private function child(?string $uuid, ?string $owner): ObjectEntity {

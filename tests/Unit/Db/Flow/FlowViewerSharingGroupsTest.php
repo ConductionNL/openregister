@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Flow;
 
 use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Flow\FlowViewer
- * @uses   \OCA\OpenRegister\Db\Flow\FlowShares
- */
+#[CoversClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
 final class FlowViewerSharingGroupsTest extends TestCase {
 
 	/**

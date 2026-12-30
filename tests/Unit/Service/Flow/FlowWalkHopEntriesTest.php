@@ -25,24 +25,24 @@ use OCA\OpenRegister\Service\Flow\FlowStop;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\FlowWalkHop;
 use OCA\OpenRegister\Service\Flow\FlowWalkPass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Workflow\Transition;
 use Symfony\Component\Workflow\Workflow;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowHop
- * @covers \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowLogItemCap
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses \OCA\OpenRegister\Service\Flow\FlowStop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses   \OCA\OpenRegister\Exception\FlowStepRefusedException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLogItemCap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowStepRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowWalkHopEntriesTest extends TestCase {
 
 	private const MOMENT = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+00:00$/';
@@ -112,7 +112,7 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	/**
 	 * One huge item (a fetched page) is traced as a marker on both sides, while the counts stay exact.
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#scenario-a-fetched-page-is-traced-as-a-marker
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-trace-keeps-each-sampled-item-under-a-byte-cap-req-frls-006
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,7 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	/**
 	 * A refusal with details keeps them on the failed entry, also when wrapped; a plain failure carries none.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 *
 	 * @return void
 	 */

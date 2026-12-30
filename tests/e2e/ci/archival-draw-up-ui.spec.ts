@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  * is the assertion that no list was written. Read-only on a fresh instance: the
  * refused press changes nothing.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

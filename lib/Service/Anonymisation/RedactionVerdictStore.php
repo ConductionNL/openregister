@@ -122,6 +122,18 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			return false;
 		}
 
+		return $this->keep(fileId: $fileId, encoded: $encoded);
+	}//end record()
+
+	/**
+	 * Write an encoded verdict into the copy's file metadata.
+	 *
+	 * @param int    $fileId  The written copy, a positive id.
+	 * @param string $encoded The verdict as JSON.
+	 *
+	 * @return bool True when the metadata was saved; false, with a warning, when it could not be.
+	 */
+	private function keep(int $fileId, string $encoded): bool {
 		try {
 			$metadata = $this->metadataManager->getMetadata($fileId, true);
 			$metadata->setString(self::METADATA_KEY, $encoded);
@@ -134,7 +146,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			);
 			return false;
 		}
-	}//end record()
+	}//end keep()
 
 	/**
 	 * The verdict word kept on a copy, or null when it has none or its metadata cannot be read.

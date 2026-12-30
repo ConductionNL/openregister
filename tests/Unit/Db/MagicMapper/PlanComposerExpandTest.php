@@ -35,14 +35,25 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scan keeps tenant A only; an expansion must not bring in an element of a tenant B row.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanExpand
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Expand
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanExpand::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Expand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\CompiledScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\PlanComposer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ExpandElement::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ExpandTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Filter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
 class PlanComposerExpandTest extends TestCase {
 
 	/**

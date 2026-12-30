@@ -28,13 +28,12 @@ use OCA\OpenRegister\Notifications\Service\ReplyThreadService;
 use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\Integration\IntegrationMailSeams;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationMailSeams
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
 final class IntegrationMailSeamsTest extends TestCase {
 
 	public function testEachSeamResolvesToItsService(): void {

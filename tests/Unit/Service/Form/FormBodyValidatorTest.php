@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 
 declare(strict_types=1);
@@ -109,7 +109,7 @@ class FormBodyValidatorTest extends TestCase {
 		sort($expected);
 		sort($actual);
 		$this->assertFalse($fixture['validateV2']['valid']);
-		$this->assertCount(22, $expected, 'The fixture still exercises every rule it was written for.');
+		$this->assertCount(23, $expected, 'The fixture still exercises every rule it was written for.');
 		$this->assertSame($expected, $actual);
 	}//end testAFormBodyGetsTheErrorsValidateV2Recorded()
 

@@ -25,13 +25,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Db\CatalogueScope;
-use OCA\OpenRegister\Db\SqliteCatalogueReader;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Reads the children of a set of parents from a magic table.
@@ -52,19 +48,11 @@ class HierarchyTableReader {
 	private const CHUNK = 500;
 
 	/**
-	 * Column names per table, for the lifetime of one request.
+	 * Which magic tables carry which columns, for the lifetime of one request.
 	 *
-	 * @var array<string, string[]>
+	 * @var HierarchyColumnCatalogue
 	 */
-	private array $columns = [];
-
-	/**
-	 * Every table on the instance with its columns, for the lifetime of one
-	 * request, or null before it has been read.
-	 *
-	 * @var array<string, string[]>|null
-	 */
-	private ?array $tables = null;
+	private HierarchyColumnCatalogue $catalogue;
 
 	/**
 	 * Constructor.
@@ -74,8 +62,9 @@ class HierarchyTableReader {
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
+		$this->catalogue = new HierarchyColumnCatalogue(db: $db, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -229,114 +218,44 @@ class HierarchyTableReader {
 	}//end isChildRow()
 
 	/**
-	 * Drop the per-table column memo.
+	 * Drop the per-table column memo and the primed answers.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
 	 */
 	public function forgetColumns(): void {
-		$this->columns = [];
+		$this->catalogue->forgetColumns();
 	}//end forgetColumns()
 
 	/**
-	 * Whether a table carries a column.
+	 * Read, in one catalogue query, which magic tables carry any of these columns.
 	 *
-	 * @param string $table The table, without the instance prefix.
+	 * @param string[] $columns The column names to look for.
+	 *
+	 * @return void
+	 *
+	 * @see HierarchyColumnCatalogue::primeColumns()
+	 *
+	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
+	 */
+	public function primeColumns(array $columns): void {
+		$this->catalogue->primeColumns(columns: $columns);
+	}//end primeColumns()
+
+	/**
+	 * Whether a magic table carries a column.
+	 *
+	 * @param string $table  The table, without the instance prefix.
 	 * @param string $column The column.
 	 *
-	 * @return bool True when the column is there.
+	 * @return bool
+	 *
+	 * @see HierarchyColumnCatalogue::tableHasColumn()
+	 *
+	 * @spec openspec/changes/fast-non-admin-object-reads/specs/object-reads/spec.md
 	 */
 	public function tableHasColumn(string $table, string $column): bool {
-		if (array_key_exists($table, $this->columns) === false) {
-			$this->columns[$table] = [];
-			foreach ($this->everyTable() as $name => $columns) {
-				// 🔴 NOT `IDBConnection::getPrefix()`. OCP exposes no such
-				// method: calling it is a runtime Error, and because the catch
-				// in everyTable() takes every Throwable, this whole lookup
-				// answered "the table carries no columns" on every call. A
-				// hierarchy grant then silently stopped descending, with a
-				// warning in the log and nothing on screen. The prefix is
-				// discovered from the schema instead, by matching the table's
-				// own name.
-				if ($name !== $table && str_ends_with($name, '_' . $table) === false) {
-					continue;
-				}
-
-				$this->columns[$table] = $columns;
-				break;
-			}
-		}
-
-		return in_array(strtolower($column), $this->columns[$table], true);
+		return $this->catalogue->tableHasColumn(table: $table, column: $column);
 	}//end tableHasColumn()
-
-	/**
-	 * Every magic table on the instance, with its column names, read ONCE.
-	 *
-	 * One catalogue query per request: the alternative, `createSchema()`,
-	 * introspects every table of the database one by one (3.9 s on an
-	 * instance with 334 magic tables, on every cold request). Only magic
-	 * tables are ever asked about, so only their columns are read.
-	 *
-	 * @return array<string, string[]> Table name => lower-cased column names.
-	 */
-	private function everyTable(): array {
-		if ($this->tables !== null) {
-			return $this->tables;
-		}
-
-		try {
-			$this->tables = $this->readTables();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[HierarchyDescender] Could not read the instance\'s tables; nothing is inherited this request',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e->getMessage()]
-			);
-			$this->tables = [];
-		}
-
-		return $this->tables;
-	}//end everyTable()
-
-	/**
-	 * Every magic table of this database with its lower-cased column names, from information_schema.
-	 *
-	 * @return array<string, string[]> Table name => lower-cased column names.
-	 *
-	 * @throws Throwable When the catalogue cannot be read.
-	 */
-	private function readTables(): array {
-		$pattern = '%' . MagicMapperInterface::TABLE_PREFIX . '%';
-		$sqlite  = new SqliteCatalogueReader(db: $this->db);
-		if ($sqlite->applies() === true) {
-			return $sqlite->columnNamesByTable(pattern: $pattern);
-		}
-
-		return $this->readInformationSchema(pattern: $pattern);
-	}//end readTables()
-
-	/**
-	 * The tables matching a LIKE pattern with their lower-cased column names, from information_schema.
-	 *
-	 * @param string $pattern The LIKE pattern.
-	 *
-	 * @return array<string, string[]> Table name => lower-cased column names.
-	 *
-	 * @throws Throwable When the catalogue cannot be read.
-	 */
-	private function readInformationSchema(string $pattern): array {
-		$sql  = 'SELECT table_name, column_name FROM information_schema.columns WHERE table_name LIKE ? AND '
-			. (new CatalogueScope(db: $this->db))->condition();
-		$rows = $this->db->prepare($sql)->execute([$pattern])->fetchAll();
-
-		$tables = [];
-		foreach ($rows as $row) {
-			$table = (string)($row['table_name'] ?? $row['TABLE_NAME'] ?? '');
-			$column = (string)($row['column_name'] ?? $row['COLUMN_NAME'] ?? '');
-			if ($table !== '' && $column !== '') {
-				$tables[$table][] = strtolower($column);
-			}
-		}
-
-		return $tables;
-	}//end readInformationSchema()
 }//end class

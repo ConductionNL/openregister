@@ -61,8 +61,8 @@ final class PropertyRbacHandlerRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(15, $declared);
+		$this->assertCount(17, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(15, (new ReflectionClass(PropertyRbacHandlerInterface::class))->getMethods());
+		$this->assertCount(17, (new ReflectionClass(PropertyRbacHandlerInterface::class))->getMethods());
 	}
 }

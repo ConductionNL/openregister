@@ -33,12 +33,18 @@ use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
  */
 final class ManualEntityCatalogue {
 	/**
+	 * Chunk-aware string-match utility. It holds no state, so the bundle builds it itself.
+	 *
+	 * @var ChunkTextMatcher
+	 */
+	public readonly ChunkTextMatcher $matcher;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param GdprEntityMapperInterface              $gdprEntityMapper     Catalogue mapper.
 	 * @param EntityRelationMapperInterface $entityRelationMapper Relation mapper.
 	 * @param ChunkSourceReaderInterface    $chunkMapper          Chunk reader for the target file.
-	 * @param ChunkTextMatcher              $matcher              Chunk-aware string-match utility.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
@@ -46,7 +52,7 @@ final class ManualEntityCatalogue {
 		public readonly GdprEntityMapperInterface $gdprEntityMapper,
 		public readonly EntityRelationMapperInterface $entityRelationMapper,
 		public readonly ChunkSourceReaderInterface $chunkMapper,
-		public readonly ChunkTextMatcher $matcher,
 	) {
+		$this->matcher = new ChunkTextMatcher();
 	}//end __construct()
 }//end class

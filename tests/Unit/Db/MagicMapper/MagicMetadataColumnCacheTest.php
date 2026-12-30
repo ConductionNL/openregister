@@ -20,12 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnCache;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnCache
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnCache::class)]
 class MagicMetadataColumnCacheTest extends TestCase {
 
 	/**

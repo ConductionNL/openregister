@@ -50,9 +50,6 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineProviderWriteTest extends TestCase {
 	private const CASE = '00000000-0000-0000-0000-0000000000aa';
 
