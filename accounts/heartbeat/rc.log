@@ -2259,3 +2259,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T05:42:35Z rc-3 start
 2026-12-30T05:42:35Z rc-3 budget-stop n/a/99
 - 2026-12-30T05:42:35Z rc-3 run-end 1m reason:other: budget-stop, week 99% >= 98% stories:
+- 2026-12-30T06:02:46Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T06:40:17Z rc-6 end learniq#3964 PR #4299 fixes the 40 risky tests on the performance promotion; humaniq#1748 five coverage slices (#2125 #2126 #2127 #2129 #2130); reviews: openregister#22126 approved, shillinq#4933 approved, openregister#20442 changes (superseded by main); openregister#21951/#21955 updated and CI rerun
+- 2026-12-30T06:40:17Z rc-6 run-end 40m reason:other: every remaining review and conflict was claimed by a sibling; slices were plain state holders stories:ConductionNL/learniq#3964,ConductionNL/humaniq#1748
