@@ -1436,9 +1436,26 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T08:24:11Z cb-6 run-end 25m reason:other: coverage slices linked, queue empty stories:ConductionNL/launchpad#4672
 2026-12-30T08:20:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:27:16Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:38:35Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:15:13Z cb-1 end ConductionNL/pipelinq#5659 export from the engine, old analytics code removed, PR #6582 opened (Refs)
+- 2026-12-30T09:15:13Z cb-1 run-end 37m reason:other: story 5659 continued, rest waits on openregister#22142; review queue empty, coverage sample classes already tested stories:ConductionNL/pipelinq#5659
+2026-12-30T09:05:10Z cb-8 end ConductionNL/openregister#22183 PR #22193 fixes the red Frontend Coverage on main; reviews: portaliq#5613 CHANGES, pipelinq#6217 APPROVE, pipelinq#6098 FIXED, pipelinq#6099 CHANGES, shillinq#4613 APPROVE; openregister#21761 conflict resolved; shillinq#4373 closed
+- 2026-12-30T09:05:10Z cb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22183,ConductionNL/openregister#21663,ConductionNL/shillinq#4373
 2026-12-30T08:44:18Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:58:50Z cb-2 end ConductionNL/portaliq#5794 code already merged; screenshots and archive left, claim released
 2026-12-30T08:58:50Z cb-2 run-end 30m reason:other: promotion PR openregister#21767 not approvable (ratchet red, checks running); only story left needed a signed-in stack stories:ConductionNL/portaliq#5794
 2026-12-30T08:53:09Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:54:32Z cb-7 end ConductionNL/openregister#22142 built on feature/22142/report-relation-path-filters (head 8ca67449), waits on #21652 before its PR; shillinq#4303 blocked on it; reviewed opencatalogi#4180; merged main into #20167
 - 2026-12-30T08:54:32Z cb-7 run-end 36m reason:other: story built to its PR point, which waits on #21652; queue empty and no slice found in the time left stories:ConductionNL/openregister#22142,ConductionNL/shillinq#4303,ConductionNL/opencatalogi#4180,ConductionNL/openregister#20167
+2026-12-30T08:58:14Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:18:27Z cb-4 end ConductionNL/launchpad#4672 four coverage slice PRs (#5281 #5282 #5284 #5285); ConductionNL/openregister#22205 measured and released
+- 2026-12-30T09:18:27Z cb-4 run-end 28m reason:other: sandbox auto mode refused many calls, ended after four slices stories:ConductionNL/launchpad#4672,ConductionNL/openregister#22205
+- 2026-12-30T09:06:33Z cb-3 run-end 20m reason:other: story-done, cb-1 held the customer-360 story; slice launchpad#5279 opened stories:ConductionNL/launchpad#4672
+2026-12-30T09:13:32Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:16:43Z cb-3 end ConductionNL/launchpad#4672,#4810 PRs launchpad#5279 #5280 (tests), #5283 (health-ping coupling)
+- 2026-12-30T09:16:43Z cb-3 run-end 36m reason:other: slices opened as PRs, customer-360 story held live by cb-1; stories:ConductionNL/launchpad#4672,ConductionNL/launchpad#4810
+2026-12-30T09:20:43Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:27:50Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

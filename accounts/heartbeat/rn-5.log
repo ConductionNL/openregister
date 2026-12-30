@@ -270,3 +270,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T02:40:33Z rn-5 run-end 39m reason:other: review queue worked (10 approvals posted: openregister#21950,#21949,#21954,#21970,#21973; keepiq#3034,#3037,#3038; filinq#3457; launchpad#5231); two review posts refused by the safety check and given back (openregister#21966, shillinq#5057); hydra#982 checks fail with no steps (Actions infra), re-ran 4x stories:ConductionNL/pipelinq#6508
 2026-12-30T05:01:51Z rn-5 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:04:12Z rn-5 start
+2026-12-30T09:16:08Z rn-5 end ConductionNL/pipelinq#5945 five phpmd slices (PRs 6578 to 6583), last six findings cleared
+2026-12-30T09:16:08Z rn-5 run-end 20m reason:other: review queue empty, own PRs all approved; stream-branch phpmd findings burned down stories:ConductionNL/pipelinq#5945
