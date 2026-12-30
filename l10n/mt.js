@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Jaħdem bħala l-amministratur li daħal, fl-organizzazzjoni attiva. Qari biss. L-aktar 1,000 ringiela u 30 sekonda. Kull tħaddim jiġi rreġistrat.",
     "Runs it started" : "Tħaddimiet li beda",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Iħaddem ir-regoli ta' fuq mingħajr ma jissejvja, biex tkun tista' taqra d-dati qabel ma timpenja ruħek għalihom.",
+    "Runs this week" : "Tħaddim din il-ġimgħa",
     "Safety surface" : "Wiċċ tas-sikurezza",
     "Sample object (JSON)" : "Oġġett kampjun (JSON)",
     "Sample object, as JSON" : "Oġġett kampjun, bħala JSON",

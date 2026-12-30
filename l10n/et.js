@@ -4065,6 +4065,7 @@ OC.L10N.register(
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Käivitub sisselogitud administraatorina aktiivses organisatsioonis. Ainult lugemiseks. Kuni 1000 rida ja 30 sekundit. Iga käivitus salvestatakse.",
     "Runs it started" : "Selle alustatud käivitused",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Käivitab ülaltoodud reeglid ilma salvestamata, et saaksite kuupäevad läbi lugeda enne, kui end nendega seote.",
+    "Runs this week" : "Käivitused sel nädalal",
     "Safety surface" : "Ohutuskate",
     "Sample object (JSON)" : "Näidisobjekt (JSON)",
     "Sample object, as JSON" : "Näidisobjekt JSON-ina",

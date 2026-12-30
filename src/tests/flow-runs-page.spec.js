@@ -43,9 +43,9 @@ describe('flow runs page', () => {
 		expect(new Set(ids).size).toBe(ids.length)
 	})
 
-	it('shows the last run on the flow list', () => {
+	it('shows the last run and the runs this week on the flow list', () => {
 		const keys = pageByRoute('/flows').config.columns.map((column) => column.key)
 
-		expect(keys).toEqual(expect.arrayContaining(['lastRunLabel']))
+		expect(keys).toEqual(expect.arrayContaining(['lastRunLabel', 'runsThisWeek']))
 	})
 })
