@@ -1115,5 +1115,23 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T22:50:25Z ag-8 run-end 39m reason:other: 45-minute run used stories:ConductionNL/openregister#21505,ConductionNL/openregister#21506,ConductionNL/openregister#22451,ConductionNL/openregister#21762
 2026-12-30T22:22:02Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:30:01Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:43:53Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:05:00Z ag-4 note: shillinq#4815 is superseded in part by main (criteriaResults and CreateComplianceReportAction already merged, commit 840860718); review not posted, claim released
+- 2026-12-30T23:22:10Z ag-4 end ConductionNL/humaniq#1913 three coupling slices as PRs #2203 #2204 #2205; reviews: thematiq#4130 FIXED, thematiq#4400, openregister#22806, larpinq#1702, launchpad#5325 approved; shillinq#4815 released unposted
+- 2026-12-30T23:22:10Z ag-4 run-end 40m reason:other: queue and slices exhausted at 40m, remaining humaniq baseline entries need design changes (static TaxTables and RuleEngine) stories:ConductionNL/humaniq#1913
+2026-12-30T23:12:05Z ag-2 end reviews: integriq#6032 workspace-demo#455 keepiq#3163 keepiq#3164(FIXED) pipelinq#6702 openregister#22789 #20311(FIXED) #22797 #22800 #22802 thematiq#4386 #4397 larpinq#1701 learniq#4404 approved
+- 2026-12-30T23:12:05Z ag-2 run-end 43m reason:other: queue offered only claimed or lost reviews at the end, 14 reviews posted stories:none
 - 2026-12-30T22:51:08Z ag-8 note #22767 merged without its rename commit, follow-up PR #22795 opened; accepted bb-3's component-row fix on #22783
 2026-12-30T22:50:30Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:07:00Z ag-5 end ConductionNL/openregister#22796,ConductionNL/thematiq#4385 approved two PRs
+- 2026-12-30T23:07:00Z ag-5 run-end 17m reason:tool-limit (GitHub secondary rate limit made review-queue list and story search time out) stories:ConductionNL/openregister#22796,ConductionNL/thematiq#4385
+- 2026-12-30T22:55:38Z ag-1 end openregister#22279,#22278 slices (PRs 22771, 22773, 22774, 22776, 22785, 22788), keepiq#3151 PR 3166; reviewed 10 PRs
+- 2026-12-30T22:55:38Z ag-1 run-end 40m reason:other: ladder worked, no more buildable item at the end stories:ConductionNL/openregister#22279,ConductionNL/openregister#22278,ConductionNL/keepiq#3151
+2026-12-30T22:58:16Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:09:18Z ag-6 end ConductionNL/pipelinq#5660 PR #6704 up (routes and exports read engine); opencatalogi#4203 promotion approved
+- 2026-12-30T23:09:18Z ag-6 run-end 30m reason:other: queue empty and story continuation done, budget fine but session stopped at natural point stories:ConductionNL/pipelinq#5660
+2026-12-30T23:05:01Z ag-7 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:11:28Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:22:53Z ag-4 note: shillinq#4815 review (CHANGES: superseded in part by main's criteriaResults and CreateComplianceReportAction) was refused twice by auto mode and not posted; claim released
