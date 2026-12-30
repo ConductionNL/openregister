@@ -101,4 +101,50 @@ class ReportAuditTrailPurposeTest extends TestCase {
 
 		$this->assertSame($total[0]['value'], array_sum(array_column($groups, 'value')));
 	}
+
+	/**
+	 * The template OpenRegister ships, read from its register file.
+	 *
+	 * @return array<string, mixed> The processing-purpose-report object.
+	 */
+	private function shippedTemplate(): array {
+		$register = json_decode(
+			(string)file_get_contents(__DIR__ . '/../../../../../lib/Settings/report_templates_register.json'),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+		foreach ($register['components']['objects'] as $object) {
+			if (($object['slug'] ?? null) === 'processing-purpose-report') {
+				return $object;
+			}
+		}
+
+		$this->fail('report_templates_register.json does not ship processing-purpose-report');
+	}
+
+	public function testTheShippedTemplateCountsTheTrailPerPurposeForAdminsOnly(): void {
+		$template = $this->shippedTemplate();
+
+		$this->assertSame('auditTrail', $template['dataSource']['type']);
+		$this->assertSame(['admin'], $template['audience']['groups']);
+
+		$figures = [];
+		foreach ($template['sections'] as $section) {
+			$run = new ReportSectionRun(
+				new ReportSectionSource(template: $template, section: $section),
+				$section,
+				new ReportPeriod('2026-01-01', '2026-03-31')
+			);
+			$figures[$section['key']] = $this->counts()->data($run)['groups'];
+		}
+
+		$this->assertSame(
+			[
+				'entries-per-purpose' => [['key' => 'null', 'value' => 3], ['key' => 'brp', 'value' => 2], ['key' => 'hr', 'value' => 2]],
+				'total'               => [['key' => 'All entries', 'value' => 7]],
+			],
+			$figures
+		);
+	}
 }//end class
