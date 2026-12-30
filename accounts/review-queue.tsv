@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T09:21:38Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/shillinq#5086	e8ab4cc0eca2cdcc543203ee55b0644aa741c567	-	2026-12-30	feature/test-coverage<-feature/4222/cov-shillinq-journal-entries	docs(spec): the journal entry scenarios name their tests	review
-ConductionNL/shillinq#5087	3d0934178b88b99d25105f3cd9eefe5b5b0306e5	-	2026-12-30	feature/test-coverage<-feature/4222/cov-shillinq-vat-filing	docs(spec): the VAT filing scenarios name their tests	review
-ConductionNL/thematiq#4245	7ee5b611363adb41180bc571d39076480b72c45c	-	2026-12-30	feature/test-coverage<-feature/3757/component-tokens-scenario-links	docs(component-tokens): seven scenarios linked to the tests that prove them	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T09:53:31Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/shillinq#5102	bfe09794116917c9753381d83c334ef966eecc0a	-	2026-12-30	feature/test-coverage<-feature/4222/cov-shillinq-treasury-pool-notes	docs(treasury): the cash-pool interest and sweep scenarios say why they have no 	review
+ConductionNL/thematiq#4265	14854c2ebd79e2d39b05d8a44aacdb62ee3e32cf	-	2026-12-30	feature/test-coverage<-feature/3757/epe-dark-logo	test(dark-mode): Epe dark sheet swaps in the light-ink logo	review
+ConductionNL/thematiq#4266	cc25c93596ca58a51aaec7d6a257dadda789c273	-	2026-12-30	feature/test-coverage<-feature/3757/extended-token-sets-selection	test(extended-token-sets): complete and incomplete organisation sets have a pass	review

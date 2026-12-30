@@ -1580,8 +1580,21 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T09:21:34Z jc-5 end ConductionNL/shillinq#4288 built in parallel with jc-6 (PR #5082 is theirs, mine discarded); openregister#21926 labelled in-review
 - 2026-12-30T09:21:34Z jc-5 run-end 47m reason:other: siblings of my account finished shillinq#4288 and the avg PR fix first, coverage and refactor targets sampled were already covered stories:ConductionNL/shillinq#4288,ConductionNL/openregister#21926
 2026-12-30T09:26:23Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:54:13Z jc-1 end ConductionNL/thematiq#3757 eight coverage slices into feature/test-coverage (PRs 4251 4252 4253 4255 4256 4257 4260 4263 4264 4265 4267), story thematiq#4259 opened for the workplace-apps tokens-only drift
+- 2026-12-30T09:54:13Z jc-1 run-end 30m reason:other: coverage slices pushed and the review queue was empty; the stories left (thematiq#4061, larpinq#1663, nextcloud-vue#3838) wait on other PRs merging, the rest needs a rendered stack stories:ConductionNL/thematiq#3757
 2026-12-30T09:44:05Z jc-7 end ConductionNL/.github#1380 eight findings fixed on tables proto/integration (stat format, example cases, example assets, title fallback, geo+map, relation legend labels, name+open, examples in create dialog, 360 header), checked live on the sandbox; left: card photos, screenshot retake, dialog browser tests
 - 2026-12-30T09:44:05Z jc-7 run-end 37m reason:other: time used; two reviews, then .github#1380 built down to three open tasks stories:ConductionNL/.github#1380,ConductionNL/decidiq#3587,ConductionNL/decidiq#3588
 2026-12-30T09:47:43Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:23:58Z jc-4 end ConductionNL/thematiq#3757 15 coverage slice PRs into feature/test-coverage (#4266-#4285)
 - 2026-12-30T10:23:58Z jc-4 run-end 43m reason:other: ladder had no review, no free ready story (chained on unmerged PRs); worked coverage slices stories:ConductionNL/thematiq#3757
+- 2026-12-30T09:50:53Z jc-8 end ConductionNL/Nextcloud-base#238 tenant.oidc block, validator and docs as Nextcloud-base#244 (review by Robert)
+- 2026-12-30T09:50:53Z jc-8 end ConductionNL/portaliq#5268 found the empty invoices page is a missing shillinq claim; client link derives claims in portaliq#5970, follow-up portaliq#5971; claim kept for the render
+- 2026-12-30T09:50:53Z jc-8 run-end 35m reason:other: review queue empty, both stories advanced to PRs, follow-up filed; too little left for an openregister slice that needs its own install and test run stories:ConductionNL/Nextcloud-base#238,ConductionNL/portaliq#5268
+2026-12-30T09:56:00Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:00:54Z jc-5 end ConductionNL/pipelinq#6584 slice berichtenbox PR #6594 (3 tests, scenario not countable)
+- 2026-12-30T10:00:54Z jc-5 run-end 38m reason:other: ladder items all claimed by siblings or waiting on unmerged nextcloud-vue#3828/#3811; one coverage slice done stories:ConductionNL/pipelinq#6584
+- 2026-12-30T09:59:24Z jc-8 note ConductionNL/portaliq#5970 CI fix pushed (gate 120 app version, gate 122 unit sizes, risky test metadata); portaliq#5971 closed as not needed
+2026-12-30T10:00:09Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:06:56Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:14:41Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
