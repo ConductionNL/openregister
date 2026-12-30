@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins which object is the source and which the copy.
  */
 #[CoversClass(ObjectCopyPair::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectCopyPairTest extends TestCase {
 
 	/**

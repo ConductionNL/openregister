@@ -76,6 +76,17 @@ final class ReportSectionQueryCurrentValueTest extends TestCase {
 		);
 	}//end testAGroupedSectionCountsPerGroupAndKeepsListedRows()
 
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'userId', 'metric' => 'avg', 'limit' => 1, 'currentValue' => self::RULE];
+		$data = $this->query($this->filter())->data(self::source(), $section, new ReportPeriod('2026-01-01', '2026-03-31'));
+
+		// The figures are counts whatever metric the section names, so the rest row sums them.
+		$this->assertSame(
+			[['key' => 'anna', 'value' => 2], ['key' => 'other', 'value' => 1, 'other' => true]],
+			$data['groups']
+		);
+	}//end testAGroupedSectionIsOrderedAndCutAsItAsks()
+
 	public function testASectionWithoutAWiredFilterIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('not available here');

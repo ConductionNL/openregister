@@ -32,28 +32,29 @@ use OCA\OpenRegister\Service\Task\TaskFormSources;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Resolving and describing a task's form, per read.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskFormResolver
- * @covers \OCA\OpenRegister\Service\Task\TaskFormReader
- * @covers \OCA\OpenRegister\Service\Task\TaskForm
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FormLink
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses \OCA\OpenRegister\Service\Task\TaskFormResolverServices
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormResolverServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
 class TaskFormResolverTest extends TestCase {
 
 	private const FLOW = 'flow-1';

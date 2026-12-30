@@ -32,13 +32,12 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
 class OAuth2InstanceHostTest extends TestCase {
 	public function testAPublicHttpsOriginIsNormalised(): void {
 		$this->assertSame('https://mastodon.example', OAuth2InstanceOrigin::normalise(candidate: 'https://mastodon.example/'));

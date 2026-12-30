@@ -25,18 +25,19 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNodeInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The trigger and object-lookup bundles keep their registration order after their last two nodes moved to a bundle of their own.
  *
- * @covers \OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes
- * @covers \OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes
- * @covers \OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes
- * @covers \OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes
  *
  * @spec openspec/specs/flow-nodes/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\ObjectLookupFlowNodes::class)]
 class TriggerAndLookupSplitTest extends TestCase {
 
 	/**

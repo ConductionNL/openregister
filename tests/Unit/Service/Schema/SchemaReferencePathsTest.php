@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Pins SchemaReferencePaths::rewrite() and restore().
  */
 #[CoversClass(SchemaReferencePaths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
 class SchemaReferencePathsTest extends TestCase {
 
 	/**

@@ -35,19 +35,20 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossRegisterReport;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\CrossRegisterReport
- * @uses   \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossRegisterReport::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class CrossRegisterReportTest extends TestCase {
 
 	private AggregationRunnerInterface&MockObject $runner;

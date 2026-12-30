@@ -119,7 +119,10 @@ class ReportSectionQuery {
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
-		$grouped = new ReportGroupedSection(run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query));
+		$grouped = new ReportGroupedSection(
+			run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query),
+			products: $this->groupedProducts(source: $source)
+		);
 		if ($grouped->applies(section: $section) === true) {
 			return $grouped->data(section: $section, filter: $filter);
 		}
@@ -266,7 +269,8 @@ class ReportSectionQuery {
 
 		$groups = self::counted(rows: $rows, groupBy: (string)$section['groupBy']);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
+		// The groups are counts whatever metric the section names, so the rest row sums them.
+		return (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section);
 	}//end currentValueGroups()
 
 	/**
@@ -310,6 +314,10 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter, array $sets=[]): array {
+		if (is_string($section['groupBy'] ?? null) === true) {
+			return $this->metricGroups(source: $source, read: ['filter' => $filter, 'section' => $section]);
+		}
+
 		$value = $this->metricValue(source: $source, section: $section, filter: $filter, sets: $sets);
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
 		if ($value !== null) {
@@ -320,6 +328,53 @@ class ReportSectionQuery {
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
+
+	/**
+	 * The SUMPRODUCT per group of a grouped section's calculated columns, read with the caller's rights.
+	 *
+	 * @param ReportSectionSource $source Where the section counts.
+	 *
+	 * @return \Closure|null `fn(array $factors, array $filter, string $groupBy): array<string, float>`; null when no per-object reader is wired.
+	 */
+	private function groupedProducts(ReportSectionSource $source): ?\Closure {
+		$objects = $this->objects;
+		if ($objects === null) {
+			return null;
+		}
+
+		return static fn (array $factors, array $filter, string $groupBy): array => $objects->productsByGroup(
+			source: $source,
+			call: ['filter' => $filter, 'args' => ['factors' => $factors]],
+			groupBy: $groupBy
+		);
+	}//end groupedProducts()
+
+	/**
+	 * A calculated metric per value of `groupBy`, each aggregation run once, grouped, with the caller's rights.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $read   `{filter, section}`: the filter narrowed to the period, and the section.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function metricGroups(ReportSectionSource $source, array $read): array {
+		$section = (array)($read['section'] ?? []);
+		$run = fn (string $metric, ?string $field, array $extra, string $groupBy): array => (array)($this->run(
+			source: $source,
+			query: $this->query(
+				metric: $metric,
+				field: $field,
+				filter: array_merge((array)($read['filter'] ?? []), $extra),
+				groupBy: ['field' => $groupBy]
+			)
+		)['groups'] ?? []);
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		$groups = (new ReportMetricExpression(expression: (string)($section['expression'] ?? '')))->groupedValues(run: $run, section: $section);
+
+		return ['groups' => $groups, 'metric' => (new ReportSectionRows())->metricBlock(section: $section, value: null, decimals: $decimals)];
+	}//end metricGroups()
 
 	/**
 	 * The unrounded value of a calculated metric's expression.

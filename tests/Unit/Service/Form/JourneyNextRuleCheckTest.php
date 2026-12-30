@@ -36,6 +36,9 @@ use PHPUnit\Framework\TestCase;
  * A rule to a declared step with known operators passes; an unknown target or operator is named.
  */
 #[CoversClass(JourneyNextRuleCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class JourneyNextRuleCheckTest extends TestCase {
 
 	/**

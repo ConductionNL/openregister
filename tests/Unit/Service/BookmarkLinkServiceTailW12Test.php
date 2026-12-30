@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\BookmarkLinkMapper;
 use OCA\OpenRegister\Service\BookmarkLinkService;
+use OCA\OpenRegister\Service\BookmarkPeerMappers;
+use OCA\OpenRegister\Service\BookmarkRows;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
@@ -38,6 +40,8 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\BookmarkLinkService
+ * @uses   \OCA\OpenRegister\Service\BookmarkPeerMappers
+ * @uses   \OCA\OpenRegister\Service\BookmarkRows
  * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
  */
 #[RunTestsInSeparateProcesses]
@@ -75,7 +79,16 @@ class BookmarkLinkServiceTailW12Test extends TestCase {
 	public function testTagsAreEmptyWithoutTheTagMapperClass(): void {
 		$this->assertFalse(class_exists('\OCA\Bookmarks\Db\TagMapper'));
 
-		$lookup = new ReflectionMethod(BookmarkLinkService::class, 'lookupTags');
-		$this->assertSame([], $lookup->invoke($this->service(), 7));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$runtime = new LinkServiceRuntime(
+			$this->createMock(IAppManager::class),
+			$this->createMock(IUserSession::class),
+			$this->createMock(LoggerInterface::class)
+		);
+		$rows    = new BookmarkRows(new BookmarkPeerMappers($container, $runtime));
+
+		$lookup = new ReflectionMethod(BookmarkRows::class, 'lookupTags');
+		$this->assertSame([], $lookup->invoke($rows, 7));
 	}//end testTagsAreEmptyWithoutTheTagMapperClass()
 }//end class

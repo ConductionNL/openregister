@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
@@ -41,18 +43,17 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * MagicTableCommand.
- *
- * @covers \OCA\OpenRegister\Command\MagicTableCommand
- * @uses \OCA\OpenRegister\Command\MagicTableRun
- * @uses \OCA\OpenRegister\Command\MagicTableSelection
- * @uses \OCA\OpenRegister\Command\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[CoversClass(\OCA\OpenRegister\Command\MagicTableCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class MagicTableCommandTest extends TestCase {
 
 	private RegisterMapperInterface $registers;

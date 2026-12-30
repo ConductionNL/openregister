@@ -37,9 +37,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\TransitionController
- */
 class TransitionControllerTest extends TestCase {
 
 	private TransitionController $controller;

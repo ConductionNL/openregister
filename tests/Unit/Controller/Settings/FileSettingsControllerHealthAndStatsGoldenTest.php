@@ -25,18 +25,19 @@ use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Golden health check results and zeroed extraction statistics.
- *
- * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Settings\FileSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileSettingsControllerHealthAndStatsGoldenTest extends TestCase {
 
 	/**

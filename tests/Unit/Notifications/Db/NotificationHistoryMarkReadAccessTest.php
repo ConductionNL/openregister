@@ -16,15 +16,16 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Marking a notice read is scoped to the recipient it is addressed to: the row id
  * alone never marks a row, and a notice of somebody else reports nothing marked.
- *
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper
- * @uses \OCA\OpenRegister\Notifications\Db\RecipientNotice
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\RecipientNotice::class)]
 class NotificationHistoryMarkReadAccessTest extends TestCase {
 
 	/**

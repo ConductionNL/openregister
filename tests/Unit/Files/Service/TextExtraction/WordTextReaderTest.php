@@ -18,14 +18,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see WordTextReader}.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 class WordTextReaderTest extends TestCase {
 
 	/**
