@@ -275,6 +275,7 @@ other schemas that named the old slug, as one run that rollback undoes.
 - **WHEN** an administrator renames the schema `melding` to `signaal`
 - **THEN** `document`'s property carries `$ref: signaal`
 - **AND** rolling the run back restores `$ref: melding` and the slug `melding`
+- @e2e exclude covered by tests/Unit/Service/Schema/SchemaSlugRenameRunRollbackTest.php::testLinksFromOtherSchemasFollowTheRenameAndComeBackOnRollback (phpunit)
 
 ### Requirement: A former slug keeps answering and says where to go
 
