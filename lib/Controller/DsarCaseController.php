@@ -75,49 +75,49 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * RBAC-scoped case load helper.
 	 *
 	 * @var CaseObjectAccessorInterface
 	 */
-	private readonly CaseObjectAccessorInterface $accessor;
+	private CaseObjectAccessorInterface $accessor;
 
 	/**
 	 * Case-level access-control check (fail closed).
 	 *
 	 * @var CaseAccessControlInterface
 	 */
-	private readonly CaseAccessControlInterface $accessControl;
+	private CaseAccessControlInterface $accessControl;
 
 	/**
 	 * Lifecycle transition driver (runs the guard on save).
 	 *
 	 * @var LifecycleTransitionInterface
 	 */
-	private readonly LifecycleTransitionInterface $transitionEngine;
+	private LifecycleTransitionInterface $transitionEngine;
 
 	/**
 	 * Evidence-collection service.
 	 *
 	 * @var EvidenceHarvestServiceInterface
 	 */
-	private readonly EvidenceHarvestServiceInterface $harvestService;
+	private EvidenceHarvestServiceInterface $harvestService;
 
 	/**
 	 * Field-level redaction write path.
 	 *
 	 * @var RedactionWriteServiceInterface
 	 */
-	private readonly RedactionWriteServiceInterface $redactionService;
+	private RedactionWriteServiceInterface $redactionService;
 
 	/**
 	 * Export-bundle + dossier service.
 	 *
 	 * @var ExportBundleServiceInterface
 	 */
-	private readonly ExportBundleServiceInterface $bundleService;
+	private ExportBundleServiceInterface $bundleService;
 
 	/**
 	 * The identity-verify and regulator-escalate seams the case's pack selects.
@@ -145,7 +145,7 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
+	private IUserSession $userSession;
 
 	/**
 	 * Constructor.

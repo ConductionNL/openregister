@@ -144,9 +144,11 @@ final class MappingNativeValue {
 	 * The sandbox has already refused an object that converts to a string and
 	 * turned an iterator into an array; any other object has no form and fails.
 	 *
-	 * @param TemplateWrapper      $template    The capturing template.
-	 * @param array<string, mixed> $context     The input it renders against.
-	 * @param bool                 $keepScalars Whether a scalar keeps its type (an explicit `structured()`).
+	 * A scalar keeps its type here; {@see scalarsAsText()} gives it its text
+	 * form when the rule did not ask for `structured()`.
+	 *
+	 * @param TemplateWrapper      $template The capturing template.
+	 * @param array<string, mixed> $context  The input it renders against.
 	 *
 	 * @return mixed The expression's value.
 	 *
@@ -154,7 +156,7 @@ final class MappingNativeValue {
 	 *
 	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
-	public function evaluate(TemplateWrapper $template, array $context, bool $keepScalars): mixed {
+	public function evaluate(TemplateWrapper $template, array $context): mixed {
 		$this->captured[] = null;
 		try {
 			$template->render($context);
@@ -162,13 +164,27 @@ final class MappingNativeValue {
 			$value = array_pop($this->captured);
 		}
 
-		$value = $this->normalise(value: $value);
-		if ($keepScalars === true || is_array($value) === true) {
+		return $this->normalise(value: $value);
+	}//end evaluate()
+
+	/**
+	 * An evaluated value as an implicit rule gives it: an array stays, a scalar becomes its text.
+	 *
+	 * @param mixed $value The value {@see evaluate()} returned.
+	 *
+	 * @return mixed The array, or the scalar's text.
+	 *
+	 * @throws UnexpectedValueException When the value is an object with no text form.
+	 *
+	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 */
+	public function scalarsAsText(mixed $value): mixed {
+		if (is_array($value) === true) {
 			return $value;
 		}
 
 		return $this->asText(value: $value);
-	}//end evaluate()
+	}//end scalarsAsText()
 
 	/**
 	 * Whether a rule's expression asks for its native value with `structured()`.

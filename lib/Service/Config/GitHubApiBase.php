@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+ * @spec openspec/specs/federated-config-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IAppConfig;
  * absolute http(s) URL with a host is ignored and the default is used.
  * Brokered reads and every write stay on the broker's own host.
  *
- * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+ * @spec openspec/specs/federated-config-sharing/spec.md
  */
 final class GitHubApiBase {
 
@@ -68,7 +68,7 @@ final class GitHubApiBase {
 	 *
 	 * @return string The base, without a trailing slash.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function url(): string {
 		if ($this->appConfig === null) {
@@ -85,7 +85,7 @@ final class GitHubApiBase {
 	 *
 	 * @return string The base, without a trailing slash.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public static function normalise(string $value): string {
 		$value = rtrim(trim($value), '/');
@@ -108,7 +108,7 @@ final class GitHubApiBase {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private static function hasHttpHost(array $parts): bool {
 		return in_array(strtolower((string)($parts['scheme'] ?? '')), ['http', 'https'], true) === true
@@ -122,7 +122,7 @@ final class GitHubApiBase {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private static function hasExtras(array $parts): bool {
 		return isset($parts['query']) === true || isset($parts['fragment']) === true || isset($parts['user']) === true;

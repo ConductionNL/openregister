@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -69,9 +70,8 @@ use ReflectionClass;
  * Lazy use inside a method body is fine and is the fix: both classes now
  * resolve through the container at call time, behind an `interface_exists()`
  * guard.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ContextChatVersionGuardTest extends TestCase {
 	/**
 	 * Classes the container resolves that sit near the Context Chat feature.
@@ -190,23 +190,24 @@ class ContextChatVersionGuardTest extends TestCase {
 	}//end testTheReindexCommandGuardsItsExecutePath()
 
 	/**
-	 * The submission listener guards both of its content-manager call paths.
+	 * The submission listener's content writer guards both of its content-manager call paths.
 	 *
-	 * Both submitContentItem() and removeContentItem() touch
-	 * `ContentProvider::` constants, and loading that class is fatal below
-	 * NC 32 — so each needs its own guard, not just the shared resolver.
+	 * Both submit() and remove() on ContextChatContentWriter, which the
+	 * listener delegates to, touch `ContentProvider::` constants, and loading
+	 * that class is fatal below NC 32 — so each needs its own guard, not just
+	 * the shared resolver.
 	 *
 	 * @return void
 	 */
 	public function testTheSubmissionListenerGuardsBothCallPaths(): void {
 		$source = (string)file_get_contents(
-			__DIR__ . '/../../../lib/Mcp/Listener/ContextChatSubmissionListener.php'
+			__DIR__ . '/../../../lib/Mcp/Listener/ContextChatContentWriter.php'
 		);
 
 		self::assertSame(
 			2,
 			substr_count($source, '$contentManager = $this->contentManager();'),
-			'both submitContentItem() and removeContentItem() must resolve behind the guard'
+			'both submit() and remove() must resolve behind the guard'
 		);
 		self::assertStringContainsString(
 			"interface_exists('OCP\\\\ContextChat\\\\IContentManager')",

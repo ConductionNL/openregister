@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Source;
 /**
  * Whole-document fetcher contract.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 interface IBatchSourceFetcher extends SourceFetcherInterface {
 	/**
@@ -44,7 +44,7 @@ interface IBatchSourceFetcher extends SourceFetcherInterface {
 	 *
 	 * @return HarvestBatch The batch.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function gatherItems(Source $source, ?string $since, HarvestHttpClient $http): HarvestBatch;
 }//end interface

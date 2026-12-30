@@ -61,14 +61,8 @@ class DetectedEntityStore {
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function findOrCreate(array $detected, ?string $organisation=null): GdprEntity {
-		$type = $detected['type'];
-		// Scrub the value to valid UTF-8: text extracted from some PDFs
-		// contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte)
-		// that PostgreSQL (UTF8) rejects with SQLSTATE[22021], aborting the
-		// insert and losing the entity.
-		$value     = $this->scrubUtf8(value: trim((string)($detected['value'] ?? '')));
-		$category  = ($detected['category'] ?? EntityCategory::forType(type: $type));
-		$candidate = self::candidate(type: $type, value: $value, organisation: $organisation);
+		$category  = ($detected['category'] ?? EntityCategory::forType(type: $detected['type']));
+		$candidate = $this->candidate(detected: $detected, organisation: $organisation);
 
 		$existing = $this->existing(candidate: $candidate);
 		if ($existing !== null) {
@@ -115,19 +109,23 @@ class DetectedEntityStore {
 	}//end scrubUtf8()
 
 	/**
-	 * An unsaved entity with a type, value and organisation, to look up or store.
+	 * An unsaved entity with the detected type and value and the organisation, to look up or store.
 	 *
-	 * @param string      $type         The entity type.
-	 * @param string      $value        The scrubbed value.
+	 * The value is trimmed and scrubbed to valid UTF-8: text extracted from some
+	 * PDFs contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte) that
+	 * PostgreSQL (UTF8) rejects with SQLSTATE[22021], aborting the insert and
+	 * losing the entity.
+	 *
+	 * @param array       $detected     One detected entity: its type and value.
 	 * @param string|null $organisation The organisation, null for none.
 	 *
 	 * @return GdprEntity The candidate.
 	 */
-	private static function candidate(string $type, string $value, ?string $organisation): GdprEntity {
+	private function candidate(array $detected, ?string $organisation): GdprEntity {
 		$candidate = new GdprEntity();
 		$candidate->setOrganisation($organisation);
-		$candidate->setType($type);
-		$candidate->setValue($value);
+		$candidate->setType($detected['type']);
+		$candidate->setValue($this->scrubUtf8(value: trim((string) ($detected['value'] ?? ''))));
 
 		return $candidate;
 	}//end candidate()

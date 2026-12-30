@@ -27,7 +27,9 @@ namespace OCA\OpenRegister\Service\Rbac;
  * written it into a schema's block it falls back to that schema's `read` grant. `manage` edits the rules
  * themselves, and is the verb a deny may not take from the last principal holding it. `assign` hands work
  * to somebody and is not implied by `update` (ledger row 13.40, ADR-010). `readGrants` admits a caller to
- * an object's grants list and has no fallback ({@see AccessReviewGate}).
+ * an object's grants list and has no fallback ({@see AccessReviewGate}). `noteAs` files a note under another
+ * account and, like `assign`, is an administrator's until a block declares it
+ * ({@see \OCA\OpenRegister\Kernel\Contracts\ObjectNoteAsRightsInterface}).
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
@@ -46,5 +48,6 @@ interface GovernedVerbsInterface {
 		'addFiles' => 'Add a file to an object, or change one of its files.',
 		'deleteFiles' => 'Delete a file of an object.',
 		'readGrants' => 'See who can open an object and where each grant came from.',
+		'noteAs' => 'File a note on an object under another account.',
 	];
 }//end interface

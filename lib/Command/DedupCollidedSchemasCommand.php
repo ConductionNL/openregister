@@ -162,14 +162,14 @@ class DedupCollidedSchemasCommand extends Command {
 	 *
 	 * @param string|null $schemaId Optional schema id filter.
 	 *
-	 * @return array{0: string, 1: array<string, int>} The SQL and its parameters.
+	 * @return array{0: string, 1: array<string, string>} The SQL and its parameters, bound as strings.
 	 */
 	private static function collisionsQuery(?string $schemaId): array {
 		$sql    = self::COLLISIONS_SQL;
 		$params = [];
 		if ($schemaId !== null) {
 			$sql .= ' AND s.id = :sid';
-			$params['sid'] = (int)$schemaId;
+			$params['sid'] = (string) (int) $schemaId;
 		}
 
 		return [$sql . ' ORDER BY s.id, r.id', $params];

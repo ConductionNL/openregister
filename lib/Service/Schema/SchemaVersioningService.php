@@ -91,6 +91,7 @@ class SchemaVersioningService implements SchemaVersioningInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function classify(Schema $existing, IncomingDefinition $incoming): SchemaChangeSet {
 		$old = [
 			'properties' => ($existing->getProperties()),
@@ -112,6 +113,7 @@ class SchemaVersioningService implements SchemaVersioningInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function gateChange(int $schemaId, SchemaChangeRecord $record): void {
 		if ($record->changeSet->isBreaking() === false) {
 			return;
@@ -138,6 +140,7 @@ class SchemaVersioningService implements SchemaVersioningInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function nextVersion(Schema $existing, SchemaChangeSet $changeSet): string {
 		return $this->diffService->nextVersion($existing->getVersion(), $changeSet);
 	}//end nextVersion()
@@ -154,6 +157,7 @@ class SchemaVersioningService implements SchemaVersioningInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function recordChange(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog {
 		if ($record->changeSet->hasChanges() === false) {
 			return null;
@@ -170,8 +174,9 @@ class SchemaVersioningService implements SchemaVersioningInterface {
 	 *
 	 * @return SchemaChangelog|null
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
+	#[\Override]
 	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
 		return $this->changelog->latestBreakingSince(schemaId: $schemaId, since: $since);
 	}//end latestBreakingSince()
