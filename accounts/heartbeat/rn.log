@@ -1834,3 +1834,7 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T02:47:47Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T03:02:48Z rn-3 end ConductionNL/thematiq#3757 3 test slices (PRs 4189, 4190, 4191); promotion openregister#21767 reviewed but the review post was refused by auto mode, claim released
 - 2026-12-30T03:02:48Z rn-3 run-end 25m reason:other: review post refused by auto mode; coverage classes in thematiq nearly exhausted stories:ConductionNL/thematiq#3757
+2026-12-30T03:18:20Z rn-2 end ConductionNL/pipelinq#6562 diagnosed (register imports on enable in the sandbox, composer flags ruled out); workspace-demo#447 makes the conduction seed stop with the log when the register is missing
+2026-12-30T03:18:20Z rn-2 end ConductionNL/portaliq#5868 blocked on nextcloud-vue#3833 (built in nextcloud-vue#3834, navigateOn on a registry modal)
+2026-12-30T03:18:20Z rn-2 end reviews: portaliq#5927, openregister#21994, #21993, #21984, thematiq#4185, integriq#5914, stackiq#3459 approved; humaniq#2119 not approved (gate 122 red), fixed by humaniq#2120
+2026-12-30T03:18:20Z rn-2 run-end 38m reason:other: ladder worked down to reviews until the review queue was empty, no ready story fit the time left stories:ConductionNL/pipelinq#6562,ConductionNL/portaliq#5868,ConductionNL/nextcloud-vue#3833
