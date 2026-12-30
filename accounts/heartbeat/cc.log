@@ -2027,11 +2027,25 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T19:10:33Z cc-8 run-end 40m reason:other: 45-minute run used on reviews stories:none
 2026-12-30T18:40:36Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:20:47Z cc-1 end ConductionNL/openregister#22687 opened PR #22698 (nine files; screenshots still to do); reviewed and approved thematiq#4307, launchpad#5279 and #5301, shillinq#5084/#5085/#5090, larpinq#1694, filinq#3474, humaniq#2160, learniq#4350/#4352/#4353, openregister#22398; merged main into buildiq#2820 (da66f954) but the FIXED review post was refused by the safety check, so it is unclaimed and back in the queue
+- 2026-12-30T19:20:47Z cc-1 run-end 39m reason:other: review queue left only conflicting PRs too big for the minutes left stories:ConductionNL/openregister#22687
 2026-12-30T18:47:51Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:20:48Z cc-2 end reviews: learniq#4392 promo APPROVE, keepiq#3107 #3105 #3108 #3133 APPROVE, hermiq#3083 #3098 APPROVE, integriq#5031 #6006 #6007 APPROVE, integriq#6005 + shillinq#4951 FIXED, openregister#20892 CHANGES (superseded); openregister#22269 given back (post refused); openregister#22340 waits on red PHPUnit/ratchet
+- 2026-12-30T19:20:48Z cc-2 run-end 40m reason:other: review queue worked, no story built; auto mode refused one review post (openregister#22269, unclaimed) stories:none
 2026-12-30T18:54:28Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:13:53Z cc-3 end ConductionNL/hydra#996 PR hydra#997 opened; pipelinq#6413 conflict fixed (FIXED posted)
 - 2026-12-30T19:13:53Z cc-3 run-end 25m reason:other: a shell command that committed and pushed a test slice for openregister#22272 was refused by the safety check twice, so the slice stayed local stories:ConductionNL/hydra#996,ConductionNL/pipelinq#6413
 2026-12-30T19:01:31Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T19:10:30Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:20:25Z cc-5 run-end 35m reason:other: slice built, PR opened, only one small story slice fit (setup of composer and clones took long) stories:ConductionNL/openregister#22277
+2026-12-30T19:17:38Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:24:10Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:30:16Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:39:24Z cc-4 end ConductionNL/openregister#22340 PRs #22699 (stale tests), integriq#6015 (coupling), pipelinq#6694 (phpcs); reviewed hermiq#3135, openregister#22493, humaniq#2164, integriq#5957/#6011/#6012/#6013, shillinq#5199 (all approved)
+- 2026-12-30T19:39:24Z cc-4 run-end 43m reason:other: ladder steps 0 to 2 worked; remaining queue items too large for the time left stories:ConductionNL/integriq#5608,ConductionNL/openregister#22340
+2026-12-30T19:41:02Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:50:57Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
