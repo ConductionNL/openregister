@@ -2434,3 +2434,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T05:02:46Z bb-16 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T05:03:50Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:12:22Z bb-4 run-end 17m reason:other: stopped early, accepted openregister#20152, approved openregister#22093 and launchpad#5240; conflict PRs and build stories not started stories:ConductionNL/openregister#20152,ConductionNL/openregister#22093,ConductionNL/launchpad#5240
