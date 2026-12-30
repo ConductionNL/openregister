@@ -1804,6 +1804,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T01:56:02Z rn-1 run-end 27m reason:time-used stories:ConductionNL/openregister#21914
 2026-12-30T01:41:40Z rn-2 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T02:02:58Z rn-2 end ConductionNL/thematiq#3757 slices extended-token-sets (#4181) and docs-content (#4182); dossiq#10770 closed as superseded; launchpad#5193 approved; launchpad#5199 resolved locally, push and FIXED review refused by auto mode
+- 2026-12-30T02:02:58Z rn-2 run-end 21m reason:other: auto mode refused the launchpad#5199 push and review; stories:ConductionNL/thematiq#3757
 2026-12-30T01:49:17Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:57:14Z rn-3 end ConductionNL/thematiq#4177 approved; openregister#20957 review post refused by auto mode, unclaimed
