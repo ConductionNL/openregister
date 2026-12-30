@@ -3019,3 +3019,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T05:15:30Z dd-4 end ConductionNL/openregister#17037 eight coverage slices: PRs #22078 #22080 #22088 #22090 #22091 #22093 #22094 #22096; openregister#22066 APPROVE
 - 2026-12-30T05:15:30Z dd-4 run-end 41m reason:other: one review, eight coverage slices, review queue otherwise held by siblings stories:ConductionNL/openregister#17037,ConductionNL/openregister#22066
 2026-12-30T05:16:16Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:43:58Z dd-1 end ConductionNL/openregister#21505 PR #22109 into feature/refactoring (UsesClass metadata, Ollama usage TypeError); listed tests green; ResponseGenerationGoldenTest 5 failures next; claim kept
+- 2026-12-30T05:43:58Z dd-1 run-end 43m reason:other: 45-minute window used, story continued with claim kept stories:ConductionNL/openregister#21505
