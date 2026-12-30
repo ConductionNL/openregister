@@ -35,7 +35,6 @@ use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use Adbar\Dot;
-use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -2500,9 +2499,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private function attachConfidentiality(RenderRun $run, array $unprojectedData): void {
 		(new RecordAnnotations(logger: $this->runtime->logger))->attachConfidentiality(
 			entity: $run->entity,
-			schema: $run->schema,
-			stored: $unprojectedData,
-			now: new DateTimeImmutable()
+			reading: new ConfidentialityReading(schema: $run->schema, stored: $unprojectedData)
 		);
 	}//end attachConfidentiality()
 
