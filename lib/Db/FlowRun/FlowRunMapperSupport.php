@@ -155,8 +155,25 @@ class FlowRunMapperSupport extends FlowRunConditions {
 		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flowIds);
 		$this->narrowToSince(qb: $qb, since: $filter->since);
 		$this->narrowToStatus(qb: $qb, status: $filter->status);
+		$this->narrowToParent(qb: $qb, parentRunUuid: $filter->parentRunUuid);
 
 	}//end narrowToFilter()
+
+	/**
+	 * Narrow a run list to the runs one run started.
+	 *
+	 * @param IQueryBuilder $qb            The query being built.
+	 * @param string|null   $parentRunUuid The parent run; null or empty means no restriction.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+	 */
+	private function narrowToParent(IQueryBuilder $qb, string|null $parentRunUuid): void {
+		if ($parentRunUuid !== null && $parentRunUuid !== '') {
+			$qb->andWhere($qb->expr()->eq('parent_run_uuid', $qb->createNamedParameter($parentRunUuid)));
+		}
+	}//end narrowToParent()
 
 	/**
 	 * Narrow a run list to one flow.
