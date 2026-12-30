@@ -23,13 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RegistersController;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RegistersController
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
 class RegistersControllerAssignsRoleTest extends TestCase {
 
 	/**

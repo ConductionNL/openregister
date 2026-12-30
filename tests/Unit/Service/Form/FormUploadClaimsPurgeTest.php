@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 use OCA\OpenRegister\Service\Form\FormUploadClaims;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\SimpleFS\ISimpleFile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A live record is kept; an expired, expiry-less or unreadable one is deleted.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormUploadClaims
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadClaims::class)]
 class FormUploadClaimsPurgeTest extends TestCase {
 
 	/**

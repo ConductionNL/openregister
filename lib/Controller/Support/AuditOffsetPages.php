@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\LogService;
+use OCA\OpenRegister\Service\LogServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -38,9 +38,9 @@ final class AuditOffsetPages {
 	/**
 	 * The log service.
 	 *
-	 * @var LogService
+	 * @var LogServiceInterface
 	 */
-	private readonly LogService $logService;
+	private readonly LogServiceInterface $logService;
 
 	/**
 	 * Masks explicit-reveal values; null when not wired.

@@ -42,7 +42,7 @@ final class ExportedObjectUuid {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
-	public static function of(mixed $object): ?string {
+	public static function of(mixed $object): string|null {
 		if (is_array($object) === false || is_array($object['@self'] ?? null) === false) {
 			return null;
 		}

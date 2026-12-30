@@ -328,30 +328,48 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 			return;
 		}
 
-		$source = new SurvivorshipSource(
-			sourceSystem: (string)($record['sourceSystem'] ?? ''),
-			anchor: (new SurvivorshipWinnerPicker())->anchorOf(record: $record, anchorField: $run->policy->anchorField)
-		);
-
-		foreach ($values as $attribute => $value) {
-			if ($this->isPresent(value: $value) === false) {
-				continue;
-			}
-
-			$attribute = (string)$attribute;
-			$tier      = $this->effectiveTier(claim: new AttributeClaim(attribute: $attribute, source: $source), run: $run);
+		$source = $this->sourceOf(record: (array)$record, run: $run);
+		foreach (array_filter($values, fn (mixed $value): bool => $this->isPresent(value: $value)) as $attribute => $value) {
+			$tier = $this->effectiveTier(claim: new AttributeClaim(attribute: (string)$attribute, source: $source), run: $run);
 			if ($tier === $run->policy->discardTier) {
 				continue;
 			}
 
-			yield $attribute => [
-				'value' => $value,
-				'sourceSystem' => $source->sourceSystem,
-				'trustTier' => $tier,
-				'lastUpdated' => ($source->anchor?->format(DATE_ATOM) ?? ''),
-			];
+			yield (string)$attribute => array_replace(self::option(value: $value, source: $source), ['trustTier' => $tier]);
 		}
 	}//end recordCandidates()
+
+	/**
+	 * The source system and anchor moment of one source record.
+	 *
+	 * @param array<mixed>    $record One source record that has competing values.
+	 * @param SurvivorshipRun $run    The run, for the policy's anchor field.
+	 *
+	 * @return SurvivorshipSource
+	 */
+	private function sourceOf(array $record, SurvivorshipRun $run): SurvivorshipSource {
+		return new SurvivorshipSource(
+			sourceSystem: (string)($record['sourceSystem'] ?? ''),
+			anchor: (new SurvivorshipWinnerPicker())->anchorOf(record: $record, anchorField: $run->policy->anchorField)
+		);
+	}//end sourceOf()
+
+	/**
+	 * One candidate option before its trust tier is known; the tier slot keeps its place in the option.
+	 *
+	 * @param mixed              $value  The competing value.
+	 * @param SurvivorshipSource $source Where it comes from.
+	 *
+	 * @return array{value: mixed, sourceSystem: string, trustTier: null, lastUpdated: string}
+	 */
+	private static function option(mixed $value, SurvivorshipSource $source): array {
+		return [
+			'value'        => $value,
+			'sourceSystem' => $source->sourceSystem,
+			'trustTier'    => null,
+			'lastUpdated'  => ($source->anchor?->format(DATE_ATOM) ?? ''),
+		];
+	}//end option()
 
 	/**
 	 * The values a source record competes with, null for a non-array or
@@ -412,7 +430,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 */
 	private function baselineTier(TrustTuple $tuple, SurvivorshipRun $run): array {
 		$trust = $run->trust;
-		$tier  = $trust->trustResolver->resolveTier(tuple: $tuple, trustRows: $trust->trustRows, asOf: $trust->asOf);
+		$tier  = $trust->tierOf(tuple: $tuple);
 
 		if ($tier === null) {
 			return ['tier' => $run->policy->defaultTier, 'decayDays' => null];

@@ -38,13 +38,16 @@ namespace OCA\OpenRegister\Tests\Integration;
 
 use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\DocumentStoreMove;
 use OCA\OpenRegister\Service\File\DocumentVersions;
@@ -337,7 +340,7 @@ class DocumentStoreSwapTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['title' => 'Swapped ' . $this->suffix]);
 		$entity->setOwner($this->officer?->getUID());
-		$object = $mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$object = $mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		return [$register, $schema, $object];
 	}//end objectInANewRegister()
@@ -655,7 +658,10 @@ class DocumentStoreSwapTest extends TestCase {
 			}
 
 			$outcome = new DocumentMoveOutcome(registerId: $registerId, name: (string)$register->getTitle(), state: DocumentMoveOutcome::SWITCHED);
-			$move->rewriteReferences(register: $register, copy: ['moved' => $copy['moved'], 'kinds' => $copy['kinds'], 'withoutVersions' => []], outcome: $outcome);
+			$move->rewriteReferences(
+				move: new DocumentRegisterMove(register: $register, outcome: $outcome),
+				copy: ['moved' => $copy['moved'], 'kinds' => $copy['kinds'], 'withoutVersions' => []]
+			);
 		}
 
 		$delete = $db->getQueryBuilder();

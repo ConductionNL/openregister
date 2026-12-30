@@ -89,32 +89,44 @@ class Version1Date20251102180000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_organisations') === true) {
-			$table = $schema->getTable('openregister_organisations');
-
-			// Check if we need to do the migration.
-			if ($table->hasColumn('roles') === true && $table->hasColumn('groups') === false) {
-				// Add new groups column.
-				$table->addColumn(
-					'groups',
-					Types::JSON,
-					[
-						'notnull' => false,
-						// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
-						'default' => null,
-						'comment' => 'Array of Nextcloud group IDs that have access to this organisation',
-					]
-				);
-
-				$output->info(message: '   ✓ Added groups column');
-
-				return $schema;
-			} elseif ($table->hasColumn('groups') === true) {
-				$output->info(message: '   ⚠️  Groups column already exists');
-			}
-		}//end if
+			$this->addGroupsColumn(table: $schema->getTable('openregister_organisations'), output: $output);
+		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the groups column when the table still has roles and lacks groups; report when groups already exists.
+	 *
+	 * @param mixed   $table  The organisations table.
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function addGroupsColumn(mixed $table, IOutput $output): void {
+		// Check if we need to do the migration.
+		if ($table->hasColumn('roles') === true && $table->hasColumn('groups') === false) {
+			// Add new groups column.
+			$table->addColumn(
+				'groups',
+				Types::JSON,
+				[
+					'notnull' => false,
+					// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+					'default' => null,
+					'comment' => 'Array of Nextcloud group IDs that have access to this organisation',
+				]
+			);
+
+
+			$output->info(message: '   ✓ Added groups column');
+			return;
+		}
+
+		if ($table->hasColumn('groups') === true) {
+			$output->info(message: '   ⚠️  Groups column already exists');
+		}
+	}//end addGroupsColumn()
 
 	/**
 	 * Perform post-schema change data migration
@@ -138,28 +150,39 @@ class Version1Date20251102180000 extends SimpleMigrationStep {
 
 		try {
 			// Copy data from roles to groups (only where groups is empty or null).
-			// Use try-catch in case roles column doesn't exist.
-			try {
-				// Update groups column from roles column where groups is empty or null.
-				// Phpcs:ignore Generic.Files.LineLength.MaxExceeded -- SQL query must be on single line.
-				$sql = 'UPDATE `*PREFIX*openregister_organisations` SET `groups` = `roles` WHERE (`groups` = \'[]\' OR `groups` IS NULL) AND `roles` IS NOT NULL';
-				$result = $this->connection->executeUpdate($sql);
-
-				if ($result > 0) {
-					$output->info(message: "   ✓ Copied data from roles to groups for {$result} organisations");
-				}
-
-				if ($result === 0) {
-					$output->info(message: '   ℹ️  No data to migrate (already migrated or roles column empty)');
-				}
-			} catch (\Exception $copyError) {
-				// Roles column might not exist if migration already ran.
-				$output->info(message: '   ℹ️  Data migration skipped (roles column may not exist)');
-			}
-
+			$this->copyRolesToGroups(output: $output);
 			$output->info(message: '✅ Migration completed successfully - organisations now use groups');
 		} catch (\Exception $e) {
 			$output->info('   ⚠️  Error during migration: ' . $e->getMessage());
 		}//end try
 	}//end postSchemaChange()
+
+	/**
+	 * Copy roles into groups where groups is empty, and report how many rows moved.
+	 *
+	 * Uses a try-catch in case the roles column no longer exists.
+	 *
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return void
+	 */
+	private function copyRolesToGroups(IOutput $output): void {
+		try {
+			// Update groups column from roles column where groups is empty or null.
+			// Phpcs:ignore Generic.Files.LineLength.MaxExceeded -- SQL query must be on single line.
+			$sql = 'UPDATE `*PREFIX*openregister_organisations` SET `groups` = `roles` WHERE (`groups` = \'[]\' OR `groups` IS NULL) AND `roles` IS NOT NULL';
+			$result = $this->connection->executeUpdate($sql);
+
+			if ($result > 0) {
+				$output->info(message: "   ✓ Copied data from roles to groups for {$result} organisations");
+			}
+
+			if ($result === 0) {
+				$output->info(message: '   ℹ️  No data to migrate (already migrated or roles column empty)');
+			}
+		} catch (\Exception $copyError) {
+			// Roles column might not exist if migration already ran.
+			$output->info(message: '   ℹ️  Data migration skipped (roles column may not exist)');
+		}
+	}//end copyRolesToGroups()
 }//end class

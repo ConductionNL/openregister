@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ViewEdit::class)]
 #[UsesClass(SchemaRefInRegister::class)]
 #[UsesClass(ViewAlertDeclarations::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceGalleryTailTest extends TestCase {
 
 	/**
@@ -66,7 +68,7 @@ final class ViewServiceGalleryTailTest extends TestCase {
 		$schema->setProperties(['adres' => ['type' => 'string'], 'raw' => 'file']);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$service = new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new ViewAlertDeclarations());
+		$service = new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 
 		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres', 'coverField' => 'raw']];
 		$this->expectException(InvalidArgumentException::class);
@@ -75,4 +77,54 @@ final class ViewServiceGalleryTailTest extends TestCase {
 			new ViewEdit(definition: new ViewDefinition('Panden', '', ['schemas' => ['panden']], $presentation), audience: new ViewAudience('alice', false, false))
 		);
 	}//end testScalarPropertyDefinitionIsNotACover()
+
+	/**
+	 * Build the service over a schema mapper, and create a gallery view over the given query.
+	 *
+	 * @param SchemaMapperInterface $schemas The schema mapper.
+	 * @param array<string, mixed>  $query   The view's query.
+	 *
+	 * @return void
+	 */
+	private function createGallery(SchemaMapperInterface $schemas, array $query): void {
+		$mapper = $this->createMock(ViewMapperInterface::class);
+		$mapper->method('insert')->willReturnArgument(0);
+		$mapper->method('findAll')->willReturn([]);
+		$service = new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
+
+		$presentation = ['viewType' => 'gallery', 'gallery' => ['titleField' => 'adres']];
+		$service->create(
+			new ViewEdit(definition: new ViewDefinition('Panden', '', $query, $presentation), audience: new ViewAudience('alice', false, false))
+		);
+	}//end createGallery()
+
+	/**
+	 * A gallery over a view without a schema cannot be validated, and says which field asked.
+	 *
+	 * @return void
+	 */
+	public function testAViewWithoutASchemaIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Cannot validate gallery.titleField: the view has no schema configured to validate against');
+		$this->createGallery(schemas: $this->createMock(SchemaMapperInterface::class), query: []);
+	}//end testAViewWithoutASchemaIsRefused()
+
+	/**
+	 * A schema that cannot be resolved is refused with its reference, and keeps the cause.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsRefusedWithItsCause(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException(new \Exception('gone'));
+
+		try {
+			$this->createGallery(schemas: $schemas, query: ['schemas' => ['panden']]);
+			self::fail('An unresolvable schema must be refused');
+		} catch (InvalidArgumentException $refusal) {
+			self::assertSame('Cannot validate gallery.titleField: schema "panden" could not be resolved', $refusal->getMessage());
+			self::assertSame(0, $refusal->getCode());
+			self::assertInstanceOf(\Exception::class, $refusal->getPrevious());
+		}
+	}//end testAnUnresolvableSchemaIsRefusedWithItsCause()
 }//end class

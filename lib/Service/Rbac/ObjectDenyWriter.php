@@ -54,21 +54,27 @@ final class ObjectDenyWriter {
 	private const VERB_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
 
 	/**
+	 * The contradictions a block may not hold, judged with the same deny resolver.
+	 *
+	 * @var AuthorizationDenyValidator
+	 */
+	private readonly AuthorizationDenyValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectGrantRecords         $records   The authorization writer and the owner/admin check.
-	 * @param ObjectSharingContext       $context   The caller, the groups and the auditor.
-	 * @param AuthorizationDenyValidator $validator The contradictions a block may not hold.
-	 * @param DenyResolverInterface      $denies    The one reader of the deny grammar.
-	 * @param IUserManager               $users     Resolves the owner, for the principals they hold.
+	 * @param ObjectGrantRecords    $records The authorization writer and the owner/admin check.
+	 * @param ObjectSharingContext  $context The caller, the groups and the auditor.
+	 * @param DenyResolverInterface $denies  The one reader of the deny grammar.
+	 * @param IUserManager          $users   Resolves the owner, for the principals they hold.
 	 */
 	public function __construct(
 		private readonly ObjectGrantRecords $records,
 		private readonly ObjectSharingContext $context,
-		private readonly AuthorizationDenyValidator $validator,
 		private readonly DenyResolverInterface $denies,
 		private readonly IUserManager $users,
 	) {
+		$this->validator = new AuthorizationDenyValidator(denyResolver: $denies);
 	}//end __construct()
 
 	/**

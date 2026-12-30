@@ -63,7 +63,8 @@ final class ExampleSetConfigStore {
 	/**
 	 * A key's value as text, '' when it is not there or not text.
 	 *
-	 * @param ExampleSetConfigValue $target The key, and its type: `string`, or `int` for a key kept as an integer.
+	 * @param ExampleSetConfigValue $target The key, and its type: `string`, `int` for a key kept as an integer, or
+	 *                                      `bool` for one kept as a boolean (read as `true` or `false`).
 	 *
 	 * @return string
 	 */
@@ -71,6 +72,10 @@ final class ExampleSetConfigStore {
 		try {
 			if ($target->type === 'int') {
 				return $this->readInt(target: $target);
+			}
+
+			if ($target->type === 'bool') {
+				return $this->readBool(target: $target);
 			}
 
 			return $this->appConfig->getValueString($target->app, $target->key, '');
@@ -95,6 +100,23 @@ final class ExampleSetConfigStore {
 	}//end readInt()
 
 	/**
+	 * A boolean key's value as `true` or `false`, '' when it is not there.
+	 *
+	 * @param ExampleSetConfigValue $target The key.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-an-app-config-entry-may-name-its-type
+	 */
+	private function readBool(ExampleSetConfigValue $target): string {
+		if ($this->has(app: $target->app, key: $target->key) === false) {
+			return '';
+		}
+
+		return ['false', 'true'][(int) $this->appConfig->getValueBool($target->app, $target->key)];
+	}//end readBool()
+
+	/**
 	 * Write a value with its type.
 	 *
 	 * @param ExampleSetConfigValue $target The key, the value as text and its type.
@@ -104,6 +126,11 @@ final class ExampleSetConfigStore {
 	public function write(ExampleSetConfigValue $target): void {
 		if ($target->type === 'int') {
 			$this->appConfig->setValueInt($target->app, $target->key, (int) $target->value);
+			return;
+		}
+
+		if ($target->type === 'bool') {
+			$this->appConfig->setValueBool($target->app, $target->key, $target->value === 'true');
 			return;
 		}
 

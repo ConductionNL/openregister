@@ -68,18 +68,17 @@ final class BaseImportPass {
 	}//end __construct()
 
 	/**
-	 * Remember which object a source row became.
+	 * Remember which objects source rows of one table became; a row remembered again takes its new object.
 	 *
-	 * @param string $table The table.
-	 * @param string $rowId The source row id.
-	 * @param string $uuid  The object's uuid.
+	 * @param string                $table The table.
+	 * @param array<string, string> $rows  The objects' uuids, by source row id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
-	public function remember(string $table, string $rowId, string $uuid): void {
-		$this->uuids[$table][$rowId] = $uuid;
+	public function remember(string $table, array $rows): void {
+		$this->uuids[$table] = array_replace(($this->uuids[$table] ?? []), $rows);
 	}//end remember()
 
 	/**

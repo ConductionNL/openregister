@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
@@ -35,6 +34,11 @@ use OCP\Migration\SimpleMigrationStep;
  * @package OCA\OpenRegister\Migration
  */
 class Version1Date20260524120000 extends SimpleMigrationStep {
+	/**
+	 * The openregister_calendar_links table's columns and indexes.
+	 */
+	private const TABLE_FILE = __DIR__ . '/calendar-links-table.json';
+
 	/**
 	 * Change the database schema.
 	 *
@@ -56,30 +60,9 @@ class Version1Date20260524120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_calendar_links');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('calendar_uri', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('calendar_id', Types::INTEGER, ['notnull' => false, 'default' => null]);
-		$table->addColumn('event_uid', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('event_uri', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('summary', Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]);
-		$table->addColumn('dtstart', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('dtend', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('location', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('tagged_with_xor', Types::BOOLEAN, ['notnull' => true, 'default' => false]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['object_uuid', 'calendar_uri', 'event_uid'], 'idx_cal_link_unique');
-		$table->addIndex(['object_uuid'], 'idx_cal_link_object');
-		$table->addIndex(['register_id'], 'idx_cal_link_register');
-		$table->addIndex(['schema_id'], 'idx_cal_link_schema');
-		$table->addIndex(['event_uid'], 'idx_cal_link_event_uid');
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint = new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_calendar_links');
 
 		$output->info('Created openregister_calendar_links table');
 

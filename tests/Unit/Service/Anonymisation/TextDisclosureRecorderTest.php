@@ -27,7 +27,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeCall;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
@@ -72,7 +72,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 	 * @var array<string, string>
 	 */
 	private const NO_TEXT_SENT = [
-		'OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService::requestPresidioHealth' => 'a GET of /health, no body',
+		'OCA\OpenRegister\Service\Anonymisation\PresidioHealthProbe::requestHealth' => 'a GET of /health, no body',
 		'OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeServiceClient::getJson' => 'a GET of /api/v1/entity-types, no body, no document text',
 	];
 
@@ -108,7 +108,7 @@ final class TextDisclosureRecorderTest extends TestCase {
 			),
 			backends: new EntityRecognitionBackends(
 				settingsService: $settings,
-				anonymiser: $this->createMock(AnonymiserRequestInterface::class),
+				anonymiser: $this->createMock(AnonymisationInterface::class),
 				clientService: $clientService,
 				disclosureRecorder: $recorder
 			),

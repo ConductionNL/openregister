@@ -59,28 +59,11 @@ class Version1Date20250904170000 extends SimpleMigrationStep {
 
 		// Get the objects table for optimization.
 		if ($schema->hasTable('openregister_objects') === true) {
-			$table = $schema->getTable('openregister_objects');
-
 			$output->info(message: '🚀 Applying safe database performance optimizations...');
 
-			// **SAFE INDEX 1**: Basic schema index only (no composite indexes to avoid key length issues).
-			if ($table->hasIndex('idx_schema_only') === false && $table->hasColumn('schema') === true) {
-				try {
-					$table->addIndex(['schema'], 'idx_schema_only');
-					$output->info(message: '✅ Added basic schema index');
-				} catch (\Exception $e) {
-					$output->info('⚠️  Could not create schema index: ' . $e->getMessage());
-				}
-			}
-
-			// **SAFE INDEX 2**: Basic register index only.
-			if ($table->hasIndex('idx_register_only') === false && $table->hasColumn('register') === true) {
-				try {
-					$table->addIndex(['register'], 'idx_register_only');
-					$output->info(message: '✅ Added basic register index');
-				} catch (\Exception $e) {
-					$output->info('⚠️  Could not create register index: ' . $e->getMessage());
-				}
+			// Basic single-column indexes only: composite indexes hit key length limits.
+			foreach (['schema', 'register'] as $column) {
+				$this->addSingleIndex(schema: $schema, output: $output, column: $column);
 			}
 
 			$output->info(message: 'ℹ️  Composite indexes skipped due to MySQL key length limitations with UTF8MB4');
@@ -98,4 +81,29 @@ class Version1Date20250904170000 extends SimpleMigrationStep {
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add the single-column index `idx_<column>_only` on the objects table when the column
+	 * is there and the index is not; a failure is reported, not thrown.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Migration output.
+	 * @param string         $column The column to index.
+	 *
+	 * @return void
+	 */
+	private function addSingleIndex(ISchemaWrapper $schema, IOutput $output, string $column): void {
+		$table = $schema->getTable('openregister_objects');
+		$index = 'idx_' . $column . '_only';
+		if ($table->hasIndex($index) === true || $table->hasColumn($column) === false) {
+			return;
+		}
+
+		try {
+			$table->addIndex([$column], $index);
+			$output->info(message: '✅ Added basic ' . $column . ' index');
+		} catch (\Exception $e) {
+			$output->info('⚠️  Could not create ' . $column . ' index: ' . $e->getMessage());
+		}
+	}//end addSingleIndex()
 }//end class

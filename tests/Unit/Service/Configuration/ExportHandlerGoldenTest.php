@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -347,9 +349,9 @@ class ExportHandlerGoldenTest extends TestCase {
 				objects: $objectMapper,
 				configurations: $configurationMapper
 			),
-			mappingMapper: $mappingMapper,
-			flowTransfer: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger),
-			logger: $logger
+			linked: new ExportHandlerLinked(mappings: $mappingMapper, flows: new \OCA\OpenRegister\Service\Flow\ConfigurationFlowTransfer(flowMapper: $flowMapper, logger: $logger)),
+			logger: $logger,
+			scoping: new ExportHandlerScoping(groupCollector: new \OCA\OpenRegister\Service\Authorization\RbacGroupCollector())
 		);
 
 		$openConnector = null;

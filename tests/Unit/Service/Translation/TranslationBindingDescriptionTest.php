@@ -146,6 +146,6 @@ final class TranslationBindingDescriptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortIsBound(): void {
-		$this->assertSame(TranslationBindingDescription::class, ContractBindings::BINDINGS[TranslationBindingInterface::class]);
+		$this->assertSame(TranslationBindingDescription::class, ContractBindings::bindings()[TranslationBindingInterface::class]);
 	}//end testThePortIsBound()
 }//end class

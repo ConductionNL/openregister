@@ -65,7 +65,7 @@ class DelegatedIdentityCalleeDeclarationTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($delegation): object {
-				if ($id === DelegationService::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class) {
 					return $delegation;
 				}
 

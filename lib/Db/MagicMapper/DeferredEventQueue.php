@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\AfterCommitQueue;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -64,7 +65,8 @@ final class DeferredEventQueue {
 	/**
 	 * Queue the job once the write commits; when adding it fails, log and dispatch inline.
 	 *
-	 * @param array<string, mixed> $argument The job argument without the acting user; carries the `uuid`.
+	 * @param array<string, mixed> $argument The job argument without the acting user; carries the `uuid`. Gains `quiet`
+	 *                                       for a write inside the quiet-write scope.
 	 * @param callable             $inline   The inline dispatch, for a queueing failure after the commit.
 	 *
 	 * @return void
@@ -77,23 +79,40 @@ final class DeferredEventQueue {
 		// A job has no session and reads are organisation-filtered against
 		// the session user: without the actor every listener sees nothing.
 		$argument['user'] = ($this->userSession->getUser()?->getUID() ?? '');
+		// The job runs outside the quiet scope, so a quiet write's event says so in its argument.
+		$quiet = new QuietWrites();
+		if ($quiet->active() === true) {
+			$argument['quiet'] = true;
+			$inline = static fn (): mixed => $quiet->during(operation: $inline);
+		}
 
-		$jobList = $this->jobList;
-		if ($jobList === null) {
+
+		if ($this->jobList === null) {
 			$inline();
 			return;
 		}
 
-		$uuid = (string)($argument['uuid'] ?? '');
-		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $inline, $uuid): void {
-			try {
-				$jobList->add(JobHandles::DEFERRED_OBJECT_EVENT, $argument);
-			} catch (Throwable $e) {
-				$this->logFallback(error: $e, uuid: $uuid);
-				$inline();
-			}
+		(new AfterCommitQueue())->defer(function () use ($argument, $inline): void {
+			$this->enqueueOrRunInline(argument: $argument, inline: $inline);
 		});
 	}//end afterCommit()
+
+	/**
+	 * Queue the deferred event job; run the listeners inline when the queue refuses it.
+	 *
+	 * @param array<string, mixed> $argument The job argument, the actor included.
+	 * @param callable $inline Runs the listeners in this request.
+	 *
+	 * @return void
+	 */
+	private function enqueueOrRunInline(array $argument, callable $inline): void {
+		try {
+			$this->jobList?->add(JobHandles::DEFERRED_OBJECT_EVENT, $argument);
+		} catch (Throwable $e) {
+			$this->logFallback(error: $e, uuid: (string)($argument['uuid'] ?? ''));
+			$inline();
+		}
+	}//end enqueueOrRunInline()
 
 	/**
 	 * Log that a deferral falls back to the inline dispatch.

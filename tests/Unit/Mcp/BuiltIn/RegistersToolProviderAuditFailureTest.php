@@ -32,24 +32,25 @@ use OCA\OpenRegister\Service\RegisterService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * RegistersToolProvider audit failure.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
- * @uses \OCA\OpenRegister\Service\AuthorizationChange
- * @uses \OCA\OpenRegister\Controller\Support\RegisterAccessAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterUpdate
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AbstractBuiltInToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DefinitionWriteRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterAccessAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class RegistersToolProviderAuditFailureTest extends TestCase {
 
 	private function rights(): DefinitionWriteRights {

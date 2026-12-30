@@ -74,9 +74,9 @@ UI elements on the admin settings page MUST use Nextcloud CSS variables and MUST
 
 OpenRegister's admin page SHALL be one `CnAdminSettingsShell` with `look="board"`, an underline tab strip
 (`tabsVariant="underline"`), the open tab in the address fragment (`tabInFragment`) and only the open tab
-mounted (`lazyTabs`). The tabs SHALL be, in this order, `general` (General), `access` (Access), `flows`
+mounted (`lazyTabs`). The tabs SHALL be, nine in all and in this order, `general` (General), `access` (Access), `flows`
 (Flows and calendars), `retention` (Retention and logs), `search` (Search and text), `notifications`
-(Notifications), `cache` (Cache and load) and `integrations` (Integrations). The ids are the fragment and SHALL
+(Notifications), `cache` (Cache and load), `integrations` (Integrations) and `monitoring` (Monitoring). The ids are the fragment and SHALL
 NOT be renamed once shipped; the labels go through `t()`. The first tab SHALL carry the version card. Every
 settings section SHALL sit under exactly one tab, and the page's dialogs SHALL stay mounted whichever tab is
 open.

@@ -23,7 +23,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IAppConfig;
 /**
  * Reads and writes the per-rule reach record kept in app config.
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 class RuleReachLedger {
 
@@ -74,7 +74,7 @@ class RuleReachLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function record(array $counts, int $now): void {
 		if ($counts === []) {
@@ -102,7 +102,7 @@ class RuleReachLedger {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function forget(string $rule): void {
 		$rules = $this->stored();
@@ -124,18 +124,13 @@ class RuleReachLedger {
 	 *     needsAPerson: bool
 	 * }
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function report(): array {
-		$list  = [];
+		$list  = self::rows(rules: self::newestFirst(rules: $this->stored()));
 		$total = 0;
-		foreach (self::newestFirst(rules: $this->stored()) as $rule => $entry) {
-			$list[] = [
-				'rule'        => (string) $rule,
-				'occurrences' => $entry['occurrences'],
-				'lastSeen'    => gmdate('Y-m-d\TH:i:s\Z', $entry['lastSeen']),
-			];
-			$total += $entry['occurrences'];
+		foreach ($list as $row) {
+			$total += $row['occurrences'];
 		}
 
 		return [
@@ -147,6 +142,26 @@ class RuleReachLedger {
 			'needsAPerson'        => ($list !== []),
 		];
 	}//end report()
+
+	/**
+	 * The report rows of the stored rules, in the order given.
+	 *
+	 * @param array<string, array{occurrences: int, lastSeen: int}> $rules The rules by id.
+	 *
+	 * @return array<int, array{rule: string, occurrences: int, lastSeen: string}>
+	 */
+	private static function rows(array $rules): array {
+		$list = [];
+		foreach ($rules as $rule => $entry) {
+			$list[] = [
+				'rule'        => (string) $rule,
+				'occurrences' => $entry['occurrences'],
+				'lastSeen'    => gmdate('Y-m-d\TH:i:s\Z', $entry['lastSeen']),
+			];
+		}
+
+		return $list;
+	}//end rows()
 
 	/**
 	 * The stored record, with malformed entries left out.

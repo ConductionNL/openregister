@@ -114,17 +114,31 @@ class BaseImportPlanner {
 		$set     = BaseHistoryTables::without(set: $read, history: $history);
 		$order   = $this->loadOrder(set: $set);
 
+		return array_merge(
+			['format' => strtolower(trim($format)), 'proposal' => $this->proposer->propose(set: $set)],
+			self::perTable(set: $set),
+			[
+				'order' => $order['order'],
+				'deferredLinks' => $order['deferred'],
+				'history' => BaseHistoryTables::summary(set: $read, history: $history),
+			]
+		);
+	}//end plan()
+
+	/**
+	 * Per table of the base: its row count, its views and its declared attachments.
+	 *
+	 * @param BaseSet $set The base.
+	 *
+	 * @return array{tables: array<string, int>, views: array<string, array>, attachments: array<string, array>}
+	 */
+	private static function perTable(BaseSet $set): array {
 		return [
-			'format' => strtolower(trim($format)),
-			'proposal' => $this->proposer->propose(set: $set),
 			'tables' => array_map(static fn (BaseTable $table): int => count($table->rows), $set->tables),
 			'views' => array_map(static fn (BaseTable $table): array => $table->views, $set->tables),
 			'attachments' => array_map(static fn (BaseTable $table): array => BaseAttachments::declaredIn(table: $table), $set->tables),
-			'order' => $order['order'],
-			'deferredLinks' => $order['deferred'],
-			'history' => BaseHistoryTables::summary(set: $read, history: $history),
 		];
-	}//end plan()
+	}//end perTable()
 
 	/**
 	 * The tables in an order where each comes after the tables it links to.
@@ -137,23 +151,33 @@ class BaseImportPlanner {
 	 */
 	public function loadOrder(BaseSet $set): array {
 		$pending = $this->dependencies(set: $set);
-		$order = [];
-		while ($pending !== []) {
-			$ready = array_keys(array_filter($pending, static fn (array $needs): bool => array_diff($needs, $order) === []));
-			if ($ready === []) {
-				break;
-			}
-
+		$order   = [];
+		$ready   = self::readyTables(pending: $pending, order: $order);
+		while ($ready !== []) {
 			foreach ($ready as $table) {
-				$order[] = (string)$table;
+				$order[] = (string) $table;
 				unset($pending[$table]);
 			}
+
+			$ready = self::readyTables(pending: $pending, order: $order);
 		}
 
 		$deferred = array_map('strval', array_keys($pending));
 
 		return ['order' => [...$order, ...$deferred], 'deferred' => $deferred];
 	}//end loadOrder()
+
+	/**
+	 * The pending tables whose every dependency is already in the order.
+	 *
+	 * @param array<string, array<int, string>> $pending Table to the tables it still needs first.
+	 * @param array<int, string>                $order   The tables placed so far.
+	 *
+	 * @return array<int, string|int> The tables that can be placed next, in export order.
+	 */
+	private static function readyTables(array $pending, array $order): array {
+		return array_keys(array_filter($pending, static fn (array $needs): bool => array_diff($needs, $order) === []));
+	}//end readyTables()
 
 	/**
 	 * Per table, the other tables of the set it links to.
@@ -169,17 +193,29 @@ class BaseImportPlanner {
 	private function dependencies(BaseSet $set): array {
 		$needs = [];
 		foreach ($set->tables as $name => $table) {
-			$needs[$name] = [];
-			foreach ($table->columns as $column) {
-				$target = (string)$column->linkTable;
-				if ($column->isLink() === true && $target !== (string)$name && $set->table(name: $target) !== null) {
-					$needs[$name][] = $target;
-				}
-			}
-
-			$needs[$name] = array_values(array_unique($needs[$name]));
+			$needs[$name] = $this->linkedTables(set: $set, table: $table);
 		}
 
 		return $needs;
 	}//end dependencies()
+
+	/**
+	 * The other tables of the base that one table links to, each once.
+	 *
+	 * @param BaseSet   $set   The base.
+	 * @param BaseTable $table The table.
+	 *
+	 * @return array<int, string> The names of the linked tables.
+	 */
+	private function linkedTables(BaseSet $set, BaseTable $table): array {
+		$targets = [];
+		foreach ($table->columns as $column) {
+			$target = (string)$column->linkTable;
+			if ($column->isLink() === true && $target !== $table->name && $set->table(name: $target) !== null) {
+				$targets[] = $target;
+			}
+		}
+
+		return array_values(array_unique($targets));
+	}//end linkedTables()
 }//end class

@@ -41,7 +41,7 @@ class SchemaFetchException extends RuntimeException {
 	private const DEFAULTS = ['detail' => [], 'previous' => null];
 
 	/**
-	 * The error code (provider_unreachable, provider_auth_failed, unsafe_url, reference_not_found, document_too_large).
+	 * The error code (provider_unreachable, provider_auth_failed, unsafe_url, reference_not_found, not_a_schema, document_too_large).
 	 *
 	 * @var string
 	 */
@@ -74,6 +74,47 @@ class SchemaFetchException extends RuntimeException {
 		parent::__construct(message: $record['message'], code: 0, previous: $record['previous']);
 	
 	}//end __construct()
+
+	/**
+	 * The 422 refusal for a document that is not in the importer's dialect.
+	 *
+	 * @param string $message The reason, naming the expected format.
+	 * @param string $url     The document URL.
+	 *
+	 * @return self The `unsupported_format` error.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
+	 */
+	public static function unsupportedFormat(string $message, string $url): self {
+		return new self(
+			record: [
+				'errorCode' => 'unsupported_format',
+				'httpStatus' => 422,
+				'message' => $message,
+				'detail' => ['url' => $url],
+			]
+		);
+	}//end unsupportedFormat()
+
+	/**
+	 * The 400 refusal for a reference that names a folder, not a schema file.
+	 *
+	 * @param string $reference The reference the caller sent.
+	 *
+	 * @return self The `not_a_schema` error.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
+	public static function notASchema(string $reference): self {
+		return new self(
+			record: [
+				'errorCode' => 'not_a_schema',
+				'httpStatus' => 400,
+				'message' => 'This is a folder. Pick a schema inside it.',
+				'detail' => ['reference' => $reference],
+			]
+		);
+	}//end notASchema()
 
 	/**
 	 * The error-model body.

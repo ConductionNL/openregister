@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -31,6 +32,10 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
@@ -79,6 +84,7 @@ final class ServiceRegistrar {
 		self::registerSeams(context: $context);
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
+		SchemaServiceRegistrar::register(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 
@@ -333,15 +339,23 @@ final class ServiceRegistrar {
 	private static function buildFolderManagementHandler(ContainerInterface $container): FolderManagementHandler {
 			return new FolderManagementHandler(
 				services: new FolderManagementHandlerServices(
-					rootFolder: $container->get('OCP\Files\IRootFolder'),
-					objectEntityMapper: $container->get(MagicMapperInterface::class),
-					registerMapper: $container->get(RegisterMapperInterface::class),
-					userSession: $container->get('OCP\IUserSession'),
-					groupManager: $container->get('OCP\IGroupManager'),
-					logger: $container->get('Psr\Log\LoggerInterface'),
-					eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-					mountCache: $container->get('OCP\Files\Config\IUserMountCache'),
-					folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
+					tree: new FolderTree(
+						rootFolder: $container->get('OCP\Files\IRootFolder'),
+						mountCache: $container->get('OCP\Files\Config\IUserMountCache')
+					),
+					records: new FolderRecordMappers(
+						objectEntityMapper: $container->get(MagicMapperInterface::class),
+						registerMapper: $container->get(RegisterMapperInterface::class),
+						folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
+					),
+					caller: new FolderCaller(
+						userSession: $container->get('OCP\IUserSession'),
+						groupManager: $container->get('OCP\IGroupManager')
+					),
+					signals: new FolderSignals(
+						logger: $container->get('Psr\Log\LoggerInterface'),
+						eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher')
+					)
 				),
 				fileService: null,
 				// Not FileService itself (that would be the cycle this
@@ -361,7 +375,9 @@ final class ServiceRegistrar {
 	private static function buildSchemaImportService(ContainerInterface $container): SchemaImportService {
 		$service = new SchemaImportService(
 			detector: new DialectDetector(),
-			merge: new ThreeWayMerge()
+			merge: new ThreeWayMerge(),
+			jsonSchemaImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\JsonSchema\JsonSchemaImporter::class),
+			openApiImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter::class)
 		);
 		$service->register(importer: $container->get(ObjecttypenImporter::class));
 

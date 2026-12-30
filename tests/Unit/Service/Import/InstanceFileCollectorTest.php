@@ -86,6 +86,14 @@ final class InstanceFileCollectorTest extends TestCase {
 		);
 	}
 
+	public function testAnObjectListedTwiceKeepsTheFilesOfBothListings(): void {
+		[$files, $outcome] = $this->collector()->collect([['@self' => ['id' => 'u-1']], ['@self' => ['id' => 'u-1']]], 'school');
+
+		$this->assertCount(2, $files['u-1']);
+		$this->assertSame(['rapport.pdf', 'rapport.pdf'], array_column($files['u-1'], 'name'));
+		$this->assertCount(4, $outcome);
+	}
+
 	public function testAFileThatCannotBeReadIsReportedFailedAndLeftOut(): void {
 		$broken = $this->createMock(File::class);
 		$broken->method('getName')->willReturn('kapot.pdf');
@@ -112,7 +120,7 @@ final class InstanceFileCollectorTest extends TestCase {
 		$appConfig->method('getAllValues')->willReturn([]);
 		$filter = new InstanceSecretFilter();
 
-		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $filter, $this->collector()))->serialise();
+		$set = (new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $this->collector()))->serialise();
 
 		$this->assertSame(['school'], array_keys($set['files']));
 		$this->assertSame('rapport.pdf', $set['files']['school']['u-1'][0]['name']);

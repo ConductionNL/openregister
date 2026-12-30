@@ -166,7 +166,7 @@ final class ConditionDialect {
 	 */
 	public static function isAstOperator(string $op): bool {
 		return (in_array($op, self::SHARED_SPELLINGS, true) === false
-			&& array_key_exists($op, CalculationEvaluator::OPERATORS) === true);
+			&& array_key_exists($op, CalculationEvaluator::operators()) === true);
 	}//end isAstOperator()
 
 	/**
