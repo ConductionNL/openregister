@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/edepot-transfer/spec.md
+ * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ final class ArchivalContainment {
 	 *
 	 * @return array{property: string, parts: list<array{id: string, name?: string}>}|null The fact, or null when the schema declares no containment.
 	 *
-	 * @spec openspec/specs/edepot-transfer/spec.md
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
 	 */
 	public static function forRow(mixed $declared, array $row): ?array {
 		if (is_string($declared) === false || trim($declared) === '') {

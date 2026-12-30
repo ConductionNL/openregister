@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/edepot-transfer/spec.md
+ * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\Archival;
  * list holds several parties. Anything else names no party, so the export
  * leaves `betrokkene` out rather than writing an empty one.
  *
- * @spec openspec/specs/edepot-transfer/spec.md
+ * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
  */
 final class ArchivalParties {
 
@@ -58,7 +58,7 @@ final class ArchivalParties {
 	 *
 	 * @return list<array{role: string, name: string, id?: string}>|null The parties, or null when the row names none.
 	 *
-	 * @spec openspec/specs/edepot-transfer/spec.md
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
 	 */
 	public static function forRow(mixed $declared, array $row): ?array {
 		$parties = [];
