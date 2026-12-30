@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Decision;
 
-use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 
 /**
@@ -36,7 +35,7 @@ interface DecisionVisibilityInterface {
 	/**
 	 * The relation as the caller may see it.
 	 *
-	 * @param EntityRelation            $relation   The relation.
+	 * @param EntityRelationInterface            $relation   The relation.
 	 * @param string                    $userId     The caller ('' for nobody signed in).
 	 * @param array<string, mixed>|null $serialised The serialisation to mask; the relation's own when omitted.
 	 *
@@ -44,7 +43,7 @@ interface DecisionVisibilityInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
-	public function present(EntityRelation $relation, string $userId, ?array $serialised=null): array;
+	public function present(EntityRelationInterface $relation, string $userId, ?array $serialised=null): array;
 
 	/**
 	 * Every relation as the caller may see it.

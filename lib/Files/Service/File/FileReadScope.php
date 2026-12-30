@@ -124,10 +124,7 @@ class FileReadScope implements ReadableFileHitsInterface {
 				continue;
 			}
 
-			if (array_key_exists($fileId, $verdicts) === false) {
-				$verdicts[$fileId] = $this->mayRead(userFolder: $userFolder, fileId: $fileId);
-			}
-
+			$verdicts[$fileId] ??= $this->mayRead(userFolder: $userFolder, fileId: $fileId);
 			if ($verdicts[$fileId] === true) {
 				$readable[] = $result;
 			}
@@ -211,14 +208,7 @@ class FileReadScope implements ReadableFileHitsInterface {
 		}
 
 		try {
-			// An object's file is answered by the object's read rule: it sits
-			// in the openregister account's home, never in the caller's tree.
-			$managed = $this->managedFileVerdict(fileId: $fileId);
-			if ($managed !== null) {
-				return $managed;
-			}
-
-			return $userFolder->getFirstNodeById($fileId) !== null;
+			return $this->resolves(userFolder: $userFolder, fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				message: '[FileReadScope] File lookup failed, treating the file as unreadable',
@@ -227,6 +217,26 @@ class FileReadScope implements ReadableFileHitsInterface {
 			return false;
 		}
 	}//end mayRead()
+
+	/**
+	 * Whether the file is readable by the object's read rule, or else resolves in the caller's own file tree.
+	 *
+	 * An object's file is answered by the object's read rule: it sits in the openregister account's home,
+	 * never in the caller's tree.
+	 *
+	 * @param Folder $userFolder The caller's file tree.
+	 * @param int    $fileId     The file id.
+	 *
+	 * @return bool True when the caller can open it.
+	 */
+	private function resolves(Folder $userFolder, int $fileId): bool {
+		$managed = $this->managedFileVerdict(fileId: $fileId);
+		if ($managed !== null) {
+			return $managed;
+		}
+
+		return $userFolder->getFirstNodeById($fileId) !== null;
+	}//end resolves()
 
 	/**
 	 * The object rule's verdict on an object's file, or null for any other file.

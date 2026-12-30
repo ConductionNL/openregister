@@ -69,7 +69,7 @@ class FormBodyValidationListenerTest extends TestCase {
 			$registers->method('find')->willReturn($register);
 		}
 
-		return new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator());
+		return new FormBodyValidationListener(schemas: $schemas, registers: $registers);
 	}//end listener()
 
 	/**
@@ -183,7 +183,7 @@ class FormBodyValidationListenerTest extends TestCase {
 		$object->setSchema(null);
 		$event = new ObjectCreatingEvent($object);
 
-		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers))->handle($event);
 
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame([], $event->getErrors());
@@ -196,7 +196,7 @@ class FormBodyValidationListenerTest extends TestCase {
 		$registers->expects($this->never())->method('find');
 		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['smartPaste' => ['enabled' => true]]]));
 
-		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers))->handle($event);
 
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame([], $event->getErrors());
@@ -243,7 +243,7 @@ class FormBodyValidationListenerTest extends TestCase {
 		$registers->expects($this->never())->method('find');
 		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['smartPaste' => ['enabled' => true]]]));
 
-		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers))->handle($event);
 
 		$this->assertFalse($event->isPropagationStopped());
 	}//end testAnotherSchemaDoesNotReadTheRegister()

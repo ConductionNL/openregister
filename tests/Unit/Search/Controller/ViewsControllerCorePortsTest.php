@@ -28,19 +28,20 @@ use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\View\ViewAlert;
 use OCA\OpenRegister\Service\View\ViewAlertDeclarations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
 /**
  * Pins that the views controller, its services and the alert check type against the Core ports.
- *
- * @covers \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
- * @covers \OCA\OpenRegister\BackgroundJob\Support\ViewAlertCheck
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
- * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\ViewAlertCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
 final class ViewsControllerCorePortsTest extends TestCase {
 
 	/**

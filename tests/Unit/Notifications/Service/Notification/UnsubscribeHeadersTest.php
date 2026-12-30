@@ -25,13 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingSymfonyMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders::class)]
 class UnsubscribeHeadersTest extends TestCase {
 
 	private function helper(): UnsubscribeHeaders {

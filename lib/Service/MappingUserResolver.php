@@ -115,7 +115,7 @@ class MappingUserResolver {
 	 *
 	 * @return IUser|null The account.
 	 */
-	private function enabledUser(mixed $uid): ?IUser {
+	private function enabledUser(mixed $uid): IUser|null {
 		if (is_scalar($uid) === false || trim((string)$uid) === '') {
 			return null;
 		}

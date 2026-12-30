@@ -31,7 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -130,17 +132,32 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	private function write(ExportAuditEntry $entry): void {
 		try {
 			$this->auditTrailMapper->recordExport(
-				outcome: $entry->outcome,
-				summary: $entry->summary,
-				register: $entry->scope->register,
-				schema: $entry->scope->schema,
-				actorId: $entry->scope->actorId
+				export: new ExportOutcome(
+					outcome: $entry->outcome,
+					summary: $entry->summary,
+					target: new AuditedObject(register: $entry->scope->register, schema: $entry->scope->schema),
+					actorId: $entry->scope->actorId
+				)
 			);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[ExportAudit] Could not record the export',
-				context: ['outcome' => $entry->outcome, 'summary' => $entry->summary, 'error' => $e->getMessage()]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 		}
 	}//end write()
+
+	/**
+	 * Log that an export could not be recorded.
+	 *
+	 * @param ExportAuditEntry $entry The entry that was not written.
+	 * @param Throwable        $error Why.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function logFailure(ExportAuditEntry $entry, Throwable $error): void {
+		$this->logger->error(
+			message: '[ExportAudit] Could not record the export',
+			context: ['outcome' => $entry->outcome, 'summary' => $entry->summary, 'error' => $error->getMessage()]
+		);
+	}//end logFailure()
 }//end class

@@ -23,8 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Checks and deletes one object entity, and soft-deletes a batch of entities.
@@ -50,23 +49,20 @@ interface MagicEntityDeletionInterface {
 	public function assertDeletable(ObjectEntity $entity): void;
 
 	/**
-	 * Delete ObjectEntity from register+schema table.
+	 * Delete an object from its register+schema table.
 	 *
 	 * Supports both soft delete (sets _deleted field) and hard delete (removes from table).
 	 *
-	 * @param ObjectEntity $entity The object entity to delete.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param bool $hardDelete Whether to perform hard delete (false: soft delete).
-	 * @param bool $dispatchEvents Whether to dispatch events.
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectDelete $delete The object, hard or soft, and whether the delete is announced.
 	 *
 	 * @throws \Exception If deletion fails.
 	 *
 	 * @return ObjectEntity The deleted object entity.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function deleteObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, bool $hardDelete, bool $dispatchEvents
-	): ObjectEntity;
+	public function deleteObjectIn(RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity;
 
 	/**
 	 * Soft-delete multiple pre-resolved objects with ONE UPDATE per magic table.

@@ -79,7 +79,7 @@ final class NearDuplicateSearch {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->services->nearDuplicates === null) {
+		if ($this->services->detection->nearDuplicates === null) {
 			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
@@ -96,13 +96,15 @@ final class NearDuplicateSearch {
 	 * @throws InvalidArgumentException When a parameter is malformed or the scope is refused.
 	 */
 	private function found(?float $threshold): array {
-		$fileIds = $this->services->nearDuplicates?->readableFileIds(
-			objectIds: $this->listParam(key: 'objectIds', ints: false),
-			folderId: $this->folderIdParam(),
-			fileIds: $this->listParam(key: 'fileIds', ints: true)
+		$fileIds = $this->services->detection->nearDuplicates?->readableFileIds(
+			scope: [
+				'objectIds' => $this->listParam(key: 'objectIds', ints: false),
+				'folderId'  => $this->folderIdParam(),
+				'fileIds'   => $this->listParam(key: 'fileIds', ints: true),
+			]
 		) ?? [];
 
-		return $this->services->duplicates->findTextGroups(fileIds: $fileIds, threshold: $threshold);
+		return $this->services->detection->duplicates->findTextGroups(fileIds: $fileIds, threshold: $threshold);
 	}//end found()
 
 	/**

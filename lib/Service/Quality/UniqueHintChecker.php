@@ -165,7 +165,7 @@ class UniqueHintChecker {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-nominated-property-warns-when-its-value-already-exists-req-dmd-004
 	 */
-	private function uuidsExcludingSelf(array $holders, ?string $selfUuid): array {
+	private function uuidsExcludingSelf(array $holders, string|null $selfUuid): array {
 		$uuids = [];
 		foreach ($holders as $holder) {
 			$uuid = (string)$holder->getUuid();

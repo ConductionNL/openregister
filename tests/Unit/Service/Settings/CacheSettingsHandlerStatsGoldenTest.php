@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Service\Object\CacheHandler;
-use OCA\OpenRegister\Service\Object\ObjectCacheMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectCacheAdminInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
@@ -32,13 +32,13 @@ use OCA\OpenRegister\Service\Settings\SchemaCacheClearers;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\CacheSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\SchemaCacheClearers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\CacheSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SchemaCacheClearers::class)]
 class CacheSettingsHandlerStatsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/cache-settings-handler-stats-golden.json';
@@ -78,7 +78,7 @@ class CacheSettingsHandlerStatsGoldenTest extends TestCase {
 		if ($source === 'container' || $source === 'container-fails') {
 			$container = $this->createMock(IAppContainer::class);
 			if ($source === 'container') {
-				$container->method('get')->with(ObjectCacheMaintenanceInterface::class)->willReturn($handler);
+				$container->method('get')->with(ObjectCacheAdminInterface::class)->willReturn($handler);
 			} else {
 				$container->method('get')->willThrowException(new Exception('not registered'));
 			}

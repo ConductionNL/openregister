@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\HardeningBarController;
+use OCA\OpenRegister\Controller\Support\HardeningAdministrator;
+use OCA\OpenRegister\Controller\Support\HardeningBarServices;
+use OCA\OpenRegister\Controller\Support\HardeningBarStore;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
@@ -30,16 +33,20 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Making and lifting a bar needs an elevated session, an existing account and a reason.
- *
- * @covers \OCA\OpenRegister\Controller\HardeningBarController
- * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
- * @uses \OCA\OpenRegister\Service\Hardening\PrincipalBars
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\HardeningBarController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ElevationRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\PrincipalBars::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningAdministrator::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningBarServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningBarStore::class)]
 class HardeningBarControllerTest extends TestCase {
 
 	/**
@@ -68,7 +75,19 @@ class HardeningBarControllerTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid !== 'ghost');
 
-		return new HardeningBarController(request: $request, bars: $bars, elevation: $elevation, userSession: $session, users: $users);
+		return new HardeningBarController(
+			request: $request,
+			services: new HardeningBarServices(
+				bars: new HardeningBarStore(
+					bars: $bars,
+					users: $users
+				),
+				admin: new HardeningAdministrator(
+					userSession: $session,
+					elevation: $elevation
+				)
+			)
+		);
 	}//end controller()
 
 	/**

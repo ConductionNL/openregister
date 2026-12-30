@@ -36,15 +36,16 @@ use OCP\Files\Node;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The custody endpoint applies the file read check.
- *
- * @covers \OCA\OpenRegister\Controller\RedactionCustodyController
- * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RedactionCustodyController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CustodyControllerTest extends TestCase {
 
 	private const STATEMENT = [
@@ -89,7 +90,6 @@ class CustodyControllerTest extends TestCase {
 		}
 
 		return new RedactionCustodyController(
-			appName: 'openregister',
 			request: $this->createMock(IRequest::class),
 			fileAccess: new CallerFileAccess(fileReadScope: null, userSession: $userSession, rootFolder: $root),
 			rootFolder: $root,

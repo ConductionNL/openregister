@@ -35,9 +35,11 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -45,6 +47,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportTemplateGenerator::class)]
+#[UsesClass(ReportTemplateServices::class)]
 #[CoversClass(JsonReportWriter::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(NotAuthorizedException::class)]
@@ -56,6 +59,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportSectionSource::class)]
 #[UsesClass(HtmlReportWriter::class)]
 #[UsesClass(SpreadsheetReportWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 final class ReportTemplateAuditChainTest extends TestCase {
 
 	/**
@@ -109,9 +113,9 @@ final class ReportTemplateAuditChainTest extends TestCase {
 			return ['bytes' => '', 'mime' => 'text/html', 'filename' => 'report.html'];
 		});
 		$generator = new ReportTemplateGenerator(
-			new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))),
+			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$render,
-			null,
+			new ReportTemplateServices(),
 			new ReportGroupedExtras(),
 			$auditChain
 		);

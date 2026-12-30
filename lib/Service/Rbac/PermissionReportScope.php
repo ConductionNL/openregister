@@ -89,7 +89,7 @@ class PermissionReportScope implements PermissionReportScopeInterface {
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	#[\Override]
-	public function schemas(?string $filter, ?Register $within = null): array {
+	public function schemas(string|null $filter, Register|null $within = null): array {
 		try {
 			if ($filter !== null && $filter !== '') {
 				// See registers(): the mapper throws rather than answering null.

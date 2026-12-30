@@ -107,7 +107,7 @@ class PdfTextLayerWords {
 				return [];
 			}
 
-			return $this->pageWords(rows: $page->getDataTm(), page: $number, size: $size);
+			return $this->pageWords(rows: $page->getDataTm(), page: ['number' => $number, 'size' => $size]);
 		} catch (Throwable) {
 			return [];
 		}
@@ -155,13 +155,15 @@ class PdfTextLayerWords {
 	/**
 	 * The words of one page from its text matrices.
 	 *
-	 * @param array<int, array<int, mixed>>               $rows The rows of getDataTm(): matrix, text, font id, font size.
-	 * @param int                                         $page The 1-based page.
-	 * @param array{0: float, 1: float, 2: float, 3: float} $size Left, bottom, width and height.
+	 * The page carries its 1-based number and its left, bottom, width and height.
+	 *
+	 * @param array<int, array<int, mixed>>                                           $rows The rows of getDataTm(): matrix, text, font id, font size.
+	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page The page.
 	 *
 	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words.
 	 */
-	private function pageWords(array $rows, int $page, array $size): array {
+	private function pageWords(array $rows, array $page): array {
+		['number' => $number, 'size' => $size] = $page;
 		$runs = $this->runs(rows: $rows);
 		$words = [];
 		foreach ($runs as $index => $run) {
@@ -175,10 +177,11 @@ class PdfTextLayerWords {
 			// character to its left.
 			$lead = $this->charWidthOf(runs: $runs, index: $index);
 			foreach ($this->split(run: $run, width: $width) as [$token, $tokenRun, $tokenWidth]) {
-				$tokenRun['x'] -= $lead;
-				$box = $this->box(run: $tokenRun, width: ($tokenWidth + $lead), size: $size);
+				$tokenRun['x']    -= $lead;
+				$tokenRun['width'] = ($tokenWidth + $lead);
+				$box = $this->box(run: $tokenRun, size: $size);
 				if ($this->hasArea(box: $box) === true) {
-					$words[] = ['text' => $token, 'page' => $page, 'box' => $box];
+					$words[] = ['text' => $token, 'page' => $number, 'box' => $box];
 				}
 			}
 		}
@@ -371,14 +374,14 @@ class PdfTextLayerWords {
 	/**
 	 * A run's box as fractions of the page, measured from its top-left corner and kept inside it.
 	 *
-	 * @param array{x: float, y: float, size: float}      $run   The run.
-	 * @param float                                       $width Its width in points.
-	 * @param array{0: float, 1: float, 2: float, 3: float} $size  Left, bottom, width and height.
+	 * @param array{x: float, y: float, size: float, width: float} $run  The run, its width in points.
+	 * @param array{0: float, 1: float, 2: float, 3: float}         $size Left, bottom, width and height.
 	 *
 	 * @return array{x: float, y: float, w: float, h: float} The box.
 	 */
-	private function box(array $run, float $width, array $size): array {
+	private function box(array $run, array $size): array {
 		[$left, $bottom, $pageWidth, $pageHeight] = $size;
+		$width = $run['width'];
 		$start = max(0.0, (($run['x'] - $left) / $pageWidth));
 		$end = min(1.0, (($run['x'] + $width - $left) / $pageWidth));
 		$top = min(1.0, max(0.0, 1.0 - (($run['y'] + ($run['size'] * self::ASCENT) - $bottom) / $pageHeight)));

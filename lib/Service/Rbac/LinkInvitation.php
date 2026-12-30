@@ -52,7 +52,7 @@ final class LinkInvitation {
 	/**
 	 * The core share type: an e-mail share for an address, a link otherwise.
 	 *
-	 * @return int IShare::TYPE_EMAIL or IShare::TYPE_LINK.
+	 * @return IShare::TYPE_EMAIL|IShare::TYPE_LINK The share type.
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */

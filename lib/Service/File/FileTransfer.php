@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -46,4 +47,23 @@ final readonly class FileTransfer {
 		public ObjectEntity $target,
 	) {
 	}//end __construct()
+
+	/**
+	 * Refuse a transfer whose target object has no UUID.
+	 *
+	 * Without a UUID the target's folder cannot be resolved and the copy would
+	 * land in the wrong place (file-actions item 45).
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the target object has no UUID.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function assertTargetHasUuid(): void {
+		$uuid = $this->target->getUuid();
+		if ($uuid === null || $uuid === '') {
+			throw new Exception('Target object has no UUID; cannot resolve target folder for file copy');
+		}
+	}//end assertTargetHasUuid()
 }//end class

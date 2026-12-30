@@ -28,17 +28,18 @@ use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An administrator's narrowing survives the upgrade; a new right arrives.
- *
- * @covers \OCA\OpenRegister\Repair\InitializeFlowNodeRights
- * @uses   \OCA\OpenRegister\AppHost\Service\GenericActionAuthService
- * @uses   \OCA\OpenRegister\Service\OpenRegisterActionAuthService
  */
+#[CoversClass(\OCA\OpenRegister\Repair\InitializeFlowNodeRights::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\GenericActionAuthService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OpenRegisterActionAuthService::class)]
 final class InitializeFlowNodeRightsTest extends TestCase {
 
 	/**

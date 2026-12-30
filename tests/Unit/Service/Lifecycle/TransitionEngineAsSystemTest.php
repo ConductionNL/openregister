@@ -81,6 +81,7 @@ use OCP\IRequest;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -90,13 +91,10 @@ use OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEdit
- * @uses \OCA\OpenRegister\Listener\LifecycleEditReader
- */
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEditReader::class)]
 class TransitionEngineAsSystemTest extends TestCase {
 	private const OBJECT_ID = '00000000-0000-0000-0000-00000000a5e1';
 

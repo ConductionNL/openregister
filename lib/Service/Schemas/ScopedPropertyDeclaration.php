@@ -133,6 +133,31 @@ final class ScopedPropertyDeclaration {
 	}//end fromProperty()
 
 	/**
+	 * The trimmed scope a property declares, without refusing anything.
+	 *
+	 * Unlike {@see fromProperty()} this never throws: it reads schemas that are
+	 * already stored, where a malformed declaration simply means "no scope".
+	 *
+	 * @param mixed $property The property definition.
+	 *
+	 * @return string|null The trimmed scope, which may be empty, or null when it is no property or declares no string.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 */
+	public static function declaredScope(mixed $property): ?string {
+		if (is_array($property) === false) {
+			return null;
+		}
+
+		$declared = ($property[self::ANNOTATION] ?? null);
+		if (is_string($declared) === false) {
+			return null;
+		}
+
+		return trim($declared);
+	}//end declaredScope()
+
+	/**
 	 * The declared scope, trimmed, refusing one that cannot name a group.
 	 *
 	 * @param mixed  $scope The declared value.

@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
-use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
 use Throwable;
 
 /**

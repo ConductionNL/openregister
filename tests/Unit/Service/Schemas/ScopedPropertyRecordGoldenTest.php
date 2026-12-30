@@ -32,20 +32,23 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
 use OCA\OpenRegister\Service\Schemas\ScopedField;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance;
+use OCA\OpenRegister\Service\Schemas\ScopedPropertyPromoter;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyPromoter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
 final class ScopedPropertyRecordGoldenTest extends TestCase {
 
 	/**
@@ -75,6 +78,26 @@ final class ScopedPropertyRecordGoldenTest extends TestCase {
 	}
 
 	/**
+	 * A promoter for a session user (or none).
+	 *
+	 * @param string|null $uid The session user's id, or null for no session user.
+	 *
+	 * @return ScopedPropertyPromoter The promoter.
+	 */
+	private function promoter(?string $uid): ScopedPropertyPromoter {
+		$session = $this->createMock(IUserSession::class);
+		$user    = null;
+		if ($uid !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+
+		$session->method('getUser')->willReturn($user);
+
+		return new ScopedPropertyPromoter($session);
+	}
+
+	/**
 	 * A schema with an id and the given properties.
 	 *
 	 * @param array<int|string, mixed> $properties The properties.
@@ -94,7 +117,7 @@ final class ScopedPropertyRecordGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePromotionRecordIsExact(): void {
-		$record = $this->governance('alice')->promotionRecord(
+		$record = $this->promoter('alice')->promotionRecord(
 			promotion: new ScopedPropertyPromotion(
 				schema: $this->schema(['salary' => ['scope' => 'team-a']]),
 				field: new ScopedField(property: 'salary', scope: 'team-a')
@@ -121,7 +144,7 @@ final class ScopedPropertyRecordGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePromotionRecordWithoutASessionUserHasANullActor(): void {
-		$record = $this->governance(null)->promotionRecord(
+		$record = $this->promoter(null)->promotionRecord(
 			promotion: new ScopedPropertyPromotion(schema: $this->schema([]), field: new ScopedField(property: 'x', scope: 's')),
 			stampedAt: new DateTimeImmutable('2000-01-01T00:00:00+00:00')
 		);

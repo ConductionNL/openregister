@@ -50,15 +50,30 @@ trait HydrateEmptyJsonAsNullTrait {
 				$value = null;
 			}
 
-			$method = 'set' . ucfirst($key);
-
-			try {
-				$this->$method($value);
-			} catch (\Exception $exception) {
-				// Silently ignore invalid properties.
-			}
+			$this->applyHydratedField(key: (string)$key, value: $value);
 		}
 
 		return $this;
 	}//end hydrate()
+
+	/**
+	 * Set one admitted field through its setter, silently ignoring a value the setter refuses.
+	 *
+	 * Its name must not start with "set": HydrationKey admits any key whose set<Key> method exists,
+	 * so a helper called setHydrated() would admit a body key `hydrated` and be called with one argument.
+	 *
+	 * @param string $key   The field name, already admitted.
+	 * @param mixed  $value The value.
+	 *
+	 * @return void
+	 */
+	private function applyHydratedField(string $key, mixed $value): void {
+		$method = 'set' . ucfirst($key);
+
+		try {
+			$this->$method($value);
+		} catch (\Exception $exception) {
+			// Silently ignore invalid properties.
+		}
+	}//end applyHydratedField()
 }//end trait

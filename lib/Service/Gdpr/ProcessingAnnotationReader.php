@@ -85,21 +85,31 @@ final class ProcessingAnnotationReader {
 	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function subjectIdFields(mixed $config, ?string $type = null): array {
-		$fields = [];
-		foreach (($this->read(config: $config)['subjectIdFields'] ?? []) as $idType => $field) {
-			if (is_string($idType) === false || $idType === '' || is_string($field) === false || $field === '') {
-				continue;
-			}
+		$fields = array_filter(
+			($this->read(config: $config)['subjectIdFields'] ?? []),
+			fn (mixed $field, mixed $idType): bool => $this->isFilled(value: $idType) === true && $this->isFilled(value: $field) === true,
+			ARRAY_FILTER_USE_BOTH
+		);
 
-			if ($type !== null && $type !== '' && $idType !== $type) {
-				continue;
-			}
-
-			$fields[$idType] = $field;
+		if ($this->isFilled(value: $type) === true) {
+			$fields = array_intersect_key($fields, [$type => true]);
 		}
 
 		return $fields;
 	}//end subjectIdFields()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-empty string.
+	 *
+	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 */
+	private function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * The legacy shorthand: a single attribution reference, reads off; null when absent.

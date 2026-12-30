@@ -130,7 +130,7 @@ class NotificationCoalescer {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-9
 	 */
-	public function shouldDispatch(CoalesceBucket $bucket, ?array $perRuleOverride): bool {
+	public function shouldDispatch(CoalesceBucket $bucket, array|null $perRuleOverride): bool {
 		// No rule-level config = no coalescing for this rule; empty keys
 		// would lump unrelated rules together.
 		if ($this->isCoalescing(perRuleOverride: $perRuleOverride) === false || $bucket->ruleId === '' || $bucket->recipient === '') {
