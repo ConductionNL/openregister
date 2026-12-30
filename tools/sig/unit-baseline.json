@@ -9080,7 +9080,7 @@
   "lib/Service/Lifecycle/LifecycleErrorBuilding.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 3, "s": [0, 0, 0], "sha": "f2617ba3b3d4"},
   "lib/Service/Lifecycle/LifecycleFieldCheck.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 12, "s": [0, 0, 0], "sha": "4ed6afbba390"},
   "lib/Service/Lifecycle/LifecycleFinalStateResolver.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 94, "s": [0, 0, 0], "sha": "031cfc4bd0a5"},
-  "lib/Service/Lifecycle/LifecycleFireMoment.php": {"c": [9, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 29, "s": [0, 0, 0], "sha": "f4cbbb4a89d5"},
+  "lib/Service/Lifecycle/LifecycleFireMoment.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 40, "s": [0, 0, 0], "sha": "ed6ef787c3f3"},
   "lib/Service/Lifecycle/LifecycleFiresAtValidator.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 48, "s": [0, 0, 0], "sha": "41ff02ba5b63"},
   "lib/Service/Lifecycle/LifecycleGraph.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "1e6d1f00ab5f"},
   "lib/Service/Lifecycle/LifecycleGraphBlock.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 5, "s": [0, 0, 0], "sha": "cb54d560785b"},
