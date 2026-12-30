@@ -19,16 +19,16 @@ use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorRecord
- * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
- * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
- * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\BackendState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DetectorRecordTest extends TestCase {
 
 	/**
