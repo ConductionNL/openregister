@@ -5459,6 +5459,7 @@ Service/Flow/FlowStepConditionReader.php,,Service,,,,,Processes
 Service/Flow/FlowStepFailure.php,,Service,,,,,Processes
 Service/Flow/FlowStepRetry.php,,Service,,,,,Processes
 Service/Lifecycle/GraphMoveCatalogue.php,402,Service,Flows,Flows/Service/Lifecycle/GraphMoveCatalogue.php,0,,Processes
+Service/Lifecycle/GraphMoveForms.php,131,Service,Flows,Flows/Service/Lifecycle/GraphMoveForms.php,0,,Processes
 Service/Lifecycle/LifecycleGraphMovesValidator.php,314,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphMovesValidator.php,0,,Processes
 Service/Lifecycle/StateFieldLists.php,11,Service,,,0,,Processes
 Service/Lifecycle/StateFieldAudience.php,54,Service,,,0,,Processes
