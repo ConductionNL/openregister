@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Flow\FlowLookupInterface;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCP\IAppConfig;
+use Psr\Container\ContainerInterface;
 
 /**
  * The engine's flow lookup, read from the flow table or from the `flow` objects.
@@ -36,6 +37,9 @@ use OCP\IAppConfig;
  * An administrator turns it on once `occ openregister:flows:to-objects --apply`
  * has copied every flow, so no installation loses a flow by the move. The
  * setting is read on every question, so turning it on or off needs no restart.
+ * The object lookup is taken from the container only when the setting is on:
+ * it needs the object store, whose own graph reaches the flow engine, so
+ * resolving it up front could close a construction cycle.
  *
  * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
  */
@@ -59,13 +63,13 @@ final class FlowLookupSource implements FlowLookupInterface {
 	 * Constructor.
 	 *
 	 * @param FlowMapperInterface $table     The flow table.
-	 * @param FlowObjectLookup    $objects   The `flow` objects.
 	 * @param IAppConfig          $appConfig Holds the setting.
+	 * @param ContainerInterface  $container Gives the `flow` object lookup when the setting is on.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $table,
-		private readonly FlowObjectLookup $objects,
 		private readonly IAppConfig $appConfig,
+		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -130,7 +134,7 @@ final class FlowLookupSource implements FlowLookupInterface {
 	 */
 	private function source(): FlowLookupInterface {
 		if ($this->readsObjects() === true) {
-			return $this->objects;
+			return $this->container->get(FlowObjectLookup::class);
 		}
 
 		return $this->table;

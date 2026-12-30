@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Db\Flow\FlowLookupInterface;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowTriggerMapperInterface;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
@@ -39,6 +40,7 @@ final class FlowLocatorStores {
 	 * @param FlowMapperInterface        $mapper        Reads flow definitions.
 	 * @param FlowTriggerMapperInterface $triggerMapper The node-derived trigger index.
 	 * @param FlowVersionMapperInterface $versions      Answers whether a fallback-matched flow has a published version.
+	 * @param FlowLookupInterface|null   $lookup        Finds flows by uuid and trigger in the store the setting chooses, null for the flow table.
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
@@ -46,8 +48,20 @@ final class FlowLocatorStores {
 		public readonly FlowMapperInterface $mapper,
 		public readonly FlowTriggerMapperInterface $triggerMapper,
 		public readonly FlowVersionMapperInterface $versions,
+		private readonly ?FlowLookupInterface $lookup = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Finds flows by uuid and by trigger: the flow objects or the flow table, as FlowLookupSource chooses.
+	 *
+	 * @return FlowLookupInterface The lookup, the flow table when none was given.
+	 *
+	 * @spec openspec/changes/flows-stored-as-objects/specs/flow-storage/spec.md
+	 */
+	public function lookup(): FlowLookupInterface {
+		return $this->lookup ?? $this->mapper;
+	}//end lookup()
 
 	/**
 	 * Resolves a flow reference (a uuid or a slug) against the flow definitions.

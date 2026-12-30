@@ -146,7 +146,7 @@ class FlowLocator implements FlowLocatorInterface {
 	 */
 	private function findFlow(string $uuid): ?Flow {
 		try {
-			return $this->stores->mapper->findByUuid($uuid);
+			return $this->stores->lookup()->findByUuid($uuid);
 		} catch (Throwable $e) {
 			return null;
 		}
@@ -302,7 +302,7 @@ class FlowLocator implements FlowLocatorInterface {
 	private function columnCandidates(string $event, RegisterSchemaRef $table): ?array {
 		try {
 			$lookup = new TriggerLookup(trigger: $event, register: (string)$table->register, schema: (string)$table->schema);
-			return $this->stores->mapper->findByTrigger(lookup: $lookup);
+			return $this->stores->lookup()->findByTrigger(lookup: $lookup);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowLocator] Could not list flows for trigger "' . $event . '": ' . $e->getMessage(),
@@ -351,7 +351,7 @@ class FlowLocator implements FlowLocatorInterface {
 	 */
 	private function loadIndexedFlow(string $uuid): ?Flow {
 		try {
-			return $this->stores->mapper->findByUuid(uuid: $uuid);
+			return $this->stores->lookup()->findByUuid(uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowLocator] Trigger index names flow "' . $uuid . '" which could not be loaded: '

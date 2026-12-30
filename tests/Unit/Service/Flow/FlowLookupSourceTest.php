@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Flow\FlowObjectLookup;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -67,8 +68,15 @@ class FlowLookupSourceTest extends TestCase {
 			->with('openregister', 'flows_read_from_objects', false)
 			->willReturn($readsObjects);
 
-		return new FlowLookupSource($this->table, new FlowObjectLookup(objects: $this->objects), $config);
+		return new FlowLookupSource($this->table, $config, $this->container());
 	}//end source()
+
+	private function container(): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(FlowObjectLookup::class)->willReturn(new FlowObjectLookup(objects: $this->objects));
+
+		return $container;
+	}//end container()
 
 	private static function flowObject(string $uuid): ObjectEntity {
 		$object = new ObjectEntity();
@@ -115,8 +123,13 @@ class FlowLookupSourceTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueBool')->willReturnArgument(2);
 
-		$source = new FlowLookupSource($this->table, new FlowObjectLookup(objects: $this->objects), $config);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+
+		$source = new FlowLookupSource($this->table, $config, $container);
 
 		$this->assertFalse($source->readsObjects());
+		$this->table->method('findDeclared')->willReturn(null);
+		$this->assertNull($source->findDeclared('notify', 'case'));
 	}//end testTheSettingIsOffByDefault()
 }//end class
