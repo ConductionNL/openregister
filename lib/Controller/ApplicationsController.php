@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ApplicationsControllerServices;
@@ -215,14 +216,25 @@ class ApplicationsController extends Controller {
 
 			return new JSONResponse(data: $this->applicationService->create($data), statusCode: Http::STATUS_CREATED);
 		} catch (Exception $e) {
-			$this->logFailure(
-				message: '[ApplicationsController] Failed to create application',
-				context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
-			);
-
-			return $this->writeFailed(error: $e, noun: 'Application', verb: 'create');
+			return $this->createFailed(e: $e);
 		}
 	}//end create()
+
+	/**
+	 * Log a failed create and answer with the failure.
+	 *
+	 * @param Exception $e What went wrong.
+	 *
+	 * @return JSONResponse
+	 */
+	private function createFailed(Exception $e): JSONResponse {
+		$this->logFailure(
+			message: '[ApplicationsController] Failed to create application',
+			context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
+		);
+
+		return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'create'));
+	}//end createFailed()
 
 	/**
 	 * Update an existing application
@@ -255,7 +267,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return $this->writeFailed(error: $e, noun: 'Application', verb: 'update');
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'update'));
 		}
 	}//end update()
 
@@ -318,7 +330,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return $this->writeFailedWithoutDetail(error: $e, noun: 'Application', verb: 'delete');
+			return $this->writeFailedWithoutDetail(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'delete'));
 		}
 	}//end destroy()
 

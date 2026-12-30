@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidator;
 use OCA\OpenRegister\Service\Object\SavedObjectScope;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
@@ -36,28 +36,29 @@ use OCP\AppFramework\IAppContainer;
 use OCP\Collaboration\Reference\IReferenceManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Both caches are cleared after a save, and a failing one is logged without stopping the other.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectCacheInvalidator
- * @uses \OCA\OpenRegister\Service\Object\ReferencePreviewInvalidation
- * @uses \OCA\OpenRegister\Service\Object\SavedObjectScope
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectCacheInvalidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferencePreviewInvalidation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SavedObjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectCacheInvalidatorTest extends TestCase {
 
 	private const UUID = '0b7c2f1e-4d3a-4b5c-9e8f-1a2b3c4d5e6f';

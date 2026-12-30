@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden record of the entity EntityRelationMapper builds from a raw row for insertBatch().
+ * Golden record of the entity EntityRelationRows builds from a raw row for EntityRelationMapper::insertBatch().
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -15,24 +15,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
-use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\EntityRelationMapper;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IDBConnection;
-use OCP\IUserSession;
+use OCA\OpenRegister\Db\EntityRelationRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 class EntityRelationBuildGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/entity-relation-build-golden.json';
 
@@ -62,15 +58,8 @@ class EntityRelationBuildGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testBuildMatchesGolden(array $row): void {
-		$mapper = new EntityRelationMapper(
-			db: $this->createMock(IDBConnection::class),
-			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
-			userSession: $this->createMock(IUserSession::class),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
-			logger: $this->createMock(LoggerInterface::class)
-		);
 		$before = new DateTime();
-		$relation = (new \ReflectionMethod($mapper, 'buildRelationFromRow'))->invoke($mapper, $row);
+		$relation = (new EntityRelationRows())->fromInsertRow(row: $row);
 
 		$data = $relation->jsonSerialize();
 		$createdAt = $relation->getCreatedAt();

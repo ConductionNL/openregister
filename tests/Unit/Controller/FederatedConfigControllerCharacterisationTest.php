@@ -25,8 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Service\Config\BrokerIdentity;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
+use OCA\OpenRegister\Service\Config\GitHubReadAccess;
 use OCA\OpenRegister\Service\Config\FederatedConfigServiceInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederatedConfigControllerFactory;
 use OCP\IConfig;
@@ -34,6 +36,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -43,14 +47,14 @@ use UnexpectedValueException;
 
 /**
  * Every branch of install, publish, discover and fetch.
- *
- * @covers \OCA\OpenRegister\Controller\FederatedConfigController
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\ConfigPublishRequest
- * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
- * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FederatedConfigController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConfigPublishRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubReadAccess::class)]
 class FederatedConfigControllerCharacterisationTest extends TestCase {
 
 	/**
@@ -522,7 +526,7 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->config->expects($this->never())->method('getUserValue');
 		$this->params = ['topic' => ' t ', 'repo' => ' o/r ', 'path' => ' b.json '];
-		$this->service->expects($this->once())->method('discover')->with('t', null)->willReturn([]);
+		$this->service->expects($this->once())->method('discover')->with('t', new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of()))->willReturn([]);
 		$this->service->expects($this->once())->method('fetchBundle')->with('o/r', 'b.json', null)->willReturn(['k' => 'v']);
 
 		$controller = $this->controller();
@@ -543,7 +547,7 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 			->with('bob', 'openregister', 'pref_federated-config-credential', '')
 			->willReturn('cred-9');
 		$this->params = ['topic' => 't', 'repo' => 'o/r', 'path' => 'b.json'];
-		$this->service->expects($this->once())->method('discover')->with('t', 'cred-9')->willReturn([]);
+		$this->service->expects($this->once())->method('discover')->with('t', new GitHubReadAccess(credentialId: 'cred-9', identity: BrokerIdentity::of()))->willReturn([]);
 		$this->service->expects($this->once())->method('fetchBundle')->with('o/r', 'b.json', 'cred-9')->willReturn([]);
 
 		$controller = $this->controller();
@@ -561,7 +565,7 @@ class FederatedConfigControllerCharacterisationTest extends TestCase {
 		$this->signIn('bob');
 		$this->config->method('getUserValue')->willReturn('');
 		$this->params = ['topic' => 't', 'repo' => 'o/r', 'path' => 'b.json'];
-		$this->service->expects($this->once())->method('discover')->with('t', null)->willReturn([]);
+		$this->service->expects($this->once())->method('discover')->with('t', new GitHubReadAccess(credentialId: null, identity: BrokerIdentity::of()))->willReturn([]);
 		$this->service->expects($this->once())->method('fetchBundle')->with('o/r', 'b.json', null)->willReturn([]);
 
 		$controller = $this->controller();

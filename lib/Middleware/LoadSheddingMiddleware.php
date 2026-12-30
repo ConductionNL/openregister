@@ -32,8 +32,8 @@ namespace OCA\OpenRegister\Middleware;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
-use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemStatement;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement;
 use OCA\OpenRegister\Service\Resilience\DatabasePressureMeter;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCP\AppFramework\Controller;
@@ -187,7 +187,23 @@ class LoadSheddingMiddleware extends Middleware {
 
 		$this->logger->info(sprintf('[LoadSheddingMiddleware] refused: %s breaker open, retry after %d seconds', $dependency, $retryAfter));
 
-		$problem = $this->problems->build(
+		$problem  = $this->problemFor(dependency: $dependency, retryAfter: $retryAfter);
+		$response = new JSONResponse(data: $problem, statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
+		$response->addHeader('Retry-After', (string) $retryAfter);
+		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE);
+		return $response;
+	}//end refusal()
+
+	/**
+	 * The problem details body that names the unavailable dependency.
+	 *
+	 * @param string $dependency The dependency whose breaker is open.
+	 * @param int    $retryAfter Seconds until the breaker may close.
+	 *
+	 * @return array<string, mixed> The problem body.
+	 */
+	private function problemFor(string $dependency, int $retryAfter): array {
+		return $this->problems->build(
 			new ProblemStatement(
 				status: Http::STATUS_SERVICE_UNAVAILABLE,
 				title: 'Dependency unavailable',
@@ -195,12 +211,7 @@ class LoadSheddingMiddleware extends Middleware {
 				extensions: ['dependency' => $dependency]
 			)
 		);
-
-		$response = new JSONResponse(data: $problem, statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
-		$response->addHeader('Retry-After', (string) $retryAfter);
-		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE);
-		return $response;
-	}//end refusal()
+	}//end problemFor()
 
 	/**
 	 * The human sentence for a refused dependency class.

@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Runs the post-schema steps of the search extension migrations that a fresh install skips.
  *
- * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
  */
 class PrepareSearchExtensions implements IRepairStep {
 
@@ -51,7 +51,7 @@ class PrepareSearchExtensions implements IRepairStep {
 	 * @param Version1Date20260901000000 $trigrams The step creating `pg_trgm`.
 	 * @param Version1Date20261113140300 $folding  The step creating `unaccent` and `openregister_fold()`.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function __construct(
 		private readonly Version1Date20260901000000 $trigrams,
@@ -64,7 +64,7 @@ class PrepareSearchExtensions implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -78,7 +78,7 @@ class PrepareSearchExtensions implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

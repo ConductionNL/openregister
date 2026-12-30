@@ -1,0 +1,14 @@
+{
+  "change": "photos-exif-cache",
+  "tracking_issue": 17992,
+  "feature_branch": "feature/17992/photos-exif",
+  "tasks": [
+    {"id": 1, "title": "ExifGpsStripper"},
+    {"id": 2, "title": "openregister_photo_exif migration"},
+    {"id": 3, "title": "PhotoExifCache"},
+    {"id": 4, "title": "EXIF endpoint"},
+    {"id": 5, "title": "photos.stripGps setting"},
+    {"id": 6, "title": "Scenario links"},
+    {"id": 7, "title": "nextcloud-vue lightbox follow-up"}
+  ]
+}

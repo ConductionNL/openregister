@@ -37,31 +37,27 @@ use OCA\OpenRegister\Service\TimeEntryCaptureService;
 use OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 
-/**
- * @covers \OCA\OpenRegister\Controller\TimeTrackerLinksController
- * @uses \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint
- * @uses \OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SyncRecord
- * @uses \OCA\OpenRegister\Db\TimeTrackerLink
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\CapturedTime
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait
- * @uses \OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateRequest
- */
+#[CoversClass(\OCA\OpenRegister\Controller\TimeTrackerLinksController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedSourceResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CapturedTime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateRequest::class)]
 class TimeTrackerLinksControllerCaptureTimeTest extends LinkedSourceGoldenTestCase {
 
 	private TimeTrackerLinkServiceInterface&MockObject $service;

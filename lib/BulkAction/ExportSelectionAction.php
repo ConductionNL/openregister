@@ -34,19 +34,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BulkAction;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
-use OCA\OpenRegister\Service\Export\ProfileProjection;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCP\Files\IRootFolder;
 use Throwable;
 
 /**
  * Export a selection or a filtered set into one CSV file per job.
  *
- * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 class ExportSelectionAction implements SelectionExportActionInterface {
 
@@ -77,7 +75,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * Wire the collaborators.
 	 *
 	 * @param ExportProfileWriterInterface $writer       Projection and CSV lines.
-	 * @param ExportRightService           $rightService The export verb.
+	 * @param ExportRightServiceInterface           $rightService The export verb.
 	 * @param SchemaMapperInterface        $schemaMapper Schema lookups for the columns.
 	 * @param IRootFolder                  $rootFolder   The actor's Files folder.
 	 *
@@ -85,7 +83,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 */
 	public function __construct(
 		private readonly ExportProfileWriterInterface $writer,
-		private readonly ExportRightService $rightService,
+		private readonly ExportRightServiceInterface $rightService,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IRootFolder $rootFolder,
 	) {
@@ -96,7 +94,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return string The action id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -108,7 +106,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -120,7 +118,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -132,7 +130,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function requiresJustification(): bool {
@@ -144,7 +142,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return array<int, string> No guards.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function getGuards(): array {
@@ -160,7 +158,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @throws InvalidArgumentException When no usable file name is given.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
@@ -177,7 +175,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function apply(BulkStep $step): BulkActionResult {
@@ -192,49 +190,78 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return BulkActionResult::failed($e->getMessage());
 		}
 
-		return $this->exportAs(step: $step, file: new ExportSelectionFile(rootFolder: $this->rootFolder, actor: $actor), filename: $filename);
+		$file = new ExportSelectionFile(rootFolder: $this->rootFolder, actor: $actor);
+
+		return $this->exportAs(step: $step, target: new ExportSelectionTarget(file: $file, filename: $filename));
 	}//end apply()
 
 	/**
 	 * Write the row as this actor into the checked file, or say why it was not written.
 	 *
-	 * @param BulkStep            $step     The member, rehearsal or commit.
-	 * @param ExportSelectionFile $file     The actor's export file.
-	 * @param string              $filename The job's file, with its extension.
+	 * @param BulkStep              $step   The member, rehearsal or commit.
+	 * @param ExportSelectionTarget $target The actor's export file and the job's file name.
 	 *
 	 * @return BulkActionResult What happened, or what would happen.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 */
-	private function exportAs(BulkStep $step, ExportSelectionFile $file, string $filename): BulkActionResult {
+	private function exportAs(BulkStep $step, ExportSelectionTarget $target): BulkActionResult {
 		$schema  = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $file->owner(), object: $step->object);
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $target->owner(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}
 
-		$profile = $this->profileFor(schema: $schema, filename: $filename);
-		$line = $this->writer->csvLineFor(
-			projection: new ProfileProjection(profile: $profile, schema: $schema),
-			object: $step->object
-		);
+		$projection = $target->projectionFor(schema: $schema);
+		$line       = $this->writer->csvLineFor(projection: $projection, object: $step->object);
+		if ($line === '' || $step->commit === false) {
+			return $this->unwritten(line: $line, filename: $target->filename);
+		}
+
+		return $this->written(filename: $target->filename, write: fn () => $target
+			->writeRow(opening: $this->writer->csvOpeningFor(profile: $projection->profile), line: $line));
+	}//end exportAs()
+
+	/**
+	 * The outcome for a row that is not written: an empty row is skipped, a rehearsal says where it would go.
+	 *
+	 * @param string $line     The CSV line, empty when the record has no fields to export.
+	 * @param string $filename The job's file, with its extension.
+	 *
+	 * @return BulkActionResult Skipped for an empty row, else applied as a rehearsal.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
+	 *     constructors are its only constructor.
+	 */
+	private function unwritten(string $line, string $filename): BulkActionResult {
 		if ($line === '') {
 			return BulkActionResult::skipped('The record has no fields to export.');
 		}
 
-		if ($step->commit === false) {
-			return BulkActionResult::applied('Would be written to ' . self::FOLDER . '/' . $filename);
-		}
+		return BulkActionResult::applied('Would be written to ' . self::FOLDER . '/' . $filename);
+	}//end unwritten()
 
+	/**
+	 * Run the write and say whether the row landed in the file.
+	 *
+	 * @param string   $filename The job's file, with its extension.
+	 * @param callable $write   Opens the file and appends the row.
+	 *
+	 * @return BulkActionResult Applied when the write went through, failed with its reason when it threw.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
+	 *     constructors are its only constructor.
+	 */
+	private function written(string $filename, callable $write): BulkActionResult {
 		try {
-			$file->open(filename: $filename, opening: $this->writer->csvOpeningFor(profile: $profile))->appendWhenUnlocked(filename: $filename, line: $line);
+			$write();
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
 		return BulkActionResult::applied('Written to ' . self::FOLDER . '/' . $filename);
-	}//end exportAs()
+	}//end written()
 
 	/**
 	 * The file name the job's parameters carry, checked.
@@ -274,26 +301,4 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return null;
 		}
 	}//end schemaFor()
-
-	/**
-	 * An unsaved profile whose columns are the uuid and the schema's properties.
-	 *
-	 * @param Schema|null $schema   The object's schema.
-	 * @param string      $filename The job's file.
-	 *
-	 * @return ExportProfile The profile, never persisted.
-	 */
-	private function profileFor(?Schema $schema, string $filename): ExportProfile {
-		$fields = ['@self.uuid'];
-		foreach (array_keys($schema?->getProperties() ?? []) as $property) {
-			$fields[] = (string)$property;
-		}
-
-		$profile = new ExportProfile();
-		$profile->setName(substr($filename, 0, -4));
-		$profile->setFields(json_encode($fields));
-		$profile->setValueMode(ExportProfile::MODE_STORED);
-
-		return $profile;
-	}//end profileFor()
 }//end class

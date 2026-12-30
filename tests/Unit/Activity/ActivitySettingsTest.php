@@ -27,17 +27,17 @@ use OCA\OpenRegister\Activity\Setting\RegisterSetting;
 use OCA\OpenRegister\Activity\Setting\SchemaSetting;
 use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each activity setting answers its identifier, name, group, priority and stream/mail defaults.
- *
- * @covers \OCA\OpenRegister\Activity\Setting\OpenRegisterActivitySetting
- * @covers \OCA\OpenRegister\Activity\Setting\ObjectSetting
- * @covers \OCA\OpenRegister\Activity\Setting\RegisterSetting
- * @covers \OCA\OpenRegister\Activity\Setting\SchemaSetting
  */
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\OpenRegisterActivitySetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\ObjectSetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\RegisterSetting::class)]
+#[CoversClass(\OCA\OpenRegister\Activity\Setting\SchemaSetting::class)]
 class ActivitySettingsTest extends TestCase {
 
 	/**

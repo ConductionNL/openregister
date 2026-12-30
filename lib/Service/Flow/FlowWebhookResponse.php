@@ -203,25 +203,51 @@ final class FlowWebhookResponse {
 			return self::failed(run: $run);
 		}
 
+		return [
+			'status'  => (int)($response['status'] ?? 200),
+			'headers' => self::headersOf(response: $response),
+			'body'    => self::bodyOf(response: $response, run: $run),
+		];
+	}//end render()
+
+	/**
+	 * The response body: the configured body expression over the run's items, or the first item's JSON.
+	 *
+	 * @param array   $response The trigger's response configuration.
+	 * @param FlowRun $run      The finished run.
+	 *
+	 * @return mixed The body.
+	 */
+	private static function bodyOf(array $response, FlowRun $run): mixed {
 		$items = array_values(array_filter(($run->getItems() ?? []), 'is_array'));
 		$jsons = array_map(static fn (array $item): array => (array)($item[FlowItems::JSON] ?? []), $items);
-		$body = ($jsons[0] ?? []);
-		if (array_key_exists('body', $response) === true) {
-			$document = (new FlowExpression())->documentFor(
-				item: ($items[0] ?? []),
-				options: new FlowExpressionDataOptions(itemCount: count($items), context: ($run->getContext() ?? []))
-			);
-			$document['items'] = $jsons;
-			$body = (new FlowExpression())->evaluate($response['body'], $document);
+		if (array_key_exists('body', $response) === false) {
+			return ($jsons[0] ?? []);
 		}
 
+		$document = (new FlowExpression())->documentFor(
+			item: ($items[0] ?? []),
+			options: new FlowExpressionDataOptions(itemCount: count($items), context: ($run->getContext() ?? []))
+		);
+		$document['items'] = $jsons;
+		return (new FlowExpression())->evaluate($response['body'], $document);
+	}//end bodyOf()
+
+	/**
+	 * The configured response headers, as strings.
+	 *
+	 * @param array $response The trigger's response configuration.
+	 *
+	 * @return array<string, string> The headers.
+	 */
+	private static function headersOf(array $response): array {
 		$headers = [];
 		foreach ((array)($response['headers'] ?? []) as $name => $value) {
 			$headers[(string)$name] = (string)$value;
 		}
 
-		return ['status' => (int)($response['status'] ?? 200), 'headers' => $headers, 'body' => $body];
-	}//end render()
+		return $headers;
+	}//end headersOf()
 
 	/**
 	 * The answer for a run that did not complete: an error status, never an empty success.

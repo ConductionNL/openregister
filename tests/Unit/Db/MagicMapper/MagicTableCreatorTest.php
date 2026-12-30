@@ -27,17 +27,17 @@ use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableDdl
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableDdl::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
 class MagicTableCreatorTest extends TestCase {
 
 	/**

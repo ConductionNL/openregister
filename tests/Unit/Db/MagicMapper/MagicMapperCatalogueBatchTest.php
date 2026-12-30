@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCP\DB\IPreparedStatement;
@@ -76,9 +77,7 @@ class MagicMapperCatalogueBatchTest extends TestCase {
 	private function resetStaticCaches(): void {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		foreach (['columnExistsCache', 'columnTypeCache'] as $name) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue(null, []);
+			MagicMapperFields::set($name, null, []);
 		}
 	}//end resetStaticCaches()
 
@@ -139,9 +138,7 @@ class MagicMapperCatalogueBatchTest extends TestCase {
 			'config' => $config,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -182,9 +179,7 @@ class MagicMapperCatalogueBatchTest extends TestCase {
 	 * @return array<string, bool>
 	 */
 	private function existsMemo(MagicMapper $mapper): array {
-		$prop = (new ReflectionClass(MagicMapper::class))->getProperty('tableExistsMemo');
-		$prop->setAccessible(true);
-		return $prop->getValue($mapper);
+		return (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 	}//end existsMemo()
 
 	public function testOneQueryAnswersColumnsAndExistenceOfEveryTable(): void {

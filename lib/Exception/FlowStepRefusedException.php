@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+ * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Raised by a flow node that refuses with details.
  *
- * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+ * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
  */
 class FlowStepRefusedException extends RuntimeException {
 
@@ -44,7 +44,7 @@ class FlowStepRefusedException extends RuntimeException {
 	 * @param array<string, mixed> $details  JSON-safe details of the refusal.
 	 * @param Throwable|null       $previous Previous exception.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function __construct(
 		string $message,
@@ -59,7 +59,7 @@ class FlowStepRefusedException extends RuntimeException {
 	 *
 	 * @return array<string, mixed> The details.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function getDetails(): array {
 		return $this->details;

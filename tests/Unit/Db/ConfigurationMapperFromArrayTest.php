@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * From-array create and update, without a database.
- *
- * @covers \OCA\OpenRegister\Db\ConfigurationMapper
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 final class ConfigurationMapperFromArrayTest extends TestCase {
 
 	/**

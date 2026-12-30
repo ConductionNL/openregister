@@ -8,6 +8,7 @@
 		size="large"
 		:noClose="saving"
 		@closing="$emit('close')">
+		<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 		<div class="conflictResolution">
 			<template v-if="conflicts.length === 0">
 				<NcEmptyContent
@@ -236,6 +237,17 @@ function disagreeing(perAttribute) {
 			attribute,
 			options: Array.from(options.values()),
 		}))
+}
+
+/**
+ * A field of an object's metadata, else the same field on the object itself.
+ *
+ * @param {object|null} object The object
+ * @param {string} field 'register' or 'schema'
+ * @return {string|number|undefined} The value
+ */
+function objectField(object, field) {
+	return object?.['@self']?.[field] ?? object?.[field]
 }
 
 /**
@@ -517,12 +529,9 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async touchResolvedObject() {
-			const register =
-				this.object?.['@self']?.register ?? this.object?.register
+			const register = objectField(this.object, 'register')
 			const schema =
-				this.object?.['@self']?.schema
-				?? this.object?.schema
-				?? this.resolveEntityType()
+				objectField(this.object, 'schema') ?? this.resolveEntityType()
 			if (register && schema) {
 				await qualityStore.touchObject({
 					register,

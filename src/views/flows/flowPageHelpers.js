@@ -1,4 +1,4 @@
-/**
+/*!
  * The template helpers the flow overview and the run page both expose, and
  * the version label they both show.
  *
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	formatDateTime,
 	formatDuration,

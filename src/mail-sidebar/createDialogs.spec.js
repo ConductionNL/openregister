@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of a client-side registry lookup.
  */
+
 import { createDialogFor, offeredCreateDialogs } from './createDialogs.js'
 
 const open = () => Promise.resolve(null)
@@ -48,5 +49,21 @@ describe('createDialogFor', () => {
 		delete window.OCA
 		expect(offeredCreateDialogs()).toEqual([])
 		expect(createDialogFor({ slug: 'dossiq' }, { slug: 'case' })).toBeNull()
+	})
+
+	it('matches by uuid, and never on an entry or a panel value that is missing', () => {
+		window.OCA = {
+			OpenRegister: {
+				mailCreateDialogs: [
+					{ register: null, schema: 'case', open },
+					{ schema: 'case', open },
+					{ register: 'r-uuid', schema: 'case', open },
+				],
+			},
+		}
+		const schema = { slug: 'case' }
+		expect(createDialogFor({ slug: null, id: undefined }, schema)).toBeNull()
+		expect(createDialogFor({ uuid: 'r-uuid' }, schema).register).toBe('r-uuid')
+		expect(createDialogFor(null, schema)).toBeNull()
 	})
 })

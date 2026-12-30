@@ -51,34 +51,38 @@ final readonly class FormSubmitter {
 	}//end __construct()
 
 	/**
-	 * This submitter for another scope and draft.
+	 * This submitter for another scope and draft, keeping its subject and owner.
 	 *
-	 * With an owner reference the draft belongs to `<ownerScope>:<ownerReference>`; without one it keeps
-	 * this submitter's owner.
-	 *
-	 * @param string      $scope          The form or journey id the key and upload tokens belong to.
-	 * @param string|null $draftId        The draft saved into or left, or null.
-	 * @param string      $ownerScope     The scope of an asserted owner.
-	 * @param string|null $ownerReference The asserted owner's reference; null asserts none.
+	 * @param string      $scope   The form or journey id the key and upload tokens belong to.
+	 * @param string|null $draftId The draft saved into or left, or null.
 	 *
 	 * @return self The rescoped submitter.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
-	public function rescoped(
-		string $scope,
-		?string $draftId,
-		string $ownerScope='',
-		?string $ownerReference=null
-	): self {
-		$owner = $this->owner;
+	public function rescoped(string $scope, ?string $draftId): self {
+		return new self(subject: $this->subject, scope: $scope, draftId: $draftId, owner: $this->owner);
+	}//end rescoped()
 
-		if ($ownerReference !== null) {
-			$owner = DraftOwner::scoped(scope: $ownerScope, reference: $ownerReference);
+	/**
+	 * This submitter with its draft owned by `<scope>:<reference>`; without a reference, this submitter unchanged.
+	 *
+	 * @param string      $scope     The scope of the asserted owner.
+	 * @param string|null $reference The asserted owner's reference; null asserts none.
+	 *
+	 * @return self The submitter with the asserted owner.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 */
+	public function ownedBy(string $scope, ?string $reference): self {
+		if ($reference === null) {
+			return $this;
 		}
 
-		return new self(subject: $this->subject, scope: $scope, draftId: $draftId, owner: $owner);
-	}//end rescoped()
+		$owner = DraftOwner::scoped(scope: $scope, reference: $reference);
+
+		return new self(subject: $this->subject, scope: $this->scope, draftId: $this->draftId, owner: $owner);
+	}//end ownedBy()
 
 	/**
 	 * The owner value a scoped owner `<scope>:<reference>` is stored under.
@@ -88,7 +92,7 @@ final readonly class FormSubmitter {
 	 *
 	 * @return string The stored owner value.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public static function scopedOwnerValue(string $scope, string $reference): string {
 		return DraftOwner::scoped(scope: $scope, reference: $reference)->value();
@@ -99,7 +103,7 @@ final readonly class FormSubmitter {
 	 *
 	 * @return string `user:<uid>`, `owner:<value>` or `anonymous`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function identity(): string {
 		if ($this->subject !== null) {

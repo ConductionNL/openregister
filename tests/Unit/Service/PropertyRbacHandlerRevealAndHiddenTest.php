@@ -26,22 +26,23 @@ use OCA\OpenRegister\Service\ProtectedPropertyRead;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses   \OCA\OpenRegister\Service\Rbac\PropertyReveal
- * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedPropertyRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PropertyReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
 final class PropertyRbacHandlerRevealAndHiddenTest extends TestCase {
 
 	/**
@@ -110,8 +111,10 @@ final class PropertyRbacHandlerRevealAndHiddenTest extends TestCase {
 		$rules   = new StateFieldRules(fields: new StateFieldLists(hidden: ['absent', 'notes']));
 		$handler = $this->handler(rules: $rules, logger: $this->createMock(LoggerInterface::class));
 
-		$stripped = (new \ReflectionMethod(PropertyRbacHandler::class, 'stripStateHiddenProperties'))
-			->invoke($handler, new Schema(), ['title' => 'a', 'notes' => 'secret']);
+		$stripped = (new \ReflectionProperty(PropertyRbacHandler::class, 'evaluation'))
+			->getValue($handler)
+			->stateHidden()
+			->stripped(new Schema(), ['title' => 'a', 'notes' => 'secret']);
 
 		$this->assertSame(['title' => 'a'], $stripped);
 	}//end testStateHiddenPropertiesAreStrippedAndAbsentOnesSkipped()

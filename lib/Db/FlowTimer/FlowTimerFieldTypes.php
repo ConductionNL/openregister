@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\FlowTimer;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a flow timer, in registration order.
  *
@@ -30,52 +32,13 @@ namespace OCA\OpenRegister\Db\FlowTimer;
 final class FlowTimerFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from flow-timer-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'title' => 'string',
-		'metadata' => 'json',
-		'subjectType' => 'string',
-		'subjectUuid' => 'string',
-		'organisation' => 'string',
-		'runUuid' => 'string',
-		'nodeId' => 'string',
-		'appId' => 'string',
-		'purpose' => 'string',
-		'legalEffect' => 'string',
-		'onExpiry' => 'string',
-		'anchorEvent' => 'string',
-		'anchorOffset' => 'integer',
-		'anchorOffsetUnit' => 'string',
-		'anchorAt' => 'datetime',
-		'budgetValue' => 'float',
-		'budgetUnit' => 'string',
-		'rollToWorkingDay' => 'string',
-		'unrolledAt' => 'datetime',
-		'rolledBy' => 'string',
-		'consumedValue' => 'float',
-		'runningSince' => 'datetime',
-		'fireAt' => 'datetime',
-		'nextRungAt' => 'datetime',
-		'calendarSlug' => 'string',
-		'ladderSlug' => 'string',
-		'escalationRules' => 'json',
-		'suspendedSince' => 'datetime',
-		'suspendReason' => 'string',
-		'suspendedTotalSeconds' => 'integer',
-		'extensionCount' => 'integer',
-		'extensionMax' => 'integer',
-		'state' => 'string',
-		'supersedesUuid' => 'string',
-		'firedAt' => 'datetime',
-		'breached' => 'boolean',
-		'cancelledAt' => 'datetime',
-		'cancelReason' => 'string',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-		'createdBy' => 'string',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/flow-timer-field-types.json');
+	}//end types()
 }//end class

@@ -21,13 +21,14 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ObjectWriteValidation
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectWriteValidation::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ObjectWriteValidationTest extends TestCase {
 
 	/**

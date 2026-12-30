@@ -24,13 +24,11 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use Closure;
 use DateTimeImmutable;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAttribution;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 
 /**
  * Remembers, per object, the notes already there, and posts the missing ones.
@@ -45,13 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
  * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-notes-and-follows/spec.md
  */
 final class ObjectNotePosting {
-
-	/**
-	 * Notes read per page when the existing notes are listed.
-	 *
-	 * @var integer
-	 */
-	private const PAGE = 100;
 
 	/**
 	 * The mode of a run that writes its notes.
@@ -89,6 +80,13 @@ final class ObjectNotePosting {
 	private readonly ObjectNoteById $byId;
 
 	/**
+	 * Reads the notes an object already has.
+	 *
+	 * @var ObjectNotePresenceReader
+	 */
+	private readonly ObjectNotePresenceReader $reader;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NoteServiceInterface $notes Lists the notes an object has and writes new ones.
@@ -100,6 +98,7 @@ final class ObjectNotePosting {
 	) {
 		$this->retirement = new ObjectNoteRetirement(notes: $notes, simulate: $mode === self::SIMULATE);
 		$this->byId       = new ObjectNoteById();
+		$this->reader     = new ObjectNotePresenceReader(notes: $notes, retirement: $this->retirement);
 	}//end __construct()
 
 	/**
@@ -419,45 +418,8 @@ final class ObjectNotePosting {
 			return $this->present[$uuid];
 		}
 
-		$present = ['ids' => [], 'messages' => [], 'unlinked' => [], 'texts' => []];
-		$offset  = 0;
-		do {
-			$query = new ObjectNotesQuery(objectUuid: $uuid, page: new ListQuery(limit: self::PAGE, offset: $offset));
-			$page  = array_values($this->notes->listNotes(query: $query));
-			foreach ($page as $existing) {
-				$present = $this->recorded(present: $present, existing: $existing);
-			}
+		$this->present[$uuid] = $this->reader->read(uuid: $uuid);
 
-			$offset += self::PAGE;
-			$full    = (count($page) === self::PAGE);
-		} while ($full === true);
-
-		$this->present[$uuid] = $present;
-
-		return $present;
+		return $this->present[$uuid];
 	}//end presentOn()
-
-	/**
-	 * What is there, with one more existing note counted: its text, and its source id or, for a
-	 * note without one, its id and text for adoption.
-	 *
-	 * @param array<string, array<array-key, mixed>> $present  What is there so far: ids, messages, unlinked and texts.
-	 * @param array<string, mixed>                  $existing The existing note.
-	 *
-	 * @return array{ids: array<string, int>, messages: array<string, int>, unlinked: array<int, string>, texts: array<int, string>} What is there.
-	 */
-	private function recorded(array $present, array $existing): array {
-		$message = (string)($existing['message'] ?? '');
-		$present['messages'][$message] = (($present['messages'][$message] ?? 0) + 1);
-		$present['texts'][(int) ($existing['id'] ?? 0)] = $message;
-		if (is_string($existing['externalId'] ?? null) === true) {
-			$present['ids'][$existing['externalId']] = (int)($existing['id'] ?? 0);
-			$this->retirement->remember(existing: $existing);
-			return $present;
-		}
-
-		$present['unlinked'][(int) ($existing['id'] ?? 0)] = $message;
-
-		return $present;
-	}//end recorded()
 }//end class

@@ -17,6 +17,8 @@ use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -25,11 +27,10 @@ use Psr\Log\LoggerInterface;
  * #14260: every lock refusal carries its HTTP status, whatever the lock
  * holder's name says. A holder called "required" used to turn a 423 rename
  * refusal into a 400, because the controller read the status off the message.
- *
- * @covers \OCA\OpenRegister\Service\File\FileLockHandler
- * @covers \OCA\OpenRegister\Exception\FileActionRefusedException
- * @uses   \OCA\OpenRegister\Service\File\FileSession
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileLockHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
 class FileLockHandlerRefusalStatusTest extends TestCase {
 
 	private const KEY = 'openregister:file-lock:5';

@@ -1,4 +1,4 @@
-/**
+/*!
  * Register @conduction/nextcloud-vue's own translation catalogue.
  *
  * The library translates every label it draws under its own `nextcloud-vue`
@@ -16,6 +16,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 // Imported from its own module, not the package barrel: the barrel keeps every
 // component it re-exports (the package marks `.vue` modules as side effects),
 // and this file is part of the script Nextcloud loads on every page.

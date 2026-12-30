@@ -40,32 +40,32 @@ use OCA\OpenRegister\Notifications\Db\WatcherMapper;
 use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Search\Db\View;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\Application
- * @covers \OCA\OpenRegister\Db\CaseItem
- * @covers \OCA\OpenRegister\Db\CaseItemMapper
- * @covers \OCA\OpenRegister\Db\Configuration
- * @covers \OCA\OpenRegister\Db\ContentReport
- * @covers \OCA\OpenRegister\Db\EndpointLogMapper
- * @covers \OCA\OpenRegister\Db\ObjectReadStateMapper
- * @covers \OCA\OpenRegister\Db\Organisation
- * @covers \OCA\OpenRegister\Db\ProcessingPurpose
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @covers \OCA\OpenRegister\Notifications\Db\WatcherMapper
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper
- * @covers \OCA\OpenRegister\Search\Db\View
- * @uses   \OCA\OpenRegister\Db\EndpointLog
- * @uses   \OCA\OpenRegister\Db\WebhookLog
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\Application::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ContentReport::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\WatcherMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SharedDbMethodsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

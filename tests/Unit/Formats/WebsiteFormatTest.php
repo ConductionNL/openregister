@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\WebsiteFormat;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,10 +35,9 @@ use PHPUnit\Framework\TestCase;
  * app-local forks disagreed on is pinned: `www.nl`, `http://.nl` and a hyphen-only
  * label are refused, as the form clients refuse them.
  *
- * @covers \OCA\OpenRegister\Formats\WebsiteFormat
- *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
+#[CoversClass(\OCA\OpenRegister\Formats\WebsiteFormat::class)]
 class WebsiteFormatTest extends TestCase {
 
 	/**

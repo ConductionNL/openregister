@@ -165,10 +165,20 @@
     {
       "id": "objectDetail",
       "route": "/objects/:register/:schema/:id",
-      "type": "custom",
+      "type": "detail",
       "title": "Object",
-      "component": "ObjectsIndex",
-      "_note": "Reuses ObjectsIndex with a {register,schema,id} param-watch that primes objectStore for the deep-link; forcing the built-in detail renderer would change this behaviour."
+      "config": {
+        "register": "@route.register",
+        "schema": "@route.schema",
+        "sidebar": true,
+        "bodyWidgets": [
+          {
+            "id": "flow-runs",
+            "type": "object-flow-runs",
+            "placement": "end"
+          }
+        ]
+      }
     },
     {
       "id": "tables",

@@ -101,31 +101,51 @@ class BagLoadCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$source = trim((string) ($input->getOption('source') ?? ''));
-		if ($source === '') {
-			$source = $this->appConfig->getValueString('openregister', self::CONFIG_URL, '');
-		}
-
 		try {
-			$counts = $this->container->get(BagBulkLoader::class)->loadFrom(source: $source);
+			$counts = $this->container->get(BagBulkLoader::class)->loadFrom(source: $this->source(input: $input));
 		} catch (InvalidArgumentException $e) {
 			$output->writeln('<error>' . $e->getMessage() . '</error>');
 
 			return 1;
 		}
 
-		$output->writeln(
-			sprintf(
-				'Created %d, updated %d, withdrawn %d, unchanged %d, invalid %d, failed %d.',
-				$counts['created'],
-				$counts['updated'],
-				$counts['withdrawn'],
-				$counts['unchanged'],
-				$counts['invalid'],
-				$counts['failed']
-			)
-		);
+		$output->writeln(self::summary(counts: $counts));
 
 		return 0;
 	}//end execute()
+
+	/**
+	 * The extract to load: the --source option, else the configured URL.
+	 *
+	 * @param InputInterface $input The command input.
+	 *
+	 * @return string The source, possibly empty.
+	 */
+	private function source(InputInterface $input): string {
+		$source = trim((string) ($input->getOption('source') ?? ''));
+		if ($source === '') {
+			return $this->appConfig->getValueString('openregister', self::CONFIG_URL, '');
+		}
+
+		return $source;
+	}//end source()
+
+	/**
+	 * The one-line summary of a load.
+	 *
+	 * @param array<string, int> $counts The loader's counts.
+	 *
+	 * @return string
+	 */
+	private static function summary(array $counts): string {
+		return sprintf(
+			'Created %d, updated %d, withdrawn %d, unchanged %d, invalid %d, failed %d.',
+			$counts['created'],
+			$counts['updated'],
+			$counts['withdrawn'],
+			$counts['unchanged'],
+			$counts['invalid'],
+			$counts['failed']
+		);
+	}//end summary()
 }//end class

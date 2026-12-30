@@ -31,25 +31,6 @@ use DateTime;
  */
 interface JobRunCountsInterface {
 	/**
-	 * How many runs match, under the same narrowing.
-	 *
-	 * @param string|null   $jobClass Narrow to one job class.
-	 * @param string|null   $outcome  Narrow to one JobRun OUTCOME_ constant.
-	 * @param DateTime|null $since    Only runs started at or after this moment.
-	 * @param DateTime|null $until    Only runs started at or before this moment.
-	 *
-	 * @return int The number of matching rows.
-	 *
-	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
-	 */
-	public function countRecent(
-		?string $jobClass = null,
-		?string $outcome = null,
-		?DateTime $since = null,
-		?DateTime $until = null,
-	): int;
-
-	/**
 	 * How many runs match a narrowing.
 	 *
 	 * @param JobRunFilter $filter The job, outcome and period to narrow to.

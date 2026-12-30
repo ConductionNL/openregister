@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunLimits;
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
@@ -36,7 +37,7 @@ use OCA\OpenRegister\Service\Flow\FlowStepReport;
 /**
  * Sends a code step's items to the runner and reads the output items back.
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 class CodeStepRun {
 
@@ -87,9 +88,11 @@ class CodeStepRun {
 			source: (string)($config['source'] ?? ''),
 			mode: (string)($config['mode'] ?? 'perItem'),
 			items: $inputs,
-			timeoutMs: (int)($config['timeoutMs'] ?? CodeNode::DEFAULT_TIMEOUT_MS),
-			memoryMb: (int)($config['memoryMb'] ?? CodeNode::DEFAULT_MEMORY_MB),
-			egress: $this->egress
+			limits: new CodeRunLimits(
+				timeoutMs: (int)($config['timeoutMs'] ?? CodeNode::DEFAULT_TIMEOUT_MS),
+				memoryMb: (int)($config['memoryMb'] ?? CodeNode::DEFAULT_MEMORY_MB),
+				egress: $this->egress
+			)
 		);
 	}//end runOf()
 
@@ -203,7 +206,7 @@ class CodeStepRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	private static function reportLogs(?FlowStepReport $report, array $logs): void {
 		foreach ($logs as $line) {

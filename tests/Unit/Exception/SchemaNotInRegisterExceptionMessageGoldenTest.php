@@ -21,13 +21,13 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden messages and accessors of SchemaNotInRegisterException.
- *
- * @covers \OCA\OpenRegister\Exception\SchemaNotInRegisterException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\SchemaNotInRegisterException::class)]
 final class SchemaNotInRegisterExceptionMessageGoldenTest extends TestCase {
 
 	/**

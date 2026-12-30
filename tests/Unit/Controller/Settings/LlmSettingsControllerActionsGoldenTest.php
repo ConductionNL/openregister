@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\LlmSettingsControllerFactory;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -47,15 +49,14 @@ use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
  * service, chat service and connection reporter, plus the response status and
  * data, and compares the recording with fixtures/llm-actions-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Settings\LlmSettingsController
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsDomain
- * @uses \OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Settings\LlmSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LlmSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatProbe::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LlmSettingsControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/llm-actions-golden.json';
 

@@ -28,24 +28,20 @@ use OCA\OpenRegister\Event\MatrixRowsRequestedEvent;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps
- * @covers \OCA\OpenRegister\Event\MatrixRowsRequestedEvent
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Service\Rbac\AppRowsRun
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixShape
- * @uses \OCA\OpenRegister\Service\Rbac\MatrixRowRun
- * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses   \OCA\OpenRegister\Service\Rbac\AppRowsRun
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixShape
- * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps::class)]
+#[CoversClass(\OCA\OpenRegister\Event\MatrixRowsRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AppRowsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowRun::class)]
 class MatrixRowsFromAppsTest extends TestCase {
 
 	private const MATRIX = ['field' => 'assignedGroup', 'rowsFrom' => 'dossiq.case-type-rights'];

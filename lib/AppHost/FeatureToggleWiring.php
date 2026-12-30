@@ -65,6 +65,6 @@ final class FeatureToggleWiring {
 			}
 		);
 		// The manifest endpoint reads the same shared reader through the contract (ADR-013).
-		(new DirectServiceAliases())->alias(context: $context, alias: FeatureTogglesInterface::class, target: FeatureToggleService::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [FeatureTogglesInterface::class => FeatureToggleService::class]);
 	}//end register()
 }//end class

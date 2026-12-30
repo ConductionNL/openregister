@@ -1,4 +1,4 @@
-/**
+/*!
  * The date and time of a list cell.
  *
  * @spec exclude Client-side display helper for list views.
