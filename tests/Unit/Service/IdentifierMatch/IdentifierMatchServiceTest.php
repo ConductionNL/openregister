@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;

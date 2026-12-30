@@ -5,7 +5,7 @@
     "OCA\\OpenRegister\\Service\\AuthenticationTokenFetcherInterface": "OCA\\OpenRegister\\Service\\AuthenticationService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AppDeepLinksInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
     "OCA\\OpenRegister\\Service\\DeepLinkRegistryServiceInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
-    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeepLinkResolverInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface": "OCA\\OpenRegister\\Service\\DeepLinkRegistryService",
     "OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatterInterface": "OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatter",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\ConnectionStatusReporterInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporter",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ConnectionStatusReportInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporter",
