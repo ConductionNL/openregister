@@ -2158,6 +2158,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T00:17:42Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:42:39Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:28:29Z rc-3 end reviews: openregister#19623 FIXED (main merged), stackiq#3653 APPROVE, humaniq#2117 FIXED, openregister#21185 APPROVE, #19693 FIXED, #21915 APPROVE, #21754 APPROVE, #19570 FIXED
+- 2026-12-30T01:28:29Z rc-3 run-end 47m reason:other: review ladder worked until the queue held only PRs claimed by siblings; no story built stories:none
 - 2026-12-30T00:51:02Z rc-7 end ConductionNL/thematiq#3742 merged main into own PR #4011 (conflict with #4097 resolved, button padding kept out of the nldesign layer), needs re-review
 - 2026-12-30T00:51:02Z rc-7 end ConductionNL/integriq#5160 slices up: #5908 MatchRule, #5910 PdokQuery, #5911 AdoptCaseJiraIds+AdoptCaseGitHubIds; integriq#5897 was closed before my conflict fix landed; promo integriq#5654 passes promo-check but checks still queued, unclaimed
 - 2026-12-30T00:51:02Z rc-7 run-end 40m reason:other: 45-minute budget nearly used, last item (promotion review) waits for its checks stories:ConductionNL/thematiq#3742,ConductionNL/integriq#5160
