@@ -1529,3 +1529,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T11:58:13Z cb-1 run-end 36m reason:other: review queue empty, own report-engine PR waits on CI, no further slice started stories:ConductionNL/launchpad#4749
 2026-12-30T12:12:23Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:24:50Z cb-3 run-end 36m reason:other: nothing left in the review queue; slices of integriq#5608 (PRs 5964, 5966, 5967, 5968, 5969, plus StUFXMLBuilder) and dossiq#11046 for launchpad#4749 stories:ConductionNL/launchpad#4749,ConductionNL/integriq#5608
