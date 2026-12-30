@@ -61,7 +61,7 @@ class FlowCalendarIndexListener implements IEventListener {
 	 *
 	 * @listener-placement inline — one indexed lookup and at most one row write per calendar trigger on the schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
