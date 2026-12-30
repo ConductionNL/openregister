@@ -1875,3 +1875,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T22:11:05Z jc-2 run-end 38m reason:other: ladder worked to the time limit; one review post refused by the safety check (openregister#20105, unclaimed) stories:ConductionNL/thematiq#3757
 2026-12-30T22:15:20Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:25:41Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:33:07Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:13:12Z jc-2 end ConductionNL/thematiq#3757 slices custom-css-overrides, per-app-theming, email-theming, theming-sync (PRs 4385, 4386, 4390, 4395); reviews: openregister 22778 22674-20674 22785 22807 (approved), 22784 17981 (fixed), humaniq 2204 (approved)
+2026-12-30T23:13:12Z jc-2 run-end 40m reason:other: auto mode refused the review post on humaniq#2205 (unclaimed); remaining time spent after it stories:ConductionNL/thematiq#3757
