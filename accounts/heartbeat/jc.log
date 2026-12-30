@@ -1877,3 +1877,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T22:11:05Z jc-2 run-end 38m reason:other: ladder worked to the time limit; one review post refused by the safety check (openregister#20105, unclaimed) stories:ConductionNL/thematiq#3757
 2026-12-30T22:15:20Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:25:41Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:44:29Z jc-1 run-end 40m reason:other: reviews integriq#6029 and #6031 approved; openregister#22205 follow-up branch pushed; thematiq#3757 slice PR #4381 opened stories:ConductionNL/openregister#22205,ConductionNL/thematiq#3757
+2026-12-30T22:46:51Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T22:47:29Z jc-7 end ConductionNL/openregister#16959 five unit-size slices as PRs; 19377 slice #22769; 22205 test #22780; reviews hermiq#3164 humaniq#2202 openregister#22756
+- 2026-12-30T22:47:29Z jc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#16959,ConductionNL/openregister#19377,ConductionNL/openregister#22205,ConductionNL/openregister#22702
