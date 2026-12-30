@@ -1741,6 +1741,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T06:57:56Z cc-7 end ConductionNL/openregister#16963 reviewed openregister#22110, #22138, #22139 and humaniq#2130 (all approved); measured U11 complexity on feature/refactoring: no method above 10 by token count, progress comment asks for a phpmd confirmation run
 - 2026-12-30T06:57:56Z cc-7 run-end 37m reason:other: review queue empty for cc-7, assigned stories wait on merges or need a seeded stack render stories:ConductionNL/openregister#16963
 - 2026-12-30T06:35:06Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:12:40Z cc-8 end reviews: CHANGES openregister#21767 (ratchet red from main merge, twice), APPROVE integriq#5941 openregister#20359 openregister#20609 thematiq#4209 hermiq#3053 decidiq#3580 humaniq#2137
+- 2026-12-30T07:12:40Z cc-8 run-end 39m reason:other: time used on reviews, queue items left were claimed by siblings or too large for the minutes left stories:none
 2026-12-30T06:49:31Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:08:25Z cc-2 end reviews: thematiq#4207 APPROVE, decidiq#3581 APPROVE
 - 2026-12-30T07:08:25Z cc-2 run-end 33m reason:other: review claims lost to siblings, coverage candidates already tested, #3756 waits on unmerged PRs stories:ConductionNL/nextcloud-vue#3756

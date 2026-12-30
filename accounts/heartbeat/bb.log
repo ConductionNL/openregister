@@ -2496,6 +2496,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:38:09Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:38:06Z bb-4 end ConductionNL/keepiq#3040 reviewed the three PR-less commits, fixed two phpmd reds (795f0d9), FIXED posted; approved openregister#22124, launchpad#5252, versioniq#1546; resolved the phpmd.xml conflict on openregister#22130 (FIXED)
 - 2026-12-30T06:38:06Z bb-4 run-end 36m reason:other: review queue emptied for what other workers had not claimed; no free buildable story fit the time left (the one assigned story needs a reference-stack profile) stories:ConductionNL/keepiq#3040,ConductionNL/openregister#22124,ConductionNL/launchpad#5252,ConductionNL/openregister#22130,ConductionNL/versioniq#1546
+2026-12-30T07:15:26Z bb-12 end ConductionNL/humaniq#1748 PR humaniq#2132 (14 state-object tests); coverage slices shillinq#5070, portaliq#5940, #5941, integriq#5943, #5944; approved decidiq#3577; first 20 minutes on git only while the REST quota was spent
+- 2026-12-30T07:15:26Z bb-12 run-end 39m reason:other: 45-minute window used, the next queued review was held by another worker stories:ConductionNL/humaniq#1748,ConductionNL/shillinq#4222,ConductionNL/portaliq#5083,ConductionNL/portaliq#5084,ConductionNL/integriq#5159,ConductionNL/integriq#5160
+2026-12-30T07:11:20Z bb-7 end ConductionNL/humaniq#1748 eight coverage slices (PRs 2131, 2133-2137, 2139, 2140); hotfix humaniq#2138 fixes 8 unit tests erroring on main; nextcloud-vue#3713 (blocks learniq#3997) brought up to date with development, approval kept
+- 2026-12-30T07:11:20Z bb-7 run-end 43m reason:other: 45-minute window used; REST limit hit at 06:38 so slices were built by git and opened at 06:58 stories:ConductionNL/humaniq#1748,ConductionNL/nextcloud-vue#3710,ConductionNL/learniq#3997
 2026-12-30T06:41:32Z bb-13 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:43:19Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2506,6 +2510,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T06:51:16Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:58:01Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:10:09Z bb-3 end ConductionNL/shillinq#4699 fixed maintainability gate on PR 4933 (head 4cf5c694), duplicate parallel push by bb-1 superseded
+- 2026-12-30T07:10:09Z bb-3 run-end 25m reason:other: ran out of time budget after fixing one red PR; review queue empty stories:ConductionNL/shillinq#4699
 2026-12-30T07:07:52Z bb-13 end ConductionNL/versioniq#1207 slice PR #1549 (six value-object classes tested); REST quota empty until 06:58, then reviews all claimed by siblings
 - 2026-12-30T07:07:52Z bb-13 run-end 34m reason:other: bb REST limit blocked 16 min, review claims lost to siblings, no further buildable slice stories:ConductionNL/versioniq#1207
 - 2026-12-30T07:03:07Z bb-16 run-end 0m reason:other: temporary worker past its end stories:
+2026-12-30T07:19:02Z bb-8 end ConductionNL/.github#1335 manifest carries detail and form pages; both example applications finished on proto/integration (a13fd78): detail, form, related rows, charts, open-cases stat, Home on the start page; live import on NC35 and re-export in examples/, screenshots; schema page-slug hyphen defect fixed; scoped vendor build works in the sandbox; review queue items all taken or already reviewed, promo note on openregister#19871
+- 2026-12-30T07:19:02Z bb-8 run-end 42m reason:other: story slice done and progress posted; review queue taken by siblings, openregister#19871 promo checks still running at run end stories:ConductionNL/.github#1335,ConductionNL/openregister#19871
+2026-12-30T07:18:58Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
