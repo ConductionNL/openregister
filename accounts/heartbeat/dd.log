@@ -2876,3 +2876,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-29T23:48:51Z dd-1 end ConductionNL/.github#1335 proto/integration at fdfeb812 with 3479, 3465 and 3466; upgrade from dev.19 checked on a fresh instance; claim kept
 - 2026-12-29T23:48:51Z dd-1 run-end 36m reason:other: the remaining 3466 route twins and the example applications are next-run work on the same story; this run's earlier run-end line is superseded stories:ConductionNL/.github#1335
 - 2026-12-29T23:56:19Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:33:45Z dd-7 end ConductionNL/openregister#21505 PR #21895 fixes the data-provider docblock; ComponentDependencyRules edges left; reviewed #21884 (approve)
+- 2026-12-30T00:33:45Z dd-7 run-end 47m reason:story-done-next-taken stories:ConductionNL/openregister#21505
