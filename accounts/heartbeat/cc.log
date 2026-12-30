@@ -1657,3 +1657,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:54:02Z cc-7 end ConductionNL/nextcloud-vue#3771 tabRoutes tested, routes, renderer and v2 schema pushed (head 39738ed); reviewed 10 PRs (2 FIXED)
 - 2026-12-30T03:54:02Z cc-7 run-end 32m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3771,ConductionNL/integriq#5926,ConductionNL/openregister#22017,ConductionNL/learniq#4265,ConductionNL/openregister#22025,ConductionNL/openregister#22023,ConductionNL/shillinq#5063,ConductionNL/shillinq#4927,ConductionNL/openregister#22031,ConductionNL/stackiq#3680,ConductionNL/openregister#21994,ConductionNL/opencatalogi#4169
+2026-12-30T03:57:38Z cc-7 end ConductionNL/nextcloud-vue#3771 also bleed tab and the tab-side dirty guard (head 5bac1b9); claim kept
+- 2026-12-30T03:57:38Z cc-7 run-end 35m reason:other: continued after the earlier run-end line, which was written too early; story continues next run stories:ConductionNL/nextcloud-vue#3771

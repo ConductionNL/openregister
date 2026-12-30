@@ -1452,3 +1452,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T03:49:30Z jc-8 run-end 39m reason:other: promotion fixes done, next queue items too large or taken for the minutes left stories:ConductionNL/stackiq#3676
 - 2026-12-30T03:46:10Z jc-4 start
   pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:56:25Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
