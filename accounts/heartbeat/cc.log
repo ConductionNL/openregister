@@ -2061,7 +2061,19 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T20:03:18Z cc-2 run-end 25m reason:other: auto mode blocked a git merge in the PHPUnit 13 conflict review (openregister#19623, released); no ready story fit afterwards stories:ConductionNL/learniq#3614
 2026-12-30T19:55:47Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:16:02Z cc-6 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:49:08Z cc-6 end ConductionNL/thematiq#4343 pushed the gate-green northwind set, dark layer, spec and test to PR #4346; claim kept
+- 2026-12-30T20:49:08Z cc-6 run-end 37m reason:other: review queue empty and priority promotion openregister#22702 is conflicting with red psalm/phpstan; workspace-demo wiring waits for the northwind set to ship; stories:ConductionNL/thematiq#4343,ConductionNL/integriq#5973,ConductionNL/openregister#22349
 2026-12-30T20:23:42Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:01:53Z cc-7 end ConductionNL/launchpad#5309 seriesFields pushed on nextcloud-vue feature/5309/multi-series-bucket, seriesField next; reviewed openregister#22716 (APPROVE), #20997 (CHANGES, superseded), #21001 (FIXED, conflict resolved)
+- 2026-12-30T21:01:53Z cc-7 run-end 47m reason:other: 45-minute run used stories:ConductionNL/launchpad#5309
 2026-12-30T20:30:37Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:02:04Z cc-8 end ConductionNL/openregister#19377 slices: #22718 (Architecture tail, 4 tests not in #19727), #22720 (53 Service leftovers); hotfix #22723 (missing component-map row breaking the Modularity ratchet); reviews: versioniq#1572, larpinq#1698, thematiq#4345, openregister#22719, #22690, #22289, decidiq#3630, keepiq#3150 APPROVE; planninq#2046 CHANGES (empty promotion); openregister#22702 FIXED (csv conflict); openregister#22269 partly reviewed, claim kept
+- 2026-12-30T21:02:04Z cc-8 run-end 43m reason:other: time used; openregister#22269 review continues next run stories:ConductionNL/openregister#19377
 2026-12-30T20:34:36Z cc-3 end thematiq#4343 northwind set built as PR #4346 (thematiq part); also .github#1405 PR #1406, reviews portaliq#5733 and #5948 approved, humaniq#2200 changes (fix PR humaniq#2201), integriq#6017 approved, burndown measured
 - 2026-12-30T20:34:36Z cc-3 run-end 37m reason:other: used the run on reviews and stories; story-done-next-taken thematiq#4343 stories:ConductionNL/.github#1405,ConductionNL/.github#1185,ConductionNL/thematiq#4343
+2026-12-30T20:41:52Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:49:36Z cc-1 run-end 20m reason:other: auto mode refused posting a review and a progress comment; claims released stories:ConductionNL/openregister#22269,ConductionNL/openregister#22120
+2026-12-30T20:56:17Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -1730,3 +1730,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T20:20:53Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T20:27:37Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:38:20Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:02:00Z cb-1 end reviews: keepiq#3079 APPROVE, openregister#22711 APPROVE (promotion), openregister#22724 APPROVE; keepiq#3090 and openregister#22727 unclaimed after post refusals
+- 2026-12-30T21:02:00Z cb-1 run-end 28m reason:other: two review posts refused by auto mode (bodies overclaimed the read), no story built stories:none
+2026-12-30T20:45:17Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T20:55:26Z cb-2 end ConductionNL/openregister#22415 PR #22726 opened
+- 2026-12-30T20:55:26Z cb-2 run-end 25m reason:other: story built and PR opened; review list slow, ended after one story stories:ConductionNL/openregister#22415
+2026-12-30T20:54:17Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T20:59:46Z cb-3 run-end 17m reason:other: auto mode refused the review post on keepiq#3090 (body claimed a full read I had not done); review unclaimed, no story built stories:none
