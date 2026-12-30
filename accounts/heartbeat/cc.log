@@ -1992,7 +1992,11 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T18:03:55Z cc-6 end reviews: decidiq#3615, thematiq#4233 #4238 #4241 #4305, openregister#22588 #22587 #22591 #22595 #16642, hermiq#3120 #3115 #3114 approved; humaniq#2183 conflict fixed and handed back
 - 2026-12-30T18:03:55Z cc-6 run-end 45m reason:other: review queue worked down to empty (remaining conflicts claimed by siblings or too large) stories:none
 - 2026-12-30T17:24:14Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:11:04Z cc-7 end reviews: approved hermiq#3118 hermiq#3116 larpinq#1682 larpinq#1681 shillinq#5154 thematiq#4243; fixed launchpad#5286 (baseline conflict) openregister#22072 (main merge, four old-name references)
+- 2026-12-30T18:11:04Z cc-7 run-end 46m reason:other: 45-minute window used (review queue work) stories:
 2026-12-30T17:30:01Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:08:05Z cc-8 end reviews: launchpad#5284 thematiq#4246 thematiq#4245 shillinq#5088 shillinq#5087 shillinq#5086 launchpad#5285 hermiq#3139 hermiq#3138 hermiq#3137 hermiq#3136 integriq#5984 hermiq#3074 hermiq#3067 shillinq#5118 approved; versioniq#1561 changes; launchpad#5293 fixed; conflicts resolved launchpad#5076 (fixed), pipelinq#6285 (changes), openregister#20803 (merged, review in progress)
+- 2026-12-30T18:08:05Z cc-8 run-end 39m reason:other: run time used, review queue worked down to conflicts stories:ConductionNL/openregister#20803
 2026-12-30T17:42:11Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:59:50Z cc-1 end ConductionNL/learniq#3614 CoverageEvidence slice PR #4385; 5 promotion reviews approved
