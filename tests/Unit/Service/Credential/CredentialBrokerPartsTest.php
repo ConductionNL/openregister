@@ -130,6 +130,37 @@ final class CredentialBrokerPartsTest extends TestCase {
 		$this->assertSame('doffin', $this->parts(ignoreSession: true)->records()->providerOf(credentialId: self::UUID));
 	}
 
+	public function testAnHmacMatchWithoutAnIdentityIsRefusedWithoutThrowing(): void {
+		$answer = $this->guards(ignoreSession: true)->matchInjectOnly(
+			credentialId: self::UUID,
+			appId: 'spectr',
+			actingUserId: '  ',
+			matches: function (): bool {
+				$this->fail('An empty identity must not reach the matcher.');
+			}
+		);
+
+		$this->assertSame('refused: ' . CredentialAccessDeniedException::class, $answer);
+	}
+
+	public function testAnHmacMatchOfTheStoredSecretIsValid(): void {
+		$answer = $this->guards(ignoreSession: true)->matchInjectOnly(
+			credentialId: self::UUID,
+			appId: 'spectr',
+			actingUserId: 'alice',
+			matches: fn (string $stored): bool => $stored === 'S3CRET'
+		);
+
+		$this->assertSame('valid', $answer);
+	}
+
+	public function testARefusalThrowsTheStaticAnswer(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+		$this->expectExceptionMessage('Request not permitted');
+
+		$this->guards(ignoreSession: true)->refuse(reason: 'a test refusal', credentialId: self::UUID);
+	}
+
 	private function guards(bool $ignoreSession): CredentialGuardParts {
 		return new CredentialGuardParts(
 			sources: $this->sources,
