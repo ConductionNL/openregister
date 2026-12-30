@@ -2651,6 +2651,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T17:41:07Z bb-3 run-end 46m reason:other: review queue worked, 11 approvals and 4 change requests, remaining queue items claimed by sibling workers stories:none
 2026-12-30T17:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:20:34Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:43:17Z bb-6 end reviews approved: shillinq#5096, launchpad#5299, openregister#22316, shillinq#5175, openregister#22531; keepiq#3083 post refused by auto mode, unclaimed
+- 2026-12-30T17:43:17Z bb-6 run-end 24m reason:other: auto mode refused the keepiq#3083 review post (after 5 posted); stopped per rule, no retry stories:none
 2026-12-30T17:26:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:40:06Z bb-4 end ConductionNL/larpinq#1453 slice data-portability, PR larpinq#1692; reviewed openregister#20746 (FIXED), #20167 (APPROVE), promotions larpinq#1691 and dossiq#11106 (APPROVE)
 - 2026-12-30T17:40:06Z bb-4 run-end 38m reason:other: ladder items held by other workers, review/claim contention; time used stories:ConductionNL/larpinq#1453
+2026-12-30T17:44:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
