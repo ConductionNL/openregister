@@ -105,7 +105,7 @@ export function classificationLabel(id) {
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
 	const contact = contactValue(catalogue)
-	const source = joinParts(catalogue.sourceSystem)
+	const source = joinParts(catalogue.sourceSystem) || importedFrom(schema)
 	const frequency = frequencyValue(catalogue)
 	const classification = classificationLabel(schema?.classification)
 	return [
@@ -115,6 +115,25 @@ export function catalogueRows(schema) {
 		['updateFrequency', t('openregister', 'Update frequency'), frequency],
 		['classification', t('openregister', 'Confidentiality'), classification],
 	].map(([key, label, value]) => ({ key, label, value }))
+}
+
+/**
+ * Where an imported schema came from, for an empty source system: the host of its upstream URL, else its provider id.
+ *
+ * @param {object|null} schema The schema
+ * @return {string} The origin, or '' for a schema that was not imported
+ * @spec exclude helper of catalogueRows
+ */
+function importedFrom(schema) {
+	const imported = schema?.configuration?.importSource
+	if (!imported) {
+		return ''
+	}
+	try {
+		return new URL(imported.upstream?.url).host
+	} catch {
+		return typeof imported.provider === 'string' ? imported.provider : ''
+	}
 }
 
 /**
