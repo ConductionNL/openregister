@@ -2377,3 +2377,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T00:30:41Z rc-6 end ConductionNL/larpinq#1672 PR larpinq#1676 rewrites stale admin-settings and skill-widget specs (Refs); 5 reviews approved: pipelinq#6427, integriq#5768, versioniq#1527, thematiq#4170, filinq#3446
 - 2026-12-30T00:30:41Z rc-6 run-end 28m reason:other: review queue items all claimed by siblings, no free coverage slice in planninq/openregister reporting folder stories:ConductionNL/larpinq#1672
 - 2026-12-30T00:35:57Z rc-6 run-end 39m reason:other: remaining review items claimed by siblings or waiting on checks (integriq#5654 promotion queued), no free coverage slice stories:ConductionNL/larpinq#1672
+2026-12-30T01:03:40Z rc-6 start
+- pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
