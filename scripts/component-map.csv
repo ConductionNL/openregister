@@ -7345,3 +7345,4 @@ Service/Flow/FlowFromObject.php,,Service,,,,,Processes
 Service/Flow/FlowObjectLookup.php,,Service,,,,,Processes
 Listener/FlowObjectReadsListener.php,,Listener,,,,,Processes
 Service/Flow/FlowObjectReader.php,,Service,,,,,Processes
+Service/Flow/FlowLookupSource.php,,Service,,,,,Processes

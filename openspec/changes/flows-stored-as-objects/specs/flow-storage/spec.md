@@ -40,6 +40,9 @@ lookup's rules (enabled flows only, an empty register or schema restriction mean
 restricts by equality). The flow objects of one trigger SHALL be held in the shared flow read cache,
 and a created, updated or deleted `flow` object SHALL start a new generation of that cache, so
 matching flows on an object write costs no more object-store reads than the table lookup did.
+The app setting `flows_read_from_objects` SHALL choose the store the engine reads: off, the
+default, reads the flow table; on reads the `flow` objects. It SHALL be read on every lookup, so an
+administrator turns it on after the copy without a restart.
 What a user lists or opens SHALL be read with the objects' RBAC and multitenancy on, and a flow
 object the user may not read SHALL answer exactly as a uuid that names no flow.
 
