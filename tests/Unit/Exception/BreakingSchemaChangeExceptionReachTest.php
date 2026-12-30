@@ -26,8 +26,6 @@ use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Exception\BreakingSchemaChangeException::class)]
 final class BreakingSchemaChangeExceptionReachTest extends TestCase {
 

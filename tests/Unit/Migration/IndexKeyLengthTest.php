@@ -17,11 +17,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class IndexKeyLengthTest extends TestCase {
 
 	private const MAX_KEY_BYTES = 3072;

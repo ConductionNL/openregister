@@ -27,12 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryWindowSpan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryWindowSpan
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryWindowSpan::class)]
 class DeliveryWindowSpanTest extends TestCase {
 
 	/**

@@ -1,19 +1,11 @@
 <?php
 
 /**
- * A schema is refused at save when its `authorization.matrix` cannot be compiled.
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Db\SchemaMapper
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
+ * A schema whose `authorization.matrix` cannot be compiled is refused at save;
+ * a schema without a matrix, or with a sound one, is left alone.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
@@ -27,61 +19,107 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCA\OpenRegister\Db\SchemaMapper\DepartmentMatrixSaveCheck;
+use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DepartmentMatrixSaveCheck::class)]
+#[UsesClass(DeclaredActions::class)]
+#[UsesClass(DepartmentMatrixValidator::class)]
+#[UsesClass(Schema::class)]
 final class DepartmentMatrixSaveCheckTest extends TestCase {
 
-	/**
-	 * A schema with the given properties and authorization.
-	 *
-	 * @param array<string, mixed>      $properties    The schema's properties.
-	 * @param array<string, mixed>|null $authorization The schema's authorization block.
-	 *
-	 * @return Schema
-	 */
-	private function schema(array $properties, ?array $authorization): Schema {
+	private const PROPERTIES = ['department' => ['type' => 'string']];
+
+	private function schema(mixed $authorization, mixed $configuration=null): Schema {
 		$schema = new Schema();
-		$schema->setProperties($properties);
+		$schema->setProperties(self::PROPERTIES);
 		$schema->setAuthorization($authorization);
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}
 
-	public function testASchemaWithoutAuthorizationPasses(): void {
-		(new DepartmentMatrixSaveCheck())->check(schema: $this->schema(['department' => ['type' => 'string']], null));
+	/**
+	 * A matrix over `department` with one row granting `$actions` to a group.
+	 *
+	 * @param array<int, string> $actions The row's actions.
+	 * @param string             $field   The column the matrix reads.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function matrix(array $actions, string $field='department'): array {
+		return [
+			'matrix' => [
+				'field'      => $field,
+				'userSource' => ['groupPrefix' => 'dep-'],
+				'rows'       => [['group' => 'staff', 'actions' => $actions, 'value' => 'x']],
+			],
+		];
+	}
+
+	public function testASchemaWithoutAuthorizationOrWithoutAMatrixIsLeftAlone(): void {
+		$check = new DepartmentMatrixSaveCheck();
+
+		$check->check($this->schema(null));
+		$check->check($this->schema([]));
+		$check->check($this->schema(['read' => ['staff']]));
 
 		$this->addToAssertionCount(1);
 	}
 
-	public function testAnAuthorizationWithoutAMatrixPasses(): void {
-		(new DepartmentMatrixSaveCheck())->check(schema: $this->schema([], ['read' => ['staff']]));
+	public function testASoundMatrixIsAccepted(): void {
+		(new DepartmentMatrixSaveCheck())->check($this->schema($this->matrix(['read', 'update'])));
 
 		$this->addToAssertionCount(1);
 	}
 
-	public function testAMatrixOnAFieldTheSchemaDoesNotDeclareIsRefused(): void {
-		$matrix = ['field' => 'afdeling', 'userSource' => ['groups' => true], 'rows' => [['group' => 'team', 'value' => 'x']]];
-
+	public function testAMatrixOnAColumnTheSchemaDoesNotDeclareIsRefused(): void {
 		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('authorization.matrix: The matrix field "afdeling" is not a property of this schema.');
+		$this->expectExceptionMessageMatches('/^authorization\.matrix: .*afdeling/');
 
-		(new DepartmentMatrixSaveCheck())->check(schema: $this->schema(['department' => ['type' => 'string']], ['matrix' => $matrix]));
+		(new DepartmentMatrixSaveCheck())->check($this->schema($this->matrix(['read'], 'afdeling')));
+	}
+
+	public function testAMatrixWithSeveralFaultsNamesThemAllInOneMessage(): void {
+		$broken = ['matrix' => ['field' => '', 'userSource' => 'x', 'rowsFrom' => '', 'fileVerbs' => 1]];
+
+		try {
+			(new DepartmentMatrixSaveCheck())->check($this->schema($broken));
+			$this->fail('A matrix that cannot be compiled must be refused.');
+		} catch (Exception $refused) {
+			$this->assertStringStartsWith('authorization.matrix: ', $refused->getMessage());
+			$findings = (new DepartmentMatrixValidator(declaredActions: []))->validate(self::PROPERTIES, $broken);
+			$this->assertGreaterThan(1, count($findings));
+			foreach ($findings as $finding) {
+				$this->assertStringContainsString($finding['message'], $refused->getMessage());
+			}
+		}
+	}
+
+	public function testAnActionTheSchemaDoesNotDeclareIsRefusedAndADeclaredOneIsNot(): void {
+		$check = new DepartmentMatrixSaveCheck();
+
+		try {
+			$check->check($this->schema($this->matrix(['escalate'])));
+			$this->fail('An action the schema does not declare must be refused.');
+		} catch (Exception $refused) {
+			$this->assertStringContainsString('escalate', $refused->getMessage());
+		}
+
+		$declared = ['x-openregister-action' => ['escalate' => ['name' => 'Escalate', 'description' => 'Hand the case to a manager.']]];
+		$check->check($this->schema($this->matrix(['escalate']), $declared));
+
+		$this->addToAssertionCount(1);
 	}
 
 	public function testAMatrixThatIsNotAnObjectIsRefused(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('authorization.matrix: authorization.matrix must be an object.');
 
-		(new DepartmentMatrixSaveCheck())->check(schema: $this->schema([], ['matrix' => 'staff']));
-	}
-
-	public function testAMatrixWithoutAFieldIsRefused(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('A matrix must name the object field it keys on.');
-
-		(new DepartmentMatrixSaveCheck())->check(schema: $this->schema(['department' => ['type' => 'string']], ['matrix' => ['rows' => []]]));
+		(new DepartmentMatrixSaveCheck())->check($this->schema(['matrix' => 'staff']));
 	}
 }
