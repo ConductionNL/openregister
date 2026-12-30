@@ -16,22 +16,23 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An unknown target schema stops the migration before any object is read.
- *
- * @covers \OCA\OpenRegister\Service\Object\MigrationHandler
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses   \OCA\OpenRegister\Service\Object\MigrationSide
- * @uses   \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses   \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses   \OCA\OpenRegister\Service\Object\MoveObject
- * @uses   \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class MigrationHandlerUnknownSideTest extends TestCase {

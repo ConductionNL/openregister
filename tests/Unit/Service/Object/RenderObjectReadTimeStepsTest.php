@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\UrnService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,26 +43,25 @@ use ReflectionMethod;
 
 /**
  * RenderObject's read-time steps: computed fields, the field-rule hint and the inverse read check.
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\RenderContext
- * @uses \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses \OCA\OpenRegister\Service\Object\RenderRun
- * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderDerivations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderEnrichers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedPass::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RenderObjectReadTimeStepsTest extends TestCase {
 
 	private ComputedFieldHandler&MockObject $computed;

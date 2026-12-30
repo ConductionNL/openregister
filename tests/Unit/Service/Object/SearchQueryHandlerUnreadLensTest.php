@@ -45,8 +45,6 @@ use Psr\Log\LoggerInterface;
  * survives into the mapper as an unknown key is read as a filter on a property
  * called `_unread`, which answers `1 = 0`: an empty page with no explanation.
  * So the assertions here are about what leaves the query and what replaces it.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchQueryHandler
  */
 class SearchQueryHandlerUnreadLensTest extends TestCase {
 

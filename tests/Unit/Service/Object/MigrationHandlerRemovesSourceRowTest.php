@@ -36,6 +36,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -44,46 +46,33 @@ use RuntimeException;
  * The doubles keep one array of rows per table, as the magic tables do: the batch load returns
  * the slim entity MagicMapper::findMultiple() returns, and a write lands in one table only.
  *
- * @covers \OCA\OpenRegister\Service\Object\MigrationHandler
- * @covers \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\MigrationSide
- * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses   \OCA\OpenRegister\Service\Object\MoveObject
- * @uses   \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 class MigrationHandlerRemovesSourceRowTest extends TestCase {
 
 	private const UUID = '11111111-1111-1111-1111-111111111111';
