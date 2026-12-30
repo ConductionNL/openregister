@@ -1105,3 +1105,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T21:51:14Z ag-8 run-end 40m reason:other: run time used stories:ConductionNL/openregister#22419,ConductionNL/openregister#22278,ConductionNL/openregister#22279,ConductionNL/openregister#22276,ConductionNL/openregister#21506
 2026-12-30T22:06:03Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T22:12:08Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T22:50:25Z ag-8 end ConductionNL/openregister#21505 PR #22767 fixes the three architecture tests still red on feature/refactoring; reviews: keepiq#3157 approved, openregister#17911 conflict resolved and handed back
+- 2026-12-30T22:50:25Z ag-8 end ConductionNL/openregister#21506 comparison done (3 new phpmd pairs); PRs #22778 and #22783, ObjectRelationsController split planned
+- 2026-12-30T22:50:25Z ag-8 run-end 39m reason:other: 45-minute run used stories:ConductionNL/openregister#21505,ConductionNL/openregister#21506,ConductionNL/openregister#22451,ConductionNL/openregister#21762
