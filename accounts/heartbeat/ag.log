@@ -877,3 +877,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T11:23:32Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:38:32Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:50:39Z ag-3 end promo reviews approved: opencatalogi#4192 stackiq#3694 pipelinq#6603 shillinq#5140 portaliq#5975
+- 2026-12-30T11:50:43Z ag-3 run-end 22m reason:other: approved 5 green promotion PRs (promo-check clean); remaining promotions have red required checks, left for the next run stories:none
