@@ -2894,3 +2894,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:28:10Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T00:35Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T01:10:59Z dd-4 end ConductionNL/openregister#17037 reviews: #21276 FIXED (conflict redone on the new base), #21897 APPROVE, #21307 CHANGES (superseded by #20902), #21400 FIXED (conflict); coverage slices PR #21908 (SanitizationHiddenCounts) and PR #21912 (PathExpansion)
+- 2026-12-30T01:10:59Z dd-4 run-end 39m reason:other: review queue empty and coverage slices left are held by siblings; time nearly used stories:ConductionNL/openregister#17037,ConductionNL/openregister#16961,ConductionNL/openregister#16984,ConductionNL/openregister#16981
