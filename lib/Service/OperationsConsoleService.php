@@ -184,11 +184,13 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @param OperationsRunsInterface        $runs          The bulk jobs and rule-engine runs, through the Processes port
 	 * @param OperationsConsoleNotifications $notifications The notification dispatch history, queue and templates
 	 * @param IJobList                       $jobList       Nextcloud's background job list
+	 * @param OperationsConsoleFlowRuns|null $flowRuns      The flow run history, for counting failed flow runs
 	 */
 	public function __construct(
 		private readonly OperationsRunsInterface $runs,
 		private readonly OperationsConsoleNotifications $notifications,
 		private readonly IJobList $jobList,
+		private readonly ?OperationsConsoleFlowRuns $flowRuns = null,
 	) {
 	}//end __construct()
 
@@ -216,7 +218,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 				'since' => $since->format(DateTime::ATOM),
 			],
 			'panes' => [
-				$this->jobsPane(),
+				$this->jobsPane(since: $since),
 				$this->notificationsPane(since: $since),
 				$this->ruleRunsPane(since: $since),
 			],
@@ -224,22 +226,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end panes()
 
 	/**
-	 * The job pane: the bulk jobs by state, and how much runs unwatched.
+	 * The job pane: the bulk jobs by state, failed flow runs, and how much runs unwatched.
+	 *
+	 * @param DateTime $since The start of the window.
 	 *
 	 * @return array<string, mixed> The pane.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
-	private function jobsPane(): array {
+	private function jobsPane(DateTime $since): array {
 		$states = $this->runs->bulkJobCounts();
 		$inventory = $this->backgroundJobs();
 		$unobserved = count(array_filter($inventory, static fn (array $job): bool => $job['observed'] === false));
+		$failedFlowRuns = ($this->flowRuns?->failedSince(since: $since) ?? 0);
 
 		return [
 			'id' => 'jobs',
 			'total' => array_sum($states),
-			'attention' => (int)($states[self::STATE_FAILED] ?? 0),
+			'attention' => ((int)($states[self::STATE_FAILED] ?? 0) + $failedFlowRuns),
 			'counts' => $states,
+			'failedFlowRuns' => $failedFlowRuns,
 			'registered' => count($inventory),
 			'unobserved' => $unobserved,
 		];
