@@ -1,0 +1,249 @@
+{
+    "create": [
+        [
+            "openregister_cospend_links",
+            "createTable"
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "object_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "register_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "entry_type",
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "project_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "bill_id",
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "name",
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "amount",
+            "float",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "currency",
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": null
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "linked_by",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "linked_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_cospend_links",
+            "addUniqueIndex",
+            [
+                "object_uuid",
+                "entry_type",
+                "project_id",
+                "bill_id"
+            ],
+            "idx_cospend_unique"
+        ],
+        [
+            "openregister_cospend_links",
+            "addIndex",
+            [
+                "object_uuid"
+            ],
+            "idx_cospend_object"
+        ],
+        [
+            "openregister_cospend_links",
+            "addIndex",
+            [
+                "register_id"
+            ],
+            "idx_cospend_register"
+        ],
+        [
+            "openregister_cospend_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_cospend_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Created openregister_cospend_links table (Tier-2 schema)"
+        ]
+    ],
+    "extend": [
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_cospend_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_cospend_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Added schema_id column to openregister_cospend_links"
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "bill_id",
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added bill_id column to openregister_cospend_links"
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "amount",
+            "float",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added amount column to openregister_cospend_links"
+        ],
+        [
+            "openregister_cospend_links",
+            "addColumn",
+            "currency",
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added currency column to openregister_cospend_links"
+        ]
+    ]
+}

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Service\Rbac\RevealScope;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -80,10 +81,20 @@ class IdentifierMatchAudit {
 				property: $property,
 				matchedUuids: $matchedUuids
 			),
-			schemaId: self::idOf(value: ($provider['schema'] ?? null)),
-			registerId: self::idOf(value: ($provider['register'] ?? null))
+			scope: RevealScope::ofProvider(provider: $provider)
 		);
 
+		return $this->flushed(provider: $provider);
+	}//end record()
+
+	/**
+	 * Write the recorded match now, logging a failed write.
+	 *
+	 * @param array<string, mixed> $provider The provider row, for the schema slug in the log.
+	 *
+	 * @return bool True when the row was written; false means the match must not be answered.
+	 */
+	private function flushed(array $provider): bool {
 		// The flusher reports a failed write as zero rows, never as an exception.
 		try {
 			$written = $this->flusher->flush();
@@ -100,20 +111,5 @@ class IdentifierMatchAudit {
 			context: ['schema' => ($provider['schemaSlug'] ?? null)]
 		);
 		return false;
-	}//end record()
-
-	/**
-	 * A numeric register or schema id, or null.
-	 *
-	 * @param mixed $value The provider's id.
-	 *
-	 * @return int|null
-	 */
-	private static function idOf(mixed $value): ?int {
-		if (is_numeric($value) === false) {
-			return null;
-		}
-
-		return (int) $value;
-	}//end idOf()
+	}//end flushed()
 }//end class

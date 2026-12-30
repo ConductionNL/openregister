@@ -12,16 +12,17 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Adding the `verification` column to the anonymisation log.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100011
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
- *
  * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114100011::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class Version1Date20261114100011Test extends TestCase {
 	use SchemaTableMockTrait;
 

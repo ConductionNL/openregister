@@ -16,7 +16,7 @@
  * @version   GIT: <git_id>
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+ * @spec openspec/specs/saas-multi-tenant/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * A row of the registers or schemas table, as SharedMasterDataService looks up its declaration.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+ * @spec openspec/specs/saas-multi-tenant/spec.md
  */
 final class DeclaredRow {
 	/**

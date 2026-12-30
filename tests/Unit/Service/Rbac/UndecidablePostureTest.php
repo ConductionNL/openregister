@@ -24,20 +24,20 @@ use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationControlKeys
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationEntry
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
- * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
- * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationControlKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UndecidablePostureTest extends TestCase {
 
 	/**

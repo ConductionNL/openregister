@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/base-register-search-names/specs/mock-registers/spec.md#requirement-every-base-register-schema-names-its-objects
+ * @spec openspec/specs/mock-registers/spec.md#requirement-every-base-register-schema-names-its-objects
  */
 
 declare(strict_types=1);
@@ -33,12 +33,11 @@ use OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class BaseRegisterSearchNamesTest extends TestCase {
 
 	/**
@@ -60,7 +59,7 @@ class BaseRegisterSearchNamesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/base-register-search-names/specs/mock-registers/spec.md#requirement-every-base-register-schema-names-its-objects
+	 * @spec openspec/specs/mock-registers/spec.md#requirement-every-base-register-schema-names-its-objects
 	 */
 	public function testEverySchemaNamesItsObjects(): void {
 		foreach (self::schemas() as $key => $definition) {
@@ -87,7 +86,7 @@ class BaseRegisterSearchNamesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/base-register-search-names/specs/mock-registers/spec.md#requirement-every-base-register-schema-names-its-objects
+	 * @spec openspec/specs/mock-registers/spec.md#requirement-every-base-register-schema-names-its-objects
 	 */
 	public function testTheNamesReadAsAPersonAnAddressAndABranch(): void {
 		$cases = [

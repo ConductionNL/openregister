@@ -23,12 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses   \OCA\OpenRegister\Db\CaseItem
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
 class CasePlanTreeDescendantsTest extends TestCase
 {
     private static function item(int $id, ?int $parent, string $key, ?array $settings = null): CaseItem

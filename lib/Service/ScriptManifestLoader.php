@@ -105,7 +105,7 @@ class ScriptManifestLoader {
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function resolveEntryScripts(string $appId, string $entry, ?string $jsDirectory = null): ?array {
-		$manifest = $this->loadManifest(appId: $appId, jsDirectory: $jsDirectory);
+		$manifest = $this->loadManifest(path: self::manifestPath(fileName: $appId . '-entrypoints.json', jsDirectory: $jsDirectory));
 		$files    = ($manifest[$entry] ?? null);
 
 		if (is_array($files) === false) {
@@ -162,7 +162,7 @@ class ScriptManifestLoader {
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function resolvePageScripts(string $appId, string $pathInfo, ?string $jsDirectory = null): array {
-		$manifest = $this->loadManifest(appId: $appId, jsDirectory: $jsDirectory, name: 'page-chunks');
+		$manifest = $this->loadManifest(path: self::manifestPath(fileName: $appId . '-page-chunks.json', jsDirectory: $jsDirectory));
 		$route    = $this->appRoute(appId: $appId, pathInfo: $pathInfo);
 		if ($manifest === null || $route === null) {
 			return [];
@@ -262,21 +262,28 @@ class ScriptManifestLoader {
 	}//end routePattern()
 
 	/**
-	 * Load and cache the entrypoints manifest for an app.
+	 * The path of an app's manifest file.
 	 *
-	 * @param string $appId The Nextcloud app id.
+	 * @param string      $fileName    The manifest file: `<appId>-entrypoints.json` (entry -> initial
+	 *                                 chunks) or `<appId>-page-chunks.json` (route -> view chunks).
 	 * @param string|null $jsDirectory Override for the directory containing the
 	 *                                 manifest. Defaults to the app's js/ folder.
-	 * @param string      $name        Which manifest: 'entrypoints' (entry -> initial
-	 *                                 chunks) or 'page-chunks' (route -> view chunks).
+	 *
+	 * @return string The path.
+	 */
+	private static function manifestPath(string $fileName, ?string $jsDirectory): string {
+		return ($jsDirectory ?? __DIR__ . '/../../js') . '/' . $fileName;
+	}//end manifestPath()
+
+	/**
+	 * Load and cache a manifest.
+	 *
+	 * @param string $path The manifest path (manifestPath).
 	 *
 	 * @return array<string, string[]>|null The decoded manifest, or null when
 	 *                                      it is missing or invalid.
 	 */
-	private function loadManifest(string $appId, ?string $jsDirectory = null, string $name = 'entrypoints'): ?array {
-		$directory = ($jsDirectory ?? __DIR__ . '/../../js');
-		$path = $directory . '/' . $appId . '-' . $name . '.json';
-
+	private function loadManifest(string $path): ?array {
 		if (array_key_exists($path, self::$manifestCache) === true) {
 			return self::$manifestCache[$path];
 		}

@@ -119,24 +119,36 @@ final class McpDiscoveryRun {
 			$id = (string)$descriptor['id'];
 
 			if (in_array($id, $derivedIds, true) === true) {
-				$this->logger->error(
-					'[Application] Attributed tool id collides with a schema-derived tool id — rejected',
-					['appId' => $appId, 'toolId' => $id]
-				);
+				$this->logDerivedCollision(appId: $appId, toolId: $id);
 				continue;
 			}
 
-			if (in_array($id, $otherIds, true) === true) {
-				// Hand-written-wins precedence — silent self-suppression,
-				// same as SchemaDerivedToolProvider's REQ-DERIVED-003.
-				continue;
+			// Hand-written-wins precedence — silent self-suppression,
+			// same as SchemaDerivedToolProvider's REQ-DERIVED-003.
+			if (in_array($id, $otherIds, true) === false) {
+				$kept[] = $descriptor;
 			}
-
-			$kept[] = $descriptor;
 		}//end foreach
 
 		return $kept;
 	}//end withoutCollidingDescriptors()
+
+	/**
+	 * Log a scanned tool rejected because its id collides with a schema-derived tool id (REQ-ATTR-002).
+	 *
+	 * @param string $appId  The owning app id.
+	 * @param string $toolId The colliding tool id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
+	 */
+	private function logDerivedCollision(string $appId, string $toolId): void {
+		$this->logger->error(
+			'[Application] Attributed tool id collides with a schema-derived tool id — rejected',
+			['appId' => $appId, 'toolId' => $toolId]
+		);
+	}//end logDerivedCollision()
 
 	/**
 	 * The tool ids an app already has: its schema-derived ids and its other (hand-written) ids.
@@ -146,23 +158,31 @@ final class McpDiscoveryRun {
 	 * @return array{0: list<string>, 1: list<string>} Derived ids, other ids.
 	 */
 	private function appToolIds(string $appId): array {
-		$derivedIds = [];
-		$otherIds = [];
-
+		$ids = [[], []];
 		foreach ($this->providers as $provider) {
 			if ($provider->getAppId() !== $appId) {
 				continue;
 			}
 
-			$ids = array_column($provider->getTools(), 'id');
-			if ($provider instanceof SchemaDerivedToolProvider) {
-				$derivedIds = array_merge($derivedIds, $ids);
-				continue;
-			}
-
-			$otherIds = array_merge($otherIds, $ids);
+			$kind       = self::idKind(provider: $provider);
+			$ids[$kind] = array_merge($ids[$kind], array_column($provider->getTools(), 'id'));
 		}
 
-		return [$derivedIds, $otherIds];
+		return $ids;
 	}//end appToolIds()
+
+	/**
+	 * Where a provider's tool ids go in appToolIds(): 0 for a schema-derived provider, 1 for any other.
+	 *
+	 * @param IMcpToolProvider $provider The provider.
+	 *
+	 * @return int 0 or 1.
+	 */
+	private static function idKind(IMcpToolProvider $provider): int {
+		if ($provider instanceof SchemaDerivedToolProvider) {
+			return 0;
+		}
+
+		return 1;
+	}//end idKind()
 }//end class

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
  */
 
 declare(strict_types=1);
@@ -33,28 +33,29 @@ use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * The body of GET /api/settings/files carries anonymisation.confidenceThreshold as a float.
- *
- * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
- * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
- * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
- * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Settings\FileSettingsController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class FileSettingsContractTest extends TestCase {
 
 	/**

@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\TransferSettings;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferSettings
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferSettings::class)]
 class TransferSettingsTest extends TestCase {
 
 	/**

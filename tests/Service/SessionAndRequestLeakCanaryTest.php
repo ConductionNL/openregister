@@ -36,6 +36,7 @@ use OCA\OpenRegister\AppInfo\Application;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -63,9 +64,8 @@ class SessionAndRequestLeakCanaryTest extends TestCase {
 	 * @param string $serviceId The service id to interrogate.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider overridableServiceProvider
 	 */
+	#[DataProvider('overridableServiceProvider')]
 	public function testTheContainerStillAnswersWithARealService(string $serviceId): void {
 		$service = (new Application())->getContainer()->get($serviceId);
 

@@ -182,11 +182,11 @@ final class UnionPageLayout {
 	 *
 	 * @return array The row: metadata, the superset in order, then the arm's register, schema and score.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) MagicMetadataColumns::ALL is a constant list.
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicMetadataColumns::all() is a constant list.
 	 */
 	private function rowInFull(array $read, array $picked): array {
 		$row = [];
-		foreach (array_keys(MagicMetadataColumns::ALL) as $metaCol) {
+		foreach (array_keys(MagicMetadataColumns::all()) as $metaCol) {
 			$row[$metaCol] = ($read[$metaCol] ?? null);
 		}
 

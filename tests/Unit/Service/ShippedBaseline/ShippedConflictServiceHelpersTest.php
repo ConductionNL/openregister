@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ShippedConflictServiceHelpersTest extends TestCase {
 
 	/**

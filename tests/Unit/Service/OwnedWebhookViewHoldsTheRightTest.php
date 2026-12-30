@@ -13,7 +13,7 @@
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
  */
 
 declare(strict_types=1);
@@ -25,15 +25,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\OwnedWebhookView::holdsTheRight
- * @uses \OCA\OpenRegister\Service\OwnedWebhookView
- */
+#[CoversClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\OwnedObjectReader::class)]
 final class OwnedWebhookViewHoldsTheRightTest extends TestCase {
 

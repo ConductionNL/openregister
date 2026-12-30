@@ -39,7 +39,7 @@ final class TypeMapperHandlerDirectTest extends TestCase {
 		$names = $this->createMock(GraphQLNames::class);
 		$names->method('toFieldName')->willReturnArgument(0);
 		$names->method('toTypeName')->willReturnArgument(0);
-		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$rbac->method('isAdmin')->willReturn($admin);
 		$rbac->method('propertyAuthorizations')->willReturnCallback(
 			static fn (Schema $schema): array => (new PropertyAuthorization())->all(properties: $schema->getProperties())
@@ -128,7 +128,7 @@ final class TypeMapperHandlerDirectTest extends TestCase {
 
 	public function testTheDescriptionsReadTheBlocksCoreHandsOver(): void {
 		$names = $this->createMock(GraphQLNames::class);
-		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$rbac->method('isAdmin')->willReturn(true);
 		$schema = self::schema(1, 'case', ['bsn' => ['type' => 'string']]);
 		$rbac->expects($this->once())->method('propertyAuthorizations')->with($schema)->willReturn(['bsn' => ['read' => ['privacy']]]);

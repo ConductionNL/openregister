@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
+use OCA\OpenRegister\Service\RetentionClock;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,7 +77,9 @@ class ActionDateFollower {
 			return false;
 		}
 
-		$newDate = $this->calculator->calculate(object: $object, schema: $schema, retentionPeriod: $retentionPeriod);
+		$newDate = $this->calculator->calculate(
+			clock: new RetentionClock(object: $object, schema: $schema, retentionPeriod: $retentionPeriod)
+		);
 		return $this->applyRecalculatedDate(object: $object, newDate: $newDate);
 	}//end follow()
 
@@ -155,6 +158,21 @@ class ActionDateFollower {
 		unset($retention['archiefactiedatum']);
 		$object->setRetention($retention);
 
+		$this->auditRemoval(object: $object, oldDate: $oldDate);
+		$this->logger->info(
+			sprintf('[ActionDateFollower] Cleared archiefactiedatum for object %s (was %s)', $object->getUuid(), $oldDate)
+		);
+	}//end clear()
+
+	/**
+	 * Record in the audit trail that the destruction date was removed.
+	 *
+	 * @param ObjectEntity $object  The object whose date was cleared.
+	 * @param string       $oldDate The date it held.
+	 *
+	 * @return void
+	 */
+	private function auditRemoval(ObjectEntity $object, string $oldDate): void {
 		$this->auditMapper->writeObjectEvent(
 			entry: new ObjectAuditEntry(
 				object: $object,
@@ -165,8 +183,5 @@ class ActionDateFollower {
 				]
 			)
 		);
-		$this->logger->info(
-			sprintf('[ActionDateFollower] Cleared archiefactiedatum for object %s (was %s)', $object->getUuid(), $oldDate)
-		);
-	}//end clear()
+	}//end auditRemoval()
 }//end class

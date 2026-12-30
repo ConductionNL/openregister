@@ -31,7 +31,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
-use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCA\OpenRegister\Service\File\UploadCaller;
@@ -185,7 +185,7 @@ class ChunkedUploadController extends Controller {
 	 * @throws ObjectStateWriteException       When the object is frozen or archived.
 	 */
 	private function ensureObjectAccess(ObjectRef $ref): ObjectEntity {
-		$object = $this->services->guards->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES);
+		$object = $this->services->guards->access->changeable(ref: $ref, verb: ObjectFileAccessInterface::ADD_FILES);
 		$this->services->guards->writeGuard->assertWritable(object: $object);
 
 		return $object;
@@ -215,6 +215,31 @@ class ChunkedUploadController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function failed(Exception $e): JSONResponse {
+		$refusal = (self::accessRefusal(e: $e) ?? self::writeRefusal(e: $e));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// A refused upload check or a failed write: no file was created and the parts are kept.
+		$this->services->logger->warning(
+			message: '[ChunkedUploadController] Upload action refused',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+		);
+
+		return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+	}//end failed()
+
+	/**
+	 * The answer to an upload refused for access: 404 for an object the user may not read,
+	 * 403 for one they may not change, 401 when they are not signed in; null for any other failure.
+	 *
+	 * @param Exception $e The failure.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
+	 */
+	private static function accessRefusal(Exception $e): ?JSONResponse {
 		if ($e instanceof ObjectFileAccessDeniedException === true) {
 			if ($e->getHttpStatus() === ObjectFileAccessDeniedException::NOT_READABLE) {
 				return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
@@ -227,6 +252,20 @@ class ChunkedUploadController extends Controller {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 401);
 		}
 
+		return null;
+	}//end accessRefusal()
+
+	/**
+	 * The answer to an upload refused by the object's state, a file action or the upload scan,
+	 * each with its own body and status; null for any other failure.
+	 *
+	 * @param Exception $e The failure.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
+	 */
+	private static function writeRefusal(Exception $e): ?JSONResponse {
 		if ($e instanceof ObjectStateWriteException === true) {
 			return new JSONResponse(data: $e->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
 		}
@@ -240,12 +279,6 @@ class ChunkedUploadController extends Controller {
 			return new JSONResponse(data: $e->body(), statusCode: $e->status());
 		}
 
-		// A refused upload check or a failed write: no file was created and the parts are kept.
-		$this->services->logger->warning(
-			message: '[ChunkedUploadController] Upload action refused',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-		);
-
-		return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
-	}//end failed()
+		return null;
+	}//end writeRefusal()
 }//end class

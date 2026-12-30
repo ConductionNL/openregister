@@ -106,7 +106,7 @@ interface FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 404 no draft id, unknown or not the owner's draft, 404 unknown destination.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function readDraft(array $destination, FormSubmitter $submitter): array;
 
@@ -119,7 +119,7 @@ interface FormSubmitServiceInterface {
 	 *
 	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string}|null The draft, or null.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function findDraft(array $destination, FormSubmitter $submitter, array $match = []): ?array;
 }//end interface

@@ -1,4 +1,4 @@
-/**
+/*!
  * Publish a local configuration to GitLab: the request body the
  * `POST /api/configurations/{id}/publish/gitlab` endpoint takes.
  *

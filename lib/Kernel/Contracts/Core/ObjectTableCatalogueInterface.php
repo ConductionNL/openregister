@@ -44,4 +44,15 @@ interface ObjectTableCatalogueInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function getAllRegisterSchemaPairs(): array;
+
+	/**
+	 * Whether a table exists, answered from SQLite's own catalogue.
+	 *
+	 * @param string $fullTableName The table name with its prefix.
+	 *
+	 * @return bool|null The answer on SQLite, or null elsewhere, where the caller asks information_schema itself.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
+	 */
+	public function sqliteTableExists(string $fullTableName): ?bool;
 }//end interface

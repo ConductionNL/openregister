@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
  * cycles are canonicalised (rotated so the smallest node leads) so two paths
  * into the same cycle are not reported twice.
  *
- * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-3
+ * @spec openspec/specs/computed-fields/spec.md#requirement-dfs-based-back-edge-cycle-detection
  */
 final class ComputedFieldCycleWalk {
 
@@ -72,7 +72,7 @@ final class ComputedFieldCycleWalk {
 	 *
 	 * @return array<int, array<int, string>> Each cycle as the ordered node path, closing node repeated.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-dfs-based-back-edge-cycle-detection
 	 */
 	public function cycles(): array {
 		foreach (array_keys($this->graph) as $start) {
@@ -90,7 +90,7 @@ final class ComputedFieldCycleWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-dfs-based-back-edge-cycle-detection
 	 */
 	private function visit(string $node, array $stack): void {
 		if (in_array($node, $stack, true) === true) {
@@ -118,7 +118,7 @@ final class ComputedFieldCycleWalk {
 	 *
 	 * @return array<int, string> The cycle path from the node back to itself.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-dfs-based-back-edge-cycle-detection
 	 */
 	private function cycleTo(string $node, array $stack): array {
 		$cyclePath = array_slice($stack, array_search($node, $stack, true));
@@ -134,7 +134,7 @@ final class ComputedFieldCycleWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-dfs-based-back-edge-cycle-detection
 	 */
 	private function record(array $cycle): void {
 		$signature = $this->signature(cycle: $cycle);
@@ -155,7 +155,7 @@ final class ComputedFieldCycleWalk {
 	 *
 	 * @return string Canonical cycle signature.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-4
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-canonical-cycle-signature-deduplication
 	 */
 	private function signature(array $cycle): string {
 		$body = array_slice($cycle, 0, -1);
@@ -171,7 +171,7 @@ final class ComputedFieldCycleWalk {
 	 *
 	 * @return int The index.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-4
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-canonical-cycle-signature-deduplication
 	 */
 	private function smallestIndex(array $body): int {
 		$minIndex = 0;

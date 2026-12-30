@@ -18,14 +18,14 @@ use OCA\OpenRegister\Event\FileRestrictionAdmitEvent;
 use OCA\OpenRegister\Event\MatrixRowsRequestedEvent;
 use OCA\OpenRegister\Event\ViewUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Event\MatrixRowsRequestedEvent
- * @covers \OCA\OpenRegister\Event\FileRestrictionAdmitEvent
- * @covers \OCA\OpenRegister\Event\ViewUpdatedEvent
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Event\MatrixRowsRequestedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FileRestrictionAdmitEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\ViewUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class MatrixRowsAndFileAdmitEventsTest extends TestCase {
 
 	/**

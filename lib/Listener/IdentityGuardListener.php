@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\EventDispatcher\IEventListener;
  * A value the stored object does not carry yet may be filled in: an object
  * from before the identity was declared must be able to get its key.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  *
  * @template-implements IEventListener<ObjectUpdatingEvent>
  */
@@ -73,7 +73,7 @@ class IdentityGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -81,17 +81,40 @@ class IdentityGuardListener implements IEventListener {
 			return;
 		}
 
+		$changed = $this->changedOnUpdate(event: $event);
+		if ($changed !== null) {
+			$this->refuse(event: $event, changed: $changed);
+		}
+	}//end handle()
+
+	/**
+	 * The identity property an update of a live object changes, or null.
+	 *
+	 * A create (no stored object) and a soft delete change no identity.
+	 *
+	 * @param ObjectUpdatingEvent $event The update.
+	 *
+	 * @return array{property:string,constraint:string}|null The changed property and its constraint.
+	 */
+	private function changedOnUpdate(ObjectUpdatingEvent $event): ?array {
 		$old = $event->getOldObject();
 		$new = $event->getNewObject();
 		if ($old === null || $new->isSoftDeleted() === true) {
-			return;
+			return null;
 		}
 
-		$changed = $this->changedProperty(old: $old, new: $new);
-		if ($changed === null) {
-			return;
-		}
+		return $this->changedProperty(old: $old, new: $new);
+	}//end changedOnUpdate()
 
+	/**
+	 * Refuse the update with the changed identity property, and stop later listeners.
+	 *
+	 * @param ObjectUpdatingEvent                        $event   The update.
+	 * @param array{property:string,constraint:string} $changed The changed property and its constraint.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectUpdatingEvent $event, array $changed): void {
 		$event->setErrors(
 			[
 				'code' => self::ERROR_CODE,
@@ -104,7 +127,7 @@ class IdentityGuardListener implements IEventListener {
 			]
 		);
 		$event->stopPropagation();
-	}//end handle()
+	}//end refuse()
 
 	/**
 	 * Whether an event is an object update the guard judges: not while a schema migration rewrites identities.
@@ -116,7 +139,7 @@ class IdentityGuardListener implements IEventListener {
 	 * @psalm-assert-if-true   ObjectUpdatingEvent $event
 	 * @phpstan-assert-if-true ObjectUpdatingEvent $event
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private static function isGuarded(Event $event): bool {
 		return $event instanceof ObjectUpdatingEvent && (new IdentityRewriteScope())->isActive() === false;
@@ -154,7 +177,7 @@ class IdentityGuardListener implements IEventListener {
 	 *
 	 * @return array{name:string,properties:array<int,string>,action:string}|null The identity.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function identityOf(ObjectEntity $object): ?array {
 		$reference = (string)$object->getSchema();
