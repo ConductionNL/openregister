@@ -72,23 +72,29 @@ class ContactSearchController extends Controller {
 	public function search(): JSONResponse {
 		$user = $this->services->userSession->getUser();
 		if ($user === null) {
-			return new JSONResponse(['error' => 'Authentication required', 'results' => [], 'total' => 0], Http::STATUS_UNAUTHORIZED);
+			return self::noResults(error: 'Authentication required', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		$query = trim((string)$this->request->getParam('q', ''));
 		if (mb_strlen($query) < ContactSearch::MIN_QUERY_LENGTH) {
-			return new JSONResponse(
-				[
-					'error' => sprintf('Type at least %d characters to search.', ContactSearch::MIN_QUERY_LENGTH),
-					'results' => [],
-					'total' => 0,
-				],
-				Http::STATUS_BAD_REQUEST
-			);
+			$error = sprintf('Type at least %d characters to search.', ContactSearch::MIN_QUERY_LENGTH);
+			return self::noResults(error: $error, status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$rows = $this->services->search->search(query: $query);
 
 		return new JSONResponse(['results' => $rows, 'total' => count($rows)]);
 	}//end search()
+
+	/**
+	 * A refusal with no results: the error, an empty list and a total of 0.
+	 *
+	 * @param string $error  Why there are no results.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	private static function noResults(string $error, int $status): JSONResponse {
+		return new JSONResponse(['error' => $error, 'results' => [], 'total' => 0], $status);
+	}//end noResults()
 }//end class

@@ -224,7 +224,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 	 *
 	 * @return string|null The problem, or null when the key is free or the same row claims it again.
 	 */
-	private function claim(DecisionTableBatchRun $run, string $key): ?string {
+	private function claim(DecisionTableBatchRun $run, string $key): string|null {
 		if ($key === '') {
 			return null;
 		}
@@ -250,7 +250,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 			$value = $value->getId();
 		}
 
-		if ($value === null || $value === '' || $value === 0 || $value === '0') {
+		if (in_array($value, [null, '', 0, '0'], true) === true) {
 			return null;
 		}
 

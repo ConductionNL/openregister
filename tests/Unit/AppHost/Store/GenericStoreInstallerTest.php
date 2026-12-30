@@ -39,34 +39,34 @@ use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Store\GenericStoreInstaller
- * @covers \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\GenericStoreInstaller::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericStoreInstallerTest extends TestCase {
 	/** @var ObjectService&MockObject */

@@ -57,6 +57,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Each action carries its own
  *   admin guard + error mapping; splitting the resource across controllers would
  *   duplicate the guards without reducing real complexity.
+ * @SuppressWarnings(PHPMD.TooManyMethods)          Each unit stays within 15 lines, so the
+ *   actions are many small private steps.
  *
  * @spec openspec/specs/data-sync-harvesting/spec.md
  */
@@ -169,16 +171,28 @@ class SourcesController extends Controller {
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function index(): JSONResponse {
-		// Get request parameters for filtering and searching.
-		$params = $this->request->getParams();
+		// Return all sources that match the filters.
+		// Strip databaseUrl from non-admin responses to prevent credential exposure.
+		$sources = $this->sourceMapper->findList(query: $this->listQuery(params: $this->request->getParams()));
+		return new JSONResponse(
+			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
+		);
+	}//end index()
 
+	/**
+	 * The list query of the index: its filters and its page.
+	 *
+	 * `_page` (with `_limit`) wins over `_offset`.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return ListQuery The query for the source list.
+	 */
+	private function listQuery(array $params): ListQuery {
 		// Remove special query params from filters.
 		$filters = $params;
 		unset($filters['_limit'], $filters['_offset'], $filters['_page'], $filters['_search'], $filters['_route']);
 
-		// Return all sources that match the filters.
-		// Strip databaseUrl from non-admin responses to prevent credential exposure.
-		// `_page` (with `_limit`) wins over `_offset`.
 		$limit  = $this->getIntParam(params: $params, key: '_limit');
 		$page   = $this->getIntParam(params: $params, key: '_page');
 		$offset = $this->getIntParam(params: $params, key: '_offset');
@@ -186,16 +200,12 @@ class SourcesController extends Controller {
 			$offset = (($page - 1) * $limit);
 		}
 
-		$query = new ListQuery(
+		return new ListQuery(
 			limit: ($limit ?? ListQuery::UNBOUNDED),
 			offset: $offset,
 			filters: $filters
 		);
-		$sources = $this->sourceMapper->findList(query: $query);
-		return new JSONResponse(
-			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
-		);
-	}//end index()
+	}//end listQuery()
 
 	/**
 	 * Retrieves a single source by its ID
@@ -234,7 +244,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function create(): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -267,7 +277,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function update(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -319,7 +329,7 @@ class SourcesController extends Controller {
 	 * @psalm-return JSONResponse<200, array<never, never>, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function destroy(int $id): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -363,7 +373,7 @@ class SourcesController extends Controller {
 	 *   their organisation.
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function syncNow(int $id): JSONResponse {
 		$source = $this->adminSource(id: $id);
@@ -371,6 +381,17 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
+		return $this->syncSource(source: $source);
+	}//end syncNow()
+
+	/**
+	 * Sync one source: through its flow when it names one, else through its type's fetcher.
+	 *
+	 * @param Source $source The source the caller may sync.
+	 *
+	 * @return JSONResponse The run id, the sync summary, or a 422 without a transport.
+	 */
+	private function syncSource(Source $source): JSONResponse {
 		$flowId = trim((string)$source->getFlowId());
 		$flows  = $this->services->domain->flows;
 		if ($flowId !== '' && $flows !== null) {
@@ -383,7 +404,7 @@ class SourcesController extends Controller {
 		}
 
 		return $this->runSync(source: $source, fetcher: $fetcher);
-	}//end syncNow()
+	}//end syncSource()
 
 	/**
 	 * Start a scheduled source's flow through its manual trigger.
@@ -393,7 +414,7 @@ class SourcesController extends Controller {
 	 *
 	 * @return JSONResponse `{runId, flowId}` (202), or the refusal.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	private function startFlow(StoredFlowWriterInterface $flows, string $flowId): JSONResponse {
 		try {
@@ -466,7 +487,7 @@ class SourcesController extends Controller {
 	 * @no-admin-idor-exempt Admin-gated (isCurrentUserAdmin → 403) and reads no
 	 *   object: it lists the fetcher types registered in this instance.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function types(): JSONResponse {
 		$refusal = $this->adminRefusal();
@@ -610,11 +631,32 @@ class SourcesController extends Controller {
 			return $source;
 		}
 
+		return $this->previewOrFail(source: $source, query: $this->previewQueryParam());
+	}//end queryPreview()
+
+	/**
+	 * The `query` parameter of a preview; anything but a string reads as empty.
+	 *
+	 * @return string The statement to preview.
+	 */
+	private function previewQueryParam(): string {
 		$query = $this->request->getParam('query', '');
 		if (is_string($query) === false) {
-			$query = '';
+			return '';
 		}
 
+		return $query;
+	}//end previewQueryParam()
+
+	/**
+	 * Preview the query on the source, mapping each refusal to its status.
+	 *
+	 * @param Source $source The database source.
+	 * @param string $query  The statement to preview.
+	 *
+	 * @return JSONResponse The preview, or 400/502/503.
+	 */
+	private function previewOrFail(Source $source, string $query): JSONResponse {
 		try {
 			return new JSONResponse(data: $this->services->domain->queryPreview->preview(source: $source, query: $query));
 		} catch (InvalidArgumentException $exception) {
@@ -622,16 +664,27 @@ class SourcesController extends Controller {
 		} catch (DbalConnectionException $exception) {
 			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
 		} catch (QueryPreviewException $exception) {
-			$this->session->logger->warning(
-				'[SourcesController] query preview refused by the database: ' . $exception->errorClass,
-				['exception' => $exception->getPrevious()]
-			);
-			return new JSONResponse(
-				data: ['error' => $this->l10n->t('The database refused the query.'), 'errorClass' => $exception->errorClass],
-				statusCode: 502
-			);
+			return $this->refusedByDatabase(exception: $exception);
 		}//end try
-	}//end queryPreview()
+	}//end previewOrFail()
+
+	/**
+	 * Log a query the database refused and answer 502 with its error class only.
+	 *
+	 * @param QueryPreviewException $exception The refusal.
+	 *
+	 * @return JSONResponse The 502, never carrying the database's own message.
+	 */
+	private function refusedByDatabase(QueryPreviewException $exception): JSONResponse {
+		$this->session->logger->warning(
+			'[SourcesController] query preview refused by the database: ' . $exception->errorClass,
+			['exception' => $exception->getPrevious()]
+		);
+		return new JSONResponse(
+			data: ['error' => $this->l10n->t('The database refused the query.'), 'errorClass' => $exception->errorClass],
+			statusCode: 502
+		);
+	}//end refusedByDatabase()
 
 	/**
 	 * Introspect a `type: database` source into a virtual register + schemas.

@@ -14,25 +14,26 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware;
+use OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-I18N-BE-001 (openregister#1904).
- *
- * @covers \OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware
- *
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
- * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Exception\SchemaImportException
- * @uses \OCA\OpenRegister\Service\CapturedTime
- * @uses \OCA\OpenRegister\Db\Flow\FlowShares
- * @uses \OCA\OpenRegister\Exception\ObjectExistsException
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CapturedTime::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowShares::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectExistsException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 	/**
@@ -1675,7 +1676,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = self::translationsOf($file);
-			foreach (ErrorMessageTranslationMiddleware::TEMPLATES as $template) {
+			foreach (ErrorMessageTemplates::all() as $template) {
 				$values = substr_count($template, '%s');
 				$this->assertSame($values, substr_count($template, '%'), 'template ' . $template);
 				$this->assertTrue(array_key_exists(key: $template, array: $translations), basename($file));
@@ -2051,7 +2052,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'This selection holds more than %s objects, the most one reindex may take. Rebuild the whole index instead.',
 			'Property not owned by the registry: %s',
 		];
-		$this->assertSame([], array_values(array_diff($keys, ErrorMessageTranslationMiddleware::TEMPLATES)));
+		$this->assertSame([], array_values(array_diff($keys, ErrorMessageTemplates::all())));
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
@@ -2349,8 +2350,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'\'_registry[updatedBefore]\' takes a date or date-time, as 2026-10-24 or 2026-10-24T09:00:00Z.',
 			'\'_element\' must name an array property and the fields one of its elements carries.',
 		];
-		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, ErrorMessageTranslationMiddleware::TEMPLATES)));
-		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, $keys)));
+		$this->assertSame([], array_values(array_diff(ErrorMessageTemplates::located(), ErrorMessageTemplates::all())));
+		$this->assertSame([], array_values(array_diff(ErrorMessageTemplates::located(), $keys)));
 		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATIONS, $keys)));
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
@@ -2877,8 +2878,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 
-		$this->assertContains($keys[1], ErrorMessageTranslationMiddleware::TEMPLATES);
-		$this->assertContains($keys[2], ErrorMessageTranslationMiddleware::TEMPLATES);
+		$this->assertContains($keys[1], ErrorMessageTemplates::all());
+		$this->assertContains($keys[2], ErrorMessageTemplates::all());
 	}//end testTheDraftRefusalsAreInEveryCatalogue()
 
 	/**
@@ -2970,7 +2971,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		foreach ($keys as $key) {
 			if (str_contains($key, '%s') === true) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 		}
 	}//end testTheFlowTriggerSaveRefusalsAreInEveryCatalogue()
@@ -3059,7 +3060,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		foreach ($keys as $key) {
 			if (str_contains($key, '%s') === true) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 		}
 	}//end testTheObjectTriggerSaveRefusalsAreInEveryCatalogue()
@@ -3262,7 +3263,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 
 		foreach ($keys as $key) {
-			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 		}
 	}//end testTheSeriesAndCursorConflictRefusalsAreInEveryCatalogue()
 
@@ -3320,7 +3321,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 
 		foreach ($keys as $key) {
-			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 		}
 	}//end testTheImportSourceRefusalsAreInEveryCatalogue()
 
@@ -3515,7 +3516,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 
 		foreach ($keys as $key) {
-			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 		}
 	}//end testTheActionParameterTypeRefusalsAreInEveryCatalogue()
 
@@ -4414,7 +4415,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 
 			foreach ($files as $file) {
@@ -4470,7 +4471,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 
 			foreach ($files as $file) {
@@ -4524,7 +4525,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 
 			foreach ($files as $file) {
@@ -4570,7 +4571,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 
 			foreach ($files as $file) {
@@ -4607,7 +4608,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 400));
 			$this->assertSame(vsprintf($nl[$key], ['data, files, timeline']), $out->getData()['error'], $key);
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
-			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 
 			foreach (self::catalogueFiles() as $file) {
 				$translations = self::translationsOf($file);
@@ -4651,7 +4652,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$out  = $middleware->afterController(null, 'x', new JSONResponse(['message' => $sent], $status));
 			$this->assertSame(sprintf($nl[$key], $value), $out->getData()['message'], $key);
 			$this->assertNotSame($sent, $out->getData()['message'], $key);
-			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 
 			foreach (self::catalogueFiles() as $file) {
 				$translations = self::translationsOf($file);
@@ -4693,7 +4694,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			if ($value !== null) {
 				$sent     = sprintf($key, $value);
 				$expected = sprintf($nl[$key], $value);
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 
 			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], $status));
@@ -4755,7 +4756,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 			if ($values !== []) {
-				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+				$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			}
 
 			foreach (self::catalogueFiles() as $file) {
@@ -4843,7 +4844,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			["Failed to read uploaded file for field '%s'", ['attachment']],
 		];
 		foreach ($cases as [$key, $values]) {
-			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$this->assertContains($key, ErrorMessageTemplates::all(), $key);
 			$sent = vsprintf($key, $values);
 			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 403));
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);

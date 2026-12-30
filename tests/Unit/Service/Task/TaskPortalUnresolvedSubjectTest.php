@@ -32,16 +32,16 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The step a portal completion takes first (PortalTaskService::completeTask opens the task for the subject's actor),
  * with the real authorization rules and the real audit path.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
 class TaskPortalUnresolvedSubjectTest extends TestCase {
 
 	/**

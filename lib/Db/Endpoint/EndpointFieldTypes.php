@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Endpoint;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a endpoint, in registration order.
  *
@@ -30,31 +32,13 @@ namespace OCA\OpenRegister\Db\Endpoint;
 final class EndpointFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from endpoint-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'name' => 'string',
-		'description' => 'string',
-		'reference' => 'string',
-		'version' => 'string',
-		'endpoint' => 'string',
-		'endpointArray' => 'json',
-		'endpointRegex' => 'string',
-		'method' => 'string',
-		'targetType' => 'string',
-		'targetId' => 'string',
-		'conditions' => 'json',
-		'inputMapping' => 'string',
-		'outputMapping' => 'string',
-		'rules' => 'json',
-		'configurations' => 'json',
-		'slug' => 'string',
-		'groups' => 'json',
-		'organisation' => 'string',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/endpoint-field-types.json');
+	}//end types()
 }//end class

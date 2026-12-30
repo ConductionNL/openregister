@@ -98,18 +98,35 @@ final class NestedMatchPath {
 		}
 
 		$parts = explode('.', $key);
-		if (count($parts) > self::MAX_SEGMENTS) {
+		if (self::segmentsAreValid(parts: $parts) === false) {
 			return null;
-		}
-
-		foreach ($parts as $part) {
-			if (preg_match(self::SEGMENT, $part) !== 1) {
-				return null;
-			}
 		}
 
 		return new self(root: (string)array_shift($parts), segments: $parts);
 	}//end parse()
+
+	/**
+	 * Whether the dotted parts are few enough and each a well-formed segment.
+	 *
+	 * @param array<int, string> $parts The key split on its dots.
+	 *
+	 * @return bool True when the parts name a path.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private static function segmentsAreValid(array $parts): bool {
+		if (count($parts) > self::MAX_SEGMENTS) {
+			return false;
+		}
+
+		foreach ($parts as $part) {
+			if (preg_match(self::SEGMENT, $part) !== 1) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end segmentsAreValid()
 
 	/**
 	 * Whether a condition on a nested key can be evaluated the same on list and find.
@@ -125,18 +142,44 @@ final class NestedMatchPath {
 			return true;
 		}
 
-		if (is_array($value) === false || $value === [] || array_is_list($value) === true) {
+		if (self::isOperatorObject(value: $value) === false) {
 			return false;
 		}
 
-		foreach ($value as $operator => $operand) {
+		return self::supportsEveryOperator(operators: $value);
+	}//end supports()
+
+	/**
+	 * Whether a condition is a non-empty object keyed by operators.
+	 *
+	 * @param mixed $value The condition as written in the rule.
+	 *
+	 * @return bool True for a non-empty associative array.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private static function isOperatorObject(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
+	}//end isOperatorObject()
+
+	/**
+	 * Whether every operator of an operator object is supported with its operand.
+	 *
+	 * @param array<string, mixed> $operators The operator object.
+	 *
+	 * @return bool True when no operator is refused.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private static function supportsEveryOperator(array $operators): bool {
+		foreach ($operators as $operator => $operand) {
 			if (self::supportsOperator(operator: (string)$operator, operand: $operand) === false) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end supports()
+	}//end supportsEveryOperator()
 
 	/**
 	 * Whether a property's schema entry is stored as JSON a nested key can reach into.

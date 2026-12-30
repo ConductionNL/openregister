@@ -160,7 +160,6 @@ final class VocabularyDeclarationResolverGoldenTest extends TestCase {
 		return new VocabularyDeclarationResolver(
 			tables: new CodedSchemaTables(
 				schemas: $schemas,
-				declarations: new CodedPropertyDeclarationFactory(),
 				objects: $this->createMock(MagicMapperInterface::class)
 			),
 			request: $request

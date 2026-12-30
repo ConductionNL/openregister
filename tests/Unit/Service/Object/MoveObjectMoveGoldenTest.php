@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -187,8 +189,13 @@ class MoveObjectMoveGoldenTest extends TestCase {
 				return $entity;
 			}
 		);
-		$objects->method('deleteObjectEntity')->willReturnCallback(
-			function (ObjectEntity $entity, Register $register, Schema $schema, bool $hardDelete = false, bool $dispatchEvents = true): ObjectEntity {
+		$objects->method('deleteObjectIn')->willReturnCallback(
+			function (RegisterSchema $table, MagicObjectDelete $delete): ObjectEntity {
+				$entity = $delete->entity;
+				$register = $table->register;
+				$schema = $table->schema;
+				$hardDelete = $delete->hardDelete;
+				$dispatchEvents = $delete->dispatchEvents;
 				$this->calls[] = ['delete' => $entity->getUuid(), 'register' => $register->getId(), 'schema' => $schema->getId(), 'hard' => $hardDelete, 'events' => $dispatchEvents];
 				if (($this->setup['deleteFails'] ?? false) === true) {
 					throw new RuntimeException('row locked');

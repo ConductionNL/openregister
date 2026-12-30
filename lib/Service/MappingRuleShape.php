@@ -75,7 +75,7 @@ final class MappingRuleShape {
 	 * @return string|null The expression source when the template is one `{{ }}`
 	 *                     holding a variable path or a function call.
 	 */
-	private function classify(Environment $twig, string $template): ?string {
+	private function classify(Environment $twig, string $template): string|null {
 		if (preg_match('/^\{\{[-~]?(.*?)[-~]?\}\}$/s', $template, $matches) !== 1) {
 			return null;
 		}

@@ -25,7 +25,7 @@
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCP\IAppConfig;
 
 /**
@@ -40,7 +40,7 @@ final class ConfigurationImportRecords {
 	 * Constructor.
 	 *
 	 * @param ConfigurationMapperInterface $configurations The configuration rows.
-	 * @param MappingMapperInterface       $mappings       The slug-to-id mappings.
+	 * @param MappingImportStoreInterface  $mappings       The slug-to-id mappings.
 	 * @param IAppConfig                   $appConfig      The imported version and hash keys.
 	 * @param AppImportJobRecorder|null    $importJobs     Stamps each app import with an import job
 	 *                                                     id and records the jobs that created
@@ -50,7 +50,7 @@ final class ConfigurationImportRecords {
 	 */
 	public function __construct(
 		public readonly ConfigurationMapperInterface $configurations,
-		public readonly MappingMapperInterface $mappings,
+		public readonly MappingImportStoreInterface $mappings,
 		public readonly IAppConfig $appConfig,
 		public readonly ?AppImportJobRecorder $importJobs = null,
 	) {

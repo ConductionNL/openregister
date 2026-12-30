@@ -27,6 +27,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OdtFont::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Export\Odt\WoffUnwrapper::class)]
 class OdtFontWoffRefusalsTest extends TestCase {
 
 	/**

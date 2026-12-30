@@ -31,18 +31,19 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
-use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMove;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\TransitionDispatch;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPlatform;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -83,9 +84,12 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		$this->actions = new LifecycleActionContext();
 		$this->marks   = new LifecycleOffEdgeMarks();
 		$this->move    = new LifecycleOffEdgeMove(
-			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary($this->actions), $this->createMock(LifecycleActionProviderRegistry::class)),
-			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+			services: new TransitionEngineServices(
+				subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+				dispatch: new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary($this->actions), $this->createMock(LifecycleActionProviderRegistry::class)),
+				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class)
+			),
 			marks: $this->marks
 		);
 	}//end setUp()
@@ -207,16 +211,19 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		);
 
 		$move = new LifecycleOffEdgeMove(
-			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch(
-				$this->createMock(IEventDispatcher::class),
-				new LifecycleWriteBoundary($this->actions),
-				$this->createMock(LifecycleActionProviderRegistry::class),
-				new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+			services: new TransitionEngineServices(
+				subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+				dispatch: new TransitionDispatch(
+					$this->createMock(IEventDispatcher::class),
+					new LifecycleWriteBoundary($this->actions),
+					$this->createMock(LifecycleActionProviderRegistry::class),
+					new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class))
+				),
+				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class),
+				stringTypes: $restorer
 			),
-			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
-			marks: $this->marks,
-			stringTypes: $restorer
+			marks: $this->marks
 		);
 
 		$move->moveOffTheEdges(objectId: self::UUID, toState: 'closed', app: 'dossiq', reason: 'close by hand');
@@ -269,14 +276,17 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		);
 
 		$move = new LifecycleOffEdgeMove(
-			subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch(
-				$this->createMock(IEventDispatcher::class),
-				new LifecycleWriteBoundary($this->actions),
-				$this->createMock(LifecycleActionProviderRegistry::class),
-				new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class))
+			services: new TransitionEngineServices(
+				subjects: new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
+				dispatch: new TransitionDispatch(
+					$this->createMock(IEventDispatcher::class),
+					new LifecycleWriteBoundary($this->actions),
+					$this->createMock(LifecycleActionProviderRegistry::class),
+					new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class))
+				),
+				platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
+				permissionHandler: $this->createMock(ObjectAccessInterface::class)
 			),
-			platform: new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class)),
 			marks: $this->marks
 		);
 

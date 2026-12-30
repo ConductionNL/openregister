@@ -21,6 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RecordPdfController;
+use OCA\OpenRegister\Controller\Support\RecordPdfReader;
+use OCA\OpenRegister\Controller\Support\RecordPdfReading;
+use OCA\OpenRegister\Controller\Support\RecordPdfRendering;
+use OCA\OpenRegister\Controller\Support\RecordPdfServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -150,11 +154,19 @@ final class RecordPdfControllerTest extends TestCase {
 
 		return new RecordPdfController(
 			request: $this->createMock(IRequest::class),
-			userSession: $session,
-			objectService: $this->objects,
-			exportService: $this->export,
-			exportGate: $this->gate,
-			logger: $this->logger
+			services: new RecordPdfServices(
+				reading: new RecordPdfReading(
+					reader: new RecordPdfReader(
+						userSession: $session,
+						objectService: $this->objects
+					),
+					exportGate: $this->gate
+				),
+				rendering: new RecordPdfRendering(
+					exportService: $this->export,
+					logger: $this->logger
+				)
+			)
 		);
 	}//end controller()
 
