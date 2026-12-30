@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
+use DateTimeInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
@@ -113,6 +114,41 @@ class CalculationMoment extends Entity {
 		$this->addType(fieldName: 'dueAt', type: Types::DATETIME);
 		$this->addType(fieldName: 'armedAt', type: Types::DATETIME);
 	}//end __construct()
+
+	/**
+	 * This moment about one subject of one object, with the object's uuid, register and schema; not yet due.
+	 *
+	 * @param ObjectEntity $object  The object.
+	 * @param string       $subject `calc:<name>` or `rule:<key>`.
+	 *
+	 * @return self This moment.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	public function about(ObjectEntity $object, string $subject): self {
+		$this->setObjectUuid((string) $object->getUuid());
+		$this->setRegisterId((int) $object->getRegister());
+		$this->setSchemaId((int) $object->getSchema());
+		$this->setSubject($subject);
+
+		return $this;
+	}//end about()
+
+	/**
+	 * This moment due at an instant, stored in UTC.
+	 *
+	 * @param DateTimeInterface $dueAt When the value crosses.
+	 *
+	 * @return self This moment.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	public function at(DateTimeInterface $dueAt): self {
+		// A DateTime built from a Unix timestamp is in UTC.
+		$this->setDueAt(new DateTime('@' . $dueAt->getTimestamp()));
+
+		return $this;
+	}//end at()
 
 	/**
 	 * Whether this moment re-saves a materialised calculation (rather than dispatching a rule).

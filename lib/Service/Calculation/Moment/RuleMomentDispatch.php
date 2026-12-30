@@ -30,7 +30,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
-use OCA\OpenRegister\Service\Calculation\EvaluationClock;
 
 /**
  * Firing of a `rule:` moment (design D-4). A rule on a stored (materialised) field is fired by re-saving the
@@ -76,64 +75,113 @@ class RuleMomentDispatch {
 	 */
 	public function fire(CalculationMoment $moment, ObjectEntity $object): bool {
 		$schema = $this->schemas->find(id: $moment->getSchemaId(), _rbac: false, _multitenancy: false);
-		$config = ($schema->getConfiguration() ?? []);
-		$rule   = ($config['x-openregister-notifications'][$moment->subjectName()] ?? null);
-		$field  = (string) ($rule['trigger']['field'] ?? '');
-		$spec   = ($config['x-openregister-calculations'][$field] ?? null);
-		if (is_array($rule) === false || is_array($spec) === false) {
+		$rule   = $this->declaredRule(schema: $schema, key: $moment->subjectName());
+		if ($rule === null) {
 			return false;
 		}
 
-		if (($spec['materialise'] ?? false) === true) {
+		if (($rule['spec']['materialise'] ?? false) === true) {
 			$this->resave->resave(moment: $moment, object: $object);
 			return true;
 		}
 
-		$this->dispatchAlone(
-			rule: ['key' => $moment->subjectName(), 'declaration' => $rule],
-			field: $field,
-			expression: ($spec['expression'] ?? null),
-			target: ['object' => $object, 'schema' => $schema, 'at' => DateTimeImmutable::createFromInterface($moment->getDueAt())]
-		);
+		$this->dispatchAlone(saved: $this->atMoment(moment: $moment, object: $object), rule: $rule);
 
 		return true;
 	}//end fire()
 
 	/**
-	 * Dispatch the one rule with the field's value around the moment, then arm the object's moments again.
+	 * The object with its schema and calculation payload, as it stands at the moment.
 	 *
-	 * @param array{key: string, declaration: array<string, mixed>}              $rule       The rule.
-	 * @param string                                                             $field      The watched field.
-	 * @param mixed                                                              $expression The field's calculation.
-	 * @param array{object: ObjectEntity, schema: Schema, at: DateTimeImmutable} $target     The object, schema and moment.
+	 * @param CalculationMoment $moment The moment.
+	 * @param ObjectEntity      $object The object.
+	 *
+	 * @return SavedObject The object at the moment.
+	 */
+	private function atMoment(CalculationMoment $moment, ObjectEntity $object): SavedObject {
+		$schema = $this->schemas->find(id: $moment->getSchemaId(), _rbac: false, _multitenancy: false);
+
+		return new SavedObject(
+			object: $object,
+			schema: $schema,
+			payload: $this->payloads->build(object: $object, schema: $schema),
+			savedAt: DateTimeImmutable::createFromInterface($moment->getDueAt())
+		);
+	}//end atMoment()
+
+	/**
+	 * The rule a moment names, with its watched field and that field's calculation, or null when either is gone.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $key    The rule key.
+	 *
+	 * @return array{key: string, declaration: array<string, mixed>, field: string, spec: array<string, mixed>}|null The rule.
+	 */
+	private function declaredRule(Schema $schema, string $key): ?array {
+		$config = ($schema->getConfiguration() ?? []);
+		$rule   = ($config['x-openregister-notifications'][$key] ?? null);
+		$field  = (string) ($rule['trigger']['field'] ?? '');
+		$spec   = ($config['x-openregister-calculations'][$field] ?? null);
+		if (is_array($rule) === false || is_array($spec) === false) {
+			return null;
+		}
+
+		return ['key' => $key, 'declaration' => $rule, 'field' => $field, 'spec' => $spec];
+	}//end declaredRule()
+
+	/**
+	 * Dispatch the one rule with the field's value a second before the moment as old and at it as new, then arm
+	 * the object's moments again from the moment.
+	 *
+	 * @param SavedObject          $saved The object, its schema and payload, at the moment.
+	 * @param array<string, mixed> $rule  The rule: key, declaration, field and the field's calculation (spec).
 	 *
 	 * @return void
 	 */
-	private function dispatchAlone(array $rule, string $field, mixed $expression, array $target): void {
-		$object  = $target['object'];
-		$payload = $this->payloads->build(object: $object, schema: $target['schema']);
-		$data    = $object->getObject();
+	private function dispatchAlone(SavedObject $saved, array $rule): void {
+		[$old, $new] = $this->aroundTheMoment(saved: $saved, rule: $rule);
+		$this->dispatcher->dispatchWithSchema(
+			object: $saved->object,
+			trigger: 'calculatedChange',
+			context: ['_oldData' => $old, '_newData' => $new],
+			schema: $this->onlyRule(schema: $saved->schema, rule: $rule)
+		);
+		$this->arming->arm(saved: $saved);
+	}//end dispatchAlone()
 
-		$old = $data;
-		$new = $data;
-		$old[$field] = $this->evaluator->atClock(clock: new EvaluationClock(fixed: $target['at']->modify('-1 second')))
-			->evaluate(object: $payload, expression: $expression);
-		$new[$field] = $this->evaluator->atClock(clock: new EvaluationClock(fixed: $target['at']))
-			->evaluate(object: $payload, expression: $expression);
+	/**
+	 * The object's data with the watched field a second before the moment, and at the moment.
+	 *
+	 * @param SavedObject          $saved The object at the moment.
+	 * @param array<string, mixed> $rule  The rule's field and calculation.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The old and the new data.
+	 */
+	private function aroundTheMoment(SavedObject $saved, array $rule): array {
+		$expression = ($rule['spec']['expression'] ?? null);
+		$value      = new ValueOverTime(evaluator: $this->evaluator, payload: $saved->payload, expression: $expression, from: $saved->savedAt);
+		$old        = $saved->object->getObject();
+		$new        = $old;
+		$old[$rule['field']] = $value->at(instant: $saved->savedAt->modify('-1 second'));
+		$new[$rule['field']] = $value->at(instant: $saved->savedAt);
 
-		// The schema is copied with only this rule, so a rule crossing at the same second fires from its own moment.
-		$only   = clone $target['schema'];
+		return [$old, $new];
+	}//end aroundTheMoment()
+
+	/**
+	 * A copy of the schema declaring only this rule, so a rule crossing at the same second fires from its own moment.
+	 *
+	 * @param Schema                                                $schema The schema.
+	 * @param array{key: string, declaration: array<string, mixed>} $rule   The rule.
+	 *
+	 * @return Schema The copy.
+	 */
+	private function onlyRule(Schema $schema, array $rule): Schema {
+		$only   = clone $schema;
 		$config = ($only->getConfiguration() ?? []);
 		$config['x-openregister-notifications'] = [$rule['key'] => $rule['declaration']];
 		$only->setConfiguration($config);
 
-		$this->dispatcher->dispatchWithSchema(
-			object: $object,
-			trigger: 'calculatedChange',
-			context: ['_oldData' => $old, '_newData' => $new],
-			schema: $only
-		);
-
-		$this->arming->arm(object: $object, schema: $target['schema'], payload: $payload);
-	}//end dispatchAlone()
+		return $only;
+	}//end onlyRule()
 }//end class

@@ -76,14 +76,10 @@ class MomentResave {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function load(CalculationMoment $moment): ?ObjectEntity {
+		$options = new ObjectFindOptions(register: $moment->getRegisterId(), schema: $moment->getSchemaId(), render: false, audit: false);
 		try {
 			$object = (new WriteCause())->asLookup(
-				fn () => $this->objects()->find(
-					id: $moment->getObjectUuid(),
-					options: new ObjectFindOptions(register: $moment->getRegisterId(), schema: $moment->getSchemaId(), render: false, audit: false),
-					_rbac: false,
-					_multitenancy: false
-				)
+				fn () => $this->objects()->find(id: $moment->getObjectUuid(), options: $options, _rbac: false, _multitenancy: false)
 			);
 		} catch (DoesNotExistException) {
 			return null;
@@ -107,20 +103,16 @@ class MomentResave {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function resave(CalculationMoment $moment, ObjectEntity $object): void {
-		$schema = $this->schemas->find(id: $moment->getSchemaId(), _rbac: false, _multitenancy: false);
-		$data   = $this->types->restoreStringTypedValues(data: $object->getObject(), properties: $schema->getProperties());
+		$schema  = $this->schemas->find(id: $moment->getSchemaId(), _rbac: false, _multitenancy: false);
+		$data    = $this->types->restoreStringTypedValues(data: $object->getObject(), properties: $schema->getProperties());
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $moment->getRegisterId(), schema: $schema),
+			uuid: $moment->getObjectUuid()
+		);
 
 		(new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::SCHEDULED, run: 'calculation-moment:' . $moment->getSubject()),
-			operation: fn () => $this->objects()->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $moment->getRegisterId(), schema: $schema),
-					uuid: $moment->getObjectUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			)
+			operation: fn () => $this->objects()->saveObject(object: $data, options: $options, _rbac: false, _multitenancy: false)
 		);
 	}//end resave()
 

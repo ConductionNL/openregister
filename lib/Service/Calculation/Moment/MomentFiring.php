@@ -85,7 +85,7 @@ class MomentFiring {
 	}//end fire()
 
 	/**
-	 * Claim and fire one moment.
+	 * Claim and fire one moment; a failed firing is armed again later.
 	 *
 	 * @param CalculationMoment $moment The due moment.
 	 * @param DateTimeImmutable $now    The clock.
@@ -99,31 +99,41 @@ class MomentFiring {
 		}
 
 		try {
-			$object = $this->resave->load(moment: $moment);
-			if ($object === null) {
-				$this->moments->deleteForObject(objectUuid: $moment->getObjectUuid());
-				return 'gone';
-			}
-
-			if ($moment->isCalculation() === true) {
-				$this->resave->resave(moment: $moment, object: $object);
-				return 'fired';
-			}
-
-			if ($this->rules->fire(moment: $moment, object: $object) === false) {
-				// The schema no longer declares the rule on a calculation.
-				return 'skipped';
-			}
-
-			return 'fired';
+			return $this->fireClaimed(moment: $moment);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[CalculationMoment] firing ' . $moment->getSubject() . ' of ' . $moment->getObjectUuid() . ' failed: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			$this->moments->retry(moment: $moment, dueAt: $now->modify('+' . self::RETRY_SECONDS . ' seconds'), now: $now);
+			$this->moments->retry(moment: $moment, dueAt: $now->modify('+' . self::RETRY_SECONDS . ' seconds'));
 			return 'failed';
 		}
 	}//end fireOne()
+
+	/**
+	 * Fire a claimed moment on its object: re-save it for a calculation, hand a rule to RuleMomentDispatch.
+	 *
+	 * @param CalculationMoment $moment The claimed moment.
+	 *
+	 * @return 'fired'|'gone'|'skipped' What happened; skipped when the schema no longer declares the rule.
+	 */
+	private function fireClaimed(CalculationMoment $moment): string {
+		$object = $this->resave->load(moment: $moment);
+		if ($object === null) {
+			$this->moments->deleteForObject(objectUuid: $moment->getObjectUuid());
+			return 'gone';
+		}
+
+		if ($moment->isCalculation() === true) {
+			$this->resave->resave(moment: $moment, object: $object);
+			return 'fired';
+		}
+
+		if ($this->rules->fire(moment: $moment, object: $object) === false) {
+			return 'skipped';
+		}
+
+		return 'fired';
+	}//end fireClaimed()
 
 }//end class

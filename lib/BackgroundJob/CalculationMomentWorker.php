@@ -25,8 +25,6 @@ namespace OCA\OpenRegister\BackgroundJob;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentFiring;
 use OCP\BackgroundJob\TimedJob;
-use OCP\IAppConfig;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -51,20 +49,6 @@ class CalculationMomentWorker extends TimedJob {
 	public const DEFAULT_BATCH = 200;
 
 	/**
-	 * AppConfig, taken from the ConfiguredJobRuntime.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
-	 * Logger, taken from the ConfiguredJobRuntime.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ConfiguredJobRuntime $runtime The job runtime: scheduler clock, app settings and run log.
@@ -73,17 +57,15 @@ class CalculationMomentWorker extends TimedJob {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function __construct(
-		ConfiguredJobRuntime $runtime,
+		private readonly ConfiguredJobRuntime $runtime,
 		private readonly MomentFiring $firing,
 	) {
-		$this->logger    = $runtime->logger;
-		$this->appConfig = $runtime->appConfig;
 		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
 
 	/**
-	 * Fire one batch of due moments.
+	 * Fire one batch of due moments; a failing pass is logged, never thrown.
 	 *
 	 * @param mixed $argument The job argument (unused).
 	 *
@@ -95,22 +77,33 @@ class CalculationMomentWorker extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
+		$batch = max(1, $this->runtime->appConfig->getValueInt(app: 'openregister', key: self::CONFIG_BATCH, default: self::DEFAULT_BATCH));
 		try {
-			$now    = DateTimeImmutable::createFromInterface($this->time->getDateTime());
-			$result = $this->firing->fire(now: $now, batch: $this->batchLimit());
+			$result = $this->firing->fire(now: DateTimeImmutable::createFromInterface($this->time->getDateTime()), batch: $batch);
 		} catch (Throwable $e) {
-			$this->logger->error(
+			$this->runtime->logger->error(
 				message: '[CalculationMomentWorker] Pass failed: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
 			);
 			return;
 		}
 
+		$this->report(result: $result);
+	}//end run()
+
+	/**
+	 * Log a pass that fired, found objects gone, failed or was truncated; stay quiet otherwise.
+	 *
+	 * @param array{fired: int, gone: int, failed: int, skipped: int, truncated: bool} $result The tally of the pass.
+	 *
+	 * @return void
+	 */
+	private function report(array $result): void {
 		if (($result['fired'] + $result['gone'] + $result['failed']) === 0 && $result['truncated'] === false) {
 			return;
 		}
 
-		$this->logger->info(
+		$this->runtime->logger->info(
 			message: sprintf(
 				'[CalculationMomentWorker] Fired %d moment(s); %d object(s) gone; %d failed; truncated: %s',
 				$result['fired'],
@@ -120,20 +113,5 @@ class CalculationMomentWorker extends TimedJob {
 			),
 			context: ['file' => __FILE__, 'line' => __LINE__] + $result
 		);
-	}//end run()
-
-	/**
-	 * The batch limit: configured, else the default; never below one.
-	 *
-	 * @return int The limit.
-	 */
-	private function batchLimit(): int {
-		$configured = (int) $this->appConfig->getValueString(
-			app: 'openregister',
-			key: self::CONFIG_BATCH,
-			default: (string) self::DEFAULT_BATCH
-		);
-
-		return max(1, $configured);
-	}//end batchLimit()
+	}//end report()
 }//end class

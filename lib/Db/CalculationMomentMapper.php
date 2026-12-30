@@ -53,27 +53,17 @@ class CalculationMomentMapper extends QBMapper {
 	}//end __construct()
 
 	/**
-	 * Arm the moment of one subject of one object, replacing any earlier one.
+	 * Arm a moment, replacing the earlier one of the same object and subject; it is stamped armed now.
 	 *
-	 * @param ObjectEntity      $object  The object, for its uuid, register and schema.
-	 * @param string            $subject `calc:<name>` or `rule:<key>`.
-	 * @param DateTimeInterface $dueAt   When the value crosses.
-	 * @param DateTimeInterface $now     The clock.
+	 * @param CalculationMoment $moment The moment, due at its instant (see (new CalculationMoment())->about()).
 	 *
 	 * @return CalculationMoment The stored moment.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
-	public function arm(ObjectEntity $object, string $subject, DateTimeInterface $dueAt, DateTimeInterface $now): CalculationMoment {
-		$this->disarm(objectUuid: (string) $object->getUuid(), subject: $subject);
-
-		$moment = new CalculationMoment();
-		$moment->setObjectUuid((string) $object->getUuid());
-		$moment->setRegisterId((int) $object->getRegister());
-		$moment->setSchemaId((int) $object->getSchema());
-		$moment->setSubject($subject);
-		$moment->setDueAt(self::utc(clock: $dueAt));
-		$moment->setArmedAt(self::utc(clock: $now));
+	public function arm(CalculationMoment $moment): CalculationMoment {
+		$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
+		$moment->setArmedAt(new DateTime('now', new DateTimeZone('UTC')));
 
 		return $this->insert(entity: $moment);
 	}//end arm()
@@ -83,24 +73,19 @@ class CalculationMomentMapper extends QBMapper {
 	 *
 	 * @param CalculationMoment $moment The claimed moment.
 	 * @param DateTimeInterface $dueAt  When to try again.
-	 * @param DateTimeInterface $now    The clock.
 	 *
 	 * @return CalculationMoment The stored moment.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
-	public function retry(CalculationMoment $moment, DateTimeInterface $dueAt, DateTimeInterface $now): CalculationMoment {
-		$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
-
+	public function retry(CalculationMoment $moment, DateTimeInterface $dueAt): CalculationMoment {
 		$again = new CalculationMoment();
 		$again->setObjectUuid($moment->getObjectUuid());
 		$again->setRegisterId($moment->getRegisterId());
 		$again->setSchemaId($moment->getSchemaId());
 		$again->setSubject($moment->getSubject());
-		$again->setDueAt(self::utc(clock: $dueAt));
-		$again->setArmedAt(self::utc(clock: $now));
 
-		return $this->insert(entity: $again);
+		return $this->arm(moment: $again->at(dueAt: $dueAt));
 	}//end retry()
 
 	/**
@@ -114,12 +99,7 @@ class CalculationMomentMapper extends QBMapper {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function disarm(string $objectUuid, string $subject): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
-			->andWhere($qb->expr()->eq('subject', $qb->createNamedParameter($subject)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(columns: ['object_uuid' => $objectUuid, 'subject' => $subject]);
 	}//end disarm()
 
 	/**
@@ -132,11 +112,7 @@ class CalculationMomentMapper extends QBMapper {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function deleteForObject(string $objectUuid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)));
-
-		return $qb->executeStatement();
+		return $this->deleteWhere(columns: ['object_uuid' => $objectUuid]);
 	}//end deleteForObject()
 
 	/**
@@ -173,12 +149,30 @@ class CalculationMomentMapper extends QBMapper {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function claim(CalculationMoment $moment): bool {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName())
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($moment->getId(), IQueryBuilder::PARAM_INT)));
-
-		return $qb->executeStatement() === 1;
+		return $this->deleteWhere(columns: ['id' => $moment->getId()]) === 1;
 	}//end claim()
+
+	/**
+	 * Delete the rows whose columns all equal the given values.
+	 *
+	 * @param array<string, int|string> $columns Value by column name.
+	 *
+	 * @return int The rows removed.
+	 */
+	private function deleteWhere(array $columns): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName());
+		foreach ($columns as $column => $value) {
+			$type = IQueryBuilder::PARAM_STR;
+			if (is_int($value) === true) {
+				$type = IQueryBuilder::PARAM_INT;
+			}
+
+			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, $type)));
+		}
+
+		return $qb->executeStatement();
+	}//end deleteWhere()
 
 	/**
 	 * A mutable UTC copy of a clock, as the query builder's date parameter requires.

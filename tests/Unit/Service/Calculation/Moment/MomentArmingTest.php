@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Calculation\EvaluationClock;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentArming;
 use OCA\OpenRegister\Service\Calculation\Moment\NextChangeSearch;
 use OCA\OpenRegister\Service\Calculation\Moment\RuleCrossings;
+use OCA\OpenRegister\Service\Calculation\Moment\SavedObject;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 use OCP\IUserSession;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(MomentArming::class)]
 #[CoversClass(RuleCrossings::class)]
+#[CoversClass(SavedObject::class)]
 final class MomentArmingTest extends TestCase {
 
 	/**
@@ -63,9 +65,9 @@ final class MomentArmingTest extends TestCase {
 	private function arming(): MomentArming {
 		$mapper = $this->createMock(CalculationMomentMapper::class);
 		$mapper->method('arm')->willReturnCallback(
-			function (ObjectEntity $object, string $subject, DateTimeInterface $dueAt): CalculationMoment {
-				$this->armed[$subject] = $dueAt->format(DATE_ATOM);
-				return new CalculationMoment();
+			function (CalculationMoment $moment): CalculationMoment {
+				$this->armed[$moment->getSubject()] = $moment->getDueAt()->format(DATE_ATOM);
+				return $moment;
 			}
 		);
 		$mapper->method('deleteForObject')->willReturnCallback(
@@ -86,7 +88,7 @@ final class MomentArmingTest extends TestCase {
 			evaluator: $evaluator,
 			temporal: new TemporalCalculations(),
 			terminals: new LifecycleTerminals(),
-			rules: new RuleCrossings(search: new NextChangeSearch(), evaluator: $evaluator, temporal: new TemporalCalculations(), sides: new CalculatedChangeSides())
+			rules: new RuleCrossings(search: new NextChangeSearch(), temporal: new TemporalCalculations(), sides: new CalculatedChangeSides())
 		);
 	}//end arming()
 
@@ -146,10 +148,7 @@ final class MomentArmingTest extends TestCase {
 		$data = ['status' => 'open', 'dueDate' => '2027-01-05T17:00:00+00:00'];
 
 		$armed = $this->arming()->arm(
-			object: $this->object($data),
-			schema: $this->schema(),
-			payload: $data,
-			now: new DateTimeImmutable('2027-01-04T10:00:00+00:00')
+			new SavedObject(object: $this->object($data), schema: $this->schema(), payload: $data, savedAt: new DateTimeImmutable('2027-01-04T10:00:00+00:00'))
 		);
 
 		$this->assertSame(1, $armed);
@@ -166,10 +165,7 @@ final class MomentArmingTest extends TestCase {
 		$data = ['status' => 'closed', 'dueDate' => '2027-01-05T17:00:00+00:00'];
 
 		$armed = $this->arming()->arm(
-			object: $this->object($data),
-			schema: $this->schema(),
-			payload: $data,
-			now: new DateTimeImmutable('2027-01-04T10:00:00+00:00')
+			new SavedObject(object: $this->object($data), schema: $this->schema(), payload: $data, savedAt: new DateTimeImmutable('2027-01-04T10:00:00+00:00'))
 		);
 
 		$this->assertSame(0, $armed);
@@ -205,10 +201,7 @@ final class MomentArmingTest extends TestCase {
 		$data = ['status' => 'open', 'dueDate' => '2027-03-01T09:30:00+00:00'];
 
 		$this->arming()->arm(
-			object: $this->object($data),
-			schema: $schema,
-			payload: $data,
-			now: new DateTimeImmutable('2027-02-09T12:00:00+00:00')
+			new SavedObject(object: $this->object($data), schema: $schema, payload: $data, savedAt: new DateTimeImmutable('2027-02-09T12:00:00+00:00'))
 		);
 
 		$this->assertSame(['calc:isOverdue', 'rule:dueSoon'], array_keys($this->armed));
@@ -232,7 +225,7 @@ final class MomentArmingTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['status' => 'open']);
 
-		$this->assertSame(0, $this->arming()->arm(object: $object, schema: $this->schema(), payload: []));
+		$this->assertSame(0, $this->arming()->arm(new SavedObject(object: $object, schema: $this->schema(), payload: [])));
 		$this->assertSame([], $this->armed);
 	}//end testAnObjectWithoutUuidArmsNothing()
 }//end class

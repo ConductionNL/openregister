@@ -22,10 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation\Moment;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\CalculationMomentMapper;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\LifecycleTerminals;
@@ -47,12 +45,12 @@ class MomentArming {
 	/**
 	 * Constructor.
 	 *
-	 * @param CalculationMomentMapper $moments    The moments table.
-	 * @param NextChangeSearch        $search     The next-change search.
-	 * @param CalculationEvaluator    $evaluator  The evaluator, moved to other instants by the search.
-	 * @param TemporalCalculations    $temporal   Which calculations read the clock.
-	 * @param LifecycleTerminals      $terminals  The schema's terminal lifecycle states.
-	 * @param RuleCrossings           $rules      The `calculatedChange` rules that need a moment of their own.
+	 * @param CalculationMomentMapper $moments   The moments table.
+	 * @param NextChangeSearch        $search    The next-change search.
+	 * @param CalculationEvaluator    $evaluator The evaluator, moved to other instants by the search.
+	 * @param TemporalCalculations    $temporal  Which calculations read the clock.
+	 * @param LifecycleTerminals      $terminals The schema's terminal lifecycle states.
+	 * @param RuleCrossings           $rules     The `calculatedChange` rules that need a moment of their own.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
@@ -69,42 +67,92 @@ class MomentArming {
 	/**
 	 * Arm, or clear, the moments of one saved object.
 	 *
-	 * @param ObjectEntity           $object  The object as it is being saved.
-	 * @param Schema                 $schema  Its schema.
-	 * @param array<string, mixed>   $payload The calculation payload of the save (data plus @self and @ref).
-	 * @param DateTimeImmutable|null $now     The clock; the real time when null.
+	 * @param SavedObject $saved The object, its schema, the payload of the save and when it was saved.
 	 *
 	 * @return int The moments armed.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
-	public function arm(ObjectEntity $object, Schema $schema, array $payload, ?DateTimeImmutable $now = null): int {
-		$uuid = (string) $object->getUuid();
-		if ($uuid === '') {
+	public function arm(SavedObject $saved): int {
+		if ($this->armsNothing(saved: $saved) === true) {
 			return 0;
 		}
 
-		if ($this->terminals->isTerminal(terminals: $this->terminals->of(schema: $schema), data: $object->getObject()) === true) {
-			$this->moments->deleteForObject(objectUuid: $uuid);
-			return 0;
-		}
+		$steps = $this->stepCalculations(schema: $saved->schema);
 
-		$now   = ($now ?? new DateTimeImmutable('now'));
-		$armed = 0;
-		foreach ($this->stepCalculations(schema: $schema) as $name => $expression) {
-			$next = $this->search->forExpression(evaluator: $this->evaluator, object: $payload, expression: $expression, from: $now);
-			$this->moments->arm(object: $object, subject: CalculationMoment::CALCULATION . $name, dueAt: $next->at, now: $now);
-			$armed++;
-		}
-
-		foreach ($this->rules->of(schema: $schema, steps: array_keys($this->stepCalculations(schema: $schema))) as $key => $crossing) {
-			$next = $this->rules->next(crossing: $crossing, payload: $payload, from: $now);
-			$this->moments->arm(object: $object, subject: CalculationMoment::RULE . $key, dueAt: $next->at, now: $now);
-			$armed++;
-		}
-
-		return $armed;
+		return $this->armSteps(saved: $saved, steps: $steps) + $this->armRules(saved: $saved, steps: array_keys($steps));
 	}//end arm()
+
+	/**
+	 * Whether the object arms nothing: it has no uuid yet, or it is in a terminal state, which clears its moments.
+	 *
+	 * @param SavedObject $saved The saved object.
+	 *
+	 * @return bool True when nothing is armed.
+	 */
+	private function armsNothing(SavedObject $saved): bool {
+		$uuid = (string) $saved->object->getUuid();
+		if ($uuid === '') {
+			return true;
+		}
+
+		$terminals = $this->terminals->of(schema: $saved->schema);
+		if ($this->terminals->isTerminal(terminals: $terminals, data: $saved->object->getObject()) === false) {
+			return false;
+		}
+
+		$this->moments->deleteForObject(objectUuid: $uuid);
+		return true;
+	}//end armsNothing()
+
+	/**
+	 * Arm each step calculation at its next change.
+	 *
+	 * @param SavedObject          $saved The saved object.
+	 * @param array<string, mixed> $steps Expression by step calculation name.
+	 *
+	 * @return int The moments armed.
+	 */
+	private function armSteps(SavedObject $saved, array $steps): int {
+		foreach ($steps as $name => $expression) {
+			$next   = $this->search->forValue(value: $this->valueOf(saved: $saved, expression: $expression));
+			$moment = (new CalculationMoment())->about(object: $saved->object, subject: CalculationMoment::CALCULATION . $name);
+			$this->moments->arm(moment: $moment->at(dueAt: $next->at));
+		}
+
+		return count($steps);
+	}//end armSteps()
+
+	/**
+	 * Arm each `calculatedChange` rule that needs a moment of its own at its next crossing.
+	 *
+	 * @param SavedObject  $saved The saved object.
+	 * @param list<string> $steps The step calculations, which have moments of their own.
+	 *
+	 * @return int The moments armed.
+	 */
+	private function armRules(SavedObject $saved, array $steps): int {
+		$crossings = $this->rules->of(schema: $saved->schema, steps: $steps);
+		foreach ($crossings as $key => $crossing) {
+			$next = $this->rules->next(trigger: $crossing['trigger'], value: $this->valueOf(saved: $saved, expression: $crossing['expression']));
+			$moment = (new CalculationMoment())->about(object: $saved->object, subject: CalculationMoment::RULE . $key);
+			$this->moments->arm(moment: $moment->at(dueAt: $next->at));
+		}
+
+		return count($crossings);
+	}//end armRules()
+
+	/**
+	 * A calculation on the saved object, searched from the save.
+	 *
+	 * @param SavedObject $saved      The saved object.
+	 * @param mixed       $expression The calculation's expression.
+	 *
+	 * @return ValueOverTime The value.
+	 */
+	private function valueOf(SavedObject $saved, mixed $expression): ValueOverTime {
+		return new ValueOverTime(evaluator: $this->evaluator, payload: $saved->payload, expression: $expression, from: $saved->savedAt);
+	}//end valueOf()
 
 	/**
 	 * The schema's materialised calculations that read the clock and have a step-shaped property.

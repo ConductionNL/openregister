@@ -55,12 +55,7 @@ final class CalculationMomentMapperTest extends TestCase {
 	}//end object()
 
 	public function testArmingStoresTheMomentInUtc(): void {
-		$moment = $this->mapper->arm(
-			object: $this->object('case-1'),
-			subject: 'calc:isOverdue',
-			dueAt: new DateTimeImmutable('2027-01-05T18:00:00+01:00'),
-			now: new DateTimeImmutable('2027-01-04T10:00:00+00:00')
-		);
+		$moment = $this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-01-05T18:00:00+01:00')));
 
 		$this->assertTrue($moment->isCalculation());
 		$this->assertSame('isOverdue', $moment->subjectName());
@@ -75,8 +70,8 @@ final class CalculationMomentMapperTest extends TestCase {
 
 	public function testReArmingReplacesTheEarlierMoment(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm($this->object('case-1'), 'rule:due-soon', new DateTimeImmutable('2027-01-02T00:00:00+00:00'), $now);
-		$this->mapper->arm($this->object('case-1'), 'rule:due-soon', new DateTimeImmutable('2027-02-02T00:00:00+00:00'), $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'rule:due-soon')->at(new DateTimeImmutable('2027-01-02T00:00:00+00:00')));
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'rule:due-soon')->at(new DateTimeImmutable('2027-02-02T00:00:00+00:00')));
 
 		$due = $this->mapper->findDue(new DateTimeImmutable('2028-01-01T00:00:00+00:00'), 10);
 		$this->assertCount(1, $due);
@@ -87,9 +82,9 @@ final class CalculationMomentMapperTest extends TestCase {
 
 	public function testDueMomentsComeEarliestFirstWithinTheLimit(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm($this->object('case-2'), 'calc:a', new DateTimeImmutable('2027-01-03T00:00:00+00:00'), $now);
-		$this->mapper->arm($this->object('case-1'), 'calc:a', new DateTimeImmutable('2027-01-02T00:00:00+00:00'), $now);
-		$this->mapper->arm($this->object('case-3'), 'calc:a', new DateTimeImmutable('2027-01-04T00:00:00+00:00'), $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-2'), 'calc:a')->at(new DateTimeImmutable('2027-01-03T00:00:00+00:00')));
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:a')->at(new DateTimeImmutable('2027-01-02T00:00:00+00:00')));
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-3'), 'calc:a')->at(new DateTimeImmutable('2027-01-04T00:00:00+00:00')));
 
 		$due = $this->mapper->findDue(new DateTimeImmutable('2027-01-05T00:00:00+00:00'), 2);
 		$this->assertSame(['case-1', 'case-2'], array_map(static fn (CalculationMoment $m): string => $m->getObjectUuid(), $due));
@@ -97,7 +92,7 @@ final class CalculationMomentMapperTest extends TestCase {
 
 	public function testAMomentIsClaimedOnce(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now, $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
 		$due = $this->mapper->findDue($now, 10);
 
 		$this->assertTrue($this->mapper->claim($due[0]));
@@ -107,9 +102,9 @@ final class CalculationMomentMapperTest extends TestCase {
 
 	public function testAMomentReArmedAfterItWasReadIsNotClaimed(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now, $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
 		$read = $this->mapper->findDue($now, 10)[0];
-		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now->modify('+1 day'), $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now->modify('+1 day')));
 
 		$this->assertFalse($this->mapper->claim($read));
 		$this->assertCount(1, $this->mapper->findDue($now->modify('+2 days'), 10));
@@ -117,11 +112,11 @@ final class CalculationMomentMapperTest extends TestCase {
 
 	public function testAFailedMomentIsArmedAgainAtTheRetryTime(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now, $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
 		$claimed = $this->mapper->findDue($now, 10)[0];
 		$this->mapper->claim($claimed);
 
-		$this->mapper->retry($claimed, $now->modify('+1 hour'), $now);
+		$this->mapper->retry($claimed, $now->modify('+1 hour'));
 
 		$this->assertSame([], $this->mapper->findDue($now, 10));
 		$again = $this->mapper->findDue($now->modify('+1 hour'), 10);
@@ -132,9 +127,9 @@ final class CalculationMomentMapperTest extends TestCase {
 
 	public function testAClosedObjectLosesEveryMoment(): void {
 		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm($this->object('case-1'), 'calc:isOverdue', $now, $now);
-		$this->mapper->arm($this->object('case-1'), 'rule:due-soon', $now, $now);
-		$this->mapper->arm($this->object('case-2'), 'calc:isOverdue', $now, $now);
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'rule:due-soon')->at($now));
+		$this->mapper->arm((new CalculationMoment())->about($this->object('case-2'), 'calc:isOverdue')->at($now));
 
 		$this->assertSame(2, $this->mapper->deleteForObject('case-1'));
 		$this->assertSame(1, $this->mapper->disarm('case-2', 'calc:isOverdue'));

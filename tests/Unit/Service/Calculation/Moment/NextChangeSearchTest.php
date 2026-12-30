@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\Moment\NextChange;
 use OCA\OpenRegister\Service\Calculation\Moment\NextChangeSearch;
+use OCA\OpenRegister\Service\Calculation\Moment\ValueOverTime;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(NextChangeSearch::class)]
 #[CoversClass(NextChange::class)]
+#[CoversClass(ValueOverTime::class)]
 final class NextChangeSearchTest extends TestCase {
 
 	/**
@@ -42,11 +44,13 @@ final class NextChangeSearchTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$evaluator = new CalculationEvaluator(new PlaceholderResolver($session));
 
-		$change = (new NextChangeSearch())->forExpression(
-			evaluator: $evaluator,
-			object: ['dueDate' => '2027-01-05T17:00:00+00:00'],
-			expression: ['gte' => [['now' => true], ['prop' => 'dueDate']]],
-			from: new DateTimeImmutable('2027-01-04T10:00:00+00:00')
+		$change = (new NextChangeSearch())->forValue(
+			new ValueOverTime(
+				evaluator: $evaluator,
+				payload: ['dueDate' => '2027-01-05T17:00:00+00:00'],
+				expression: ['gte' => [['now' => true], ['prop' => 'dueDate']]],
+				from: new DateTimeImmutable('2027-01-04T10:00:00+00:00')
+			)
 		);
 
 		$this->assertFalse($change->horizon);

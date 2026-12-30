@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Finds the first instant a temporal value differs from its value now.
+ * Finds the first instant a temporal value differs from its value at the start.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Calculation\Moment
@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Service\Calculation\Moment;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
-use OCA\OpenRegister\Service\Calculation\EvaluationClock;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 
 /**
@@ -46,30 +44,17 @@ final class NextChangeSearch {
 	private const DAY_SECONDS = 86400;
 
 	/**
-	 * The first instant after $from where a calculation's value on this object differs from its value at $from.
+	 * The first instant after its start where a calculation's value differs from its value then.
 	 *
-	 * @param CalculationEvaluator $evaluator  The evaluator; it is copied onto a moved clock, never changed.
-	 * @param array                $object     The calculation payload of the object.
-	 * @param mixed                $expression The calculation's expression.
-	 * @param DateTimeImmutable    $from       The instant to search from, normally the save.
+	 * @param ValueOverTime $value The calculation on one object, and where to start.
 	 *
 	 * @return NextChange When to arm, and whether that is only the horizon.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
-	public function forExpression(
-		CalculationEvaluator $evaluator,
-		array $object,
-		mixed $expression,
-		DateTimeImmutable $from
-	): NextChange {
-		return $this->find(
-			valueAt: static fn (DateTimeImmutable $instant): mixed => $evaluator
-				->atClock(new EvaluationClock(fixed: $instant))
-				->evaluate(object: $object, expression: $expression),
-			from: $from
-		);
-	}//end forExpression()
+	public function forValue(ValueOverTime $value): NextChange {
+		return $this->find(valueAt: $value->at(...), from: $value->from);
+	}//end forValue()
 
 	/**
 	 * The first instant after $from where $valueAt gives a value other than at $from.
@@ -87,41 +72,37 @@ final class NextChangeSearch {
 	public function find(callable $valueAt, DateTimeImmutable $from): NextChange {
 		$start   = $from->getTimestamp();
 		$initial = $this->fingerprint(valueAt: $valueAt, timestamp: $start);
-		$horizon = $start + (self::HORIZON_DAYS * self::DAY_SECONDS);
+		$differs = fn (int $timestamp): bool => $this->fingerprint(valueAt: $valueAt, timestamp: $timestamp) !== $initial;
 
-		$same = $start;
 		for ($day = 1; $day <= self::HORIZON_DAYS; $day++) {
 			$probe = $start + ($day * self::DAY_SECONDS);
-			if ($this->fingerprint(valueAt: $valueAt, timestamp: $probe) !== $initial) {
-				$first = $this->bisect(valueAt: $valueAt, initial: $initial, same: $same, changed: $probe);
+			if ($differs($probe) === true) {
+				$first = $this->bisect(differs: $differs, span: [$probe - self::DAY_SECONDS, $probe]);
 				return new NextChange(at: $this->instant(timestamp: $first), horizon: false);
 			}
-
-			$same = $probe;
 		}
 
-		return new NextChange(at: $this->instant(timestamp: $horizon), horizon: true);
+		return new NextChange(at: $this->instant(timestamp: $start + (self::HORIZON_DAYS * self::DAY_SECONDS)), horizon: true);
 	}//end find()
 
 	/**
-	 * Narrow (same, changed] to the first second whose value differs from the initial one.
+	 * Narrow a span (same, changed] to its first differing second.
 	 *
-	 * @param callable $valueAt The value at an instant.
-	 * @param string   $initial The fingerprint of the value at the start.
-	 * @param int      $same    A timestamp whose value equals the initial one.
-	 * @param int      $changed A later timestamp whose value differs.
+	 * @param callable(int): bool $differs Whether the value at a timestamp differs from the initial one.
+	 * @param array{int, int}     $span    A timestamp whose value is the initial one, and a later one that differs.
 	 *
 	 * @return int The first differing second.
 	 */
-	private function bisect(callable $valueAt, string $initial, int $same, int $changed): int {
+	private function bisect(callable $differs, array $span): int {
+		[$same, $changed] = $span;
 		while (($changed - $same) > 1) {
 			$middle = intdiv($same + $changed, 2);
-			if ($this->fingerprint(valueAt: $valueAt, timestamp: $middle) === $initial) {
-				$same = $middle;
+			if ($differs($middle) === true) {
+				$changed = $middle;
 				continue;
 			}
 
-			$changed = $middle;
+			$same = $middle;
 		}
 
 		return $changed;

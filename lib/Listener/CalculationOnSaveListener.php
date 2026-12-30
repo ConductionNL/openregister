@@ -38,6 +38,7 @@ use OCA\OpenRegister\Listener\Support\CalculationSaveRun;
 use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentArming;
+use OCA\OpenRegister\Service\Calculation\Moment\SavedObject;
 use OCA\OpenRegister\Service\Calculation\SequenceContext;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
@@ -151,12 +152,11 @@ class CalculationOnSaveListener implements IEventListener {
 			$sequenceContext = $this->buildSequenceContext(object: $object, schema: $schema);
 		}
 
-		$slug = (string)($schema->getSlug() ?? '');
-		$run = new CalculationSaveRun(object: $object, slug: $slug, sequenceContext: $sequenceContext, payload: $data);
+		$run = new CalculationSaveRun(object: $object, slug: (string)($schema->getSlug() ?? ''), sequenceContext: $sequenceContext, payload: $data);
 		$this->applyAll(run: $run, calcs: $calcs);
 
 		// Design D-4: the step temporal calculations get a moment at their next crossing.
-		$this->moments?->arm(object: $object, schema: $schema, payload: $run->payload());
+		$this->moments?->arm(saved: new SavedObject(object: $object, schema: $schema, payload: $run->payload()));
 	}//end process()
 
 	/**

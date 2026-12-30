@@ -33,11 +33,11 @@ use RuntimeException;
 #[CoversClass(CalculationMomentWorker::class)]
 final class CalculationMomentWorkerTest extends TestCase {
 
-	private function worker(MomentFiring $firing, LoggerInterface $logger, string $batch = '200'): CalculationMomentWorker {
+	private function worker(MomentFiring $firing, LoggerInterface $logger, int $batch = 200): CalculationMomentWorker {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2027-01-05T17:03:00+00:00'));
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn($batch);
+		$config->method('getValueInt')->willReturn($batch);
 
 		return new CalculationMomentWorker(new ConfiguredJobRuntime($time, $config, $logger), $firing);
 	}//end worker()
@@ -58,7 +58,7 @@ final class CalculationMomentWorkerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with($this->stringContains('Fired 2 moment(s)'));
 
-		$this->tick($this->worker($firing, $logger, '50'));
+		$this->tick($this->worker($firing, $logger, 50));
 	}//end testATickFiresOneBatchAtTheSchedulerClock()
 
 	public function testAQuietTickLogsNothingAndABadBatchIsAtLeastOne(): void {
@@ -68,7 +68,7 @@ final class CalculationMomentWorkerTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('info');
 
-		$this->tick($this->worker($firing, $logger, '0'));
+		$this->tick($this->worker($firing, $logger, 0));
 	}//end testAQuietTickLogsNothingAndABadBatchIsAtLeastOne()
 
 	public function testAFailingPassIsLoggedNotThrown(): void {

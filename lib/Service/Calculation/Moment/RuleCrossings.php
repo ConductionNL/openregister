@@ -25,9 +25,6 @@ namespace OCA\OpenRegister\Service\Calculation\Moment;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\CalculatedChangeSidesInterface;
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
-use OCA\OpenRegister\Service\Calculation\EvaluationClock;
-use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
 
 /**
@@ -41,16 +38,14 @@ class RuleCrossings {
 	/**
 	 * Constructor.
 	 *
-	 * @param NextChangeSearch     $search    The next-change search.
-	 * @param CalculationEvaluator $evaluator The evaluator, moved to other instants.
-	 * @param TemporalCalculations $temporal  Which calculations read the clock.
-	 * @param CalculatedChangeSidesInterface $sides The operator test the dispatch applies to each side.
+	 * @param NextChangeSearch               $search   The next-change search.
+	 * @param TemporalCalculations           $temporal Which calculations read the clock.
+	 * @param CalculatedChangeSidesInterface $sides    The operator test the dispatch applies to each side.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
 	 */
 	public function __construct(
 		private readonly NextChangeSearch $search,
-		private readonly CalculationEvaluator $evaluator,
 		private readonly TemporalCalculations $temporal,
 		private readonly CalculatedChangeSidesInterface $sides,
 	) {
@@ -73,28 +68,16 @@ class RuleCrossings {
 		$calculations = $this->declared(schema: $schema, key: 'x-openregister-calculations');
 		$crossings    = [];
 		foreach ($this->declared(schema: $schema, key: 'x-openregister-notifications') as $key => $rule) {
-			$trigger = null;
-			if (is_array($rule) === true) {
-				$trigger = ($rule['trigger'] ?? null);
+			$trigger = $this->calculatedChangeTrigger(rule: $rule);
+			$field   = (string) ($trigger['field'] ?? '');
+			$spec    = ($calculations[$field] ?? null);
+			if ($trigger !== null && in_array($field, $steps, true) === false && $this->isTemporal(field: $field, spec: $spec) === true) {
+				$crossings[(string) $key] = ['trigger' => $trigger, 'expression' => ($spec['expression'] ?? null)];
 			}
-
-			if (is_array($trigger) === false || ($trigger['type'] ?? null) !== 'calculatedChange' || ($rule['enabled'] ?? true) === false) {
-				continue;
-			}
-
-			$field = (string) ($trigger['field'] ?? '');
-			$spec  = ($calculations[$field] ?? null);
-			if (is_array($spec) === false || in_array($field, $steps, true) === true
-				|| $this->temporal->anyTemporal(calculations: [$field => $spec]) === false
-			) {
-				continue;
-			}
-
-			$crossings[(string) $key] = ['trigger' => $trigger, 'expression' => ($spec['expression'] ?? null)];
 		}
 
 		return $crossings;
-	}//end ruleCrossings()
+	}//end of()
 
 	/**
 	 * The next instant the rule's crossing holds, or the horizon.
@@ -103,26 +86,20 @@ class RuleCrossings {
 	 * `previously`), so the search follows the truth of each side, which holds for spans, and checks the crossing
 	 * at each instant one of them flips, with the operator test the dispatch applies.
 	 *
-	 * @param array{trigger: array<string, mixed>, expression: mixed} $crossing The rule's trigger and field expression.
-	 * @param array<string, mixed>                                     $payload  The calculation payload.
-	 * @param DateTimeImmutable                                        $from     The instant to search from.
+	 * @param array<string, mixed> $trigger The rule's trigger.
+	 * @param ValueOverTime        $value   The watched calculation on the object, and where to start.
 	 *
 	 * @return NextChange When to arm.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
 	 */
-	public function next(array $crossing, array $payload, DateTimeImmutable $from): NextChange {
-		$trigger = $crossing['trigger'];
-		$sides   = function (DateTimeImmutable $instant) use ($crossing, $payload, $trigger): array {
-			$value = $this->valueAt(expression: $crossing['expression'], payload: $payload, instant: $instant);
-			return [
-				$this->sides->holds(operators: ($trigger['condition'] ?? null), value: $value),
-				$this->sides->holds(operators: ($trigger['previously'] ?? null), value: $value),
-			];
-		};
-
-		$horizon = $from->modify('+' . NextChangeSearch::HORIZON_DAYS . ' days');
-		$next    = $this->search->find(valueAt: $sides, from: $from);
+	public function next(array $trigger, ValueOverTime $value): NextChange {
+		$sides   = fn (DateTimeImmutable $instant): array => [
+			$this->sides->holds(operators: ($trigger['condition'] ?? null), value: $value->at(instant: $instant)),
+			$this->sides->holds(operators: ($trigger['previously'] ?? null), value: $value->at(instant: $instant)),
+		];
+		$horizon = $value->from->modify('+' . NextChangeSearch::HORIZON_DAYS . ' days');
+		$next    = $this->search->find(valueAt: $sides, from: $value->from);
 		while ($next->horizon === false && $next->at < $horizon) {
 			if ($sides($next->at)[0] === true && $sides($next->at->modify('-1 second'))[1] === true) {
 				return $next;
@@ -132,24 +109,55 @@ class RuleCrossings {
 		}
 
 		return new NextChange(at: $horizon, horizon: true);
-	}//end nextCrossing()
+	}//end next()
 
 	/**
-	 * A calculation's value at an instant, or null when it cannot be evaluated there.
+	 * A rule's trigger when it is an enabled `calculatedChange` trigger, else null.
 	 *
-	 * @param mixed                $expression The expression.
-	 * @param array<string, mixed> $payload    The calculation payload.
-	 * @param DateTimeImmutable    $instant    The instant.
+	 * @param mixed $rule The rule declaration.
 	 *
-	 * @return mixed The value.
+	 * @return array<string, mixed>|null The trigger.
 	 */
-	private function valueAt(mixed $expression, array $payload, DateTimeImmutable $instant): mixed {
-		try {
-			return $this->evaluator->atClock(clock: new EvaluationClock(fixed: $instant))->evaluate(object: $payload, expression: $expression);
-		} catch (EvaluationException) {
+	private function calculatedChangeTrigger(mixed $rule): ?array {
+		$trigger = $this->enabledTrigger(rule: $rule);
+		if (($trigger['type'] ?? null) !== 'calculatedChange') {
 			return null;
 		}
-	}//end valueAt()
+
+		return $trigger;
+		}//end calculatedChangeTrigger()
+
+	/**
+	 * The trigger of an enabled rule, else null.
+	 *
+	 * @param mixed $rule The rule declaration.
+	 *
+	 * @return array<string, mixed>|null The trigger.
+	 */
+	private function enabledTrigger(mixed $rule): ?array {
+		if (is_array($rule) === false || ($rule['enabled'] ?? true) === false) {
+			return null;
+		}
+
+		$trigger = ($rule['trigger'] ?? null);
+		if (is_array($trigger) === false) {
+			return null;
+		}
+
+		return $trigger;
+	}//end enabledTrigger()
+
+	/**
+	 * Whether a field is a declared calculation that reads the clock.
+	 *
+	 * @param string $field The field name.
+	 * @param mixed  $spec  Its calculation declaration, if any.
+	 *
+	 * @return bool True when temporal.
+	 */
+	private function isTemporal(string $field, mixed $spec): bool {
+		return is_array($spec) === true && $this->temporal->anyTemporal(calculations: [$field => $spec]) === true;
+	}//end isTemporal()
 
 	/**
 	 * One annotation block of the schema's configuration, as a map, or empty.

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilderInterface;
 use OCA\OpenRegister\Service\Calculation\Moment\MomentArming;
+use OCA\OpenRegister\Service\Calculation\Moment\SavedObject;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\IUserSession;
@@ -62,9 +63,9 @@ final class CalculationOnSaveMomentsTest extends TestCase {
 		$seen    = [];
 		$moments = $this->createMock(MomentArming::class);
 		$moments->expects($this->once())->method('arm')->willReturnCallback(
-			static function (ObjectEntity $object, Schema $armedSchema, array $payload) use (&$seen, $schema): int {
-				$seen = $payload;
-				self::assertSame($schema, $armedSchema);
+			static function (SavedObject $saved) use (&$seen, $schema): int {
+				$seen = $saved->payload;
+				self::assertSame($schema, $saved->schema);
 				return 1;
 			}
 		);
