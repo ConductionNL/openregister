@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
@@ -122,8 +123,7 @@ class ProcessingLogBsnReadScenarioTest extends TestCase {
 
 		$service = new ProcessingLogService(
 			logMapper: $log,
-			vrwMapper: $activities,
-			catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)), activities: $activities),
 			userSession: $session,
 			logger: new NullLogger()
 		);

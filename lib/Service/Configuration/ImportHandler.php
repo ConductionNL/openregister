@@ -51,6 +51,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -64,7 +66,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -385,9 +386,9 @@ class ImportHandler {
 	 * writes the changelog, as an edit through the schema API does (#4102).
 	 * Null where it could not be resolved; the import then runs unchanged.
 	 *
-	 * @var SchemaVersioningService|null
+	 * @var (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null
 	 */
-	private ?SchemaVersioningService $schemaVersioning = null;
+	private (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning = null;
 
 	/**
 	 * Writes the selectielijst categories an app ships; optional, set by the factory.
@@ -848,13 +849,13 @@ class ImportHandler {
 	 * Optional: when null, imported schema changes are written unclassified,
 	 * as they were before #4102.
 	 *
-	 * @param SchemaVersioningService|null $schemaVersioning Optional versioning service.
+	 * @param (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning Optional versioning service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public function setSchemaVersioning(?SchemaVersioningService $schemaVersioning): void {
+	public function setSchemaVersioning((SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning): void {
 		$this->schemaVersioning = $schemaVersioning;
 	}//end setSchemaVersioning()
 
@@ -1432,7 +1433,7 @@ class ImportHandler {
 	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
 	 */
-	private const IMPORT_RULES = 'seed-content-3:';
+	private const IMPORT_RULES = 'seed-content-4:';
 
 	/**
 	 * Whether an incoming schema says anything different from the stored one.
@@ -2283,9 +2284,10 @@ class ImportHandler {
 	 * Used by the app-level import fast-skip (#426): the skip fires only when the app
 	 * version is not newer AND this hash matches the last import, so a schema/register
 	 * definition change re-imports even when the app version is unchanged. The hash
-	 * covers `components` (registers, schemas, objects, mappings, …) — the parts whose
-	 * changes should re-trigger the version-gated import — and falls back to the whole
-	 * payload when `components` is absent. Key order is taken from the source config
+	 * covers `components` (registers, schemas, objects, mappings, …) and the
+	 * `x-openregister.seedData` block — the parts whose changes should re-trigger the
+	 * version-gated import, so a seed-only change reaches the seed import too — and
+	 * falls back to the whole payload when `components` is absent. Key order is taken from the source config
 	 * files (deterministic for an unchanged release), so no normalisation is needed; a
 	 * reordering at most triggers one extra import pass. The import's own rules
 	 * (IMPORT_RULES) are part of the hash: when they change, the same content
@@ -2297,6 +2299,11 @@ class ImportHandler {
 	 */
 	private function computeDefinitionHash(array $data): string {
 		$definitional = ($data['components'] ?? $data);
+		$seedData = $data['x-openregister']['seedData'] ?? null;
+		if (isset($data['components']) === true && $seedData !== null) {
+			$definitional = ['components' => $definitional, 'seedData' => $seedData];
+		}
+
 		$encoded = json_encode($definitional);
 		if ($encoded === false) {
 			$encoded = '';

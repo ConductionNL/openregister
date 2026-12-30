@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use OCA\OpenRegister\Service\Query\ReferenceFilterParser;
 use OCA\OpenRegister\Service\Query\ReferenceRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins ReferenceRegister::of and that ReferenceFilterParser::registerOf answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Query\ReferenceRegister
- * @covers \OCA\OpenRegister\Service\Query\ReferenceFilterParser
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\ReferenceRegister::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\ReferenceFilterParser::class)]
 final class ReferenceRegisterTest extends TestCase {
 
 	/**

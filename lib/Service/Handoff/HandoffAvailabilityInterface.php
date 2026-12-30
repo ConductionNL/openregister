@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
+
 /**
  * Lists the handoffs available on an object and runs one on behalf of an app.
  *
