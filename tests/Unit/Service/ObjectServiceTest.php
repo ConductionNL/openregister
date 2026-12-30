@@ -564,7 +564,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->renderHandler
 			->expects($this->once())
-			->method('renderEntity')
+			->method('render')
 			->willReturn($entity);
 
 		$result = $this->service->find(
@@ -605,7 +605,7 @@ class ObjectServiceTest extends TestCase {
 
 		// setSchema will be called for derived schema.
 		$this->schemaMapper->method('find')->willReturn($this->schema);
-		$this->renderHandler->method('renderEntity')->willReturn($entity);
+		$this->renderHandler->method('render')->willReturn($entity);
 
 		// Capture the context before the call so we can assert it is restored.
 		$registerBefore = $this->getProperty('currentRegister');
@@ -684,7 +684,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->renderHandler
 			->expects($this->once())
-			->method('renderEntity')
+			->method('render')
 			->willReturn($savedEntity);
 
 		$result = $this->service->saveObject(
@@ -733,7 +733,7 @@ class ObjectServiceTest extends TestCase {
 			->willReturn($savedEntity);
 
 		$this->renderHandler
-			->method('renderEntity')
+			->method('render')
 			->willReturn($savedEntity);
 
 		$result = $this->service->saveObject(object: $entity);
@@ -773,7 +773,7 @@ class ObjectServiceTest extends TestCase {
 				return $savedEntity;
 			})
 		);
-		$this->renderHandler->method('renderEntity')->willReturn($savedEntity);
+		$this->renderHandler->method('render')->willReturn($savedEntity);
 
 		$this->service->saveObject(
 			object: ['x' => 1],
@@ -2809,7 +2809,7 @@ class ObjectServiceTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 
 		// Rendering echoes the resolved object back.
-		$this->renderHandler->method('renderEntity')->willReturn($object);
+		$this->renderHandler->method('render')->willReturn($object);
 
 		$result = $this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));
 
@@ -2901,7 +2901,7 @@ class ObjectServiceTest extends TestCase {
 		// The whole point: no render pass inside find().
 		$this->renderHandler
 			->expects($this->never())
-			->method('renderEntity');
+			->method('render');
 
 		$result = $this->service->find(
 			id: '550e8400-e29b-41d4-a716-446655440000',
@@ -2952,7 +2952,7 @@ class ObjectServiceTest extends TestCase {
 		$this->registerMapper->method('find')->willReturn($trueRegister);
 		$this->schemaMapper->method('find')->willReturn($trueSchema);
 
-		$this->renderHandler->method('renderEntity')->willReturn($object);
+		$this->renderHandler->method('render')->willReturn($object);
 
 		// First read: scoped miss + cross-table fallback (2 handler calls).
 		$this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));
@@ -3005,7 +3005,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->registerMapper->method('find')->willReturn($trueRegister);
 		$this->schemaMapper->method('find')->willReturn($trueSchema);
-		$this->renderHandler->method('renderEntity')->willReturn($object);
+		$this->renderHandler->method('render')->willReturn($object);
 
 		$this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));
 		$result = $this->service->find(id: $uuid, options: new ObjectFindOptions(register: $this->register, schema: $this->schema));

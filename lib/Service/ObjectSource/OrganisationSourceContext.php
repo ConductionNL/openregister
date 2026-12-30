@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The mapper, the acting user, the logger and the lifecycle the projection uses.
  *
- * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
  */
 class OrganisationSourceContext {
 

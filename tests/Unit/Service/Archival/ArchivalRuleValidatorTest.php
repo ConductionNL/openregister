@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Archival\ArchivalRuleValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalRuleValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalRuleValidator::class)]
 final class ArchivalRuleValidatorTest extends TestCase {
 	/**
 	 * The validator under test.

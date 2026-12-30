@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Support;
 
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
@@ -60,8 +61,7 @@ trait BuildsStateFieldRuleResolver {
 		IGroupManager $groupManager,
 	): StateFieldRuleResolver {
 		return new StateFieldRuleResolver(
-			$userSession,
-			$groupManager,
+			new StateFieldAudience($userSession, $groupManager),
 			new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($userSession)))
 		);
 	}//end stateFieldRuleResolver()

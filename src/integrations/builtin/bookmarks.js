@@ -29,7 +29,7 @@ import { t } from '@nextcloud/l10n'
  * from the script Nextcloud loads on every page, and the barrel import used
  * to pull a second copy of the whole library onto it.
  *
- * @spec openspec/changes/integration-bookmarks/specs/integration-bookmarks/spec.md
+ * @spec openspec/specs/integration-bookmarks/spec.md
  * @param {object} [library] The tab and card to use.
  * @param {object} [library.tab] The tab component.
  * @param {object} [library.widget] The card component.
@@ -57,7 +57,7 @@ export function bookmarksDescriptor({ tab, widget } = bookmarksIntegration) {
  * so that the nc-vue built-in leaf-descriptors are already present. When
  * nc-vue already registered a `bookmarks` entry this call is a no-op.
  *
- * @spec openspec/changes/integration-bookmarks/specs/integration-bookmarks/spec.md
+ * @spec openspec/specs/integration-bookmarks/spec.md
  * @param {object} registry — The shared integration registry instance
  *                            returned by getSharedRegistry().
  * @return {void}

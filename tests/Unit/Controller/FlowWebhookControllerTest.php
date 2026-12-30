@@ -42,7 +42,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookAnswers
  * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookCall
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
  */
 class FlowWebhookControllerTest extends TestCase {
 

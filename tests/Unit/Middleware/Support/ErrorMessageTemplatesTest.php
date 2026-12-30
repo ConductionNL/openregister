@@ -19,12 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\ErrorMessageTemplates::class)]
 class ErrorMessageTemplatesTest extends TestCase {
 
 	/**

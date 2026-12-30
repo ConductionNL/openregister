@@ -53,27 +53,28 @@ use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Audit seal, manual flow start and the relation-decision event, called directly.
- *
- * @covers \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
- * @covers \OCA\OpenRegister\Service\Flow\StoredFlowWriter
- * @covers \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\StoredFlowWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 class KernelContractMethodsDirectTest extends TestCase {
 
 	/**

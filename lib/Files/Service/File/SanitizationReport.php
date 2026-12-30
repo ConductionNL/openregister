@@ -57,56 +57,56 @@ final class SanitizationReport implements JsonSerializable {
 	 *
 	 * @var int
 	 */
-	public readonly int $commentsRemoved;
+	public private(set) int $commentsRemoved;
 
 	/**
 	 * Insert ranges accepted (unwrapped).
 	 *
 	 * @var int
 	 */
-	public readonly int $trackedChangesAccepted;
+	public private(set) int $trackedChangesAccepted;
 
 	/**
 	 * Delete ranges dropped.
 	 *
 	 * @var int
 	 */
-	public readonly int $trackedChangesDropped;
+	public private(set) int $trackedChangesDropped;
 
 	/**
 	 * Revision (rsid) attributes removed.
 	 *
 	 * @var int
 	 */
-	public readonly int $revisionAttributesStripped;
+	public private(set) int $revisionAttributesStripped;
 
 	/**
 	 * Hyperlinks flattened to plain text.
 	 *
 	 * @var int
 	 */
-	public readonly int $hyperlinksFlattened;
+	public private(set) int $hyperlinksFlattened;
 
 	/**
 	 * Metadata fields replaced with sentinel.
 	 *
 	 * @var int
 	 */
-	public readonly int $metadataFieldsScrubbed;
+	public private(set) int $metadataFieldsScrubbed;
 
 	/**
 	 * Custom XML parts removed.
 	 *
 	 * @var int
 	 */
-	public readonly int $customXmlPartsDropped;
+	public private(set) int $customXmlPartsDropped;
 
 	/**
 	 * Person-identity field codes removed.
 	 *
 	 * @var int
 	 */
-	public readonly int $fieldCodesStripped;
+	public private(set) int $fieldCodesStripped;
 
 	/**
 	 * The sentinel string used for scrubbing.

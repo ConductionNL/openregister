@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetDate;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite;
@@ -129,7 +130,7 @@ class ExampleSetEngineRowsGoldenTest extends TestCase {
 			 * @return string
 			 */
 			public function date(mixed $value, array $context, bool $isEnd): string {
-				return $this->dateRefusal(field: 'until', value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null));
+				return $this->dateRefusal(field: 'until', date: new ExampleSetDate(value: $value, notBefore: ($isEnd === true ? ($context['today'] ?? null) : null)));
 			}
 
 			/**

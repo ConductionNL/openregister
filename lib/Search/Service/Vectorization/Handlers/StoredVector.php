@@ -50,21 +50,21 @@ final class StoredVector {
 	 *
 	 * @var array<mixed>
 	 */
-	public readonly array $embedding;
+	public private(set) array $embedding;
 
 	/**
 	 * Model used to generate the embedding.
 	 *
 	 * @var string
 	 */
-	public readonly string $model;
+	public private(set) string $model;
 
 	/**
 	 * Number of dimensions.
 	 *
 	 * @var integer
 	 */
-	public readonly int $dimensions;
+	public private(set) int $dimensions;
 
 	/**
 	 * Chunk index (0 for objects, N for file chunks).

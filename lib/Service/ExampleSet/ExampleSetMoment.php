@@ -124,7 +124,7 @@ class ExampleSetMoment {
 	 *
 	 * @return DateTimeImmutable
 	 *
-	 * @spec openspec/changes/example-set-quarter-dates/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-quarter-req-exs-026
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-quarter-req-exs-026
 	 */
 	private function dayOf(DateTimeImmutable $today, array $match): DateTimeImmutable {
 		$day = $today->modify(sprintf('%+d days', (int) ($match['days'] ?? 0)));
@@ -153,7 +153,7 @@ class ExampleSetMoment {
 	 *
 	 * @return DateTimeImmutable The quarter's first day, at the install day's time.
 	 *
-	 * @spec openspec/changes/example-set-quarter-dates/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-quarter-req-exs-026
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-date-may-be-anchored-to-a-quarter-req-exs-026
 	 */
 	private function quarterStart(DateTimeImmutable $today, int $quarters): DateTimeImmutable {
 		$month = (int) $today->format('n');

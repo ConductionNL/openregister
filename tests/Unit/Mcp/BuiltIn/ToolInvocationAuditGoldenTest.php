@@ -22,6 +22,8 @@ use OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\AttributeFixtureService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
@@ -30,32 +32,31 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * Pins the exact audit record the attribute and schema-derived providers
  * write per invocation: the digest of the key-sorted canonical arguments
  * and the result summary.
- *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
- * @uses \OCA\OpenRegister\Mcp\AttributeToolScanner
- * @uses \OCA\OpenRegister\Mcp\Attribute\McpTool
- * @uses \OCA\OpenRegister\Mcp\MethodScanRun
- * @uses \OCA\OpenRegister\Mcp\ReflectionJsonType
- * @uses \OCA\OpenRegister\Mcp\ToolDeclarationCheck
- * @uses \OCA\OpenRegister\Mcp\ToolDescriptorExtras
- * @uses \OCA\OpenRegister\Mcp\ToolDocblock
- * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
- * @uses \OCA\OpenRegister\Db\AuditTrail
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\AttributeToolScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\MethodScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ToolInvocationAuditGoldenTest extends TestCase
 {

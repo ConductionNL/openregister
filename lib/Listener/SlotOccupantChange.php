@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\AppFramework\Db\Entity;
  * The link event and the stored link {@see SlotOccupantAuditListener} records: what happened,
  * to which role and user, and the object the entry is written against.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class SlotOccupantChange {
 
@@ -57,7 +57,7 @@ final class SlotOccupantChange {
 	 *
 	 * @return array<int|string, mixed> The slots.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function slotsOn(ObjectEntity $object): array {
 		return PartyRoleSlots::slotsNamedIn(block: $object->getAuthorization());
@@ -70,7 +70,7 @@ final class SlotOccupantChange {
 	 *
 	 * @return ObjectEntity The stand-in.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function standIn(string $objectUuid): ObjectEntity {
 		$object = new ObjectEntity();
@@ -89,7 +89,7 @@ final class SlotOccupantChange {
 	 *
 	 * @return array<string, mixed> The context.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function context(array $slots, bool $objectRead): array {
 		return [

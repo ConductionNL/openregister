@@ -59,7 +59,7 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  * that reached nobody, so an administrator configuring notifications sees an
  * unstaffed rule without knowing which log line to search for.
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 export default {
 	name: 'NotificationRuleReach',
@@ -80,7 +80,7 @@ export default {
 	/**
 	 * Load the record when the section is created.
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 * @return {Promise<void>}
 	 */
 	async created() {
@@ -91,7 +91,7 @@ export default {
 		/**
 		 * Read which rules reached nobody.
 		 *
-		 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+		 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -111,7 +111,7 @@ export default {
 		/**
 		 * A stored ISO time in the viewer's locale; an unreadable one as given.
 		 *
-		 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+		 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 		 * @param {string} iso The time
 		 * @return {string} The time to show
 		 */

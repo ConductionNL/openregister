@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface;
 /**
  * Answers {@see SchemaReadRightInterface} with PermissionCheckInterface::hasPermission() with a read PermissionAsk.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  */
 final class SchemaReadRight implements SchemaReadRightInterface {
 

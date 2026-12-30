@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Export;
 
 use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -54,13 +54,13 @@ class ExportRunReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper  $mapper     The runs.
+	 * @param ExportRunMapperInterface  $mapper     The runs.
 	 * @param IRootFolder      $rootFolder Resolves a produced file for a download.
 	 * @param ITimeFactory     $time       The clock.
 	 * @param LoggerInterface  $logger     Logger for the sweep.
 	 */
 	public function __construct(
-		private readonly ExportRunMapper $mapper,
+		private readonly ExportRunMapperInterface $mapper,
 		private readonly IRootFolder $rootFolder,
 		private readonly ITimeFactory $time,
 		LoggerInterface $logger,

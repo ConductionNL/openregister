@@ -294,11 +294,11 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::REJECT,
-			$resolver->strategyFor($source, SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, 'ds-1', ['title' => 'A'])
+			$resolver->strategyFor($source, ['reason' => SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 		$this->assertSame(
 			SyncConflictResolver::MANUAL,
-			$resolver->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
+			$resolver->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_EDITED, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 	}
 
@@ -313,7 +313,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::LOCAL_WINS,
-			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_EDITED, 'ds-1', ['title' => 'A'])
+			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_EDITED, 'externalId' => 'ds-1', 'mapped' => ['title' => 'A']])
 		);
 	}
 
@@ -328,7 +328,7 @@ class HarvestItemDecisionTest extends TestCase {
 
 		$this->assertSame(
 			SyncConflictResolver::MANUAL,
-			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, SyncConflictResolver::REASON_LOCAL_DELETED, 'ds-1', [])
+			(new SyncConflictResolver(new DecisionTableEvaluator()))->strategyFor($source, ['reason' => SyncConflictResolver::REASON_LOCAL_DELETED, 'externalId' => 'ds-1', 'mapped' => []])
 		);
 	}
 

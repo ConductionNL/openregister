@@ -14,15 +14,16 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a conversation's owner reads or changes it.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\ConversationMapper
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope
- * @uses \OCA\OpenRegister\Mcp\Db\Conversation
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\ConversationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
 class ConversationMapperOwnerRulesTest extends TestCase
 {
     private ConversationMapper $mapper;

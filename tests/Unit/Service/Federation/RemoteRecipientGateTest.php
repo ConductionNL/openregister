@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
@@ -244,7 +245,7 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testWithoutADenyNothingIsRefused(): void {
 		$this->schemaWith(authorization: ['read' => ['medewerkers']]);
 
-		$this->assertFalse($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testWithoutADenyNothingIsRefused()
 
 	/**
@@ -255,9 +256,9 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testADenyNamingTheRecipientRefusesIt(): void {
 		$this->schemaWith(authorization: ['read' => ['medewerkers'], 'deny' => ['read' => ['remote:' . self::CLOUD_ID]]]);
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
-		$this->assertFalse($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'update'));
-		$this->assertFalse($this->gate()->refuses(share: self::share(sharedWith: 'bob@other.example'), object: $this->object(), verb: 'read'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
+		$this->assertFalse($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'update')));
+		$this->assertFalse($this->gate()->refuses(share: self::share(sharedWith: 'bob@other.example'), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testADenyNamingTheRecipientRefusesIt()
 
 	/**
@@ -268,8 +269,8 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testADenyOnEveryRemoteReachesATokenShareToo(): void {
 		$this->schemaWith(authorization: ['deny' => ['update' => ['remote:*']]]);
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'update'));
-		$this->assertTrue($this->gate()->refuses(share: self::share(sharedWith: null), object: $this->object(), verb: 'update'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'update')));
+		$this->assertTrue($this->gate()->refuses(share: self::share(sharedWith: null), act: new RecipientAct(object: $this->object(), verb: 'update')));
 	}//end testADenyOnEveryRemoteReachesATokenShareToo()
 
 	/**
@@ -282,7 +283,7 @@ class RemoteRecipientGateTest extends TestCase {
 
 		$object = $this->object(authorization: ['deny' => ['read' => ['remote:' . self::CLOUD_ID]]]);
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $object, verb: 'read'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $object, verb: 'read')));
 	}//end testTheObjectsOwnDenyIsCascaded()
 
 	/**
@@ -293,7 +294,7 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testLocalPrincipalsDoNotReachTheRecipient(): void {
 		$this->schemaWith(authorization: ['deny' => ['read' => ['user:alice', 'public', 'authenticated']]]);
 
-		$this->assertFalse($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testLocalPrincipalsDoNotReachTheRecipient()
 
 	/**
@@ -304,8 +305,8 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testTheEnforcementSwitchIsHonoured(): void {
 		$this->schemaWith(authorization: ['deny' => ['read' => ['remote:*']]]);
 
-		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_STAGING)->refuses(share: self::share(), object: $this->object(), verb: 'read'));
-		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_OFF)->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_STAGING)->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
+		$this->assertFalse($this->gate(mode: DenyEnforcementMode::MODE_OFF)->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testTheEnforcementSwitchIsHonoured()
 
 	/**
@@ -316,6 +317,6 @@ class RemoteRecipientGateTest extends TestCase {
 	public function testAnUnreadableSchemaRefuses(): void {
 		$this->schema = null;
 
-		$this->assertTrue($this->gate()->refuses(share: self::share(), object: $this->object(), verb: 'read'));
+		$this->assertTrue($this->gate()->refuses(share: self::share(), act: new RecipientAct(object: $this->object(), verb: 'read')));
 	}//end testAnUnreadableSchemaRefuses()
 }//end class

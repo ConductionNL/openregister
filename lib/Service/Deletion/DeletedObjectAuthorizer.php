@@ -256,19 +256,24 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	public function archivalRefusal(ObjectEntity $object): ?ArchivalImmutableException {
 		$schema = $this->resolveSchema(object: $object);
 		if ($schema === null) {
-			return new ArchivalImmutableException(
-				schemaIdentifier: (string)($object->getSchema() ?? 'unknown'),
-				operation: 'purge'
-			);
+			return $this->purgeRefusal(identifier: (string)($object->getSchema() ?? 'unknown'));
 		}
 
 		if ($schema->hasArchivalAnnotation() === false) {
 			return null;
 		}
 
-		return new ArchivalImmutableException(
-			schemaIdentifier: ($schema->getSlug() ?? (string)$schema->getId()),
-			operation: 'purge'
-		);
+		return $this->purgeRefusal(identifier: ($schema->getSlug() ?? (string)$schema->getId()));
 	}//end archivalRefusal()
+
+	/**
+	 * The refusal of a purge of an object of this schema.
+	 *
+	 * @param string $identifier The schema's slug, id or 'unknown'.
+	 *
+	 * @return ArchivalImmutableException
+	 */
+	private function purgeRefusal(string $identifier): ArchivalImmutableException {
+		return new ArchivalImmutableException(schemaIdentifier: $identifier, operation: 'purge');
+	}//end purgeRefusal()
 }//end class

@@ -29,7 +29,7 @@ use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 /**
  * A resolved store item and the store parameters that resolved it.
  *
- * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
  */
 final class ResolvedStoreItem {
 
@@ -50,7 +50,7 @@ final class ResolvedStoreItem {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	public function isFederated(): bool {
 		return $this->descriptor->isFederated();

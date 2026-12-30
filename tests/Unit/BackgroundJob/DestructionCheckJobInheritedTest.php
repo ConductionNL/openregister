@@ -36,6 +36,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,11 +47,10 @@ use ReflectionClass;
 /**
  * The pre-destruction pass asks RetentionService which approaching objects a
  * declared ancestor keeps, and warns about the others only.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\DestructionCheckJob
- * @uses   \OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\DestructionCheckJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionCheckJobInheritedTest extends TestCase {
 

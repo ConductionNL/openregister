@@ -50,11 +50,11 @@ class ExportGate implements ExportGateInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRightService  $rights   The export verb.
+	 * @param ExportRightServiceInterface  $rights   The export verb.
 	 * @param ExportAuditRecorder $recorder Where a refusal is recorded.
 	 */
 	public function __construct(
-		private readonly ExportRightService $rights,
+		private readonly ExportRightServiceInterface $rights,
 		private readonly ExportAuditRecorder $recorder,
 	) {
 	}//end __construct()

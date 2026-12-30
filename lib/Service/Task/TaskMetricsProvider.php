@@ -143,7 +143,7 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	 *
 	 * @return array<int, array{labels: array<string, string>, value: int}> The samples.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	private function perFlow(array $counts, array $charted): array {
 		$samples = [];

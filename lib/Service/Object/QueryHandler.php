@@ -570,7 +570,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return array{search: array, count: array}
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private static function withExpandedTerm(array $queries, ?\OCA\OpenRegister\Service\Search\DictionaryExpansion $expansion): array {
 		if ($expansion !== null && $expansion->changed() === true) {
@@ -594,7 +594,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function narrowByHistory(SearchPageRun $run, HistoryPredicate $predicate): void {
 		$run->scope['narrowedToNothing'] = false;
@@ -973,7 +973,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return \OCA\OpenRegister\Service\Search\DictionaryExpansion|null The expansion, or null.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function expandSearchTerm(array $query): ?\OCA\OpenRegister\Service\Search\DictionaryExpansion {
 		$term = self::plainSearchTerm(query: $query);
