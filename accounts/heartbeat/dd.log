@@ -2970,3 +2970,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T03:14:39Z dd-4 run-end 41m reason:other: review queue held by siblings; one coverage slice, one conflict fix with review, promotion conflict resolved stories:ConductionNL/openregister#17037,ConductionNL/openregister#16568,ConductionNL/openregister#21767
 2026-12-30T03:21:16Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:28:19Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T03:46:21Z dd-3 end ConductionNL/openregister#17188 PR openregister#22032 (old statisticsFor code removed, main merged in, component rows added)
