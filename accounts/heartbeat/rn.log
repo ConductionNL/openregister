@@ -1983,6 +1983,8 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T08:56:34Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:56:46Z rn-3 end ConductionNL/nextcloud-vue#3779 PR 3843 opened
 - 2026-12-30T08:56:46Z rn-3 run-end 25m reason:other: one story built, PR open, session wrapped stories:ConductionNL/nextcloud-vue#3779
+2026-12-30T09:34:31Z rn-4 end ConductionNL/shillinq#4222 12 slices of coverage markers/tests in PRs #5081, #5083-#5088, #5090-#5095 into feature/test-coverage; draft story shillinq#5089 opened (epic full)
+- 2026-12-30T09:34:31Z rn-4 run-end 41m reason:other: coverage slices done, review queue empty, own PRs waiting for review stories:ConductionNL/shillinq#4222,ConductionNL/hermiq#2940(not touched)
 2026-12-30T09:01:39Z rn-8 end ConductionNL/.github#1181 #3464 done (upgrade check covers slugs, tables#144); #3462/#3463 found out of scope, released with Depends on .github#1363
 2026-12-30T09:01:39Z rn-8 end ConductionNL/openregister#16962 eight complexity slices: PRs 22186 22188 22191 22196 22203 22206 22209 22213
 - 2026-12-30T09:01:39Z rn-8 run-end 38m reason:other: wrap-up near the 45-minute mark (a further slice would not finish) stories:ConductionNL/.github#1181,ConductionNL/openregister#16962
@@ -1993,3 +1995,9 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T09:17:19Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:54:46Z rn-7 end ConductionNL/.github#1371 six of seven suite findings fixed on tables feature/1371/integration-suite (3dcd2cf5), claim kept
 - 2026-12-30T09:54:46Z rn-7 run-end 37m reason:other: run time used, story continues next run stories:ConductionNL/.github#1371
+2026-12-30T09:23:20Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:34:41Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:42:32Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:46:36Z rn-2 run-end 22m reason:other: own PRs approved/clean (pipelinq#6401, hermiq#3062 awaiting review), review queue empty, continue-stories wait on CI or merges (pipelinq#6502, openregister#21762, hermiq#2940); no slice started stories:ConductionNL/hermiq#2940,ConductionNL/pipelinq#6502
+2026-12-30T09:48:30Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
