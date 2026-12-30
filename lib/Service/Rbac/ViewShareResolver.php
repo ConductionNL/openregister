@@ -177,7 +177,7 @@ class ViewShareResolver implements ViewShareResolverInterface, ViewShareRulesInt
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-groups-in-read-or-write-mode
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
 	 */
 	private function shareNames(array $share, ViewerReach $reach): bool {
 		if (isset($share['user']) === true) {
