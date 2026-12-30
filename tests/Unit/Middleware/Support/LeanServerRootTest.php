@@ -37,11 +37,11 @@ class LeanServerRootTest extends TestCase {
 		$rendered = LeanServerRoot::writeOut(source: $source, root: '/var/www/html');
 
 		$this->assertSame(
-			"<?php\n\$CONFIG = ['a' => '/var/www/html' . '/apps', 'b' => '/var/www/html', "
+			expected: "<?php\n\$CONFIG = ['a' => '/var/www/html' . '/apps', 'b' => '/var/www/html', "
 			. "'c' => 'OC::\$SERVERROOT', 'd' => OC::\$WEBROOT];\n",
-			$rendered
+			actual: $rendered
 		);
-		$this->assertNull(LeanServerRoot::writeOut(source: "<?php\n\$CONFIG = ['x' => OC::\$WEBROOT];\n", root: '/r'));
+		$this->assertNull(actual: LeanServerRoot::writeOut(source: "<?php\n\$CONFIG = ['x' => OC::\$WEBROOT];\n", root: '/r'));
 	}//end testWithServerRootWritesTheRootOut()
 
 	/**
@@ -52,7 +52,7 @@ class LeanServerRootTest extends TestCase {
 	public function testAnOcWithoutDoubleColonStays(): void {
 		$rendered = LeanServerRoot::writeOut(source: "<?php\n\$CONFIG = ['x' => OC, 'y' => OC::\$SERVERROOT];\nOC", root: '/r');
 
-		$this->assertSame("<?php\n\$CONFIG = ['x' => OC, 'y' => '/r'];\nOC", $rendered);
+		$this->assertSame(expected: "<?php\n\$CONFIG = ['x' => OC, 'y' => '/r'];\nOC", actual: $rendered);
 	}//end testAnOcWithoutDoubleColonStays()
 
 	/**
@@ -83,10 +83,10 @@ class LeanServerRootTest extends TestCase {
 		}
 
 		$this->assertSame(
-			['apps_paths' => [['path' => realpath(sys_get_temp_dir()) . substr($root, strlen(sys_get_temp_dir())) . '/custom_apps', 'url' => '/custom_apps', 'writable' => true]]],
-			$values
+			expected: ['apps_paths' => [['path' => realpath(sys_get_temp_dir()) . substr($root, strlen(sys_get_temp_dir())) . '/custom_apps', 'url' => '/custom_apps', 'writable' => true]]],
+			actual: $values
 		);
-		$this->assertCount(1, $copies);
+		$this->assertCount(expectedCount: 1, haystack: $copies);
 	}//end testRelocatedConfigReadsTheOfficialAppsConfig()
 
 	/**
@@ -111,7 +111,7 @@ class LeanServerRootTest extends TestCase {
 			rmdir($root);
 		}
 
-		$this->assertNull($plainValues);
-		$this->assertNull($neededValues);
+		$this->assertNull(actual: $plainValues);
+		$this->assertNull(actual: $neededValues);
 	}//end testRelocatedConfigGivesUpWhenItCannotHelp()
 }//end class

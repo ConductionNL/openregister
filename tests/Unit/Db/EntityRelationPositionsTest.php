@@ -38,7 +38,7 @@ class EntityRelationPositionsTest extends TestCase {
 	 * @return EntityRelationPositions
 	 */
 	private function positions(): EntityRelationPositions {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 
 		return new EntityRelationPositions(db: $db, tableName: 'openregister_entity_relations');
@@ -59,13 +59,13 @@ class EntityRelationPositionsTest extends TestCase {
 
 		$rows = $this->positions()->rowsOnFiles(fileIds: $fileIds);
 
-		$this->assertSame([1, 2, 3], array_column($rows, 'entity_id'));
+		$this->assertSame(expected: [1, 2, 3], actual: array_column($rows, 'entity_id'));
 		$log = implode("\n", $this->queryLog);
-		$this->assertSame(3, substr_count($log, 'executeQuery()'), 'three chunks: 1000, 1000 and 1');
-		$this->assertStringContainsString('from(openregister_entity_relations, NULL)', $log);
-		$this->assertMatchesRegularExpression('/^#1 param :p\d+ = \[1,2,.*,999,1000\],/m', $log, 'the first chunk is ids 1 to 1000');
-		$this->assertMatchesRegularExpression('/^#3 param :p\d+ = \[2001\],/m', $log, 'the repeated ids are read once');
-		$this->assertStringContainsString('expr.in(file_id,', $log);
+		$this->assertSame(expected: 3, actual: substr_count($log, 'executeQuery()'), message: 'three chunks: 1000, 1000 and 1');
+		$this->assertStringContainsString(needle: 'from(openregister_entity_relations, NULL)', haystack: $log);
+		$this->assertMatchesRegularExpression(pattern: '/^#1 param :p\d+ = \[1,2,.*,999,1000\],/m', string: $log, message: 'the first chunk is ids 1 to 1000');
+		$this->assertMatchesRegularExpression(pattern: '/^#3 param :p\d+ = \[2001\],/m', string: $log, message: 'the repeated ids are read once');
+		$this->assertStringContainsString(needle: 'expr.in(file_id,', haystack: $log);
 	}//end testFilesAreReadInChunksOfAtMostOneThousandDistinctIds()
 
 	/**
@@ -74,7 +74,7 @@ class EntityRelationPositionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoFilesReadNothing(): void {
-		$this->assertSame([], $this->positions()->rowsOnFiles(fileIds: []));
-		$this->assertSame([], $this->queryLog);
+		$this->assertSame(expected: [], actual: $this->positions()->rowsOnFiles(fileIds: []));
+		$this->assertSame(expected: [], actual: $this->queryLog);
 	}//end testNoFilesReadNothing()
 }//end class

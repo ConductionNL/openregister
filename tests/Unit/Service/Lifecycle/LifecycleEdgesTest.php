@@ -40,36 +40,36 @@ class LifecycleEdgesTest extends TestCase {
 	 */
 	private function dispatch(?LifecycleEdges $edges): TransitionDispatch {
 		return new TransitionDispatch(
-			$this->createMock(IEventDispatcher::class),
-			new LifecycleWriteBoundary(new LifecycleActionContext()),
-			$this->createMock(LifecycleActionProviderRegistry::class),
-			$edges
+			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()),
+			providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class),
+			edges: $edges
 		);
 	}//end dispatch()
 
 	public function testTheDispatchExposesTheResolverAndVerdictsItWasGiven(): void {
-		$resolver = new LifecycleEdgeResolver(container: $this->createMock(ContainerInterface::class), logger: $this->createMock(LoggerInterface::class));
-		$verdicts = new LifecycleEdgeVerdicts($this->createMock(LifecycleGuardRegistryInterface::class), $this->createMock(LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $this->createMock(originalClassName: ContainerInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$verdicts = new LifecycleEdgeVerdicts(guards: $this->createMock(originalClassName: LifecycleGuardRegistryInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$dispatch = $this->dispatch(new LifecycleEdges(resolver: $resolver, verdicts: $verdicts));
+		$dispatch = $this->dispatch(edges: new LifecycleEdges(resolver: $resolver, verdicts: $verdicts));
 
-		$this->assertSame($resolver, $dispatch->edgeResolver);
-		$this->assertSame($verdicts, $dispatch->edgeVerdicts);
+		$this->assertSame(expected: $resolver, actual: $dispatch->edgeResolver);
+		$this->assertSame(expected: $verdicts, actual: $dispatch->edgeVerdicts);
 	}//end testTheDispatchExposesTheResolverAndVerdictsItWasGiven()
 
 	public function testOnlyTheResolverLeavesTheVerdictsOut(): void {
-		$resolver = new LifecycleEdgeResolver(container: $this->createMock(ContainerInterface::class), logger: $this->createMock(LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $this->createMock(originalClassName: ContainerInterface::class), logger: $this->createMock(originalClassName: LoggerInterface::class));
 
-		$dispatch = $this->dispatch(new LifecycleEdges(resolver: $resolver));
+		$dispatch = $this->dispatch(edges: new LifecycleEdges(resolver: $resolver));
 
-		$this->assertSame($resolver, $dispatch->edgeResolver);
-		$this->assertNull($dispatch->edgeVerdicts);
+		$this->assertSame(expected: $resolver, actual: $dispatch->edgeResolver);
+		$this->assertNull(actual: $dispatch->edgeVerdicts);
 	}//end testOnlyTheResolverLeavesTheVerdictsOut()
 
 	public function testWithoutEdgesTheDispatchHasNeither(): void {
-		$dispatch = $this->dispatch(null);
+		$dispatch = $this->dispatch(edges: null);
 
-		$this->assertNull($dispatch->edgeResolver);
-		$this->assertNull($dispatch->edgeVerdicts);
+		$this->assertNull(actual: $dispatch->edgeResolver);
+		$this->assertNull(actual: $dispatch->edgeVerdicts);
 	}//end testWithoutEdgesTheDispatchHasNeither()
 }//end class

@@ -29,10 +29,10 @@ final class JobKeyRequestTest extends TestCase {
 	public function testTheRecordIsAJobKeyNamedForTheJob(): void {
 		$record = (new JobKeyRequest(jobName: 'export-42', uid: 'alice', organisation: 'org-1'))->record();
 
-		$this->assertSame(BrokeredKeys::JOB_PROVIDER, $record->provider);
-		$this->assertSame('Job key export-42', $record->name);
-		$this->assertSame('org-1', $record->organisation);
-		$this->assertSame('alice', $record->owner);
+		$this->assertSame(expected: BrokeredKeys::JOB_PROVIDER, actual: $record->provider);
+		$this->assertSame(expected: 'Job key export-42', actual: $record->name);
+		$this->assertSame(expected: 'org-1', actual: $record->organisation);
+		$this->assertSame(expected: 'alice', actual: $record->owner);
 	}//end testTheRecordIsAJobKeyNamedForTheJob()
 
 	/**
@@ -43,7 +43,7 @@ final class JobKeyRequestTest extends TestCase {
 	public function testTheOwnerAndTheOrganisationAreNotSwapped(): void {
 		$record = (new JobKeyRequest(jobName: 'load-7', uid: 'bob', organisation: 'org-2'))->record();
 
-		$this->assertSame(['bob', 'org-2'], [$record->owner, $record->organisation]);
-		$this->assertSame('Job key load-7', $record->name);
+		$this->assertSame(expected: ['bob', 'org-2'], actual: [$record->owner, $record->organisation]);
+		$this->assertSame(expected: 'Job key load-7', actual: $record->name);
 	}//end testTheOwnerAndTheOrganisationAreNotSwapped()
 }//end class

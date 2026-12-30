@@ -38,7 +38,7 @@ final class FederationProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testCloudIsTheCloudFederationProviderClass(): void {
-		self::assertSame(OpenRegisterCloudFederationProvider::class, FederationProviders::CLOUD);
+		self::assertSame(expected: OpenRegisterCloudFederationProvider::class, actual: FederationProviders::CLOUD);
 	}//end testCloudIsTheCloudFederationProviderClass()
 
 	/**
@@ -47,8 +47,8 @@ final class FederationProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCatalogueNamesTheCloudFederationProvider(): void {
-		self::assertSame(OpenRegisterCloudFederationProvider::class, PlatformIntegrations::IMPLEMENTATIONS['cloud-federation-provider']);
-		self::assertTrue(PlatformIntegrations::switches()['cloud-federation-provider']);
+		self::assertSame(expected: OpenRegisterCloudFederationProvider::class, actual: PlatformIntegrations::IMPLEMENTATIONS['cloud-federation-provider']);
+		self::assertTrue(condition: PlatformIntegrations::switches()['cloud-federation-provider']);
 	}//end testTheCatalogueNamesTheCloudFederationProvider()
 
 	/**
@@ -57,6 +57,6 @@ final class FederationProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHolderIsNotInstantiable(): void {
-		self::assertFalse((new ReflectionClass(FederationProviders::class))->isInstantiable());
+		self::assertFalse(condition: (new ReflectionClass(FederationProviders::class))->isInstantiable());
 	}//end testTheHolderIsNotInstantiable()
 }//end class

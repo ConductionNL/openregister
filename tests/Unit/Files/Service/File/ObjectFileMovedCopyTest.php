@@ -51,9 +51,9 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->shares    = $this->createMock(ObjectFileShareReowner::class);
-		$this->logger    = $this->createMock(LoggerInterface::class);
-		$this->movedCopy = new ObjectFileMovedCopy($this->shares, $this->logger);
+		$this->shares    = $this->createMock(originalClassName: ObjectFileShareReowner::class);
+		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->movedCopy = new ObjectFileMovedCopy(shareReowner: $this->shares, logger: $this->logger);
 	}//end setUp()
 
 	/**
@@ -66,7 +66,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function file(int $size, string|false $hash, int $id=7): File&MockObject {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getName')->willReturn('report.pdf');
 		$file->method('getPath')->willReturn('/alice/files/report.pdf');
 		$file->method('getSize')->willReturn($size);
@@ -83,7 +83,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return Folder&MockObject
 	 */
 	private function target(mixed $existing): Folder&MockObject {
-		$target = $this->createMock(Folder::class);
+		$target = $this->createMock(originalClassName: Folder::class);
 		$target->method('nodeExists')->with('report.pdf')->willReturn($existing !== null);
 		if ($existing !== null) {
 			$target->method('get')->with('report.pdf')->willReturn($existing);
@@ -101,7 +101,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 		$this->shares->expects($this->once())->method('hasShares')->with(42)->willReturn(false);
 
 		$source = $this->file(size: 10, hash: 'abc', id: 42);
-		$this->assertTrue($this->movedCopy->isMovedCopy($source, $this->target($this->file(size: 10, hash: 'abc'))));
+		$this->assertTrue(condition: $this->movedCopy->isMovedCopy($source, $this->target(existing: $this->file(size: 10, hash: 'abc'))));
 	}//end testIdenticalUnsharedFileIsAMovedCopy()
 
 	/**
@@ -113,7 +113,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 		$this->shares->method('hasShares')->willReturn(true);
 
 		$source = $this->file(size: 10, hash: 'abc');
-		$this->assertFalse($this->movedCopy->isMovedCopy($source, $this->target($this->file(size: 10, hash: 'abc'))));
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($source, $this->target(existing: $this->file(size: 10, hash: 'abc'))));
 	}//end testSharedSourceIsNotAMovedCopy()
 
 	/**
@@ -122,13 +122,13 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testFolderSourceIsNotAMovedCopy(): void {
-		$source = $this->createMock(Folder::class);
+		$source = $this->createMock(originalClassName: Folder::class);
 		$source->method('getName')->willReturn('report.pdf');
-		$target = $this->createMock(Folder::class);
+		$target = $this->createMock(originalClassName: Folder::class);
 		$target->expects($this->never())->method('get');
 		$this->shares->expects($this->never())->method('hasShares');
 
-		$this->assertFalse($this->movedCopy->isMovedCopy($source, $target));
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($source, $target));
 	}//end testFolderSourceIsNotAMovedCopy()
 
 	/**
@@ -139,7 +139,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	public function testMissingTargetFileIsNotAMovedCopy(): void {
 		$this->shares->expects($this->never())->method('hasShares');
 
-		$this->assertFalse($this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target(null)));
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target(existing: null)));
 	}//end testMissingTargetFileIsNotAMovedCopy()
 
 	/**
@@ -150,8 +150,8 @@ class ObjectFileMovedCopyTest extends TestCase {
 	public function testFolderOfThatNameIsNotAMovedCopy(): void {
 		$this->shares->expects($this->never())->method('hasShares');
 
-		$existing = $this->createMock(Folder::class);
-		$this->assertFalse($this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target($existing)));
+		$existing = $this->createMock(originalClassName: Folder::class);
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target(existing: $existing)));
 	}//end testFolderOfThatNameIsNotAMovedCopy()
 
 	/**
@@ -169,7 +169,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 			'no hash' => [$this->file(size: 10, hash: false), $this->file(size: 10, hash: false)],
 		];
 		foreach ($cases as $label => [$source, $existing]) {
-			$this->assertFalse($this->movedCopy->isMovedCopy($source, $this->target($existing)), $label);
+			$this->assertFalse(condition: $this->movedCopy->isMovedCopy($source, $this->target(existing: $existing)), message: $label);
 		}
 	}//end testDifferentContentIsNotAMovedCopy()
 
@@ -179,16 +179,16 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailedComparisonIsLoggedAndNotAMovedCopy(): void {
-		$target = $this->createMock(Folder::class);
+		$target = $this->createMock(originalClassName: Folder::class);
 		$target->method('nodeExists')->willReturn(true);
 		$target->method('get')->willThrowException(new NotFoundException('gone'));
 		$this->shares->expects($this->never())->method('hasShares');
 		$this->logger->expects($this->once())->method('info')->with(
-			$this->stringContains('could not compare'),
-			$this->callback(static fn (array $context): bool => $context['path'] === '/alice/files/report.pdf'
+			$this->stringContains(string: 'could not compare'),
+			$this->callback(callback: static fn (array $context): bool => $context['path'] === '/alice/files/report.pdf'
 				&& $context['exception'] instanceof NotFoundException)
 		);
 
-		$this->assertFalse($this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $target));
+		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $target));
 	}//end testFailedComparisonIsLoggedAndNotAMovedCopy()
 }//end class

@@ -42,10 +42,10 @@ class ContextChatContentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testARemovalDeletesTheItem(): void {
-		$manager = $this->createMock(IContentManager::class);
+		$manager = $this->createMock(originalClassName: IContentManager::class);
 		$manager->expects($this->once())->method('deleteContent')
 			->with(ContentProviderInterface::APP_ID, ContentProviderInterface::PROVIDER_ID, ['uuid-1']);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->with(IContentManager::class)->willReturn($manager);
 
 		(new ContextChatContentWriter(container: $container, logger: new NullLogger()))->remove(object: $this->object(uuid: 'uuid-1'));
@@ -57,11 +57,11 @@ class ContextChatContentWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingHappensWithoutAUuidOrContextChat(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 		(new ContextChatContentWriter(container: $container, logger: new NullLogger()))->remove(object: $this->object(uuid: null));
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->expects($this->once())->method('get')->willThrowException(new RuntimeException('no context chat'));
 		(new ContextChatContentWriter(container: $container, logger: new NullLogger()))->remove(object: $this->object(uuid: 'uuid-2'));
 	}//end testNothingHappensWithoutAUuidOrContextChat()

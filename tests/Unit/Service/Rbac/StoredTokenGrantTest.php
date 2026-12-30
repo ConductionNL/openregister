@@ -36,7 +36,7 @@ final class StoredTokenGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testAbsentGrantIsNull(): void {
-		$this->assertNull(StoredTokenGrant::read(stored: null, tokenId: 'tok-1'));
+		$this->assertNull(actual: StoredTokenGrant::read(stored: null, tokenId: 'tok-1'));
 	}//end testAbsentGrantIsNull()
 
 	/**
@@ -48,12 +48,12 @@ final class StoredTokenGrantTest extends TestCase {
 		foreach (['not-a-grant', ['verbs' => 'read'], ['registers' => ['a']], false] as $stored) {
 			$grant = StoredTokenGrant::read(stored: $stored, tokenId: 'tok-2');
 
-			$this->assertNotNull($grant);
-			$this->assertTrue($grant->isEmpty());
-			$this->assertFalse($grant->permits('read'));
-			$this->assertSame('tok-2', $grant->tokenId);
-			$this->assertNull($grant->registers);
-			$this->assertNull($grant->expiresAt);
+			$this->assertNotNull(actual: $grant);
+			$this->assertTrue(condition: $grant->isEmpty());
+			$this->assertFalse(condition: $grant->permits('read'));
+			$this->assertSame(expected: 'tok-2', actual: $grant->tokenId);
+			$this->assertNull(actual: $grant->registers);
+			$this->assertNull(actual: $grant->expiresAt);
 		}
 	}//end testMalformedGrantPermitsNothing()
 
@@ -75,15 +75,15 @@ final class StoredTokenGrantTest extends TestCase {
 			tokenId: 'tok-3'
 		);
 
-		$this->assertNotNull($grant);
-		$this->assertSame(['read', '7'], $grant->verbs);
-		$this->assertSame(['zaken'], $grant->registers);
-		$this->assertSame([], $grant->schemas);
-		$this->assertSame(['status' => 'open'], $grant->match);
-		$this->assertSame('2027-01-31T00:00:00+00:00', $grant->expiresAt?->format(DATE_ATOM));
-		$this->assertSame(60, $grant->rateLimit);
-		$this->assertSame('tok-3', $grant->tokenId);
-		$this->assertFalse($grant->covers(schemaSlug: 'zaak', registerSlug: 'zaken'));
+		$this->assertNotNull(actual: $grant);
+		$this->assertSame(expected: ['read', '7'], actual: $grant->verbs);
+		$this->assertSame(expected: ['zaken'], actual: $grant->registers);
+		$this->assertSame(expected: [], actual: $grant->schemas);
+		$this->assertSame(expected: ['status' => 'open'], actual: $grant->match);
+		$this->assertSame(expected: '2027-01-31T00:00:00+00:00', actual: $grant->expiresAt?->format(DATE_ATOM));
+		$this->assertSame(expected: 60, actual: $grant->rateLimit);
+		$this->assertSame(expected: 'tok-3', actual: $grant->tokenId);
+		$this->assertFalse(condition: $grant->covers(schemaSlug: 'zaak', registerSlug: 'zaken'));
 	}//end testFullGrantReadsEveryField()
 
 	/**
@@ -102,14 +102,14 @@ final class StoredTokenGrantTest extends TestCase {
 			]
 		);
 
-		$this->assertNotNull($grant);
-		$this->assertSame(['read'], $grant->verbs);
-		$this->assertNull($grant->registers);
-		$this->assertNull($grant->schemas);
-		$this->assertNull($grant->match);
-		$this->assertNull($grant->expiresAt);
-		$this->assertNull($grant->rateLimit);
-		$this->assertSame('', $grant->tokenId);
-		$this->assertTrue($grant->covers(schemaSlug: 'zaak', registerSlug: 'zaken'));
+		$this->assertNotNull(actual: $grant);
+		$this->assertSame(expected: ['read'], actual: $grant->verbs);
+		$this->assertNull(actual: $grant->registers);
+		$this->assertNull(actual: $grant->schemas);
+		$this->assertNull(actual: $grant->match);
+		$this->assertNull(actual: $grant->expiresAt);
+		$this->assertNull(actual: $grant->rateLimit);
+		$this->assertSame(expected: '', actual: $grant->tokenId);
+		$this->assertTrue(condition: $grant->covers(schemaSlug: 'zaak', registerSlug: 'zaken'));
 	}//end testUnreadableOptionalFieldsAreNull()
 }//end class

@@ -33,7 +33,7 @@ final class TransitionInputsTest extends TestCase {
 			['field' => 'reason', 'required' => false],
 		]);
 
-		self::assertSame(['reason' => false, 'note' => false], $declared);
+		self::assertSame(expected: ['reason' => false, 'note' => false], actual: $declared);
 	}
 
 	public function testPublishKeepsOrderAndAddsLabelAndOptionsOnlyWhenDeclared(): void {
@@ -45,7 +45,7 @@ final class TransitionInputsTest extends TestCase {
 		]);
 
 		self::assertSame(
-			[
+			expected: [
 				['field' => 'reason', 'required' => true, 'label' => 'Why?'],
 				['field' => 'note', 'required' => false],
 				[
@@ -59,7 +59,7 @@ final class TransitionInputsTest extends TestCase {
 				],
 				['field' => 'kind', 'required' => false],
 			],
-			$published
+			actual: $published
 		);
 	}
 
@@ -69,7 +69,7 @@ final class TransitionInputsTest extends TestCase {
 			['field' => 'secret', 'offer' => false],
 		]);
 
-		self::assertSame([['field' => 'reason', 'required' => true]], $published);
+		self::assertSame(expected: [['field' => 'reason', 'required' => true]], actual: $published);
 	}
 
 	public function testAcceptReturnsADeclaredPayload(): void {
@@ -78,7 +78,7 @@ final class TransitionInputsTest extends TestCase {
 			submission: new TransitionSubmission(action: 'close', data: ['reason' => 'done'])
 		);
 
-		self::assertSame(['reason' => 'done'], $accepted);
+		self::assertSame(expected: ['reason' => 'done'], actual: $accepted);
 	}
 
 	public function testAcceptRefusesAnUndeclaredField(): void {
@@ -87,15 +87,15 @@ final class TransitionInputsTest extends TestCase {
 				inputs: [['field' => 'reason']],
 				submission: new TransitionSubmission(action: 'close', data: ['reason' => 'x', 'status' => 'open'])
 			);
-			self::fail('An undeclared field must be refused.');
+			self::fail(message: 'An undeclared field must be refused.');
 		} catch (InvalidTransitionInputException $exception) {
-			self::assertSame('Transition "close" does not accept input field(s): "status".', $exception->getMessage());
+			self::assertSame(expected: 'Transition "close" does not accept input field(s): "status".', actual: $exception->getMessage());
 		}
 	}
 
 	public function testAcceptRefusesAMissingOrEmptyRequiredField(): void {
-		$this->expectException(InvalidTransitionInputException::class);
-		$this->expectExceptionMessage('Transition "close" is missing required input field(s): "reason".');
+		$this->expectException(exception: InvalidTransitionInputException::class);
+		$this->expectExceptionMessage(message: 'Transition "close" is missing required input field(s): "reason".');
 
 		(new TransitionInputs())->accept(
 			inputs: [['field' => 'reason', 'required' => true]],
@@ -104,7 +104,7 @@ final class TransitionInputsTest extends TestCase {
 	}
 
 	public function testWithNoDeclaredInputsAnyPayloadIsRefused(): void {
-		$this->expectException(InvalidTransitionInputException::class);
+		$this->expectException(exception: InvalidTransitionInputException::class);
 
 		(new TransitionInputs())->accept(inputs: [], submission: new TransitionSubmission(action: 'close', data: ['a' => 1]));
 	}
@@ -116,7 +116,7 @@ final class TransitionInputsTest extends TestCase {
 			submission: new TransitionSubmission(action: 'close', data: ['reason' => 'new'])
 		);
 
-		self::assertSame('Case', $merged['title']);
-		self::assertSame('new', $merged['reason']);
+		self::assertSame(expected: 'Case', actual: $merged['title']);
+		self::assertSame(expected: 'new', actual: $merged['reason']);
 	}
 }

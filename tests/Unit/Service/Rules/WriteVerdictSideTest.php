@@ -62,7 +62,7 @@ class WriteVerdictSideTest extends TestCase {
 	public function testAnUnevaluableEntryTurnsOnNothing(): void {
 		$entry = ['validation' => 'locked', 'unevaluable' => true];
 
-		$this->assertNull($this->side(before: ['status' => 'closed'])->of(entry: $entry, declared: self::DECLARED));
+		$this->assertNull(actual: $this->side(before: ['status' => 'closed'])->of(entry: $entry, declared: self::DECLARED));
 	}//end testAnUnevaluableEntryTurnsOnNothing()
 
 	/**
@@ -73,7 +73,7 @@ class WriteVerdictSideTest extends TestCase {
 	public function testAPriorReadingConditionOnAChangeTurnsOnTheTransition(): void {
 		$side = $this->side(before: ['title' => 'A', 'status' => 'closed']);
 
-		$this->assertSame('transition', $side->of(entry: ['validation' => 'locked'], declared: self::DECLARED));
+		$this->assertSame(expected: 'transition', actual: $side->of(entry: ['validation' => 'locked'], declared: self::DECLARED));
 	}//end testAPriorReadingConditionOnAChangeTurnsOnTheTransition()
 
 	/**
@@ -84,7 +84,7 @@ class WriteVerdictSideTest extends TestCase {
 	public function testAPriorReadingConditionOnAnUnchangedObjectSaysUnchanged(): void {
 		$side = $this->side(before: ['title' => 'A', 'status' => 'open']);
 
-		$this->assertSame('unchanged', $side->of(entry: ['validation' => 'locked'], declared: self::DECLARED));
+		$this->assertSame(expected: 'unchanged', actual: $side->of(entry: ['validation' => 'locked'], declared: self::DECLARED));
 	}//end testAPriorReadingConditionOnAnUnchangedObjectSaysUnchanged()
 
 	/**
@@ -96,9 +96,9 @@ class WriteVerdictSideTest extends TestCase {
 		$update = $this->side(before: ['title' => 'B', 'status' => 'closed']);
 		$create = $this->side(before: null);
 
-		$this->assertSame('after', $update->of(entry: ['validation' => 'titled'], declared: self::DECLARED));
-		$this->assertSame('after', $create->of(entry: ['validation' => 'locked'], declared: self::DECLARED));
-		$this->assertSame('after', $update->of(entry: ['validation' => 'undeclared'], declared: self::DECLARED));
+		$this->assertSame(expected: 'after', actual: $update->of(entry: ['validation' => 'titled'], declared: self::DECLARED));
+		$this->assertSame(expected: 'after', actual: $create->of(entry: ['validation' => 'locked'], declared: self::DECLARED));
+		$this->assertSame(expected: 'after', actual: $update->of(entry: ['validation' => 'undeclared'], declared: self::DECLARED));
 	}//end testAConditionOnTheNewValueOrACreateTurnsOnAfter()
 
 	/**
@@ -109,6 +109,6 @@ class WriteVerdictSideTest extends TestCase {
 	public function testTheSideCarriesItsWrite(): void {
 		$write = new ValidatedWrite(object: new ObjectEntity(), schema: new Schema());
 
-		$this->assertSame($write, (new WriteVerdictSide(write: $write, document: []))->write);
+		$this->assertSame(expected: $write, actual: (new WriteVerdictSide(write: $write, document: []))->write);
 	}//end testTheSideCarriesItsWrite()
 }//end class

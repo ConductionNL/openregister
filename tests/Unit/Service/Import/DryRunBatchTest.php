@@ -37,8 +37,8 @@ class DryRunBatchTest extends TestCase {
 		$error = $batch->errorFor(index: 1, message: 'title is required');
 
 		$this->assertSame(
-			['row' => 3, 'object' => ['title' => ''], 'error' => 'title is required', 'type' => 'ValidationException'],
-			$error
+			expected: ['row' => 3, 'object' => ['title' => ''], 'error' => 'title is required', 'type' => 'ValidationException'],
+			actual: $error
 		);
 	}//end testAnErrorFromARowSourceNamesItsRow()
 
@@ -52,8 +52,8 @@ class DryRunBatchTest extends TestCase {
 
 		$error = $batch->errorFor(index: 0, message: 'title is required');
 
-		$this->assertArrayNotHasKey('row', $error);
-		$this->assertSame(['title' => ''], $error['object']);
+		$this->assertArrayNotHasKey(key: 'row', array: $error);
+		$this->assertSame(expected: ['title' => ''], actual: $error['object']);
 	}//end testAnErrorWithoutRowsHasNoRow()
 
 	/**
@@ -66,6 +66,6 @@ class DryRunBatchTest extends TestCase {
 
 		$error = $batch->errorFor(index: 5, message: 'gone');
 
-		$this->assertSame(['object' => [], 'error' => 'gone', 'type' => 'ValidationException'], $error);
+		$this->assertSame(expected: ['object' => [], 'error' => 'gone', 'type' => 'ValidationException'], actual: $error);
 	}//end testAnUnknownIndexGivesAnEmptyObject()
 }//end class

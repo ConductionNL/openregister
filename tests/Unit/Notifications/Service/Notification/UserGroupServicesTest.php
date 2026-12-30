@@ -41,13 +41,13 @@ class UserGroupServicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAKnownUsersGroupIds(): void {
-		$user = $this->createMock(IUser::class);
-		$users = $this->createMock(IUserManager::class);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->with('anna')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('getUserGroupIds')->with($user)->willReturn([3 => 'staff', 7 => 'admin']);
 
-		$this->assertSame(['staff', 'admin'], (new UserGroupServices(groupManager: $groups, userManager: $users))->groupIdsOf(userId: 'anna', logger: $this->createMock(LoggerInterface::class)));
+		$this->assertSame(expected: ['staff', 'admin'], actual: (new UserGroupServices(groupManager: $groups, userManager: $users))->groupIdsOf(userId: 'anna', logger: $this->createMock(originalClassName: LoggerInterface::class)));
 	}//end testAKnownUsersGroupIds()
 
 	/**
@@ -56,10 +56,10 @@ class UserGroupServicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownUserGivesNull(): void {
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willReturn(null);
 
-		$this->assertNull((new UserGroupServices(groupManager: $this->createMock(IGroupManager::class), userManager: $users))->groupIdsOf(userId: 'ghost', logger: $this->createMock(LoggerInterface::class)));
+		$this->assertNull(actual: (new UserGroupServices(groupManager: $this->createMock(originalClassName: IGroupManager::class), userManager: $users))->groupIdsOf(userId: 'ghost', logger: $this->createMock(originalClassName: LoggerInterface::class)));
 	}//end testAnUnknownUserGivesNull()
 
 	/**
@@ -68,11 +68,11 @@ class UserGroupServicesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadIsLoggedAndGivesNull(): void {
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('get')->willThrowException(new RuntimeException('ldap down'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')->with('[NotificationPreferenceService] group membership read failed: ldap down');
 
-		$this->assertNull((new UserGroupServices(groupManager: $this->createMock(IGroupManager::class), userManager: $users))->groupIdsOf(userId: 'anna', logger: $logger));
+		$this->assertNull(actual: (new UserGroupServices(groupManager: $this->createMock(originalClassName: IGroupManager::class), userManager: $users))->groupIdsOf(userId: 'anna', logger: $logger));
 	}//end testAFailedReadIsLoggedAndGivesNull()
 }//end class

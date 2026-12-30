@@ -50,12 +50,12 @@ final class LifecycleCallerPermissionTest extends TestCase
 		$object->setOwner('bob');
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
 
-		$this->assertTrue($check->may(schema: new Schema(), object: $object, action: 'read'));
-		$this->assertFalse($check->may(schema: new Schema(), object: $object, action: 'reopen'));
-		$this->assertSame(['read', 'reopen'], array_map(static fn (PermissionAsk $a): string => $a->action, $asks));
-		$this->assertSame('alice', $asks[0]->userId);
-		$this->assertSame('bob', $asks[0]->objectOwner);
-		$this->assertSame($object, $asks[0]->object);
+		$this->assertTrue(condition: $check->may(schema: new Schema(), object: $object, action: 'read'));
+		$this->assertFalse(condition: $check->may(schema: new Schema(), object: $object, action: 'reopen'));
+		$this->assertSame(expected: ['read', 'reopen'], actual: array_map(static fn (PermissionAsk $a): string => $a->action, $asks));
+		$this->assertSame(expected: 'alice', actual: $asks[0]->userId);
+		$this->assertSame(expected: 'bob', actual: $asks[0]->objectOwner);
+		$this->assertSame(expected: $object, actual: $asks[0]->object);
 	}//end testAsksTheHandlerForTheCallerAndAction()
 
 	/**
@@ -68,11 +68,11 @@ final class LifecycleCallerPermissionTest extends TestCase
 		$session->method('getUser')->willReturn(null);
 		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
 		$handler->expects($this->once())->method('hasPermission')
-			->with($this->callback(static fn (PermissionAsk $ask): bool => $ask->userId === null))
+			->with($this->callback(callback: static fn (PermissionAsk $ask): bool => $ask->userId === null))
 			->willReturn(true);
 
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
-		$this->assertTrue($check->may(schema: new Schema(), object: new ObjectEntity(), action: 'update'));
+		$this->assertTrue(condition: $check->may(schema: new Schema(), object: new ObjectEntity(), action: 'update'));
 	}//end testAnonymousCallerAsksWithoutUid()
 
 	/**
@@ -85,9 +85,9 @@ final class LifecycleCallerPermissionTest extends TestCase
 		$handler->expects($this->never())->method('isTransitionAuthorized');
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $this->createMock(originalClassName: IUserSession::class));
 
-		$this->assertTrue($check->mayMove(spec: ['from' => ['open'], 'to' => 'closed'], schema: new Schema()));
-		$this->assertTrue($check->mayMove(spec: ['from' => ['open'], 'to' => 'closed', 'authorization' => []], schema: new Schema()));
-		$this->assertTrue($check->mayMove(spec: ['authorization' => 'hr'], schema: new Schema()));
+		$this->assertTrue(condition: $check->mayMove(spec: ['from' => ['open'], 'to' => 'closed'], schema: new Schema()));
+		$this->assertTrue(condition: $check->mayMove(spec: ['from' => ['open'], 'to' => 'closed', 'authorization' => []], schema: new Schema()));
+		$this->assertTrue(condition: $check->mayMove(spec: ['authorization' => 'hr'], schema: new Schema()));
 	}//end testAMoveWithoutAnAuthorizationListIsOpen()
 
 	/**
@@ -112,8 +112,8 @@ final class LifecycleCallerPermissionTest extends TestCase
 		);
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
 
-		$this->assertTrue($check->mayMove(spec: ['authorization' => ['hr']], schema: $schema));
-		$this->assertFalse($check->mayMove(spec: ['authorization' => ['compliance-officers']], schema: $schema));
-		$this->assertSame([[['hr'], true, 'teacher'], [['compliance-officers'], true, 'teacher']], $asked);
+		$this->assertTrue(condition: $check->mayMove(spec: ['authorization' => ['hr']], schema: $schema));
+		$this->assertFalse(condition: $check->mayMove(spec: ['authorization' => ['compliance-officers']], schema: $schema));
+		$this->assertSame(expected: [[['hr'], true, 'teacher'], [['compliance-officers'], true, 'teacher']], actual: $asked);
 	}//end testAMoveWithAnAuthorizationListAsksTheHandler()
 }//end class

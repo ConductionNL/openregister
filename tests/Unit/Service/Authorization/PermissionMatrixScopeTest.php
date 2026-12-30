@@ -37,8 +37,8 @@ class PermissionMatrixScopeTest extends TestCase {
 	public function testScopeKeepsLevelAndDenyMode(): void {
 		$scope = new PermissionMatrixScope(level: 'user', denyEnforcement: 'audit-only');
 
-		$this->assertSame('user', $scope->level);
-		$this->assertSame('audit-only', $scope->denyEnforcement);
+		$this->assertSame(expected: 'user', actual: $scope->level);
+		$this->assertSame(expected: 'audit-only', actual: $scope->denyEnforcement);
 	}//end testScopeKeepsLevelAndDenyMode()
 
 	/**
@@ -54,10 +54,10 @@ class PermissionMatrixScopeTest extends TestCase {
 			scope: new PermissionMatrixScope(level: 'group', denyEnforcement: 'enforcing')
 		);
 
-		$this->assertSame('2026-12-29T08:00:00+00:00', $provenance->generatedAt);
-		$this->assertSame('beheerder', $provenance->generatedBy);
-		$this->assertSame('oc-inst', $provenance->instanceId);
-		$this->assertSame('group', $provenance->level);
-		$this->assertSame('enforcing', $provenance->denyEnforcement);
+		$this->assertSame(expected: '2026-12-29T08:00:00+00:00', actual: $provenance->generatedAt);
+		$this->assertSame(expected: 'beheerder', actual: $provenance->generatedBy);
+		$this->assertSame(expected: 'oc-inst', actual: $provenance->instanceId);
+		$this->assertSame(expected: 'group', actual: $provenance->level);
+		$this->assertSame(expected: 'enforcing', actual: $provenance->denyEnforcement);
 	}//end testProvenanceReadsLevelAndDenyModeFromTheScope()
 }//end class

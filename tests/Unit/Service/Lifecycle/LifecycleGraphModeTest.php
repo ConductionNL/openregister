@@ -45,8 +45,8 @@ final class LifecycleGraphModeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->announced = [];
-		$this->objects = $this->createMock(ObjectOperationsInterface::class);
-		$this->objects->method('findAll')->willReturn([self::step('c', 3), self::step('a', 1), self::step('b', 2)]);
+		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects->method('findAll')->willReturn([self::step(uuid: 'c', order: 3), self::step(uuid: 'a', order: 1), self::step(uuid: 'b', order: 2)]);
 	}
 
 	private static function step(string $uuid, int $order): ObjectEntity {
@@ -66,16 +66,16 @@ final class LifecycleGraphModeTest extends TestCase {
 	}
 
 	private function mode(): LifecycleGraphMode {
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(originalClassName: IUserSession::class);
 
 		return new LifecycleGraphMode(
 			candidates: new LifecycleGraphCandidates(
 				objectService: $this->objects,
-				permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(ObjectAccessInterface::class), userSession: $session),
+				permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class), userSession: $session),
 				loadSchema: static fn (ObjectEntity $object): mixed => null
 			),
 			inputs: new TransitionInputs(),
-			save: new TransitionSave(writeBoundary: new LifecycleWriteBoundary(new LifecycleActionContext()), objectService: $this->objects, userSession: $session),
+			save: new TransitionSave(writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), objectService: $this->objects, userSession: $session),
 			announce: function (ObjectEntity $object, TransitionMove $move): void {
 				$this->announced[] = $move;
 			}
@@ -85,28 +85,28 @@ final class LifecycleGraphModeTest extends TestCase {
 	public function testTheListingOffersTheNextSibling(): void {
 		$actions = $this->mode()->actions(object: self::subject(), graph: self::GRAPH, field: 'step');
 
-		self::assertSame(['move-to-c'], array_column($actions, 'action'));
+		self::assertSame(expected: ['move-to-c'], actual: array_column($actions, 'action'));
 	}
 
 	public function testAnOfferedMoveIsSavedAndAnnounced(): void {
 		$saved = new ObjectEntity();
 		$this->objects->expects($this->once())->method('saveObject')
-			->with(self::callback(static fn (array $data): bool => $data['step'] === 'c' && $data['title'] === 'Case'))
+			->with(self::callback(callback: static fn (array $data): bool => $data['step'] === 'c' && $data['title'] === 'Case'))
 			->willReturn($saved);
 
 		$request = new TransitionRequest(object: self::subject(), action: 'move-to-c', data: [], asSystem: false);
 
-		self::assertSame($saved, $this->mode()->apply(request: $request, graph: self::GRAPH, field: 'step'));
-		self::assertCount(1, $this->announced);
-		self::assertSame('move-to-c', $this->announced[0]->action);
-		self::assertSame('b', $this->announced[0]->from);
-		self::assertSame('c', $this->announced[0]->to);
+		self::assertSame(expected: $saved, actual: $this->mode()->apply(request: $request, graph: self::GRAPH, field: 'step'));
+		self::assertCount(expectedCount: 1, haystack: $this->announced);
+		self::assertSame(expected: 'move-to-c', actual: $this->announced[0]->action);
+		self::assertSame(expected: 'b', actual: $this->announced[0]->from);
+		self::assertSame(expected: 'c', actual: $this->announced[0]->to);
 	}
 
 	public function testAMoveThatIsNotOfferedIsRefusedWithoutASave(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Transition "move-to-a" is not allowed from the current state.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Transition "move-to-a" is not allowed from the current state.');
 
 		$request = new TransitionRequest(object: self::subject(), action: 'move-to-a', data: [], asSystem: false);
 		$this->mode()->apply(request: $request, graph: self::GRAPH, field: 'step');
@@ -114,7 +114,7 @@ final class LifecycleGraphModeTest extends TestCase {
 
 	public function testAGraphWithoutFormsRefusesAnyPayload(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(InvalidTransitionInputException::class);
+		$this->expectException(exception: InvalidTransitionInputException::class);
 
 		$request = new TransitionRequest(object: self::subject(), action: 'move-to-c', data: ['note' => 'x'], asSystem: false);
 		$this->mode()->apply(request: $request, graph: self::GRAPH, field: 'step');

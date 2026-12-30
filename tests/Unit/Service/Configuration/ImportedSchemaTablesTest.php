@@ -58,9 +58,9 @@ final class ImportedSchemaTablesTest extends TestCase
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->registers = $this->createMock(RegisterMapperInterface::class);
-		$this->magic = $this->createMock(MagicMapperInterface::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$this->magic = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->tables = new ImportedSchemaTables(registerMapper: $this->registers, magicMapper: $this->magic, logger: $this->logger);
 	}//end setUp()
 
@@ -99,8 +99,8 @@ final class ImportedSchemaTablesTest extends TestCase
 		$this->registers->expects($this->once())->method('getAllRegisterIdsWithSchema')->with(41)->willReturn([7, 8]);
 		$this->registers->method('find')->willReturnCallback(
 			function (int|string $id, bool $_rbac = true, bool $_multitenancy = true): Register {
-				$this->assertFalse($_rbac, 'the register is read without RBAC');
-				$this->assertFalse($_multitenancy, 'the register is read without multitenancy');
+				$this->assertFalse(condition: $_rbac, message: 'the register is read without RBAC');
+				$this->assertFalse(condition: $_multitenancy, message: 'the register is read without multitenancy');
 				return $this->register(id: (int)$id);
 			}
 		);
@@ -108,7 +108,7 @@ final class ImportedSchemaTablesTest extends TestCase
 		$ensured = [];
 		$this->magic->method('ensureTableForRegisterSchema')->willReturnCallback(
 			function (Register $register, Schema $tableSchema) use (&$ensured, $schema): bool {
-				$this->assertSame($schema, $tableSchema);
+				$this->assertSame(expected: $schema, actual: $tableSchema);
 				$ensured[] = $register->getId();
 				return true;
 			}
@@ -117,7 +117,7 @@ final class ImportedSchemaTablesTest extends TestCase
 
 		$this->tables->reconcile(schemas: [$schema]);
 
-		$this->assertSame([7, 8], $ensured);
+		$this->assertSame(expected: [7, 8], actual: $ensured);
 	}//end testEveryOwningRegisterGetsTheSchemaTable()
 
 	public function testEntriesThatAreNotStoredSchemasAreSkipped(): void {
@@ -148,12 +148,12 @@ final class ImportedSchemaTablesTest extends TestCase
 
 		$this->tables->reconcile(schemas: [$this->schema(id: 41, slug: 'page')]);
 
-		$this->assertCount(1, $warnings);
-		$this->assertSame('[ImportHandler] Failed to reconcile magic table for imported schema', $warnings[0][0]);
-		$this->assertSame(41, $warnings[0][1]['schema_id']);
-		$this->assertSame('page', $warnings[0][1]['schema_slug']);
-		$this->assertSame(66, $warnings[0][1]['register_id']);
-		$this->assertSame('register 66 broken', $warnings[0][1]['error']);
+		$this->assertCount(expectedCount: 1, haystack: $warnings);
+		$this->assertSame(expected: '[ImportHandler] Failed to reconcile magic table for imported schema', actual: $warnings[0][0]);
+		$this->assertSame(expected: 41, actual: $warnings[0][1]['schema_id']);
+		$this->assertSame(expected: 'page', actual: $warnings[0][1]['schema_slug']);
+		$this->assertSame(expected: 66, actual: $warnings[0][1]['register_id']);
+		$this->assertSame(expected: 'register 66 broken', actual: $warnings[0][1]['error']);
 	}//end testAFailingTableIsLoggedAndTheNextRegisterStillRuns()
 
 	public function testAFailingRegisterLookupIsLoggedAndSkipsTheSchema(): void {
@@ -177,12 +177,12 @@ final class ImportedSchemaTablesTest extends TestCase
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[ImportHandler] Could not resolve registers for imported schema; magic table not reconciled',
 			$this->callback(
-				fn (array $context): bool => $context['schema_id'] === 99 && $context['error'] === 'ids lookup failed'
+				callback: fn (array $context): bool => $context['schema_id'] === 99 && $context['error'] === 'ids lookup failed'
 			)
 		);
 
 		$this->tables->reconcile(schemas: [$this->schema(id: 99), $this->schema(id: 12)]);
 
-		$this->assertSame([12], $ensured, 'the schema after the failed lookup is still reconciled');
+		$this->assertSame(expected: [12], actual: $ensured, message: 'the schema after the failed lookup is still reconciled');
 	}//end testAFailingRegisterLookupIsLoggedAndSkipsTheSchema()
 }//end class

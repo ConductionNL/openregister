@@ -38,10 +38,10 @@ class ObjectWriteItemOwnerTest extends TestCase {
 	public function testAFreshOwnerRecordIsEmpty(): void {
 		$owner = new ObjectWriteItemOwner();
 
-		$this->assertNull($owner->uid);
-		$this->assertFalse($owner->changed);
-		$this->assertNull($owner->unresolved);
-		$this->assertFalse($owner->fromRunIdentity);
+		$this->assertNull(actual: $owner->uid);
+		$this->assertFalse(condition: $owner->changed);
+		$this->assertNull(actual: $owner->unresolved);
+		$this->assertFalse(condition: $owner->fromRunIdentity);
 	}//end testAFreshOwnerRecordIsEmpty()
 
 	/**
@@ -56,9 +56,9 @@ class ObjectWriteItemOwnerTest extends TestCase {
 		$first->ownership->uid = 'anna';
 		$first->ownership->fromRunIdentity = true;
 
-		$this->assertNotSame($first->ownership, $second->ownership);
-		$this->assertNull($second->ownership->uid);
-		$this->assertSame(CallerNotice::Skip, $first->callerNotice());
-		$this->assertSame(CallerNotice::Send, $second->callerNotice());
+		$this->assertNotSame(expected: $first->ownership, actual: $second->ownership);
+		$this->assertNull(actual: $second->ownership->uid);
+		$this->assertSame(expected: CallerNotice::Skip, actual: $first->callerNotice());
+		$this->assertSame(expected: CallerNotice::Send, actual: $second->callerNotice());
 	}//end testEachItemHasItsOwnOwnerRecord()
 }//end class

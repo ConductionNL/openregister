@@ -50,8 +50,8 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 		});
 
 		$this->assertSame(expected: [IntegrationsCapability::class], actual: array_keys($factories));
-		$container = $this->createMock(IAppContainer::class);
-		$container->method('get')->willReturnCallback(fn (string $id) => $this->createMock($id));
+		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container->method('get')->willReturnCallback(fn (string $id) => $this->createMock(originalClassName: $id));
 		$this->assertInstanceOf(expected: IntegrationsCapability::class, actual: $factories[IntegrationsCapability::class]($container));
 	}//end testRegistersTheCapabilityFactory()
 
@@ -77,11 +77,11 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCapabilityReadsTheSemanticProviderCatalogue(): void {
-		$catalogue = $this->createMock(SemanticProvidersInterface::class);
-		$registry = $this->createMock(IntegrationCatalogueInterface::class);
-		$leaves = $this->createMock(LeafRegistryInterface::class);
-		$cache = $this->createMock(ICache::class);
-		$caches = $this->createMock(ICacheFactory::class);
+		$catalogue = $this->createMock(originalClassName: SemanticProvidersInterface::class);
+		$registry = $this->createMock(originalClassName: IntegrationCatalogueInterface::class);
+		$leaves = $this->createMock(originalClassName: LeafRegistryInterface::class);
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$caches = $this->createMock(originalClassName: ICacheFactory::class);
 		$caches->expects($this->once())->method('createDistributed')
 			->with(IntegrationsCapability::CACHE_PREFIX)->willReturn($cache);
 		$given = [
@@ -90,9 +90,9 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 			LeafRegistryInterface::class => $leaves,
 			'OCP\ICacheFactory' => $caches,
 		];
-		$container = $this->createMock(IAppContainer::class);
+		$container = $this->createMock(originalClassName: IAppContainer::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id) => $given[$id] ?? $this->createMock($id)
+			fn (string $id) => $given[$id] ?? $this->createMock(originalClassName: $id)
 		);
 
 		$capability = IntegrationsCapabilityFactory::build(container: $container);
@@ -114,7 +114,7 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 	 */
 	private function factoriesOf(callable $register): array {
 		$factories = [];
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;

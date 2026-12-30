@@ -51,8 +51,8 @@ final class TransitionBoundaryTest extends TestCase {
 	private ObjectEntity $saved;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(ObjectService::class);
-		$this->permissions = $this->createMock(PermissionHandler::class);
+		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
+		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
 		$this->saved       = new ObjectEntity();
 
 		$subject = new ObjectEntity();
@@ -63,10 +63,10 @@ final class TransitionBoundaryTest extends TestCase {
 
 	private function boundary(): TransitionBoundary {
 		$services = new TransitionEngineServices(
-			new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class))),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->permissions
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->permissions
 		);
 
 		return new TransitionBoundary(
@@ -84,24 +84,24 @@ final class TransitionBoundaryTest extends TestCase {
 		$this->objects->expects($this->never())->method('runAs');
 		$this->objects->expects($this->once())->method('saveObject')->willReturn($this->saved);
 
-		self::assertSame($this->saved, $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: null));
+		self::assertSame(expected: $this->saved, actual: $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: null));
 	}
 
 	public function testWithAnActorTheWholeMoveRunsAsThatUser(): void {
-		$actor = $this->createMock(IUser::class);
+		$actor = $this->createMock(originalClassName: IUser::class);
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->objects->method('saveObject')->willReturn($this->saved);
 		$this->objects->expects($this->once())->method('runAs')
-			->with($actor, self::isInstanceOf(\Closure::class))
+			->with($actor, self::isInstanceOf(className: \Closure::class))
 			->willReturnCallback(static fn (IUser $user, \Closure $move): mixed => $move());
 
-		self::assertSame($this->saved, $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: $actor));
+		self::assertSame(expected: $this->saved, actual: $this->boundary()->asActor(objectId: 'o-1', action: 'close', data: [], actor: $actor));
 	}
 
 	public function testTheSystemPathNeedsTheApprovingApp(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('A transition run as the system must name the app that approved the caller.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'A transition run as the system must name the app that approved the caller.');
 
 		$this->boundary()->asSystem(objectId: 'o-1', action: 'close', data: [], app: '  ');
 	}
@@ -110,6 +110,6 @@ final class TransitionBoundaryTest extends TestCase {
 		$this->permissions->expects($this->never())->method('hasPermission');
 		$this->objects->expects($this->once())->method('saveObject')->willReturn($this->saved);
 
-		self::assertSame($this->saved, $this->boundary()->asSystem(objectId: 'o-1', action: 'close', data: [], app: 'learniq'));
+		self::assertSame(expected: $this->saved, actual: $this->boundary()->asSystem(objectId: 'o-1', action: 'close', data: [], app: 'learniq'));
 	}
 }

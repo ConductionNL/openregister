@@ -49,12 +49,12 @@ class ContextChatEventsTest extends TestCase {
 		$old    = new ObjectEntity();
 		$new    = new ObjectEntity();
 
-		$this->assertSame($new, $events->objectOf(event: new ObjectCreatedEvent($new)));
-		$this->assertSame($new, $events->objectOf(event: new ObjectUpdatedEvent($new, $old)));
-		$this->assertSame($old, $events->objectOf(event: new ObjectDeletedEvent($old)));
-		$this->assertNull($events->objectOf(event: new Event()));
-		$this->assertTrue($events->isDeletion(event: new ObjectDeletedEvent($old)));
-		$this->assertFalse($events->isDeletion(event: new ObjectCreatedEvent($new)));
+		$this->assertSame(expected: $new, actual: $events->objectOf(event: new ObjectCreatedEvent(object: $new)));
+		$this->assertSame(expected: $new, actual: $events->objectOf(event: new ObjectUpdatedEvent(newObject: $new, oldObject: $old)));
+		$this->assertSame(expected: $old, actual: $events->objectOf(event: new ObjectDeletedEvent(object: $old)));
+		$this->assertNull(actual: $events->objectOf(event: new Event()));
+		$this->assertTrue(condition: $events->isDeletion(event: new ObjectDeletedEvent(object: $old)));
+		$this->assertFalse(condition: $events->isDeletion(event: new ObjectCreatedEvent(object: $new)));
 	}//end testEachEventGivesItsObject()
 
 	/**
@@ -63,18 +63,18 @@ class ContextChatEventsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeferralQueuesOneJobPerUuid(): void {
-		$this->assertFalse((new ContextChatEvents(deferral: null))->defers());
+		$this->assertFalse(condition: (new ContextChatEvents(deferral: null))->defers());
 
-		$deferral = $this->createMock(ListenerDeferralInterface::class);
+		$deferral = $this->createMock(originalClassName: ListenerDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn(true);
 		$deferral->expects($this->once())->method('deferEntry')->with(
-			$this->callback(static fn (DeferredEntry $entry): bool => $entry->jobClass === IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION
+			$this->callback(callback: static fn (DeferredEntry $entry): bool => $entry->jobClass === IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION
 				&& $entry->entry === ['uuid' => 'u-1', 'schemaId' => '7']),
-			$this->callback(static fn (DeferralOptions $options): bool => $options->dedupeKey === 'u-1')
+			$this->callback(callback: static fn (DeferralOptions $options): bool => $options->dedupeKey === 'u-1')
 		);
 
 		$events = new ContextChatEvents(deferral: $deferral);
-		$this->assertTrue($events->defers());
+		$this->assertTrue(condition: $events->defers());
 		$events->defer(uuid: 'u-1', schemaId: '7');
 	}//end testDeferralQueuesOneJobPerUuid()
 }//end class

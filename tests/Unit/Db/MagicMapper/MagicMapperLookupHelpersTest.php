@@ -51,10 +51,10 @@ class MagicMapperLookupHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdentifierHitReadsEitherColumnCase(): void {
-		$this->assertSame(['table' => 'oc_t', 'id' => 7], $this->call('identifierHit', [['src_table' => 'oc_t', 'hit_id' => '7']]));
-		$this->assertSame(['table' => 'oc_u', 'id' => 8], $this->call('identifierHit', [['SRC_TABLE' => 'oc_u', 'HIT_ID' => 8]]));
-		$this->assertNull($this->call('identifierHit', [['src_table' => 'oc_t']]));
-		$this->assertNull($this->call('identifierHit', [false]));
+		$this->assertSame(expected: ['table' => 'oc_t', 'id' => 7], actual: $this->call(method: 'identifierHit', args: [['src_table' => 'oc_t', 'hit_id' => '7']]));
+		$this->assertSame(expected: ['table' => 'oc_u', 'id' => 8], actual: $this->call(method: 'identifierHit', args: [['SRC_TABLE' => 'oc_u', 'HIT_ID' => 8]]));
+		$this->assertNull(actual: $this->call(method: 'identifierHit', args: [['src_table' => 'oc_t']]));
+		$this->assertNull(actual: $this->call(method: 'identifierHit', args: [false]));
 	}//end testIdentifierHitReadsEitherColumnCase()
 
 	/**
@@ -63,11 +63,11 @@ class MagicMapperLookupHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testUuidInObjectPrefersTheSelfBlock(): void {
-		$this->assertSame('a', $this->call('uuidInObject', [['@self' => ['id' => 'a', 'uuid' => 'b'], 'id' => 'c']]));
-		$this->assertSame('b', $this->call('uuidInObject', [['@self' => ['uuid' => 'b'], 'id' => 'c']]));
-		$this->assertSame('c', $this->call('uuidInObject', [['id' => 'c', 'uuid' => 'd']]));
-		$this->assertSame('d', $this->call('uuidInObject', [['uuid' => 'd']]));
-		$this->assertNull($this->call('uuidInObject', [[]]));
+		$this->assertSame(expected: 'a', actual: $this->call(method: 'uuidInObject', args: [['@self' => ['id' => 'a', 'uuid' => 'b'], 'id' => 'c']]));
+		$this->assertSame(expected: 'b', actual: $this->call(method: 'uuidInObject', args: [['@self' => ['uuid' => 'b'], 'id' => 'c']]));
+		$this->assertSame(expected: 'c', actual: $this->call(method: 'uuidInObject', args: [['id' => 'c', 'uuid' => 'd']]));
+		$this->assertSame(expected: 'd', actual: $this->call(method: 'uuidInObject', args: [['uuid' => 'd']]));
+		$this->assertNull(actual: $this->call(method: 'uuidInObject', args: [[]]));
 	}//end testUuidInObjectPrefersTheSelfBlock()
 
 	/**
@@ -79,10 +79,10 @@ class MagicMapperLookupHelpersTest extends TestCase {
 		$register = new Register();
 		$schema   = new Schema();
 
-		$this->assertSame([$register, $schema], $this->call('modelsOf', [['register' => $register, 'schema' => $schema, 'object' => null]]));
-		$this->assertNull($this->call('modelsOf', [['register' => $register]]));
-		$this->assertNull($this->call('modelsOf', [['register' => $register, 'schema' => 'x']]));
-		$this->assertNull($this->call('modelsOf', [[]]));
+		$this->assertSame(expected: [$register, $schema], actual: $this->call(method: 'modelsOf', args: [['register' => $register, 'schema' => $schema, 'object' => null]]));
+		$this->assertNull(actual: $this->call(method: 'modelsOf', args: [['register' => $register]]));
+		$this->assertNull(actual: $this->call(method: 'modelsOf', args: [['register' => $register, 'schema' => 'x']]));
+		$this->assertNull(actual: $this->call(method: 'modelsOf', args: [[]]));
 	}//end testModelsOfNeedsBothARegisterAndASchema()
 
 	/**
@@ -92,21 +92,21 @@ class MagicMapperLookupHelpersTest extends TestCase {
 	 */
 	public function testAssertBulkContextRefusesAMissingRegisterOrSchema(): void {
 		$group = new MagicBulkSaveGroup(insertObjects: []);
-		$this->assertSame([], $this->call('firstSelfBlock', [$group]));
+		$this->assertSame(expected: [], actual: $this->call(method: 'firstSelfBlock', args: [$group]));
 
 		$group = new MagicBulkSaveGroup(insertObjects: [['@self' => ['register' => 3]]]);
-		$this->assertSame(['register' => 3], $this->call('firstSelfBlock', [$group]));
+		$this->assertSame(expected: ['register' => 3], actual: $this->call(method: 'firstSelfBlock', args: [$group]));
 
 		try {
-			$this->call('assertBulkContext', [$group]);
-			$this->fail('A group without a register and a schema must be refused.');
+			$this->call(method: 'assertBulkContext', args: [$group]);
+			$this->fail(message: 'A group without a register and a schema must be refused.');
 		} catch (Exception $e) {
-			$this->assertSame('Cannot bulk save without register and schema context', $e->getMessage());
+			$this->assertSame(expected: 'Cannot bulk save without register and schema context', actual: $e->getMessage());
 		}
 
 		$group->register = new Register();
 		$group->schema   = new Schema();
-		$this->assertNull($this->call('assertBulkContext', [$group]));
+		$this->assertNull(actual: $this->call(method: 'assertBulkContext', args: [$group]));
 	}//end testAssertBulkContextRefusesAMissingRegisterOrSchema()
 
 	/**
@@ -115,12 +115,12 @@ class MagicMapperLookupHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testFacetSchemaIdsFallBackFromListToSingleSchema(): void {
-		$this->assertSame([1, 2], $this->call('facetSchemaIds', [['@self' => ['schemas' => [1, 2], 'schema' => 9]]]));
-		$this->assertSame([3], $this->call('facetSchemaIds', [['_schemas' => [3]]]));
-		$this->assertSame([5], $this->call('facetSchemaIds', [['@self' => ['schema' => 5]]]));
-		$this->assertSame([6], $this->call('facetSchemaIds', [['_schema' => 6]]));
-		$this->assertSame([7], $this->call('facetSchemaIds', [['schema' => 7]]));
-		$this->assertSame([], $this->call('facetSchemaIds', [[]]));
-		$this->assertSame([], $this->call('facetSchemaIds', [['_schemas' => 'x']]));
+		$this->assertSame(expected: [1, 2], actual: $this->call(method: 'facetSchemaIds', args: [['@self' => ['schemas' => [1, 2], 'schema' => 9]]]));
+		$this->assertSame(expected: [3], actual: $this->call(method: 'facetSchemaIds', args: [['_schemas' => [3]]]));
+		$this->assertSame(expected: [5], actual: $this->call(method: 'facetSchemaIds', args: [['@self' => ['schema' => 5]]]));
+		$this->assertSame(expected: [6], actual: $this->call(method: 'facetSchemaIds', args: [['_schema' => 6]]));
+		$this->assertSame(expected: [7], actual: $this->call(method: 'facetSchemaIds', args: [['schema' => 7]]));
+		$this->assertSame(expected: [], actual: $this->call(method: 'facetSchemaIds', args: [[]]));
+		$this->assertSame(expected: [], actual: $this->call(method: 'facetSchemaIds', args: [['_schemas' => 'x']]));
 	}//end testFacetSchemaIdsFallBackFromListToSingleSchema()
 }//end class

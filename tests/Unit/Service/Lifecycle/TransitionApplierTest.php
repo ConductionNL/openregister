@@ -57,8 +57,8 @@ final class TransitionApplierTest extends TestCase {
 	private ?array $annotation;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(ObjectService::class);
-		$this->permissions = $this->createMock(PermissionHandler::class);
+		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
+		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
 		$this->schema      = new Schema();
 		$this->schema->setProperties(['status' => ['type' => 'string'], 'meta' => ['type' => 'string']]);
 		$this->annotation = self::LIFECYCLE;
@@ -71,11 +71,11 @@ final class TransitionApplierTest extends TestCase {
 
 	private function applier(?StringTypedValuesRestorerInterface $restorer = null): TransitionApplier {
 		$services = new TransitionEngineServices(
-			new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class))),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->permissions,
-			$restorer
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->permissions,
+			stringTypes: $restorer
 		);
 		$loadSchema = fn (ObjectEntity $object): ?Schema => $this->schema;
 
@@ -93,8 +93,8 @@ final class TransitionApplierTest extends TestCase {
 	public function testACallerWithoutUpdatePermissionIsRefusedBeforeAnySave(): void {
 		$this->permissions->method('hasPermission')->willReturn(false);
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(NotAuthorizedException::class);
-		$this->expectExceptionMessage('You do not have permission to transition object "o-1".');
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectExceptionMessage(message: 'You do not have permission to transition object "o-1".');
 
 		$this->applier()->apply(command: self::close());
 	}
@@ -102,8 +102,8 @@ final class TransitionApplierTest extends TestCase {
 	public function testAnObjectWithoutASchemaIsRefused(): void {
 		$this->schema = null;
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Object schema could not be resolved.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Object schema could not be resolved.');
 
 		$this->applier()->apply(command: self::close());
 	}
@@ -113,24 +113,24 @@ final class TransitionApplierTest extends TestCase {
 		$this->annotation = null;
 		$this->schema->setSlug('cases');
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Schema "cases" does not declare x-openregister-lifecycle.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Schema "cases" does not declare x-openregister-lifecycle.');
 
 		$this->applier()->apply(command: self::close());
 	}
 
 	public function testAPermittedStaticMoveIsSavedWithTheUntouchedStringValuesRestored(): void {
 		$this->permissions->method('hasPermission')->willReturn(true);
-		$restorer = $this->createMock(StringTypedValuesRestorerInterface::class);
+		$restorer = $this->createMock(originalClassName: StringTypedValuesRestorerInterface::class);
 		$restorer->expects($this->once())->method('restoreStringTypedValues')
 			->with(self::anything(), ['meta' => ['type' => 'string']])
 			->willReturnCallback(static fn (array $data, array $properties): array => ['meta' => '{"a":1}'] + $data);
 		$saved = new ObjectEntity();
 		$this->objects->expects($this->once())->method('saveObject')
-			->with(self::callback(static fn (array $data): bool => $data['status'] === 'closed' && $data['meta'] === '{"a":1}'))
+			->with(self::callback(callback: static fn (array $data): bool => $data['status'] === 'closed' && $data['meta'] === '{"a":1}'))
 			->willReturn($saved);
 
-		self::assertSame($saved, $this->applier(restorer: $restorer)->apply(command: self::close()));
+		self::assertSame(expected: $saved, actual: $this->applier(restorer: $restorer)->apply(command: self::close()));
 	}
 
 	public function testTheSystemPathSkipsTheUpdateCheck(): void {
@@ -138,6 +138,6 @@ final class TransitionApplierTest extends TestCase {
 		$saved = new ObjectEntity();
 		$this->objects->expects($this->once())->method('saveObject')->willReturn($saved);
 
-		self::assertSame($saved, $this->applier()->apply(command: self::close(), asSystemFor: 'learniq'));
+		self::assertSame(expected: $saved, actual: $this->applier()->apply(command: self::close(), asSystemFor: 'learniq'));
 	}
 }

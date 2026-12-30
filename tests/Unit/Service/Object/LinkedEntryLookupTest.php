@@ -22,8 +22,8 @@ class LinkedEntryLookupTest extends TestCase
     {
         $lookup = new LinkedEntryLookup(type: 'mail', build: static fn (mixed $id): array => []);
 
-        $this->assertSame('mail:i:7;', $lookup->key(id: 7));
-        $this->assertSame('mail:s:1:"7";', $lookup->key(id: '7'));
+        $this->assertSame(expected: 'mail:i:7;', actual: $lookup->key(id: 7));
+        $this->assertSame(expected: 'mail:s:1:"7";', actual: $lookup->key(id: '7'));
     }
 
     public function testTheSameIdOfAnotherTypeGetsAnotherKey(): void
@@ -31,8 +31,8 @@ class LinkedEntryLookupTest extends TestCase
         $build = static fn (mixed $id): array => [];
 
         $this->assertNotSame(
-            (new LinkedEntryLookup(type: 'mail', build: $build))->key(id: 3),
-            (new LinkedEntryLookup(type: 'note', build: $build))->key(id: 3)
+            expected: (new LinkedEntryLookup(type: 'mail', build: $build))->key(id: 3),
+            actual: (new LinkedEntryLookup(type: 'note', build: $build))->key(id: 3)
         );
     }
 
@@ -40,6 +40,6 @@ class LinkedEntryLookupTest extends TestCase
     {
         $lookup = new LinkedEntryLookup(type: 'deck', build: static fn (mixed $id): array => ['id' => $id, 'type' => 'deck']);
 
-        $this->assertSame(['id' => 12, 'type' => 'deck'], $lookup->entry(id: 12));
+        $this->assertSame(expected: ['id' => 12, 'type' => 'deck'], actual: $lookup->entry(id: 12));
     }
 }

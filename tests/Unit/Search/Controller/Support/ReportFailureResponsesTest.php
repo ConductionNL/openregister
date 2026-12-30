@@ -42,15 +42,15 @@ class ReportFailureResponsesTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger   = $this->createMock(LoggerInterface::class);
+		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
 		$this->failures = new ReportFailureResponses(logger: $this->logger);
 	}
 
 	public function testAMissingDashboardIsNotFoundAndNamesIt(): void {
 		$response = $this->failures->loadFailureResponse(identifier: 'd-1', error: new DoesNotExistException('gone'));
 
-		$this->assertSame(404, $response->getStatus());
-		$this->assertSame(['error' => 'Dashboard not found', 'identifier' => 'd-1'], $response->getData());
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Dashboard not found', 'identifier' => 'd-1'], actual: $response->getData());
 	}
 
 	public function testAnyOtherLoadFailureIsLoggedAndAnsweredGenerically(): void {
@@ -58,23 +58,23 @@ class ReportFailureResponsesTest extends TestCase {
 
 		$response = $this->failures->loadFailureResponse(identifier: 'd-1', error: new RuntimeException('/var/secret.sql'));
 
-		$this->assertSame(500, $response->getStatus());
-		$this->assertSame(['error' => 'Failed to load dashboard'], $response->getData());
+		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Failed to load dashboard'], actual: $response->getData());
 	}
 
 	public function testARenderFailureAnswersByItsKind(): void {
 		$request = new ReportRenderRequest(identifier: 'd-1', format: 'docx');
 
 		$invalid = $this->failures->renderFailureResponse(request: $request, error: new InvalidArgumentException('bad format'));
-		$this->assertSame(422, $invalid->getStatus());
-		$this->assertSame(['error' => 'bad format'], $invalid->getData());
+		$this->assertSame(expected: 422, actual: $invalid->getStatus());
+		$this->assertSame(expected: ['error' => 'bad format'], actual: $invalid->getData());
 
 		$office = $this->failures->renderFailureResponse(request: $request, error: new OfficeServerRequiredException());
-		$this->assertSame(OfficeServerRequiredException::HTTP_STATUS, $office->getStatus());
+		$this->assertSame(expected: OfficeServerRequiredException::HTTP_STATUS, actual: $office->getStatus());
 
 		$this->logger->expects($this->once())->method('error');
 		$other = $this->failures->renderFailureResponse(request: $request, error: new RuntimeException('boom'));
-		$this->assertSame(500, $other->getStatus());
-		$this->assertStringNotContainsString('boom', (string)json_encode($other->getData()));
+		$this->assertSame(expected: 500, actual: $other->getStatus());
+		$this->assertStringNotContainsString(needle: 'boom', haystack: (string)json_encode($other->getData()));
 	}
 }

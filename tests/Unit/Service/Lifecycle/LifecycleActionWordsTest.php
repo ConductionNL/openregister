@@ -23,28 +23,28 @@ use PHPUnit\Framework\TestCase;
  */
 final class LifecycleActionWordsTest extends TestCase {
 	public function testTheLanguageComesFromTheFactory(): void {
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->expects($this->once())->method('findLanguage')->with('openregister')->willReturn('nl');
 
-		self::assertSame('nl', (new LifecycleActionWords(l10nFactory: $factory))->language());
+		self::assertSame(expected: 'nl', actual: (new LifecycleActionWords(l10nFactory: $factory))->language());
 	}
 
 	public function testWithoutAFactoryTheLanguageIsEmpty(): void {
-		self::assertSame('', (new LifecycleActionWords(l10nFactory: null))->language());
+		self::assertSame(expected: '', actual: (new LifecycleActionWords(l10nFactory: null))->language());
 	}
 
 	public function testTheLabelIsReadInTheReadersLanguage(): void {
 		$words = new LifecycleActionWords(l10nFactory: null);
 
-		self::assertSame('Oppakken', $words->label(spec: ['label' => ['en' => 'Take up', 'nl' => 'Oppakken']], language: 'nl'));
-		self::assertSame('Close', $words->label(spec: ['label' => ' Close '], language: 'nl'));
-		self::assertSame('', $words->label(spec: [], language: 'nl'));
+		self::assertSame(expected: 'Oppakken', actual: $words->label(spec: ['label' => ['en' => 'Take up', 'nl' => 'Oppakken']], language: 'nl'));
+		self::assertSame(expected: 'Close', actual: $words->label(spec: ['label' => ' Close '], language: 'nl'));
+		self::assertSame(expected: '', actual: $words->label(spec: [], language: 'nl'));
 	}
 
 	public function testTheDescriptionIsNullWhenNoneIsDeclared(): void {
 		$words = new LifecycleActionWords(l10nFactory: null);
 
-		self::assertNull($words->description(spec: ['label' => 'Close'], language: 'en'));
-		self::assertSame('Sluit de zaak', $words->description(spec: ['description' => ['nl' => 'Sluit de zaak', 'en' => 'Closes the case']], language: 'nl_NL'));
+		self::assertNull(actual: $words->description(spec: ['label' => 'Close'], language: 'en'));
+		self::assertSame(expected: 'Sluit de zaak', actual: $words->description(spec: ['description' => ['nl' => 'Sluit de zaak', 'en' => 'Closes the case']], language: 'nl_NL'));
 	}
 }
