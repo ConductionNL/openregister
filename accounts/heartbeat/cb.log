@@ -1584,3 +1584,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T14:20:07Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:26:45Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:38:56Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:04:18Z cb-1 end ConductionNL/pipelinq#6588 PR #6657 into feature/test-coverage proves 3 scenarios (notifications-activity x2, pos-product-catalogue x1); slices on #6589 and decidiq#3477/launchpad#4810 found nothing buildable (all taken, stale or unbuilt)
+- 2026-12-30T15:04:18Z cb-1 run-end 25m reason:other: ladder exhausted: review queue empty, own PRs approved, cleanup slices already held by open PRs or not built in code stories:ConductionNL/pipelinq#6588,ConductionNL/pipelinq#6589
