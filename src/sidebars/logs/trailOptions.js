@@ -1,9 +1,10 @@
-/**
+/*!
  * The select options the audit and search trail sidebars start with.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**

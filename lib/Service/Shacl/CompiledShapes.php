@@ -88,6 +88,8 @@ final class CompiledShapes {
 	 * @throws \InvalidArgumentException When a slice does not parse.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ShapeGraph is built through its named constructor, and its fingerprint is a pure function of the slices.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function for(int|string $schemaId, int|string $schemaVersion, array $slices): array {
 		$key = implode('-', ['shapes', $schemaId, $schemaVersion, ShapeGraph::fingerprintOf(slices: $slices), self::COMPILER_VERSION]);

@@ -1,4 +1,4 @@
-/**
+/*!
  * The field access section of EditSchemaProperty: the editor's block lands on
  * the property, an empty answer drops the key, and the groups are loaded.
  *

@@ -1,4 +1,4 @@
-/**
+/*!
  * The record-import surface over `/api/record-import/{register}/{schema}`:
  * propose a column mapping, dry-run, import, and hand back the failed rows.
  *
@@ -12,6 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The rendered export-configuration modal: what it shows for the selected
  * configuration, when the export button is enabled, and what cancelling and
  * exporting do.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import ExportConfiguration from './ExportConfiguration.vue'

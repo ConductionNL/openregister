@@ -1,9 +1,10 @@
-/**
+/*!
  * IntegrationsView: waits for providers and all three route params before rendering the widget.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import IntegrationsView from './IntegrationsView.vue'
