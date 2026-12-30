@@ -2501,3 +2501,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T10:37:33Z bb-7 run-end 45m reason:other: time used; story claim kept with progress comment stories:ConductionNL/.github#1335
 2026-12-30T10:32:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T11:28:50Z bb-1 run-end 52m reason:other: time used; workspace-demo#436 continued, claim kept with progress comment; learniq#3997 held with a comment stories:ConductionNL/workspace-demo#436
