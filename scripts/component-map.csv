@@ -7446,6 +7446,7 @@ Notifications/Service/Timeline/TimelineHitObjects.php,,Notifications,,,,,Notific
 Middleware/Support/RequestMetricsRequest.php,,Middleware,,,,,Platform
 Search/Service/Reporting/TransparencyAnnualTables.php,,Search,,,,,Search
 Search/Service/Reporting/TransparencyCategoryVocabulary.php,,Search,,,,,Search
+Controller/Support/ResultWindow.php,,Controller,,,,,Kernel
 Db/MagicMapper/PlanClauses.php,,Db,,,,,Core
 Db/MagicMapper/PlanLayers.php,,Db,,,,,Core
 Db/MagicMapper/PlanSetSources.php,,Db,,,,,Core
