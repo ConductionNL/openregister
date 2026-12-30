@@ -632,3 +632,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-30T00:42:43Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:51:29Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:23:19Z ag-5 end ConductionNL/shillinq#4947 PR 5055 opened; shillinq#4938 PR 5054 opened; reviews: openregister#21346 FIXED, keepiq#3031 APPROVE
+- 2026-12-30T01:23:19Z ag-5 run-end 38m reason:other: two review posts refused by auto mode, queue claims lost to siblings stories:ConductionNL/shillinq#4938,ConductionNL/shillinq#4947
