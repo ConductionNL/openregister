@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
-use OCP\IConfig;
 
 /**
  * Arms, re-arms and cancels the timers that fire `firesAt` transitions (design D-2).
@@ -61,13 +60,11 @@ class LifecycleScheduleReconciler {
 	 * @param FlowTimerService         $timers  The timer engine.
 	 * @param FlowTimerMapperInterface $store   Reads the object's open timers.
 	 * @param LifecycleFireMoment|null $moments Reads date values; null reads them in the instance's default time zone.
-	 * @param IConfig|null             $config  Holds the instance's `default_timezone`.
 	 */
 	public function __construct(
 		private readonly FlowTimerService $timers,
 		private readonly FlowTimerMapperInterface $store,
 		private ?LifecycleFireMoment $moments = null,
-		private readonly ?IConfig $config = null,
 	) {
 	}//end __construct()
 
@@ -276,8 +273,7 @@ class LifecycleScheduleReconciler {
 	 */
 	private function moments(): LifecycleFireMoment {
 		if ($this->moments === null) {
-			$zone = (string)($this->config?->getSystemValueString('default_timezone', '') ?? '');
-			$this->moments = new LifecycleFireMoment(zone: $zone);
+			$this->moments = new LifecycleFireMoment();
 		}
 
 		return $this->moments;

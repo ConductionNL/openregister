@@ -96,19 +96,28 @@ class LifecycleScheduleListener implements IEventListener {
 			return;
 		}
 
-		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) === false) {
-			return;
+		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent) {
+			$this->reconcile(object: $event->getObject());
 		}
+	}//end handle()
 
+	/**
+	 * Reconcile a written object's timers; a failure is logged and the write stands.
+	 *
+	 * @param ObjectEntity $object The object after the write.
+	 *
+	 * @return void
+	 */
+	private function reconcile(ObjectEntity $object): void {
 		try {
-			$write = $this->writeOf(object: $event->getObject());
+			$write = $this->writeOf(object: $object);
 			if ($write !== null) {
 				$this->reconciler->reconcile(write: $write);
 			}
 		} catch (Throwable $e) {
-			$this->logFailure(object: $event->getObject(), error: $e);
+			$this->logFailure(object: $object, error: $e);
 		}
-	}//end handle()
+	}//end reconcile()
 
 	/**
 	 * Cancel the lifecycle timers of a deleted object, so no refused transition is logged when their moment passes.
@@ -158,7 +167,12 @@ class LifecycleScheduleListener implements IEventListener {
 			return null;
 		}
 
-		return new LifecycleScheduleWrite(object: $object, annotation: $declaration['annotation'], properties: $declaration['properties'], now: new DateTimeImmutable());
+		return new LifecycleScheduleWrite(
+			object: $object,
+			annotation: $declaration['annotation'],
+			properties: $declaration['properties'],
+			now: new DateTimeImmutable()
+		);
 	}//end writeOf()
 
 	/**
@@ -177,16 +191,26 @@ class LifecycleScheduleListener implements IEventListener {
 			return $known;
 		}
 
-		$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		$hasAnnotation = is_array($annotation);
-
-		$this->declarations[$schemaRef] = [
-			'annotation' => ($hasAnnotation === true) ? $annotation : null,
-			'properties' => ($hasAnnotation === true) ? ($schema->getProperties() ?? []) : [],
-			'readAt'     => $now,
-		];
+		$this->declarations[$schemaRef] = $this->readDeclaration(schemaRef: $schemaRef, now: $now);
 
 		return $this->declarations[$schemaRef];
 	}//end declarationOf()
+
+	/**
+	 * Read the schema's lifecycle declaration from the mapper.
+	 *
+	 * @param string $schemaRef The schema reference of the object.
+	 * @param int    $now       The read time.
+	 *
+	 * @return array{annotation: array<string, mixed>|null, properties: array<string, mixed>, readAt: int} The declaration.
+	 */
+	private function readDeclaration(string $schemaRef, int $now): array {
+		$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
+		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
+		if (is_array($annotation) === false) {
+			return ['annotation' => null, 'properties' => [], 'readAt' => $now];
+		}
+
+		return ['annotation' => $annotation, 'properties' => ($schema->getProperties() ?? []), 'readAt' => $now];
+	}//end readDeclaration()
 }//end class

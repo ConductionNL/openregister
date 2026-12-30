@@ -34,7 +34,6 @@ use OCA\OpenRegister\Service\Flow\Timer\TimerDecision;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFireMoment;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleWrite;
-use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -230,25 +229,6 @@ class LifecycleScheduleReconcilerTest extends TestCase {
 	public function testAGraphBlockSchedulesNothing(): void {
 		self::assertSame([], $this->reconciler->scheduled(['field' => 'fase', 'graph' => ['schema' => 'fase'], 'transitions' => self::annotation()['transitions']]));
 	}//end testAGraphBlockSchedulesNothing()
-
-	public function testADateFiresAtTheStartOfTheNextDayInTheInstanceTimeZone(): void {
-		$config = $this->createMock(IConfig::class);
-		$config->method('getSystemValueString')->with('default_timezone', '')->willReturn(self::ZONE);
-		$reconciler = new LifecycleScheduleReconciler(timers: $this->timers, store: $this->store, config: $config);
-		$this->openTimers([]);
-		$this->timers->expects(self::once())
-			->method('arm')
-			->with(
-				self::callback(static fn (array $config): bool => $config['anchorEventAt']->format('c') === '2027-03-14T23:00:00+00:00'),
-				self::anything()
-			);
-		$properties = ['status' => ['type' => 'string'], 'bookingClosesOn' => ['type' => 'string', 'format' => 'date']];
-		$annotation = ['field' => 'status', 'transitions' => ['close-booking' => ['from' => ['booking-open'], 'to' => 'booking-closed', 'firesAt' => 'bookingClosesOn']]];
-
-		$reconciler->reconcile(
-			write: new LifecycleScheduleWrite(object: $this->round(['status' => 'booking-open', 'bookingClosesOn' => '2027-03-15']), annotation: $annotation, properties: $properties, now: $this->now)
-		);
-	}//end testADateFiresAtTheStartOfTheNextDayInTheInstanceTimeZone()
 
 	public function testADeletedObjectHasEveryOpenTimerCancelled(): void {
 		$this->openTimers([$this->armedTimer('2027-01-15 23:59:00')]);
