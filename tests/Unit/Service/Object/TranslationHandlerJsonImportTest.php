@@ -49,11 +49,11 @@ class TranslationHandlerJsonImportTest extends TestCase {
 			'code'         => 'P-1',
 		];
 
-		$handler = new TranslationHandler(new LanguageService(), $this->createMock(LoggerInterface::class));
-		$stored  = $handler->normalizeTranslationsForSave($row, new TranslationScope($schema, $register));
+		$handler = new TranslationHandler(languageService: new LanguageService(), logger: $this->createMock(type: LoggerInterface::class));
+		$stored  = $handler->normalizeTranslationsForSave(objectData: $row, scope: new TranslationScope(schema: $schema, register: $register));
 
-		$this->assertSame(['nl' => 'Paspoort aanvragen', 'en' => 'Passport application'], $stored['omschrijving']);
-		$this->assertSame('P-1', $stored['code']);
+		$this->assertSame(expected: ['nl' => 'Paspoort aanvragen', 'en' => 'Passport application'], actual: $stored['omschrijving']);
+		$this->assertSame(expected: 'P-1', actual: $stored['code']);
 	}
 
 	/**
@@ -67,9 +67,9 @@ class TranslationHandlerJsonImportTest extends TestCase {
 		$register = new Register();
 		$register->setLanguages(['nl', 'en']);
 
-		$handler = new TranslationHandler(new LanguageService(), $this->createMock(LoggerInterface::class));
-		$stored  = $handler->normalizeTranslationsForSave(['omschrijving' => 'Paspoort aanvragen'], new TranslationScope($schema, $register));
+		$handler = new TranslationHandler(languageService: new LanguageService(), logger: $this->createMock(type: LoggerInterface::class));
+		$stored  = $handler->normalizeTranslationsForSave(objectData: ['omschrijving' => 'Paspoort aanvragen'], scope: new TranslationScope(schema: $schema, register: $register));
 
-		$this->assertSame(['nl' => 'Paspoort aanvragen'], $stored['omschrijving']);
+		$this->assertSame(expected: ['nl' => 'Paspoort aanvragen'], actual: $stored['omschrijving']);
 	}
 }
