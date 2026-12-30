@@ -300,14 +300,10 @@ class QueryHandler implements QueryHandlerInterface {
 		// routes (openregister#3990).
 		$query = $this->scopedByViews(query: $this->normaliseReferences(query: $query), options: $options);
 
-		// Execute database search.
-		$result = $this->objectMapper->searchObjects(
+		$result = $this->mapperSearch(
 			query: $query,
-			_activeOrgUuid: $this->activeOrganisation(multitenancy: $_multitenancy),
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy,
-			ids: $options->selection->ids,
-			uses: $options->selection->uses
+			guards: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy],
+			selection: $options->selection
 		);
 
 		$shaper = new SearchResultShaper(renderHandler: $this->renderHandler, container: $this->container);
@@ -316,6 +312,28 @@ class QueryHandler implements QueryHandlerInterface {
 			request: new SearchRenderRequest(query: $query, rbac: $_rbac, multitenancy: $_multitenancy)
 		);
 	}//end searchObjects()
+
+	/**
+	 * Run a search query through the object mapper, inside the active organisation when multitenancy applies.
+	 *
+	 * @param array<string, mixed>                     $query     The search query, references resolved.
+	 * @param array{rbac: bool, multitenancy: bool}    $guards    Whether RBAC and multitenancy apply.
+	 * @param ObjectSelection                          $selection The object ids and the uses filter the search is restricted to.
+	 *
+	 * @return array|int The mapper's result.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function mapperSearch(array $query, array $guards, ObjectSelection $selection): array|int {
+		return $this->objectMapper->searchObjects(
+			query: $query,
+			_activeOrgUuid: $this->activeOrganisation(multitenancy: $guards['multitenancy']),
+			_rbac: $guards['rbac'],
+			_multitenancy: $guards['multitenancy'],
+			ids: $selection->ids,
+			uses: $selection->uses
+		);
+	}//end mapperSearch()
 
 	/**
 	 * The query with the search's views applied.
