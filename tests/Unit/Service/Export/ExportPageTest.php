@@ -71,8 +71,8 @@ class ExportPageTest extends TestCase
 	{
 		$page = ExportPage::publicFrom(requested: $requested);
 
-		$this->assertSame($expected, $page->number);
-		$this->assertSame(ExportPage::PUBLIC_SIZE, $page->size);
+		$this->assertSame(expected: $expected, actual: $page->number);
+		$this->assertSame(expected: ExportPage::PUBLIC_SIZE, actual: $page->size);
 
 	}//end testPublicFromReadsAPositiveWholeNumberOrPageOne()
 
@@ -104,7 +104,7 @@ class ExportPageTest extends TestCase
 	#[DataProvider('totals')]
 	public function testPagesForRoundsUpAndIsAtLeastOne(int $total, int $expected): void
 	{
-		$this->assertSame($expected, (new ExportPage(number: 1, size: 10))->pagesFor(total: $total));
+		$this->assertSame(expected: $expected, actual: (new ExportPage(number: 1, size: 10))->pagesFor(total: $total));
 
 	}//end testPagesForRoundsUpAndIsAtLeastOne()
 
@@ -115,7 +115,7 @@ class ExportPageTest extends TestCase
 	 */
 	public function testPagesForTreatsASizeBelowOneAsOne(): void
 	{
-		$this->assertSame(4, (new ExportPage(number: 1, size: 0))->pagesFor(total: 4));
+		$this->assertSame(expected: 4, actual: (new ExportPage(number: 1, size: 0))->pagesFor(total: 4));
 
 	}//end testPagesForTreatsASizeBelowOneAsOne()
 }//end class
