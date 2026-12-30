@@ -33,7 +33,11 @@ final class ReportSectionReadersTest extends TestCase {
 
 	public function testTheWiredReadersAreHandedOut(): void {
 		$related = new ReportRelatedReaders();
-		$instance = new ReportInstanceObjects($this->createMock(RegisterSchemaPairsInterface::class), $this->createMock(AggregationRunnerInterface::class), $this->createMock(LoggerInterface::class));
+		$instance = new ReportInstanceObjects(
+			$this->createMock(RegisterSchemaPairsInterface::class),
+			$this->createMock(AggregationRunnerInterface::class),
+			$this->createMock(LoggerInterface::class)
+		);
 		$readers = new ReportSectionReaders(related: $related, instance: $instance);
 
 		$this->assertSame($related, $readers->related());

@@ -32,7 +32,11 @@ use PHPUnit\Framework\TestCase;
 final class ReportInstanceRouteTest extends TestCase {
 
 	private function runner(): ReportInstanceObjects {
-		return new ReportInstanceObjects($this->createMock(RegisterSchemaPairsInterface::class), $this->createMock(AggregationRunnerInterface::class), $this->createMock(LoggerInterface::class));
+		return new ReportInstanceObjects(
+			$this->createMock(RegisterSchemaPairsInterface::class),
+			$this->createMock(AggregationRunnerInterface::class),
+			$this->createMock(LoggerInterface::class)
+		);
 	}//end runner()
 
 	public function testAnInstanceWideSectionGoesToTheInstanceRunner(): void {
