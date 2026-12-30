@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReadBack;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The read-back names each captured number by its placeholder, accepts a sequence that outgrew its pad, and refuses what the format did not render.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReadBack
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReadBack::class)]
 final class GeneratedIdentifierReadBackTest extends TestCase {
 
 	/**
