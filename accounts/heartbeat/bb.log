@@ -2515,6 +2515,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T07:07:52Z bb-13 end ConductionNL/versioniq#1207 slice PR #1549 (six value-object classes tested); REST quota empty until 06:58, then reviews all claimed by siblings
 - 2026-12-30T07:07:52Z bb-13 run-end 34m reason:other: bb REST limit blocked 16 min, review claims lost to siblings, no further buildable slice stories:ConductionNL/versioniq#1207
 - 2026-12-30T07:03:07Z bb-16 run-end 0m reason:other: temporary worker past its end stories:
+2026-12-30T07:19:02Z bb-8 end ConductionNL/.github#1335 manifest carries detail and form pages; both example applications finished on proto/integration (a13fd78): detail, form, related rows, charts, open-cases stat, Home on the start page; live import on NC35 and re-export in examples/, screenshots; schema page-slug hyphen defect fixed; scoped vendor build works in the sandbox; review queue items all taken or already reviewed, promo note on openregister#19871
+- 2026-12-30T07:19:02Z bb-8 run-end 42m reason:other: story slice done and progress posted; review queue taken by siblings, openregister#19871 promo checks still running at run end stories:ConductionNL/.github#1335,ConductionNL/openregister#19871
 2026-12-30T07:18:58Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:29:11Z bb-6 review post refused by auto mode on openregister#20311, unclaimed
 - 2026-12-30T07:29:28Z bb-6 run-end 24m reason:other: auto mode refused the review post on openregister#20311 (unclaimed, review not posted); no story built stories:ConductionNL/openregister#20311
+2026-12-30T07:26:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
