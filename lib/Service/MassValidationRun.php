@@ -217,7 +217,7 @@ final class MassValidationRun {
 		foreach ($batchJobs as $job) {
 			$batch = $this->saveBatch(job: $job);
 			$this->outcome->addBatch(batch: $batch);
-			$this->log->progress(job: $job, batch: $batch, totals: $this->totals());
+			$this->log->progress(batch: (['batchNumber' => $job['batchNumber']] + $batch), totals: $this->totals());
 			if ($job['batchNumber'] % 10 === 0) {
 				$this->log->cleanupMemory();
 			}

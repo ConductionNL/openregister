@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+ * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Symfony\Component\Uid\UuidV4;
  * The name (action key plus a hash of the lowered document) and the declaring
  * schema that together identify a steps action's stored flow.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+ * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
  */
 final readonly class StepsFlowIdentity {
 
@@ -53,7 +53,7 @@ final readonly class StepsFlowIdentity {
 	 *
 	 * @return Flow The unsaved flow.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function newFlow(array $document): Flow {
 		$flow = new Flow();

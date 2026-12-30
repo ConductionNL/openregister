@@ -502,7 +502,6 @@ tests/Unit/BackgroundJob/ConsistencyCheckJobTest.php
 tests/Unit/BackgroundJob/ContextChatSubmissionJobTest.php
 tests/Unit/BackgroundJob/CronFileTextExtractionOutcomeGoldenTest.php
 tests/Unit/BackgroundJob/DbalIntrospectionJobTest.php
-tests/Unit/BackgroundJob/DeferredObjectEventJobQuietTest.php
 tests/Unit/BackgroundJob/DeferredObjectEventJobSessionTest.php
 tests/Unit/BackgroundJob/DestructionCheckJobIntervalTest.php
 tests/Unit/BackgroundJob/DestructionCheckJobListCreationTest.php
@@ -1934,7 +1933,6 @@ tests/Unit/Db/SchemaMapper/SchemaDeclarationOrderTest.php
 tests/Unit/Db/SchemaMapper/SchemaListAnswerCacheTest.php
 tests/Unit/Db/SchemaMapper/SchemaLookupTest.php
 tests/Unit/Db/SchemaMapper/SchemaRegisterReadsTest.php
-tests/Unit/Db/SchemaMapper/SchemaSearchConditionsTest.php
 tests/Unit/Db/SchemaMapperAutoTransitionValidationTest.php
 tests/Unit/Db/SchemaMapperConfigurationPathTest.php
 tests/Unit/Db/SchemaMapperDeleteGuardTest.php
@@ -2674,7 +2672,6 @@ tests/Unit/Middleware/ScheduleRefusalMiddlewareBehaviourTest.php
 tests/Unit/Middleware/ScheduleRefusalMiddlewareTest.php
 tests/Unit/Middleware/Support/ApiPathAliasesTest.php
 tests/Unit/Middleware/Support/ErrorMessageTemplatesTest.php
-tests/Unit/Middleware/Support/LeanBootTest.php
 tests/Unit/Middleware/Support/LeanEntryTest.php
 tests/Unit/Middleware/Support/LeanGateTest.php
 tests/Unit/Middleware/Support/LeanInitStateTest.php
@@ -6809,7 +6806,6 @@ tests/Unit/Service/SettingsServiceDeepTest.php
 tests/Unit/Service/SettingsServiceGapTest.php
 tests/Unit/Service/SettingsServiceMassValidateGoldenTest.php
 tests/Unit/Service/SettingsServiceTest.php
-tests/Unit/Service/Shacl/ShapesAttachRequestTest.php
 tests/Unit/Service/ShareLinkServiceAccessGoldenTest.php
 tests/Unit/Service/ShareLinkServiceAuditFailureTest.php
 tests/Unit/Service/ShareLinkServiceEdgeTest.php
@@ -6967,7 +6963,6 @@ tests/Unit/Service/Task/TaskSequenceLifecycleVerbsTest.php
 tests/Unit/Service/Task/TaskSequenceServiceTest.php
 tests/Unit/Service/Task/TaskServiceDelegationMandateTest.php
 tests/Unit/Service/Task/TaskServiceGuardsTest.php
-tests/Unit/Service/Task/TaskServiceLateAnswerTest.php
 tests/Unit/Service/Task/TaskServiceNoOpPathsTest.php
 tests/Unit/Service/Task/TaskServicePortalWindowsTest.php
 tests/Unit/Service/Task/TaskServiceSubstitutionHelpersTest.php

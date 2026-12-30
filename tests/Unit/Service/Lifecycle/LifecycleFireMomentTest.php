@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFireMoment;
+use OCP\IConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -80,4 +81,36 @@ class LifecycleFireMomentTest extends TestCase {
 	public function testAValueThatNamesNoMomentGivesNull(mixed $value, ?string $format): void {
 		self::assertNull(actual: (new LifecycleFireMoment(zone: 'Europe/Amsterdam'))->of(value: $value, format: $format));
 	}//end testAValueThatNamesNoMomentGivesNull()
+
+	/**
+	 * Built the way Nextcloud's container builds it (no zone, the config injected), a `date`
+	 * fires at the start of the next day in the instance's `default_timezone`, not in UTC.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAZoneTheInstanceDefaultTimeZoneIsRead(): void {
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getSystemValueString')->with('default_timezone', '')->willReturn('Europe/Amsterdam');
+
+		$moment = (new LifecycleFireMoment(config: $config))->of(value: '2027-03-15', format: 'date');
+
+		self::assertSame(expected: '2027-03-16T00:00:00+01:00', actual: $moment?->format('c'));
+	}//end testWithoutAZoneTheInstanceDefaultTimeZoneIsRead()
+
+	/**
+	 * An unset or unknown instance zone falls back to the server's zone instead of failing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsetOrUnknownInstanceZoneFallsBackToTheServerZone(): void {
+		$server = date_default_timezone_get();
+		foreach (['', 'Not/AZone'] as $configured) {
+			$config = $this->createMock(originalClassName: IConfig::class);
+			$config->method('getSystemValueString')->willReturn($configured);
+
+			$moment = (new LifecycleFireMoment(config: $config))->of(value: '2027-03-15', format: 'date');
+
+			self::assertSame(expected: $server, actual: $moment?->getTimezone()->getName(), message: 'configured zone: "'.$configured.'"');
+		}
+	}//end testAnUnsetOrUnknownInstanceZoneFallsBackToTheServerZone()
 }//end class

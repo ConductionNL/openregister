@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
+use OCA\OpenRegister\Service\Flow\Timer\SlaDayWalk;
 use OCA\OpenRegister\Service\Flow\Timer\TimerDecision;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleStep;
@@ -89,19 +90,38 @@ class LifecycleScheduleTimersTest extends TestCase {
 					&& $config['subjectUuid'] === 'round-1'
 					&& $config['onExpiry'] === 'transition:close-booking'
 					&& $config['sla'] === ['value' => 1, 'unit' => 'calendarDays']
-					&& $config['anchorEventAt']->format('c') === '2027-01-14T23:59:00+01:00'),
+					&& $config['anchorEventAt']->format('c') === '2027-01-14T22:59:00+00:00'),
 				self::callback(callback: fn (FlowTimerAct $act): bool => $act->isLifecycle() === true && $act->now === $this->now)
 			);
 
 		self::assertSame(expected: 'armed', actual: $this->timers->arm($this->step(), $moment));
 	}//end testArmingRunsOneCalendarDayFromTheDayBefore()
 
+	public function testTheAnchorPlusOneCalendarDayIsTheMomentAcrossADstChange(): void {
+		// Amsterdam moves to summer time on 2027-03-28: the day before the 29th is 23 hours long.
+		$moment = new DateTimeImmutable('2027-03-29T00:00:00', new DateTimeZone('Europe/Amsterdam'));
+		$anchor = null;
+		$this->engine->expects(self::once())
+			->method('arm')
+			->willReturnCallback(static function (array $config) use (&$anchor): mixed {
+				$anchor = $config['anchorEventAt'];
+
+				return new FlowTimer();
+			});
+
+		$this->timers->arm($this->step(), $moment);
+
+		self::assertInstanceOf(expected: DateTimeImmutable::class, actual: $anchor);
+		$fires = (new SlaDayWalk())->addCalendarDays($anchor, 1.0);
+		self::assertSame(expected: $moment->getTimestamp(), actual: $fires->getTimestamp());
+	}//end testTheAnchorPlusOneCalendarDayIsTheMomentAcrossADstChange()
+
 	public function testReArmingSupersedesFromTheNewAnchor(): void {
 		$this->engine->expects(self::once())
 			->method('supersede')
 			->with(
 				self::callback(callback: static fn (TimerAnchorMove $move): bool => $move->uuid === 'timer-1'
-					&& $move->anchorEventAt->format('c') === '2027-01-21T23:59:00+01:00'),
+					&& $move->anchorEventAt->format('c') === '2027-01-21T22:59:00+00:00'),
 				self::callback(callback: static fn (TimerChange $change): bool => $change->actor === FlowTimerAct::ACTOR_LIFECYCLE)
 			);
 

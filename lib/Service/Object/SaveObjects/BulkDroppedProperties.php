@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) MagicDroppedProperties::undeclaredIn() is a pure function.
  *
- * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+ * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
  */
 final class BulkDroppedProperties {
 
@@ -67,7 +67,7 @@ final class BulkDroppedProperties {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
 	public function record(string $uuid, array $data, mixed $schema): void {
 		// A schema that declares nothing is left alone, as MagicDroppedProperties::forgetOn() does:
@@ -90,7 +90,7 @@ final class BulkDroppedProperties {
 	 *
 	 * @return array<string, list<string>>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
+	 * @spec openspec/specs/object-save-semantics/spec.md#requirement-a-save-says-which-undeclared-properties-it-dropped
 	 */
 	public function all(): array {
 		return $this->byUuid;

@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * An address passes only when PHP's filter and the form clients' pattern
  * (`fixtures/form-validations.js`, `validateEmail`) both accept it.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 #[CoversClass(\OCA\OpenRegister\Formats\EmailFormat::class)]
 class EmailFormatTest extends TestCase {

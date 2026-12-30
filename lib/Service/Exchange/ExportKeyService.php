@@ -133,11 +133,11 @@ class ExportKeyService {
 	 */
 	public function create(string $organisation, string $owner): ExportKeyCreated {
 		$created = $this->store(organisation: $organisation, owner: $owner);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-created',
 			summary: ['keyId' => $created->keyId, 'fingerprint' => $created->fingerprint, 'organisation' => $organisation],
 			actorId: $owner
-		);
+		));
 
 		return $created;
 	}//end create()
@@ -159,7 +159,7 @@ class ExportKeyService {
 	public function rotate(string $previousKeyId, string $organisation, string $owner): ExportKeyCreated {
 		$previous = $this->keys->get(keyId: $previousKeyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
 		$created  = $this->store(organisation: $organisation, owner: $owner);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-rotated',
 			summary: [
 				'keyId' => $created->keyId,
@@ -169,7 +169,7 @@ class ExportKeyService {
 				'organisation' => $organisation,
 			],
 			actorId: $owner
-		);
+		));
 
 		return $created;
 	}//end rotate()
@@ -191,7 +191,7 @@ class ExportKeyService {
 	public function delete(string $keyId, string $organisation, string $owner): bool {
 		$key     = $this->keys->get(keyId: $keyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
 		$removed = $this->keys->remove(keyId: $keyId);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-deleted',
 			summary: [
 				'keyId' => $keyId,
@@ -200,7 +200,7 @@ class ExportKeyService {
 				'removed' => $removed,
 			],
 			actorId: $owner
-		);
+		));
 
 		return $removed;
 	}//end delete()
@@ -220,11 +220,11 @@ class ExportKeyService {
 	 */
 	public function use(string $keyId, string $organisation): string {
 		$key = $this->keys->get(keyId: $keyId, provider: BrokeredKeys::EXPORT_PROVIDER, organisation: $organisation);
-		$this->audit(
+		$this->audit(export: new ExportOutcome(
 			outcome: 'key-used',
 			summary: ['keyId' => $keyId, 'fingerprint' => EncryptedSetHeader::fingerprint(key: $key), 'organisation' => $organisation],
 			actorId: null
-		);
+		));
 
 		return $key;
 	}//end use()
@@ -256,19 +256,19 @@ class ExportKeyService {
 	/**
 	 * Write one audit row; a failure is logged and never undoes what happened.
 	 *
-	 * @param string               $outcome The event, as `key-created`, `key-rotated`, `key-deleted` or `key-used`.
-	 * @param array<string, mixed> $summary The key id, fingerprint and organisation; never the key.
-	 * @param string|null          $actorId The administrator, or null for the session actor.
+	 * @param ExportOutcome $export The event (`key-created`, `key-rotated`, `key-deleted` or `key-used`),
+	 *                              the key id, fingerprint and organisation (never the key), and the
+	 *                              administrator, or null for the session actor.
 	 *
 	 * @return void
 	 */
-	private function audit(string $outcome, array $summary, ?string $actorId): void {
+	private function audit(ExportOutcome $export): void {
 		try {
-			$this->auditTrailMapper->recordExport(export: new ExportOutcome(outcome: $outcome, summary: $summary, actorId: $actorId));
+			$this->auditTrailMapper->recordExport(export: $export);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'[ExportKeyService] the audit row could not be written',
-				['event' => 'export.' . $outcome, 'fingerprint' => ($summary['fingerprint'] ?? null)]
+				['event' => 'export.' . $export->outcome, 'fingerprint' => ($export->summary['fingerprint'] ?? null)]
 			);
 		}
 	}//end audit()

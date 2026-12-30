@@ -91,6 +91,30 @@ final class ReportRollUpTest extends TestCase {
 		$this->assertSame(expected: [2, -300.0], actual: $rows['10']);
 	}//end testADeeperNodeMayOverrideItsBranchSign()
 
+	public function testOneSignForTheWholeTreeFlipsEveryNodeAndTheTotal(): void {
+		$rows = self::byKey(rows: ReportRollUp::rows(
+			['nodes' => self::accounts(), 'amounts' => ['100' => 500, '101' => 250, '200' => 300]],
+			['sign' => -1]
+		));
+
+		$this->assertSame(expected: [3, -500.0], actual: $rows['100']);
+		$this->assertSame(expected: [1, -750.0], actual: $rows['1']);
+		$this->assertSame(expected: [1, -300.0], actual: $rows['2']);
+		$this->assertSame(expected: [0, -1050.0], actual: $rows['Total']);
+	}//end testOneSignForTheWholeTreeFlipsEveryNodeAndTheTotal()
+
+	public function testANodeSignStillWinsOverTheSignOfTheWholeTree(): void {
+		$rows = self::byKey(rows: ReportRollUp::rows(
+			['nodes' => self::accounts(), 'amounts' => ['100' => 500, '101' => 200, '200' => 300]],
+			['sign' => -1, 'signs' => ['101' => 1, '2' => 1]]
+		));
+
+		$this->assertSame(expected: [3, -500.0], actual: $rows['100']);
+		$this->assertSame(expected: [3, 200.0], actual: $rows['101']);
+		$this->assertSame(expected: [3, 300.0], actual: $rows['200'], message: 'the branch the node sign names, and everything below it');
+		$this->assertSame(expected: [0, 0.0], actual: $rows['Total'], message: '-500 + 200 + 300');
+	}//end testANodeSignStillWinsOverTheSignOfTheWholeTree()
+
 	public function testADepthLimitSumsDeeperLevelsIntoTheirLevelTwoParent(): void {
 		$rows = ReportRollUp::rows(['nodes' => self::accounts(), 'amounts' => ['100' => 500, '101' => 250, '110' => 125, '200' => 300]], ['depth' => 2]);
 

@@ -61,6 +61,8 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class ResponseGenerationBreakerTest extends TestCase {
 
 	/** @var resource|null The stub server process. */

@@ -20,6 +20,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
@@ -60,6 +62,18 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 		$this->assertStringStartsWith(prefix: 'annotation.rechtsgrond', string: $faults[0]);
 		$this->assertStringStartsWith(prefix: 'activities[1].legalBasis', string: $faults[1]);
 	}//end testALegalBasisIsCheckedPerEntryAndOnTheBlock()
+
+	/**
+	 * An empty legal basis counts as not declared, so it is no fault; a non-string one is.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLegalBasisIsNotDeclared(): void {
+		$validator = new ProcessingAnnotationValidator();
+
+		$this->assertSame([], $validator->faults(['rechtsgrond' => '', 'activities' => [['legalBasis' => null]]]));
+		$this->assertCount(1, $validator->faults(['legalBasis' => 7]));
+	}//end testAnEmptyLegalBasisIsNotDeclared()
 
 	/**
 	 * Only a real boolean is a logReads.

@@ -14,7 +14,7 @@ import type { APIRequestContext } from '@playwright/test'
  * the way a fleet app claims its pairs, and registers no comments listener.
  * Without it the spec skips, saying why.
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'

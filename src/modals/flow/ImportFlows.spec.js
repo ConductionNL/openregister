@@ -2,7 +2,7 @@
  * The import-flows dialog: it previews a chosen file, shows per flow what the
  * import does and which version it leaves, and imports only after the preview.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

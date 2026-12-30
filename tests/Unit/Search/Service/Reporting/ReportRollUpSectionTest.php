@@ -152,7 +152,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	public function testAMalformedRollUpIsRefused(): void {
 		$this->assertNull(actual: ReportRollUpSection::config(['groupBy' => 'x']));
 
-		foreach ([['rollUp' => 'tree'], ['rollUp' => ['parent' => 'p']], ['rollUp' => ['key' => 'k'], 'columnBy' => 'y'], ['rollUp' => ['key' => 'k'], 'minGroupSize' => 5]] as $section) {
+		foreach ([['rollUp' => 'tree'], ['rollUp' => ['parent' => 'p']], ['rollUp' => ['key' => 'k'], 'columnBy' => 'y'], ['rollUp' => ['key' => 'k'], 'minGroupSize' => 5], ['rollUp' => ['key' => 'k', 'sign' => 2]], ['rollUp' => ['key' => 'k', 'sign' => '-1']]] as $section) {
 			try {
 				ReportRollUpSection::config($section);
 				$this->fail(message: 'refused: '.json_encode($section));
@@ -161,6 +161,12 @@ final class ReportRollUpSectionTest extends TestCase {
 			}
 		}
 	}//end testAMalformedRollUpIsRefused()
+
+	public function testTheSectionPassesItsWholeSignToTheRollUp(): void {
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null]]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'sign' => -1]]);
+
+		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => -3.0], ['key' => 'Total', 'label' => 'Total', 'level' => 0, 'value' => -3.0]], actual: $groups);
+	}//end testTheSectionPassesItsWholeSignToTheRollUp()
 
 	public function testARollUpWithoutTheTreeReaderIsRefused(): void {
 		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);

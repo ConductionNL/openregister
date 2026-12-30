@@ -27,7 +27,9 @@ use OCA\OpenRegister\Service\Query\RelatedRowBoundCondition;
 use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
+use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +40,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
 final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 
 	/**
@@ -94,9 +98,11 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 		$target = new RelatedRowSqlTarget('sqlite', 'oc_t', 'o', RelatedRowExistsClause::STORAGE_JSON);
 		$field = new RelatedRowField('r', 'tags');
 
+		$inner = new RelatedRowInnerRow(alias: 'i', accessPredicate: '1 = 1', parameterPrefix: 'rr0');
+
 		$this->assertRefused(
 			'listContains',
-			['target' => $target, 'outerField' => $field, 'innerUuid' => 'i.uuid'],
+			['subquery' => new RelatedRowSubquery(target: $target, inner: $inner), 'outerField' => $field],
 			"No related-row SQL for engine 'sqlite'."
 		);
 		$this->assertRefused('jsonField', ['engine' => 'sqlite', 'field' => $field], "No related-row SQL for engine 'sqlite'.", RelatedRowColumnSql::class);

@@ -177,16 +177,27 @@ class ConceptDeleteGuardListener implements IEventListener {
 			message: '[ConceptDeleteGuardListener] The holding check could not run, refusing the delete: ' . $unchecked['failure']->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => get_class($unchecked['failure']), 'concept' => $unchecked['concept']]
 		);
-		$this->vetoAsConflict(
-			event: $event,
-			refusal: [
-				'code' => self::ERROR_CODE_UNCHECKED,
-				'message' => 'We could not check whether this value is still in use, so it was not deleted. '
-					. 'Try again in a moment; if it keeps failing, ask an administrator to look at the log.',
-			],
-			detail: ['concept' => $unchecked['concept'], 'checked' => false]
-		);
+		$this->vetoAsConflict(event: $event, refusal: self::uncheckedRefusal(concept: $unchecked['concept']));
 	}//end refuseUnchecked()
+
+	/**
+	 * The refusal a delete gets when the holding check could not run.
+	 *
+	 * @param string $concept The concept's uri.
+	 *
+	 * @return array<string, mixed> The code, message, concept and `checked: false`.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	private static function uncheckedRefusal(string $concept): array {
+		return [
+			'code' => self::ERROR_CODE_UNCHECKED,
+			'message' => 'We could not check whether this value is still in use, so it was not deleted. '
+				. 'Try again in a moment; if it keeps failing, ask an administrator to look at the log.',
+			'concept' => $concept,
+			'checked' => false,
+		];
+	}//end uncheckedRefusal()
 
 	/**
 	 * Refuse the delete when the concept is system-defined or still held.
@@ -205,8 +216,12 @@ class ConceptDeleteGuardListener implements IEventListener {
 		if ($this->guard->isSystemDefined(concept: $concept) === true) {
 			$this->vetoAsConflict(
 				event: $event,
-				refusal: ['code' => self::ERROR_CODE_SYSTEM, 'message' => $this->guard->systemDefinedMessage(concept: $concept)],
-				detail: ['concept' => (string)($concept['uri'] ?? ''), 'systemDefined' => true]
+				refusal: [
+					'code' => self::ERROR_CODE_SYSTEM,
+					'message' => $this->guard->systemDefinedMessage(concept: $concept),
+					'concept' => (string)($concept['uri'] ?? ''),
+					'systemDefined' => true,
+				]
 			);
 			return;
 		}
@@ -251,12 +266,28 @@ class ConceptDeleteGuardListener implements IEventListener {
 			return;
 		}
 
-		$this->vetoAsConflict(
-			event: $event,
-			refusal: ['code' => self::ERROR_CODE_IN_USE, 'message' => $this->guard->inUseMessage(concept: $concept, usage: $usage)],
-			detail: ['concept' => (string)($concept['uri'] ?? ''), 'inUse' => $usage['count'], 'holders' => $usage['holders']]
-		);
+		$this->vetoAsConflict(event: $event, refusal: $this->inUseRefusal(concept: $concept, usage: $usage));
 	}//end refuseWhenHeld()
+
+	/**
+	 * The refusal a delete gets while objects in the concept's scheme still hold it.
+	 *
+	 * @param array<string,mixed>                       $concept The concept's decoded object data.
+	 * @param array{count: int, holders: array<mixed>} $usage   How many objects hold it, and which.
+	 *
+	 * @return array<string, mixed> The code, message, concept, holder count and holders.
+	 *
+	 * @spec openspec/specs/skos-concept-registers/spec.md
+	 */
+	private function inUseRefusal(array $concept, array $usage): array {
+		return [
+			'code' => self::ERROR_CODE_IN_USE,
+			'message' => $this->guard->inUseMessage(concept: $concept, usage: $usage),
+			'concept' => (string)($concept['uri'] ?? ''),
+			'inUse' => $usage['count'],
+			'holders' => $usage['holders'],
+		];
+	}//end inUseRefusal()
 
 	/**
 	 * Who holds the concept in its scheme, or null when its scheme is unknown or nothing holds it.
