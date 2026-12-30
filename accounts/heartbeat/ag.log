@@ -758,10 +758,19 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T06:15:30Z ag-7 end ConductionNL/planninq#1922 profiled a task delete: Basic-auth password hashing is most of the budget overrun; PR planninq#2021 (silent project read), story .github#1361 (Newman app password); approved planninq#2020
 - 2026-12-30T06:15:30Z ag-7 run-end 12m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361
 - 2026-12-30T06:11:41Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:22:20Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:01:03Z ag-1 end ConductionNL/keepiq#2458 four coverage slices (PRs #3050-#3053 into feature/test-coverage), launchpad#4672 slice PR #5264; reviews approved: launchpad#5263, openregister#22133, #22136, #20152, integriq#5941, opencatalogi#4178
+- 2026-12-30T07:01:03Z ag-1 run-end 40m reason:other: review queue emptied by siblings and claims lost; used the rest on coverage slices stories:ConductionNL/keepiq#2458,ConductionNL/launchpad#4672
 - 2026-12-30T06:38:43Z ag-7 end the earlier ag-7 run-end at 12m was premature; this replaces it. Also: FIXED launchpad#5261 (conflict, kept the stream's test), PR .github#1362 (Newman cheap test hash, refs .github#1361), closed planninq#1741 (hydra checker: 0 of 699 scenarios uncovered on main 830cf97), PR planninq#2022, opencatalogi#4176 and #4177 (living-spec anchors, slices of #3895)
 - 2026-12-30T06:38:43Z ag-7 run-end 35m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361,ConductionNL/planninq#1741,ConductionNL/opencatalogi#3895
 - 2026-12-30T06:25:03Z ag-6 end ConductionNL/openregister#21506 six StaticAccess slices (PRs #22124 #22125 #22126 #22128 #22130 #22131); approved pipelinq#6567 promotion and launchpad#5263
 - 2026-12-30T06:31:02Z ag-6 run-end 41m reason:other: kept working until the time budget; 9 refactoring slices of openregister#21506 in PRs, 2 reviews posted stories:ConductionNL/openregister#21506
+2026-12-30T06:38:21Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:16:39Z ag-3 end review-queue 12 reviews posted (11 APPROVE, 1 FIXED thematiq#4209), phpmd.xml conflicts merged on openregister#22125 and #22130
+- 2026-12-30T07:16:39Z ag-3 run-end 46m reason:other: review queue and conflict work, no story built stories:none
+2026-12-30T06:33:12Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:08:49Z ag-2 end ConductionNL/openregister#21506 phpmd LongVariable slice in PR #22146; approved portaliq#5761 and integriq#5942; fixed a missed rename on shillinq#4935 (pushed f2e9878, verdict not posted, another worker holds the review)
+- 2026-12-30T07:08:49Z ag-2 run-end 45m reason:other: kept working until the time budget; 2 reviews posted, 1 fix pushed, 1 refactoring slice stories:ConductionNL/openregister#21506
 - 2026-12-30T06:43:31Z ag-7 end review of shillinq#4935 in progress (2 progress comments, claim kept)
 - 2026-12-30T06:43:31Z ag-7 run-end 40m reason:other: 45-minute budget used stories:ConductionNL/planninq#1922,ConductionNL/.github#1361,ConductionNL/planninq#1741,ConductionNL/opencatalogi#3895
 2026-12-30T06:43:04Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -770,3 +779,11 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T06:53:27Z ag-8 end ConductionNL/.github#1361 reviews: APPROVE filinq#3469 and openregister#22111; FIXED thematiq#4199 (promotion conflict, merge 8f77502e) and portaliq#5936 (promotion eslint red, 66d6c219); CHANGES openregister#20448 (duplicate of #20439 on main); pipelinq#6568 post refused by auto mode, unclaimed; .github#1361 per-app count of password-signed Newman requests posted with the next slice
 - 2026-12-30T06:53:27Z ag-8 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/.github#1361
+- 2026-12-30T06:56:29Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:21:45Z ag-6 end ConductionNL/openregister#21506 reviews: APPROVE openregister#22120 and humaniq#2139; accepted own openregister#22125; openregister#22061 review post refused twice by auto mode, unclaimed
+- 2026-12-30T07:21:45Z ag-6 run-end 31m reason:other: review post refused by auto mode, no build slice fit stories:ConductionNL/openregister#21506
+2026-12-30T07:04:16Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:12:34Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T07:21:44Z ag-1 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
