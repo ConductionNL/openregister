@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\AddedNote;
 use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Event\ObjectNoteChangedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -185,7 +186,7 @@ final class FlowTriggerOriginTest extends TestCase {
 	public function testANoteFiresNoteAddedOnItsObject(): void {
 		$fired = [];
 
-		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', '12', 'users', 'anna', 'public', [], 'Please check the quote'));
+		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', new AddedNote('12', 'public', [], 'Please check the quote'), 'users', 'anna'));
 
 		$this->assertSame([[
 			'event' => 'object.noteAdded',
@@ -200,6 +201,39 @@ final class FlowTriggerOriginTest extends TestCase {
 				FlowFiringOrigin::FLOW => self::INBOUND,
 			],
 		]], $fired);
+	}
+
+	/**
+	 * An internal note, or one limited to audience groups, starts the flow without its text.
+	 *
+	 * @param string            $visibility     The note's visibility.
+	 * @param array<int,string> $audienceGroups The groups the note is limited to.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-trigger-origin/spec.md#requirement-an-object-trigger-can-start-a-flow-when-a-note-is-added-g-or9
+	 */
+	#[DataProvider('restrictedNotes')]
+	public function testARestrictedNotesTextStaysOutOfTheRunContext(string $visibility, array $audienceGroups): void {
+		$fired = [];
+
+		$this->listener($fired, $this->origin(noteObject: self::object()))->handle(new ObjectNoteAddedEvent('obj-1', '12', 'users', 'anna', $visibility, $audienceGroups, 'Salary of the applicant'));
+
+		$this->assertCount(1, $fired);
+		$this->assertSame(
+			['noteId' => '12', 'actorType' => 'users', 'actorId' => 'anna', 'visibility' => $visibility],
+			array_diff_key($fired[0]['context'], [FlowFiringOrigin::RUN => true, FlowFiringOrigin::FLOW => true])
+		);
+		$this->assertArrayNotHasKey('message', $fired[0]['context']);
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: array<int, string>}>
+	 */
+	public static function restrictedNotes(): array {
+		return [
+			'internal' => ['internal', []],
+			'internal with an audience' => ['internal', ['hr']],
+			'public with an audience' => ['public', ['hr']],
+		];
 	}
 
 	public function testAnEditedAndADeletedNoteFireTheirTriggersWithTheWritingFlow(): void {
@@ -234,8 +268,8 @@ final class FlowTriggerOriginTest extends TestCase {
 	public function testANoteOnAnObjectThatCannotBeFoundFiresNothing(): void {
 		$fired = [];
 
-		$this->listener($fired, $this->origin(noteObject: null))->handle(new ObjectNoteAddedEvent('obj-x', '1', 'users', 'anna', 'internal'));
-		$this->listener($fired, null)->handle(new ObjectNoteAddedEvent('obj-x', '1', 'users', 'anna', 'internal'));
+		$this->listener($fired, $this->origin(noteObject: null))->handle(new ObjectNoteAddedEvent('obj-x', new AddedNote('1', 'internal'), 'users', 'anna'));
+		$this->listener($fired, null)->handle(new ObjectNoteAddedEvent('obj-x', new AddedNote('1', 'internal'), 'users', 'anna'));
 
 		$this->assertSame([], $fired);
 	}

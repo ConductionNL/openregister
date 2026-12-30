@@ -41,11 +41,12 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 
 /**
  * Registry of all ObjectSourceProviderInterface implementations on this NC instance.
  */
-class ObjectSourceRegistry {
+class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSourceRegistryInterface {
 
 	/**
 	 * Registered providers, keyed by id.
@@ -198,15 +199,25 @@ class ObjectSourceRegistry {
 		$this->loading = true;
 		try {
 			while ($this->loaders !== []) {
-				$loader = array_shift($this->loaders);
-				try {
-					$loader($this);
-				} catch (\Throwable $e) {
-					$this->logger->warning('[ObjectSourceRegistry] a provider loader failed: ' . $e->getMessage());
-				}
+				$this->runLoader(loader: array_shift($this->loaders));
 			}
 		} finally {
 			$this->loading = false;
 		}
 	}//end runLoaders()
+
+	/**
+	 * Run one loader; a loader that fails is logged and does not stop the others.
+	 *
+	 * @param callable $loader The loader, called with this registry.
+	 *
+	 * @return void
+	 */
+	private function runLoader(callable $loader): void {
+		try {
+			$loader($this);
+		} catch (\Throwable $e) {
+			$this->logger->warning('[ObjectSourceRegistry] a provider loader failed: ' . $e->getMessage());
+		}
+	}//end runLoader()
 }//end class

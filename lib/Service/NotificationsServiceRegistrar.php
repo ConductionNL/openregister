@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\DbRegistrar;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -53,6 +53,6 @@ final class NotificationsServiceRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		DbRegistrar::bind(context: $context, bindings: NotificationsServiceBindings::BINDINGS);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: NotificationsServiceBindings::BINDINGS);
 	}//end register()
 }//end class

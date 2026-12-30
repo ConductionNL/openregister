@@ -129,8 +129,28 @@ class OfficialsDirectory {
 	 * @return list<array{name: string, capacity: string}>
 	 */
 	private function fromSchema(array $source): array {
+		$officials = [];
+		foreach ($this->schemaObjects(source: $source) as $entry) {
+			$official = self::officialOf(entry: $entry, source: $source);
+			if ($official !== null) {
+				$officials[] = $official;
+			}
+		}
+
+		return $officials;
+	}//end fromSchema()
+
+	/**
+	 * The objects of the source schema, read without access or tenancy filters, up to the limit.
+	 *
+	 * @param array<string, mixed> $source The schema source.
+	 *
+	 * @return iterable<mixed> The objects, as entities or as their data.
+	 */
+	private function schemaObjects(array $source): iterable {
 		$objectService = $this->container->get(ObjectOperationsInterface::class);
-		$found = $objectService->findAll(
+
+		return $objectService->findAll(
 			config: [
 				'filters' => ['register' => $source['register'], 'schema' => $source['schema']],
 				'limit' => self::LIMIT,
@@ -138,25 +158,48 @@ class OfficialsDirectory {
 			_rbac: false,
 			_multitenancy: false
 		);
+	}//end schemaObjects()
 
-		$officials = [];
-		foreach ($found as $entry) {
-			$data = $entry;
-			if ($entry instanceof ObjectEntity) {
-				$data = $entry->getObject();
-			}
-
-			if (is_array($data) === false) {
-				continue;
-			}
-
-			$name = trim((string) ($data[$source['nameProperty']] ?? ''));
-			$capacity = (string) ($data[$source['capacityProperty']] ?? '');
-			if ($name !== '' && in_array($capacity, CapacityPolicy::CAPACITIES, true) === true) {
-				$officials[] = ['name' => $name, 'capacity' => $capacity];
-			}
+	/**
+	 * The name and capacity one object of the source schema holds, or null when it names no official.
+	 *
+	 * @param mixed                $entry  The object, as an entity or as its data.
+	 * @param array<string, mixed> $source The schema source: which properties hold the name and the capacity.
+	 *
+	 * @return array{name: string, capacity: string}|null
+	 */
+	private static function officialOf(mixed $entry, array $source): ?array {
+		$data = self::dataOf(entry: $entry);
+		if ($data === null) {
+			return null;
 		}
 
-		return $officials;
-	}//end fromSchema()
+		$name     = trim((string) ($data[$source['nameProperty']] ?? ''));
+		$capacity = (string) ($data[$source['capacityProperty']] ?? '');
+		if ($name === '' || in_array($capacity, CapacityPolicy::CAPACITIES, true) === false) {
+			return null;
+		}
+
+		return ['name' => $name, 'capacity' => $capacity];
+	}//end officialOf()
+
+	/**
+	 * An object's data: an entity's object, the array itself, or null for anything else.
+	 *
+	 * @param mixed $entry The object, as an entity or as its data.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function dataOf(mixed $entry): ?array {
+		$data = $entry;
+		if ($entry instanceof ObjectEntity) {
+			$data = $entry->getObject();
+		}
+
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end dataOf()
 }//end class

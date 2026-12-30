@@ -27,14 +27,23 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Migration class creating the openregister_translations sidecar table.
+ *
+ * @spec openspec/specs/register-i18n/spec.md#requirement-objects-must-store-translations-per-translatable-property-as-language-keyed-json
  */
 class Version1Date20260430120000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the translations table: one row per object, property and language (the unique slot index),
+	 * the translated value as text, its workflow status and translator, and the language, status and object indexes.
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/translations-table.json';
+
 	/**
 	 * Apply the schema change for this migration.
 	 *
@@ -43,102 +52,22 @@ class Version1Date20260430120000 extends SimpleMigrationStep {
 	 * @param array<string, mixed> $options Migration options
 	 *
 	 * @return null|ISchemaWrapper
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-objects-must-store-translations-per-translatable-property-as-language-keyed-json
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_translations') === true) {
+		if ($schema->hasTable(tableName: 'openregister_translations') === true) {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_translations');
-
-		$table->addColumn(
-			'id',
-			Types::BIGINT,
-			[
-				'autoincrement' => true,
-				'notnull' => true,
-			]
+		$table = (new MigrationData())->read(file: self::TABLE_FILE);
+		(new TableBlueprint(columns: $table['columns'], indexes: $table['indexes']))->createIn(
+			schema: $schema,
+			tableName: 'openregister_translations'
 		);
-		$table->setPrimaryKey(['id']);
-
-		$table->addColumn(
-			'object_uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'property',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 128,
-			]
-		);
-		$table->addColumn(
-			'language',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 16,
-			]
-		);
-
-		// Denormalised translation content from the JSONB property.
-		// TEXT (no length cap) so long-form translatable bodies fit.
-		$table->addColumn(
-			'value',
-			Types::TEXT,
-			[
-				'notnull' => false,
-			]
-		);
-
-		// Workflow state. Default 'draft' on first projection;
-		// human/automation paths can promote to machine_translated /
-		// human_reviewed / approved via TranslationStatusService.
-		$table->addColumn(
-			'status',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 32,
-				'default' => 'draft',
-			]
-		);
-		$table->addColumn(
-			'translator',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'updated',
-			Types::DATETIME,
-			[
-				'notnull' => true,
-			]
-		);
-
-		// One row per (object, property, language) — UPSERT key.
-		$table->addUniqueIndex(['object_uuid', 'property', 'language'], 'idx_translations_slot');
-		// Per-language full-corpus search.
-		$table->addIndex(['language'], 'idx_translations_language');
-		// Status filters.
-		$table->addIndex(['status'], 'idx_translations_status');
-		// Per-object completeness queries.
-		$table->addIndex(['object_uuid'], 'idx_translations_object');
 
 		return $schema;
 	}//end changeSchema()

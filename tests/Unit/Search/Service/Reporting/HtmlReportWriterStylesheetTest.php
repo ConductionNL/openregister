@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
 final class HtmlReportWriterStylesheetTest extends TestCase {
 
 	public function testTheInlineStylesheetIsUnchanged(): void {

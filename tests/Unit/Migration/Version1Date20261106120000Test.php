@@ -14,16 +14,16 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rename of the reserved row_number column, and the fresh schema that no longer holds it.
  *
  * The rename itself ran on real MariaDB and PostgreSQL; these cases pin when it fires and what it sends.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915050000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261106120000::class)]
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260915050000::class)]
 class Version1Date20261106120000Test extends TestCase {
 	use SchemaTableMockTrait;
 

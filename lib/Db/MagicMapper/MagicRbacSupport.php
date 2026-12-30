@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -39,12 +39,12 @@ final readonly class MagicRbacSupport {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ConditionMatcher   $conditionMatcher Shared PHP-side match evaluator (the SQL emitter stays in the handler).
+	 * @param ConditionMatcherInterface $conditionMatcher Shared PHP-side match evaluator (the SQL emitter stays in the handler).
 	 * @param ContainerInterface $container        Container for service injection.
 	 * @param LoggerInterface    $logger           Logger for debugging.
 	 */
 	public function __construct(
-		public ConditionMatcher $conditionMatcher,
+		public ConditionMatcherInterface $conditionMatcher,
 		public ContainerInterface $container,
 		public LoggerInterface $logger,
 	) {

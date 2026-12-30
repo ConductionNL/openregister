@@ -59,9 +59,26 @@ class TermRuleMatcher {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	public function match(PolicyIndex $index, TermDetection $detection): ?PolicyMatch {
-		$folded = $this->folder->fold(value: $detection->text);
+	public function match(PolicyIndex $index, TermDetection $detection): PolicyMatch|null {
+		$matched = $this->matchedRules(index: $index, detection: $detection);
+		if ($matched === []) {
+			return null;
+		}
 
+		// Always rules are collected first, each list in uuid order: the first is the winner.
+		return new PolicyMatch(rule: $matched[0], matched: $matched);
+	}//end match()
+
+	/**
+	 * Every rule that matches the detection: the always list first, then the never list.
+	 *
+	 * @param PolicyIndex   $index     The rules in force.
+	 * @param TermDetection $detection The detection.
+	 *
+	 * @return array<int, TermRule>
+	 */
+	private function matchedRules(PolicyIndex $index, TermDetection $detection): array {
+		$folded  = $this->folder->fold(value: $detection->text);
 		$matched = [];
 		foreach ([TermRule::LIST_ALWAYS, TermRule::LIST_NEVER] as $list) {
 			foreach ($index->rules(list: $list, requestRef: $detection->requestRef) as $rule) {
@@ -73,13 +90,8 @@ class TermRuleMatcher {
 			}
 		}
 
-		if ($matched === []) {
-			return null;
-		}
-
-		// Always rules are collected first, each list in uuid order: the first is the winner.
-		return new PolicyMatch(rule: $matched[0], matched: $matched);
-	}//end match()
+		return $matched;
+	}//end matchedRules()
 
 	/**
 	 * Every occurrence in a text of an always term of type exact or normalized,

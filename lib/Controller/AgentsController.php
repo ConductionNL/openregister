@@ -245,20 +245,31 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 				return $missing;
 			}
 
-			$agent = $this->agentMapper->createFromArray($data);
-			$this->logger->info(
-				message: '[AgentsController] Agent created successfully',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $agent->getId(),
-					'organisation' => $agent->getOrganisation(), 'isPrivate' => $agent->getIsPrivate()]
-			);
-
-			return new JSONResponse(data: $agent, statusCode: Http::STATUS_CREATED);
+			return $this->created(data: $data);
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()];
 			$this->logFailure(message: 'Failed to create agent', context: $context);
 			return $this->writeFailed(error: $e, noun: 'Agent', verb: 'create');
 		}
 	}//end create()
+
+	/**
+	 * Create the agent and answer 201 with it.
+	 *
+	 * @param array<string, mixed> $data The new agent's fields.
+	 *
+	 * @return JSONResponse
+	 */
+	private function created(array $data): JSONResponse {
+		$agent = $this->agentMapper->createFromArray($data);
+		$this->logger->info(
+			message: '[AgentsController] Agent created successfully',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $agent->getId(),
+				'organisation' => $agent->getOrganisation(), 'isPrivate' => $agent->getIsPrivate()]
+		);
+
+		return new JSONResponse(data: $agent, statusCode: Http::STATUS_CREATED);
+	}//end created()
 
 	/**
 	 * The data for a new agent: the request parameters, with the active

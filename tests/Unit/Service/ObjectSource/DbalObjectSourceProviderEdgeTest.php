@@ -56,7 +56,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWriteException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException::class)]
-#[UsesClass(\OCA\OpenRegister\Support\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalIdShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

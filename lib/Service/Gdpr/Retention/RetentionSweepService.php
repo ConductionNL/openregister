@@ -7,9 +7,9 @@
  * case (`retentionWindow` / `retainUntil` stamps). On each pass it walks the
  * data-subject-request cases, identifies those whose `retainUntil` has passed,
  * scrubs the case's evidence PII by reusing
- * {@see DataSubjectRequestService::erase(mode=pseudonymise)} (never a hand-rolled
+ * {@see DataSubjectRequestServiceInterface::erase(mode=pseudonymise)} (never a hand-rolled
  * scrub, ADR-011), and hard-deletes the case dossier through
- * {@see CaseObjectAccessor} — every destructive action audited.
+ * {@see CaseObjectAccessorInterface} — every destructive action audited.
  *
  * The sweep is legal-hold aware: it consults
  * {@see RetentionService::hasActiveLegalHold} and
@@ -42,8 +42,8 @@ namespace OCA\OpenRegister\Service\Gdpr\Retention;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessor;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
+use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use Psr\Log\LoggerInterface;
@@ -301,7 +301,7 @@ class RetentionSweepService implements RetentionSweepInterface {
 	private function scrubEvidence(string $uuid, string $subjectId): void {
 		try {
 			$this->sources->dsrService->erase(
-				request: new ErasureRequest(subjectId: $subjectId, eraseMode: DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE)
+				request: new ErasureRequest(subjectId: $subjectId, eraseMode: DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE)
 			);
 		} catch (Throwable $e) {
 			$this->logger->error(

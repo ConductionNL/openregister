@@ -348,7 +348,7 @@ class SearchTrail extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
 	public function __construct() {
-		foreach (SearchTrailFieldTypes::TYPES as $fieldName => $type) {
+		foreach (SearchTrailFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -467,17 +467,23 @@ class SearchTrail extends Entity implements JsonSerializable {
 			return $this->uuid;
 		}
 
-		// Fallback to search term if available.
+		return $this->fallbackLabel();
+	}//end __toString()
+
+	/**
+	 * The label of a trail without a UUID: its search term, else its id, else a plain name.
+	 *
+	 * @return string The label.
+	 */
+	private function fallbackLabel(): string {
 		if ($this->searchTerm !== null && $this->searchTerm !== '') {
 			return 'Search: ' . $this->searchTerm;
 		}
 
-		// Fallback to ID if available.
 		if ($this->id !== null) {
 			return 'SearchTrail #' . $this->id;
 		}
 
-		// Final fallback.
 		return 'Search Trail';
-	}//end __toString()
+	}//end fallbackLabel()
 }//end class
