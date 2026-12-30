@@ -35,6 +35,14 @@ namespace OCA\OpenRegister\Service\ExampleSet;
  * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-entry-may-name-its-type
  */
 class ExampleSetConfigShape {
+
+	/**
+	 * How a refusal names an integer or boolean entry.
+	 *
+	 * @var array<string, string>
+	 */
+	private const VALUE_NOUN = ['int' => 'an integer', 'bool' => 'a boolean'];
+
 	/**
 	 * Constructor.
 	 *
@@ -219,22 +227,47 @@ class ExampleSetConfigShape {
 	 * @throws ExampleSetException When the value does not fit the type.
 	 */
 	private function refuseValueOfType(int $index, array $entry, string $type): void {
-		if ($this->generates(entry: $entry) === true) {
-			if ($type === 'bool') {
-				throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is a boolean; a set generates only text.');
-			}
-
-			return;
-		}
-
-		if ($type === 'int' && $this->integerValue(entry: $entry) === false) {
-			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is an integer; its value is not.');
-		}
-
-		if ($type === 'bool' && in_array(($entry['value'] ?? null), [true, false, 'true', 'false', '1', '0'], true) === false) {
-			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is a boolean; its value is not.');
+		$problem = $this->valueProblem(entry: $entry, type: $type);
+		if ($problem !== '') {
+			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is '.$problem.'.');
 		}
 	}//end refuseValueOfType()
+
+	/**
+	 * What is wrong with an entry's value for its type, or an empty string when nothing is.
+	 *
+	 * A generated value is text, so only a boolean entry refuses it. A declared
+	 * integer or boolean must hold a value of its type; a string takes anything.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param string               $type  The entry's type.
+	 *
+	 * @return string The problem, read after "is", or an empty string.
+	 */
+	private function valueProblem(array $entry, string $type): string {
+		$generated = $this->generates(entry: $entry);
+		if ($generated === true && $type === 'bool') {
+			return 'a boolean; a set generates only text';
+		}
+
+		$fits = ['int' => $this->integerValue(entry: $entry), 'bool' => $this->booleanValue(entry: $entry)];
+		if ($generated === true || ($fits[$type] ?? true) === true) {
+			return '';
+		}
+
+		return self::VALUE_NOUN[$type].'; its value is not';
+	}//end valueProblem()
+
+	/**
+	 * Whether the entry's value is a boolean, written as one or as text.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return bool True when the value is a boolean.
+	 */
+	private function booleanValue(array $entry): bool {
+		return in_array(($entry['value'] ?? null), [true, false, 'true', 'false', '1', '0'], true);
+	}//end booleanValue()
 
 	/**
 	 * The type of a listed Nextcloud app config key the entry names, when this is the set's own file; else null.
