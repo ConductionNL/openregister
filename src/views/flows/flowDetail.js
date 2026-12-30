@@ -296,14 +296,22 @@ export function runStepTime(run) {
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
  */
 export function runDuration(run) {
-	if (RUN_TERMINAL_STATUSES.includes(run?.status)) {
-		const started = Date.parse(run?.created ?? '')
-		const ended = Date.parse(run?.updated ?? '')
-		if (Number.isFinite(started) && Number.isFinite(ended) && ended >= started) {
-			return ended - started
-		}
+	return wallClock(run) ?? runStepTime(run)
+}
+
+/**
+ * A finished run's time from start to end.
+ *
+ * @param {object} run The run record.
+ * @return {number|null} Milliseconds, or null for a run still going or without both times.
+ */
+function wallClock(run) {
+	if (!RUN_TERMINAL_STATUSES.includes(run?.status)) {
+		return null
 	}
-	return runStepTime(run)
+	// NaN when either time is missing, which fails the comparison below.
+	const elapsed = Date.parse(run.updated) - Date.parse(run.created)
+	return elapsed >= 0 ? elapsed : null
 }
 
 /**
@@ -349,8 +357,7 @@ function outcomeRows(counts) {
  */
 export function runWriteOutcomes(run) {
 	const summary = run?.summary
-	const steps =
-		summary?.steps && typeof summary.steps === 'object' ? summary.steps : {}
+	const steps = Object(summary?.steps ?? {})
 	if (!summary?.outcomes || Object.keys(steps).length === 0) {
 		return null
 	}
@@ -747,13 +754,24 @@ export function splitReads(groups) {
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
 export function placeLabel(object, names = {}) {
-	const register = object?.register
-	const schema = object?.schema
-	if (!register && !schema) {
+	return [
+		nameOf(names.registers, object?.register),
+		nameOf(names.schemas, object?.schema),
+	]
+		.filter(Boolean)
+		.join(' › ')
+}
+
+/**
+ * The name an id maps to, or the id itself.
+ *
+ * @param {Object<string, string>|undefined} names Id to name.
+ * @param {string|number|null|undefined} id The id.
+ * @return {string} The name, the id, or "" without an id.
+ */
+function nameOf(names, id) {
+	if (id === undefined || id === null || id === '') {
 		return ''
 	}
-	const registerName =
-		names.registers?.[String(register)] || String(register ?? '')
-	const schemaName = names.schemas?.[String(schema)] || String(schema ?? '')
-	return [registerName, schemaName].filter(Boolean).join(' › ')
+	return names?.[String(id)] || String(id)
 }
