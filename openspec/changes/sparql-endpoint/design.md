@@ -198,7 +198,7 @@ One request is one database transaction. Every operation is applied in order; th
 
 Refused queries are logged with principal, duration, dataset and reason; the query text only at debug level.
 
-The pattern cap and the timeout were measured before they were frozen (task C.4, 28 Dec 2026). `tests/perf/plan-join-timing.php` seeds 1,000,000 objects, half of them in another tenant. It then times chains of 1 to 32 scans joined on an indexed relation column, as one user, through `PlanExecutor`, with the first 100 rows asked for. Ten runs each:
+The pattern cap and the timeout were measured before they were frozen (task C.4, 28 Dec 2026). `tests/perf/plan-join-timing.php` seeds 1,000,000 objects, half of them in another tenant. It then times chains of 1 to 32 scans joined on an indexed relation column, as one user, through `PlanExecutor`, with the first 100 rows asked for. Ten runs each; with ten runs the p95 column is the slowest run:
 
 | Scans in the chain | MariaDB 10.11 p95 | PostgreSQL 16 p95 |
 |---|---|---|
@@ -210,7 +210,7 @@ The pattern cap and the timeout were measured before they were frozen (task C.4,
 | 32 | 20 ms | 620 ms |
 | 3-scan lookup of one object | 1 ms | 1 ms |
 
-MariaDB does not degrade past six patterns. PostgreSQL takes longer from about ten scans on, which is query planning: past its join collapse limits the planner falls back to its genetic search. Even at 32 scans the chain stays under one second, a tenth of the timeout. So the defaults stay as written: 32 triple patterns and a 10 s timeout. The `?s ?p ?o` unpivot is not in this measurement yet, because the unpivot scan (task X4) had not merged.
+MariaDB does not degrade past six patterns. PostgreSQL takes longer from about ten scans on, which is query planning: past its join collapse limits the planner falls back to its genetic search. Even at 32 scans the chain stays under one second, a tenth of the timeout. So the defaults stay as written: 32 triple patterns and a 10 s timeout. These figures cover the first page of a chain; a deep page or a COUNT over a long chain was not timed. The `?s ?p ?o` unpivot is not in this measurement yet, because the unpivot scan (task X4) had not merged.
 
 ## 8. What `shacl-validation` gets from this engine (decision 12)
 

@@ -12,6 +12,7 @@
  * Usage:
  *   php tests/perf/plan-join-timing.php --dsn='pgsql:host=127.0.0.1;port=5433;dbname=plan;user=postgres'
  *   php tests/perf/plan-join-timing.php --dsn='mysql:host=127.0.0.1;port=3307;dbname=plan;user=root'
+ * The mysql: seed uses MariaDB's sequence engine (seq_0_to_N), so it runs on MariaDB, not on plain MySQL.
  * Options: --objects=1000000 --runs=20 --patterns=1,2,4,6,8,12,16,24,32 --no-seed
  *
  * Point it at a throwaway database: it drops and recreates the table plan_object.
