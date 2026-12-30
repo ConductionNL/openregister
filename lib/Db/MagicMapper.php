@@ -14775,7 +14775,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 */
 	private function searchObjectsGloballyBySearch(array $request): array {
-		$tables = $this->globallyReadableTables();
+		$tables = $this->globallyReadableTables(query: $request['search']);
 		if (empty($tables['pairs']) === true) {
 			return [
 				'results' => [],
@@ -14852,12 +14852,18 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * A pair whose register or schema cannot be loaded is skipped. The
 	 * registers and schemas are loaded with one query each first.
 	 *
+	 * Tables without a single row are left out before anything is loaded when
+	 * the query is a plain text search (see pairsWithRows()), so their
+	 * registers and schemas are neither loaded nor listed in the response.
+	 *
+	 * @param array $query The search query, which decides whether empty tables may be left out.
+	 *
 	 * @return array{pairs: list<array{register: Register, schema: Schema}>, registers: array, schemas: array}
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
-	private function globallyReadableTables(): array {
-		$idPairs = $this->getAllRegisterSchemaPairs();
+	private function globallyReadableTables(array $query=[]): array {
+		$idPairs = $this->idPairsWithRows(query: $query, idPairs: $this->getAllRegisterSchemaPairs());
 		$gate    = $this->purposeBoundTables();
 		$found   = ['pairs' => [], 'registers' => [], 'schemas' => []];
 
@@ -14877,6 +14883,50 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $found;
 	}//end globallyReadableTables()
+
+	/**
+	 * The id pairs of a plain text search whose tables hold at least one row.
+	 *
+	 * The id pairs come from the list of magic tables, so each names a table
+	 * that exists. One `LIMIT 1` probe per table, all in one statement, says
+	 * which hold rows; the others are left out before their registers and
+	 * schemas are loaded. Queries with any key outside ROW_PROBE_SAFE_KEYS keep
+	 * every pair, so a per-schema refusal still fires. A failed probe keeps
+	 * every pair.
+	 *
+	 * @param array                                      $query   The search query.
+	 * @param array<array{registerId: int, schemaId: int}> $idPairs The register/schema id pairs.
+	 *
+	 * @return array<array{registerId: int, schemaId: int}> The id pairs to load, in their order.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function idPairsWithRows(array $query, array $idPairs): array {
+		if (count($idPairs) < 2 || array_diff(array_map('strval', array_keys($query)), self::ROW_PROBE_SAFE_KEYS) !== []) {
+			return $idPairs;
+		}
+
+		$tables = [];
+		foreach ($idPairs as $index => $idPair) {
+			$table = self::TABLE_PREFIX . $idPair['registerId'] . '_' . $idPair['schemaId'];
+			// A table named by a hash (ids too long for the name) is not probed and keeps its pair.
+			if (strlen($table) <= self::MAX_TABLE_NAME_LENGTH) {
+				$tables[$index] = $table;
+			}
+		}
+
+		if (count($tables) < 2) {
+			return $idPairs;
+		}
+
+		$holding = $this->tablesHoldingRowsOrNone(tables: $tables);
+		if ($holding === null) {
+			return $idPairs;
+		}
+
+		$empty = array_filter($tables, static fn (string $table): bool => isset($holding[$table]) === false);
+		return array_values(array_diff_key($idPairs, $empty));
+	}//end idPairsWithRows()
 
 	/**
 	 * Load one register+schema pair, or null when it cannot be loaded or the purpose gate refuses it.
