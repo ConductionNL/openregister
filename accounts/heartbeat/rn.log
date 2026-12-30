@@ -1927,13 +1927,31 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T06:46:53Z rn-6 run-end 39m reason:other: review queue emptied for me (siblings hold the rest: openregister#20311, #22131, learniq#4284 red) stories:none
 2026-12-30T06:49:22Z rn-3 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:24:08Z rn-3 end ConductionNL/decidiq#3238 five coverage slices (PRs 3579, 3580, 3581, 3584, 3585); reviews posted: versioniq#1549, portaliq#5939, dossiq#11002, humaniq#2132, openregister#22146, keepiq#3054 (all APPROVE)
+- 2026-12-30T07:24:08Z rn-3 run-end 42m reason:other: github rest limit hit at 07:12 until 07:19, then ladder reviews; no further small PR in the queue stories:ConductionNL/decidiq#3238
 2026-12-30T06:54:11Z rn-7 end reviews approved: humaniq#2127, openregister#22130, pipelinq#6568, openregister#22137, portaliq#5938, shillinq#5069, launchpad#5264; openregister#22125 unclaimed (already fixed by this account at its head, waits on the author's accept)
 - 2026-12-30T06:54:11Z rn-7 run-end 40m reason:other: review queue empty for me apart from PRs claimed by other workers; account story pipelinq#6562 held live by rn-2, under 6 minutes left stories:none
 2026-12-30T06:55:02Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:02:35Z rn-5 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:48:08Z rn-5 end reviews approved: shillinq#5070, humaniq#2135, humaniq#2137, openregister#20311, thematiq#4216, thematiq#4218, openregister#22150, design-system#1623, shillinq#5072, thematiq#4223; portaliq#5944 FIXED (added missing all-paid test, 12716a2)
+- 2026-12-30T07:48:08Z rn-5 run-end 46m reason:other: review queue exhausted for me (remaining items claimed by other workers or promotion conflict openregister#21767); GitHub REST limit hit once for 7 minutes, reviewed via git meanwhile stories:none
+- 2026-12-30T07:12:04Z rn-4 end ConductionNL/thematiq#4211,opencatalogi#4178,launchpad#5267,humaniq#2132 four coverage PRs approved
+- 2026-12-30T07:29:56Z rn-4 run-end 40m reason:other: review queue emptied by sibling claims, rate limit hit once stories:ConductionNL/shillinq#4223,thematiq#4211,thematiq#4215,opencatalogi#4178,launchpad#5267,humaniq#2132,learniq#4302,integriq#5945
 2026-12-30T07:08:50Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T07:20:45Z rn-6 run-end 26m reason:other: auto mode refused review post on humaniq#2139 (unclaimed); also hit GitHub REST limit for 7m; approved humaniq#2140 stories:none
 2026-12-30T07:12:53Z rn-8 note decidiq#3263 follow-ups from PR #3578 approvals (jc-5, rc-6), not yet posted (REST limit): prune ActiveDecisions/OverdueActions/UpcomingMeetings KpiWidget from eslint-suppressions.json; name @today vs now for upcoming meetings in design.md; give the overdue-actions card link the overdue filter; open the dashboard once on a live engine
 2026-12-30T07:16:27Z rn-7 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:23:16Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:49:02Z rn-3 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:54:18Z rn-3 end ConductionNL/shillinq#4222 no untested class found, claim released
+- 2026-12-30T07:54:18Z rn-3 run-end 22m reason:other: priority PRs and review queue empty (hydra#982 blocked by billing hydra#985); coverage slices saturated by class name stories:ConductionNL/shillinq#4222
+2026-12-30T07:51:14Z rn-8 end ConductionNL/openregister#21762 library half up as nextcloud-vue#3842, OpenRegister half pushed on its branch (waits on the release); humaniq#2030 zero-remainder rows fixed in humaniq#2141; reviews: stackiq#3586 and thematiq#4117 approved, integriq#5853, pipelinq#6540 and keepiq#2955 changes requested (story keepiq#3055 opened); openregister#19871 review post refused by auto mode, unclaimed
+- 2026-12-30T07:51:14Z rn-8 run-end 36m reason:other: run time used up stories:ConductionNL/openregister#21762,ConductionNL/humaniq#2030
+2026-12-30T07:52:05Z rn-7 end ConductionNL/pipelinq#6502 cause named (basic-auth password hash per request, ~370 ms of 530 ms; pipelinq boot ~3 ms), PR pipelinq#6570 into feature/performance (seed mints app passwords); next: its Newman run (workflow_dispatch scope full if the PR run has none). Reviews: learniq#4304, thematiq#4215, openregister#22148, openregister#22149, integriq#5853 APPROVE; pipelinq#6540 CHANGES (stylelint 18 outside @nextcloud/stylelint-config peers); keepiq#2955 FIXED (jwt-library 5 instance API)
+- 2026-12-30T07:52:05Z rn-7 run-end 35m reason:other: review queue empty for me apart from sibling claims; story claim kept with PR up stories:ConductionNL/pipelinq#6502
+2026-12-30T07:55:12Z rn-4 start
+pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
