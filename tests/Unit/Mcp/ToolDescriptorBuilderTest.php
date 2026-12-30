@@ -17,12 +17,12 @@ use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Mcp\MethodScanRun;
 use OCA\OpenRegister\Mcp\ToolDescriptorBuilder;
 use OCA\OpenRegister\Mcp\ToolScanSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Mcp\ToolDescriptorBuilder
  *
  * @uses \OCA\OpenRegister\Mcp\Attribute\McpTool
  * @uses \OCA\OpenRegister\Mcp\MethodScanRun
@@ -31,6 +31,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Mcp\ToolDocblock
  * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\ToolDescriptorBuilder::class)]
 final class ToolDescriptorBuilderTest extends TestCase {
 
 	/**

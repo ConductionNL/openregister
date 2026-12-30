@@ -21,16 +21,17 @@ use OCA\OpenRegister\Notifications\Controller\Support\ObjectNote;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Notifications\Controller\Support\NoteSourceLinking
  * @uses   \OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices
  * @uses   \OCA\OpenRegister\Notifications\Controller\Support\ObjectNote
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteSource
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteSourceLinking::class)]
 final class NoteSourceLinkingUnitTest extends TestCase {
 
 	/** @var NoteServiceInterface&MockObject */
