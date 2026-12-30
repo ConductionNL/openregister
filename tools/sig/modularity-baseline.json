@@ -214,6 +214,8 @@
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
+  "lib/Event/ObjectEnteredGeoFenceEvent.php",
+  "lib/Event/ObjectExitedGeoFenceEvent.php",
   "lib/Event/ObjectLeavingEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
@@ -1230,12 +1232,12 @@
   "Configuration": 96,
   "Core": 3464,
   "Files": 70,
-  "Integrations": 981,
-  "Kernel": 13299,
+  "Integrations": 970,
+  "Kernel": 13376,
   "Notifications": 279,
   "Platform": 213,
   "Processes": 548,
-  "Search": 194
+  "Search": 198
  },
  "kernel_files": [
   "lib/AppHost/Observability/MetricSample.php",
@@ -1451,6 +1453,8 @@
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
+  "lib/Event/ObjectEnteredGeoFenceEvent.php",
+  "lib/Event/ObjectExitedGeoFenceEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
   "lib/Event/ObjectNoteChangedEvent.php",
@@ -2094,7 +2098,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16376,
- "total_loc": 626982,
+ "kernel_loc": 16453,
+ "total_loc": 628194,
  "violation_degree": 0.0025
 }
