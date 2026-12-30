@@ -26,14 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ConversationChange;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The failure and denial texts of a change to a conversation.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ConversationChange
- * @uses   \OCA\OpenRegister\Controller\Support\ConversationFailure
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConversationChange::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationFailure::class)]
 class ConversationChangeTest extends TestCase {
 	public function testTheFailureCarriesUuidAndError(): void {
 		$failure = (new ConversationChange('c-1', 'archive', 'Failed to archive conversation'))->failure();

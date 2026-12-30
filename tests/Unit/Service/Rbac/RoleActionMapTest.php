@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\RoleActionMap;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Role name => actions, from either definition shape.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\RoleActionMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
 class RoleActionMapTest extends TestCase {
 
 	/**

@@ -134,17 +134,29 @@ final class TransitionInputPaths {
 				continue;
 			}
 
-			$stored = $objectData[$key] ?? [];
-			if (is_array($stored) === false) {
-				$stored = [];
-			}
-
 			$children = $this->childPaths(paths: array_keys($declared), parent: $key);
-			$objectData[$key] = $this->merge(objectData: $stored, accepted: $value, declared: $children);
+			$objectData[$key] = $this->merge(objectData: self::storedArray(data: $objectData, key: $key), accepted: $value, declared: $children);
 		}
 
 		return $objectData;
 	}//end merge()
+
+	/**
+	 * The stored value under a key when it is an array, else an empty array.
+	 *
+	 * @param array<string, mixed> $data The stored payload at this level.
+	 * @param string               $key  The key to read.
+	 *
+	 * @return array<string, mixed> The stored array.
+	 */
+	private static function storedArray(array $data, string $key): array {
+		$stored = ($data[$key] ?? []);
+		if (is_array($stored) === true) {
+			return $stored;
+		}
+
+		return [];
+	}//end storedArray()
 
 	/**
 	 * The undeclared paths of one payload level.
@@ -158,24 +170,34 @@ final class TransitionInputPaths {
 		$paths = array_map('strval', $paths);
 		$unknown = [];
 		foreach ($data as $key => $value) {
-			$key = (string)$key;
-			if (in_array($key, $paths, true) === true) {
-				continue;
-			}
-
-			$children = $this->childPaths(paths: $paths, parent: $key);
-			if (self::isLeaf(children: $children, value: $value) === true) {
-				$unknown[] = $key;
-				continue;
-			}
-
-			foreach ($this->undeclaredUnder(paths: array_keys($children), data: $value) as $below) {
-				$unknown[] = $key.'.'.$below;
+			if (in_array((string)$key, $paths, true) === false) {
+				$unknown = array_merge($unknown, $this->undeclaredAt(paths: $paths, entry: [(string)$key => $value]));
 			}
 		}
 
 		return $unknown;
 	}//end undeclaredUnder()
+
+	/**
+	 * The undeclared paths of one payload entry whose key is not itself declared: the key for a leaf, else the dotted paths below it.
+	 *
+	 * @param array<int, string> $paths The declared paths, relative to this level.
+	 * @param array<string, mixed> $entry One payload key and its value.
+	 *
+	 * @return array<int, string> The undeclared paths, dotted from this level.
+	 */
+	private function undeclaredAt(array $paths, array $entry): array {
+		$key      = (string)array_key_first($entry);
+		$children = $this->childPaths(paths: $paths, parent: $key);
+		if (self::isLeaf(children: $children, value: $entry[$key]) === true) {
+			return [$key];
+		}
+
+		return array_map(
+			static fn (string $below): string => $key.'.'.$below,
+			$this->undeclaredUnder(paths: array_keys($children), data: $entry[$key])
+		);
+	}//end undeclaredAt()
 
 	/**
 	 * Whether an undeclared key is reported whole: nothing is declared below it, or its value is no map to walk.
