@@ -91,7 +91,13 @@ class ReportSectionQuery {
 			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
 		}
 
-		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+		$filter = $rows->databaseFilter(period: $period, dateField: $source->dateField);
+		if ($rows->readsRelations() === true) {
+			$read = ['rows' => $rows, 'filter' => $filter, 'period' => $period];
+			return ['groups' => $this->relationFilteredGroups(source: $source->inPeriod(period: $period), section: $section, read: $read)];
+		}
+
 		$source = $source->inPeriod(period: $period);
 		if (($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR) {
 			return $this->objectSection(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
@@ -99,6 +105,40 @@ class ReportSectionQuery {
 
 		return $this->periodData(source: $source, section: $section, filter: $filter, sets: $sets);
 	}//end data()
+
+	/**
+	 * A section whose filter or date reads a relation path: grouped by a relation path, through the relation reader.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array{rows: ReportRelationRowFilter, filter: array<string, mixed>, period: ReportPeriod} $read The relation filter,
+	 *                                      the database filter and the period.
+	 *
+	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @throws InvalidArgumentException When the section is not grouped by a relation path, or no relation reader is wired.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function relationFilteredGroups(ReportSectionSource $source, array $section, array $read): array {
+		$groupBy = $section['groupBy'] ?? null;
+		$type = (string)($section['type'] ?? 'grouped');
+		if ($type !== 'grouped' || is_string($groupBy) === false || ReportRelationGroups::groupsBy(groupBy: $groupBy) === false
+			|| isset($section['columnBy']) === true
+		) {
+			throw new InvalidArgumentException(
+				'A filter or dateField through a relation path is supported in a grouped section whose groupBy is a relation path, without columnBy'
+			);
+		}
+
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
+		$call = ['section' => $section, 'filter' => $read['filter'], 'rows' => $read['rows'], 'period' => $read['period']];
+		$groups = $related->groups()->groups(source: $source, call: $call);
+
+		return (new ReportSectionRows())->shaped(groups: $groups, section: $section);
+	}//end relationFilteredGroups()
 
 	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
@@ -151,7 +191,7 @@ class ReportSectionQuery {
 			return (new ReportSectionRows())->pivot(request: $request + ['run' => $this->run(...)]);
 		}
 
-		$related = ($this->related ?? new ReportRelatedReaders());
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$pivot = $related->groups()->pivot(source: $request['source'], call: ['section' => $section, 'filter' => $request['filter']]);
 
 		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];

@@ -104,7 +104,9 @@ class ReportRelationGroups {
 		$field = self::metricField(metric: $metric, section: (array)$call['section']);
 		$path = (string)$call['section']['groupBy'];
 		$values = [];
-		foreach ($this->filledRows(source: $source, read: ['paths' => [$path], 'field' => $field, 'filter' => $call['filter']]) as $row) {
+		$read = ['paths' => [$path], 'field' => $field, 'filter' => $call['filter']] + self::relationFilter(call: $call);
+		$rows = $this->filledRows(source: $source, read: $read);
+		foreach ($rows as $row) {
 			$key = self::groupKey(value: ($row[$path] ?? null));
 			$values[$key] = array_merge(($values[$key] ?? []), self::valueOf(row: $row, field: $field));
 		}
@@ -299,18 +301,44 @@ class ReportRelationGroups {
 	 * The section's objects with the relation path filled in.
 	 *
 	 * @param ReportSectionSource                                              $source Where the section counts.
-	 * @param array{paths: list<string>, field: ?string, filter: array<string, mixed>} $read The grouped fields, the
-	 *                                                                                       metric's own field and the filter.
+	 * @param array<string, mixed> $read The grouped fields (`paths`), the metric's own `field` and the `filter`; with
+	 *                                   `rows` (ReportRelationRowFilter) and `period`, the rows are also filtered and
+	 *                                   dated through their relation paths.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
 	private function filledRows(ReportSectionSource $source, array $read): array {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-		$fields = $this->paths->sourceFields(fields: array_values(array_filter([...$read['paths'], $read['field']], 'is_string')));
-		$rows = iterator_to_array($this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $fields), false);
+		$filterPaths = [];
+		if (isset($read['rows']) === true) {
+			$filterPaths = $read['rows']->readPaths();
+		}
 
-		return $this->paths->fill(source: (new ReportRelationSource(register: $register, schema: $schema))->reading(fields: $read['paths']), rows: $rows);
+		$paths = array_values(array_unique([...$read['paths'], ...$filterPaths]));
+		$fields = $this->paths->sourceFields(fields: array_values(array_filter([...$paths, $read['field']], 'is_string')));
+		$rows = iterator_to_array($this->reader->rows(register: $register, schema: $schema, filter: $read['filter'], fields: $fields), false);
+		$filled = $this->paths->fill(source: (new ReportRelationSource(register: $register, schema: $schema))->reading(fields: $paths), rows: $rows);
+		if (isset($read['rows'], $read['period']) === false) {
+			return $filled;
+		}
+
+		return $read['rows']->kept(rows: $filled, period: $read['period']);
 	}//end filledRows()
+
+	/**
+	 * The relation-path filter and period of a call, when the section filters or dates through a relation.
+	 *
+	 * @param array<string, mixed> $call The section call.
+	 *
+	 * @return array{rows?: ReportRelationRowFilter, period?: ReportPeriod}
+	 */
+	private static function relationFilter(array $call): array {
+		if (($call['rows'] ?? null) instanceof ReportRelationRowFilter && ($call['period'] ?? null) instanceof ReportPeriod) {
+			return ['rows' => $call['rows'], 'period' => $call['period']];
+		}
+
+		return [];
+	}//end relationFilter()
 
 	/**
 	 * The values as `[{key, value}]`, keys sorted, `unknown` last.

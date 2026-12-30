@@ -1,0 +1,12 @@
+{
+    "change": "report-relation-path-filters",
+    "tracking_issue": 22142,
+    "feature_branch": "feature/22142/report-relation-path-filters",
+    "tasks": [
+        {"id": 1, "title": "OpenSpec change", "status": "done"},
+        {"id": 2, "title": "Accept relation paths as filter keys and as dateField, reusing the batched relation read of ReportRelationPaths", "status": "done"},
+        {"id": 3, "title": "Apply them in grouped, series and metric sections, alone and with a relation-path groupBy", "status": "in-progress"},
+        {"id": 4, "title": "Unit tests for every scenario", "status": "in-progress"},
+        {"id": 5, "title": "Update the documentation", "status": "done"}
+    ]
+}
