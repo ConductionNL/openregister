@@ -1504,3 +1504,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T06:00:55Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T06:08:04Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:27:05Z jc-7 end ConductionNL/nextcloud-vue#3838 opened and built (branch feature/3838/rank-order-from-server, PR waits for #3811); reviews: launchpad#5258 approve, nextcloud-vue#3811 re-review approve, shillinq#5066 approve
+- 2026-12-30T06:27:05Z jc-7 run-end 45m reason:other: time used; three reviews and one story built stories:ConductionNL/nextcloud-vue#3838
