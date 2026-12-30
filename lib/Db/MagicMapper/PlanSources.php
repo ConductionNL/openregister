@@ -26,6 +26,7 @@ use Closure;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PairedPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Recursive;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 
 /**
@@ -52,6 +53,13 @@ final class PlanSources {
 	private PlanSetSources $sets;
 
 	/**
+	 * Compiles recursive walks.
+	 *
+	 * @var PlanRecursion
+	 */
+	private PlanRecursion $recursions;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(Scan): ?CompiledScan     $compileScan Compiles one scan to its derived table, or null.
@@ -70,7 +78,8 @@ final class PlanSources {
 			column: $column,
 			dialect: $dialect
 		);
-		$this->sets  = new PlanSetSources(compose: $compose, dialect: $dialect);
+		$this->sets       = new PlanSetSources(compose: $compose, dialect: $dialect);
+		$this->recursions = new PlanRecursion(compose: $compose, dialect: $dialect);
 	}//end __construct()
 
 	/**
@@ -91,6 +100,10 @@ final class PlanSources {
 
 		if ($node instanceof PairedPlan) {
 			return $this->joins->compile(node: $node);
+		}
+
+		if ($node instanceof Recursive) {
+			return $this->recursions->compile(recursive: $node);
 		}
 
 		return $this->sets->compile(node: $node);
