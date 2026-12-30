@@ -287,3 +287,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T16:30:09Z cc-2 end reviews: openregister#22639 FIXED (conflict), APPROVE hermiq#3145 #3146 #3147, humaniq#2168 #2169 #2171 #2172, openregister#20668, shillinq#4933 #5186 #5188, pipelinq#6640
 - 2026-12-30T16:30:09Z cc-2 run-end 42m reason:other: review queue worked, no story built; time used reviewing stories:none
+2026-12-30T16:49:27Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:11:32Z cc-2 end ConductionNL/shillinq#5113 slice PR #5215 (markup rule change marker); reviews: buildiq#2924 FIXED, keepiq#3110, pipelinq#6604, decidiq#3607, shillinq#5141 APPROVE
+- 2026-12-30T17:11:32Z cc-2 run-end 26m reason:other: queue claims contended, slice posted stories:ConductionNL/shillinq#5113
+- 2026-12-30T17:22:37Z cc-2 run-end 34m reason:other: review queue claims lost to sibling workers, more reviews posted (dossiq#11039, thematiq#4278) stories:ConductionNL/shillinq#5113
