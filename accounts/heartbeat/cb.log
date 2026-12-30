@@ -1306,3 +1306,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T03:12:56Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:24:07Z cb-6 run-end 14m reason:other: auto mode refused the FIXED review post on portaliq#5747 (merge of main into its branch pushed as def4349d, review unposted); promotions integriq#5915/filinq#3458/stackiq#3676 have pending or red checks, not approved stories:ConductionNL/portaliq#5747
+2026-12-30T03:19:32Z cb-7 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
