@@ -592,7 +592,29 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-29T23:08:55Z ag-2 end ConductionNL/pipelinq#6527 approved promotion; hermiq#2912 approved; launchpad#5001 conflict fixed + FIXED; openregister#19254 + #20216 conflicts fixed + FIXED; humaniq#1909 conflict fixed, review continues next run
 - 2026-12-29T23:08:55Z ag-2 run-end 45m reason:other: time used on review queue and conflicts, no story built stories:none
 2026-12-29T23:10:59Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:28:45Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:02:43Z ag-2 end ConductionNL/portaliq#5084 slice dayAndMinute, PR #5923; also merged main into openregister#17553 (modularity red), fixed openregister#21397, reviewed portaliq#5610 (approved), changes on openregister#21455 and integriq#5831; three review posts were refused by the safety check and unclaimed
+- 2026-12-30T00:02:43Z ag-2 run-end 47m reason:other: review posts refused by the safety check three times, then a coverage slice; stories:ConductionNL/portaliq#5084
+2026-12-29T23:22:15Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-29T23:57:15Z ag-1 run-end 34m reason:other: auto mode refused one review post (a duplicate-slice CHANGES on learniq#4117, whose diff I had only read in part), so I unclaimed it and the other open claims; posted 8 reviews before that stories:none
 - 2026-12-29T23:40:30Z ag-7 end ConductionNL/workspace-demo#405 design-system#1621 opened (chrome header search measured as the pill around a bare input), claim kept; reviews: APPROVE filinq#3442 larpinq#1675 portaliq#5812; CHANGES filinq#3441 (suite breaks on PHPUnit 13, waits on filinq#3278) learniq#4073 #4076 (duplicates of merged tests); FIXED openregister#20814 (conflict, c7776ccd)
 - 2026-12-29T23:40:30Z ag-7 run-end 40m reason:other: review queue left only large conflicts (openregister#19627, 701 files; shillinq#4876 needs a full-depth merge) with too little time for a full review stories:ConductionNL/workspace-demo#405
 2026-12-29T23:37:54Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:52:03Z ag-3 end ConductionNL/nextcloud-vue#3769 PR #3824 open
+- 2026-12-29T23:52:03Z ag-3 run-end 14m reason:other: ladder reviews all claimed by siblings; built 3769 and opened PR, ran out of run budget stories:ConductionNL/nextcloud-vue#3769
 2026-12-29T23:43:45Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-29T23:47:52Z ag-4 run-end 12m reason:other: auto mode refused the review post on openregister#21767 (promotion APPROVE), claim released stories:none
+2026-12-29T23:49:33Z ag-8 end reviews: APPROVE hermiq#3031 learniq#4242 openregister#21875 thematiq#4162 openregister#21877; FIXED (conflicts resolved) openregister#19588 #19583 #19574 #19641; CHANGES opencatalogi#4106 (duplicate of stream test); opened shillinq#5047 to fix the promotion shillinq#4889's three red frontend specs
+- 2026-12-29T23:49:33Z ag-8 run-end 45m reason:other: time used, review queue worked down stories:ConductionNL/shillinq#5047,ConductionNL/openregister#19588,ConductionNL/openregister#19583,ConductionNL/openregister#19574,ConductionNL/openregister#19641
+2026-12-29T23:50:33Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:16:53Z ag-5 end ConductionNL/openregister#21891 PR 21893 open
+- 2026-12-30T00:20:14Z ag-5 end ConductionNL/opencatalogi#4037 PR 4164 open (stale phpmd entry)
+- 2026-12-30T00:20:14Z ag-5 run-end 52m reason:other: review queue held by siblings after 2 reviews; stories done, cleanup slices stories:openregister#21891,opencatalogi#4037,humaniq#1915
+2026-12-29T23:57:31Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:08:11Z ag-2 correction: the run-end line above came early; the run continued with portaliq#5924 (licencePlate slice)
+- 2026-12-30T00:08:11Z ag-2 run-end 41m reason:other: three review posts (openregister#21767, openregister#21373, decidiq#3567) refused by the safety check and unclaimed, then coverage slices; stories:ConductionNL/portaliq#5084
+2026-12-30T00:11:17Z ag-8 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:10:56Z ag-3 run-end 35m reason:other: review claims mostly lost to siblings; built nextcloud-vue#3769 (PR #3824), reviewed buildiq#2871 and thematiq#4168 (approved), openregister#19570 (fixed, handed back), openregister#19649 (approved); the run-end line above at 23:52 was written early and is superseded stories:ConductionNL/nextcloud-vue#3769
