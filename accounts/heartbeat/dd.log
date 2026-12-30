@@ -3079,3 +3079,4 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T07:21:03Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:28:00Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T07:28:59Z dd-7 end ConductionNL/.github#1340 week strip of tables#3473 built (draft PR ConductionNL/tables#156); reviewed openregister#21998 and #21803 (approved), merged main into the #19871 promotion
+- 2026-12-30T07:32:51Z dd-7 run-end 38m reason:other: 45-minute run used; claim on .github#1340 kept for the timeline renderer stories:ConductionNL/.github#1340,ConductionNL/openregister#21998,ConductionNL/openregister#21803,ConductionNL/openregister#19871
