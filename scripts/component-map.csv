@@ -5379,6 +5379,7 @@ Service/Import/InstanceSecretFilter.php,56,Service,Configuration,Configuration/S
 Service/Import/InstanceSetSerialiser.php,86,Service,Configuration,Configuration/Service/Import/InstanceSetSerialiser.php,0,,Configuration
 Service/AdminRecipientExpander.php,,Service,,,,,Configuration
 Service/Connection/ConnectionHealthReport.php,,Service,,,,,Integrations
+Service/Connection/ConnectionHealthTemplateMail.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportBuilder.php,,Service,,,,,Integrations
 Service/Connection/ConnectionHealthReportWriter.php,,Service,,,,,Integrations
 Service/Connection/ConnectionAttentionRules.php,,Service,,,,,Integrations
