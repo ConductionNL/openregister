@@ -37,6 +37,8 @@ final class ShippedConstraints {
 	 * Every shipped component.
 	 *
 	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function all(): array {
 		return [

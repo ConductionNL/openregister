@@ -846,8 +846,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	private function storeCreated(ExampleSetResolvedObject $declared): array {
 		return $this->objects->store->create(
-			register: $declared->object['register'],
-			schema: $declared->object['schema'],
+			table: new RegisterSchemaRef(register: $declared->object['register'], schema: $declared->object['schema']),
 			data: $declared->resolved['sent'],
 			owner: $declared->resolved['owner']
 		);
@@ -861,7 +860,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return string The organisation's uuid, or ''.
 	 *
-	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
 	 */
 	private function setOrganisation(ExampleSetInstallRun $run): string {
 		return (string) ($run->base['organisations'][$run->set()] ?? '');
@@ -876,7 +875,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return array{id: string, error: string} What the write answered.
 	 *
-	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
 	 */
 	private function forSetOrganisation(ExampleSetInstallRun $run, callable $write): array {
 		$organisation = $this->setOrganisation(run: $run);

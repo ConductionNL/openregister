@@ -304,7 +304,7 @@ class ExampleSetStoreTest extends TestCase {
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('case-1', $store->create(register: 'dossiq', schema: 'case', data: ['title' => 'Zaak'])['id']);
+		$this->assertSame('case-1', $store->create(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), data: ['title' => 'Zaak'])['id']);
 		$this->assertSame('', $store->update(ref: new ObjectRef(register: 'dossiq', schema: 'case', id: 'case-1'), data: ['status' => 'requested']));
 
 		$this->assertSame([['system' => true, 'declared' => false], ['system' => true, 'declared' => true]], $seen);
@@ -369,7 +369,8 @@ class ExampleSetStoreTest extends TestCase {
 		});
 		$store = new ExampleSetStore(container: $container, logger: $this->createMock(LoggerInterface::class));
 
-		$this->assertSame('besluit-1', $store->create(register: 'besluiten', schema: 'decision', data: ['title' => 'Besluit'], owner: 'pieter')['id']);
+		$table = new RegisterSchemaRef(register: 'besluiten', schema: 'decision');
+		$this->assertSame('besluit-1', $store->create(table: $table, data: ['title' => 'Besluit'], owner: 'pieter')['id']);
 		$this->assertSame('', $store->assignOwner(id: 'besluit-1', owner: 'pieter'));
 		$this->assertSame('not found', $store->assignOwner(id: 'gone', owner: 'pieter'));
 		$this->assertSame([true, true], $system);
@@ -410,7 +411,8 @@ class ExampleSetStoreTest extends TestCase {
 		$data  = ['title' => 'Verlichting', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']];
 
 		$this->assertSame([], $store->refusalsFor(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), check: new ObjectCheck(object: $data)));
-		$this->assertSame(['id' => 'draft-1', 'error' => ''], $store->create(register: 'dossiq', schema: 'case', data: $data));
+		$table = new RegisterSchemaRef(register: 'dossiq', schema: 'case');
+		$this->assertSame(['id' => 'draft-1', 'error' => ''], $store->create(table: $table, data: $data));
 		$this->assertSame(['title' => 'Verlichting', '@self' => ['status' => 'draft']], $sent['object']);
 		$this->assertSame('portal:sanne.devries', $sent['owner']);
 	}
@@ -435,13 +437,12 @@ class ExampleSetStoreTest extends TestCase {
 			$refusal = $store->refusalsFor(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), check: new ObjectCheck(object: ['title' => 'T', '@self' => $self]));
 			$this->assertCount(1, $refusal);
 			$this->assertStringContainsString($reason, $refusal[0]);
-			$created = $store->create(register: 'dossiq', schema: 'case', data: ['title' => 'T', '@self' => $self]);
+			$created = $store->create(table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'), data: ['title' => 'T', '@self' => $self]);
 			$this->assertStringContainsString($reason, $created['error']);
 		}
 
 		$both = $store->create(
-			register: 'dossiq',
-			schema: 'case',
+			table: new RegisterSchemaRef(register: 'dossiq', schema: 'case'),
 			data: ['title' => 'T', '@self' => ['status' => 'draft', 'owner' => 'portal:sanne.devries']],
 			owner: 'pieter'
 		);

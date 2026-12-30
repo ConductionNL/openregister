@@ -85,7 +85,7 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 
 		$warnings = [];
 		foreach ($this->flowUuids() as $flowUuid) {
-			array_push($warnings, ...$this->warningsForFlow(flowUuid: $flowUuid, schema: $schema, renames: $renames));
+			array_push($warnings, ...$this->warningsForFlow(flowUuid: $flowUuid, rename: ['schema' => $schema, 'renames' => $renames]));
 		}
 
 		$this->logWarnings(warnings: $warnings, schema: $schema);
@@ -187,13 +187,14 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 	/**
 	 * The warnings for one flow's published graph.
 	 *
-	 * @param string                $flowUuid The flow.
-	 * @param Schema                $schema   The renamed schema.
-	 * @param array<string, string> $renames  Old name to new name.
+	 * @param string                                                  $flowUuid The flow.
+	 * @param array{schema: Schema, renames: array<string, string>} $rename   The renamed schema, and
+	 *        its renames from old name to new name.
 	 *
 	 * @return list<array{flow: string, step: string, field: string, renamedTo: string, message: string}>
 	 */
-	private function warningsForFlow(string $flowUuid, Schema $schema, array $renames): array {
+	private function warningsForFlow(string $flowUuid, array $rename): array {
+		['schema' => $schema, 'renames' => $renames] = $rename;
 		$warnings = [];
 		foreach ($this->publishedNodes(flowUuid: $flowUuid) as $node) {
 			foreach (self::watchedFields(node: $node, schema: $schema) as $field) {

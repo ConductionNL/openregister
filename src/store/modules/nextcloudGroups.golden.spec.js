@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of loadNextcloudGroups on the organisation and application
  * stores: the request, the groups it caches and what it logs, for a good
  * answer, an answer without groups, a refusal, an unreadable body and a
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useApplicationStore } from './application.js'
 import { useOrganisationStore } from './organisation.js'

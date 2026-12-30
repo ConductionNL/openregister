@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the statistics overview: its tables, clear buttons and
  * maintenance sections in each state, and which store action each button runs.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import StatisticsOverview from './StatisticsOverview.vue'

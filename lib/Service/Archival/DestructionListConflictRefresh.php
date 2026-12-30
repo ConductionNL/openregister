@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * reported with no conflicts and `linkConflictsTruncated: true`: the flag
  * that tells a reviewer the list of conflicts is partial, never "none".
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
  */
 class DestructionListConflictRefresh {
 
@@ -73,29 +73,38 @@ class DestructionListConflictRefresh {
 	 *
 	 * @return array{entries: array<int, array<string, mixed>>, checkedAt: string, count: int}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-conflicts-are-current-when-a-reviewer-reads-them
 	 */
 	public function refresh(array $entries): array {
 		$checkedAt = $this->now()->format(DateTimeInterface::ATOM);
-		$uuids     = [];
-		foreach ($entries as $entry) {
-			$uuids[] = (string) ($entry['uuid'] ?? '');
-		}
-
-		$current = $this->current(uuids: $uuids);
-		$count   = 0;
-		$fresh   = [];
+		$current   = $this->current(uuids: array_map(static fn ($entry): string => (string) ($entry['uuid'] ?? ''), $entries));
+		$count     = 0;
+		$fresh     = [];
 		foreach ($entries as $entry) {
 			$found = ($current[(string) ($entry['uuid'] ?? '')] ?? self::partial());
-			$entry['linkConflicts']          = $found['conflicts'];
-			$entry['linkConflictsTruncated'] = $found['truncated'];
+			$entry = $this->withConflicts(entry: $entry, found: $found);
 			$entry['linkConflictsCheckedAt'] = $checkedAt;
-			$count += count($found['conflicts']);
+			$count  += count($found['conflicts']);
 			$fresh[] = $entry;
 		}
 
 		return ['entries' => $fresh, 'checkedAt' => $checkedAt, 'count' => $count];
 	}//end refresh()
+
+	/**
+	 * One entry with its current conflicts and whether they were cut short.
+	 *
+	 * @param array<string, mixed>                                               $entry The entry.
+	 * @param array{conflicts: array<int, array<string, mixed>>, truncated: bool} $found Its record's current conflicts.
+	 *
+	 * @return array<string, mixed> The entry with `linkConflicts` and `linkConflictsTruncated` set.
+	 */
+	private function withConflicts(array $entry, array $found): array {
+		$entry['linkConflicts']          = $found['conflicts'];
+		$entry['linkConflictsTruncated'] = $found['truncated'];
+
+		return $entry;
+	}//end withConflicts()
 
 	/**
 	 * The conflicts of one entry's record as they stand now.
@@ -104,7 +113,7 @@ class DestructionListConflictRefresh {
 	 *
 	 * @return array{conflicts: array<int, array<string, mixed>>, truncated: bool}
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function forEntry(string $entryUuid): array {
 		return ($this->current(uuids: [$entryUuid])[$entryUuid] ?? self::partial());

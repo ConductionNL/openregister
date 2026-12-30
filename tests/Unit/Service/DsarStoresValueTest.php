@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -30,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * The stores a data subject access request reads and writes. Every constructor argument is carried unchanged.
  */
 #[CoversClass(DsarStores::class)]
+#[CoversClass(DsarObjectAccess::class)]
 final class DsarStoresValueTest extends TestCase {
 
 	/**
@@ -44,7 +46,7 @@ final class DsarStoresValueTest extends TestCase {
 		$vrwMapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
 		$appConfig = $this->createMock(IAppConfig::class);
 
-		$value = new DsarStores(db: $db, objects: $objects, writer: $writer, vrwMapper: $vrwMapper, appConfig: $appConfig);
+		$value = new DsarStores(db: $db, access: new DsarObjectAccess(objects: $objects, writer: $writer), vrwMapper: $vrwMapper, appConfig: $appConfig);
 
 		$this->assertSame($db, $value->db);
 		$this->assertSame($objects, $value->objects);

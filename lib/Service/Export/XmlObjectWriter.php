@@ -123,7 +123,7 @@ final class XmlObjectWriter {
 			}
 
 			foreach ($row as $name => $value) {
-				$this->writeProperty(xml: $xml, name: (string)$name, value: $value);
+				$this->writeProperty(xml: $xml, property: new XmlNamedValue(name: (string)$name, value: $value));
 			}
 		}
 
@@ -133,37 +133,35 @@ final class XmlObjectWriter {
 	/**
 	 * One property: repeated elements for a list, one element otherwise.
 	 *
-	 * @param XMLWriter $xml   The writer.
-	 * @param string    $name  The property name.
-	 * @param mixed     $value The value.
+	 * @param XMLWriter     $xml      The writer.
+	 * @param XmlNamedValue $property The property name and its value.
 	 *
 	 * @return void
 	 */
-	private function writeProperty(XMLWriter $xml, string $name, mixed $value): void {
-		$value = $this->plain(value: $value);
+	private function writeProperty(XMLWriter $xml, XmlNamedValue $property): void {
+		$value = $this->plain(value: $property->value);
 		if (is_array($value) === true && $value !== [] && array_is_list($value) === true) {
 			foreach ($value as $entry) {
-				$this->writeElement(xml: $xml, name: $name, value: $entry);
+				$this->writeElement(xml: $xml, element: $property->withValue(value: $entry));
 			}
 
 			return;
 		}
 
-		$this->writeElement(xml: $xml, name: $name, value: $value);
+		$this->writeElement(xml: $xml, element: $property->withValue(value: $value));
 	}//end writeProperty()
 
 	/**
 	 * One element holding one value.
 	 *
-	 * @param XMLWriter $xml   The writer.
-	 * @param string    $name  The element's property name.
-	 * @param mixed     $value The value.
+	 * @param XMLWriter     $xml     The writer.
+	 * @param XmlNamedValue $element The element's property name and its value.
 	 *
 	 * @return void
 	 */
-	private function writeElement(XMLWriter $xml, string $name, mixed $value): void {
-		$this->startNamed(xml: $xml, name: $name);
-		$this->writeValue(xml: $xml, value: $this->plain(value: $value));
+	private function writeElement(XMLWriter $xml, XmlNamedValue $element): void {
+		$this->startNamed(xml: $xml, name: $element->name);
+		$this->writeValue(xml: $xml, value: $this->plain(value: $element->value));
 		$xml->endElement();
 	}//end writeElement()
 
@@ -187,7 +185,7 @@ final class XmlObjectWriter {
 		}
 
 		foreach ($value as $childName => $childValue) {
-			$this->writeProperty(xml: $xml, name: (string)$childName, value: $childValue);
+			$this->writeProperty(xml: $xml, property: new XmlNamedValue(name: (string)$childName, value: $childValue));
 		}
 	}//end writeValue()
 
@@ -201,7 +199,7 @@ final class XmlObjectWriter {
 	 */
 	private function writeListItems(XMLWriter $xml, array $entries): void {
 		foreach ($entries as $entry) {
-			$this->writeElement(xml: $xml, name: self::LIST_ITEM_ELEMENT, value: $entry);
+			$this->writeElement(xml: $xml, element: new XmlNamedValue(name: self::LIST_ITEM_ELEMENT, value: $entry));
 		}
 	}//end writeListItems()
 

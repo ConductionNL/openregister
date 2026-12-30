@@ -1,4 +1,4 @@
-/**
+/*!
  * Two-way binding of a component prop through a computed property.
  *
  * @spec exclude UI plumbing shared by the vectorization form parts.

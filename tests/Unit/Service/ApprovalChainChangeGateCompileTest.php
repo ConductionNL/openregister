@@ -133,4 +133,24 @@ class ApprovalChainChangeGateCompileTest extends TestCase {
 		$this->assertArrayNotHasKey('changeGate', $template);
 		$this->assertSame([], $this->log);
 	}
+
+	/**
+	 * An unknown tiers mode stops the compile before the change gate is read: one error, the tiers one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownTiersModeStopsBeforeTheChangeGateIsRead(): void {
+		$installer = $this->installer();
+		$schema    = $this->schema(
+			chains: ['odd' => ['tiers' => 'sideways', 'gate' => ['change' => ['on' => ['delete']]], 'approvers' => [['role' => 'clerk']]]]
+		);
+
+		$this->assertNull(actual: $installer->compile(schema: $schema, chainKey: 'odd'));
+		$this->assertSame(
+			expected: [
+				['error', '[ApprovalChainAnnotationInstaller] Unknown tiers mode; the chain is not compiled.', ['chain' => 'odd', 'tiers' => 'sideways']],
+			],
+			actual: $this->log
+		);
+	}//end testAnUnknownTiersModeStopsBeforeTheChangeGateIsRead()
 }//end class
