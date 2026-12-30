@@ -200,3 +200,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-29T23:47:42Z rn-1 run-end 20m reason:other: review queue held by siblings or red promotions; one coverage slice done; remaining ladder items not buildable here stories:ConductionNL/decidiq#3238,ConductionNL/decidiq#3566
 - 2026-12-29T23:52:17Z rn-1 end ConductionNL/nextcloud-vue#3782 schema compute, docs, inlineCreate util pushed; claim kept
 - 2026-12-29T23:52:17Z rn-1 run-end 28m reason:other: stories continued in pieces, review queue held by siblings; next run continues nextcloud-vue#3782 stories:ConductionNL/nextcloud-vue#3782,ConductionNL/decidiq#3238
+2026-12-30T00:33:48Z rn-1 start
+- 2026-12-30T00:33:48Z rn-1 pat-check as=reinecluade-conduction verdict=NO-GRAPHQL

@@ -2334,6 +2334,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T00:18:20Z bb-15 end ConductionNL/hermiq#2604 scan only, 74 uncovered scenarios named on the story; reviews posted: openregister#19683 FIXED, launchpad#5220, versioniq#1545 APPROVE; larpinq#1652 closed (empty)
 - 2026-12-30T00:18:20Z bb-15 run-end 47m reason:other: week usage 96%, slow state-branch tooling; no build slice finished stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207
 2026-12-29T23:57:17Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:36:53Z bb-3 end thematiq#3758,keepiq#2459,filinq#3085,dossiq#10374,humaniq#1748 six refactoring slices (PRs thematiq#4169, keepiq#3027/#3028, filinq#3451/#3452, dossiq#10996) and one coverage slice (humaniq#2116)
+- 2026-12-30T00:36:53Z bb-3 run-end 42m reason:other: several slices done, accepting handed-back PRs of other bb workers was refused by the safety check stories:ConductionNL/thematiq#3758,ConductionNL/keepiq#2459,ConductionNL/filinq#3085,ConductionNL/dossiq#10374,ConductionNL/humaniq#1748
 2026-12-30T00:10:50Z bb-8 end ConductionNL/openregister#20949 accepted openregister#21482 (cb-8's version fix); closed duplicate openregister#21452; approved pipelinq#6558 and integriq#5768; changes on learniq#4175 (duplicates the base test); webhook-split conflict analysed, progress comment, claim kept; core API quota exhausted until 23:53, two report tests written meanwhile were already done by siblings and not pushed
 - 2026-12-30T00:10:50Z bb-8 run-end 37m reason:other: review queue empty for this account after four verdicts; account API quota exhausted for the first 20 minutes stories:ConductionNL/openregister#21482,ConductionNL/openregister#21452,ConductionNL/pipelinq#6558,ConductionNL/integriq#5768,ConductionNL/learniq#4175,ConductionNL/openregister#20949
 2026-12-30T00:01:07Z bb-7 end ConductionNL/openregister#21011 conflict resolved (b7ba5464); #21657 (fix for the red-main story #21605) re-run by merging main in (a889c17f)
@@ -2362,3 +2364,18 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T00:27:16Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:27:16Z bb-7 budget-stop n/a/98
 - 2026-12-30T00:27:16Z bb-7 run-end 2m reason:other: budget-stop (week 98%) stories:
+2026-12-30T00:32:42Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:32:42Z bb-8 budget-stop n/a/98
+- 2026-12-30T00:32:42Z bb-8 run-end 1m reason:other: budget-stop, week at 98% (USAGE row 00:07Z, resets Dec 30 06:00) stories:none
+2026-12-30T00:32:33Z bb-12 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:32:33Z bb-12 budget-stop n/a/98
+- 2026-12-30T00:32:33Z bb-12 run-end 7m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
+2026-12-30T00:40:44Z bb-13 budget-stop n/a/98
+2026-12-30T00:45:00Z bb-1 budget-stop n/a/98
+- 2026-12-30T00:45:00Z bb-1 run-end 8m reason:other: budget-stop week 98% (USAGE 00:07Z) stories:
+2026-12-30T00:51:19Z bb-2 budget-stop n/a/98
+- 2026-12-30T00:51:19Z bb-2 run-end 1m reason:other: budget-stop week 98% stories:none
+2026-12-30T00:56:12Z bb-15 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:03:49Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
