@@ -7346,3 +7346,8 @@ Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
+Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
+Controller/SupportLogController.php,,Controller,,,,,Platform
+Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
+Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
+Service/BugReport/,,Service,,,,,Platform
