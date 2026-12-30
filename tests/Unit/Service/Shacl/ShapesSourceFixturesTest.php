@@ -118,22 +118,22 @@ class ShapesSourceFixturesTest extends TestCase {
 	public function testTheGgmShapesAreReadFromTheFixtures(): void {
 		$source = $this->source();
 		$url    = $source->providerShapesUrl(providerId: 'ggm');
-		$this->assertNotNull($url);
+		$this->assertNotNull(actual: $url);
 
 		$document = $source->fromUrl(url: $url, via: ['provider' => 'ggm', 'reference' => 'Zaak']);
 
-		$this->assertSame('turtle', $document->format);
-		$this->assertSame('provider', $document->source['kind']);
-		$this->assertSame('ggm', $document->source['provider']);
-		$this->assertSame('Zaak', $document->source['reference']);
-		$this->assertSame('v3.0.0', $document->source['version']);
-		$this->assertSame($url, $document->source['url']);
+		$this->assertSame(expected: 'turtle', actual: $document->format);
+		$this->assertSame(expected: 'provider', actual: $document->source['kind']);
+		$this->assertSame(expected: 'ggm', actual: $document->source['provider']);
+		$this->assertSame(expected: 'Zaak', actual: $document->source['reference']);
+		$this->assertSame(expected: 'v3.0.0', actual: $document->source['version']);
+		$this->assertSame(expected: $url, actual: $document->source['url']);
 		$this->assertSame(
-			[
+			expected: [
 				'https://data.gemeentelijkgegevensmodel.nl/def/IngeschrevenPersoonShape' => 'https://data.gemeentelijkgegevensmodel.nl/def/IngeschrevenPersoon',
 				'https://data.gemeentelijkgegevensmodel.nl/def/ZaakShape' => 'https://data.gemeentelijkgegevensmodel.nl/def/Zaak',
 			],
-			self::targets(document: $document)
+			actual: self::targets(document: $document)
 		);
 	}//end testTheGgmShapesAreReadFromTheFixtures()
 
@@ -146,11 +146,11 @@ class ShapesSourceFixturesTest extends TestCase {
 	public function testATurtleShapesDocumentIsReadByItsContentType(): void {
 		$document = $this->source()->fromUrl(url: 'https://vocab.fixture.example.org/shapes');
 
-		$this->assertSame('turtle', $document->format);
-		$this->assertSame(['kind' => 'url', 'url' => 'https://vocab.fixture.example.org/shapes'], $document->source);
+		$this->assertSame(expected: 'turtle', actual: $document->format);
+		$this->assertSame(expected: ['kind' => 'url', 'url' => 'https://vocab.fixture.example.org/shapes'], actual: $document->source);
 		$this->assertSame(
-			['https://vocab.fixture.example.org/def/BookShape' => 'https://vocab.fixture.example.org/def/Book'],
-			self::targets(document: $document)
+			expected: ['https://vocab.fixture.example.org/def/BookShape' => 'https://vocab.fixture.example.org/def/Book'],
+			actual: self::targets(document: $document)
 		);
 	}//end testATurtleShapesDocumentIsReadByItsContentType()
 

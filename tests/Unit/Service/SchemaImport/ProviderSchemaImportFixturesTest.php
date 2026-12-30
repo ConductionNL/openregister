@@ -122,14 +122,14 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 		$manifest = FixtureManifest::load(self::FIXTURES);
 		$guard    = SchemaFetchBinding::guard($manifest);
 		$batch    = new ReferenceBatch(
-			new RefResolver(new RefUrl(), new RefHostPolicy($guard)),
-			new FetchedReferenceSource(fetcher: $this->fetcher(manifest: $manifest))
+			resolver: new RefResolver(urls: new RefUrl(), hosts: new RefHostPolicy(guard: $guard)),
+			source: new FetchedReferenceSource(fetcher: $this->fetcher(manifest: $manifest))
 		);
 
-		$imports = $this->createMock(ProviderImportService::class);
+		$imports = $this->createMock(originalClassName: ProviderImportService::class);
 		$imports->method('preview')->willReturn($reported);
 
-		$writer = $this->createMock(ImportedSchemaWriter::class);
+		$writer = $this->createMock(originalClassName: ImportedSchemaWriter::class);
 		$writer->method('slugTaken')->willReturn(false);
 		$writer->method('write')->willReturnCallback(
 			function (array $schema): array {
@@ -141,7 +141,7 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 		return new ProviderSchemaImport(
 			preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()),
 			writer: $writer,
-			referenced: new ReferencedSchemas(batch: $batch, bound: $this->createMock(BoundSchemaLookup::class))
+			referenced: new ReferencedSchemas(batch: $batch, bound: $this->createMock(originalClassName: BoundSchemaLookup::class))
 		);
 	}//end subject()
 
@@ -153,7 +153,7 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 	 * @return ImportedSchema The imported schema.
 	 */
 	private function donApi(string $lifecycle = 'apilifecycle.json'): ImportedSchema {
-		return new ImportedSchema([
+		return new ImportedSchema(record: [
 			'heading' => new ImportedSchemaHeading(title: 'Api', description: 'An API.'),
 			'definition' => new ImportedSchemaDefinition(
 				properties: ['name' => ['type' => 'string'], 'organisation' => ['type' => 'string'], 'lifecycle' => ['type' => 'string']],
@@ -193,20 +193,20 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 		$plan   = ['organisation' => ['mode' => 'bound', 'schema' => 'don-organisation'], 'lifecycle' => ['mode' => 'imported']];
 		$result = $this->subject(reported: $this->donApi())->import(request: $this->request(plan: $plan), userId: 'sanne');
 
-		$this->assertSame(200, $result->httpStatus());
-		$this->assertCount(2, $this->written);
+		$this->assertSame(expected: 200, actual: $result->httpStatus());
+		$this->assertCount(expectedCount: 2, haystack: $this->written);
 
 		[$lifecycle, $api] = $this->written;
-		$this->assertSame('Lifecycle', $lifecycle['title']);
-		$this->assertSame('The date the API was deprecated.', $lifecycle['properties']['deprecated']['description']);
-		$this->assertSame(self::BASE.'apilifecycle.json', $lifecycle['configuration']['importSource']['upstream']['url']);
-		$this->assertSame(['status', 'deprecated'], array_keys($lifecycle['properties']));
-		$this->assertSame(['design', 'active', 'deprecated', 'retired'], $lifecycle['properties']['status']['enum']);
-		$this->assertSame(self::BASE.'apilifecycle.json', $lifecycle['source']);
-		$this->assertSame('don', $lifecycle['configuration']['importSource']['provider']);
-		$this->assertSame($lifecycle['slug'], $api['properties']['lifecycle']['$ref']);
-		$this->assertSame('don-organisation', $api['properties']['organisation']['$ref']);
-		$this->assertSame('Api', $api['title']);
+		$this->assertSame(expected: 'Lifecycle', actual: $lifecycle['title']);
+		$this->assertSame(expected: 'The date the API was deprecated.', actual: $lifecycle['properties']['deprecated']['description']);
+		$this->assertSame(expected: self::BASE.'apilifecycle.json', actual: $lifecycle['configuration']['importSource']['upstream']['url']);
+		$this->assertSame(expected: ['status', 'deprecated'], actual: array_keys($lifecycle['properties']));
+		$this->assertSame(expected: ['design', 'active', 'deprecated', 'retired'], actual: $lifecycle['properties']['status']['enum']);
+		$this->assertSame(expected: self::BASE.'apilifecycle.json', actual: $lifecycle['source']);
+		$this->assertSame(expected: 'don', actual: $lifecycle['configuration']['importSource']['provider']);
+		$this->assertSame(expected: $lifecycle['slug'], actual: $api['properties']['lifecycle']['$ref']);
+		$this->assertSame(expected: 'don-organisation', actual: $api['properties']['organisation']['$ref']);
+		$this->assertSame(expected: 'Api', actual: $api['title']);
 	}//end testAnImportedReferenceIsCreatedFromItsFixtureDocument()
 
 	/**
@@ -222,12 +222,12 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 
 		try {
 			$this->subject(reported: $this->donApi(lifecycle: 'missing.json'))->import(request: $this->request(plan: $plan), userId: 'sanne');
-			$this->fail('Expected the missing reference to stop the import.');
+			$this->fail(message: 'Expected the missing reference to stop the import.');
 		} catch (SchemaFetchException $e) {
-			$this->assertSame('provider_unreachable', $e->errorCode);
+			$this->assertSame(expected: 'provider_unreachable', actual: $e->errorCode);
 		}
 
-		$this->assertSame([], $this->written);
+		$this->assertSame(expected: [], actual: $this->written);
 	}//end testAReferenceTheUpstreamLacksWritesNothing()
 
 }//end class
