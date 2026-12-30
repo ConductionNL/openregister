@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 

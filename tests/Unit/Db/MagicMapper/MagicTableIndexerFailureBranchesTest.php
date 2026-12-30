@@ -23,19 +23,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @uses   \OCA\OpenRegister\Service\Search\TextSearchSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchSql::class)]
 class MagicTableIndexerFailureBranchesTest extends TestCase {
 
 	/**

@@ -33,12 +33,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Party;
 
 use Exception;
-use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PartyLinkRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * Evaluates the declared effect of every indicator on every party of an object.
@@ -131,13 +132,13 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	/**
 	 * The address of a link's object, or null when the link does not name its object, register and schema.
 	 *
-	 * @param ContactLink $link The link row.
+	 * @param PartyLinkRecordInterface&Entity $link The link row.
 	 *
 	 * @return ObjectRef|null The address.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
-	private static function refOf(ContactLink $link): ?ObjectRef {
+	private static function refOf(PartyLinkRecordInterface&Entity $link): ?ObjectRef {
 		$uuid = (string)($link->getObjectUuid() ?? '');
 		$registerId = (int)($link->getRegisterId() ?? 0);
 		$schemaId = (int)($link->getSchemaId() ?? 0);
@@ -209,12 +210,12 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	/**
 	 * The indicators behind one link, each stamped with its party and role.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param PartyLinkRecordInterface&Entity $link The link.
 	 *
 	 * @return array<int, array<string, string|null>> One entry per indicator, each
 	 *         carrying `party`, `partyKind`, `role`, `key`, `label`, `effect` and `note`.
 	 */
-	private function indicatorsOfLink(ContactLink $link): array {
+	private function indicatorsOfLink(PartyLinkRecordInterface&Entity $link): array {
 		$party = $this->partyOf(link: $link);
 		if ($party === null) {
 			return [];
@@ -226,11 +227,11 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	/**
 	 * The party a link points at, or null when it names none or the party is gone.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param PartyLinkRecordInterface&Entity $link The link.
 	 *
 	 * @return ObjectEntity|null The party.
 	 */
-	private function partyOf(ContactLink $link): ?ObjectEntity {
+	private function partyOf(PartyLinkRecordInterface&Entity $link): ?ObjectEntity {
 		$partyUuid = self::partyUuidOf(link: $link);
 		if ($partyUuid === '') {
 			return null;
@@ -242,11 +243,11 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	/**
 	 * The party uuid a link names, '' when none.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param PartyLinkRecordInterface&Entity $link The link.
 	 *
 	 * @return string The uuid.
 	 */
-	private static function partyUuidOf(ContactLink $link): string {
+	private static function partyUuidOf(PartyLinkRecordInterface&Entity $link): string {
 		return (string)($link->getPartyUuid() ?? '');
 	}//end partyUuidOf()
 
@@ -254,11 +255,11 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 * Each indicator stamped with the link's party, party kind and role.
 	 *
 	 * @param array<int, array<string, string|null>> $indicators The party's indicators.
-	 * @param ContactLink                            $link       The link.
+	 * @param PartyLinkRecordInterface&Entity                            $link       The link.
 	 *
 	 * @return array<int, array<string, string|null>> The stamped indicators.
 	 */
-	private static function stamped(array $indicators, ContactLink $link): array {
+	private static function stamped(array $indicators, PartyLinkRecordInterface&Entity $link): array {
 		$found = [];
 		foreach ($indicators as $indicator) {
 			$found[] = array_merge(

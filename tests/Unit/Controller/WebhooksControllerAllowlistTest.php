@@ -33,19 +33,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\WebhooksController
- * @uses   \OCA\OpenRegister\Service\Outbound\OutboundAllowlist
- * @uses   \OCA\OpenRegister\Controller\Support\WebhooksControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\WebhooksMappers
- * @uses   \OCA\OpenRegister\Controller\Support\TasksPlatform
- * @uses   \OCA\OpenRegister\Db\Webhook
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Controller\WebhooksController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Outbound\OutboundAllowlist::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class WebhooksControllerAllowlistTest extends TestCase {
 
 	/**

@@ -29,11 +29,14 @@ use OCA\OpenRegister\Service\Import\BaseImportPostSteps;
 use OCA\OpenRegister\Service\Import\BaseImportViews;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseStagedImport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseImportPostSteps
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportPostSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseStagedImport::class)]
 final class BaseImportPostStepsTest extends TestCase {
 
 	private function pass(): BaseImportPass {

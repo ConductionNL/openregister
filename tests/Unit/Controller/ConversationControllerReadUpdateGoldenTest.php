@@ -21,6 +21,8 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ConversationControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,20 +38,19 @@ use RuntimeException;
  * fixtures/conversation-read-update-golden.json. The access doubles answer
  * true only for the acting (session) user, so a forged userId request value
  * cannot grant access. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\ConversationController
- * @uses \OCA\OpenRegister\Controller\Support\ChatMappers
- * @uses \OCA\OpenRegister\Controller\Support\ConversationDomain
- * @uses \OCA\OpenRegister\Controller\Support\ConversationPlatform
- * @uses \OCA\OpenRegister\Controller\Support\ConversationControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ConversationFailure
- * @uses \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Notifications\Db\Message
- * @uses \OCA\OpenRegister\Controller\Support\ConversationChange
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ConversationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope::class)]
 class ConversationControllerReadUpdateGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/conversation-read-update-golden.json';
 

@@ -37,7 +37,6 @@ use OCP\IRequest;
  * (the session, the headers, the CSRF verdict) is the batch request's,
  * so a read runs as the same caller.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) IRequest has 27 methods; each one is one line here.
  *
  * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
  */

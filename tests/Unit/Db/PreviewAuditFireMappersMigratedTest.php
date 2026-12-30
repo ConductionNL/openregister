@@ -32,21 +32,21 @@ use OCA\OpenRegister\Db\ImportPreviewMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ImportPreviewMapper
- * @covers \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @uses \OCA\OpenRegister\Db\ImportPreview
- * @uses \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\FlowTimerFire
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ImportPreviewMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PreviewAuditFireMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

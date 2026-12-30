@@ -31,16 +31,17 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * 200 for an administrator, 403 for anyone else, 400 for an unknown action.
- *
- * @covers \OCA\OpenRegister\Controller\ActionRightsController
- * @uses   \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ActionRightsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ActionRightsControllerTest extends TestCase {
 
 	/**

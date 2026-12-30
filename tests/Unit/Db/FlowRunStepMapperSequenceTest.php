@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowRunStepMapper;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunStepMapper
- * @uses \OCA\OpenRegister\Db\FlowRunStep
- * @uses \OCA\OpenRegister\Db\LinkColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunStepMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
 class FlowRunStepMapperSequenceTest extends TestCase {
 	use RecordsQueries;
 
@@ -69,7 +69,7 @@ class FlowRunStepMapperSequenceTest extends TestCase {
 	public function testFindByNodeTypeReadsTheNewestStepsOfThatTypeAndStatus(): void {
 		$this->rowSets = [[['id' => 9, 'run_uuid' => 'r2', 'node_type' => 'openregister.set-fields', 'status' => 'failed']]];
 
-		$steps = (new FlowRunStepMapper($this->recordingConnection()))->findByNodeType('openregister.set-fields', 'failed', 20);
+		$steps = (new FlowRunStepMapper($this->recordingConnection()))->findByNodeType('openregister.set-fields', ['status' => 'failed', 'limit' => 20]);
 
 		$this->assertCount(1, $steps);
 		$this->assertSame('r2', $steps[0]->getRunUuid());

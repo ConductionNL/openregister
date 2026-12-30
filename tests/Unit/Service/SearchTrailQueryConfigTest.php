@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use OCA\OpenRegister\Service\SearchTrailQueryConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SearchTrailQueryConfig
- */
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailQueryConfig::class)]
 class SearchTrailQueryConfigTest extends TestCase {
 
 	public function testDefaultsWhenNothingIsGiven(): void {

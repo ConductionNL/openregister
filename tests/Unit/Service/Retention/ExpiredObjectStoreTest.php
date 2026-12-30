@@ -30,12 +30,15 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -46,19 +49,19 @@ use Psr\Log\LoggerInterface;
  * the expiry and writes straight to the mapper; audit entries are the system's.
  *
  * Finding and counting expired rows is SQL and is left to a database test.
- *
- * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectStore
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSources
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectReader
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryRequest::class)]
 final class ExpiredObjectStoreTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;
@@ -89,11 +92,10 @@ final class ExpiredObjectStoreTest extends TestCase {
 		$this->files     = $this->createMock(ObjectFilesInterface::class);
 		$this->store     = new ExpiredObjectStore(
 			sources: new ExpiredObjectSources(
-				registers: $this->registers,
-				schemas: $this->schemas,
-				magic: $this->magic,
+				catalog: $this->catalog(registers: $this->registers, schemas: $this->schemas, magic: $this->magic),
 				audit: $this->audit,
-				db: $this->createMock(IDBConnection::class)
+				db: $this->createMock(IDBConnection::class),
+				expiry: new \OCA\OpenRegister\Service\Retention\ExpiryRequest()
 			),
 			objects: $this->objects,
 			files: $this->files,
@@ -269,4 +271,21 @@ final class ExpiredObjectStoreTest extends TestCase {
 
 		$this->store->audit(object: $object, action: 'expiry.deleted', context: ['expires' => '2026-01-01']);
 	}//end testAuditEntriesAreTheSystems()
+
+	/**
+	 * A catalog handing out the given register, schema and magic-table mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 * @param MagicMapperInterface    $magic     The magic-table mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas, MagicMapperInterface $magic): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		$catalog->method('tables')->willReturn($magic);
+		return $catalog;
+	}
 }//end class

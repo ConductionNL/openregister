@@ -25,6 +25,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedReportStore;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -43,6 +44,7 @@ use RuntimeException;
 #[UsesClass(SeedReport::class)]
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
 class SeedDirectoryImporterTest extends TestCase {
 
 	/** The seed directory of one test. */
@@ -135,7 +137,7 @@ class SeedDirectoryImporterTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-13T10:00:00+00:00'));
 
-		return new SeedDirectoryImporter(config: $config, appConfig: $appConfig, importer: $this->importer, time: $time, logger: $this->logger);
+		return new SeedDirectoryImporter(config: $config, reports: new SeedReportStore(appConfig: $appConfig, time: $time), importer: $this->importer, logger: $this->logger);
 	}//end importer()
 
 	private function importResult(int $registers = 0, int $objects = 0): array {

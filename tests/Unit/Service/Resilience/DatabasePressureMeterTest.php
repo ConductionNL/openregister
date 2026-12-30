@@ -29,14 +29,13 @@ use OCA\OpenRegister\Service\Resilience\DatabasePressureMeter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 require_once __DIR__ . '/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\DatabasePressureMeter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\DatabasePressureMeter::class)]
 class DatabasePressureMeterTest extends TestCase {
 
 	private FakeMemcache $cache;

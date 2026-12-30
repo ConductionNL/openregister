@@ -22,13 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer::class)]
 class FacetResultCacheClearerTest extends TestCase {
 
 	/**

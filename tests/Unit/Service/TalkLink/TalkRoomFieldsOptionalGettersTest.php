@@ -34,6 +34,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\TalkLink\TalkRoomFields;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -138,15 +140,10 @@ class TalkRoomFieldsParticipants {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
- * @uses   \OCA\OpenRegister\Service\TalkLink\RoomPickerQuery
- * @uses   \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
- * @uses   \OCA\OpenRegister\Service\TalkLink\TalkViewer
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerQuery
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkViewer
- */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\TalkRoomFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkViewer::class)]
 class TalkRoomFieldsOptionalGettersTest extends TestCase {
 
 	private function fields(): TalkRoomFields {

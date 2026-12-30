@@ -1,0 +1,21 @@
+[
+    "fc.fileid",
+    "fc.storage",
+    "fc.path",
+    "fc.path_hash",
+    "fc.parent",
+    "fc.name",
+    "mt.mimetype",
+    "mp.mimetype as mimepart",
+    "fc.size",
+    "fc.mtime",
+    "fc.storage_mtime",
+    "fc.encrypted",
+    "fc.unencrypted_size",
+    "fc.etag",
+    "fc.permissions",
+    "fc.checksum",
+    "s.token as share_token",
+    "s.stime as share_stime",
+    "st.id as storage_id"
+]

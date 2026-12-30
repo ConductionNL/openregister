@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Search;
 
 
 use OCA\OpenRegister\Search\Service\Search\SearchIndexPass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexPass::class)]
 class SearchIndexPassTest extends TestCase {
 
 	public function testADryRunChangesNothingAndIsPlanned(): void {
