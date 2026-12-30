@@ -43,7 +43,7 @@ interface DpiaPatternDetectorInterface {
 	 *
 	 * @return array<int, array{key: string, count: int, caseUuids: array<int, string>, unflaggedUuids: array<int, string>}> Triggering groups.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
 	public function detect(DpiaDetectionRequest $request): array;

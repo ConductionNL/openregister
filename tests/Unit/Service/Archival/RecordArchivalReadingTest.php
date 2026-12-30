@@ -30,23 +30,23 @@ use OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver;
 use OCA\OpenRegister\Service\Archival\RecordArchivalReading;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\RecordArchivalReading
- * @uses   \OCA\OpenRegister\Service\Archival\AnnotatedRow
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionClock
- * @uses   \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordArchivalReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnnotatedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\UnestablishedValues::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RecordArchivalReadingTest extends TestCase {
 
 	/**

@@ -28,14 +28,14 @@ use OCA\OpenRegister\Controller\ExternalRegisterController;
 use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ExternalRegisterController
- * @uses   \OCA\OpenRegister\Service\Integration\ExternalRecordRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ExternalRegisterController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ExternalRecordRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ExternalRegisterControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

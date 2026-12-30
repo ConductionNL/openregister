@@ -27,13 +27,13 @@ use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\TypedImage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ImageBurner
- * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
- * @uses   \OCA\OpenRegister\Service\File\ImageRegion
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
 class ImageBurnerFormatsTest extends TestCase {
 
 	/**

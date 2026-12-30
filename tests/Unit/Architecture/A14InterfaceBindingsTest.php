@@ -81,12 +81,12 @@ final class A14InterfaceBindingsTest extends TestCase {
 	 */
 	private const CALLERS = [
 		IntegrationCatalogueInterface::class => [
-			'Capabilities/CapabilityRegistrar.php',
 			'Capabilities/IntegrationsCapability.php',
 			'Controller/IntegrationsController.php',
 			'Controller/Support/IntegrationDispatch.php',
 			'Controller/Support/ObjectIntegrationsDomain.php',
 			'Mcp/BuiltIn/IntegrationsToolProvider.php',
+			'Service/Integration/IntegrationsCapabilityFactory.php',
 			'Settings/IntegrationRegistryRows.php',
 		],
 		IntegrationIdIndexInterface::class => [

@@ -55,6 +55,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(WebhookCatalogueEntry::class)]
+#[UsesClass(WebhookEventDeclaration::class)]
+#[UsesClass(WebhookEventLabel::class)]
 class AppWebhookEventsTest extends TestCase {
 
 	/**

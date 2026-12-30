@@ -53,22 +53,23 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TaskNotesControllerFactory;
 
 /**
  * Authorization and HTTP translation for /api/flow-tasks/{uuid}/notes.
- *
- * @covers \OCA\OpenRegister\Controller\TaskNotesController
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Controller\Support\TaskLeafGuard
- * @uses \OCA\OpenRegister\Controller\Support\TaskNotesControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit
  */
+#[CoversClass(\OCA\OpenRegister\Controller\TaskNotesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskLeafGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskNotesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit::class)]
 class TaskNotesControllerTest extends TestCase {
 
 	/**
