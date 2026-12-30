@@ -83,3 +83,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T10:51:36Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:26:03Z bb-2 end ConductionNL/dossiq#11013 five slices as PRs dossiq#11034 #11035 #11037 #11038 #11040 into feature/test-coverage; unbuilt scenarios named on #11013 and #11014
 - 2026-12-30T11:26:03Z bb-2 run-end 38m reason:other: coverage slices done, remaining scenarios in the two stories are unbuilt or drift and named in comments stories:ConductionNL/dossiq#11013,ConductionNL/dossiq#11014
+2026-12-30T13:51:47Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
