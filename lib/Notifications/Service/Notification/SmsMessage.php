@@ -71,7 +71,7 @@ final class SmsMessage {
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	public static function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
+	public function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
 		$phone  = trim($phone);
 		$path   = self::configured(configuration: $configuration, key: self::PATH_KEY);
 		$sender = self::configured(configuration: $configuration, key: self::SENDER_KEY);

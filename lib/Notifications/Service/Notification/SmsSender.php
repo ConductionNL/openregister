@@ -88,7 +88,7 @@ class SmsSender {
 			return self::OUTCOME_SKIPPED;
 		}
 
-		$message = SmsMessage::build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
+		$message = (new SmsMessage())->build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
 		if ($message === null) {
 			$this->logger->warning(
 				'SmsSender skipped a notification SMS: the source is not an SMS source, or has no smsPath or smsSender, or the text is empty.',
