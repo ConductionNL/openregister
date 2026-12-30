@@ -2049,3 +2049,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T11:35:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:39:34Z rn-1 run-end 12m reason:other: GitHub Actions billing failure (jobs not starting org-wide) reported to Ruben by push; review queue empty, no story started stories:none
 2026-12-30T11:50:32Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:12:24Z rn-3 end ConductionNL/humaniq#1749 slice RightToWorkRecorder PR #2166; reviewed openregister#22402, #22403, #22404 (approved)
+- 2026-12-30T12:12:24Z rn-3 run-end 47m reason:other: time used stories:ConductionNL/humaniq#1749
