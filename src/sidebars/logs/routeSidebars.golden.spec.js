@@ -1,6 +1,5 @@
-import DeletedSideBar from '../deleted/DeletedSideBar.vue'
 /**
- * Golden record of the trail and deleted-items sidebars' shared plumbing:
+ * Golden record of the trail sidebars' shared plumbing:
  * the register and schema pickers, the route query round trip, and applying
  * a route query once the register and schema lists have loaded.
  *
@@ -75,7 +74,6 @@ jest.mock('../../store/store.js', () => {
 const SIDEBARS = {
 	audit: [AuditTrailSideBar, '/audit-trails'],
 	search: [SearchTrailSideBar, '/search-trails'],
-	deleted: [DeletedSideBar, '/deleted'],
 }
 
 const REGISTERS = [
@@ -226,9 +224,6 @@ describe('route sidebars golden', () => {
 		})
 
 		it(`${name}: user options`, () => {
-			if (name === 'deleted') {
-				return
-			}
 			const trails = [
 				{ userName: 'Ann', user: 'a' },
 				{ user: 'bob' },

@@ -9,7 +9,6 @@ import { nextTick, reactive } from 'vue'
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import DeletedSideBar from './deleted/DeletedSideBar.vue'
 import AuditTrailSideBar from './logs/AuditTrailSideBar.vue'
 import SearchTrailSideBar from './logs/SearchTrailSideBar.vue'
 
@@ -128,7 +127,6 @@ const anything = new Proxy(function () {}, {
 })
 
 const SIDEBARS = {
-	deleted: { component: DeletedSideBar, path: '/deleted' },
 	auditTrail: { component: AuditTrailSideBar, path: '/audit-trails' },
 	searchTrail: { component: SearchTrailSideBar, path: '/search-trails' },
 }

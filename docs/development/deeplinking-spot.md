@@ -155,7 +155,6 @@ Sidebars render conditionally based on the current route, keeping sidebar state 
     <SearchSideBar v-else-if="$route.path.startsWith('/tables')" />
     <RegistersSideBar v-else-if="$route.path.startsWith('/registers')" />
     <RegisterSideBar v-else-if="/^\/registers\/.+/.test($route.path)" />
-    <DeletedSideBar v-else-if="$route.path.startsWith('/deleted')" />
     <AuditTrailSideBar v-else-if="$route.path.startsWith('/audit-trails')" />
     <SearchTrailSideBar v-else-if="$route.path.startsWith('/search-trails')" />
 </div>

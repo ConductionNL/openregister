@@ -669,17 +669,6 @@
       "count": 1
     }
   },
-  "src/sidebars/deleted/DeletedSideBar.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
-    "no-console": {
-      "count": 2
-    },
-    "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
   "src/sidebars/logs/AuditTrailSideBar.vue": {
     "vue/prefer-define-options": {
       "count": 1

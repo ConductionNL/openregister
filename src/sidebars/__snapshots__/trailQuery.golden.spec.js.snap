@@ -20,26 +20,6 @@ exports[`sidebar route queries (golden) AuditTrailSideBar matches the recorded q
 }
 `;
 
-exports[`sidebar route queries (golden) DeletedSideBar matches the recorded query 1`] = `
-{
-  "none/empty": "{}",
-  "none/emptyLists": "{}",
-  "none/everything": "{"deletedBy":"carol","dateFrom":"2026-01-02T03:04:05.000Z","dateTo":"2026-02-03T00:00:00.000Z"}",
-  "none/invalidDates": "{"dateFrom":null,"dateTo":null}",
-  "none/notLists": "{}",
-  "withIds/empty": "{"register":"7","schema":"abc"}",
-  "withIds/emptyLists": "{"register":"7","schema":"abc"}",
-  "withIds/everything": "{"register":"7","schema":"abc","deletedBy":"carol","dateFrom":"2026-01-02T03:04:05.000Z","dateTo":"2026-02-03T00:00:00.000Z"}",
-  "withIds/invalidDates": "{"register":"7","schema":"abc","dateFrom":null,"dateTo":null}",
-  "withIds/notLists": "{"register":"7","schema":"abc"}",
-  "withoutIds/empty": "{}",
-  "withoutIds/emptyLists": "{}",
-  "withoutIds/everything": "{"deletedBy":"carol","dateFrom":"2026-01-02T03:04:05.000Z","dateTo":"2026-02-03T00:00:00.000Z"}",
-  "withoutIds/invalidDates": "{"dateFrom":null,"dateTo":null}",
-  "withoutIds/notLists": "{}",
-}
-`;
-
 exports[`sidebar route queries (golden) SearchTrailSideBar matches the recorded query 1`] = `
 {
   "none/empty": "{}",
