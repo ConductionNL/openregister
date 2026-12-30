@@ -292,3 +292,7 @@
 2026-12-29T14:43:38Z cb-2 start pat-check cb as=clydebarcode-conduction pat=present source=PAT verdict=NO-GRAPHQL
 2026-12-29T15:19:45Z cb-2 end reviews: openregister#21644 approved, stackiq#3613 approved, launchpad#4884 approved, pipelinq#6074 fixed (baseline), pipelinq#6097 changes (obsolete), portaliq#5279 fixed (spec merge), portaliq#5039 fixed (versions), portaliq#5050/#5149/#5148 changes (superseded on main)
 - 2026-12-29T15:22:50Z cb-2 run-end 41m reason:other: review queue drained by siblings (every remaining claim lost), 11 reviews posted, no time left for a story stories:none (reviews: openregister#21644, stackiq#3613, launchpad#4884, pipelinq#6074, #6097, #6203, portaliq#5279, #5039, #5050, #5149, #5148)
+2026-12-30T03:43:41Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T04:22:50Z cb-2 end ConductionNL/launchpad#4672 slices PR #5234 (clock) and #5235 (weather) link scenarios to tests; 9 reviews approved (openregister#22032 #22029 #22046 #22051, integriq#5915, launchpad#5233, keepiq#3048, learniq#4276, opencatalogi#4170)
+- 2026-12-30T04:22:50Z cb-2 run-end 40m reason:other: review queue emptied for my reach (the rest was claimed by siblings), then a coverage slice stories:ConductionNL/launchpad#4672
