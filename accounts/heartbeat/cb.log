@@ -1500,3 +1500,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T11:01:38Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:12:47Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:19:51Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:59:24Z cb-7 end ConductionNL/portaliq#5794 rendered signed in beside the boards (PR portaliq#5980, Refs); six board differences filed as portaliq#5979, story blocked on it
+2026-12-30T11:59:24Z cb-7 end ConductionNL/launchpad#4810 slice PlacementService coupling (PR launchpad#5303)
+2026-12-30T11:59:24Z cb-7 end ConductionNL/humaniq#1913 slices AnnouncementService, DeploymentController, PayrollExpenseFoldService (PRs humaniq#2163, #2164, #2165)
+- 2026-12-30T11:59:24Z cb-7 run-end 41m reason:other: run time used stories:ConductionNL/openregister#22331,ConductionNL/portaliq#5794,ConductionNL/launchpad#4810,ConductionNL/humaniq#1913
