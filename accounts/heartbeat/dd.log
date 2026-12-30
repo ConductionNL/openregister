@@ -3124,3 +3124,5 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T08:42:25Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:49Z dd-6 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:56:31Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:37:38Z dd-7 end ConductionNL/openregister#20915 main merged in again (87ae225e), red PHPUnit came from main; 7 approvals (22213 22212 22231 22230 22229 22224 17230 21998), 3 FIXED (22238 22237 22235: phpcs-tests named args)
+- 2026-12-30T09:37:38Z dd-7 run-end 41m reason:other: 45-minute run used, review queue worked stories:ConductionNL/openregister#20915,ConductionNL/openregister#22238,ConductionNL/openregister#22237,ConductionNL/openregister#22235
