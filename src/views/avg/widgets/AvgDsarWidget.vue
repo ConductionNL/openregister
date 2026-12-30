@@ -139,7 +139,6 @@
 			</p>
 		</div>
 	</div>
-</section>
 
 </template>
 
@@ -251,7 +250,7 @@ export default {
 		async runAccess() {
 			try {
 				await avgStore.runAccess(this.subjectQuery())
-			} catch (e) {
+			} catch {
 				// surfaced via store error
 			}
 		},
@@ -264,7 +263,7 @@ export default {
 		async runErasureDryRun() {
 			try {
 				await avgStore.runErasure({ ...this.subjectQuery(), dryRun: true })
-			} catch (e) {
+			} catch {
 				// surfaced via store error
 			}
 		},
@@ -280,7 +279,7 @@ export default {
 			}
 			try {
 				await avgStore.runErasure({ ...this.subjectQuery(), dryRun: false })
-			} catch (e) {
+			} catch {
 				// surfaced via store error
 			}
 		},
@@ -298,7 +297,7 @@ export default {
 					data,
 					`avg-portability-${this.dsar.subject.replace(/[^a-z0-9]/gi, '-')}.json`,
 				)
-			} catch (e) {
+			} catch {
 				// surfaced via store error
 			}
 		},

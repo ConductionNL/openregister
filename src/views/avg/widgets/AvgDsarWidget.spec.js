@@ -9,8 +9,8 @@
  */
 
 import AvgDsarWidget from './AvgDsarWidget.vue'
-import { avgStore as mockStore } from '../../../store/store.js'
 import { saveJson } from '../../../services/saveFile.js'
+import { avgStore as mockStore } from '../../../store/store.js'
 
 jest.mock('../../../store/store.js', () => ({
 	__esModule: true,
