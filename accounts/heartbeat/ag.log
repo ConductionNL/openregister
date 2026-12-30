@@ -789,3 +789,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:31:00Z ag-2 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:43:55Z ag-2 end ConductionNL/shillinq#4337 PR 5073 opened
+- 2026-12-30T07:43:55Z ag-2 run-end 30m reason:other: story built and PR opened; promotion openregister#21767 conflict left to the workers already on it stories:ConductionNL/shillinq#4337
