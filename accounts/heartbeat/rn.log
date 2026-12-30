@@ -1760,3 +1760,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:07:30Z rn-5 end openregister#21767 modularity baseline regenerated (378e8a3e)
 2026-12-30T00:15:58Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:49:03Z rn-7 end ConductionNL/humaniq#2030 PR humaniq#2117 (close-day rows, book/discard, page under Mijn; date choice waits on nextcloud-vue#3826, PR #3827); portaliq#5790 blocked on new pipelinq#6562 (demo register not imported on enable, investigation notes posted); learniq#4154 marked waiting on nextcloud-vue#3788/#3817
+- 2026-12-30T00:49:03Z rn-7 run-end 36m reason:other: 45-minute budget nearly used, pipelinq#6562 claimed and continued next run stories:ConductionNL/humaniq#2030,ConductionNL/nextcloud-vue#3826,ConductionNL/pipelinq#6562,ConductionNL/portaliq#5790,ConductionNL/learniq#4154
