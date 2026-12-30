@@ -7021,7 +7021,7 @@
   "lib/Service/Edepot/MdtoSchemaCheck.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 27, "s": [0, 0, 0], "sha": "a127b868b9cf"},
   "lib/Service/Edepot/MdtoSequencePlacement.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 16, "s": [0, 0, 0], "sha": "fc7699b7f8fd"},
   "lib/Service/Edepot/MdtoSourceReader.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 179, "s": [0, 0, 0], "sha": "095d1206fb2e"},
-  "lib/Service/Edepot/MdtoSupplements.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 69, "s": [22, 0, 0], "sha": "e5242909bb76"},
+  "lib/Service/Edepot/MdtoSupplements.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 75, "s": [0, 0, 0], "sha": "26c56ccfabc0"},
   "lib/Service/Edepot/MdtoValueReader.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 36, "s": [0, 0, 0], "sha": "1f6467904308"},
   "lib/Service/Edepot/MdtoValueSources.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "cbacbeb7e4d7"},
   "lib/Service/Edepot/MdtoVerwijzing.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "70f55e9d4c48"},
