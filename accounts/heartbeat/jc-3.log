@@ -387,3 +387,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T19:40:05Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T20:14:49Z jc-3 end ConductionNL/openregister#22672 merged main into PR #22690, ratchet green, Hydra Gates pending; ConductionNL/thematiq#3757 slice nl-design PR #4342
 - 2026-12-30T20:14:49Z jc-3 run-end 34m reason:other: queue empty or claimed by siblings after three reviews (launchpad#5271, openregister#21761, pipelinq#6582 approved; portaliq#5986 review post refused by the safety check and given back); main-green PR #22690 updated; one coverage slice opened stories:ConductionNL/openregister#22672,ConductionNL/thematiq#3757
+2026-12-30T20:39:32Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:04:13Z jc-3 progress: reviews posted launchpad#5320 CHANGES, openregister#22721 #22725 #22726, hydra#998, decidiq#3630 #11112 #11113, pipelinq#6698 APPROVE

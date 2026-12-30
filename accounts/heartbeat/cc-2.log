@@ -291,3 +291,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T17:11:32Z cc-2 end ConductionNL/shillinq#5113 slice PR #5215 (markup rule change marker); reviews: buildiq#2924 FIXED, keepiq#3110, pipelinq#6604, decidiq#3607, shillinq#5141 APPROVE
 - 2026-12-30T17:11:32Z cc-2 run-end 26m reason:other: queue claims contended, slice posted stories:ConductionNL/shillinq#5113
 - 2026-12-30T17:22:37Z cc-2 run-end 34m reason:other: review queue claims lost to sibling workers, more reviews posted (dossiq#11039, thematiq#4278) stories:ConductionNL/shillinq#5113
+2026-12-30T20:47:51Z cc-2 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:12:46Z cc-2 end reviews: pipelinq#6696 FIXED (risky test), planninq#2046 APPROVE, keepiq#3145 APPROVE, hermiq#3161 APPROVE; humaniq#2199 post refused by safety check, unclaimed; nextcloud-vue#3858 relabelled in-review (PR #3860)
+- 2026-12-30T21:12:46Z cc-2 run-end 34m reason:other: review queue empty, remaining stories already built or too stale to build in the time left stories:ConductionNL/nextcloud-vue#3858,ConductionNL/pipelinq#6590
