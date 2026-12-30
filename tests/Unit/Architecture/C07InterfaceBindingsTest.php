@@ -105,11 +105,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const OWN_AREA_JOB_FILES = [
-		AuditTrailMapper::class => [
-			'BackgroundJob/Support/LogCleanUpTrails.php',
-		],
-	];
+	private const OWN_AREA_JOB_FILES = [];
 
 	/**
 	 * Classes no lib file outside lib/Service names any more.
@@ -200,6 +196,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 				$this->assertContains($file, $naming, $file . ' no longer names ' . $class . '; drop it from OWN_AREA_JOB_FILES.');
 			}
 		}
+
+		// The list is empty while no background job names its own area's class on purpose.
+		$this->assertIsArray(self::OWN_AREA_JOB_FILES);
 	}//end testEveryOwnAreaJobFileStillNamesItsClass()
 
 	/**
