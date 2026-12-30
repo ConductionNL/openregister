@@ -98,20 +98,65 @@ final class DeletedFilter {
 			return true;
 		}
 
-		$deletedAt = self::deletedAt(marker: $marker);
-
-		if ($this->deletedBy !== null && DeletionMoment::deleter(marker: $marker) !== $this->deletedBy) {
-			return false;
-		}
-
-		if ($this->deletedSince === null && $this->deletedUntil === null) {
-			return true;
-		}
-
-		return $deletedAt !== null
-			&& ($this->deletedSince === null || $deletedAt >= $this->deletedSince)
-			&& ($this->deletedUntil === null || $deletedAt <= $this->deletedUntil);
+		return $this->admitsDeleter(marker: $marker) && $this->admitsMoment(deletedAt: self::deletedAt(marker: $marker));
 	}//end admitsMarker()
+
+	/**
+	 * Whether the marker's deleter is the one asked for, or no deleter was asked for.
+	 *
+	 * @param mixed $marker The raw `_deleted` column value.
+	 *
+	 * @return bool
+	 */
+	private function admitsDeleter(mixed $marker): bool {
+		return $this->deletedBy === null || DeletionMoment::deleter(marker: $marker) === $this->deletedBy;
+	}//end admitsDeleter()
+
+	/**
+	 * Whether a deletion moment lies in the window; an unreadable moment is admitted only when no window is asked for.
+	 *
+	 * @param DateTimeImmutable|null $deletedAt The deletion moment, null when it cannot be read.
+	 *
+	 * @return bool
+	 */
+	private function admitsMoment(?DateTimeImmutable $deletedAt): bool {
+		if ($deletedAt === null) {
+			return $this->hasWindow() === false;
+		}
+
+		return $this->afterSince(deletedAt: $deletedAt) && $this->beforeUntil(deletedAt: $deletedAt);
+	}//end admitsMoment()
+
+	/**
+	 * Whether a deletion window was asked for at all.
+	 *
+	 * @return bool
+	 */
+	private function hasWindow(): bool {
+		return $this->deletedSince !== null || $this->deletedUntil !== null;
+	}//end hasWindow()
+
+	/**
+	 * Whether a deletion moment is at or after the window's start, or the window has no start.
+	 *
+	 * @param DateTimeImmutable $deletedAt The deletion moment.
+	 *
+	 * @return bool
+	 */
+	private function afterSince(DateTimeImmutable $deletedAt): bool {
+		return $this->deletedSince === null || $deletedAt >= $this->deletedSince;
+	}//end afterSince()
+
+	/**
+	 * Whether a deletion moment is at or before the window's end, or the window has no end.
+	 *
+	 * @param DateTimeImmutable $deletedAt The deletion moment.
+	 *
+	 * @return bool
+	 */
+	private function beforeUntil(DateTimeImmutable $deletedAt): bool {
+		return $this->deletedUntil === null || $deletedAt <= $this->deletedUntil;
+	}//end beforeUntil()
 
 	/**
 	 * This filter, ending its deletion window at a moment.

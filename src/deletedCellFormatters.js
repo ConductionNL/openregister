@@ -50,11 +50,22 @@ function requestLists() {
 	}
 	listsRequested = true
 	Promise.all([
-		registers.registerList.length > 0 ? null : registers.refreshRegisterList(),
-		schemas.schemaList.length > 0 ? null : schemas.refreshSchemaList(),
+		refreshIfEmpty(registers.registerList, () => registers.refreshRegisterList()),
+		refreshIfEmpty(schemas.schemaList, () => schemas.refreshSchemaList()),
 	]).catch(() => {
 		listsRequested = false
 	})
+}
+
+/**
+ * Refresh a store list only when it is still empty.
+ *
+ * @param {Array} list The store list.
+ * @param {function(): Promise} refresh Loads the list.
+ * @return {Promise|null} The refresh, or null when the list is loaded.
+ */
+function refreshIfEmpty(list, refresh) {
+	return list.length > 0 ? null : refresh()
 }
 
 /**
@@ -108,6 +119,16 @@ export function deletedTitle(value, row) {
 	if (typeof value === 'string' && value !== '') {
 		return value
 	}
+	return titleFromRow(row)
+}
+
+/**
+ * The first title-like field of a deleted row, else its id.
+ *
+ * @param {object} row The deleted object's row.
+ * @return {string} The title.
+ */
+function titleFromRow(row) {
 	const path = TITLE_PATHS.find((candidate) => candidate.reduce((at, key) => at?.[key], row))
 	if (path) {
 		return String(path.reduce((at, key) => at?.[key], row))

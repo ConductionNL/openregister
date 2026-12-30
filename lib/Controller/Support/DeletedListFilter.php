@@ -66,23 +66,39 @@ final class DeletedListFilter {
 			return self::badDeletedSince();
 		}
 
-		$registerId = $this->filterId(parameter: 'register', scoped: $scoped);
-		if ($registerId instanceof JSONResponse) {
-			return $registerId;
+		$ids = $this->scopeIds(scoped: $scoped);
+		if ($ids instanceof JSONResponse) {
+			return $ids;
 		}
 
-		$schemaId = $this->filterId(parameter: 'schema', scoped: $scoped);
-		if ($schemaId instanceof JSONResponse) {
-			return $schemaId;
-		}
-
-		$filter = $this->withUntil(filter: new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since));
+		$filter = $this->withUntil(filter: new DeletedFilter(registerId: $ids['register'], schemaId: $ids['schema'], deletedSince: $since));
 		if ($filter instanceof JSONResponse) {
 			return $filter;
 		}
 
 		return $this->withDeletedBy(filter: $filter);
 	}//end deletedFilter()
+
+	/**
+	 * The register and schema ids the list is narrowed to, or the 400 for the first one that is not valid.
+	 *
+	 * @param bool $scoped Whether the caller is read-scoped (not an administrator).
+	 *
+	 * @return array{register: int|null, schema: int|null}|JSONResponse The ids, or the refusal.
+	 */
+	private function scopeIds(bool $scoped): array|JSONResponse {
+		$ids = [];
+		foreach (['register', 'schema'] as $parameter) {
+			$id = $this->filterId(parameter: $parameter, scoped: $scoped);
+			if ($id instanceof JSONResponse) {
+				return $id;
+			}
+
+			$ids[$parameter] = $id;
+		}
+
+		return $ids;
+	}//end scopeIds()
 
 	/**
 	 * The filter narrowed to one deleter when `deletedBy` was sent, or the 400 for a `deletedBy` that is not one user id.
