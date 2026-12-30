@@ -2666,3 +2666,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:51:31Z bb-5 end reviews: integriq#5998 dossiq#11106 opencatalogi#4194 launchpad#5311 approved (promotions by parts), shillinq#5208 portaliq#5950 openregister#22184 approved, shillinq#5082 changes requested (no test of generate())
 - 2026-12-30T18:51:31Z bb-5 run-end 37m reason:other: a push of a conflict resolution to openregister#18714 was refused by the safety check and not retried; review released stories:none
+- 2026-12-30T18:20:20Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T18:42:44Z bb-6 end ConductionNL/keepiq#3128,planninq#2042,buildiq#2927,learniq#4389,filinq#3473,larpinq#1693,decidiq#3621 PRs open for the no-curved-accent-stripe stories (keepiq#3135, planninq#2043, buildiq#2929, learniq#4393, filinq#3474, larpinq#1694, decidiq#3622)
+- 2026-12-30T18:42:44Z bb-6 run-end 23m reason:other: accent-stripe stories left were claimed by another account and no unclaimed buildable story fit the remaining time stories:keepiq#3128,planninq#2042,buildiq#2927,learniq#4389,filinq#3473,larpinq#1693,decidiq#3621
+- 2026-12-30T18:26:33Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:32:52Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:45:00Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:51:00Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

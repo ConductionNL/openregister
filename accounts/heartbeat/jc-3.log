@@ -382,3 +382,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T16:08:11Z jc-3 run-end 35m reason:other: every cleanup slice I tried was partly held or built by sibling workers, and the review queue held only a promotion another worker claimed stories:ConductionNL/dossiq#11015,ConductionNL/shillinq#5108,ConductionNL/openregister#22270,ConductionNL/pipelinq#6590
 2026-12-30T17:40:35Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:28:48Z jc-3 end ConductionNL/openregister#22672 PR #22690 up (deptrac layering fix)
+- 2026-12-30T18:28:48Z jc-3 run-end 52m reason:story-done-next-taken stories:ConductionNL/openregister#22672
