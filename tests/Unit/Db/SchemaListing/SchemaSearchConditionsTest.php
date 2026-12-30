@@ -23,16 +23,26 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 class SchemaSearchConditionsTest extends TestCase {
+	/**
+	 * Without a condition the search is empty, also when parameters are given.
+	 *
+	 * @return void
+	 */
 	public function testNoConditionIsEmptyEvenWithParameters(): void {
-		$this->assertTrue((new SchemaSearchConditions())->isEmpty());
-		$this->assertTrue((new SchemaSearchConditions(params: ['q' => 1]))->isEmpty());
+		self::assertTrue(condition: (new SchemaSearchConditions())->isEmpty());
+		self::assertTrue(condition: (new SchemaSearchConditions(params: ['q' => 1]))->isEmpty());
 	}//end testNoConditionIsEmptyEvenWithParameters()
 
+	/**
+	 * The conditions and their parameters are kept as given.
+	 *
+	 * @return void
+	 */
 	public function testConditionsAndParametersAreKept(): void {
 		$search = new SchemaSearchConditions(conditions: ['x LIKE :q'], params: ['q' => '%s%']);
 
-		$this->assertFalse($search->isEmpty());
-		$this->assertSame(['x LIKE :q'], $search->conditions);
-		$this->assertSame(['q' => '%s%'], $search->params);
+		self::assertFalse(condition: $search->isEmpty());
+		self::assertSame(expected: ['x LIKE :q'], actual: $search->conditions);
+		self::assertSame(expected: ['q' => '%s%'], actual: $search->params);
 	}//end testConditionsAndParametersAreKept()
 }//end class
