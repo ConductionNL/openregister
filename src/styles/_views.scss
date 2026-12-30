@@ -324,11 +324,21 @@
 
 @mixin main-description-info-note {
 	.main-description.info-note {
+		position: relative;
 		background: var(--color-background-dark);
-		border-left: 4px solid var(--color-primary-element);
 		padding: 12px 16px;
 		border-radius: var(--border-radius);
 		margin-top: 16px;
+	}
+
+	/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+	.main-description.info-note::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: 0;
+		inset-block: var(--border-radius);
+		border-inline-start: 4px solid var(--color-primary-element);
+		pointer-events: none;
 	}
 }
 

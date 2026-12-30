@@ -2306,10 +2306,20 @@ export default {
 }
 
 .suggestion-item {
+	position: relative;
 	padding: 0.75rem;
 	background: var(--color-background-hover);
 	border-radius: var(--border-radius);
-	border-left: 3px solid var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.suggestion-item::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .suggestion-field {
