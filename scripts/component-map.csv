@@ -2858,6 +2858,7 @@ Service/Export/Odt/WoffUnwrapper.php,198,Service,Configuration,Configuration/Ser
 Service/Export/Odt/OdtTableBuilder.php,93,Service,Configuration,Configuration/Service/Export/Odt/OdtTableBuilder.php,0,,Configuration
 Service/Export/Odt/OdtWriter.php,125,Service,Configuration,Configuration/Service/Export/Odt/OdtWriter.php,0,224,Configuration
 Service/Export/Odt/VisibleText.php,22,Service,Configuration,Configuration/Service/Export/Odt/VisibleText.php,0,,Configuration
+Service/Export/RecordPdfHeading.php,12,Service,Configuration,Configuration/Service/Export/RecordPdfHeading.php,0,,Configuration
 Service/Export/RecordPdfRows.php,30,Service,Configuration,Configuration/Service/Export/RecordPdfRows.php,0,,Configuration
 Service/Export/RowsPdfSection.php,60,Service,Configuration,Configuration/Service/Export/RowsPdfSection.php,0,,Configuration
 Service/Export/XmlNamedValue.php,60,Service,Configuration,Configuration/Service/Export/XmlNamedValue.php,0,,Configuration
