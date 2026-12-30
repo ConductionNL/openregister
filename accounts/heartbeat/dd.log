@@ -2971,3 +2971,6 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 2026-12-30T03:21:16Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:28:19Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:46:21Z dd-3 end ConductionNL/openregister#17188 PR openregister#22032 (old statisticsFor code removed, main merged in, component rows added)
+2026-12-30T04:08:04Z dd-3 end ConductionNL/openregister#17108 branch feature/17108/shacl-shape-generator head 85e539d542: tasks 7.1 and 7.2 built with tests (generator, builder, union, golden person shape); 7.3 controller next; claim kept
+2026-12-30T04:08:04Z dd-3 end ConductionNL/openregister#17188 PR #22032 on hold: three ADR-013 component edges around QualityStatisticsReport, fix described on the PR; new story openregister#22040 for main's two Architecture failures
+- 2026-12-30T04:08:04Z dd-3 run-end 41m reason:other: 45 minutes used, story continued and claim kept stories:ConductionNL/openregister#17188,ConductionNL/openregister#17108,ConductionNL/openregister#22040
