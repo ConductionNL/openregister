@@ -996,3 +996,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T05:31:57Z ag-1 run-end 15m reason:other: two coverage slices PR'd; the clock and tool limits ended the run before 45 minutes stories:ConductionNL/openregister#17037
 - 2026-12-30T12:22:32Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:28:40Z ag-1 end ConductionNL/dossiq#11018 PR #11059 proves roleType ncGroupId scenario (2 tests, mutation-checked)
+- 2026-12-30T12:28:40Z ag-1 run-end 12m reason:other: stopped early at my own judgement, not a budget stop; planninq#1922 waits on open PRs #2033/#2037, other dossiq#11018 scenarios not in code or gone stories:ConductionNL/dossiq#11018
