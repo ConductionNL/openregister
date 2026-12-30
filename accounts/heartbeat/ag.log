@@ -957,3 +957,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T15:04:50Z ag-5 run-end 40m reason:other: review post of thematiq#3939 refused by the safety check, claim released stories:ConductionNL/thematiq#3939
 2026-12-30T15:04:11Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T15:12:14Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T15:41:12Z ag-4 end ConductionNL/openregister#20360 18 slice PRs into feature/refactoring (#22563..#22621), @spec tags repointed in lib, tests and src
+- 2026-12-30T15:41:12Z ag-4 run-end 41m reason:time stories:ConductionNL/openregister#20360
