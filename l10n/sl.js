@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Zagoni",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Izvajanja in njihova zgodovina po korakih se izbrišejo, ko presežejo to starost. Tok lahko hrani manj ali več.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Izvaja se kot prijavljeni skrbnik v dejavni organizaciji. Samo branje. Največ 1000 vrstic in 30 sekund. Vsak zagon se zabeleži.",
+    "Runs it started" : "Zagoni, ki jih je začel",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Zažene zgornja pravila brez shranjevanja, da lahko preberete datume, preden se jim zavežete.",
     "Safety surface" : "Varnostna podlaga",
     "Sample object (JSON)" : "Vzorčni objekt (JSON)",

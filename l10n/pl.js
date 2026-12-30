@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Uruchomienia",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Uruchomienia i ich historia poszczególnych kroków są usuwane po przekroczeniu tego wieku. Przepływ może przechowywać krócej lub dłużej.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Działa z uprawnieniami zalogowanego administratora, w aktywnej organizacji. Tylko odczyt. Najwyżej 1000 wierszy i 30 sekund. Każde uruchomienie jest rejestrowane.",
+    "Runs it started" : "Uruchomienia, które rozpoczęło",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Uruchamia powyższe reguły bez zapisywania, aby można było odczytać daty przed ich zatwierdzeniem.",
     "Safety surface" : "Nawierzchnia bezpieczna",
     "Sample object (JSON)" : "Przykładowy obiekt (JSON)",

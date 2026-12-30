@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Εκτελέσεις",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Οι εκτελέσεις και το ιστορικό τους ανά βήμα διαγράφονται μόλις ξεπεράσουν αυτή την ηλικία. Μια ροή μπορεί να διατηρεί λιγότερο ή περισσότερο.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Εκτελείται ως ο συνδεδεμένος διαχειριστής, στον ενεργό οργανισμό. Μόνο ανάγνωση. Έως 1.000 γραμμές και 30 δευτερόλεπτα. Κάθε εκτέλεση καταγράφεται.",
+    "Runs it started" : "Εκτελέσεις που ξεκίνησε",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Εκτελεί τους παραπάνω κανόνες χωρίς αποθήκευση, ώστε να μπορείτε να διαβάσετε τις ημερομηνίες πριν δεσμευτείτε σε αυτές.",
     "Safety surface" : "Επιφάνεια ασφαλείας",
     "Sample object (JSON)" : "Δείγμα αντικειμένου (JSON)",

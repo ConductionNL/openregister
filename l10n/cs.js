@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Běhy",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Běhy a jejich historie po krocích se smažou, jakmile překročí toto stáří. Tok může uchovávat kratší dobu, nebo delší.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Spouští se jako přihlášený správce v aktivní organizaci. Pouze čtení. Nejvýše 1 000 řádků a 30 sekund. Každé spuštění se zaznamenává.",
+    "Runs it started" : "Běhy, které spustil",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Spustí výše uvedená pravidla bez uložení, abyste si mohli data přečíst, než se k nim zavážete.",
     "Safety surface" : "Bezpečnostní povrch",
     "Sample object (JSON)" : "Ukázkový objekt (JSON)",

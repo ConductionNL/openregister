@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Keyrslur",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Keyrslum og þrepaferli þeirra er eytt um leið og þær fara yfir þennan aldur. Flæði má geyma skemur eða lengur.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Keyrir sem innskráður kerfisstjóri, í virku stofnuninni. Aðeins lestur. Að hámarki 1.000 raðir og 30 sekúndur. Hver keyrsla er skráð.",
+    "Runs it started" : "Keyrslur sem hún ræsti",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Keyrir reglurnar hér að ofan án þess að vista, svo þú getir lesið dagsetningarnar áður en þú skuldbindur þig.",
     "Safety surface" : "Öryggisyfirborð",
     "Sample object (JSON)" : "Dæmihlutur (JSON)",

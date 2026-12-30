@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Leef",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Ausféierungen an hir Geschicht pro Schrëtt gi geläscht, soubal se dëst Alter iwwerschreiden. E Flux dierf manner laang oder méi laang behalen.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Leeft als den ugemellten Administrateur, an der aktiver Organisatioun. Nëmme liesen. Héchstens 1.000 Zeilen an 30 Sekonnen. All Ausféierung gëtt opgezeechent.",
+    "Runs it started" : "Leef, déi en gestart huet",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Féiert déi uewe Reegelen ouni Späicheren aus, sou datt Dir d'Datumen liese kënnt ier Dir Iech festleet.",
     "Safety surface" : "Sécherheetsbelag",
     "Sample object (JSON)" : "Beispillobjet (JSON)",

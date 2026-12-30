@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Kørsler",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Kørsler og deres historik pr. trin slettes, når de overskrider denne alder. Et flow må beholde kortere tid, eller længere.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Kører som den indloggede administrator i den aktive organisation. Kun læsning. Højst 1.000 rækker og 30 sekunder. Hver kørsel registreres.",
+    "Runs it started" : "Kørsler, den startede",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Kører reglerne ovenfor uden at gemme, så du kan læse datoerne, før du binder dig til dem.",
     "Safety surface" : "Faldunderlag",
     "Sample object (JSON)" : "Eksempelobjekt (JSON)",

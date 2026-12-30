@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Ajot",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Suoritukset ja niiden vaihekohtainen historia poistetaan, kun ne ylittävät tämän iän. Vuo voi säilyttää tätä vähemmän tai enemmän.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Suoritetaan kirjautuneen ylläpitäjän oikeuksin aktiivisessa organisaatiossa. Vain luku. Enintään 1 000 riviä ja 30 sekuntia. Jokainen suoritus kirjataan.",
+    "Runs it started" : "Sen käynnistämät ajot",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Suorittaa yllä olevat säännöt tallentamatta, jotta voit lukea päivämäärät ennen kuin sitoudut niihin.",
     "Safety surface" : "Turvapinta",
     "Sample object (JSON)" : "Esimerkkiobjekti (JSON)",

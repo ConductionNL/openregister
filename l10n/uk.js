@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Запуски",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Запуски та їхня покрокова історія видаляються, щойно перевищать цей вік. Потік може зберігати менше або більше.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Виконується від імені адміністратора, що увійшов, в активній організації. Лише читання. Не більше 1000 рядків і 30 секунд. Кожен запуск записується.",
+    "Runs it started" : "Запуски, які він розпочав",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Виконує наведені вище правила без збереження, щоб ви могли прочитати дати, перш ніж зафіксувати їх.",
     "Safety surface" : "Безпечне покриття",
     "Sample object (JSON)" : "Приклад об’єкта (JSON)",

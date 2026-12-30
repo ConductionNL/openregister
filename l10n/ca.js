@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Execucions",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Les execucions i el seu historial per pas s'eliminen quan superen aquesta antiguitat. Un flux pot conservar-ne menys, o més.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "S'executa com l'administrador que ha iniciat la sessió, a l'organització activa. Només lectura. Com a màxim 1.000 files i 30 segons. Cada execució queda registrada.",
+    "Runs it started" : "Execucions que ha iniciat",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Executa les regles anteriors sense desar, així podeu llegir les dates abans de confirmar-les.",
     "Safety surface" : "Superfície de seguretat",
     "Sample object (JSON)" : "Objecte d'exemple (JSON)",

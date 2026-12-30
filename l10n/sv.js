@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Körningar",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Körningar och deras historik per steg raderas när de överskrider denna ålder. Ett flöde får behålla kortare tid, eller längre.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Körs som den inloggade administratören i den aktiva organisationen. Endast läsning. Högst 1 000 rader och 30 sekunder. Varje körning registreras.",
+    "Runs it started" : "Körningar den startade",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Kör reglerna ovan utan att spara, så att du kan läsa datumen innan du binder dig till dem.",
     "Safety surface" : "Fallskyddsunderlag",
     "Sample object (JSON)" : "Exempelobjekt (JSON)",

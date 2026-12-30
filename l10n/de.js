@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Läufe",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Ausführungen und ihr Verlauf je Schritt werden gelöscht, sobald sie älter als dies sind. Ein Flow darf kürzer aufbewahren oder länger.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Läuft mit den Rechten des angemeldeten Administrators in der aktiven Organisation. Nur lesend. Höchstens 1.000 Zeilen und 30 Sekunden. Jede Ausführung wird protokolliert.",
+    "Runs it started" : "Von ihm gestartete Läufe",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Führt die obigen Regeln ohne Speichern aus, damit Sie die Daten lesen können, bevor Sie sich festlegen.",
     "Safety surface" : "Fallschutzbelag",
     "Sample object (JSON)" : "Beispielobjekt (JSON)",

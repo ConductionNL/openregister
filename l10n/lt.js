@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Vykdymai",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Vykdymai ir jų istorija pagal žingsnius ištrinami, kai viršija šį amžių. Srautas gali saugoti trumpiau arba ilgiau.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Vykdoma prisijungusio administratoriaus vardu aktyvioje organizacijoje. Tik skaitymas. Daugiausia 1000 eilučių ir 30 sekundžių. Kiekvienas vykdymas registruojamas.",
+    "Runs it started" : "Jo paleisti vykdymai",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Vykdo aukščiau esančias taisykles neįrašydamas, kad galėtumėte perskaityti datas prieš patvirtindami.",
     "Safety surface" : "Saugumo danga",
     "Sample object (JSON)" : "Pavyzdinis objektas (JSON)",

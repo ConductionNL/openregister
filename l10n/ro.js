@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Rulări",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Execuțiile și istoricul lor pe pași sunt șterse odată ce depășesc această vechime. Un flux poate păstra mai puțin sau mai mult.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Rulează ca administratorul autentificat, în organizația activă. Doar citire. Cel mult 1.000 de rânduri și 30 de secunde. Fiecare rulare este înregistrată.",
+    "Runs it started" : "Rulări pornite de aceasta",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Rulează regulile de mai sus fără a salva, astfel încât să puteți citi datele înainte de a le confirma.",
     "Safety surface" : "Suprafață de siguranță",
     "Sample object (JSON)" : "Obiect exemplu (JSON)",

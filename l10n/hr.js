@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Izvođenja",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Izvođenja i njihova povijest po koracima brišu se čim prijeđu ovu starost. Tok može čuvati kraće ili dulje.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Izvodi se kao prijavljeni administrator, u aktivnoj organizaciji. Samo čitanje. Najviše 1000 redaka i 30 sekundi. Svako se izvođenje bilježi.",
+    "Runs it started" : "Izvođenja koja je pokrenulo",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Izvršava gornja pravila bez spremanja, tako da možete pročitati datume prije nego što ih potvrdite.",
     "Safety surface" : "Sigurnosna podloga",
     "Sample object (JSON)" : "Primjer objekta (JSON)",

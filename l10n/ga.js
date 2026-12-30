@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Rití",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Scriostar rití agus a stair de réir céime nuair a sháraíonn siad an aois seo. Féadfaidh sruth níos lú ná seo a choinneáil, nó níos mó.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Ritheann sé mar an riarthóir atá sínithe isteach, san eagraíocht ghníomhach. Léamh amháin. 1,000 ró agus 30 soicind ar a mhéad. Taifeadtar gach rith.",
+    "Runs it started" : "Rití a thosaigh sé",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Ritheann sé na rialacha thuas gan sábháil, ionas gur féidir leat na dátaí a léamh sula ngeallann tú dóibh.",
     "Safety surface" : "Dromchla sábháilteachta",
     "Sample object (JSON)" : "Réad samplach (JSON)",

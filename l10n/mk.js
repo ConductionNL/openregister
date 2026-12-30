@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Извршувања",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Извршувањата и нивната историја по чекори се бришат штом ја надминат оваа старост. Тек може да чува пократко или подолго.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Се извршува како најавениот администратор, во активната организација. Само читање. Најмногу 1000 редови и 30 секунди. Секое извршување се запишува.",
+    "Runs it started" : "Извршувања што ги стартуваше",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Ги извршува горните правила без зачувување, за да можете да ги прочитате датумите пред да се обврзете на нив.",
     "Safety surface" : "Безбедносна подлога",
     "Sample object (JSON)" : "Примерок објект (JSON)",

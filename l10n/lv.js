@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Izpildes",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Izpildes un to soļu vēsture tiek dzēsta, tiklīdz tās pārsniedz šo vecumu. Plūsma var glabāt mazāk vai vairāk.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Darbojas kā pieteicies administrators aktīvajā organizācijā. Tikai lasīšanai. Ne vairāk kā 1000 rindu un 30 sekundes. Katra izpilde tiek reģistrēta.",
+    "Runs it started" : "Tās palaistās izpildes",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Izpilda augšminētos noteikumus bez saglabāšanas, lai tu varētu izlasīt datumus, pirms tiem apņemies.",
     "Safety surface" : "Drošības segums",
     "Sample object (JSON)" : "Parauga objekts (JSON)",

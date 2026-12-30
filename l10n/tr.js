@@ -4062,6 +4062,7 @@ OC.L10N.register(
     "Runs" : "Çalıştırmalar",
     "Runs and their per-step history are deleted once they exceed this age. A flow may keep less than this, or more." : "Çalıştırmalar ve adım bazlı geçmişleri bu yaşı aştıklarında silinir. Bir akış bundan daha kısa veya daha uzun saklayabilir.",
     "Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded." : "Oturum açmış yönetici olarak, etkin kuruluşta çalışır. Salt okunur. En fazla 1.000 satır ve 30 saniye. Her çalıştırma kaydedilir.",
+    "Runs it started" : "Başlattığı çalıştırmalar",
     "Runs the rules above without saving, so you can read the dates before you commit to them." : "Yukarıdaki kuralları kaydetmeden çalıştırır, böylece tarihleri onaylamadan önce okuyabilirsiniz.",
     "Safety surface" : "Güvenlik zemini",
     "Sample object (JSON)" : "Örnek nesne (JSON)",
