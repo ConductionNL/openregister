@@ -2381,3 +2381,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T01:36:52Z rc-6 end ConductionNL/shillinq#4373 no code pushed; progress comment lists the re-apply plan for the stacked reserve-provision and paragraph branches (main renamed the budget schemas since); reviews: APPROVE openregister#21909 #21910 #21915 #21916 shillinq#5054, CHANGES openregister#21928 (stale deleted-filter-cascade e2e spec, my push of the fix was refused), CHANGES humaniq#2038 (already on base as c836c603)
 - 2026-12-30T01:36:52Z rc-6 run-end 33m reason:other: review queue left only conflicts or siblings' claims; a git push to another repo's PR branch was refused by the safety check, and the open story needed a rework too big for the time left stories:ConductionNL/shillinq#4373
+2026-12-30T07:03:47Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=NO-GRAPHQL
