@@ -332,4 +332,51 @@ final class ReindexSelectionTest extends TestCase {
 		$this->assertCount(ReindexProgress::MAX_LISTED_FAILURES, $details['failures']);
 		$this->assertTrue($details['failuresTruncated']);
 	}
+
+	/**
+	 * A reindex of one Woo request's documents, selected by a filter: the run is queued with the selection's total, then reports its rising count and ends with every object processed.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testAFilterSelectionOfOneRequestIsQueuedWithItsTotalAndRunsToTheEnd(): void {
+		$uuids = $this->uuids(count: 240);
+		$entities = $this->entities(uuids: $uuids);
+		$this->objects->method('searchObjects')->willReturnCallback(
+			function (array $query, mixed ...$rest) use ($entities): array {
+				$options = current(array_filter($rest, static fn (mixed $argument): bool => $argument instanceof SearchOptions));
+				$this->assertSame(['register' => 3, 'schema' => 7], $query['@self']);
+				if ($options === false || $options->selection->ids === null) {
+					$this->assertSame('2026-118', $query['wooVerzoek']);
+					return $entities;
+				}
+
+				return array_values(array_filter($entities, static fn (ObjectEntity $object): bool => in_array($object->getUuid(), $options->selection->ids, true)));
+			}
+		);
+		$stored = null;
+		$this->config->method('setValueArray')->willReturnCallback(function (string $app, string $key, array $value) use (&$stored): bool {
+			$stored = $value;
+			return true;
+		});
+
+		$queued = $this->service()->start(params: ['register' => 3, 'schema' => 7, 'filters' => ['wooVerzoek' => '2026-118']], actor: 'admin');
+
+		$this->assertSame(240, $queued['total']);
+		$this->assertSame(ReindexSelection::KIND_FILTER, $queued['kind']);
+
+		$this->config->method('getValueArray')->willReturn($stored);
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation): mixed => $operation());
+		$this->files->method('getFileIdsForObjects')->willReturn([]);
+
+		$reports = [];
+		$progress = $this->service()->run(runKey: $queued['run'], actor: 'admin', onProgress: function (array $details) use (&$reports): void {
+			$reports[] = $details;
+		});
+
+		$this->assertSame([0, 100, 200, 240], array_column($reports, 'processed'));
+		$this->assertSame(240, $progress->toArray()['total']);
+		$this->assertSame(240, $progress->toArray()['processed']);
+		$this->assertSame(0, $progress->toArray()['failed']);
+	}
 }
