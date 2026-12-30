@@ -154,7 +154,7 @@ final class MagicSchemaColumns {
 
 		// An untyped property keeps whatever JSON type each object gives it, so it is stored as JSON.
 		if (self::isUntyped(propertyConfig: $propertyConfig) === true) {
-			return ['name' => $columnName, 'type' => 'json', 'nullable' => true];
+			return ['name' => $columnName, 'type' => 'json', 'nullable' => $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false];
 		}
 
 		return match ($this->declaredType(propertyConfig: $propertyConfig)) {

@@ -136,6 +136,8 @@ final class MagicPropertyColumns {
 	 * @param mixed                                  $value    The value.
 	 *
 	 * @return mixed
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MagicSchemaColumns::isUntyped is the one test of an untyped property.
 	 */
 	private function storedValue(array $property, mixed $value): mixed {
 		$value = (new MagicUnprocessedUploads(logger: $this->logger))->without(property: $property, value: $value);
