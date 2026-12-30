@@ -73,7 +73,6 @@
   "lib/Controller/Support/RetentionPlatform.php",
   "lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/TasksPlatform.php",
-  "lib/Controller/Support/TranslationControllerServices.php",
   "lib/Controller/Support/TrimmedRequestParam.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/HandlesExceptionsTrait.php",

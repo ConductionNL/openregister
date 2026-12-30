@@ -205,7 +205,6 @@
   "lib/Controller/Support/RetentionMappers.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Controller/Support/RetentionMappers.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/SurveyResultsController.php -> lib/AppInfo/Application.php",
-  "lib/Controller/TranslationController.php -> lib/Controller/Support/TranslationControllerServices.php",
   "lib/Controller/TranslationController.php -> lib/Db/TranslationFilter.php",
   "lib/Controller/TranslationController.php -> lib/Db/TranslationMapperInterface.php",
   "lib/Controller/TranslationController.php -> lib/Service/TranslationSearch.php",
