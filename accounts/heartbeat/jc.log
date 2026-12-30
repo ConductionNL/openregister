@@ -1612,3 +1612,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T10:47:14Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:56:38Z jc-5 start
 pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
+2026-12-30T11:14:10Z jc-5 end ConductionNL/pipelinq#6585 three slices opened as PRs 6610, 6611, 6612
+- 2026-12-30T11:14:10Z jc-5 run-end 40m reason:other: slices done, session wrap-up stories:ConductionNL/pipelinq#6585
