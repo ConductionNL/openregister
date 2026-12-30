@@ -86,3 +86,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T13:51:47Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:09:32Z bb-2 end ConductionNL/openregister#21666 files page: dialog row action (nextcloud-vue feature/21666/files-page-filters), Share by link and FilesIndex deleted (openregister feature/21666/declarative-pages-own-gap-2), tables gap analysis posted; #22271 four unbuildable scenarios noted
 - 2026-12-30T14:09:32Z bb-2 run-end 18m reason:other: files page finished on its branches and waits for the nextcloud-vue release, tables page needs a split recommended on the story, avg scenarios checked are unbuildable stories:ConductionNL/openregister#21666,ConductionNL/openregister#22271
+2026-12-30T17:51:28Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T17:58:27Z bb-2 reviewed buildiq#2925 FIXED (4 phpmd findings)
+- 2026-12-30T18:26:59Z bb-2 run-end 37m reason:other: ran the seeded-board measure twice on workspace-demo#405 (design-system#1625 rebuilds five stale boards, counts posted); promo buildiq#2925 fixed for 4 phpmd findings; plugin fixes next run stories:ConductionNL/workspace-demo#405
