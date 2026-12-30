@@ -1853,3 +1853,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T20:43:45Z jc-7 run-end 37m reason:story-done-next-taken stories:ConductionNL/thematiq#3742
 - 2026-12-30T20:57:30Z jc-5 start
 - pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T21:37:37Z jc-5 end ConductionNL/thematiq#4317 PR thematiq#4347 (availability service and layer, 16 tests; phpmd static-access fix pushed, checks re-running), rest built on feature/4317/search-ask-assistant for a second PR; slices thematiq#4348 #4349 #4350 for #3757; hermiq#3161 promotion conflict resolved (FIXED); reviews: openregister#22726 22734 22736 22739 22740 APPROVE
+- 2026-12-30T21:37:37Z jc-5 run-end 45m reason:story-done-next-taken stories:ConductionNL/thematiq#4317,ConductionNL/thematiq#3757
