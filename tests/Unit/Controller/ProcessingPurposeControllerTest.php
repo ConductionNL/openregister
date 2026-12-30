@@ -115,6 +115,7 @@ final class ProcessingPurposeControllerTest extends TestCase {
 				$registry,
 				($audit ?? $this->createMock(AuditTrailMapper::class)),
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->session($uid), $this->groupManager($admin), $this->createMock(\Psr\Log\LoggerInterface::class)),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 	}//end controller()

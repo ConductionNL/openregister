@@ -117,7 +117,7 @@ class VerwerkingsactiviteitenController extends Controller {
 		$this->visibility = new ProcessingActivityVisibility(organisationService: $services->organisationService);
 		$this->auditCounts = new ProcessingActivityAuditCounts(db: $services->db);
 		$this->access = new GdprRegisterAccess(session: $services->session);
-		$this->params = new GdprRequestParams(request: $request);
+		$this->params = new GdprRequestParams(request: $request, dates: $services->dates);
 		$this->replies = new GdprRegisterReplies();
 	}//end __construct()
 

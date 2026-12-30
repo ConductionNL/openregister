@@ -67,6 +67,7 @@ class AuditExportsTest extends TestCase {
 			),
 			readers: new AuditTrailReaders(historyForReaders: $this->createMock(ObjectHistoryForReaders::class), revealMasker: null),
 			platform: new AuditTrailPlatform(userSession: $this->userSession, groupManager: $this->createMock(IGroupManager::class)),
+			dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 		);
 		$this->exports = new AuditExports(services: $services, request: $this->request);
 	}

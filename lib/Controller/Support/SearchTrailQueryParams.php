@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
+use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCP\IRequest;
 
@@ -46,10 +48,12 @@ final class SearchTrailQueryParams {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request the parameters come from.
+	 * @param IRequest                    $request The request the parameters come from.
+	 * @param DateInputParserInterface $dates   Reads the date parameters.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 
@@ -202,15 +206,33 @@ final class SearchTrailQueryParams {
 	 *
 	 * @return DateTime|null The date, or null when the value is null or blank.
 	 *
-	 * @throws \Exception When the value is not a valid date.
+	 * @throws InvalidArgumentException When the value is not a valid date.
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
 	public function optionalDate(mixed $value): ?DateTime {
-		if ($value === null || (is_string($value) === true && trim($value) === '')) {
+		if (self::isBlank(value: $value) === true) {
 			return null;
 		}
 
-		return new DateTime($value);
+		$date = $this->dates->normalize(value: $value);
+		if ($date === null) {
+			throw new InvalidArgumentException('The value is not a valid date.');
+		}
+
+		return DateTime::createFromImmutable($date);
 	}//end optionalDate()
+
+	/**
+	 * Whether a request value names no date: null, or a blank string.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return bool True when the value is absent.
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || (is_string($value) === true && trim($value) === '');
+	}//end isBlank()
 }//end class

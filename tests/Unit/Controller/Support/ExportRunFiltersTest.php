@@ -17,10 +17,12 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 #[CoversClass(ExportRunFilters::class)]
 final class ExportRunFiltersTest extends TestCase {
@@ -30,7 +32,7 @@ final class ExportRunFiltersTest extends TestCase {
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => $params[$key] ?? $default
 		);
-		return new ExportRunFilters($request);
+		return new ExportRunFilters($request, new DateTimeNormalizer(new NullLogger()));
 	}
 
 	public function testOnlyKnownNonEmptyFiltersAreKeptAsStrings(): void {

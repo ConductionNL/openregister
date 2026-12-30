@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
-use Exception;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -52,12 +52,14 @@ final class ExportRunFilters {
 	/**
 	 * Bundle the request.
 	 *
-	 * @param IRequest $request The request.
+	 * @param IRequest                    $request The request.
+	 * @param DateInputParserInterface $dates   Parses the period bounds.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 
@@ -112,13 +114,7 @@ final class ExportRunFilters {
 	 * @return bool True when it parses
 	 */
 	private function isDate(string $value): bool {
-		try {
-			new DateTime($value);
-		} catch (Exception) {
-			return false;
-		}
-
-		return true;
+		return $this->dates->normalize(value: $value) !== null;
 	}//end isDate()
 
 	/**
@@ -134,7 +130,10 @@ final class ExportRunFilters {
 		$period = [];
 		foreach (self::PERIOD_KEYS as $key) {
 			if (isset($filters[$key]) === true) {
-				$period[$key] = new DateTime($filters[$key]);
+				$bound = $this->dates->normalize(value: $filters[$key]);
+				if ($bound !== null) {
+					$period[$key] = DateTime::createFromImmutable($bound);
+				}
 			}
 		}
 

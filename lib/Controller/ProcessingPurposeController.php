@@ -83,7 +83,7 @@ class ProcessingPurposeController extends Controller {
 
 		$this->access = new GdprRegisterAccess(session: $this->services->session);
 		$this->replies = new GdprRegisterReplies();
-		$this->params = new GdprRequestParams(request: $request);
+		$this->params = new GdprRequestParams(request: $request, dates: $services->dates);
 	}//end __construct()
 
 	/**

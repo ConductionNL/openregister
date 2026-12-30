@@ -111,7 +111,7 @@ class ConflictTrailBehaviourTest extends TestCase {
 			)
 			->willReturn([$later, $same, $before, $undated, 'not an entry']);
 
-		$changes = (new ConflictTrail($this->auditTrail, $this->logger))
+		$changes = (new ConflictTrail($this->auditTrail, $this->logger, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->interveningChanges($this->mismatch('2026-05-01T10:00:00+00:00'));
 
 		$this->assertSame([$later], $changes);
@@ -125,7 +125,7 @@ class ConflictTrailBehaviourTest extends TestCase {
 	public function testUnparseableVersionYieldsNothing(): void {
 		$this->auditTrail->expects($this->never())->method('findTrail');
 
-		$changes = (new ConflictTrail($this->auditTrail, $this->logger))
+		$changes = (new ConflictTrail($this->auditTrail, $this->logger, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->interveningChanges($this->mismatch('not a date'));
 
 		$this->assertSame([], $changes);
@@ -155,7 +155,7 @@ class ConflictTrailBehaviourTest extends TestCase {
 			->willReturn(new AuditTrail());
 		$this->logger->expects($this->never())->method('warning');
 
-		(new ConflictTrail($this->auditTrail, $this->logger))
+		(new ConflictTrail($this->auditTrail, $this->logger, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->recordRefusal($mismatch, ['conflicts' => ['title' => [], 'status' => []]]);
 	}//end testRefusalIsRecordedWithItsContext()
 
@@ -173,7 +173,7 @@ class ConflictTrailBehaviourTest extends TestCase {
 			}
 		);
 
-		(new ConflictTrail($this->auditTrail, $this->logger))
+		(new ConflictTrail($this->auditTrail, $this->logger, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->recordRefusal($this->mismatch('2026-05-01T10:00:00+00:00'), []);
 
 		$this->assertSame([], $recorded['properties']);
@@ -190,7 +190,7 @@ class ConflictTrailBehaviourTest extends TestCase {
 			->method('warning')
 			->with('[ObjectsController] a refused write could not be recorded: db gone', $this->arrayHasKey('file'));
 
-		(new ConflictTrail($this->auditTrail, $this->logger))
+		(new ConflictTrail($this->auditTrail, $this->logger, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))
 			->recordRefusal($this->mismatch('2026-05-01T10:00:00+00:00'), []);
 	}//end testRecordingFailureIsLogged()
 }//end class

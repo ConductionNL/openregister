@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
+
 /**
  * Everything the objects controller injects besides the request and the controller session.
  *
@@ -36,6 +38,7 @@ final class ObjectsControllerServices {
 	 *                                             builds the import and export services (and the save path behind them).
 	 * @param ObjectGovernanceServices $governance Recovery window, uniqueness, purpose and history.
 	 * @param ObjectsExtensions        $extensions Geo and linked data services and the container.
+	 * @param DateInputParserInterface $dates Parses the dates a request names.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
@@ -44,6 +47,7 @@ final class ObjectsControllerServices {
 		public readonly LazyObjectTransfer $transfer,
 		public readonly ObjectGovernanceServices $governance,
 		public readonly ObjectsExtensions $extensions,
+		public readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 }//end class

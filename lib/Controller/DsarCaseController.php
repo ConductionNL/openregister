@@ -75,49 +75,49 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * RBAC-scoped case load helper.
 	 *
 	 * @var CaseObjectAccessorInterface
 	 */
-	private readonly CaseObjectAccessorInterface $accessor;
+	private CaseObjectAccessorInterface $accessor;
 
 	/**
 	 * Case-level access-control check (fail closed).
 	 *
 	 * @var CaseAccessControlInterface
 	 */
-	private readonly CaseAccessControlInterface $accessControl;
+	private CaseAccessControlInterface $accessControl;
 
 	/**
 	 * Lifecycle transition driver (runs the guard on save).
 	 *
 	 * @var LifecycleTransitionInterface
 	 */
-	private readonly LifecycleTransitionInterface $transitionEngine;
+	private LifecycleTransitionInterface $transitionEngine;
 
 	/**
 	 * Evidence-collection service.
 	 *
 	 * @var EvidenceHarvestServiceInterface
 	 */
-	private readonly EvidenceHarvestServiceInterface $harvestService;
+	private EvidenceHarvestServiceInterface $harvestService;
 
 	/**
 	 * Field-level redaction write path.
 	 *
 	 * @var RedactionWriteServiceInterface
 	 */
-	private readonly RedactionWriteServiceInterface $redactionService;
+	private RedactionWriteServiceInterface $redactionService;
 
 	/**
 	 * Export-bundle + dossier service.
 	 *
 	 * @var ExportBundleServiceInterface
 	 */
-	private readonly ExportBundleServiceInterface $bundleService;
+	private ExportBundleServiceInterface $bundleService;
 
 	/**
 	 * The identity-verify and regulator-escalate seams the case's pack selects.
@@ -145,7 +145,14 @@ class DsarCaseController extends Controller {
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
+	private IUserSession $userSession;
+
+	/**
+	 * Builds a new case's payload; parses its received date.
+	 *
+	 * @var DsarNewCasePayload
+	 */
+	private readonly DsarNewCasePayload $newCase;
 
 	/**
 	 * Constructor.
@@ -153,10 +160,7 @@ class DsarCaseController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param DsarCaseControllerServices $services The dsar case controller services.
 	 */
-	public function __construct(
-		IRequest $request,
-		DsarCaseControllerServices $services,
-	) {
+	public function __construct(IRequest $request, DsarCaseControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->assignCaseServices(services: $services);
 		$this->assignDisclosureServices(services: $services);
@@ -167,6 +171,7 @@ class DsarCaseController extends Controller {
 			identityRegistry: $services->registries->identityRegistry,
 			regulatorRegistry: $services->registries->regulatorRegistry
 		);
+		$this->newCase = new DsarNewCasePayload(dates: $services->dates);
 
 	}//end __construct()
 
@@ -219,7 +224,7 @@ class DsarCaseController extends Controller {
 			return $denied;
 		}
 
-		return $this->savedCase(body: (new DsarNewCasePayload())->fromRequest(params: (array)$this->request->getParams()));
+		return $this->savedCase(body: $this->newCase->fromRequest(params: (array)$this->request->getParams()));
 	}//end create()
 
 	/**

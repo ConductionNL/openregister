@@ -121,6 +121,7 @@ final class ObjectsControllerFactory {
 					),
 					container: $container,
 				),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}

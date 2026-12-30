@@ -110,7 +110,7 @@ class ProcessingLogController extends Controller {
 		$this->services = $services;
 		$this->policy = new ProcessingLogPolicy(appConfig: $services->appConfig);
 		$this->access = new ProcessingLogAccess(session: $this->session, policy: $this->policy, organisationService: $organisationService);
-		$this->params = new GdprRequestParams(request: $request);
+		$this->params = new GdprRequestParams(request: $request, dates: $services->dates);
 	}//end __construct()
 
 	/**

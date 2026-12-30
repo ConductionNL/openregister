@@ -120,7 +120,7 @@ class ProcessingLogControllerTest extends TestCase {
 
 		$this->controller = new ProcessingLogController(
 			request: $this->request,
-			services: new ProcessingLogControllerServices(logMapper: $this->logMapper, appConfig: $this->appConfig),
+			services: new ProcessingLogControllerServices(logMapper: $this->logMapper, appConfig: $this->appConfig, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())),
 			session: new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, $this->groupManager, $this->createMock(\Psr\Log\LoggerInterface::class)),
 			organisationService: $this->organisationService
 		);

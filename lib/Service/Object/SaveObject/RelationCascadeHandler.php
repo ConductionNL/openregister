@@ -30,11 +30,11 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use OCA\OpenRegister\Service\Object\UuidPattern;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Relation Cascade Handler
@@ -146,7 +146,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	 */
 	private function directIdMatch(string $reference, callable $find): ?string {
 		if (is_numeric($reference) === false
-			&& preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $reference) !== 1
+			&& UuidFormat::isCanonical(value: $reference) === false
 		) {
 			return null;
 		}
@@ -541,7 +541,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 		$createdUuids = [];
 		foreach ($propData as $object) {
 			// An item that already is a UUID reference is kept.
-			if (is_string($object) === true && Uuid::isValid($object) === true) {
+			if (is_string($object) === true && UuidFormat::isCanonical(value: $object) === true) {
 				$createdUuids[] = $object;
 				continue;
 			}

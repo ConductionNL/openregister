@@ -42,6 +42,7 @@ final class FlowTimerDiagnosticControllerFactory {
 				groupManager: $groupManager,
 				diagnostic: $diagnostic,
 				calendars: $calendars,
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}//end args()

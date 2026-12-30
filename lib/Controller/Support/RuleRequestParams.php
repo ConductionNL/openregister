@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
 
 /**
@@ -42,11 +43,15 @@ final class RuleRequestParams {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest $request The request to read.
+	 * @param IRequest                    $request The request to read.
+	 * @param DateInputParserInterface $dates   Reads the period bounds.
 	 *
 	 * @return void
 	 */
-	public function __construct(IRequest $request) {
+	public function __construct(
+		IRequest $request,
+		private readonly DateInputParserInterface $dates,
+	) {
 		$this->request = $request;
 
 	}//end __construct()
@@ -63,17 +68,17 @@ final class RuleRequestParams {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function periodBound(string $name): ?DateTime {
-		$value  = $this->request->getParam($name);
-		$moment = false;
-		if (is_string($value) === true && trim($value) !== '') {
-			$moment = date_create($value);
+		$value = $this->request->getParam($name);
+		if (is_string($value) === false) {
+			return null;
 		}
 
-		if ($moment instanceof DateTime) {
-			return $moment;
+		$moment = $this->dates->normalize(value: $value);
+		if ($moment === null) {
+			return null;
 		}
 
-		return null;
+		return DateTime::createFromImmutable($moment);
 	}//end periodBound()
 
 	/**

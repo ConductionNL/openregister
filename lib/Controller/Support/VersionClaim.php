@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 
-use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
 
 /**
@@ -36,7 +36,8 @@ final class VersionClaim {
 	/**
 	 * Hold the request.
 	 *
-	 * @param IRequest $request The request carrying the claim.
+	 * @param IRequest                    $request The request carrying the claim.
+	 * @param DateInputParserInterface $dates   Reads an instant from the header.
 	 *
 	 * @return void
 	 *
@@ -44,6 +45,7 @@ final class VersionClaim {
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 
@@ -85,10 +87,6 @@ final class VersionClaim {
 			return null;
 		}
 
-		try {
-			return (new DateTimeImmutable($value))->format(DateTimeInterface::ATOM);
-		} catch (\Throwable $e) {
-			return null;
-		}
+		return $this->dates->normalize(value: $value)?->format(DateTimeInterface::ATOM);
 	}//end asExpectedVersion()
 }//end class

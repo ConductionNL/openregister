@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use Closure;
+use OCA\OpenRegister\Formats\UuidFormat;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -35,11 +36,6 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
  */
 final class SeedReferenceResolver {
-
-	/**
-	 * A uuid, any version, any case.
-	 */
-	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 	/**
 	 * Constructor.
@@ -216,7 +212,7 @@ final class SeedReferenceResolver {
 	 * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
 	 */
 	private static function isSlug(mixed $value): bool {
-		return is_string($value) === true && trim($value) !== '' && preg_match(self::UUID, $value) !== 1;
+		return is_string($value) === true && trim($value) !== '' && UuidFormat::isCanonical(value: $value) === false;
 	}//end isSlug()
 
 	/**

@@ -141,6 +141,7 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 				$registry,
 				$this->audit,
 				new ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 	}//end controller()

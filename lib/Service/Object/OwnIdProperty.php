@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Formats\UuidFormat;
 
 /**
  * Decides what a top-level `id` means for a schema that defines an `id` property.
@@ -136,6 +137,6 @@ final class OwnIdProperty {
 
 		$type = ($schema->getProperties()['id']['type'] ?? 'string');
 
-		return ($type !== 'string' && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) === 1);
+		return ($type !== 'string' && UuidFormat::isCanonical(value: $value) === true);
 	}//end isInjected()
 }//end class

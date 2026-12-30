@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCP\IRequest;
 
 /**
@@ -34,12 +35,14 @@ final class GdprRequestParams {
 	/**
 	 * Wrap the request.
 	 *
-	 * @param IRequest $request The active request.
+	 * @param IRequest                    $request The active request.
+	 * @param DateInputParserInterface $dates   Reads the date parameters.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
+		private readonly DateInputParserInterface $dates,
 	) {
 	}//end __construct()
 
@@ -108,14 +111,13 @@ final class GdprRequestParams {
 			return null;
 		}
 
-		$date = null;
-		try {
-			$date = new DateTime($value);
-		} catch (\Exception $e) {
-			// An unparseable date filters nothing, as an absent one does.
+		// An unparseable date filters nothing, as an absent one does.
+		$date = $this->dates->normalize(value: $value);
+		if ($date === null) {
+			return null;
 		}
 
-		return $date;
+		return DateTime::createFromImmutable($date);
 	}//end date()
 
 	/**

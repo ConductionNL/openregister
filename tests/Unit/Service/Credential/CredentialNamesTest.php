@@ -48,6 +48,15 @@ final class CredentialNamesTest extends TestCase {
 		self::assertSame(self::UUID_A, $uuid);
 	}
 
+	public function testAnUpperCaseUuidReferenceIsReturnedWithoutASearch(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->never())->method('searchObjectsBySlug');
+
+		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: strtoupper(self::UUID_A), multitenancy: true, admits: static fn (): bool => true);
+
+		self::assertSame(strtoupper(self::UUID_A), $uuid);
+	}
+
 	public function testANameResolvesToTheOneAdmittedCredentialWithExactlyThatName(): void {
 		$names = $this->names([
 			'not an entity',

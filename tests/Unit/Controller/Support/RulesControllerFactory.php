@@ -60,6 +60,7 @@ final class RulesControllerFactory {
 				platform: new \OCA\OpenRegister\Controller\Support\DsarCasePlatform(
 					userSession: $userSession,
 				),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}

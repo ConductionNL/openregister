@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Formats\UuidFormat;
 use OCP\Files\Folder;
 use OCP\Share\IShare;
 use Throwable;
@@ -42,11 +43,6 @@ use Throwable;
  * @spec openspec/specs/platform-share-provider/spec.md
  */
 final class PlatformShareObjects {
-
-	/**
-	 * What an object folder's name looks like.
-	 */
-	private const UUID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 	/**
 	 * Constructor.
@@ -73,7 +69,7 @@ final class PlatformShareObjects {
 	 */
 	public function objectOf(IShare $share): ?ObjectEntity {
 		$node = $share->getNode();
-		if (($node instanceof Folder) === false || preg_match(self::UUID, (string)$node->getName()) !== 1) {
+		if (($node instanceof Folder) === false || UuidFormat::isCanonical(value: (string)$node->getName()) === false) {
 			return null;
 		}
 

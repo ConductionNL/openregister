@@ -95,9 +95,9 @@ class ObjectVersionGuardRefusalTest extends TestCase {
 		);
 		$request->method('getHeader')->willReturn('');
 		return new ObjectVersionGuard(
-			new VersionClaim($request),
+			new VersionClaim($request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())),
 			$this->container,
-			new ConflictTrail($this->auditTrail, $this->logger),
+			new ConflictTrail($this->auditTrail, $this->logger, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())),
 			$this->logger
 		);
 	}//end guard()

@@ -218,6 +218,7 @@ final class VerwerkingsactiviteitenControllerA24GoldenTest extends TestCase {
 				new ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
 				$this->database($dbFail),
 				$organisations,
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 	}//end controller()

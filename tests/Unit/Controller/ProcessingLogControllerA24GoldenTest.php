@@ -141,7 +141,7 @@ final class ProcessingLogControllerA24GoldenTest extends TestCase {
 
 		return new ProcessingLogController(
 			$request,
-			new ProcessingLogControllerServices($this->logMapper, $config),
+			new ProcessingLogControllerServices($this->logMapper, $config, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())),
 			new ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
 			$organisations
 		);

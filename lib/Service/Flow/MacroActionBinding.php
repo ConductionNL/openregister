@@ -43,6 +43,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Formats\UuidFormat;
+
 /**
  * Reads and shape-checks the macro bindings on declared actions.
  *
@@ -80,7 +82,7 @@ final class MacroActionBinding {
 	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-macro-can-name-a-flow-its-schema-declares
 	 */
 	public static function namesUuid(string $flow): bool {
-		return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $flow) === 1;
+		return UuidFormat::isCanonical(value: $flow) === true;
 	}//end namesUuid()
 
 	/**

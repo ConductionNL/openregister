@@ -44,6 +44,7 @@ final class SearchTrailControllerFactory {
 				searchTrailMapper: $searchTrailMapper,
 				principal: new \OCA\OpenRegister\Controller\Support\SessionPrincipal(userSession: $userSession, groupManager: $groupManager),
 				auditorGroup: $auditorGroup,
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}

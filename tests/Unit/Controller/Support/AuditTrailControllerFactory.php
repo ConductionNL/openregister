@@ -71,6 +71,7 @@ final class AuditTrailControllerFactory {
 					groupManager: $groupManager,
 					auditorGroup: $auditorGroup,
 				),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			),
 		];
 	}

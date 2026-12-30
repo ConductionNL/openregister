@@ -67,6 +67,7 @@ final class DsarCaseControllerFactory {
 					regulatorRegistry: $regulatorRegistry,
 				),
 				userSession: $userSession,
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(logger: new \Psr\Log\NullLogger()),
 			),
 		];
 	}

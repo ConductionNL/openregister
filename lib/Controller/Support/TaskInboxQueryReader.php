@@ -30,8 +30,8 @@ use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use Throwable;
 
 /**
  * Reads an inbox listing's raw query parameters into the parts of its
@@ -225,23 +225,25 @@ final class TaskInboxQueryReader {
 	 * set and a list quietly showing more than was asked for is worse than a
 	 * refusal.
 	 *
-	 * @param string|null $value The raw query value.
+	 * @param string|null              $value The raw query value.
+	 * @param DateInputParserInterface $dates Parses the instant.
 	 *
 	 * @return DateTime|null The instant, or null.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private static function parseInstant(?string $value): ?DateTime {
+	private static function parseInstant(?string $value, DateInputParserInterface $dates): ?DateTime {
 		$raw = trim((string)($value ?? ''));
 		if ($raw === '') {
 			return null;
 		}
 
-		try {
-			return new DateTime($raw);
-		} catch (Throwable $e) {
+		$instant = $dates->normalize(value: $raw);
+		if ($instant === null) {
 			return null;
 		}
+
+		return DateTime::createFromImmutable($instant);
 	}//end parseInstant()
 
 	/**
@@ -258,20 +260,22 @@ final class TaskInboxQueryReader {
 	 * than was asked for is exactly the failure this endpoint's scope rules
 	 * exist to prevent.
 	 *
-	 * @param string|null $dueAfter The raw lower bound.
-	 * @param string|null $dueBefore The raw upper bound.
+	 * @param array<string, string|null> $filters The list filters; dueAfter and dueBefore are the raw bounds.
+	 * @param DateInputParserInterface   $dates   Parses the two bounds.
 	 *
 	 * @return array{after: DateTime|null, before: DateTime|null, error: string|null}
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public static function dueWindow(?string $dueAfter, ?string $dueBefore): array {
-		$after = self::parseInstant(value: $dueAfter);
+	public static function dueWindow(array $filters, DateInputParserInterface $dates): array {
+		$dueAfter  = ($filters['dueAfter'] ?? null);
+		$dueBefore = ($filters['dueBefore'] ?? null);
+		$after     = self::parseInstant(value: $dueAfter, dates: $dates);
 		if (self::isUnparsed(raw: $dueAfter, parsed: $after) === true) {
 			return ['after' => null, 'before' => null, 'error' => 'dueAfter is not a valid instant'];
 		}
 
-		$before = self::parseInstant(value: $dueBefore);
+		$before = self::parseInstant(value: $dueBefore, dates: $dates);
 		if (self::isUnparsed(raw: $dueBefore, parsed: $before) === true) {
 			return ['after' => null, 'before' => null, 'error' => 'dueBefore is not a valid instant'];
 		}

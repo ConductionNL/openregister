@@ -144,7 +144,7 @@ class DeletedListingTest extends TestCase {
 						destruction: $blank(DestructionServices::class)
 					)
 				),
-				access: new DeletedAccess(authorizer: $this->authorizer, renderObject: $this->render, userSession: $this->userSession)
+				access: new DeletedAccess(authorizer: $this->authorizer, renderObject: $this->render, userSession: $this->userSession), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 			),
 			request: $request
 		);

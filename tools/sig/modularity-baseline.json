@@ -431,6 +431,7 @@
   "lib/Kernel/Contracts/Core/CredentialSecretReaderInterface.php",
   "lib/Kernel/Contracts/Core/CurrentFlowRunInterface.php",
   "lib/Kernel/Contracts/Core/DatabaseIntrospectionInterface.php",
+  "lib/Kernel/Contracts/Core/DateInputParserInterface.php",
   "lib/Kernel/Contracts/Core/DbalConnectionsInterface.php",
   "lib/Kernel/Contracts/Core/DeclarationRefusalInterface.php",
   "lib/Kernel/Contracts/Core/DeclaredGroupCollectorInterface.php",

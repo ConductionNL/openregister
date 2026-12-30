@@ -43,7 +43,7 @@ class SearchTrailQueryParamsTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParams')->willReturn(value: $query);
 
-		return (new SearchTrailQueryParams(request: $request))->all();
+		return (new SearchTrailQueryParams(request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))->all();
 	}//end read()
 
 	/**
@@ -127,10 +127,22 @@ class SearchTrailQueryParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankOptionalDateIsNoDate(): void {
-		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class));
+		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 
 		$this->assertNull(actual: $reader->optionalDate(value: ' '));
 		$this->assertNull(actual: $reader->optionalDate(value: null));
 		$this->assertEquals(expected: new DateTime('2026-01-02'), actual: $reader->optionalDate(value: '2026-01-02'));
 	}//end testABlankOptionalDateIsNoDate()
+
+	/**
+	 * A value the DateTimeNormalizer cannot read is an error, so the cleanup answers 400.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOptionalDateThrows(): void {
+		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
+
+		$this->expectException(exception: \InvalidArgumentException::class);
+		$reader->optionalDate(value: 'not a date at all');
+	}//end testAnUnreadableOptionalDateThrows()
 }//end class

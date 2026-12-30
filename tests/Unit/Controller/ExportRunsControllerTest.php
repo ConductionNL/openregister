@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Controller\ExportRunsController;
+use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Controller\ExportRunsController::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
@@ -79,7 +81,7 @@ class ExportRunsControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new ExportRunsController($request, $this->runs, $session, $this->rights);
+		return new ExportRunsController($request, $this->runs, $session, $this->rights, new \OCA\OpenRegister\Controller\Support\ExportRunFilters($request, new DateTimeNormalizer($this->createMock(LoggerInterface::class))));
 	}//end controller()
 
 	/**

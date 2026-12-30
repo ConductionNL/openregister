@@ -157,6 +157,7 @@ final class InstanceWideAuditReadsTest extends TestCase {
 				$this->createMock(PurposeRegistry::class),
 				$this->audit,
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->session($uid), $this->groupManager(), $this->createMock(\Psr\Log\LoggerInterface::class)),
+				dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()),
 			)
 		);
 	}//end purposeController()

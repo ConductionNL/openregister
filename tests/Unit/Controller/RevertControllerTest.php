@@ -38,7 +38,8 @@ class RevertControllerTest extends TestCase {
 		$this->controller = new RevertController(
 			$this->request,
 			new RevertControllerServices(
-				$this->revertService
+				$this->revertService,
+				new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 			)
 		);
 	}
@@ -106,6 +107,25 @@ class RevertControllerTest extends TestCase {
 		$result = $this->controller->revert('reg', 'schema', 'uuid-123');
 
 		$this->assertSame(expected: 400, actual: $result->getStatus());
+	}
+
+	/**
+	 * A datetime the DateTimeNormalizer cannot read is refused with 400 and reverts nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	public function testUnreadableDatetimeIsRefusedWith400(): void {
+		$this->request->method('getParams')->willReturn(['datetime' => 'not a moment at all']);
+		$this->revertService->expects($this->never())->method('revert');
+
+		$result = $this->controller->revert('reg', 'schema', 'uuid-123');
+
+		$this->assertSame(
+			expected: [400, ['error' => 'The datetime could not be read.']],
+			actual: [$result->getStatus(), $result->getData()]
+		);
 	}
 
 	/**
@@ -210,7 +230,7 @@ class RevertControllerTest extends TestCase {
 	 */
 	public function testThe422CarriesTheErrorsAsAnEditGetsThem(): void {
 		$objects = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
-		$controller = new RevertController($this->request, new RevertControllerServices($this->revertService, $objects));
+		$controller = new RevertController($this->request, new RevertControllerServices($this->revertService, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()), $objects));
 		$this->request->method('getParams')->willReturn(['version' => '1.0.1']);
 		$refusal = new ValidationException(message: 'einddatum is required');
 		$this->revertService->method('revert')->willThrowException($refusal);
@@ -271,7 +291,7 @@ class RevertControllerTest extends TestCase {
 				$logger->expects($this->never())->method('error');
 			}
 
-			$controller = new RevertController($request, new RevertControllerServices($handler, null, $logger));
+			$controller = new RevertController($request, new RevertControllerServices($handler, new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()), null, $logger));
 			$result = $controller->revert('reg', 'schema', 'uuid-123');
 
 			$this->assertSame([$status, $body], [$result->getStatus(), $result->getData()], get_class($exception));

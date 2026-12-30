@@ -57,7 +57,7 @@ final class SubjectExportControllerA24GoldenTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 
-		return new SubjectExportController($request, $this->exports);
+		return new SubjectExportController($request, $this->exports, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger()));
 	}//end controller()
 
 	private function export(): SubjectExport {

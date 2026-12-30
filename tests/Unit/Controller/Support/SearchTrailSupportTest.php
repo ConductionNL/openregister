@@ -67,7 +67,7 @@ class SearchTrailSupportTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['from' => '2026-01-01', 'to' => 'not a date']);
 
-		$period = (new SearchTrailQueryParams(request: $request))->period();
+		$period = (new SearchTrailQueryParams(request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))->period();
 
 		$this->assertInstanceOf(SearchPeriod::class, $period);
 		$this->assertSame('2026-01-01', $period->from?->format('Y-m-d'));
@@ -78,7 +78,7 @@ class SearchTrailSupportTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRequestUri')->willReturn('https://x/api/search-trails?_page=2');
 
-		$links = (new SearchTrailQueryParams(request: $request))->pageLinks()->around(2, 3);
+		$links = (new SearchTrailQueryParams(request: $request, dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())))->pageLinks()->around(2, 3);
 
 		$this->assertSame(['next' => 'https://x/api/search-trails?_page=3', 'prev' => 'https://x/api/search-trails?_page=1'], $links);
 	}
@@ -87,7 +87,7 @@ class SearchTrailSupportTest extends TestCase {
 		$services = new SearchTrailControllerServices(
 			new SessionPrincipal(userSession: $this->createMock(IUserSession::class), groupManager: $this->createMock(IGroupManager::class)),
 			$this->createMock(SearchTrailServiceInterface::class),
-			$this->createMock(SearchTrailRowsInterface::class)
+			$this->createMock(SearchTrailRowsInterface::class), dates: new \OCA\OpenRegister\Service\DateTimeNormalizer(new \Psr\Log\NullLogger())
 		);
 
 		$this->assertInstanceOf(AuditorOrAdminGate::class, $services->auditorGate());

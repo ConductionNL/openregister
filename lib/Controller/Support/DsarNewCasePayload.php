@@ -22,9 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\DateInputParserInterface;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
-use Throwable;
 
 /**
  * The payload a new data-subject-request case is saved with.
@@ -32,6 +31,18 @@ use Throwable;
  * @spec openspec/specs/dsar-case-api/spec.md
  */
 final class DsarNewCasePayload {
+	/**
+	 * Constructor.
+	 *
+	 * @param DateInputParserInterface $dates Parses the request's received date.
+	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md
+	 */
+	public function __construct(
+		private readonly DateInputParserInterface $dates,
+	) {
+	}//end __construct()
+
 	/**
 	 * The request parameters as a case payload: without identity, with its legal deadline.
 	 *
@@ -92,9 +103,8 @@ final class DsarNewCasePayload {
 			return $body;
 		}
 
-		try {
-			$received = new DateTimeImmutable($receivedAt);
-		} catch (Throwable) {
+		$received = $this->dates->normalize(value: $receivedAt);
+		if ($received === null) {
 			return $body;
 		}
 
