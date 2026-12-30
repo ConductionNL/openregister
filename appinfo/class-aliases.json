@@ -1920,6 +1920,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\DescriptorConfigIdsInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
