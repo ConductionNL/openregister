@@ -62,7 +62,7 @@ use Psr\Log\LoggerInterface;
  */
 class AnnotationNotificationDispatchJob extends QueuedJob {
 	/**
-	 * Runs the entries as the actor captured with them, each with.
+	 * Runs the entries as the actor captured with them, each with its current object.
 	 *
 	 * @var DeferredEntryObjects
 	 */
