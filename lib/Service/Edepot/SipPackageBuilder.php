@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
 class SipPackageBuilder {
 
@@ -85,7 +85,7 @@ class SipPackageBuilder {
 	 *
 	 * @throws InvalidArgumentException If no objects are provided or the format is unknown.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+	 * @spec openspec/specs/edepot-bagit-output/spec.md
 	 *   (Requirement: BagIt is a serialization option on the existing builder)
 	 */
 	public function package(TransferPackageRequest $request): array {

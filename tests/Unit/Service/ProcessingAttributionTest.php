@@ -31,13 +31,14 @@ use OCA\OpenRegister\Service\ProcessingAttribution;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Service\ReadCaptureRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\ProcessingAttribution
  *
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
 class ProcessingAttributionTest extends TestCase {
 
 	/**

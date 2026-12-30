@@ -28,19 +28,20 @@ use OCA\OpenRegister\Tests\Unit\Service\Case\RecordingAuditMapper;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Seed step coverage.
- *
- * @covers \OCA\OpenRegister\Repair\SeedCaseFixtures
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @uses \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Service\Case\CasePlanStore
  */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedCaseFixtures::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanStore::class)]
 class SeedCaseFixturesTest extends TestCase {
 
 	/**

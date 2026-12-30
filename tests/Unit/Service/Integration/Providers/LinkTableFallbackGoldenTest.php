@@ -40,6 +40,8 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -49,30 +51,23 @@ use OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform;
 
 /**
  * list() of the link-table providers with a fallback.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\CospendProvider
- * @covers \OCA\OpenRegister\Service\Integration\Providers\FormsProvider
- * @covers \OCA\OpenRegister\Service\Integration\Providers\TimeProvider
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\FormsAppRows
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LeafMarkerScanning
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\MarkerScan
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\MarkerLookupTrait
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery
- * @uses   \OCA\OpenRegister\Db\CospendLink
- * @uses   \OCA\OpenRegister\Db\FormLink
- * @uses   \OCA\OpenRegister\Db\TimeTrackerLink
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\FormsAppRows
- * @uses \OCA\OpenRegister\Service\Integration\Providers\LeafMarkerScanning
- * @uses \OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform
- * @uses \OCA\OpenRegister\Service\Integration\Providers\MarkerScan
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\CospendProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\FormsProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\TimeProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FormsAppRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafMarkerScanning::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MarkerScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MarkerLookupTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
 class LinkTableFallbackGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/link-table-fallback-golden.json';

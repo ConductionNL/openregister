@@ -43,8 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * Snooze moments are fixed timestamps, never today's date. Expected values
  * were recorded from the code before its refactor and live in
  * `fixtures/notification-history-controller-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Controller\NotificationHistoryController
  */
 class NotificationHistoryControllerGoldenTest extends TestCase {
 

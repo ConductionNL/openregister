@@ -7,7 +7,8 @@ status: in-progress
 ## OpenSpec changes
 
 - `credential-broker-webhook-verification` (in-progress): adds the internal
-  `CredentialBrokerService::verifyHmac(HmacCheck)`, which checks an inbound HMAC
+  `verifyHmac(HmacCheck)` (now in `CredentialHmacVerifier`, over the broker's
+  guarded `matchInjectOnlySecret`), which checks an inbound HMAC
   against an inject-only credential's secret without the secret leaving the broker,
   acting as a flow's credential identity. It REMOVES the sessionless
   `SystemOperationCredentials` / `SystemCredentialAccess` facade, its named
@@ -166,6 +167,7 @@ property.
 - **WHEN** a `credential` object is inspected via list, export, audit, or GraphQL
 - **THEN** no secret or token value is present in the object
 - **AND** only the metadata handle (`name`, `provider`, `owner`, `allowedApps`, `createdAt`) is returned
+- @e2e exclude {a property of the shipped schema with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Settings\BrokeredCredentialMetadataTest (the handle properties exist and no property could hold a secret value; seen red with a `secret` property added to the schema)}
 
 #### Scenario: Secret custody is store-resolved, never object-resident
 
@@ -823,7 +825,6 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** every returned `title` is free of em-dashes and en-dashes
 - **AND** the identifiers `anthropic`, `anthropic-oauth`, `anthropic-cli`, `github-push` and `bluesky` are still returned
-- @e2e exclude {a provider listing API with no screen of its own; asserted by phpunit:Controller\CredentialProviderLabelsTest::testTheProvidersEndpointReturnsNoDashedTitle (signed-in caller, the five identifiers returned, no title matches an em-dash, en-dash or spaced hyphen)}
 
 #### Scenario: A Dutch reader gets Dutch titles
 
@@ -831,7 +832,6 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** the `anthropic` entry's title is "Anthropic Claude API-sleutel"
 - **AND** an entry without a Dutch translation keeps its English title
-- @e2e exclude {a provider listing API with no screen of its own; asserted by phpunit:Controller\CredentialProviderLabelsTest::testTheProvidersEndpointTranslatesTitlesForADutchReader (the real l10n/nl.json: anthropic is Anthropic Claude API-sleutel) and ::testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle (bluesky with its Dutch entry removed keeps the catalogue title)}
 
 ### Requirement: An organisation credential names and lets the admin choose its organisation
 

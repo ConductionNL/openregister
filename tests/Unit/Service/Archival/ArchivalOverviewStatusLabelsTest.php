@@ -34,19 +34,19 @@ use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IL10N;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalOverviewService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDestructionOverview
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDisplayNames
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalRetentionOverview
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalSelectionListOverview
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalTransferOverview
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalOverviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDestructionOverview::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDisplayNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionOverview::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSelectionListOverview::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalTransferOverview::class)]
 class ArchivalOverviewStatusLabelsTest extends TestCase {
 
 	/**

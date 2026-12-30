@@ -26,11 +26,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowMomentKey;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowMomentKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
 final class FlowMomentKeyTest extends TestCase {
 
 	public function testItKeepsTheFlowAndTheNodeApart(): void {

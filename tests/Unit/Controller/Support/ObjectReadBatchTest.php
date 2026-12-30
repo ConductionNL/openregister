@@ -38,7 +38,7 @@ use RuntimeException;
  * replay (exception and response, reverse order, transport recorders left
  * out), the problem instance, the rate limit and the middleware list.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
  */
 final class ObjectReadBatchTest extends TestCase {
 
@@ -331,10 +331,10 @@ final class ObjectReadBatchTest extends TestCase {
 	}
 
 	public function testEachReadIsCountedWithTheListRoutesUserRateLimit(): void {
-		$limiter = $this->createMock(originalClassName: ILimiter::class);
+		$limiter = $this->createMock(type: ILimiter::class);
 		$limiter->expects($this->exactly(2))->method(constraint: 'registerUserRequest');
 
-		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(originalClassName: IUser::class))->respond(reads: [
+		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(type: IUser::class))->respond(reads: [
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=2'],
 		]));

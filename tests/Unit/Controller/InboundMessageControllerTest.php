@@ -36,17 +36,21 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\InboundMessageController
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
- * @uses   \OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold
- * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- */
+#[CoversClass(\OCA\OpenRegister\Controller\InboundMessageController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceHold::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
 class InboundMessageControllerTest extends TestCase {
 
 	/**

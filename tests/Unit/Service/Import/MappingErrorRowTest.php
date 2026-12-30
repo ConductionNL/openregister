@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\MappingErrorRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\MappingErrorRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\MappingErrorRow::class)]
 class MappingErrorRowTest extends TestCase {
 
 	public function testAnErrorWithATransformNamesTheTargetAndTheTransform(): void {

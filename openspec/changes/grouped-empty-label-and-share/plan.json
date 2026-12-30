@@ -1,0 +1,15 @@
+{
+  "change": "grouped-empty-label-and-share",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 22261,
+  "feature_branch": "feature/22261/grouped-empty-label-and-share",
+  "created": "2026-12-30",
+  "tasks": [
+    {"id": 1, "title": "emptyLabel on grouped sections", "status": "done"},
+    {"id": 2, "title": "share on grouped count sections", "status": "done"},
+    {"id": 3, "title": "Refusal of share with another metric", "status": "done"},
+    {"id": 4, "title": "Docs and tests", "status": "done"}
+  ]
+}

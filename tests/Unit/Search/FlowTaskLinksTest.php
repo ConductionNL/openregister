@@ -17,17 +17,20 @@ use OCA\OpenRegister\Search\FlowTaskLinks;
 use OCP\IDateTimeFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A flow task search result opens in the subject app when it registered a task route, else on the task page.
  *
- * @covers \OCA\OpenRegister\Search\FlowTaskLinks
- * @covers \OCA\OpenRegister\Search\FlowTaskEntries::heading
  *
  * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
  */
+#[CoversClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
+#[CoversMethod(\OCA\OpenRegister\Search\FlowTaskEntries::class, 'heading')]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
 class FlowTaskLinksTest extends TestCase {
 
 	/**

@@ -22,16 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\FlowWebhookDelivery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A delivery reads its headers from the request and checks the body's HMAC-SHA256 signature.
  *
- * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookDelivery
- *
  * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookDelivery::class)]
 final class FlowWebhookDeliveryTest extends TestCase {
 
 	/**

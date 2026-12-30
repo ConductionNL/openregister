@@ -21,15 +21,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The filter derivedGroupsFor() applies: admin, the pseudo-groups and app
  * principals are dropped, every other group is kept in order.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 final class PermissionHandlerReservedDerivedGroupsTest extends TestCase {
 
 	/**

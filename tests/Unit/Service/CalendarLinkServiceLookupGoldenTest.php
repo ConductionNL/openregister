@@ -26,22 +26,23 @@ use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the rows, CalDAV reads and log lines of getEventsForCalendar() and
  * the event lookup behind linkEvent().
- *
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @uses   \OCA\OpenRegister\Service\CalendarPickerScan
- * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\Service\CalendarEventKey
- * @uses \OCA\OpenRegister\Service\CalendarObjectRef
- * @uses \OCA\OpenRegister\Service\CalendarPickerWindow
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEventKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class CalendarLinkServiceLookupGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-link-service-lookup-golden.json';

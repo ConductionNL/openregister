@@ -36,24 +36,24 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\TalkLink
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
- * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
- * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\HeldTalkCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectLinkSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-talk-conversations-golden.json';
 

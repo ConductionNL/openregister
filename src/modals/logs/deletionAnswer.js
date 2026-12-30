@@ -1,4 +1,4 @@
-/**
+/*!
  * How the audit trail delete and clear modals read the server's answer.
  *
  * @spec exclude Client-side reading of the audit trail delete answer.

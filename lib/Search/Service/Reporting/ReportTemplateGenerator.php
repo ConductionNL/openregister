@@ -65,7 +65,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE, 'classify', 'rows'];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric', 'histogram', ReportAuditChainSection::TYPE, 'classify', 'rows', 'entries'];
 
 	/**
 	 * The most years one section may show side by side.
@@ -167,6 +167,11 @@ class ReportTemplateGenerator {
 
 		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
 		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		if ((new ReportSectionPeriods())->listsMissingKeys(section: $section) === true) {
+			$previous = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period']->previousPeriod());
+			return [self::withMissingKeys(current: $current, previous: $previous)];
+		}
+
 		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
 	}//end renderedSection()
 
@@ -220,7 +225,7 @@ class ReportTemplateGenerator {
 		foreach ($sections as $index => $section) {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
-			$this->assertYears(section: $section, index: $index);
+			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -238,15 +243,10 @@ class ReportTemplateGenerator {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel::thresholds() is a stateless validator over its argument; there is nothing to inject.
 	 */
 	private function assertSection(mixed $section, int|string $index): void {
-		$type = '';
-		if (is_array($section) === true) {
-			$type = (string)($section['type'] ?? 'grouped');
-		}
-
+		$type    = self::typeOf(section: $section);
+		$section = (array) $section;
 		if (in_array(needle: $type, haystack: self::SECTION_TYPES, strict: true) === false) {
 			throw new InvalidArgumentException(
 				sprintf('Section %s MUST have a type of: %s', (string)$index, implode(', ', self::SECTION_TYPES))
@@ -254,12 +254,30 @@ class ReportTemplateGenerator {
 		}
 
 		if ($type === 'grouped') {
-			$this->assertGroupedSection(section: (array) $section, index: $index);
+			$this->assertGroupedSection(section: $section, index: $index);
 		}
 
 		// Parsed before anything is read, so a typo is a 400 rather than half a report.
 		$this->sectionQuery->assertConfig(section: $section);
+		(new ReportDistribution())->assertHistogram(section: $section);
 	}//end assertSection()
+
+	/**
+	 * A section's type: `grouped` when it names none, empty when the section is not a map.
+	 *
+	 * @param mixed $section The section.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/histogram-labels-and-early-check/specs/rapportage-bi-export/spec.md
+	 */
+	private static function typeOf(mixed $section): string {
+		if (is_array($section) === false) {
+			return '';
+		}
+
+		return (string)($section['type'] ?? 'grouped');
+	}//end typeOf()
 
 	/**
 	 * Refuse a grouped section without `groupBy` or with a malformed metric list.
@@ -273,7 +291,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
 	 *
-	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
 	 */
 	private function assertGroupedSection(array $section, int|string $index): void {
 		if (is_string($section['groupBy'] ?? null) === false) {
@@ -282,27 +300,6 @@ class ReportTemplateGenerator {
 
 		$this->sectionQuery->assertGrouped(section: $section, index: $index);
 	}//end assertGroupedSection()
-
-	/**
-	 * Refuse a `years` that is not a whole number from 1 to `MAX_YEARS`.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 * @param int|string $index Its position, for the message.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When `years` is out of range or not a whole number.
-	 */
-	private function assertYears(array $section, int|string $index): void {
-		if (array_key_exists('years', $section) === false) {
-			return;
-		}
-
-		$years = $section['years'];
-		if (in_array(needle: $years, haystack: range(1, self::MAX_YEARS), strict: true) === false) {
-			throw new InvalidArgumentException(sprintf('Section %s: `years` MUST be a whole number from 1 to %d', (string)$index, self::MAX_YEARS));
-		}
-	}//end assertYears()
 
 	/**
 	 * Refuse a `columnBy` that is not a second field on a grouped section.
@@ -370,12 +367,13 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired.
+	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired, or an object section lists entries.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
 		if ($run->source->type !== 'auditTrail') {
+			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
@@ -391,9 +389,10 @@ class ReportTemplateGenerator {
 	 * @return array<string, mixed>
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
-		$scope = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
-		$data  = $this->sectionQuery->data(scope: $scope, section: $run->section);
 		$shaping = new ReportGroupShaping(grouped: $this->grouped);
+		$counted = $shaping->countedSection(section: $run->section);
+		$scope   = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
+		$data    = $this->sectionQuery->data(scope: $scope, section: $counted);
 
 		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
 	}//end objectData()
@@ -422,6 +421,25 @@ class ReportTemplateGenerator {
 
 		return $blocks;
 	}//end periodBlocks()
+
+	/**
+	 * The section over the period, holding only the group keys counted in the previous period and not in the period.
+	 *
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $previous The section over the previous period.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 */
+	private static function withMissingKeys(array $current, array $previous): array {
+		$current['data']['groups'] = (new ReportSectionPeriods())->missingFromPeriod(
+			current: ($current['data']['groups'] ?? []),
+			previous: ($previous['data']['groups'] ?? [])
+		);
+
+		return $current;
+	}//end withMissingKeys()
 
 	/**
 	 * The report's own payload as the writers read it.

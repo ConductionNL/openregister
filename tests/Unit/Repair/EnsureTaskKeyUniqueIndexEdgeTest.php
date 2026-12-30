@@ -25,6 +25,8 @@ use OCP\DB\Schema\ITable;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -33,10 +35,10 @@ use RuntimeException;
 
 /**
  * The step's name, the missing-column skip, the failure path and the null-safe apply().
- *
- * @covers \OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex
- * @uses   \OCA\OpenRegister\Migration\Version1Date20261024120000
  */
+#[CoversClass(\OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Migration\Version1Date20261024120000::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairStore::class)]
 class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 
 	/**

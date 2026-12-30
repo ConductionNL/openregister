@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
- * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -32,30 +32,31 @@ use OCA\OpenRegister\Service\PersonLinkEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the allowed and refused outcomes of linking a party.
- *
- * @covers \OCA\OpenRegister\Service\Party\PartyRoleService
- * @covers \OCA\OpenRegister\Service\Party\PartyLinkWriter
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses \OCA\OpenRegister\Event\AbstractPersonLinkEvent
- * @uses \OCA\OpenRegister\Service\Party\PartyAddressSelection
- * @uses \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses \OCA\OpenRegister\Service\Party\PartyLinkRequest
- * @uses \OCA\OpenRegister\Service\Party\PartyLinkTarget
- * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
- * @uses \OCA\OpenRegister\Service\Party\PartyRoleRecords
- * @uses \OCA\OpenRegister\Service\PersonLinkEvents
- * @uses \OCA\OpenRegister\Service\PersonLinkRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyRoleService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyLinkWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPersonLinkEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyAddressSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyLinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyRoleRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
 class PartyLinkAccessGoldenTest extends TestCase {
 
 	/**

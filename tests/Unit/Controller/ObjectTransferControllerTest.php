@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  */
 
 declare(strict_types=1);
@@ -123,7 +123,7 @@ class ObjectTransferControllerTest extends TestCase {
 	public function testTheRootReadIsALookup(): void {
 		(new WriteCause())->reset();
 		$seen = [];
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];
@@ -131,7 +131,7 @@ class ObjectTransferControllerTest extends TestCase {
 			}
 		);
 
-		$transfer = $this->createMock(originalClassName: ObjectGraphTransfer::class);
+		$transfer = $this->createMock(type: ObjectGraphTransfer::class);
 		$this->controller(body: ['targetOrganisation' => 'org-b'], objects: $objects, transfer: $transfer)
 			->preview('zaken', 'zaak', 'case-1');
 

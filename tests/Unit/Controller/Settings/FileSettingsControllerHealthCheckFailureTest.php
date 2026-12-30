@@ -28,16 +28,16 @@ use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
- * @uses   \OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe
- * @uses   \OCA\OpenRegister\Tests\Support\FunctionShadow
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Settings\FileSettingsController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Support\FunctionShadow::class)]
 final class FileSettingsControllerHealthCheckFailureTest extends TestCase {
 
 	/**

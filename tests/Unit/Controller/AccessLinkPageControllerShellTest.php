@@ -29,13 +29,13 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\IInitialStateService;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Controller\AccessLinkPageController
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPageControllerServices
- */
+#[CoversClass(\OCA\OpenRegister\Controller\AccessLinkPageController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPageControllerServices::class)]
 class AccessLinkPageControllerShellTest extends TestCase {
 
 	/**

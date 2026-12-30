@@ -15,12 +15,11 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
 
 use Error;
 use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType::class)]
 final class DeclaredShareableTypeTest extends TestCase {
 
 	/**

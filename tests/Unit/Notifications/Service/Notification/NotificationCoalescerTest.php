@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
  * Verifies the per-(rule, recipient) debounce coalescer. Time is
  * mocked so the tests are deterministic — no sleep(), no flakes.
  *
- * @spec openspec/changes/notificatie-engine/tasks.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class NotificationCoalescerTest extends TestCase {
 	private IAppConfig&MockObject $appConfig;

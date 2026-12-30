@@ -41,7 +41,7 @@ use Throwable;
  * counts every run; anyone else the runs they triggered plus the runs of the
  * flows they own; no session counts nothing.
  *
- * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+ * @spec openspec/specs/flow-run-summary/spec.md
  */
 class FlowRunSummaryReader {
 	/**
@@ -57,7 +57,7 @@ class FlowRunSummaryReader {
 	 * @param IGroupManager            $groupManager  Whether they are an administrator.
 	 * @param FlowCaller               $flowOwnership Which flows they own.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function __construct(
 		private readonly FlowRunActivityInterface $mapper,
@@ -74,7 +74,7 @@ class FlowRunSummaryReader {
 	 *
 	 * @return DateTime|null The moment, or null when absent, blank or unreadable.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function parseSince(mixed $raw): ?DateTime {
 		if (is_string($raw) === false || trim($raw) === '') {
@@ -98,7 +98,7 @@ class FlowRunSummaryReader {
 	 *
 	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> Keyed by flow id; empty without a session.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function summarize(array $flowIds, DateTime $since): array {
 		$ids = self::flowIdsOf(flowIds: $flowIds);
@@ -125,7 +125,7 @@ class FlowRunSummaryReader {
 	 *
 	 * @return list<string> The flow ids to summarise.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	private static function flowIdsOf(array $flowIds): array {
 		$named = array_filter($flowIds, static fn ($id): bool => is_string($id) === true && $id !== '');

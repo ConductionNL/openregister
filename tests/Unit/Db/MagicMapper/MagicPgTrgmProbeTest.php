@@ -28,13 +28,12 @@ use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
 class MagicPgTrgmProbeTest extends TestCase {
 
 	/**
