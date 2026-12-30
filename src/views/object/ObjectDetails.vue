@@ -721,7 +721,7 @@ import {
 // from its folder), so a named import from '@conduction/nextcloud-vue' is
 // undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
 // the component file directly, as App.vue does for CnObjectSidebar.
-// @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
+// @spec openspec/specs/flow-tasks/spec.md
 import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
