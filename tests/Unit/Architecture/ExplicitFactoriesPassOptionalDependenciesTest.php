@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -36,9 +37,8 @@ use Throwable;
 
 /**
  * Structural: explicit factories against the constructors they call.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExplicitFactoriesPassOptionalDependenciesTest extends TestCase
 {
     private const NS = 'OCA\\OpenRegister\\';

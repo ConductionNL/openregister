@@ -40,14 +40,13 @@ use OCA\OpenRegister\Service\Rbac\MatrixRowKeys;
 use OCA\OpenRegister\Service\Rbac\MatrixRowWhere;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
 use OCA\OpenRegister\Service\TenantKeyService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C09AccessInterfaceBindingsTest extends TestCase {
 
 	/**

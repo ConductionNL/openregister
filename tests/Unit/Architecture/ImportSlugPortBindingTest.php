@@ -28,12 +28,11 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface;
 use OCA\OpenRegister\Tests\Unit\BindingMapOf;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class ImportSlugPortBindingTest extends TestCase {
 
 	/**

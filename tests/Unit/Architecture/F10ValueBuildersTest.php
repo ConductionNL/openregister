@@ -35,14 +35,13 @@ use OCA\OpenRegister\Service\Integration\LeafBundleInterface;
 use OCA\OpenRegister\Service\Integration\LeafBundles;
 use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F10ValueBuildersTest extends TestCase {
 
 	/**
