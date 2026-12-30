@@ -11358,7 +11358,7 @@
   "lib/Service/SettingsSystemInfoInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "1bb4d4c7aa0d"},
   "lib/Service/SettingsValidationInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "d6d3c1edf255"},
   "lib/Service/Shacl/CompiledShapes.php": {"c": [0, 0, 0], "i": [16, 0, 0], "lang": "php", "loc": 22, "s": [16, 0, 0], "sha": "f364d72706ad"},
-  "lib/Service/Shacl/Constraint/ClassConstraint.php": {"c": [17, 0, 0], "i": [23, 0, 0], "lang": "php", "loc": 46, "s": [17, 0, 0], "sha": "2eb3225d9378"},
+  "lib/Service/Shacl/Constraint/ClassConstraint.php": {"c": [0, 0, 0], "i": [23, 0, 0], "lang": "php", "loc": 55, "s": [17, 0, 0], "sha": "6215fd7ea2f5"},
   "lib/Service/Shacl/Constraint/ConstraintComponent.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "1dcbd6ed0f83"},
   "lib/Service/Shacl/Constraint/DatatypeConstraint.php": {"c": [0, 0, 0], "i": [15, 0, 0], "lang": "php", "loc": 55, "s": [0, 0, 0], "sha": "b8f0e65274e6"},
   "lib/Service/Shacl/Constraint/LanguageInConstraint.php": {"c": [15, 0, 0], "i": [4, 0, 0], "lang": "php", "loc": 25, "s": [0, 0, 0], "sha": "056b99679eae"},
