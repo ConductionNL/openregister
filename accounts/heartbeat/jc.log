@@ -1549,3 +1549,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T08:13:54Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T08:32:15Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:05:42Z jc-2 end ConductionNL/thematiq#3757 five coverage slices (PRs 4238, 4239, 4241, 4242, 4243), one dependabot review (openregister#16792)
+- 2026-12-30T09:05:42Z jc-2 run-end 34m reason:other: ladder worked through, queue empty, coverage slices into feature/test-coverage; larpinq#1663 and nextcloud-vue#3838 wait on unmerged nextcloud-vue#3828 and #3811 stories:ConductionNL/thematiq#3757
