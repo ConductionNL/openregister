@@ -1427,10 +1427,15 @@ Files/Service/File/FileRestrictionGuard.php,126,Files,Files,Files/Service/File/F
 Files/Service/File/FileRestrictionService.php,88,Files,Files,Files/Service/File/FileRestrictionService.php,1,,Files
 Files/Service/File/FileRestrictionStore.php,92,Files,Files,Files/Service/File/FileRestrictionStore.php,0,,Files
 Files/Service/File/FileSharingHandler.php,127,Files,Files,Files/Service/File/FileSharingHandler.php,0,225,Files
+Files/Service/File/ManualEntityAuditRows.php,68,Files,Files,Files/Service/File/ManualEntityAuditRows.php,0,,Files
+Files/Service/File/ManualEntityCatalogueEntry.php,38,Files,Files,Files/Service/File/ManualEntityCatalogueEntry.php,0,,Files
+Files/Service/File/ManualEntityChunkMatches.php,59,Files,Files,Files/Service/File/ManualEntityChunkMatches.php,0,,Files
 Files/Service/File/ManualEntityContext.php,14,Files,Files,Files/Service/File/ManualEntityContext.php,0,,Files
+Files/Service/File/ManualEntityRelationRows.php,73,Files,Files,Files/Service/File/ManualEntityRelationRows.php,0,,Files
 Files/Service/File/ManualEntityRequest.php,27,Files,Files,Files/Service/File/ManualEntityRequest.php,0,,Files
 Files/Service/File/ManualEntityResult.php,15,Files,Files,Files/Service/File/ManualEntityResult.php,0,477,Files
 Files/Service/File/ManualEntityService.php,288,Files,Files,Files/Service/File/ManualEntityService.php,0,71,Files
+Files/Service/File/ManualEntityWrite.php,67,Files,Files,Files/Service/File/ManualEntityWrite.php,0,,Files
 Files/Service/File/ObjectFileAccess.php,197,Files,Files,Files/Service/File/ObjectFileAccess.php,0,,Files
 Files/Service/File/ObjectFileAccessInterface.php,,Files,,,,,Files
 Files/Service/File/ObjectFileMigration.php,226,Files,Files,Files/Service/File/ObjectFileMigration.php,0,,Files
