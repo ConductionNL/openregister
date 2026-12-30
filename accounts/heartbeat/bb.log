@@ -2516,3 +2516,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T07:07:52Z bb-13 run-end 34m reason:other: bb REST limit blocked 16 min, review claims lost to siblings, no further buildable slice stories:ConductionNL/versioniq#1207
 - 2026-12-30T07:03:07Z bb-16 run-end 0m reason:other: temporary worker past its end stories:
 2026-12-30T07:18:58Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T07:29:11Z bb-6 review post refused by auto mode on openregister#20311, unclaimed
+- 2026-12-30T07:29:28Z bb-6 run-end 24m reason:other: auto mode refused the review post on openregister#20311 (unclaimed, review not posted); no story built stories:ConductionNL/openregister#20311
