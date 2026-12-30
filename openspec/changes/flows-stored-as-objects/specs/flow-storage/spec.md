@@ -40,6 +40,8 @@ lookup's rules (enabled flows only, an empty register or schema restriction mean
 restricts by equality). The flow objects of one trigger SHALL be held in the shared flow read cache,
 and a created, updated or deleted `flow` object SHALL start a new generation of that cache, so
 matching flows on an object write costs no more object-store reads than the table lookup did.
+What a user lists or opens SHALL be read with the objects' RBAC and multitenancy on, and a flow
+object the user may not read SHALL answer exactly as a uuid that names no flow.
 
 #### Scenario: The runner reads the object
 @e2e exclude an engine read with no screen of its own; covered by PHPUnit FlowObjectLookupTest and FlowFromObjectTest
@@ -53,3 +55,9 @@ matching flows on an object write costs no more object-store reads than the tabl
 - WHEN an object is written and the trigger is matched again
 - THEN the flow objects are not read again
 - AND after a `flow` object is created, updated or deleted the next match reads them once
+
+#### Scenario: A user who cannot read the object cannot read the flow
+@e2e exclude covered by PHPUnit FlowObjectReaderTest until the flow pages read from the objects; a Playwright test follows with that switch
+- GIVEN a flow object of another organisation
+- WHEN a user lists or opens flows
+- THEN that flow is not listed and opening it answers the same "does not exist" as an unknown uuid (404)
