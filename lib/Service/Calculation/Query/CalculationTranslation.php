@@ -52,7 +52,7 @@ class CalculationTranslation
 	 * @param string           $name     The calculation's property name.
 	 * @param TemporalOperands $operands The operand reader, with the request's now.
 	 */
-	public function __construct(private readonly string $name, private readonly TemporalOperands $operands)
+	public function __construct(public readonly string $name, private readonly TemporalOperands $operands)
 	{
 		$this->bounds = new DifferenceBounds();
 	}//end __construct()
