@@ -2581,3 +2581,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T14:12:49Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T14:20:47Z bb-5 end ConductionNL/learniq#3997 put on hold: nextcloud-vue peer blocks @nextcloud/l10n 4; ConductionNL/openregister#22271 checked, no buildable slice left in avg-verwerkingsregister
 - 2026-12-30T14:20:47Z bb-5 run-end 24m reason:other: review queue empty, own PR blocked on upstream peer dep, coverage story has no buildable scenarios left in its first spec stories:ConductionNL/learniq#3997,ConductionNL/openregister#22271
+2026-12-30T14:26:37Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:35:02Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
