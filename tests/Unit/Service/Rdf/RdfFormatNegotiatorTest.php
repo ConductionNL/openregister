@@ -139,6 +139,35 @@ class RdfFormatNegotiatorTest extends TestCase {
 		$this->assertSame(expected: [RdfFormat::NQuads, RdfFormat::TriG], actual: $graphs);
 	}
 
+	/**
+	 * The Accept headers the former JsonLdAcceptNegotiatorTest covered, and whether JSON-LD wins each.
+	 *
+	 * @return array<string, array{0: string, 1: bool}>
+	 */
+	public static function jsonLdHeaders(): array {
+		return [
+			'empty header' => ['', false],
+			'only JSON-LD' => ['application/ld+json', true],
+			'upper case' => ['Application/LD+JSON', true],
+			'plain JSON' => ['application/json', false],
+			'full wildcard' => ['*/*', false],
+			'subtype wildcard' => ['application/*', false],
+			'JSON-LD with zero weight' => ['application/ld+json;q=0', false],
+			'JSON-LD weighted above JSON' => ['application/json;q=0.5, application/ld+json;q=0.9', true],
+			'JSON weighted above JSON-LD' => ['application/ld+json;q=0.4, application/json', false],
+			'equal weight, earlier wins' => ['application/json, application/ld+json', false],
+			'equal weight, JSON-LD first' => ['application/ld+json, application/json', true],
+			'explicit beats wildcard at equal weight' => ['*/*, application/ld+json', true],
+			'last q parameter wins' => ['application/ld+json;q=0.1;q=1, application/json;q=0.5', true],
+			'empty parts are skipped' => [' , application/ld+json , ', true],
+		];
+	}
+
+	#[DataProvider('jsonLdHeaders')]
+	public function testWantsJsonLdKeepsTheFormerNegotiationRules(string $accept, bool $expected): void {
+		$this->assertSame(expected: $expected, actual: (new RdfFormatNegotiator())->prefersJsonLd($accept));
+	}
+
 	public function testPrefersJsonLdOnlyWhenJsonLdWins(): void {
 		$negotiator = new RdfFormatNegotiator();
 		$this->assertTrue(condition: $negotiator->prefersJsonLd('application/ld+json'));
