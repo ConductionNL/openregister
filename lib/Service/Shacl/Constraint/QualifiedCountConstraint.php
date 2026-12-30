@@ -110,37 +110,21 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	 *
 	 * @return list<null>
 	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
-	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
 	public function validate(ConstraintInput $input): array {
-		$bound = (int)($input->parameters()[self::SH.$this->parameter][0]['value'] ?? 0);
 		$shape = ($input->parameters()[self::SH.'qualifiedValueShape'][0] ?? null);
 		if ($shape === null) {
 			return [];
 		}
 
-		$siblings = [];
-		if (($input->parameters()[self::SH.'qualifiedValueShapesDisjoint'][0]['value'] ?? '') === 'true') {
-			$siblings = ($input->parameters()[self::SIBLINGS] ?? []);
-		}
-
-		$count = 0;
-		foreach ($input->values() as $value) {
-			if ($input->shapes()->conforms(shape: $shape, node: $value) === true
-				&& $this->conformsToAny(shapes: $input->shapes(), siblings: $siblings, node: $value) === false
-			) {
-				$count++;
-			}
-		}
-
-		$outOfBounds = ($count > $bound);
-		if ($this->parameter === 'qualifiedMinCount') {
-			$outOfBounds = ($count < $bound);
-		}
-
+		$count = $this->qualifyingCount(input: $input, shape: $shape);
+		$bound = (int)($input->parameters()[self::SH.$this->parameter][0]['value'] ?? 0);
+		$outOfBounds = match ($this->parameter) {
+			'qualifiedMinCount' => $count < $bound,
+			default             => $count > $bound,
+		};
 		if ($outOfBounds === true) {
 			return [null];
 		}
@@ -149,23 +133,43 @@ final class QualifiedCountConstraint implements ShapeBasedComponent {
 	}//end validate()
 
 	/**
-	 * Whether the node conforms to any of the sibling qualified value shapes.
+	 * How many value nodes conform to the qualified value shape and, when the shapes are disjoint, to none of its siblings.
 	 *
-	 * @param NestedShapes                $shapes   Conformance one level deeper.
-	 * @param list<array<string, string>> $siblings The sibling shapes as RDF/PHP terms.
-	 * @param Resource|Literal            $node     The value node.
+	 * @param ConstraintInput       $input The value nodes, the parameters and the nested shapes.
+	 * @param array<string, string> $shape The qualified value shape as an RDF/PHP term.
 	 *
-	 * @return bool
+	 * @return int
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
-	private function conformsToAny(NestedShapes $shapes, array $siblings, Resource|Literal $node): bool {
-		foreach ($siblings as $sibling) {
-			if ($shapes->conforms(shape: $sibling, node: $node) === true) {
-				return true;
-			}
+	private function qualifyingCount(ConstraintInput $input, array $shape): int {
+		$shapes   = $input->shapes();
+		$siblings = $this->siblings(parameters: $input->parameters());
+		$conforms = static fn (array $term, Resource|Literal $node): bool => $shapes->conforms(shape: $term, node: $node);
+
+		return count(
+			array_filter(
+				$input->values(),
+				static fn (Resource|Literal $value): bool => $conforms($shape, $value) === true
+					&& array_filter($siblings, static fn (array $sibling): bool => $conforms($sibling, $value)) === []
+			)
+		);
+	}//end qualifyingCount()
+
+	/**
+	 * The sibling qualified value shapes a value node must not conform to: none unless the shapes are disjoint.
+	 *
+	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
+	 */
+	private function siblings(array $parameters): array {
+		if (($parameters[self::SH.'qualifiedValueShapesDisjoint'][0]['value'] ?? '') !== 'true') {
+			return [];
 		}
 
-		return false;
-	}//end conformsToAny()
+		return ($parameters[self::SIBLINGS] ?? []);
+	}//end siblings()
 }//end class

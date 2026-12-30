@@ -7277,10 +7277,12 @@ Service/Sparql/Parser/Normaliser.php,332,Service,Service,Service/Sparql/Parser/N
 Service/Sparql/Parser/UnsupportedFeatureException.php,40,Service,Service,Service/Sparql/Parser/UnsupportedFeatureException.php,0,,Core
 Service/Sparql/Parser/PathExpansion.php,117,Service,Service,Service/Sparql/Parser/PathExpansion.php,0,,Core
 Service/Sparql/Parser/FilterPlacement.php,150,Service,Service,Service/Sparql/Parser/FilterPlacement.php,0,,Core
+Service/Shacl/CompiledShapeLinks.php,,Service,,,,,Core
 Service/Shacl/CompiledShapes.php,,Service,,,,,Core
 Service/Shacl/Constraint/ClassConstraint.php,,Service,,,,,Core
 Service/Shacl/Constraint/ClosedConstraint.php,,Service,,,,,Core
 Service/Shacl/Constraint/ConstraintComponent.php,,Service,,,,,Core
+Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
 Service/Shacl/Constraint/DatatypeConstraint.php,,Service,,,,,Core
 Service/Shacl/Constraint/HasValueConstraint.php,,Service,,,,,Core
 Service/Shacl/Constraint/InConstraint.php,,Service,,,,,Core
