@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *
  * Read-only: it seeds and changes nothing.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

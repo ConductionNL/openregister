@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the whole markup of the mass delete and mass validate
  * dialogs: before the action, while it runs, after success and after an error.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import MassDeleteObject from './MassDeleteObject.vue'
 import MassValidateObjects from './MassValidateObjects.vue'

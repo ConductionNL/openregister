@@ -1,4 +1,4 @@
-/**
+/*!
  * The source edit modal's harvest fields: the registered types join the type
  * list, and a new source's account is prefilled with the admin creating it.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditSource from './EditSource.vue'
 
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
