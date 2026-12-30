@@ -1692,3 +1692,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:52:00Z cb-3 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:20:19Z cb-3 end ConductionNL/launchpad#5293 accepted; reviews posted hermiq#3100 thematiq#4237 decidiq#3586 keepiq#3121 keepiq#3130 keepiq#3083-3086; openregister#22690 review refused by safety check, unclaimed
+- 2026-12-30T19:20:19Z cb-3 run-end 42m reason:other: tool-limit after a refused review post; 10 reviews posted stories:none
