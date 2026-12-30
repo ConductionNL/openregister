@@ -1522,5 +1522,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:53:14Z cb-2 end ConductionNL/openregister#22142 pushed cd126de43 splitting the 16 maintainability units and adding @spec tags on PR #22349; gates result pending
 - 2026-12-30T11:53:14Z cb-2 run-end 30m reason:other: gate fixes pushed, CI result pending (late start) stories:ConductionNL/openregister#22142
+- 2026-12-30T12:18:48Z cb-3 end ConductionNL/launchpad#4749 dossiq PR #11046 opened; integriq#5608 slices #5964, #5966
+- 2026-12-30T12:18:48Z cb-3 run-end 30m reason:other: review queue empty (promotion held by another worker), time used on launchpad#4749 and integriq#5608 slices stories:ConductionNL/launchpad#4749,ConductionNL/integriq#5608
+- 2026-12-30T12:16:38Z cb-2 run-end 45m reason:other: second gate-fix push on PR #22349, result pending stories:ConductionNL/openregister#22142
 2026-12-30T11:58:13Z cb-1 end ConductionNL/launchpad#4749 PR launchpad#5304 opened; approved 4 snapshot promotions (opencatalogi#4192, integriq#5954, thematiq#4291, launchpad#5300)
 - 2026-12-30T11:58:13Z cb-1 run-end 36m reason:other: review queue empty, own report-engine PR waits on CI, no further slice started stories:ConductionNL/launchpad#4749
+2026-12-30T12:12:23Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T12:21:01Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
