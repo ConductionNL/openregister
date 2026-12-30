@@ -1176,7 +1176,6 @@
   "lib/Support/NameList.php",
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
-  "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
@@ -2042,7 +2041,6 @@
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliases.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
-  "lib/Support/RouteTemplateSource.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16337,
