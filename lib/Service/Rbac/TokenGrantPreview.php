@@ -57,7 +57,7 @@ class TokenGrantPreview {
 	 * The preview of a grant on one object.
 	 *
 	 * @param TokenGrant $grant The candidate grant.
-	 * @param array{schema: Schema, object: ObjectEntity, now: DateTimeInterface} $on The object's
+	 * @param array{schema: Schema, object: ObjectEntity, now: DateTimeInterface} $target The object's
 	 *        schema, the chosen object and the moment to judge the end date against.
 	 *
 	 * @return array{verbs: array<int, array{verb: string, holder: bool, token: bool}>, expired: bool, empty: bool}
@@ -66,8 +66,8 @@ class TokenGrantPreview {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
-	public function preview(TokenGrant $grant, array $on): array {
-		$listing = new VerbListing(schema: $on['schema'], object: $on['object']);
+	public function preview(TokenGrant $grant, array $target): array {
+		$listing = new VerbListing(schema: $target['schema'], object: $target['object']);
 
 		$holder = $this->source->runWithoutGrant(fn (): array => $this->verbsFor(listing: $listing));
 		$token  = $this->source->runWithoutGrant(
@@ -79,7 +79,7 @@ class TokenGrantPreview {
 		);
 		$this->permissions->clearPermissionCache();
 
-		$expired = $grant->isExpired(now: $on['now']);
+		$expired = $grant->isExpired(now: $target['now']);
 		if ($expired === true) {
 			$token = [];
 		}
