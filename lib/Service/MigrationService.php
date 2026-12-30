@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCP\IDBConnection;
 
@@ -48,12 +48,12 @@ class MigrationService implements MigrationServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog              The register, schema and magic-table mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog              The register, schema and magic-table mappers.
 	 * @param SchemaLookupInterface  $scopedSchemaResolver The register-scoped schema resolver, a stateless
 	 *                                                     collaborator over the shared register and schema mappers.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly SchemaLookupInterface $scopedSchemaResolver,
 	) {
 	}//end __construct()

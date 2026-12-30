@@ -49,13 +49,13 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowService|null $flows  Resolves a flow under the organisation scoping and the per-flow guard.
+	 * @param FlowServiceInterface|null $flows  Resolves a flow under the organisation scoping and the per-flow guard.
 	 *                                 Nullable because absent must SCOPE, never widen: without it every
 	 *                                 flow answers "no such flow".
 	 * @param FlowAccess|null  $access The flow action-rights matrix. Nullable for the same reason.
 	 */
 	public function __construct(
-		private readonly ?FlowService $flows = null,
+		private readonly ?FlowServiceInterface $flows = null,
 		private readonly ?FlowAccess $access = null,
 	) {
 	}//end __construct()
@@ -137,7 +137,7 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	 * @return JSONResponse The 404.
 	 */
 	private static function noSuchFlow(string $flowId): JSONResponse {
-		return new JSONResponse(['error' => 'No such flow: ' . $flowId], Http::STATUS_NOT_FOUND);
+		return self::refusal(error: 'No such flow: ' . $flowId, status: Http::STATUS_NOT_FOUND);
 	}//end noSuchFlow()
 
 	/**
@@ -197,21 +197,30 @@ class FlowRunnableGuard implements FlowRunnableGuardInterface {
 	#[\Override]
 	public function refusalUnlessMayEditFlow(): ?JSONResponse {
 		if ($this->access === null) {
-			return new JSONResponse(['error' => 'Flow authorization is unavailable.'], Http::STATUS_FORBIDDEN);
+			return self::refusal(error: 'Flow authorization is unavailable.', status: Http::STATUS_FORBIDDEN);
 		}
 
 		$user = $this->access->currentUser();
 		if ($user === null) {
-			return new JSONResponse(['error' => 'Not signed in.'], Http::STATUS_UNAUTHORIZED);
+			return self::refusal(error: 'Not signed in.', status: Http::STATUS_UNAUTHORIZED);
 		}
 
 		if ($this->access->may(user: $user, action: 'flow.update') === true) {
 			return null;
 		}
 
-		return new JSONResponse(
-			['error' => 'You do not have the "flow.update" right.'],
-			Http::STATUS_FORBIDDEN
-		);
+		return self::refusal(error: 'You do not have the "flow.update" right.', status: Http::STATUS_FORBIDDEN);
 	}//end refusalUnlessMayEditFlow()
+
+	/**
+	 * A refusal response with an error message.
+	 *
+	 * @param string $error  The message.
+	 * @param int    $status The HTTP status.
+	 *
+	 * @return JSONResponse The response.
+	 */
+	private static function refusal(string $error, int $status): JSONResponse {
+		return new JSONResponse(['error' => $error], $status);
+	}//end refusal()
 }//end class

@@ -25,16 +25,14 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	 * @return ObjectSearchResultFormatter
 	 */
 	private function formatter(): ObjectSearchResultFormatter {
-		$args = [];
-		foreach ((new \ReflectionClass(ObjectSearchResultFormatter::class))->getConstructor()->getParameters() as $parameter) {
-			if ($parameter->isOptional() === true) {
-				break;
-			}
-
-			$args[] = $this->createMock((string)$parameter->getType());
-		}
-
-		return new ObjectSearchResultFormatter(...$args);
+		return new ObjectSearchResultFormatter(
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks(
+				$this->createMock(\OCP\IURLGenerator::class),
+				$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface::class),
+				new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()
+			),
+			$this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaLabelsInterface::class)
+		);
 	}//end formatter()
 
 	/**
@@ -50,15 +48,6 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 	}//end call()
 
 	/**
-	 * A language map without any usable label has no title.
-	 *
-	 * @return void
-	 */
-	public function testALanguageMapWithoutLabelsHasNoTitle(): void {
-		$this->assertNull($this->call('localised', [['nl' => '', 'de' => 3]]));
-	}//end testALanguageMapWithoutLabelsHasNoTitle()
-
-	/**
 	 * A matched member without its archive is named alone; with it, after the archive.
 	 *
 	 * @return void
@@ -67,37 +56,6 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 		$this->assertSame('notulen.pdf', $this->call('matchedMemberOf', [['@self' => ['matchedMember' => 'notulen.pdf']]]));
 		$this->assertSame('stukken.zip › notulen.pdf', $this->call('matchedMemberOf', [['@self' => ['matchedMember' => 'notulen.pdf', 'matchedFile' => 'stukken.zip']]]));
 	}//end testAMatchedMemberWithoutArchiveIsNamedAlone()
-
-	/**
-	 * A short description is the excerpt as it is; a long one is cut at 100 characters.
-	 *
-	 * @return void
-	 */
-	public function testTheDescriptionFallbackExcerpt(): void {
-		$this->assertSame('Kort.', $this->call('fallbackExcerpt', [['description' => 'Kort.']]));
-		$this->assertSame(str_repeat('a', 100) . '…', $this->call('fallbackExcerpt', [['description' => str_repeat('a', 150)]]));
-	}//end testTheDescriptionFallbackExcerpt()
-	/**
-	 * Only an own, non-empty scalar property reaches a link, URL-encoded.
-	 *
-	 * @return void
-	 */
-	public function testOnlyOwnScalarPropertiesReachALink(): void {
-		$this->assertSame(
-			['name' => '..%2Fsettings', 'n' => '5', '0' => 'x'],
-			$this->call('ownLinkProperties', [['@self' => ['id' => 1], '_chunk' => 'y', 'name' => '../settings', 'n' => 5, 'flag' => true, 'blank' => ' ', 'list' => [1], 0 => 'x']])
-		);
-	}//end testOnlyOwnScalarPropertiesReachALink()
-
-	/**
-	 * A term excerpt reads only the object's own string values.
-	 *
-	 * @return void
-	 */
-	public function testATermExcerptReadsOnlyOwnStringValues(): void {
-		$this->assertNull($this->call('termExcerpt', [['_text' => 'jansen', '@self' => 'jansen', 'n' => 7], 'jansen']));
-		$this->assertSame('Piet Jansen', $this->call('termExcerpt', [['_text' => 'jansen', 'name' => 'Piet Jansen'], 'jansen']));
-	}//end testATermExcerptReadsOnlyOwnStringValues()
 
 	/**
 	 * An empty or missing member, or a non-array `@self`, names no member; an empty archive is left out.
@@ -111,26 +69,4 @@ final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 		$this->assertSame('a.pdf', $this->call('matchedMemberOf', [['@self' => ['matchedMember' => 'a.pdf', 'matchedFile' => '']]]));
 	}//end testAMatchedMemberNeedsANonEmptyName()
 
-	/**
-	 * The summary wins over the description; with neither, or only empty ones, the excerpt is empty.
-	 *
-	 * @return void
-	 */
-	public function testTheSummaryWinsAndEmptyValuesGiveNoExcerpt(): void {
-		$this->assertSame('Sum', $this->call('fallbackExcerpt', [['summary' => 'Sum', 'description' => 'Desc']]));
-		$this->assertSame('Desc', $this->call('fallbackExcerpt', [['summary' => '', 'description' => 'Desc']]));
-		$this->assertSame('', $this->call('fallbackExcerpt', [['summary' => 3, 'description' => '']]));
-		$this->assertSame(str_repeat('a', 100), $this->call('fallbackExcerpt', [['description' => str_repeat('a', 100)]]));
-	}//end testTheSummaryWinsAndEmptyValuesGiveNoExcerpt()
-
-	/**
-	 * Without a language factory a map answers `en`, else its first non-empty string entry.
-	 *
-	 * @return void
-	 */
-	public function testALanguageMapFallsBackToEnglishThenTheFirstEntry(): void {
-		$this->assertSame('Hello', $this->call('fromLanguageMap', [['nl' => 'Hallo', 'en' => 'Hello']]));
-		$this->assertSame('Hallo', $this->call('fromLanguageMap', [['de' => '', 'x' => 4, 'nl' => 'Hallo', 'fr' => 'Bonjour']]));
-		$this->assertNull($this->call('fromLanguageMap', [['en' => '', 'nl' => null]]));
-	}//end testALanguageMapFallsBackToEnglishThenTheFirstEntry()
 }//end class

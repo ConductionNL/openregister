@@ -28,11 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationServiceWiring::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamWiring::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationBootWiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\FlowLinkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\FlowLinkService::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
@@ -54,8 +49,8 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 			LinkedFlowOperationsInterface::class => FlowLinkServiceInterface::class,
 		];
 		foreach ($expected as $contract => $service) {
-			$this->assertSame($service, (IntegrationWiring::BINDINGS[$contract] ?? null), $contract);
-			$this->assertArrayNotHasKey($contract, FlowWiring::BINDINGS, $contract);
+			$this->assertSame($service, (IntegrationWiring::bindings()[$contract] ?? null), $contract);
+			$this->assertArrayNotHasKey($contract, FlowWiring::bindings(), $contract);
 			$this->assertTrue(is_a($service, $contract, true), $contract);
 		}
 	}//end testTheCalendarAndFlowLinkPortsAreBoundHere()
@@ -74,7 +69,7 @@ final class IntegrationWiringFlowLinkTest extends TestCase {
 
 		$this->assertArrayHasKey(FlowLinkService::class, $context->factories);
 		$this->assertArrayNotHasKey(FlowLinkService::class, $flow->factories);
-		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::FACTORIES);
+		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::factories());
 	}//end testTheFlowLinkServiceIsWiredHereOnly()
 
 	/**

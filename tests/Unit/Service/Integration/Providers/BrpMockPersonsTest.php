@@ -28,10 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\Nodes\LockStepContext;
 use OCA\OpenRegister\Service\Integration\Providers\BrpMockRegister;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -64,7 +64,7 @@ class BrpMockPersonsTest extends TestCase {
 	}//end person()
 
 	private function register(array $answers): BrpMockRegister {
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('findAll')->willReturnCallback(function (array $config, bool $_rbac, bool $_multitenancy) use ($answers): array {
 			$this->assertSame(['register' => 'brp', 'schema' => 'ingeschreven-persoon'], array_slice($config['filters'], 0, 2, true));
 			$this->assertSame(1, $config['limit']);
@@ -76,7 +76,7 @@ class BrpMockPersonsTest extends TestCase {
 			return ($answers[$bsn] ?? ['results' => []]);
 		});
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectService::class)->willReturn($objects);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 
 		return new BrpMockRegister($container);
 	}//end register()

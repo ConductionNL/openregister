@@ -161,6 +161,7 @@ DOMAIN_ORDER=(
     "api-discovery-depth"
     "api-user-surface-depth"
     "flow-dry-run"
+    "report-template-parameters"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -372,6 +373,7 @@ declare -A DOMAIN_COLLECTIONS=(
     [webhook-depth]="$REPO_ROOT/tests/integration/openregister-webhook-depth.postman_collection.json"
     [api-discovery-depth]="$REPO_ROOT/tests/integration/openregister-api-discovery-depth.postman_collection.json"
     [api-user-surface-depth]="$REPO_ROOT/tests/integration/openregister-api-user-surface-depth.postman_collection.json"
+    [report-template-parameters]="$REPO_ROOT/tests/integration/openregister-report-template-parameters.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

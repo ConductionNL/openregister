@@ -75,7 +75,7 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return bool True when the origin may be reflected.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function allows(string $origin): bool {
 		$allowlist = $this->policy->allowedOrigins();
@@ -111,17 +111,13 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return Response The response, with reflect-Origin CORS headers when allowed
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function withCorsHeaders(DispatchedMethod $method, Response $response): Response {
 		try {
 			$origin = $this->call->request->getHeader('Origin');
 			if ($origin !== '' && $this->mayReflect(method: $method, origin: $origin) === true) {
-				// Never combine a reflected Origin with credentials — that pairing is
-				// the CSRF-read footgun the platform guards against elsewhere.
-				$response->addHeader('Access-Control-Allow-Origin', $origin);
-				$response->addHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-				$response->addHeader('Access-Control-Allow-Headers', 'Content-Type');
+				$this->reflectOrigin(response: $response, origin: $origin);
 			}
 		} catch (Throwable $e) {
 			// Fail open: leave the response untouched.
@@ -132,6 +128,22 @@ class PublicApiCorsMiddleware extends Middleware {
 	}//end withCorsHeaders()
 
 	/**
+	 * Allow the origin to read the response, without credentials.
+	 *
+	 * @param Response $response The response to decorate
+	 * @param string   $origin   The Origin header, as sent
+	 *
+	 * @return void
+	 */
+	private function reflectOrigin(Response $response, string $origin): void {
+		// Never combine a reflected Origin with credentials — that pairing is
+		// the CSRF-read footgun the platform guards against elsewhere.
+		$response->addHeader('Access-Control-Allow-Origin', $origin);
+		$response->addHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+		$response->addHeader('Access-Control-Allow-Headers', 'Content-Type');
+	}//end reflectOrigin()
+
+	/**
 	 * Whether the dispatched method is a public page and the origin may read it.
 	 *
 	 * @param DispatchedMethod $method The controller method being dispatched
@@ -139,19 +151,10 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return bool True when the Origin may be reflected
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	private function mayReflect(DispatchedMethod $method, string $origin): bool {
-		// INHERITED: `reflect()` is not on IControllerMethodReflector, only on
-		// the concrete reflector the container injects. Calling it unguarded
-		// works in production and throws against any double built from the
-		// interface, which sends this whole method down its fail-open path
-		// without a word. Guarded, production is unchanged and the behaviour
-		// becomes testable.
-		if (method_exists($this->call->reflector, 'reflect') === true) {
-			$this->call->reflector->reflect($method->controller, $method->methodName);
-		}
-
+		$this->reflectMethod(method: $method);
 		if ($this->call->reflector->hasAnnotation('PublicPage') === false) {
 			return false;
 		}
@@ -161,4 +164,23 @@ class PublicApiCorsMiddleware extends Middleware {
 		// response names neither the allowlist nor anything on it.
 		return $this->allows(origin: $origin);
 	}//end mayReflect()
+
+	/**
+	 * Point the reflector at the dispatched method, when it can be pointed.
+	 *
+	 * @param DispatchedMethod $method The controller method being dispatched
+	 *
+	 * @return void
+	 */
+	private function reflectMethod(DispatchedMethod $method): void {
+		// INHERITED: `reflect()` is not on IControllerMethodReflector, only on
+		// the concrete reflector the container injects. Calling it unguarded
+		// works in production and throws against any double built from the
+		// interface, which sends this whole method down its fail-open path
+		// without a word. Guarded, production is unchanged and the behaviour
+		// becomes testable.
+		if (method_exists($this->call->reflector, 'reflect') === true) {
+			$this->call->reflector->reflect($method->controller, $method->methodName);
+		}
+	}//end reflectMethod()
 }//end class

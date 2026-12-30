@@ -96,10 +96,28 @@ final class LeanServerRoot {
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
 	 */
 	public static function writeOut(string $source, string $root): ?string {
-		$tokens   = \PhpToken::tokenize($source);
-		$count    = count($tokens);
-		$out      = '';
-		$replaced = false;
+		$out = self::replaced(tokens: \PhpToken::tokenize($source), root: $root);
+
+		// The tokens join back to the source exactly, and the literal written in starts with a quote, so an
+		// unchanged result means there was nothing to replace.
+		if ($out === $source) {
+			return null;
+		}
+
+		return $out;
+	}//end writeOut()
+
+	/**
+	 * The tokens joined back together, with every `OC::$SERVERROOT` written as the root's string literal.
+	 *
+	 * @param list<\PhpToken> $tokens The tokens of the source.
+	 * @param string          $root   The value to write in.
+	 *
+	 * @return string The joined source.
+	 */
+	private static function replaced(array $tokens, string $root): string {
+		$count = count($tokens);
+		$out   = '';
 		for ($index = 0; $index < $count; $index++) {
 			$end = self::serverRootEnd(tokens: $tokens, start: $index);
 			if ($end === null) {
@@ -107,17 +125,12 @@ final class LeanServerRoot {
 				continue;
 			}
 
-			$out     .= var_export($root, true);
-			$replaced = true;
-			$index    = $end;
-		}
-
-		if ($replaced === false) {
-			return null;
+			$out  .= var_export($root, true);
+			$index = $end;
 		}
 
 		return $out;
-	}//end writeOut()
+	}//end replaced()
 
 	/**
 	 * Where an `OC::$SERVERROOT` that starts at a token ends.
@@ -128,23 +141,63 @@ final class LeanServerRoot {
 	 * @return int|null The index of its `$SERVERROOT` token, or null when none starts here.
 	 */
 	private static function serverRootEnd(array $tokens, int $start): ?int {
-		$name = $tokens[$start]->text;
-		if (($tokens[$start]->is([T_STRING, T_NAME_FULLY_QUALIFIED]) === false) || ltrim($name, '\\') !== 'OC') {
+		if (self::isOcClass(token: $tokens[$start]) === false) {
 			return null;
 		}
 
-		$next = self::nextSignificant(tokens: $tokens, from: ($start + 1));
-		if ($next === null || $tokens[$next]->is(T_DOUBLE_COLON) === false) {
+		$next = self::doubleColonAfter(tokens: $tokens, start: $start);
+		if ($next === null) {
 			return null;
 		}
 
 		$variable = self::nextSignificant(tokens: $tokens, from: ($next + 1));
-		if ($variable === null || $tokens[$variable]->is(T_VARIABLE) === false || $tokens[$variable]->text !== '$SERVERROOT') {
-			return null;
+
+		if (self::isServerRootAt(tokens: $tokens, index: $variable) === true) {
+			return $variable;
 		}
 
-		return $variable;
+		return null;
 	}//end serverRootEnd()
+
+	/**
+	 * The `::` that follows a token, skipping whitespace and comments.
+	 *
+	 * @param list<\PhpToken> $tokens The tokens.
+	 * @param int             $start  The token it should follow.
+	 *
+	 * @return int|null The index of the `::`, or null when the next significant token is something else.
+	 */
+	private static function doubleColonAfter(array $tokens, int $start): ?int {
+		$next = self::nextSignificant(tokens: $tokens, from: ($start + 1));
+		if ($next !== null && $tokens[$next]->is(T_DOUBLE_COLON) === true) {
+			return $next;
+		}
+
+		return null;
+	}//end doubleColonAfter()
+
+	/**
+	 * Whether a token names the `OC` class, with or without a leading backslash.
+	 *
+	 * @param \PhpToken $token The token.
+	 *
+	 * @return bool
+	 */
+	private static function isOcClass(\PhpToken $token): bool {
+		return $token->is([T_STRING, T_NAME_FULLY_QUALIFIED]) === true && ltrim($token->text, '\\') === 'OC';
+	}//end isOcClass()
+
+	/**
+	 * Whether the token at an index is the `$SERVERROOT` variable.
+	 *
+	 * @param list<\PhpToken> $tokens The tokens.
+	 * @param int|null        $index  The token to look at, if there is one.
+	 *
+	 * @return bool
+	 */
+	private static function isServerRootAt(array $tokens, ?int $index): bool {
+		return $index !== null && $tokens[$index]->is(T_VARIABLE) === true && $tokens[$index]->text === '$SERVERROOT';
+	}//end isServerRootAt()
 
 	/**
 	 * The next token that is not whitespace or a comment.

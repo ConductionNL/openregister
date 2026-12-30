@@ -78,8 +78,7 @@ class SchemaSearchPageTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$formatter = new ObjectSearchResultFormatter(
-			$urls,
-			$deepLinks,
+			new \OCA\OpenRegister\Service\Search\SearchHitLinks($urls, $deepLinks, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()),
 			new ObjectPreviewFormatter(
 				$urls,
 				$this->createMock(IL10N::class),

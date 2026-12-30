@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\MovedObjectLookup;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -94,8 +95,8 @@ final class MovedObjectLookupTest extends TestCase {
 	}
 
 	public function testTheOldAddressAnswersWithTheNewOne(): void {
-		$this->objects->expects($this->once())->method('findAcrossAllSources')
-			->with(self::UUID, false, true, true, null)
+		$this->objects->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === self::UUID && $find->includeDeleted === false && $find->registerIdScope === null), true, true)
 			->willReturn(['object' => self::object(), 'register' => null, 'schema' => null]);
 		$this->trail->expects($this->once())->method('findObjectActions')
 			->with(self::UUID, $this->callback(static fn (ActionLookupOptions $o): bool => $o->actions === ['moved']))
@@ -108,7 +109,7 @@ final class MovedObjectLookupTest extends TestCase {
 	}
 
 	public function testAnAddressTheObjectNeverLeftStaysAMiss(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn(['object' => self::object()]);
+		$this->objects->method('findAcross')->willReturn(['object' => self::object()]);
 		$this->trail->method('findObjectActions')->willReturn([self::moved('2026-10-01T09:00:00+00:00', ['register' => 1, 'schema' => 10])]);
 
 		self::assertNull($this->lookup->movedFrom(self::UUID, '1', '11', true));
@@ -116,7 +117,7 @@ final class MovedObjectLookupTest extends TestCase {
 	}
 
 	public function testAMoveOlderThanAYearNoLongerAnswers(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn(['object' => self::object()]);
+		$this->objects->method('findAcross')->willReturn(['object' => self::object()]);
 		$this->trail->method('findObjectActions')->willReturn([
 			self::moved('2025-11-13T11:59:59+00:00', ['register' => 1, 'schema' => 10]),
 			self::moved('2025-11-13T12:00:00+00:00', ['register' => 4, 'schema' => 40]),
@@ -127,7 +128,7 @@ final class MovedObjectLookupTest extends TestCase {
 	}
 
 	public function testAnObjectThatStillLivesHereIsNotOurs(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn(['object' => self::object()]);
+		$this->objects->method('findAcross')->willReturn(['object' => self::object()]);
 		$this->trail->expects($this->never())->method('findObjectActions');
 
 		self::assertNull($this->lookup->movedFrom(self::UUID, '2', '20', true));
@@ -135,7 +136,7 @@ final class MovedObjectLookupTest extends TestCase {
 
 	public function testAnObjectTheCallerCannotReadOrThatIsDeletedIsAMiss(): void {
 		$this->trail->expects($this->never())->method('findObjectActions');
-		$this->objects->method('findAcrossAllSources')->willReturnOnConsecutiveCalls(
+		$this->objects->method('findAcross')->willReturnOnConsecutiveCalls(
 			$this->throwException(new DoesNotExistException('gone')),
 			['object' => null],
 			['object' => self::object(['deletedAt' => '2026-11-01'])]
@@ -147,7 +148,7 @@ final class MovedObjectLookupTest extends TestCase {
 	}
 
 	public function testAnEntryWithoutAFromAddressIsIgnored(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn(['object' => self::object()]);
+		$this->objects->method('findAcross')->willReturn(['object' => self::object()]);
 		$entry = new AuditTrail();
 		$entry->setAction('moved');
 		$entry->setCreated(new DateTime('2026-10-01T09:00:00+00:00'));

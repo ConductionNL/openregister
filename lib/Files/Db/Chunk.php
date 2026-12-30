@@ -272,7 +272,7 @@ class Chunk extends Entity implements JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (ChunkFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ChunkFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
@@ -291,7 +291,7 @@ class Chunk extends Entity implements JsonSerializable {
 	 *     createdAt: null|string, updatedAt: null|string,
 	 *     positionReference: array|null}
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

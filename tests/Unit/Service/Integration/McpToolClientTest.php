@@ -46,6 +46,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\McpPost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\McpAnswer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialUpstreamException::class)]
 class McpToolClientTest extends TestCase {
