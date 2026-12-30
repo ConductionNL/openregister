@@ -2318,3 +2318,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T23:42:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T23:54:52Z bb-15 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:18:20Z bb-15 end ConductionNL/hermiq#2604 scan only, 74 uncovered scenarios named on the story; reviews posted: openregister#19683 FIXED, launchpad#5220, versioniq#1545 APPROVE; larpinq#1652 closed (empty)
+- 2026-12-30T00:18:20Z bb-15 run-end 47m reason:other: week usage 96%, slow state-branch tooling; no build slice finished stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207
