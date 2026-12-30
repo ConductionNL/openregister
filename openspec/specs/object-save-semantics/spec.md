@@ -14,6 +14,7 @@ What a bulk update writes and keeps, and how a save reports the undeclared prope
 - **GIVEN** a stored object with `title` and `note`
 - **WHEN** a bulk save updates it with a row carrying only `title`, in a batch where another row carries `note`
 - **THEN** the object's `note` is unchanged
+- @e2e exclude a bulk write with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\DroppedPropertiesReportedTest::testRowsAreGroupedByShapeInInputOrder (the row carrying only `title` is written in its own group, so it never takes NULL for the `note` another row carries; seen red with every row put in one group)
 
 ### Requirement: A save says which undeclared properties it dropped
 
