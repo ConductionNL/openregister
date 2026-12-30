@@ -248,7 +248,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return array<string, mixed>|null The public form, or null when the last run verified no copy
 	 *                                   (a standalone image, or no run yet).
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	#[\Override]
 	public function getLastVerification(): ?array {
@@ -688,7 +688,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RedactionOutputMode is a stateless helper over its arguments; there is nothing to inject.
 	 * RedactionVerdictStore is a stateless helper over its arguments; there is nothing to inject.
