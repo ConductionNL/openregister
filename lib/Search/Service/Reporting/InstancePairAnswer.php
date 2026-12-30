@@ -74,13 +74,26 @@ final class InstancePairAnswer {
 				return null;
 			}
 
-			$this->logger->error(
-				'An instance-wide report count failed on register {register}, schema {schema}',
-				['register' => $pair[0], 'schema' => $pair[1], 'exception' => $failure]
-			);
-			throw $failure;
+			$this->failLoudly(pair: $pair, failure: $failure);
 		}
 	}//end of()
+
+	/**
+	 * Log the failure with its register and schema, then rethrow it.
+	 *
+	 * @param array{0: string, 1: string} $pair    The register id and the schema id.
+	 * @param Throwable                   $failure What the runner threw.
+	 *
+	 * @return never
+	 *
+	 * @throws Throwable Always, the failure it was given.
+	 */
+	private function failLoudly(array $pair, Throwable $failure): never {
+		$message = 'An instance-wide report count failed on register {register}, schema {schema}';
+		$this->logger->error($message, ['register' => $pair[0], 'schema' => $pair[1], 'exception' => $failure]);
+
+		throw $failure;
+	}//end failLoudly()
 
 	/**
 	 * Whether the runner reported the register or schema as not found.
