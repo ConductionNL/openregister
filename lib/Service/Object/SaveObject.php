@@ -3845,7 +3845,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -5327,7 +5327,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->verdict()->previewing = $run->dryRun;
