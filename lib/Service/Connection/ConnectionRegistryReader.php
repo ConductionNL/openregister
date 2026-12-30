@@ -89,17 +89,26 @@ class ConnectionRegistryReader {
 
 		$rows = [];
 		foreach ($found as $row) {
-			if ($row instanceof JsonSerializable) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$rows[] = $row;
-			}
+			$rows[] = $this->asArray(row: $row);
 		}
 
-		return $rows;
+		return array_values(array_filter($rows, 'is_array'));
 	}//end rows()
+
+	/**
+	 * One found object as an array; anything that is neither an array nor serialisable stays as it is.
+	 *
+	 * @param mixed $row The found object.
+	 *
+	 * @return mixed The array form, or the row unchanged.
+	 */
+	private function asArray(mixed $row): mixed {
+		if ($row instanceof JsonSerializable) {
+			return $row->jsonSerialize();
+		}
+
+		return $row;
+	}//end asArray()
 
 	/**
 	 * The connection registry's register.
