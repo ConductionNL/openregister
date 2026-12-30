@@ -31,20 +31,20 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- * @covers \OCA\OpenRegister\Notifications\Db\ReminderProgress
- * @covers \OCA\OpenRegister\Notifications\Db\SubscriptionKey
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ReminderProgress::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\SubscriptionKey::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeState::class)]
 final class NotificationPolicyObjectsTest extends TestCase {
 
 	private const BASE = ['enabled' => true, 'channels' => ['notification', 'email']];

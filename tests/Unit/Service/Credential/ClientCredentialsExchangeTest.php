@@ -30,12 +30,11 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\ClientCredentialsExchange
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\ClientCredentialsExchange::class)]
 class ClientCredentialsExchangeTest extends TestCase {
 	private const BLOCK = [
 		'grantType' => 'client_credentials',

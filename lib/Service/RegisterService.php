@@ -27,12 +27,6 @@ namespace OCA\OpenRegister\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterListing;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Serializer\RegisterExpansion;
-use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
-use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
-use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -61,18 +55,18 @@ use Psr\Log\LoggerInterface;
 class RegisterService implements RegisterServiceInterface {
 
 	/**
-	 * Applies `_extend` post-processing (`schemas`, `@self.stats`).
+	 * Serializes registers with `_extend` applied and the per-schema stats.
 	 *
-	 * @var RegisterSerializer
+	 * @var RegisterPayload
 	 */
-	private readonly RegisterSerializer $registerSerializer;
+	private readonly RegisterPayload $payload;
 
 	/**
-	 * Counts each schema's objects in its magic table for a register's stats.
+	 * Creates and removes register folders.
 	 *
-	 * @var RegisterSchemaObjectCounter
+	 * @var RegisterFolderKeeper
 	 */
-	private readonly RegisterSchemaObjectCounter $schemaObjectCounter;
+	private readonly RegisterFolderKeeper $folders;
 
 	/**
 	 * Constructor
@@ -94,8 +88,17 @@ class RegisterService implements RegisterServiceInterface {
 		private readonly OrganisationServiceInterface $organisationService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->registerSerializer  = $helpers->registerSerializer;
-		$this->schemaObjectCounter = new RegisterSchemaObjectCounter(db: $storage->db, logger: $logger);
+		$this->payload = new RegisterPayload(
+			serializer: $helpers->registerSerializer,
+			schemaMapper: $storage->schemaMapper,
+			db: $storage->db,
+			logger: $logger
+		);
+		$this->folders = new RegisterFolderKeeper(
+			fileService: $helpers->fileService,
+			registerMapper: $storage->registerMapper,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
@@ -149,6 +152,8 @@ class RegisterService implements RegisterServiceInterface {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Multiple optional filter parameters for flexibility
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call RegisterService::searchRegisters() with a RegisterSearch instead.
 	 */
 	#[\Override]
 	public function findAll(
@@ -160,13 +165,11 @@ class RegisterService implements RegisterServiceInterface {
 		array|null $_extend = [],
 		bool $_multitenancy = true,
 	): array {
-		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
-		$search = new RegisterSearch(
-			query: $query,
+		$search = (new RegisterSearch(
 			searchConditions: ($searchConditions ?? []),
 			searchParams: ($searchParams ?? []),
 			extend: ($_extend ?? [])
-		);
+		))->paged(limit: $limit, offset: $offset, filters: $filters);
 		return $this->searchRegisters(search: $search, _multitenancy: $_multitenancy);
 	}//end findAll()
 
@@ -182,19 +185,9 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
+	#[\Override]
 	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array {
-		return $this->storage->registerMapper->findListed(
-			listing: new RegisterListing(
-				query: new ListQuery(
-					limit: ($search->query->limitOrNull() ?? ListQuery::UNBOUNDED),
-					offset: ($search->query->offset ?? 0),
-					filters: $search->query->filters
-				),
-				searchConditions: $search->searchConditions,
-				searchParams: $search->searchParams,
-				multitenancy: $_multitenancy
-			)
-		);
+		return $this->storage->registerMapper->findListed(listing: $search->listing(multitenancy: $_multitenancy));
 	}//end searchRegisters()
 
 	/**
@@ -218,56 +211,8 @@ class RegisterService implements RegisterServiceInterface {
 	 *   (Requirement: RegisterService SHALL expose serialized query methods that honor `_extend`)
 	 */
 	public function findSerialized(int|string $id, array $_extend = [], bool $_multitenancy = true): array {
-		return $this->serializeOne(register: $this->find(id: $id, _extend: $_extend, _multitenancy: $_multitenancy), _extend: $_extend);
+		return $this->payload->one(register: $this->find(id: $id, _extend: $_extend, _multitenancy: $_multitenancy), _extend: $_extend);
 	}//end findSerialized()
-
-	/**
-	 * Serialize one register with `_extend` applied, with its per-schema counts when both `schemas` and `@self.stats` are asked.
-	 *
-	 * @param Register      $register The register.
-	 * @param array<string> $_extend  Extension keys to apply.
-	 *
-	 * @return array Serialized register payload.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterExpansion is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function serializeOne(Register $register, array $_extend): array {
-		$stats = null;
-		if ($this->wantsSchemaStats(_extend: $_extend) === true) {
-			$stats = $this->statsFor(register: $register);
-		}
-
-		return $this->registerSerializer->serializeExpanded(
-			$register,
-			RegisterExpansion::fromExtend(extend: $_extend, schemaStats: $stats)
-		);
-	}//end serializeOne()
-
-	/**
-	 * Whether `_extend` asks for both `schemas` and `@self.stats`, the case that needs per-schema counts.
-	 *
-	 * @param array<string> $_extend Extension keys.
-	 *
-	 * @return bool True when both are requested.
-	 */
-	private function wantsSchemaStats(array $_extend): bool {
-		return in_array('schemas', $_extend, true) === true
-			&& in_array('@self.stats', $_extend, true) === true;
-	}//end wantsSchemaStats()
-
-	/**
-	 * The per-schema object counts of one register.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return array<int, array{total: int}> Schema id to counts.
-	 */
-	private function statsFor(Register $register): array {
-		return $this->getSchemaObjectCounts(
-			registerId: (int)$register->getId(),
-			schemas: $this->resolveSchemasForStats(schemaIds: $register->getSchemas())
-		);
-	}//end statsFor()
 
 	/**
 	 * Find the registers one search selects and serialize each with its extensions applied.
@@ -283,66 +228,11 @@ class RegisterService implements RegisterServiceInterface {
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
 	public function searchRegistersSerialized(RegisterSearch $search, bool $_multitenancy = true): array {
-		$registers = $this->searchRegisters(search: $search, _multitenancy: $_multitenancy);
-
-		$stats = $this->statsByRegisterId(registers: $registers, _extend: $search->extend);
-
-		return $this->registerSerializer->serializePage(
-			registers: $registers,
-			extension: new RegisterListExtension(extend: $search->extend, statsByRegister: $stats)
+		return $this->payload->page(
+			registers: $this->searchRegisters(search: $search, _multitenancy: $_multitenancy),
+			_extend: $search->extend
 		);
 	}//end searchRegistersSerialized()
-
-	/**
-	 * Per-register schema counts when `_extend` asks for them, else null.
-	 *
-	 * @param Register[]    $registers The registers to count for.
-	 * @param array<string> $_extend   Extension keys.
-	 *
-	 * @return array<int, array<int, array{total: int}>>|null Register id to schema counts.
-	 */
-	private function statsByRegisterId(array $registers, array $_extend): ?array {
-		if ($this->wantsSchemaStats(_extend: $_extend) === false) {
-			return null;
-		}
-
-		$statsByRegisterId = [];
-		foreach ($registers as $register) {
-			$statsByRegisterId[(int)$register->getId()] = $this->statsFor(register: $register);
-		}
-
-		return $statsByRegisterId;
-	}//end statsByRegisterId()
-
-	/**
-	 * Resolve schema IDs to hydrated objects for stats computation.
-	 *
-	 * `getSchemaObjectCounts()` reads `tablePrefix` and `slug` off each
-	 * schema (used to build the magic-table name). The serializer hands
-	 * us bare IDs, so we resolve them here. Orphan IDs are silently
-	 * dropped — they cannot produce a stats lookup anyway.
-	 *
-	 * @param array $schemaIds Schema ID array (int|string).
-	 *
-	 * @return array<int,\OCA\OpenRegister\Db\Schema> Resolved schema entities for the stats query.
-	 */
-	private function resolveSchemasForStats(array $schemaIds): array {
-		$schemas = [];
-		foreach ($schemaIds as $schemaId) {
-			try {
-				// Stays global: the id IS the register's own entry for the schema, so there is no id set to narrow a
-				// legacy slug entry against.
-				$schemas[] = $this->storage->schemaMapper->find(id: $schemaId, _multitenancy: false);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				// Orphan IDs cannot contribute to stats; skip silently.
-				// The RegisterSerializer logs the orphan when it hits the
-				// same ID during expansion.
-				continue;
-			}
-		}
-
-		return $schemas;
-	}//end resolveSchemasForStats()
 
 	/**
 	 * Create a new register from array data.
@@ -370,7 +260,7 @@ class RegisterService implements RegisterServiceInterface {
 		}
 
 		// Ensure folder exists for the new register.
-		$this->ensureRegisterFolderExists(entity: $register);
+		$this->folders->ensure(entity: $register);
 		$this->logCreated(register: $register);
 
 		return $register;
@@ -422,7 +312,7 @@ class RegisterService implements RegisterServiceInterface {
 		$register = $this->storage->registerMapper->updateFromArray(id: $id, object: $data);
 
 		// Ensure folder exists for the updated register (handles legacy folder properties).
-		$this->ensureRegisterFolderExists(entity: $register);
+		$this->folders->ensure(entity: $register);
 
 		return $register;
 	}//end updateFromArray()
@@ -448,103 +338,10 @@ class RegisterService implements RegisterServiceInterface {
 	#[\Override]
 	public function delete(Register $register): Register {
 		$deleted = $this->storage->registerMapper->delete($register);
-
-		try {
-			$this->helpers->fileService->deleteRegisterFolder(register: $register);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: "[RegisterService] Register {$register->getId()} was deleted but its folder was not removed: " . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
+		$this->folders->remove(register: $register);
 
 		return $deleted;
 	}//end delete()
-
-	/**
-	 * Ensure folder exists for a Register.
-	 *
-	 * This method checks if the register has a valid folder ID and creates one if needed.
-	 * It handles legacy cases where the folder property might be null, empty, or a string path.
-	 *
-	 * @param Register $entity The register entity to ensure folder for
-	 *
-	 * @return void
-	 *
-	 * @psalm-return   void
-	 * @phpstan-return void
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple folder state checks and error handling
-	 */
-	private function ensureRegisterFolderExists(Register $entity): void {
-		$folderProperty = $entity->getFolder();
-
-		// Check if folder needs to be created (null, empty string, or legacy string path).
-		if ($folderProperty === null || $folderProperty === '' || is_string($folderProperty) === true) {
-			$this->createRegisterFolder(entity: $entity);
-		}
-	}//end ensureRegisterFolderExists()
-
-	/**
-	 * Create the register's folder and record its id; a failure is logged, never raised.
-	 *
-	 * @param Register $entity The register.
-	 *
-	 * @return void
-	 */
-	private function createRegisterFolder(Register $entity): void {
-		try {
-			// Create folder and get the folder node.
-			$this->recordFolder(entity: $entity, folderNode: $this->helpers->fileService->createEntityFolder($entity));
-		} catch (Exception $e) {
-			// Log the error but don't fail the register creation/update.
-			// The register can still function without a folder.
-			$this->logger->error(
-				message: "[RegisterService] Failed to create folder for register {$entity->getId()}: " . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end createRegisterFolder()
-
-	/**
-	 * Store a freshly created folder's id on the register.
-	 *
-	 * @param Register  $entity     The register.
-	 * @param Node|null $folderNode The created folder, or null when creation failed.
-	 *
-	 * @return void
-	 */
-	private function recordFolder(Register $entity, ?Node $folderNode): void {
-		if ($folderNode === null) {
-			$this->logger->warning(
-				message: "[RegisterService] Failed to create folder for register {$entity->getId()}",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		// Update the entity with the folder ID, then save it.
-		$entity->setFolder((string)$folderNode->getId());
-		$this->storage->registerMapper->update($entity);
-		$this->logFolderCreated(entity: $entity, folderNode: $folderNode);
-	}//end recordFolder()
-
-	/**
-	 * Log the folder a register was given.
-	 *
-	 * @param Register $entity     The register.
-	 * @param Node     $folderNode Its new folder.
-	 *
-	 * @return void
-	 */
-	private function logFolderCreated(Register $entity, Node $folderNode): void {
-		$folderId   = $folderNode->getId();
-		$registerId = $entity->getId();
-		$this->logger->info(
-			message: "[RegisterService] Created folder with ID {$folderId} for register {$registerId}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logFolderCreated()
 
 	/**
 	 * Get object counts per schema for a register using optimized SQL
@@ -563,11 +360,7 @@ class RegisterService implements RegisterServiceInterface {
 	 */
 	#[\Override]
 	public function getSchemaObjectCounts(int $registerId, array $schemas): array {
-		if (empty($schemas) === true) {
-			return [];
-		}
-
-		return $this->schemaObjectCounter->counts(registerId: $registerId, schemas: $schemas);
+		return $this->payload->counts(registerId: $registerId, schemas: $schemas);
 	}//end getSchemaObjectCounts()
 
 }//end class

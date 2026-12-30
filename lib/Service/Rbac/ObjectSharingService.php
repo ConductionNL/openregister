@@ -39,7 +39,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -147,7 +147,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The stored authorization block after the write.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function setScope(RegisterSchema $table, ScopeChange $change): array {
@@ -206,7 +206,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The grants.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	#[\Override]
 	public function listGrants(ObjectEntity $object): array {
@@ -312,7 +312,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @return array<string, mixed> The created grant.
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	#[\Override]
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array {
