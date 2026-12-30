@@ -166,7 +166,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 			$sets[] = [
 				'id'     => $set,
 				'apps'   => $apps,
-				'loaded' => ($this->record->isEmpty(record: $this->record->read(set: $set)) === false),
+				'loaded' => $this->record->isInstalled(record: $this->record->read(set: $set)),
 				'run'    => $this->runRecord->forCaller(run: $this->readRun(set: $set)),
 			];
 		}

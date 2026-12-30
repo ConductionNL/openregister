@@ -30,13 +30,12 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery::class)]
 final class ReportInstanceObjectsTest extends TestCase {
 
 	/**

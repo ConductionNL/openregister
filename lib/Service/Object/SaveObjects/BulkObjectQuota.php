@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive/2026-12-05-object-quota-per-organisation/tasks.md#4-follow-ups
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 
 declare(strict_types=1);
@@ -128,11 +128,7 @@ final class BulkObjectQuota {
 	 */
 	private static function scopeOf(array $row, array $storedUuids): ?array {
 		$self = ($row['@self'] ?? []);
-		if (is_array($self) === false) {
-			return null;
-		}
-
-		if (self::updatesStored(self: $self, storedUuids: $storedUuids) === true) {
+		if (is_array($self) === false || self::updatesStored(self: $self, storedUuids: $storedUuids) === true) {
 			return null;
 		}
 
@@ -170,8 +166,32 @@ final class BulkObjectQuota {
 	 * @return BulkQuotaTally|null The tally.
 	 */
 	private function open(array $scope, array $resolvers): ?BulkQuotaTally {
+		$schema = $this->schemaFor(reference: $scope['schema'], schemaOf: $resolvers['schemaOf']);
+		if ($schema === null) {
+			return null;
+		}
+
+		$limit = $this->quotas->limitFor(schema: $schema);
+		if ($limit === null) {
+			return null;
+		}
+
+		$count = $this->counter(scope: $scope, schema: $schema, registerOf: $resolvers['registerOf']);
+		$slug  = (string)$schema->getSlug();
+		return new BulkQuotaTally(schemaRef: $scope['schema'], schemaSlug: $slug, limit: $limit, stored: $this->stored(scope: $scope, count: $count));
+	}//end open()
+
+	/**
+	 * The schema a scope's schema reference names; null when it cannot be resolved.
+	 *
+	 * @param string  $reference The scope's schema reference.
+	 * @param Closure $schemaOf  Resolves a schema reference to its Schema.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaFor(string $reference, Closure $schemaOf): ?Schema {
 		try {
-			$schema = ($resolvers['schemaOf'])($scope['schema']);
+			$schema = $schemaOf($reference);
 		} catch (Throwable $unknown) {
 			// No schema, no quota to read: the save refuses an unknown schema itself.
 			unset($unknown);
@@ -182,25 +202,25 @@ final class BulkObjectQuota {
 			return null;
 		}
 
-		$limit = $this->quotas->limitFor(schema: $schema);
-		if ($limit === null) {
-			return null;
-		}
+		return $schema;
+	}//end schemaFor()
 
-		return new BulkQuotaTally(
-			schemaRef: $scope['schema'],
-			schemaSlug: (string)$schema->getSlug(),
-			limit: $limit,
-			stored: $this->stored(
-				scope: $scope,
-				count: fn (): int => $this->quotas->count(
-					registerId: (int)($resolvers['registerOf'])($scope['register']),
-					schema: $schema,
-					organisationUuid: $scope['organisation']
-				)
-			)
+	/**
+	 * The count of one scope's stored objects, resolving the register id when it runs.
+	 *
+	 * @param array{register: string, schema: string, organisation: string} $scope      The scope.
+	 * @param Schema                                                        $schema     The scope's schema.
+	 * @param Closure                                                       $registerOf Resolves a register reference to its integer id.
+	 *
+	 * @return Closure(): int The count.
+	 */
+	private function counter(array $scope, Schema $schema, Closure $registerOf): Closure {
+		return fn (): int => $this->quotas->count(
+			registerId: (int)$registerOf($scope['register']),
+			schema: $schema,
+			organisationUuid: $scope['organisation']
 		);
-	}//end open()
+	}//end counter()
 
 	/**
 	 * The stored count of one scope; null when it could not be made.

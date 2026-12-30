@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-4
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);

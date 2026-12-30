@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of a client-side registry lookup.
  */
+
 import { createDialogFor, offeredCreateDialogs } from './createDialogs.js'
 
 const open = () => Promise.resolve(null)

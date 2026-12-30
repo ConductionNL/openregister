@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Schema\RenameReferenceWarnings::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

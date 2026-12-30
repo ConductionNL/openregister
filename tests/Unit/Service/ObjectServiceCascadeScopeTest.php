@@ -191,7 +191,7 @@ class ObjectServiceCascadeScopeTest extends TestCase {
 		$this->objectMapper = $this->createMock(MagicMapper::class);
 		$this->cascadingHandler = $this->createMock(CascadingHandler::class);
 		$this->dateTimeNormalizer = $this->createMock(DateTimeNormalizer::class);
-		$this->renderHandler->method('renderEntity')->willReturnArgument(0);
+		$this->renderHandler->method('render')->willReturnArgument(0);
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('Object not found'));
 
 		$this->saveHandler->method('enterCascadeScope')->willReturnCallback(

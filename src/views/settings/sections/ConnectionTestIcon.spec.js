@@ -1,4 +1,4 @@
-/**
+/*!
  * The connection-test icon renders what each of the file settings' test
  * buttons rendered inline before: the same icon for every combination of
  * answer and running state, in both spinner orders.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of a presentational icon.
  */
+
 import { mount } from '@vue/test-utils'
 import ConnectionTestIcon from './ConnectionTestIcon.vue'
 

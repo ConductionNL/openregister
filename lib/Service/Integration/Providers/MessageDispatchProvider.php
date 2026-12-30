@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Outbound-messaging dispatch integration provider — external,
@@ -184,7 +186,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[\Override]
 	public function authRequirements(): array {
@@ -207,7 +209,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId/
 	 *   filters are mandated by the IntegrationProvider contract; this leaf is
@@ -245,7 +247,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @throws InvalidArgumentException When neither a message nor a path and body is given.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	#[\Override]
 	public function dispatch(

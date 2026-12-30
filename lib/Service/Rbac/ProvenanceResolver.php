@@ -185,10 +185,7 @@ class ProvenanceResolver {
 			$grant  = $this->grantOrRelationship(action: $action, options: $options);
 			$denial = ($options->denials[$action] ?? null);
 
-			$provenance[$action] = match ($options->enforced) {
-				true => $this->withDenial(grant: $grant, denial: $denial),
-				default => $this->withStagedDenial(grant: $grant, denial: $denial),
-			};
+			$provenance[$action] = (new ProvenanceDenials())->attach(grant: $grant, denial: $denial, enforced: $options->enforced);
 		}
 
 		return $provenance;
@@ -265,74 +262,6 @@ class ProvenanceResolver {
 	private function typedBlock(?array $block): ?array {
 		return $block;
 	}//end typedBlock()
-
-	/**
-	 * Attach an enforced denial to a grant record: the denial is the answer.
-	 *
-	 * @param array<string, mixed> $grant  The grant half of the record.
-	 * @param array|null           $denial The denial the resolver found, or null.
-	 *
-	 * @return array<string, mixed> The provenance record.
-	 */
-	private function withDenial(array $grant, ?array $denial): array {
-		// An enforced denial is the answer, whatever the grant said. Reporting
-		// the grant as the source with a deny attached would describe the rule
-		// that LOST, and an administrator reading it would go and edit that one.
-		if ($denial !== null) {
-			return $this->deniedRecord(grant: $grant, denial: $denial);
-		}
-
-		return $this->withStagedDenial(grant: $grant, denial: null);
-	}//end withDenial()
-
-	/**
-	 * Attach a denial that does not change the answer yet: staged beside the grant.
-	 *
-	 * @param array<string, mixed> $grant  The grant half of the record.
-	 * @param array|null           $denial The denial the resolver found, or null.
-	 *
-	 * @return array<string, mixed> The provenance record.
-	 */
-	private function withStagedDenial(array $grant, ?array $denial): array {
-		// A staged denial rides beside the grant that still stands. This is the
-		// dry run made readable: the verb is there today and this is the rule
-		// that takes it away the day the switch moves (D15).
-		$grant['deny'] = null;
-		$grant['stagedDeny'] = $denial;
-		$grant['wouldHaveBeenGrantedBy'] = null;
-
-		return $grant;
-	}//end withStagedDenial()
-
-	/**
-	 * The record of an action an enforced denial removed.
-	 *
-	 * @param array<string, mixed> $grant  The grant half the deny beat.
-	 * @param array                $denial The denial.
-	 *
-	 * @return array<string, mixed> The provenance record.
-	 */
-	private function deniedRecord(array $grant, array $denial): array {
-		// The rule the deny beat, named rather than dropped: two rules in
-		// tension is what an administrator has to see to resolve it, and a
-		// deny reported alone reads as "nobody ever granted you this".
-		$beatenBy = null;
-		if ($grant['granted'] === true) {
-			$beatenBy = $grant['source'];
-		}
-
-		return [
-			'action' => $grant['action'],
-			'granted' => false,
-			'source' => self::SOURCE_DENY,
-			'rule' => ($denial['rule'] ?? null),
-			'principal' => ($denial['principal'] ?? null),
-			'role' => null,
-			'deny' => $denial,
-			'stagedDeny' => null,
-			'wouldHaveBeenGrantedBy' => $beatenBy,
-		];
-	}//end deniedRecord()
 
 	/**
 	 * The first level whose rules name this caller for this action.
@@ -535,7 +464,7 @@ class ProvenanceResolver {
 	 *
 	 * @return array<int, string> The slots to read that level's rules against.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	private static function slotsReadAt(string $level, array $heldSlots): array {
 		if ($level !== self::SOURCE_OBJECT) {

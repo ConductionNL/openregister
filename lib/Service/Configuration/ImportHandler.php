@@ -21,11 +21,7 @@
  * @link https://www.OpenRegister.app
  *
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
 
@@ -576,6 +572,19 @@ class ImportHandler {
 		$this->logger = $logger;
 		$this->appDataPath = $services->appDataPath;
 		$this->objectService = $services->objectService;
+		$this->wireImportSteps(services: $services);
+	}//end __construct()
+
+	/**
+	 * Build the import's own steps, over the mappers and services the constructor set.
+	 *
+	 * @param ImportHandlerServices $services The schema steps and logger.
+	 *
+	 * @return void
+	 */
+	private function wireImportSteps(ImportHandlerServices $services): void {
+		$logger      = $services->logger;
+		$schemaSteps = $services->schemaSteps;
 		$this->shippedContent = new ShippedSeedContent();
 		$this->administratorOwned = new AdministratorOwnedFields();
 		$this->relatedItems = new SeedRelatedItems(logger: $logger);
@@ -591,7 +600,7 @@ class ImportHandler {
 		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
 		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
 		$this->firstPass = new FirstPassWrites();
-	}//end __construct()
+	}//end wireImportSteps()
 
 	/**
 	 * The OwnUnlinkedSchemas, made on first use.
@@ -1191,11 +1200,7 @@ class ImportHandler {
 	 */
 	private function findRegisterForImport(array $data, SchemaImportOptions $options): ?Register {
 		try {
-			$existingRegister = $this->registerMapper->find(
-				id: strtolower($data['slug']),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$existingRegister = $this->registerMapper->find(id: strtolower($data['slug']), _rbac: false, _multitenancy: false);
 			$this->logFoundRegister(slug: (string) $data['slug'], register: $existingRegister);
 			return $existingRegister;
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
@@ -1501,26 +1506,16 @@ class ImportHandler {
 	 */
 	private function resolveSchemaWithinRegisterScope(ImportedSchemaLookup $lookup, array $registerSchemaIds): ?Schema {
 		$data = $lookup->data;
-		$appId = $lookup->options->appId;
-		$existingSchema = $this->schemaMapper->findBySlugInIds(slug: $data['slug'], schemaIds: $registerSchemaIds);
-		if ($existingSchema !== null) {
-			return $existingSchema;
-		}
-
 		// A schema renamed since the app last shipped it answers to its former
 		// slug, so the update finds it instead of creating the old one again.
-		$renamed = $this->schemaMapper->findByFormerSlugInIds(slug: (string)$data['slug'], schemaIds: $registerSchemaIds);
-		if ($renamed !== null) {
-			return $renamed;
+		$schema = $this->schemaMapper->findBySlugInIds(slug: $data['slug'], schemaIds: $registerSchemaIds)
+			?? $this->schemaMapper->findByFormerSlugInIds(slug: (string)$data['slug'], schemaIds: $registerSchemaIds)
+			?? $this->ownUnlinkedSchemas()->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $lookup->options->appId);
+		if ($schema === null) {
+			$this->noteSlugOutsideRegisterScope(slug: $data['slug']);
 		}
 
-		$orphan = $this->ownUnlinkedSchemas()->findOwnUnlinkedSchema(slug: (string)$data['slug'], appId: $appId);
-		if ($orphan !== null) {
-			return $orphan;
-		}
-
-		$this->noteSlugOutsideRegisterScope(slug: $data['slug']);
-		return null;
+		return $schema;
 	}//end resolveSchemaWithinRegisterScope()
 
 	/**
@@ -4767,7 +4762,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	private function storeSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$object->identifier = ($object->data['uuid']
@@ -4779,23 +4774,38 @@ class ImportHandler {
 
 		$existingObject = $this->orSuffixedSeed(found: $existingObject, object: $object);
 		if ($existingObject !== null) {
-			$this->logger->debug(
-				message: '[ImportHandler] Seed object already exists - skipping',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema' => $seed->schemaSlug,
-					'identifier' => $object->identifier,
-					'object_id' => $existingObject->getId(),
-				]
-			);
-			$seed->result['objects'][] = $existingObject;
-			$this->noteSeedObjectUuid(object: $object, uuid: (string)$existingObject->getUuid());
+			$this->keepStoredSeed(seed: $seed, object: $object, existingObject: $existingObject);
 			return;
 		}
 
 		$this->insertSeedObject(seed: $seed, object: $object);
 	}//end storeSeedObject()
+
+	/**
+	 * Keep the stored object a seed object matches: log the skip, list it in the result and note its uuid.
+	 *
+	 * @param SeedImport     $seed           The seed pass, positioned on the schema.
+	 * @param SeedDataObject $object         The seed object.
+	 * @param ObjectEntity   $existingObject The stored object it matches.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object, ObjectEntity $existingObject): void {
+		$this->logger->debug(
+			message: '[ImportHandler] Seed object already exists - skipping',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema' => $seed->schemaSlug,
+				'identifier' => $object->identifier,
+				'object_id' => $existingObject->getId(),
+			]
+		);
+		$seed->result['objects'][] = $existingObject;
+		$this->noteSeedObjectUuid(object: $object, uuid: (string)$existingObject->getUuid());
+	}//end keepStoredSeed()
 
 	/**
 	 * The stored object a seed object's uuid or slug finds, across every app and tenant.
@@ -4887,7 +4897,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	private function insertSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$createdObject = ($this->routingMapper ?? $this->objectEntityMapper)->insert($this->newSeedEntity(object: $object));

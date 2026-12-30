@@ -1,4 +1,4 @@
-/**
+/*!
  * The Tables page's personal lenses (record-star-follow-and-unread-on-screen,
  * task 3.1): Following, Recent and Unread as quick filters on CnIndexPage,
  * turned into the list query the page's search store sends.

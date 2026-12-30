@@ -58,6 +58,10 @@ use Psr\Log\LoggerInterface;
  * Condition matching and operator evaluation are delegated to ConditionMatcher.
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Every public method is a method of a contract this handler
+ *   implements (PropertyRbacHandlerInterface, PropertyAccessInterface); maySummariseValues(), maySummarise()
+ *   and mayReadOnSomeRow() are one-line delegations to AggregateVisibility, so callers outside Core ask
+ *   this handler instead of building the rule check themselves.
  */
 class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
 	use PropertyRbacPortMethods;
@@ -275,7 +279,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function countBypassedReveals(Schema $schema, array $object): void {
 		$this->caller->revealRecorder(logger: $this->logger, reveals: $this->reveals)->countBypassed(

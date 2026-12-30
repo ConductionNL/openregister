@@ -1,4 +1,4 @@
-/**
+/*!
  * The "Update from source" dialog as it renders: versions, the classified
  * diff with breaking rows, apply disabled until every conflict is decided
  * and a breaking update acknowledged, and the request it sends.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import UpdateSchemaFromSource from './UpdateSchemaFromSource.vue'

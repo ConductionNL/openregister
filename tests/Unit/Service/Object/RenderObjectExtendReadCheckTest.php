@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -286,10 +288,7 @@ return new RenderObject(
 
 	public function testASingleReadKeepsTheIdentifierOfWhatTheCallerMayNotRead(): void {
 		$renderer = $this->renderer();
-		$data = $renderer->renderEntity(
-			entity: $this->parent(self::CLOSED, [self::OPEN, self::CLOSED]),
-			_extend: ['one', 'many']
-		)->getObject();
+		$data = $renderer->render(entity: $this->parent(self::CLOSED, [self::OPEN, self::CLOSED]), request: RenderRequest::nested(extend: ['one', 'many'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::CLOSED, $data['one']);
 		$this->assertTrue(self::extended($data['many'][0]));
@@ -315,7 +314,7 @@ return new RenderObject(
 		$this->cache->method('getObject')->willReturnCallback(fn (string $uuid): ObjectEntity => $this->target($uuid));
 		$renderer = $this->renderer();
 
-		$data = $renderer->renderEntity(entity: $this->parent(self::CLOSED, [self::OPEN]), _extend: ['one', 'many'])->getObject();
+		$data = $renderer->render(entity: $this->parent(self::CLOSED, [self::OPEN]), request: RenderRequest::nested(extend: ['one', 'many'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::CLOSED, $data['one']);
 		$this->assertTrue(self::extended($data['many'][0]));
@@ -329,7 +328,7 @@ return new RenderObject(
 		$this->mapper = $this->createMock(MagicMapper::class);
 		$this->mapper->expects($this->once())->method('filterReadableUuids')->willReturn([]);
 
-		$data = $this->renderer()->renderEntity(entity: $this->parent(self::CLOSED, [self::CLOSED]), _extend: ['one', 'many'])->getObject();
+		$data = $this->renderer()->render(entity: $this->parent(self::CLOSED, [self::CLOSED]), request: RenderRequest::nested(extend: ['one', 'many'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::CLOSED, $data['one']);
 	}
@@ -339,16 +338,16 @@ return new RenderObject(
 		$this->cache->method('preloadObjects')->willReturn([]);
 		$this->cache->method('getObject')->willReturnCallback(fn (string $uuid): ObjectEntity => $this->target($uuid));
 		$renderer = $this->renderer();
-		$renderer->renderEntity(entity: $this->parent(self::CLOSED, []), _extend: ['one']);
+		$renderer->render(entity: $this->parent(self::CLOSED, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])));
 
-		$data = $renderer->renderEntity(entity: $this->parent(self::CLOSED, []), _extend: ['one'], _rbac: false)->getObject();
+		$data = $renderer->render(entity: $this->parent(self::CLOSED, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false)->getObject();
 
 		$this->assertTrue(self::extended($data['one']));
 	}
 
 	public function testATrustedReadKeepsEveryObject(): void {
 		$renderer = $this->renderer();
-		$data = $renderer->renderEntity(entity: $this->parent(self::CLOSED, [self::CLOSED]), _extend: ['one', 'many'], _rbac: false)->getObject();
+		$data = $renderer->render(entity: $this->parent(self::CLOSED, [self::CLOSED]), request: RenderRequest::nested(extend: ['one', 'many'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false)->getObject();
 
 		$this->assertTrue(self::extended($data['one']));
 		$this->assertTrue(self::extended($data['many'][0]));
@@ -362,16 +361,16 @@ return new RenderObject(
 			fn (array $identifiers): array => in_array(self::CLOSED, $identifiers, true) ? [$this->target(self::CLOSED)] : [$nested]
 		);
 
-		$data = $this->renderer()->renderEntity(entity: $this->parent(self::OPEN, []), _extend: ['one', 'one.deep'], _rbac: false)->getObject();
+		$data = $this->renderer()->render(entity: $this->parent(self::OPEN, []), request: RenderRequest::nested(extend: ['one', 'one.deep'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false)->getObject();
 
 		$this->assertTrue(self::extended($data['one']['deep']));
 	}
 
 	public function testATrustedReadDoesNotFeedALaterUserRead(): void {
 		$renderer = $this->renderer();
-		$renderer->renderEntity(entity: $this->parent(self::CLOSED, []), _extend: ['one'], _rbac: false);
+		$renderer->render(entity: $this->parent(self::CLOSED, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 
-		$data = $renderer->renderEntity(entity: $this->parent(self::CLOSED, []), _extend: ['one'])->getObject();
+		$data = $renderer->render(entity: $this->parent(self::CLOSED, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::CLOSED, $data['one']);
 		$this->assertArrayNotHasKey(self::CLOSED, $renderer->getObjectsCache());
@@ -387,14 +386,14 @@ return new RenderObject(
 	}
 
 	public function testAnotherOrganisationsObjectStaysOutUnderTheOrganisationFilter(): void {
-		$data = $this->renderer()->renderEntity(entity: $this->parent(self::FOREIGN, []), _extend: ['one'])->getObject();
+		$data = $this->renderer()->render(entity: $this->parent(self::FOREIGN, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::FOREIGN, $data['one']);
 	}
 
 	public function testASystemOperationKeepsEveryObject(): void {
 		$data = (new SystemOperationContext())->run(
-			fn (): array => $this->renderer()->renderEntity(entity: $this->parent(self::CLOSED, []), _extend: ['one'])->getObject()
+			fn (): array => $this->renderer()->render(entity: $this->parent(self::CLOSED, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject()
 		);
 
 		$this->assertTrue(self::extended($data['one']));
@@ -407,7 +406,7 @@ return new RenderObject(
 		);
 		$renderer = $this->renderer(['status']);
 
-		$data = $renderer->renderEntity(entity: $this->parent(self::CLOSED, [self::CLOSED]), _extend: ['one', 'many'])->getObject();
+		$data = $renderer->render(entity: $this->parent(self::CLOSED, [self::CLOSED]), request: RenderRequest::nested(extend: ['one', 'many'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::CLOSED, $data['one']);
 		$this->assertSame(self::CLOSED, $data['many'][0]);
@@ -425,7 +424,7 @@ return new RenderObject(
 	public function testAnotherOrganisationsObjectThroughALinkThatDeclaresAnExposureStaysAnIdentifier(): void {
 		$renderer = $this->renderer(['name']);
 
-		$data = $renderer->renderEntity(entity: $this->parent(self::FOREIGN, []), _extend: ['one'])->getObject();
+		$data = $renderer->render(entity: $this->parent(self::FOREIGN, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject();
 
 		$this->assertSame(self::FOREIGN, $data['one']);
 	}
@@ -435,7 +434,7 @@ return new RenderObject(
 		$this->cache->method('preloadObjects')->willReturnCallback(fn (): array => [$this->named('private name')]);
 		$renderer = $this->renderer(['status']);
 
-		$far = $renderer->renderEntity(entity: $this->parent(self::OPEN, []), _extend: ['one'])->getObject()['one'];
+		$far = $renderer->render(entity: $this->parent(self::OPEN, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject()['one'];
 
 		$this->assertSame('open', $far['status']);
 		$this->assertSame(LinkExposure::WITHHELD, $far['naam']);
@@ -449,7 +448,7 @@ return new RenderObject(
 		$this->cache->method('preloadObjects')->willReturnCallback(fn (): array => [$this->named('private name')]);
 		$renderer = $this->renderer(['status']);
 
-		$renderer->renderEntity(entity: $this->parent(self::OPEN, []), _extend: ['one']);
+		$renderer->render(entity: $this->parent(self::OPEN, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame('private name', $renderer->getObjectsCache()[self::OPEN]['naam']);
 	}
@@ -459,7 +458,7 @@ return new RenderObject(
 		$this->cache->method('preloadObjects')->willReturnCallback(fn (): array => [$this->named('public name')]);
 		$renderer = $this->renderer(['naam']);
 
-		$far = $renderer->renderEntity(entity: $this->parent(self::OPEN, []), _extend: ['one'])->getObject()['one'];
+		$far = $renderer->render(entity: $this->parent(self::OPEN, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])))->getObject()['one'];
 
 		$this->assertSame('public name', $far['@self']['name']);
 	}
@@ -491,7 +490,7 @@ return new RenderObject(
 			fn (): array => [$this->target(self::OPEN, ['name' => 'target', 'secret' => 'hidden'])]
 		);
 		$renderer = $this->renderer();
-		$renderer->renderEntity(entity: $this->parent(self::OPEN, []), _extend: $extend);
+		$renderer->render(entity: $this->parent(self::OPEN, []), request: RenderRequest::nested(extend: $extend, path: new RenderPath(depth: 0, visitedIds: [])));
 
 		return $renderer->getObjectsCache()[self::OPEN];
 	}
@@ -514,7 +513,7 @@ return new RenderObject(
 		$this->cache = $this->createMock(CacheHandler::class);
 		$this->cache->method('preloadObjects')->willReturnCallback(fn (): array => [$this->target(self::OPEN)]);
 		$renderer = $this->renderer();
-		$renderer->renderEntity(entity: $this->parent(self::OPEN, []), _extend: ['one']);
+		$renderer->render(entity: $this->parent(self::OPEN, []), request: RenderRequest::nested(extend: ['one'], path: new RenderPath(depth: 0, visitedIds: [])));
 		$probe = new ReflectionProperty(RenderObject::class, 'objectsCache');
 		$cached = $probe->getValue($renderer)[self::OPEN];
 		$cached->setObject(['secret' => 'a render would remove this']);

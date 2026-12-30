@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -21,9 +22,8 @@ use ReflectionMethod;
  * The default tables ConfigurationSettingsHandler reads from
  * configuration-settings-defaults.json: the version info fallbacks, the
  * defaults of every JSON settings section, and the flow engine switches.
- *
- * @covers \OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler::class)]
 class ConfigurationSettingsDefaultsFileTest extends TestCase {
 
 	/**

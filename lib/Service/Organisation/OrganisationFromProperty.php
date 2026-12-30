@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
  * anyway, so the property and `@self.organisation` are equal after every save
  * from the very first one.
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  *
  * @SuppressWarnings(PHPMD.StaticAccess) The refusals are built by named constructors on OrganisationFromPropertyException.
  */
@@ -88,7 +88,7 @@ class OrganisationFromProperty {
 	 * @throws OrganisationFromPropertyException When the property contradicts `@self`, names no organisation,
 	 *                                           or names one the caller is not a member of.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function apply(ObjectEntity $object, ?Schema $schema, array $selfData): void {
 		$property = OrganisationAnnotation::propertyOf(schema: $schema);
@@ -160,7 +160,7 @@ class OrganisationFromProperty {
 	 *
 	 * @return string|null The organisation uuid, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	public static function named(ObjectEntity $object, string $property): ?string {
 		return self::organisationIn(value: ($object->getObject()[$property] ?? null));
@@ -174,7 +174,7 @@ class OrganisationFromProperty {
 	 *
 	 * @return string|null The organisation the property names, or null when the two already agree.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	public static function disagreement(ObjectEntity $object, string $property): ?string {
 		$named = self::named(object: $object, property: $property);

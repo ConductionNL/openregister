@@ -819,31 +819,62 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		AggregationQuery $query,
 		bool $bypassRbac=false,
 	): array {
-		$this->gateAdhoc(schema: $schema, bypassRbac: $bypassRbac);
-		$this->assertAdhocRevealsNothing(schema: $schema, query: $query);
-		if ($bypassRbac === false) {
-			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
-		}
+		$this->assertAdhocAllowed(schema: $schema, query: $query, bypassRbac: $bypassRbac);
 
 		$table = new RegisterSchema(register: $register, schema: $schema);
-		$run   = new AdhocAggregationRun(
-			table: $table,
-			query: $query,
-			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $schema),
-			bypassRbac: $bypassRbac
-		);
+		$run   = $this->newAdhocRun(table: $table, query: $query, bypassRbac: $bypassRbac);
 
 		// The cache stores RAW group keys (the cache key is language-
 		// agnostic), so translatable keys must be projected on every
 		// read, including cache hits.
 		return $this->projectTranslatableGroupKeys(
 			envelope: $this->adhocEnvelope(run: $run),
-			grouping: new ResultGrouping(
-				table: $table,
-				groupBy: $query->groupBy
-			)
+			grouping: new ResultGrouping(table: $table, groupBy: $query->groupBy)
 		);
 	}//end runAdhoc()
+
+	/**
+	 * Refuse an ad-hoc aggregation the caller may not run: the schema read gate, a
+	 * query that would reveal what the schema hides, and, outside internal mode,
+	 * a field the caller may not read.
+	 *
+	 * @param Schema           $schema     The schema aggregated over.
+	 * @param AggregationQuery $query      The ad-hoc query.
+	 * @param bool             $bypassRbac Internal-system mode, as run() has it: skip the read gates.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not read the schema or a field.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Internal-mode toggle, as on runAdhoc().
+	 */
+	private function assertAdhocAllowed(Schema $schema, AggregationQuery $query, bool $bypassRbac): void {
+		$this->gateAdhoc(schema: $schema, bypassRbac: $bypassRbac);
+		$this->assertAdhocRevealsNothing(schema: $schema, query: $query);
+		if ($bypassRbac === false) {
+			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
+		}
+	}//end assertAdhocAllowed()
+
+	/**
+	 * The run of one ad-hoc aggregation, with its query resolved against the table's schema.
+	 *
+	 * @param RegisterSchema   $table      The register and schema aggregated over.
+	 * @param AggregationQuery $query      The ad-hoc query.
+	 * @param bool             $bypassRbac Internal-system mode, as run() has it.
+	 *
+	 * @return AdhocAggregationRun The run.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Internal-mode toggle, as on runAdhoc().
+	 */
+	private function newAdhocRun(RegisterSchema $table, AggregationQuery $query, bool $bypassRbac): AdhocAggregationRun {
+		return new AdhocAggregationRun(
+			table: $table,
+			query: $query,
+			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $table->schema),
+			bypassRbac: $bypassRbac
+		);
+	}//end newAdhocRun()
 
 	/**
 	 * The raw envelope of an ad-hoc run: cached for a caller, computed afresh for the system.

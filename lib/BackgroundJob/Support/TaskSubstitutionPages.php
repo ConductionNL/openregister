@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\BackgroundJob\IJobList;
  * The paging of TaskSubstitutionJob: one page of a holder's open tasks per
  * run, and a requeue from the last id when the page was full.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 final class TaskSubstitutionPages {
 	/**
@@ -54,7 +54,7 @@ final class TaskSubstitutionPages {
 	 *
 	 * @return array<int, Task> The page.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function read(string $holder, int $after): array {
 		return $this->tasks->findOpenAssignedTo(uid: $holder, afterId: $after, limit: TaskSubstitutionJob::BATCH);
@@ -68,7 +68,7 @@ final class TaskSubstitutionPages {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function continueAfter(array $page, array $args): void {
 		if (count($page) !== TaskSubstitutionJob::BATCH) {

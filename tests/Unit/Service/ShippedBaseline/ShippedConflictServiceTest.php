@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictSettlement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LeafReset::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedAnnotations::class)]

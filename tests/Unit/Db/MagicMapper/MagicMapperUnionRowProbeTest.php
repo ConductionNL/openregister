@@ -266,7 +266,7 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-10-an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	#[DataProvider('shapingQueries')]
 	public function testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe(array $query): void {

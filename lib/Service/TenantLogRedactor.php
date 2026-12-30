@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md
+ * @spec openspec/specs/tenant-isolation-audit/spec.md
  */
 
 declare(strict_types=1);
