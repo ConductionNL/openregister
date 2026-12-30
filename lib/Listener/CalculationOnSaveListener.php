@@ -37,6 +37,7 @@ use OCA\OpenRegister\Listener\Support\CalculationOnSaveLookups;
 use OCA\OpenRegister\Listener\Support\CalculationSaveRun;
 use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
+use OCA\OpenRegister\Service\Calculation\Moment\MomentArming;
 use OCA\OpenRegister\Service\Calculation\SequenceContext;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
@@ -72,6 +73,7 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @param CalculationOnSaveLookups $lookups  Schema, register, counter and log.
 	 * @param CalculationOnSaveEngine  $engine   Evaluator and payload builder.
 	 * @param RuleRunRecorderInterface $ruleRuns Records each calculation's verdict for the rule inventory.
+	 * @param MomentArming|null        $moments  Arms the moments of step temporal calculations (design D-4).
 	 *
 	 * @return void
 	 *
@@ -84,6 +86,7 @@ class CalculationOnSaveListener implements IEventListener {
 		private readonly CalculationOnSaveLookups $lookups,
 		private readonly CalculationOnSaveEngine $engine,
 		private readonly RuleRunRecorderInterface $ruleRuns,
+		private readonly ?MomentArming $moments = null,
 	) {
 	}//end __construct()
 
@@ -151,6 +154,9 @@ class CalculationOnSaveListener implements IEventListener {
 		$slug = (string)($schema->getSlug() ?? '');
 		$run = new CalculationSaveRun(object: $object, slug: $slug, sequenceContext: $sequenceContext, payload: $data);
 		$this->applyAll(run: $run, calcs: $calcs);
+
+		// Design D-4: the step temporal calculations get a moment at their next crossing.
+		$this->moments?->arm(object: $object, schema: $schema, payload: $run->payload());
 	}//end process()
 
 	/**

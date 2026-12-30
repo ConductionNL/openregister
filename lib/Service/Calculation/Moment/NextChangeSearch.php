@@ -93,7 +93,8 @@ final class NextChangeSearch {
 		for ($day = 1; $day <= self::HORIZON_DAYS; $day++) {
 			$probe = $start + ($day * self::DAY_SECONDS);
 			if ($this->fingerprint(valueAt: $valueAt, timestamp: $probe) !== $initial) {
-				return new NextChange(at: $this->instant(timestamp: $this->bisect(valueAt: $valueAt, initial: $initial, same: $same, changed: $probe)), horizon: false);
+				$first = $this->bisect(valueAt: $valueAt, initial: $initial, same: $same, changed: $probe);
+				return new NextChange(at: $this->instant(timestamp: $first), horizon: false);
 			}
 
 			$same = $probe;
