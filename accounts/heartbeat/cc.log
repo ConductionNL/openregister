@@ -1786,3 +1786,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T09:02:44Z cc-7 end ConductionNL/openregister#22153 SHACL units split, PR 22184; ratchet fix 22175 for promotion 21767; main merged into 21996 for its tests phpcs; five unit-size slices 22197 22200 22207 22210 22215
 - 2026-12-30T09:02:44Z cc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#22153,ConductionNL/openregister#16961,ConductionNL/openregister#21767,ConductionNL/openregister#21996
+2026-12-30T09:09:39Z cc-5 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:11:26Z cc-8 end ConductionNL/openregister#16984 three phpmd slices up for review (#22216, #22219, #22225); hotfix openregister#22180 opened for the tests phpcs on main
+- 2026-12-30T09:11:26Z cc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16984,ConductionNL/openregister#21996
+2026-12-30T09:16:54Z cc-6 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
