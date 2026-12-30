@@ -5,8 +5,8 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 	<NcAppContent>
+		<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 		<CnIndexPage
 			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Audit trails')"
