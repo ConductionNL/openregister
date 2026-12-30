@@ -249,7 +249,8 @@ final class ScheduledFilterEvaluator {
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
 	private function equalityMatches(ScheduledFilterClause $clause): bool {
-		$equal = $this->sameValue(read: ['actual' => $clause->actual, 'type' => $this->comparisonType(clause: $clause)], expected: $clause->operand);
+		$read  = ['actual' => $clause->actual, 'type' => $this->comparedType(clause: $clause)];
+		$equal = $this->sameValue(read: $read, expected: $clause->operand);
 		if ($clause->operator === 'equals') {
 			return $equal;
 		}
@@ -260,7 +261,7 @@ final class ScheduledFilterEvaluator {
 	/**
 	 * Whether the object's value equals one filter value, type-aware for scalars.
 	 *
-	 * @param array{actual: mixed, type: string} $read     The object's value and the type it is compared as.
+	 * @param array{actual: mixed, type: string} $read     The object's value and the type to compare as.
 	 * @param mixed                              $expected The filter's value.
 	 *
 	 * @return bool
@@ -276,15 +277,15 @@ final class ScheduledFilterEvaluator {
 	}//end sameValue()
 
 	/**
-	 * The type a clause's values are compared as: the declared type, else the type of its (first) operand.
+	 * The type a clause compares as: its declared type, else the type of its (first) operand.
 	 *
-	 * @param ScheduledFilterClause $clause The leaf clause.
+	 * @param ScheduledFilterClause $clause The clause, for the declared type and operand.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
 	 */
-	private function comparisonType(ScheduledFilterClause $clause): string {
+	private function comparedType(ScheduledFilterClause $clause): string {
 		if ($clause->declaredType !== null) {
 			return $clause->declaredType;
 		}
@@ -295,7 +296,7 @@ final class ScheduledFilterEvaluator {
 		}
 
 		return $this->comparison->typeOf(value: $operand);
-	}//end comparisonType()
+	}//end comparedType()
 
 	/**
 	 * `in` / `notIn`. A missing (null) field is not a member of anything, so
@@ -366,7 +367,7 @@ final class ScheduledFilterEvaluator {
 			$items = $clause->actual;
 		}
 
-		$type = $this->comparisonType(clause: $clause);
+		$type = $this->comparedType(clause: $clause);
 		foreach ($items as $item) {
 			foreach ($values as $value) {
 				if ($this->sameValue(read: ['actual' => $item, 'type' => $type], expected: $value) === true) {

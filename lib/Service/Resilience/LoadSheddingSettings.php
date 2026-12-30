@@ -147,7 +147,7 @@ class LoadSheddingSettings {
 		$numbers = [];
 		foreach (self::FIELDS as $name => $field) {
 			if (array_key_exists($name, $input) === true) {
-				$numbers[$field['key']] = $this->wholeNumber(name: $name, value: $input[$name], field: $field);
+				$numbers[$field['key']] = $this->wholeNumber(name: $name, value: $input[$name]);
 			}
 		}
 
@@ -178,15 +178,15 @@ class LoadSheddingSettings {
 	/**
 	 * A form value as a whole number within its field's bounds.
 	 *
-	 * @param string                                           $name  The field name, for the refusal.
-	 * @param mixed                                            $value The value sent.
-	 * @param array{key: string, default: int, min: int, max: int} $field The field.
+	 * @param string $name  The field name, a key of FIELDS: picks the bounds and names the refusal.
+	 * @param mixed  $value The value sent.
 	 *
 	 * @return int The number.
 	 *
 	 * @throws InvalidArgumentException When it is not a whole number within the bounds.
 	 */
-	private function wholeNumber(string $name, mixed $value, array $field): int {
+	private function wholeNumber(string $name, mixed $value): int {
+		$field  = self::FIELDS[$name];
 		$number = filter_var($value, FILTER_VALIDATE_INT);
 		if (is_bool($value) === true || $number === false || $number < $field['min'] || $number > $field['max']) {
 			throw new InvalidArgumentException(

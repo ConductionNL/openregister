@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Support\RegisterSlugAliases;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * RegisterSlugAliases.
- *
- * @covers \OCA\OpenRegister\Support\RegisterSlugAliases
  */
+#[CoversClass(\OCA\OpenRegister\Support\RegisterSlugAliases::class)]
 class RegisterSlugAliasesTest extends TestCase {
 
 	public function testARenamedRegisterAnswersToItsHistoryNewestFirst(): void {

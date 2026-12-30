@@ -248,6 +248,24 @@ The validator MUST bound value nodes per path (2,000), logical depth (32), path 
 - THEN the response is 422 `shacl_limits_exceeded` and the write is refused
 - @e2e exclude {limit rule; asserted by phpunit:Service\Shacl\ShapeEvaluatorTest::testPathVisitCapFailsClosed}
 
+#### Scenario: Recursive property shapes trip a cap
+- GIVEN a shapes graph where shape A has `sh:property` B and B has `sh:property` A, over cyclic data
+- WHEN an object is validated
+- THEN the evaluation stops with `shacl_limits_exceeded`, from the nesting cap (32 shapes on one chain) or the evaluation cap (10,000 shape evaluations in one validation)
+- @e2e exclude {limit rule; asserted by phpunit:Service\Shacl\ShapeEvaluatorTest::testRecursiveShapesStopAtTheDepthCap and ::testTheEvaluationCapSpansOneValidation}
+
+#### Scenario: An overlong, cyclic or open path list is refused
+- GIVEN an `sh:path` list with more members than the nesting cap, a cyclic list, or a list that does not end in `rdf:nil`
+- WHEN the shapes are compiled
+- THEN compiling fails, instead of compiling the members read so far
+- @e2e exclude {compile rule; asserted by phpunit:Service\Shacl\PropertyPathTest::testAnOverlongCyclicOrOpenListIsRefused}
+
+#### Scenario: A remote JSON-LD context is never fetched
+- GIVEN a JSON-LD shapes slice whose `@context` is a URL
+- WHEN the slice is parsed
+- THEN no request leaves the server and the slice is refused, naming the context
+- @e2e exclude {parse rule; asserted by phpunit:Service\Shacl\ShapeGraphTest::testARemoteJsonLdContextIsNeverFetched}
+
 ### Requirement: Related objects contribute their types, and more when asked (REQ-SHV-016)
 
 With `neighbourDepth` 0 the data graph MUST contain the object's own triples and the `rdf:type` triples of every related object that exists. With `neighbourDepth` 1 or 2 the related objects' graphs MUST be included to that depth. Every neighbour read MUST go through `ObjectServiceInterface::runAsSystem()` with one `findAll` per target schema; the adapter MUST NOT query a mapper or a table itself. A relation to an object the engine does not return MUST contribute nothing. Neighbour-derived results MUST expose the neighbour's IRI only, never its values.
