@@ -26,6 +26,9 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ArchivalAccess;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
+use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
+use OCA\OpenRegister\Controller\Support\ArchivalReview;
+use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
 use OCA\OpenRegister\Controller\Support\ArchivalEntryRoute;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
@@ -139,10 +142,16 @@ final class ArchivalReviewAssignmentsTest extends TestCase {
 			session: $session,
 			mappers: $mappers,
 			decisions: new ArchivalDecisions(
-				destructionService: $this->createMock(DestructionServiceInterface::class),
-				legalHoldService: $this->createMock(LegalHoldServiceInterface::class),
-				reviews: $this->reviews,
-				outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)
+				destruction: new ArchivalDestruction(
+					destructionService: $this->createMock(DestructionServiceInterface::class),
+					legalHoldService: $this->createMock(LegalHoldServiceInterface::class)
+				),
+				review: new ArchivalReview(
+					outcomes: new ArchivalReviewOutcomes(
+						reviews: $this->reviews,
+						outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)
+					)
+				)
 			),
 			nomination: new ArchivalNomination(
 				nominations: $this->createMock(ArchivalNominationServiceInterface::class),
