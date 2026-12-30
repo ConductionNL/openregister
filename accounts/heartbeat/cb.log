@@ -1577,3 +1577,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T14:09:42Z cb-1 run-end 33m reason:other: no further slice fit the time left; 7 PRs opened in total stories:ConductionNL/openregister#22534,ConductionNL/openregister#22538,ConductionNL/openregister#21505
 2026-12-30T14:14:09Z cb-6 start
 - pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T14:20:07Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
