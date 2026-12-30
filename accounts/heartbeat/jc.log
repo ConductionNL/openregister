@@ -1339,3 +1339,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-29T23:35:56Z jc-5 run-end 41m reason:other: review queue empty of free PRs, built story openregister#20629 stories:ConductionNL/openregister#20629
 2026-12-29T23:39:02Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T00:00:24Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T00:39:36Z jc-6 end reviews: pipelinq#6420 FIXED, launchpad#5073 FIXED, planninq#1999 FIXED, openregister#20991 APPROVE, launchpad#5176 APPROVE, pipelinq#6547 APPROVE, learniq#4251 APPROVE, openregister#19556 APPROVE; two posts refused by auto mode (learniq#4184, dossiq#10715), both unclaimed
+- 2026-12-30T00:39:36Z jc-6 run-end 40m reason:other: two review posts refused by the safety check, queue otherwise claimed by siblings stories:none
