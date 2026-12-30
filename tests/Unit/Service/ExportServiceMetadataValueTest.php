@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ExportService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -21,10 +23,9 @@ use ReflectionClass;
 /**
  * Pins the cell value ExportService writes for metadata headers (`@self.<field>`
  * and the legacy `_<field>`), for every value shape the metadata array holds.
- *
- * @covers \OCA\OpenRegister\Service\ExportService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ExportServiceMetadataValueTest extends TestCase {
 	private const METADATA = [
 		'name'      => 'Plain name',

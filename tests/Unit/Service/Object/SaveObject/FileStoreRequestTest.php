@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class FileStoreRequestTest extends TestCase {
 
 	/**

@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Db\RecordTemplateMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RecordTemplate
- * @covers \OCA\OpenRegister\Db\RecordTemplateMapper
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplateMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class RecordTemplateTest extends TestCase {
 
 	/**

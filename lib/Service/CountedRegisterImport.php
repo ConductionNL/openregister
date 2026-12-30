@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 
 /**
@@ -42,11 +42,11 @@ class CountedRegisterImport {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface       $catalog  Reads the registers and the schemas a re-import touched.
+	 * @param RegisterSchemaCatalogInterface $catalog  Reads the registers and the schemas a re-import touched.
 	 * @param ShippedAuthorizationDecision $decision The administrator's decision, shared with the guard.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly ShippedAuthorizationDecision $decision,
 	) {
 	}//end __construct()
@@ -82,29 +82,50 @@ class CountedRegisterImport {
 		$replaced = $this->decision->replaced();
 		$after    = $this->snapshot(slugs: $document->slugs);
 
-		$result = [
+		$measured = ['run' => $run, 'replaced' => $replaced, 'counts' => $this->counts(before: $before, after: $after)];
+		$result   = $this->withImportJob(result: self::imported(document: $document, measured: $measured), run: $run);
+		$missing  = $this->missingSlug(document: $document, registers: $after['registers']);
+
+		return self::withFailure(result: $result, reason: $this->failureReason(run: $run, missingSlug: $missing));
+	}//end counted()
+
+	/**
+	 * The result of an import that ran, before its job and any failure are added.
+	 *
+	 * @param RegisterImportDocument $document The imported document.
+	 * @param array<string, mixed>   $measured The import's `run` result, the `replaced` authorizations and the register and schema `counts`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function imported(RegisterImportDocument $document, array $measured): array {
+		return [
 			'outcome'   => 'imported',
 			'reason'    => null,
-			'path'      => $run['path'],
-			'via'       => $run['via'],
+			'path'      => $measured['run']['path'],
+			'via'       => $measured['run']['via'],
 			'version'   => $document->version(),
 			'fragments' => $document->fragments(),
-			'counts'    => $this->counts(before: $before, after: $after) + ['authorizationReplaced' => count($replaced)],
-			'replaced'  => $replaced,
+			'counts'    => $measured['counts'] + ['authorizationReplaced' => count($measured['replaced'])],
+			'replaced'  => $measured['replaced'],
 		];
+	}//end imported()
 
-		$result = $this->withImportJob(result: $result, run: $run);
-		$reason = $this->failureReason(
-			run: $run,
-			missingSlug: $this->missingSlug(document: $document, registers: $after['registers'])
-		);
+	/**
+	 * The result marked failed with its reason, or unchanged when there is none.
+	 *
+	 * @param array<string, mixed> $result The import's result.
+	 * @param string|null          $reason Why it failed, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withFailure(array $result, ?string $reason): array {
 		if ($reason !== null) {
 			$result['outcome'] = 'failed';
 			$result['reason']  = $reason;
 		}
 
 		return $result;
-	}//end counted()
+	}//end withFailure()
 
 	/**
 	 * The register and schema counts between two snapshots.
@@ -267,21 +288,27 @@ class CountedRegisterImport {
 	 * @return string The fingerprint.
 	 */
 	private function schemaFingerprint(Schema $schema): string {
-		return hash(
-			algo: 'xxh128',
-			data: (string)json_encode(
-				[
-					$schema->getVersion(),
-					$schema->getTitle(),
-					$schema->getDescription(),
-					$schema->getProperties(),
-					$schema->getRequired(),
-					$schema->getAuthorization(),
-					$schema->getConfiguration(),
-				]
-			)
-		);
+		return hash(algo: 'xxh128', data: (string)json_encode(self::fingerprintParts(schema: $schema)));
 	}//end schemaFingerprint()
+
+	/**
+	 * The parts of a schema that a change to would make an import count again, in a fixed order.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, mixed> Version, title, description, properties, required, authorization and configuration.
+	 */
+	private static function fingerprintParts(Schema $schema): array {
+		return [
+			$schema->getVersion(),
+			$schema->getTitle(),
+			$schema->getDescription(),
+			$schema->getProperties(),
+			$schema->getRequired(),
+			$schema->getAuthorization(),
+			$schema->getConfiguration(),
+		];
+	}//end fingerprintParts()
 
 	/**
 	 * How many entries were created, updated and left unchanged.

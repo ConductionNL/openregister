@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Db\TaskSequenceMapperInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -36,14 +36,14 @@ final class TaskSequenceServices {
 	 * Bundle the services.
 	 *
 	 * @param TaskSequenceMapperInterface $sequences The sequence rows.
-	 * @param TaskMapper $taskReader Reads a sequence's positions. Read-only
+	 * @param TaskMapperInterface $taskReader Reads a sequence's positions. Read-only
 	 *                               there; every write goes through the verbs.
 	 * @param TaskServiceInterface $tasks The authorized task lifecycle.
 	 * @param IEventDispatcher $dispatcher Announces sequence completion.
 	 */
 	public function __construct(
 		public readonly TaskSequenceMapperInterface $sequences,
-		public readonly TaskMapper $taskReader,
+		public readonly TaskMapperInterface $taskReader,
 		public readonly TaskServiceInterface $tasks,
 		public readonly IEventDispatcher $dispatcher,
 	) {

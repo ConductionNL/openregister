@@ -15,23 +15,29 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ExampleSetAdminBusy;
 use OCA\OpenRegister\Command\ExampleSetInstallCommand;
+use OCA\OpenRegister\Command\ExampleSetInstallExtras;
+use OCA\OpenRegister\Command\ExampleSetInstallServices;
 use OCA\OpenRegister\Command\ExampleSetListCommand;
+use OCA\OpenRegister\Command\ExampleSetListSources;
 use OCA\OpenRegister\Command\ExampleSetRemoveCommand;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\ExampleSetAdminBusy
- * @covers \OCA\OpenRegister\Command\ExampleSetInstallCommand
- * @covers \OCA\OpenRegister\Command\ExampleSetRemoveCommand
- * @covers \OCA\OpenRegister\Command\ExampleSetListCommand
- */
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetAdminBusy::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetInstallCommand::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetRemoveCommand::class)]
+#[CoversClass(\OCA\OpenRegister\Command\ExampleSetListCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[UsesClass(\OCA\OpenRegister\Command\ExampleSetListSources::class)]
 class ExampleSetCommandsAdminBusyTest extends TestCase {
 	private ExampleSetCatalogueInterface&MockObject $catalogue;
 	private ExampleSetInstallerInterface&MockObject $installer;
@@ -60,7 +66,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 		$this->installer->expects($this->never())->method('install');
 		$this->installer->expects($this->never())->method('check');
 
-		$tester = new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer), extras: new ExampleSetInstallExtras(admin: $this->admin)));
 		$code   = $tester->execute(['set' => 'zuiddrecht']);
 
 		$this->assertSame(1, $code);
@@ -71,7 +77,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 		$this->admin->method('activeRun')->willReturn(['action' => 'remove', 'state' => 'running']);
 		$this->installer->expects($this->never())->method('check');
 
-		$tester = new CommandTester(new ExampleSetInstallCommand(catalogue: $this->catalogue, installer: $this->installer, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetInstallCommand(services: new ExampleSetInstallServices(catalogue: $this->catalogue, installer: $this->installer), extras: new ExampleSetInstallExtras(admin: $this->admin)));
 
 		$this->assertSame(1, $tester->execute(['set' => 'zuiddrecht', '--check' => true]));
 	}
@@ -99,12 +105,12 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 	public function testListShowsAWebRunNextToItsSet(): void {
 		$record = $this->createMock(ExampleSetRecordInterface::class);
 		$record->method('read')->willReturn([]);
-		$record->method('isEmpty')->willReturn(true);
+		$record->method('isInstalled')->willReturn(false);
 		$this->admin->method('activeRun')->willReturnCallback(
 			static fn (string $set): ?array => $set === 'kvk' ? ['action' => 'remove', 'state' => 'running'] : null
 		);
 
-		$tester = new CommandTester(new ExampleSetListCommand(catalogue: $this->catalogue, record: $record, admin: $this->admin));
+		$tester = new CommandTester(new ExampleSetListCommand(sources: new ExampleSetListSources(catalogue: $this->catalogue, record: $record), admin: $this->admin));
 		$tester->execute([]);
 		$display = $tester->getDisplay();
 

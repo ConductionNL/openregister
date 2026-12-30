@@ -2,15 +2,6 @@
 	"OCA\\Files\\Event\\LoadAdditionalScriptsEvent": [
 		"OCA\\OpenRegister\\Listener\\FilesSidebarListener"
 	],
-	"OCA\\OpenRegister\\Db\\SchemaMapper\\SchemaDeclarationChecksEvent": [
-		"OCA\\OpenRegister\\Listener\\SchemaDeclarationChecksListener",
-		"OCA\\OpenRegister\\Listener\\ArchivalDeclarationChecksListener",
-		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffDeclarationChecksListenerInterface",
-		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDeclarationCheckListener",
-		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\McpDeclarationChecksListenerInterface",
-		"OCA\\OpenRegister\\Search\\Listener\\SearchDeclarationChecksListener",
-		"OCA\\OpenRegister\\Listener\\TeamResourcesDeclarationCheckListener"
-	],
 	"OCA\\OpenRegister\\Event\\AgentCreatedEvent": [
 		"OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener"
 	],
@@ -67,6 +58,7 @@
 	"OCA\\OpenRegister\\Event\\ObjectCreatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
@@ -128,6 +120,7 @@
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
+		"OCA\\OpenRegister\\Listener\\ObjectChunksPruneListener",
 		"OCA\\OpenRegister\\Search\\Listener\\AggregationThresholdListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\WebhookDeliveryListenerInterface",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\CredentialSecretPurgeListenerInterface",
@@ -183,6 +176,7 @@
 	"OCA\\OpenRegister\\Event\\ObjectUpdatedEvent": [
 		"OCA\\OpenRegister\\Listener\\ObjectChangeListener",
 		"OCA\\OpenRegister\\Listener\\AutoTransitionRecordListener",
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\Kernel\\Contracts\\RegisterFlowWriteThroughInterface",
@@ -350,6 +344,15 @@
 	],
 	"OCA\\OpenRegister\\Event\\ViewAlertCrossedEvent": [
 		"OCA\\OpenRegister\\Listener\\ViewAlertCrossedListener"
+	],
+	"OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaDeclarationChecksInterface": [
+		"OCA\\OpenRegister\\Listener\\SchemaDeclarationChecksListener",
+		"OCA\\OpenRegister\\Listener\\ArchivalDeclarationChecksListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffDeclarationChecksListenerInterface",
+		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDeclarationCheckListener",
+		"OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\McpDeclarationChecksListenerInterface",
+		"OCA\\OpenRegister\\Search\\Listener\\SearchDeclarationChecksListener",
+		"OCA\\OpenRegister\\Listener\\TeamResourcesDeclarationCheckListener"
 	],
 	"OCA\\OpenRegister\\Service\\Config\\RegisterShareableConfigTypesEvent": [
 		"OCA\\OpenRegister\\Listener\\ShareableConfigTypeRegistrationListener"

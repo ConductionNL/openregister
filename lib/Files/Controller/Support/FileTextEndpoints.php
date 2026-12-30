@@ -56,6 +56,27 @@ final class FileTextEndpoints {
 	public readonly AnonymizeRequestOptions $anonymizeOptions;
 
 	/**
+	 * Reads the text a caller provides for a file.
+	 *
+	 * @var ProvidedTextReader
+	 */
+	public readonly ProvidedTextReader $providedText;
+
+	/**
+	 * Plans an anonymisation from the request.
+	 *
+	 * @var AnonymizationPlanner
+	 */
+	public readonly AnonymizationPlanner $planner;
+
+	/**
+	 * Reports on an anonymisation.
+	 *
+	 * @var AnonymizationReport
+	 */
+	public readonly AnonymizationReport $report;
+
+	/**
 	 * Build the helpers.
 	 *
 	 * @param IRequest                   $request  The request.
@@ -65,5 +86,8 @@ final class FileTextEndpoints {
 		$this->manualEntities   = new ManualEntityEndpoint(request: $request, services: $services);
 		$this->pdfFailures      = new PdfAnonymisationFailure(logger: $services->session->logger);
 		$this->anonymizeOptions = new AnonymizeRequestOptions(request: $request);
+		$this->providedText     = new ProvidedTextReader(request: $request);
+		$this->planner          = new AnonymizationPlanner(request: $request, services: $services);
+		$this->report           = new AnonymizationReport(fileService: $services->domain->fileService, logger: $services->session->logger);
 	}//end __construct()
 }//end class

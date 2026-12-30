@@ -36,37 +36,37 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DocumentProcessingHandlerOfficeContainerTest extends TestCase {
 
 	/**

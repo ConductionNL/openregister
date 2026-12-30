@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
@@ -96,7 +95,7 @@ class FlowSmallUnitsGoldenTest extends TestCase {
 
 		return new FlowVersionService(
 			new FlowVersionRows($this->createMock(FlowVersionMapper::class), $this->createMock(FlowMapper::class), $this->createMock(IDBConnection::class), $logger),
-			new FlowVersionGraphs($pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class), new FlowSemanticVersion())
+			new FlowVersionGraphs($pin, $this->createMock(FlowLifecycleGuard::class), $this->createMock(FlowTriggerIndex::class))
 		);
 	}//end service()
 

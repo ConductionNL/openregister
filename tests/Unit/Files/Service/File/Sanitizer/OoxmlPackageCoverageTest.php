@@ -31,17 +31,18 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * A package that cannot be written or read is refused with a reason.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
 final class OoxmlPackageCoverageTest extends TestCase {
 
 	/**

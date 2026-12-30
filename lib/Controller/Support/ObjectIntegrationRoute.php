@@ -45,15 +45,4 @@ final class ObjectIntegrationRoute {
 		public readonly string $integrationId,
 	) {
 	}//end __construct()
-
-	/**
-	 * The object this action works on, as the access guards take it.
-	 *
-	 * @return ObjectLinkRoute The register, schema and object id.
-	 *
-	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-19
-	 */
-	public function link(): ObjectLinkRoute {
-		return new ObjectLinkRoute(register: $this->register, schema: $this->schema, id: $this->id);
-	}//end link()
 }//end class

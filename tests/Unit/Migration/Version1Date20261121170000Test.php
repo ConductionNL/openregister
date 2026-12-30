@@ -16,15 +16,15 @@ use OCA\OpenRegister\Migration\Version1Date20261121170000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The caller record gains `client`, and the unique index covers it.
  *
  * @spec openspec/changes/api-client-libraries/tasks.md#task-1.1
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121170000
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261121170000::class)]
 class Version1Date20261121170000Test extends TestCase {
 	use SchemaTableMockTrait;
 

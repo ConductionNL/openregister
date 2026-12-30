@@ -37,22 +37,22 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredChange
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
- * @uses \OCA\OpenRegister\Db\AfterCommitQueue
- * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChange::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DeferredChangeEventsTest extends TestCase {
 
 	/**

@@ -34,47 +34,49 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\DatabaseConstraintMessages;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
+use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
 use OCA\OpenRegister\Files\Service\PendingExtractionWalk;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\LifecycleEdit;
 use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference
- * @covers \OCA\OpenRegister\Exception\DatabaseConstraintMessages
- * @covers \OCA\OpenRegister\AppHost\LeafAdoption
- * @covers \OCA\OpenRegister\Listener\LifecycleEdit
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @covers \OCA\OpenRegister\Dto\BulkRowCount
- * @covers \OCA\OpenRegister\Files\Service\PendingExtractionWalk
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowReader
- * @uses \OCA\OpenRegister\Event\WriteVetoState
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportMoment
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\DatabaseConstraintMessages::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\LeafAdoption::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\PendingExtractionWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowReader::class)]
+#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 final class EditMessageAndAdoptionObjectsTest extends TestCase {
 
 	public function testADateDifferenceInSeconds(): void {
 		$row = ['decided' => '2026-01-02T10:00:00+00:00', '@self' => ['created' => '2026-01-01T10:00:00+00:00']];
 
-		$this->assertSame(86400.0, ReportDateDifference::difference($row, 'decided', '_created'));
-		$this->assertSame(86400.0, ReportDateDifference::difference($row, 'decided', '@self.created'));
-		$this->assertSame(-86400.0, ReportDateDifference::difference($row, '_created', 'decided'));
+		$this->assertSame(86400.0, ReportDateDifference::difference($row, ['later' => 'decided', 'earlier' => '_created']));
+		$this->assertSame(86400.0, ReportDateDifference::difference($row, ['later' => 'decided', 'earlier' => '@self.created']));
+		$this->assertSame(-86400.0, ReportDateDifference::difference($row, ['later' => '_created', 'earlier' => 'decided']));
 	}
 
 	public function testAMissingOrUnreadableMomentGivesNoDifference(): void {
-		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01'], 'a', 'b'));
-		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'b' => '   '], 'a', 'b'));
-		$this->assertNull(ReportDateDifference::difference(['a' => 'not a date', 'b' => '2026-01-01'], 'a', 'b'));
+		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01'], ['later' => 'a', 'earlier' => 'b']));
+		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'b' => '   '], ['later' => 'a', 'earlier' => 'b']));
+		$this->assertNull(ReportDateDifference::difference(['a' => 'not a date', 'b' => '2026-01-01'], ['later' => 'a', 'earlier' => 'b']));
 		// A metadata name is read from @self only, never from the data.
-		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'created' => '2026-01-01'], 'a', '_created'));
+		$this->assertNull(ReportDateDifference::difference(['a' => '2026-01-01', 'created' => '2026-01-01'], ['later' => 'a', 'earlier' => '_created']));
 	}
 
 	public function testAMomentIsADateTimeOrAParseableString(): void {
@@ -249,9 +251,8 @@ final class EditMessageAndAdoptionObjectsTest extends TestCase {
 	public function testPlaceholderLookups(): void {
 		$lookup = new PlaceholderLookup(
 			['', 'n.v.t.'],
-			['Jan Jansen' => ['entityId' => 'e-1']],
+			new PlaceholderStoredRows(['Jan Jansen' => ['entityId' => 'e-1']], ['Jan Jansen' => ['5.1.2e']]),
 			PlaceholderIdTranslator::perDocument(),
-			['Jan Jansen' => ['5.1.2e']],
 			['person' => ['form' => 'initials']]
 		);
 

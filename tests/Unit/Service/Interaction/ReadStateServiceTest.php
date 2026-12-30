@@ -40,8 +40,6 @@ use Psr\Log\LoggerInterface;
  * Each test names the CONSEQUENCE rather than the mechanism, because a service
  * that quietly does nothing looks identical to one that worked when only the
  * mechanism is asserted.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\ReadStateService
  */
 class ReadStateServiceTest extends TestCase {
 

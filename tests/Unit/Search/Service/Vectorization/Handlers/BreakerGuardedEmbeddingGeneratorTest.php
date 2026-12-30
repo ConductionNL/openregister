@@ -32,10 +32,14 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHan
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCA\OpenRegister\Service\Resilience\DependencyBreaker;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCA\OpenRegister\Tests\Unit\Service\Resilience\FakeMemcache;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionProperty;
@@ -43,19 +47,19 @@ use RuntimeException;
 
 require_once __DIR__ . '/../../../../Service/Resilience/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\BreakerGuardedEmbeddingGenerator
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\BreakerGuardedEmbeddingGenerator::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\EmbeddingGeneratorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class BreakerGuardedEmbeddingGeneratorTest extends TestCase {
 
 	private int $now = 1_000_000;
@@ -66,7 +70,7 @@ class BreakerGuardedEmbeddingGeneratorTest extends TestCase {
 		parent::setUp();
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('getTime')->willReturnCallback(fn (): int => $this->now);
-		$this->breaker = new CircuitBreaker(cache: new FakeMemcache(), thresholds: new BreakerThresholds(), clock: $clock, logger: new NullLogger(), shared: true);
+		$this->breaker = new CircuitBreaker(store: new BreakerStore(cache: new FakeMemcache(), shared: true), thresholds: new BreakerThresholds(), clock: $clock, reporting: new BreakerReporting(logger: new NullLogger()));
 	}
 
 	private function open(): void {

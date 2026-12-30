@@ -25,13 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape::class)]
 class ExampleSetFieldRulesTest extends TestCase {
 	/**
 	 * The first check that refuses wins, and later checks do not run.

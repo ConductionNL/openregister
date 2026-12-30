@@ -34,19 +34,20 @@ use OCA\OpenRegister\Service\Configuration\AppConfigurationRecord;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * AppConfigurationRecord::create() and the declared text and source of track().
- *
- * @covers \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\AppImport
- * @uses \OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AppConfigurationRecordCreateTest extends TestCase {
 
 	private ConfigurationMapperInterface&MockObject $mapper;

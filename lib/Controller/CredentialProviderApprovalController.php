@@ -123,6 +123,20 @@ class CredentialProviderApprovalController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function decide(string $identifier, string $decision): JSONResponse {
+		$refusal = $this->refusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->record(identifier: $identifier, decision: $decision);
+	}//end decide()
+
+	/**
+	 * The refusal for a caller who may not decide: 401 without a session, 403 for a non-administrator.
+	 *
+	 * @return JSONResponse|null The refusal, or null for an administrator.
+	 */
+	private function refusal(): ?JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Authentication required'], statusCode: 401);
@@ -132,28 +146,43 @@ class CredentialProviderApprovalController extends Controller {
 			return new JSONResponse(data: ['error' => self::ADMIN_ONLY], statusCode: 403);
 		}
 
-		$note = $this->request->getParam('note', '');
-		if (is_string($note) === false) {
-			$note = '';
-		}
+		return null;
+	}//end refusal()
 
+	/**
+	 * Record the decision as the signed-in user, with the request's note.
+	 *
+	 * @param string $identifier The identifier.
+	 * @param string $decision   The decision.
+	 *
+	 * @return JSONResponse The new admission state, or the refusal of the decision.
+	 */
+	private function record(string $identifier, string $decision): JSONResponse {
 		try {
 			$state = $this->decisions->decide(
 				identifier: $identifier,
 				decision: $decision,
 				decidedBy: (string)$this->userSession->getUser()?->getUID(),
-				note: $note
+				note: $this->note()
 			);
 		} catch (DeclaredProviderDecisionRefused $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: $e->getStatus());
 		}
 
-		return new JSONResponse(
-			data: [
-				'identifier' => $identifier,
-				'status'     => $state['status'],
-				'origin'     => $state['origin'],
-			]
-		);
-	}//end decide()
+		return new JSONResponse(data: ['identifier' => $identifier, 'status' => $state['status'], 'origin' => $state['origin']]);
+	}//end record()
+
+	/**
+	 * The request's `note`, or an empty string when it is missing or not a string.
+	 *
+	 * @return string
+	 */
+	private function note(): string {
+		$note = $this->request->getParam('note', '');
+		if (is_string($note) === false) {
+			return '';
+		}
+
+		return $note;
+	}//end note()
 }//end class

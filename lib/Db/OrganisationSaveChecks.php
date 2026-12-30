@@ -108,18 +108,32 @@ class OrganisationSaveChecks {
 			// Will be generated in save method.
 		}
 
-		// Validate UUID format using Symfony UID.
-		try {
-			Uuid::fromString($uuid);
-		} catch (\InvalidArgumentException $e) {
-			throw new Exception('Invalid UUID format. UUID must be a valid RFC 4122 UUID.');
-		}
+		$this->assertUuidFormat(uuid: $uuid);
 
 		// Check for uniqueness.
 		if (($this->uuidExists)($uuid, $organisation->getId()) === true) {
 			throw new Exception('UUID already exists. Please use a different UUID.');
 		}
 	}//end validateUuid()
+
+	/**
+	 * Refuse a UUID that is not a valid RFC 4122 UUID, using Symfony UID.
+	 *
+	 * @param string $uuid The organisation's UUID.
+	 *
+	 * @throws \Exception If the UUID is invalid.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::fromString is standard Symfony UID pattern
+	 */
+	private function assertUuidFormat(string $uuid): void {
+		try {
+			Uuid::fromString($uuid);
+		} catch (\InvalidArgumentException $e) {
+			throw new Exception('Invalid UUID format. UUID must be a valid RFC 4122 UUID.');
+		}
+	}//end assertUuidFormat()
 
 	/**
 	 * Give an organisation about to be saved its UUID and timestamps

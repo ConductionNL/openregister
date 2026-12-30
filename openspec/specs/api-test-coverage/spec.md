@@ -301,10 +301,10 @@ Every API endpoint SHALL have tests that verify correct error responses. The err
 - **WHEN** a create or update would violate the constraint (e.g., duplicate UUID, delete with active dependencies)
 - **THEN** the response SHALL return HTTP 409
 
-#### Scenario: 422 Unprocessable Entity on schema validation failure
+#### Scenario: 400 Bad Request on schema validation failure
 - **GIVEN** an object creation endpoint with JSON Schema validation enabled on the schema
 - **WHEN** the submitted data fails schema validation (wrong property types, missing required properties, pattern violations)
-- **THEN** the response SHALL return HTTP 422
+- **THEN** the response SHALL return HTTP 400, the status objects-crud names for an object that fails its schema
 - **AND** the body SHALL contain structured validation errors listing each failing property
 
 #### Scenario: 500 Internal Server Error responses do not leak internals

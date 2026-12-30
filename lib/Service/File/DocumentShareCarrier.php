@@ -232,12 +232,24 @@ final class DocumentShareCarrier {
 			$new->setSharedWith($share->getSharedWith());
 		}
 
-		$new->setExpirationDate($share->getExpirationDate());
-		$new->setLabel($share->getLabel());
-		$new->setNote($share->getNote());
-		$new->setHideDownload($share->getHideDownload());
+		self::copySettings(from: $share, to: $new);
 		return $new;
 	}//end shareLike()
+
+	/**
+	 * Copy a share's expiry, label, note and download setting onto another share.
+	 *
+	 * @param IShare $from The old share.
+	 * @param IShare $to   The new share.
+	 *
+	 * @return void
+	 */
+	private static function copySettings(IShare $from, IShare $to): void {
+		$to->setExpirationDate($from->getExpirationDate());
+		$to->setLabel($from->getLabel());
+		$to->setNote($from->getNote());
+		$to->setHideDownload($from->getHideDownload());
+	}//end copySettings()
 
 	/**
 	 * Give a recreated link share the old share's token, so a reader's public link keeps working.

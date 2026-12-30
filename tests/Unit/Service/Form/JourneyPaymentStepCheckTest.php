@@ -15,13 +15,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The four rules of ADR-085 Decision 8, one step at a time.
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
 class JourneyPaymentStepCheckTest extends TestCase {
 
 	/**

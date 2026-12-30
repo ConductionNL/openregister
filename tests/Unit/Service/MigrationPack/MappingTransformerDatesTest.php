@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 use OCA\OpenRegister\Service\MigrationPack\MappingTransformer;
 use OCA\OpenRegister\Service\MigrationPack\TransformRequest;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `type: true` trims; a date without a source format is parsed freely, and an unparseable one is a named error.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
- * @uses \OCA\OpenRegister\Service\MigrationPack\TransformRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MappingTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\TransformRequest::class)]
 class MappingTransformerDatesTest extends TestCase {
 
 	/**

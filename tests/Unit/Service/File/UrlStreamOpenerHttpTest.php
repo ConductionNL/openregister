@@ -17,13 +17,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
 use OCA\OpenRegister\Tests\Unit\Service\LocalHttpStub;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../LocalHttpStub.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\File\UrlStreamOpener
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlStreamOpener::class)]
 class UrlStreamOpenerHttpTest extends TestCase {
 	private static string $base = '';
 

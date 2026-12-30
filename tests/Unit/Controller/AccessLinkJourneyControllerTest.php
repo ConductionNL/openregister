@@ -35,26 +35,26 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\AccessLinkJourneyController
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
- * @covers \OCA\OpenRegister\Controller\Support\LinkJourneyGate
- * @uses   \OCA\OpenRegister\Db\AccessLink
- * @uses   \OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\StoredEntity
- * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkUse
- * @uses   \OCA\OpenRegister\Service\Sharing\LinkAct
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\AccessLinkJourneyController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\LinkJourneyGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUse::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkJourneyControllerTest extends TestCase {
 
 	private const OBJECT = '5f0c0a1e-0000-4000-8000-000000000001';

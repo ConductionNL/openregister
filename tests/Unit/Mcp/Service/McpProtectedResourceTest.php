@@ -8,13 +8,13 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Where an OAuth 2.1 MCP client gets a token (openregister#4374).
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource::class)]
 class McpProtectedResourceTest extends TestCase {
 	/**
 	 * Build the service with a setting value and whether the oidc app is enabled.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Container\ContainerInterface;
  * The two optional closures replace the construction and the call (tests);
  * without them a read is answered by ObjectsController::index().
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class ObjectReadControllers {
 
@@ -49,7 +49,7 @@ final class ObjectReadControllers {
 	 * @param Closure|null       $controllerFor Builds a read's controller from its request.
 	 * @param Closure|null       $index         Answers a read with its controller, register and schema.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -68,7 +68,7 @@ final class ObjectReadControllers {
 	 *
 	 * @return ObjectReadRequest The read's request.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function readRequest(IRequest $request, string $query, string $register, string $schema): ObjectReadRequest {
 		return new ObjectReadRequest(request: $request, query: $query, register: $register, schema: $schema);
@@ -81,7 +81,7 @@ final class ObjectReadControllers {
 	 *
 	 * @return Controller The controller.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function controllerFor(ObjectReadRequest $readRequest): Controller {
 		if ($this->controllerFor !== null) {
@@ -107,7 +107,7 @@ final class ObjectReadControllers {
 	 *
 	 * @throws Exception What the action throws.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function index(Controller $controller, string $register, string $schema): Response {
 		if ($this->index !== null) {

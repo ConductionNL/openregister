@@ -106,7 +106,18 @@ class DocumentMoveMapper extends QBMapper {
 			->where($qb->expr()->eq('state', $qb->createNamedParameter(DocumentMove::STATE_SWITCHED)))
 			->andWhere($qb->expr()->neq('kind', $qb->createNamedParameter(DocumentMove::KIND_VERSION)));
 
-		$ids = [];
+		return $this->oldIdSet(qb: $qb);
+	}//end switchedOldIds()
+
+	/**
+	 * Run an `old_id` query and read the ids as a set (id => true).
+	 *
+	 * @param IQueryBuilder $qb The query selecting `old_id`.
+	 *
+	 * @return array<int, true>
+	 */
+	private function oldIdSet(IQueryBuilder $qb): array {
+		$ids    = [];
 		$result = $qb->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$ids[(int)$row['old_id']] = true;
@@ -114,6 +125,5 @@ class DocumentMoveMapper extends QBMapper {
 
 		$result->closeCursor();
 		return $ids;
-
-	}//end switchedOldIds()
+	}//end oldIdSet()
 }//end class

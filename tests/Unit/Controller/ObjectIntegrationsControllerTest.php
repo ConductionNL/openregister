@@ -1014,6 +1014,51 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	}//end registryFailingWith()
 
 	/**
+	 * The `visibility` query parameters a timeline listing may receive, and what reaches the filter.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string|null}>
+	 */
+	public static function requestedVisibilityProvider(): array {
+		return [
+			'a string is passed on' => [['visibility' => 'internal'], 'internal'],
+			'an absent parameter is null' => [[], null],
+			'an array is null' => [['visibility' => ['internal']], null],
+		];
+	}//end requestedVisibilityProvider()
+
+	/**
+	 * A timeline listing hands the visibility filter the `visibility` parameter only when it is a string.
+	 *
+	 * @param array<string, mixed> $params   The query parameters.
+	 * @param string|null          $expected What the filter receives as the requested visibility.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('requestedVisibilityProvider')]
+	public function testATimelineListingPassesTheRequestedVisibilityOnlyAsAString(array $params, ?string $expected): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(new _ControllerStubProvider(id: 'notes', listEnvelope: [['id' => '1']]));
+
+		$received   = new \ArrayObject();
+		$visibility = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface::class);
+		$visibility->method('isTimelineIntegration')->willReturn(true);
+		$visibility->method('effectiveFilter')->willReturnCallback(
+			function (?\OCA\OpenRegister\Db\ObjectEntity $object, ?string $requested) use ($received): ?string {
+				$received['requested'] = $requested;
+				return null;
+			}
+		);
+		$visibility->method('filterRows')->willReturnArgument(0);
+
+		$controller = $this->buildController($registry, $this->buildRequest($params), null, $visibility);
+		$response   = $controller->index('r', 's', 'o', 'notes');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertTrue($received->offsetExists('requested'), 'the visibility filter must be asked');
+		$this->assertSame($expected, $received['requested']);
+	}//end testATimelineListingPassesTheRequestedVisibilityOnlyAsAString()
+
+	/**
 	 * A provider failure answers a fixed 500 message, never the provider's own text.
 	 *
 	 * @return void

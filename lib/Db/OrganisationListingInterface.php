@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -29,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  *
  * A role of {@see OrganisationMapperInterface}, which extends it.
  */
-interface OrganisationListingInterface {
+interface OrganisationListingInterface extends OrganisationListInterface {
 
 	/**
 	 * Get all organisations with user count
@@ -87,6 +88,7 @@ interface OrganisationListingInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Organisation>
 	 */
+	#[\Override]
 	public function findAll(int $limit = 50, int $offset = 0, ?array $filters = []): array;
 
 	/**

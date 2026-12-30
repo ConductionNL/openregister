@@ -28,11 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\SemanticRoleHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SemanticRoleHandler::class)]
 class SemanticRoleHandlerShapesTest extends TestCase {
 
 	public function testObjectPropertiesAreReadLikeArrays(): void {

@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerRequestInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -56,14 +57,14 @@ class OAuth2AccountIdentity {
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService $broker Makes the one bounded call.
+	 * @param CredentialBrokerRequestInterface $broker Makes the one bounded call.
 	 * @param OAuth2RefreshService $refresh Persists the set carrying the account.
 	 * @param LoggerInterface $logger Secret-free diagnostics.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly CredentialBrokerService $broker,
+		private readonly CredentialBrokerRequestInterface $broker,
 		private readonly OAuth2RefreshService $refresh,
 		private readonly LoggerInterface $logger,
 	) {

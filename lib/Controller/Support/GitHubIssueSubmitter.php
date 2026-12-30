@@ -113,24 +113,49 @@ final class GitHubIssueSubmitter {
 	 * @return JSONResponse 201 with the issue, or the mapped GitHub failure.
 	 */
 	private function openIssue(GitHubIssueDraft $draft, string $uid): JSONResponse {
-		[$owner, $repoName] = explode('/', $draft->repo, 2);
-
 		try {
-			$result = $this->domain->githubHandler->createIssue(
-				submission: new GitHubIssueSubmission(owner: $owner, repo: $repoName, userId: $uid, specRef: $draft->specRef),
-				text: new GitHubIssueText(title: $draft->title, body: $draft->body)
-			);
+			$result = $this->createdIssue(draft: $draft, uid: $uid);
 		} catch (Exception $e) {
 			return $this->failures->map(exception: $e, isRead: false);
 		}
 
+		$this->markSubmitted(uid: $uid);
+
+		return new JSONResponse($result, Http::STATUS_CREATED);
+	}//end openIssue()
+
+	/**
+	 * Start the user's submission window, so the next submit within it is refused.
+	 *
+	 * @param string $uid The submitting user's id.
+	 *
+	 * @return void
+	 */
+	private function markSubmitted(string $uid): void {
 		$this->domain->rateLimiter->markFixedWindow(
 			bucketKey: 'feature_submission:' . $uid,
 			windowSeconds: self::SUBMIT_RATE_LIMIT_TTL
 		);
+	}//end markSubmitted()
 
-		return new JSONResponse($result, Http::STATUS_CREATED);
-	}//end openIssue()
+	/**
+	 * Open the issue on GitHub in the draft's repository.
+	 *
+	 * @param GitHubIssueDraft $draft The repository slug (`owner/repo`), title, body and capability slug.
+	 * @param string           $uid   The submitting user.
+	 *
+	 * @return array<string, mixed> The created issue.
+	 *
+	 * @throws Exception When GitHub refuses or cannot be reached.
+	 */
+	private function createdIssue(GitHubIssueDraft $draft, string $uid): array {
+		[$owner, $repoName] = explode('/', $draft->repo, 2);
+
+		return $this->domain->githubHandler->createIssue(
+			submission: new GitHubIssueSubmission(owner: $owner, repo: $repoName, userId: $uid, specRef: $draft->specRef),
+			text: new GitHubIssueText(title: $draft->title, body: $draft->body)
+		);
+	}//end createdIssue()
 
 	/**
 	 * The ordered guard pipeline for the submit path.
