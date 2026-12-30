@@ -17,7 +17,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
+ * @spec openspec/specs/register-i18n/spec.md#requirement-ai-translation-runs-through-nextclouds-task-processing-when-an-administrator-enables-it
  */
 
 declare(strict_types=1);

@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
  */
 
 declare(strict_types=1);
@@ -142,7 +142,7 @@ final class JourneyRunStoreTest extends TestCase {
 	}//end testOnlyAForEachWriteRepeats()
 
 	/**
-	 * A commit hands the writes, the answers and the submitter's scope to submit(), with the Idempotency-Key.
+	 * A commit hands the submission (writes, answers, the submitter's scope) to submit(), with the Idempotency-Key.
 	 *
 	 * @return void
 	 */
@@ -155,7 +155,7 @@ final class JourneyRunStoreTest extends TestCase {
 			)
 			->willReturn(['committed' => true]);
 
-		$out = $this->store()->commit(writes: $writes, answers: ['kind' => 'a'], submitter: new FormSubmitter(scope: 'journey-1'), idempotencyKey: 'key-1');
+		$out = $this->store()->commit(submission: new FormSubmission(writes: $writes, payload: ['kind' => 'a'], submitter: new FormSubmitter(scope: 'journey-1')), idempotencyKey: 'key-1');
 
 		$this->assertSame(['committed' => true], $out);
 	}//end testACommitIsOneSubmitWithTheIdempotencyKey()
@@ -171,7 +171,7 @@ final class JourneyRunStoreTest extends TestCase {
 			->with($this->callback(static fn (FormSubmission $s): bool => $s->writes === [$destination] && $s->payload === ['kind' => 'a'] && $s->draftId === 'd-1'))
 			->willReturn(['id' => 'd-1', 'status' => 'draft']);
 
-		$out = $this->store()->saveDraft(destination: $destination, answers: ['kind' => 'a'], submitter: new FormSubmitter(draftId: 'd-1'));
+		$out = $this->store()->saveDraft(submission: new FormSubmission(writes: [$destination], payload: ['kind' => 'a'], submitter: new FormSubmitter(draftId: 'd-1')));
 
 		$this->assertSame(['id' => 'd-1', 'status' => 'draft'], $out);
 	}//end testADraftIsSavedIntoTheDestination()

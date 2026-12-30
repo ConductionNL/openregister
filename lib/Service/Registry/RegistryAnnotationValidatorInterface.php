@@ -37,7 +37,7 @@ interface RegistryAnnotationValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
 	 */
 	public function validate(array $schema): array;
 }//end interface

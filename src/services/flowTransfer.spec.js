@@ -2,7 +2,7 @@
  * The pure helpers of the portable-flows client: the file name and the words
  * the import dialog uses for each outcome.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

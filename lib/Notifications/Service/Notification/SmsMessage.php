@@ -75,7 +75,7 @@ final class SmsMessage {
 		$phone  = trim($phone);
 		$path   = self::configured(configuration: $configuration, key: self::PATH_KEY);
 		$sender = self::configured(configuration: $configuration, key: self::SENDER_KEY);
-		if ($phone === '' || trim($text) === '' || $path === null || $sender === null) {
+		if (in_array('', [$phone, trim($text)], true) === true || in_array(null, [$path, $sender], true) === true) {
 			return null;
 		}
 

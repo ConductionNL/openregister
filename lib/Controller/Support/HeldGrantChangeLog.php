@@ -24,7 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\AuthorizationAuditService;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -38,11 +39,13 @@ class HeldGrantChangeLog {
 	/**
 	 * Constructor.
 	 *
-	 * @param AuthorizationAuditService $accessLog Records an applied register or schema grant.
-	 * @param LoggerInterface           $logger    Records a log row that could not be written.
+	 * @param RegisterAccessChangeLogInterface $registerLog Records an applied register grant.
+	 * @param SchemaAccessChangeLogInterface   $schemaLog   Records an applied schema grant.
+	 * @param LoggerInterface                  $logger      Records a log row that could not be written.
 	 */
 	public function __construct(
-		private readonly AuthorizationAuditService $accessLog,
+		private readonly RegisterAccessChangeLogInterface $registerLog,
+		private readonly SchemaAccessChangeLogInterface $schemaLog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -57,7 +60,7 @@ class HeldGrantChangeLog {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function schemaChanged(AuthorizationChange $change): void {
-		$this->write(write: fn () => $this->accessLog->recordSchemaChange(change: $change));
+		$this->write(write: fn () => $this->schemaLog->recordSchemaChange(change: $change));
 	}//end schemaChanged()
 
 	/**
@@ -70,7 +73,7 @@ class HeldGrantChangeLog {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function registerChanged(AuthorizationChange $change): void {
-		$this->write(write: fn () => $this->accessLog->recordRegisterChange(change: $change));
+		$this->write(write: fn () => $this->registerLog->recordRegisterChange(change: $change));
 	}//end registerChanged()
 
 	/**

@@ -205,7 +205,7 @@ class GetObject
             return $this->sourceReads->findAll(source: $source, request: $request);
         }
 
-        $objects = $this->listing->list(request: $request, rbac: $_rbac, multitenancy: $_multitenancy);
+        $objects = $this->listing->list(request: $request, posture: ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy]);
         return $this->withFilesHydrated(objects: $objects, files: $request->files);
     }//end findAll()
 

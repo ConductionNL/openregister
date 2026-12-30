@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Middleware\SaveWarningsMiddleware::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\SaveWarnings::class)]

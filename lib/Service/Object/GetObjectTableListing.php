@@ -51,15 +51,14 @@ class GetObjectTableListing
     /**
      * List the objects a request selects, with the RBAC and multitenancy posture threaded into the filters.
      *
-     * @param ObjectListRequest $request       The scope, query and selection.
-     * @param bool              $rbac          Whether RBAC applies.
-     * @param bool              $multitenancy  Whether multitenancy applies.
+     * @param ObjectListRequest                       $request The scope, query and selection.
+     * @param array{_rbac: bool, _multitenancy: bool} $posture Whether RBAC and multitenancy apply.
      *
      * @return array The objects.
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    public function list(ObjectListRequest $request, bool $rbac, bool $multitenancy): array
+    public function list(ObjectListRequest $request, array $posture): array
     {
         // Thread the RBAC / multitenancy posture into the filters so the search
         // handler honours them. These are read from the query array downstream;
@@ -67,7 +66,7 @@ class GetObjectTableListing
         // a caller's `_rbac:false` (e.g. installer/system context) had no effect.
         $listRequest = new MagicListRequest(
             table: self::tableOf(scope: $request->scope),
-            query: self::postured(query: $request->query, rbac: $rbac, multitenancy: $multitenancy),
+            query: self::postured(query: $request->query, posture: $posture),
             ids: $request->selection->ids,
             uses: $request->selection->uses
         );
@@ -78,20 +77,17 @@ class GetObjectTableListing
     /**
      * The listing query with the caller's RBAC and multitenancy posture added to its filters.
      *
-     * @param ListQuery $query        The caller's page, filters, sort and search.
-     * @param bool      $rbac         Whether to apply RBAC checks.
-     * @param bool      $multitenancy Whether to apply multitenancy filtering.
+     * @param ListQuery                               $query   The caller's page, filters, sort and search.
+     * @param array{_rbac: bool, _multitenancy: bool} $posture Whether to apply RBAC checks and multitenancy filtering.
      *
      * @return ListQuery The query the search handler reads.
-     *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The two postures are flags by nature.
      */
-    private static function postured(ListQuery $query, bool $rbac, bool $multitenancy): ListQuery
+    private static function postured(ListQuery $query, array $posture): ListQuery
     {
         return new ListQuery(
             limit: $query->limit,
             offset: $query->offset,
-            filters: array_merge($query->filters, ['_rbac' => $rbac, '_multitenancy' => $multitenancy]),
+            filters: array_merge($query->filters, ['_rbac' => $posture['_rbac'], '_multitenancy' => $posture['_multitenancy']]),
             sort: $query->sort,
             search: $query->search
         );

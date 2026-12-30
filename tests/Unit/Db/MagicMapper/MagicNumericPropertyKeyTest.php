@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
@@ -66,6 +67,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 class MagicNumericPropertyKeyTest extends TestCase {
 	private const PROPERTIES = ['7' => ['type' => 'string', 'facetable' => true], 'title' => ['type' => 'string']];
 
@@ -97,7 +99,7 @@ class MagicNumericPropertyKeyTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		(new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger)))->create(new MagicTableIndexRun('t', 'oc_t'), $this->schema());
+		(new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger))))->create(new MagicTableIndexRun('t', 'oc_t'), $this->schema());
 
 		$this->assertStringContainsString('t_7_facet_idx', implode("\n", $statements));
 	}//end testTheFacetIndexIsCreated()

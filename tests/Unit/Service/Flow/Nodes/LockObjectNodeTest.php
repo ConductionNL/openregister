@@ -341,6 +341,7 @@ final class LockObjectNodeTest extends TestCase {
 	 */
 	public function testAnUnresolvableTargetThrows(): void {
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('A lock step could not work out which object to lock from the item it received.');
 		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['name' => 'no uuid here'])], config: [], context: $this->context()));
 	}//end testAnUnresolvableTargetThrows()
 
