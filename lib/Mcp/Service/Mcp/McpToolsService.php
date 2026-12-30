@@ -94,7 +94,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 *
 	 * @return array{tools: array} MCP tools/list response
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-tool-definitions
 	 */
 	#[\Override]
 	public function listTools(): array {
@@ -213,7 +213,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 *
 	 * @throws InvalidArgumentException If no provider handles the tool id
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-tool-definitions
 	 */
 	public function callTool(string $name, array $arguments): array {
 		$this->logger->debug(message: '[MCP] Tool call', context: ['tool' => $name, 'argumentNames' => array_keys($arguments)]);
@@ -256,7 +256,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 *
 	 * @return array{result: array<string, mixed>, isError: bool} Result envelope
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-tool-definitions
 	 */
 	public function invokeTool(string $toolId, array $arguments): array {
 		$match = $this->findProviderForTool(toolId: $toolId);
@@ -397,7 +397,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-tool-definitions
 	 */
 	public function addProvider(IMcpToolProvider $provider): void {
 		$existing = $this->sameProvider(provider: $provider);

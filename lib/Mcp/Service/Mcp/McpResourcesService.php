@@ -82,7 +82,7 @@ class McpResourcesService {
 	 *
 	 * @return array{resources: array} MCP resources/list response
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-5
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-resource-definitions
 	 */
 	public function listResources(): array {
 		$resources = self::table(name: 'staticResources');
@@ -174,7 +174,7 @@ class McpResourcesService {
 	 *
 	 * @return array{resourceTemplates: array} MCP resources/templates/list response
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-5
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-resource-definitions
 	 */
 	public function listTemplates(): array {
 		return ['resourceTemplates' => self::table(name: 'resourceTemplates')];
@@ -192,7 +192,7 @@ class McpResourcesService {
 	 *
 	 * @throws InvalidArgumentException If URI is invalid or unsupported
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-5
+	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-mcp-resource-definitions
 	 */
 	public function readResource(string $uri): array {
 		$data = $this->readParsed(parsed: $this->parseUri(uri: $uri));
