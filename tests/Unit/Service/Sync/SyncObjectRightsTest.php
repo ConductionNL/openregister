@@ -33,7 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SyncObjectRights::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
