@@ -11376,7 +11376,7 @@
   "lib/Service/Shacl/PathLimitExceededException.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "ff1d7882ad4e"},
   "lib/Service/Shacl/PatternEscapes.php": {"c": [0, 0, 0], "i": [35, 0, 0], "lang": "php", "loc": 73, "s": [23, 0, 0], "sha": "727680fdaa5f"},
   "lib/Service/Shacl/PatternTranslator.php": {"c": [0, 0, 0], "i": [39, 0, 0], "lang": "php", "loc": 116, "s": [0, 0, 0], "sha": "c0f311b8b6e5"},
-  "lib/Service/Shacl/PropertyPath.php": {"c": [22, 0, 0], "i": [92, 0, 0], "lang": "php", "loc": 152, "s": [22, 0, 0], "sha": "1fc2dd8d0aca"},
+  "lib/Service/Shacl/PropertyPath.php": {"c": [0, 0, 0], "i": [97, 0, 0], "lang": "php", "loc": 162, "s": [18, 0, 0], "sha": "93037a7a74fe"},
   "lib/Service/Shacl/SchemaClassIri.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "461b59cfeecb"},
   "lib/Service/Shacl/ShaclAttachOutcome.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 31, "s": [0, 0, 0], "sha": "92860c8ca71e"},
   "lib/Service/Shacl/ShaclAttachPending.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 33, "s": [0, 0, 0], "sha": "d65d468a7eee"},
