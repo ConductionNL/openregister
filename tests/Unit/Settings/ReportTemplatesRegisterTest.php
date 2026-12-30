@@ -194,7 +194,7 @@ final class ReportTemplatesRegisterTest extends TestCase {
 		$this->assertSame('startedAt', $template['dateField']);
 		$sections = array_column($template['sections'], null, 'key');
 		$this->assertSame(
-			['attention-connections', 'attention-failed', 'attention-stopped', 'attention-stuck', 'runs-per-source', 'connections'],
+			['attention-connections', 'attention-failed', 'attention-stopped', 'attention-stuck', 'runs-per-source', 'runs-succeeded', 'connections'],
 			array_keys($sections)
 		);
 		$this->assertTrue($sections['attention-stopped']['compareWithPreviousPeriod']);

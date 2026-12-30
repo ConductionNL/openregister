@@ -188,6 +188,34 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	}//end testTheRunsPerSynchronizationAreTheSame()
 
 	/**
+	 * The succeeded and failed runs per synchronization are the counts of the two conditional
+	 * grouped sections.
+	 *
+	 * @return void
+	 */
+	public function testTheSucceededAndFailedRunsPerSynchronizationAreTheSame(): void {
+		$succeeded = $this->grouped($this->periodRuns(0), $this->sections['runs-succeeded']['condition']);
+		$failed = $this->grouped($this->periodRuns(0), $this->sections['attention-failed']['condition']);
+
+		$old = [];
+		$template = [];
+		foreach ($this->oldRows('runs') as $row) {
+			$old[$row['name']] = [(int)$row['succeeded'], (int)$row['failed']];
+		}
+
+		foreach ($this->rows['synchronization'] as $sync) {
+			if (isset($old[$sync['name']]) === true) {
+				$template[$sync['name']] = [($succeeded[$sync['id']] ?? 0), ($failed[$sync['id']] ?? 0)];
+			}
+		}
+
+		ksort($old);
+		ksort($template);
+		$this->assertSame($old, $template);
+		$this->assertSame(['Pull A' => [2, 2], 'Pull B' => [2, 0], 'Pull D' => [0, 0]], $old);
+	}//end testTheSucceededAndFailedRunsPerSynchronizationAreTheSame()
+
+	/**
 	 * Every connection is listed, sorted by app, as in the old report.
 	 *
 	 * @return void

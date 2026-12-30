@@ -85,6 +85,14 @@
                 "limit": 1000
               },
               {
+                "key": "runs-succeeded",
+                "title": "Successful runs per source system",
+                "type": "grouped",
+                "groupBy": "synchronizationId",
+                "condition": "status = 'success'",
+                "limit": 1000
+              },
+              {
                 "key": "connections",
                 "title": "Connections",
                 "type": "rows",
