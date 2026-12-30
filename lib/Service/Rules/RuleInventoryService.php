@@ -195,7 +195,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @return array<int, array{name: string, description: string, declared: bool, usedBy: array<int, string>}> One row per condition, by name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 */
 	#[\Override]
 	public function namedConditions(Schema $schema): array {

@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ final class FlowScheduleCron {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) cron-expression only offers parsing as a static factory.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	public function cronOf(array $candidate): ?string {
 		if ($this->isScheduleCandidate(candidate: $candidate) === false) {
@@ -74,7 +74,7 @@ final class FlowScheduleCron {
 	 *
 	 * @return bool True for an enabled schedule.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function isScheduleCandidate(array $candidate): bool {
 		return ($candidate['enabled'] ?? false) === true && (string)($candidate['trigger'] ?? '') === 'schedule';

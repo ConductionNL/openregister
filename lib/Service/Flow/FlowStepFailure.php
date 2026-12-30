@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * items it branched. A step without `retry` or `branch` keeps today's entry
  * byte for byte.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  *
  * @psalm-type Failure = array{
  *     hop: FlowHop,
@@ -77,16 +77,18 @@ final class FlowStepFailure {
 	/**
 	 * Decide what one failed hop does.
 	 *
-	 * @param FlowHop                $hop   The failed hop.
-	 * @param Throwable              $error The failure.
-	 * @param FlowResumeState|null   $state The run's resume state; without one a retry cannot be remembered, so none is made.
-	 * @param DateTimeImmutable|null $now   The moment of the failure (now when null).
+	 * @param FlowHop $hop The failed hop.
+	 * @param array{error: Throwable, state: FlowResumeState|null, now?: DateTimeImmutable|null} $failed The
+	 *        failure; the run's resume state (without one a retry cannot be remembered, so none is made);
+	 *        and the moment of the failure (now when absent or null).
 	 *
 	 * @return self The decision.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public static function of(FlowHop $hop, Throwable $error, FlowResumeState|null $state, DateTimeImmutable|null $now=null): self {
+	public static function of(FlowHop $hop, array $failed): self {
+		['error' => $error, 'state' => $state] = $failed;
+		$now = ($failed['now'] ?? null);
 		$before  = self::failedBefore(state: $state, step: $hop->name());
 		$retry   = FlowStepRetry::for(step: $hop->step);
 		$failure = ['hop' => $hop, 'state' => $state, 'error' => $error, 'now' => ($now ?? new DateTimeImmutable()), 'attempt' => ($before + 1)];

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCP\AppFramework\Db\Entity;
 use OCP\IAppConfig;
+use OCP\IUserSession;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -109,12 +110,13 @@ trait OrganisationWriteGuardTrait {
 			return;
 		}
 
-		// Get current user from session.
-		if (isset($this->userSession) === false) {
+		// Get current user from session; a mapper built without its constructor has none.
+		$userSession = $this->optionalHostProperty(name: 'userSession');
+		if (($userSession instanceof IUserSession) === false) {
 			return;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if ($user !== null) {
 			// @phpstan-ignore-next-line Entity::setOwner() is dispatched via __call.
 			$entity->setOwner($user->getUID());

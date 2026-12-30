@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GeoResponseCrsFactory.
- *
- * @covers \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
- * @uses   \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
- * @uses   \OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer::class)]
 final class GeoResponseCrsFactoryTest extends TestCase {
 
 	public function testTheNegotiationCarriesTheRequestedCrs(): void {

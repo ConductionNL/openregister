@@ -26,11 +26,10 @@ use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Flow\FlowTriggerRenameCheck;
 use OCA\OpenRegister\Service\Form\FormDependentsCheck;
 use OCA\OpenRegister\Service\Form\FormDependentsCheckInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class SchemaChangeChecksContractsTest extends TestCase {
 	public function testTheNotificationRefusalIsADeclarationRefusalWithItsErrors(): void {
 		$errors = [['code' => 'unsafe-url', 'message' => 'The action url is not linked to.']];

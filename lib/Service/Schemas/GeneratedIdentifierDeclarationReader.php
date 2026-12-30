@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Schemas;
  * hands its result back typed as GeneratedIdentifierDeclarationInterface, so the
  * generated identifier listener reads declarations without naming the value class.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 final class GeneratedIdentifierDeclarationReader {
 	/**
@@ -42,7 +42,7 @@ final class GeneratedIdentifierDeclarationReader {
 	 *
 	 * @return GeneratedIdentifierDeclarationInterface|null The declaration, or null when the property has none.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public static function fromProperty(array $property, string $path=''): ?GeneratedIdentifierDeclarationInterface {
 		return GeneratedIdentifierDeclaration::fromProperty(property: $property, path: $path);

@@ -202,7 +202,9 @@ foreach (
 
     foreach (explode("\n", $out) as $line) {
         $line = trim($line);
-        if ($line !== '' && str_ends_with($line, '.php') === true) {
+        // Only a file Nextcloud runs counts. Its MigrationService picks up
+        // `Version<n>Date<n>.php`; a helper class beside them is not a migration.
+        if ($line !== '' && preg_match('/^Version[^\d]*\d{1,16}Date\d{1,16}\.php$/', basename($line)) === 1) {
             $added[$line] = true;
         }
     }

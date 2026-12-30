@@ -100,11 +100,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	) {
 		$this->retentionDays = $retentionDays ?? $this->retentionDays;
 		$this->selfClearingEnabled = $selfClearing ?? $this->selfClearingEnabled;
-		$this->listing = new SearchTrailListing(
-			searchTrailMapper: $searchTrailMapper,
-			registerMapper: $catalog->registers(),
-			schemaMapper: $catalog->schemas()
-		);
+		$this->listing = new SearchTrailListing(searchTrailMapper: $searchTrailMapper, catalog: $catalog);
 		$this->reports = new SearchTrailReports(searchTrailMapper: $searchTrailMapper);
 	}//end __construct()
 

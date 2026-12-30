@@ -58,53 +58,53 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper
- * @covers \OCA\OpenRegister\Notifications\Db\ObjectPresenceMapper
- * @covers \OCA\OpenRegister\Notifications\Db\ReferencePatternMapper
- * @covers \OCA\OpenRegister\Notifications\Db\TextBlockMapper
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntryMapper
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineKindMapper
- * @covers \OCA\OpenRegister\Notifications\Db\WatcherMapper
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\Db\AdministeredDeclaration
- * @uses \OCA\OpenRegister\Notifications\Db\BroadcastMessage
- * @uses \OCA\OpenRegister\Notifications\Db\BroadcastWindow
- * @uses \OCA\OpenRegister\Notifications\Db\DedupeSighting
- * @uses \OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey
- * @uses \OCA\OpenRegister\Notifications\Db\HistoryDelivery
- * @uses \OCA\OpenRegister\Notifications\Db\HistoryEntry
- * @uses \OCA\OpenRegister\Notifications\Db\HistoryListFilter
- * @uses \OCA\OpenRegister\Notifications\Db\HistoryNotice
- * @uses \OCA\OpenRegister\Notifications\Db\HistorySubject
- * @uses \OCA\OpenRegister\Notifications\Db\HistoryTarget
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationBroadcast
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceipt
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeKey
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationDispatchLog
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationHistory
- * @uses \OCA\OpenRegister\Notifications\Db\ObjectPresence
- * @uses \OCA\OpenRegister\Notifications\Db\RecipientNotice
- * @uses \OCA\OpenRegister\Notifications\Db\ReferencePattern
- * @uses \OCA\OpenRegister\Notifications\Db\TextBlock
- * @uses \OCA\OpenRegister\Notifications\Db\TextBlockScope
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntryScope
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineKind
- * @uses \OCA\OpenRegister\Notifications\Db\TimelineSearch
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ObjectPresenceMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ReferencePatternMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TextBlockMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineEntryMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineKindMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\WatcherMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\BroadcastMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\BroadcastWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DedupeSighting::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\HistoryDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\HistoryEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\HistoryListFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\HistoryNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\HistorySubject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\HistoryTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcast::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceipt::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeKey::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeState::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDispatchLog::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ObjectPresence::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\RecipientNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ReferencePattern::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TextBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TextBlockScope::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntryScope::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineKind::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast::class)]
 class A26NotificationMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

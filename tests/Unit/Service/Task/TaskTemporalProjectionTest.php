@@ -27,15 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The clock-controlled overdue derivation.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class TaskTemporalProjectionTest extends TestCase {
 
 	/**

@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(StoredAppConfiguration::class)]
 #[UsesClass(AppImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 final class StoredAppConfigurationTest extends TestCase
 {
 

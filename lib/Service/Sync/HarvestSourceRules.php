@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Source;
  * @category Service
  * @package  OCA\OpenRegister\Service\Sync
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class HarvestSourceRules {
 
@@ -41,7 +41,7 @@ final class HarvestSourceRules {
 	 *
 	 * @return int The cap.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function maxItemsPerRun(Source $source): int {
 		$configured = ($source->getMaxItemsPerRun() ?? HarvestPipelineService::DEFAULT_MAX_ITEMS_PER_RUN);
@@ -58,7 +58,7 @@ final class HarvestSourceRules {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
 	public static function guarded(Source $source, array $payload, string $externalId): array {
 		foreach (self::protectedFieldsOf(source: $source) as $field) {
@@ -111,7 +111,7 @@ final class HarvestSourceRules {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
 	public static function protectedFieldsOf(Source $source): array {
 		$fields = [];

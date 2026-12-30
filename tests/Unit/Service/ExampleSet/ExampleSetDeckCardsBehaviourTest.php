@@ -140,8 +140,8 @@ class ExampleSetDeckCardsBehaviourTest extends TestCase {
 		$this->store->expects($this->once())->method('stack')->with(10, 'Nieuw')->willReturn(['id' => 20, 'created' => false]);
 		$this->store->method('label')->willReturnMap(
 			[
-				[10, 'Urgent', '0082c9', ['id' => 31, 'created' => true]],
-				[10, 'Wacht', 'cccccc', ['id' => 32, 'created' => false]],
+				[10, ['title' => 'Urgent', 'color' => '0082c9'], ['id' => 31, 'created' => true]],
+				[10, ['title' => 'Wacht', 'color' => 'cccccc'], ['id' => 32, 'created' => false]],
 			]
 		);
 		$this->store->expects($this->once())->method('insertCard')->with(

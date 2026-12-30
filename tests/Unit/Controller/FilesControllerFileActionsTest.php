@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Files\Service\File\PreviewSize;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
+use OCA\OpenRegister\Service\FileActionHandlersInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
@@ -39,6 +40,8 @@ class FilesControllerFileActionsTest extends TestCase {
 
 	private FileService&MockObject $fileService;
 
+	private FileActionHandlersInterface&MockObject $handlers;
+
 	private ObjectService&MockObject $objectService;
 
 	private IRootFolder&MockObject $rootFolder;
@@ -52,6 +55,7 @@ class FilesControllerFileActionsTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->fileService = $this->createMock(FileService::class);
+		$this->handlers = $this->createMock(FileActionHandlersInterface::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->userManager = $this->createMock(IUserManager::class);
@@ -68,7 +72,8 @@ class FilesControllerFileActionsTest extends TestCase {
 			$this->objectService,
 			$this->rootFolder,
 			$this->userManager,
-			$this->eventDispatcher
+			$this->eventDispatcher,
+			handlers: $this->handlers
 		);
 	}//end setUp()
 
@@ -116,7 +121,8 @@ class FilesControllerFileActionsTest extends TestCase {
 			$this->eventDispatcher,
 			null,
 			$this->createMock(FileAuditHandler::class),
-			$userSession
+			$userSession,
+			handlers: $this->handlers
 		);
 	}//end arrangeRbacDenied()
 
@@ -256,7 +262,7 @@ class FilesControllerFileActionsTest extends TestCase {
 				'summary' => ['total' => 2, 'succeeded' => 2, 'failed' => 0],
 			]
 		);
-		$this->fileService->method('getBatchHandler')->willReturn($batchHandler);
+		$this->handlers->method('getBatchHandler')->willReturn($batchHandler);
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -287,7 +293,7 @@ class FilesControllerFileActionsTest extends TestCase {
 				'summary' => ['total' => 2, 'succeeded' => 1, 'failed' => 1],
 			]
 		);
-		$this->fileService->method('getBatchHandler')->willReturn($batchHandler);
+		$this->handlers->method('getBatchHandler')->willReturn($batchHandler);
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -311,7 +317,7 @@ class FilesControllerFileActionsTest extends TestCase {
 		$batchHandler = $this->createMock(FileBatchHandler::class);
 		$batchHandler->method('runBatch')
 			->willThrowException(new Exception('Invalid batch action. Allowed: publish, depublish, delete, label'));
-		$this->fileService->method('getBatchHandler')->willReturn($batchHandler);
+		$this->handlers->method('getBatchHandler')->willReturn($batchHandler);
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -357,7 +363,7 @@ class FilesControllerFileActionsTest extends TestCase {
 		$previewHandler = $this->createMock(FilePreviewHandler::class);
 		$previewHandler->method('getPreview')
 			->willThrowException(new Exception('Preview not available for this file type'));
-		$this->fileService->method('getPreviewHandler')->willReturn($previewHandler);
+		$this->handlers->method('getPreviewHandler')->willReturn($previewHandler);
 
 		$this->request->method('getParam')->willReturn(null);
 
@@ -390,7 +396,7 @@ class FilesControllerFileActionsTest extends TestCase {
 				return $image;
 			}
 		);
-		$this->fileService->method('getPreviewHandler')->willReturn($previewHandler);
+		$this->handlers->method('getPreviewHandler')->willReturn($previewHandler);
 
 		$this->request->method('getParam')->willReturnMap([['width', null, '100'], ['height', null, '50']]);
 
@@ -428,7 +434,8 @@ class FilesControllerFileActionsTest extends TestCase {
 			$this->eventDispatcher,
 			$fileMapper,
 			null,
-			$userSession
+			$userSession,
+			handlers: $this->handlers
 		);
 
 		$response = $controller->preview('reg', 'sch', 'abc-123', 42);
@@ -453,7 +460,7 @@ class FilesControllerFileActionsTest extends TestCase {
 		$previewHandler = $this->createMock(FilePreviewHandler::class);
 		$previewHandler->method('getPreview')
 			->willThrowException(new Exception('Preview not available for this file type'));
-		$this->fileService->method('getPreviewHandler')->willReturn($previewHandler);
+		$this->handlers->method('getPreviewHandler')->willReturn($previewHandler);
 
 		$this->request->method('getParam')->willReturn(null);
 
@@ -475,7 +482,8 @@ class FilesControllerFileActionsTest extends TestCase {
 			$this->eventDispatcher,
 			$fileMapper,
 			null,
-			$userSession
+			$userSession,
+			handlers: $this->handlers
 		);
 
 		$response = $controller->preview('reg', 'sch', 'abc-123', 42);
@@ -500,7 +508,7 @@ class FilesControllerFileActionsTest extends TestCase {
 		$previewHandler = $this->createMock(FilePreviewHandler::class);
 		$previewHandler->method('getPreview')
 			->willThrowException(new Exception('Preview not available for this file type'));
-		$this->fileService->method('getPreviewHandler')->willReturn($previewHandler);
+		$this->handlers->method('getPreviewHandler')->willReturn($previewHandler);
 
 		$this->request->method('getParam')->willReturn(null);
 
@@ -520,7 +528,8 @@ class FilesControllerFileActionsTest extends TestCase {
 			$this->eventDispatcher,
 			$fileMapper,
 			null,
-			$userSession
+			$userSession,
+			handlers: $this->handlers
 		);
 
 		$response = $controller->preview('reg', 'sch', 'abc-123', 42);
@@ -722,7 +731,7 @@ class FilesControllerFileActionsTest extends TestCase {
 			->with($file, 'v123');
 
 		$this->fileService->method('getFile')->willReturn($file);
-		$this->fileService->method('getVersioningHandler')->willReturn($versioningHandler);
+		$this->handlers->method('getVersioningHandler')->willReturn($versioningHandler);
 
 		// Locked-down expected shape: matches FileFormattingHandler::formatFile keys.
 		$expected = [
@@ -767,7 +776,7 @@ class FilesControllerFileActionsTest extends TestCase {
 			->willReturn(['action' => 'delete', 'fileIds' => [1, 2]]);
 
 		// The batch handler must never be reached on the denied path.
-		$this->fileService->expects($this->never())->method('getBatchHandler');
+		$this->handlers->expects($this->never())->method('getBatchHandler');
 
 		$response = $this->controller->batch('reg', 'sch', 'abc-123');
 
@@ -796,7 +805,7 @@ class FilesControllerFileActionsTest extends TestCase {
 	public function testListVersionsDeniedForUnauthorizedUserReturns403(): void {
 		$this->arrangeRbacDenied();
 
-		$this->fileService->expects($this->never())->method('getVersioningHandler');
+		$this->handlers->expects($this->never())->method('getVersioningHandler');
 
 		$response = $this->controller->listVersions('reg', 'sch', 'abc-123', 42);
 
@@ -856,7 +865,8 @@ class FilesControllerFileActionsTest extends TestCase {
 			$this->eventDispatcher,
 			$this->createMock(\OCA\OpenRegister\Files\Db\FileMapper::class),
 			null,
-			$userSession
+			$userSession,
+			handlers: $this->handlers
 		);
 	}//end anonymousController()
 }//end class

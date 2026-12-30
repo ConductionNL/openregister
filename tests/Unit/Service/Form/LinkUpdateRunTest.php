@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -25,37 +25,40 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Form\LinkUpdateRun;
+use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Prefill from the object, refuse undeclared fields, update through the save path.
- *
- * @covers \OCA\OpenRegister\Service\Form\LinkUpdateRun
- * @uses   \OCA\OpenRegister\Service\Sharing\LinkJourneyGuard
- * @uses   \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses   \OCA\OpenRegister\Db\AccessLink
- * @uses   \OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\LinkUpdateRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkJourneyGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
 class LinkUpdateRunTest extends TestCase {
 
 	private const OBJECT = '5f0c0a1e-0000-4000-8000-000000000001';
@@ -175,8 +178,7 @@ class LinkUpdateRunTest extends TestCase {
 		);
 
 		$outcome = $this->service()->submit(
-			link: $this->link(),
-			object: $this->object(),
+			act: new LinkAct(link: $this->link(), object: $this->object()),
 			answers: ['telefoon' => '0687654321', 'email' => 'b@example.org']
 		);
 
@@ -190,8 +192,7 @@ class LinkUpdateRunTest extends TestCase {
 
 		try {
 			$this->service()->submit(
-				link: $this->link(),
-				object: $this->object(),
+				act: new LinkAct(link: $this->link(), object: $this->object()),
 				answers: ['telefoon' => '0687654321', 'status' => 'afgehandeld']
 			);
 			$this->fail('an undeclared field was accepted');
@@ -232,7 +233,7 @@ class LinkUpdateRunTest extends TestCase {
 				if ($act === 'start') {
 					$this->service()->start(link: $this->link(capabilities: $capabilities, journey: $journey, subject: $subject), object: $this->object());
 				} else {
-					$this->service()->submit(link: $this->link(capabilities: $capabilities, journey: $journey, subject: $subject), object: $this->object(), answers: ['telefoon' => '1']);
+					$this->service()->submit(act: new LinkAct(link: $this->link(capabilities: $capabilities, journey: $journey, subject: $subject), object: $this->object()), answers: ['telefoon' => '1']);
 				}
 
 				$this->fail($act . ' was allowed');

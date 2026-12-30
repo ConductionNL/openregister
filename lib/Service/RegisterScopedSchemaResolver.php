@@ -81,6 +81,13 @@ use Throwable;
 class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterface {
 
 	/**
+	 * What the caller is told when the named register does not exist.
+	 */
+	private const BOUNDARY_REMEDY = 'The schema was therefore not resolved, because naming a register makes it a '
+		.'boundary and falling back to instance-wide resolution would serve a schema from '
+		.'outside it. Omit the register to resolve the identifier globally.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface $registerMapper Resolves the register ref (id, uuid, or slug).
@@ -154,19 +161,27 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 		// RegisterNotFoundException::__construct types `$previous` as
 		// \Exception, but mapper failures can surface as any \Throwable — an
 		// \Error would be dropped rather than chained.
-		$previous = null;
-		if (($error instanceof \Exception) === true) {
-			$previous = $error;
-		}
-
 		return new RegisterNotFoundException(
 			registerSlugOrId: (string)$registerRef,
-			previous: $previous,
-			remedies: 'The schema was therefore not resolved, because naming a register makes it a '
-				. 'boundary and falling back to instance-wide resolution would serve a schema from '
-				. 'outside it. Omit the register to resolve the identifier globally.'
+			previous: self::chainable(error: $error),
+			remedies: self::BOUNDARY_REMEDY
 		);
 	}//end registerNotFound()
+
+	/**
+	 * The error as the exception's `previous`, or null when it is not an \Exception.
+	 *
+	 * @param Throwable $error The mapper failure.
+	 *
+	 * @return \Exception|null
+	 */
+	private static function chainable(Throwable $error): ?\Exception {
+		if (($error instanceof \Exception) === true) {
+			return $error;
+		}
+
+		return null;
+	}//end chainable()
 
 
 	/**
@@ -191,22 +206,11 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	public function resolveSchemaWithin(Register $register, int|string $schemaRef): Schema {
 		$registerSchemaIds = $register->getSchemas();
 
-		$scoped = $this->schemaMapper->findInIds(id: $schemaRef, schemaIds: $registerSchemaIds);
-		if ($scoped !== null) {
-			return $scoped;
-		}
-
-		$unique = $this->uniquelyIdentifiedSchema(schemaRef: $schemaRef);
-		if ($unique !== null) {
-			return $unique;
-		}
-
-		$renamed = $this->renamedSchemaWithin(registerSchemaIds: $registerSchemaIds, schemaRef: $schemaRef);
-		if ($renamed !== null) {
-			return $renamed;
-		}
-
-		throw $this->notInRegister(register: $register, schemaRef: $schemaRef);
+		// Each lookup runs only when the one before it found nothing.
+		return ($this->schemaMapper->findInIds(id: $schemaRef, schemaIds: $registerSchemaIds)
+			?? $this->uniquelyIdentifiedSchema(schemaRef: $schemaRef)
+			?? $this->renamedSchemaWithin(registerSchemaIds: $registerSchemaIds, schemaRef: $schemaRef)
+			?? throw $this->notInRegister(register: $register, schemaRef: $schemaRef));
 	}//end resolveSchemaWithin()
 
 	/**

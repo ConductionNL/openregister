@@ -60,6 +60,7 @@ final class DeclaredObjectLinkMint implements DeclaredObjectLinkMintInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function mayPublishObject(string $objectUuid): bool {
 		return $this->guard->mayMint(subjectType: AccessLink::SUBJECT_OBJECT, subjectId: $objectUuid);
 	}//end mayPublishObject()
@@ -76,6 +77,7 @@ final class DeclaredObjectLinkMint implements DeclaredObjectLinkMintInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function mintObjectLink(string $minter, string $objectUuid, AccessLinkTerms $terms): array {
 		return $this->links->mint(
 			new LinkMintRequest(

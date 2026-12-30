@@ -85,7 +85,7 @@ abstract class FlowHop {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function name(): string {
 		return (string)$this->transition->getName();
@@ -97,7 +97,7 @@ abstract class FlowHop {
 	 *
 	 * @return string The type, or '' when the step has none.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function stepType(): string {
 		return (string)($this->step['type'] ?? '');
@@ -108,7 +108,7 @@ abstract class FlowHop {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function pinnedEntry(): array {
 		return $this->head(status: 'pinned') + [
@@ -150,7 +150,7 @@ abstract class FlowHop {
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function failedEntry(Throwable $error): array {
 		$entry = $this->head(status: 'failed') + [
@@ -179,7 +179,7 @@ abstract class FlowHop {
 	 *
 	 * @return array<string, mixed> The details; empty when none carries any.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	private function refusalDetails(Throwable $error): array {
 		$current = $error;
@@ -220,7 +220,7 @@ abstract class FlowHop {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function suspendedEntry(FlowSuspension $suspension): array {
 		return $this->withReport(entry: [

@@ -159,21 +159,6 @@ final class OAuth2TokenSet {
 	/**
 	 * Return a copy carrying the provider account identity.
 	 *
-	 * @param string $id The provider's own identifier for the account.
-	 * @param string $handle The account handle as the provider spells it.
-	 * @param string $displayName The account's display name.
-	 *
-	 * @return self A new token set; this one is unchanged.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-oauth2-token-set-is-stored-as-one-opaque-secret-in-the-custody-leaf
-	 */
-	public function withAccount(string $id, string $handle, string $displayName): self {
-		return $this->withAccountOf(account: ['id' => $id, 'handle' => $handle, 'displayName' => $displayName]);
-	}//end withAccount()
-
-	/**
-	 * Return a copy carrying the provider account identity.
-	 *
 	 * @param array{id: string, handle: string, displayName: string} $account The provider's identifier for the account,
 	 *                                                                       its handle and its display name.
 	 *

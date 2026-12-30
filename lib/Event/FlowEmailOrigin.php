@@ -29,18 +29,43 @@ namespace OCA\OpenRegister\Event;
  */
 final class FlowEmailOrigin {
 	/**
+	 * The flow the sending run belongs to.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $flowId;
+
+	/**
+	 * The run that sent the email.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $runId;
+
+	/**
+	 * The step that sent the email: the node id when known, otherwise the node type.
+	 *
+	 * @var string
+	 */
+	public readonly string $stepName;
+
+	/**
+	 * The user the run acted as, the sender of record.
+	 *
+	 * @var string
+	 */
+	public readonly string $actingUser;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string|null $flowId The flow the sending run belongs to.
-	 * @param string|null $runId The run that sent the email.
-	 * @param string $stepName The step that sent the email: the node id when known, otherwise the node type.
-	 * @param string $actingUser The user the run acted as, the sender of record.
+	 * @param FlowEmailRunRef $run    The flow and run that sent the email.
+	 * @param FlowEmailSender $sender The step that sent it and the user the run acted as.
 	 */
-	public function __construct(
-		public readonly ?string $flowId,
-		public readonly ?string $runId,
-		public readonly string $stepName,
-		public readonly string $actingUser,
-	) {
+	public function __construct(FlowEmailRunRef $run, FlowEmailSender $sender) {
+		$this->flowId     = $run->flowId;
+		$this->runId      = $run->runId;
+		$this->stepName   = $sender->stepName;
+		$this->actingUser = $sender->actingUser;
 	}//end __construct()
 }//end class

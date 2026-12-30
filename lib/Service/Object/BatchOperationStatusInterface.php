@@ -82,4 +82,57 @@ interface BatchOperationStatusInterface {
 	 * @spec openspec/specs/reference-existence-validation/spec.md
 	 */
 	public function toArray(): array;
+	/**
+	 * The UUIDs of the rows recorded as created.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getCreated(): array;
+
+	/**
+	 * The UUIDs of the rows recorded as updated.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getUpdated(): array;
+
+	/**
+	 * The UUIDs of the rows recorded as unchanged.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getUnchanged(): array;
+
+	/**
+	 * Number of reference-cache hits during the batch.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getReferenceCacheHits(): int;
+
+	/**
+	 * Number of reference-cache misses during the batch.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getReferenceCacheMisses(): int;
+
+	/**
+	 * Wall-clock duration in seconds, or null while the batch is not completed.
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/specs/reference-existence-validation/spec.md
+	 */
+	public function getDurationSeconds(): ?float;
 }//end interface

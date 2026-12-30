@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Integration;
  * The record a read of {@see ExternalRegisterLookupInterface} asks for: the
  * register, the sourced schema and the key the host object holds.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class ExternalRecordRef {
 	/**
@@ -36,7 +36,7 @@ final class ExternalRecordRef {
 	 * @param string $schema   The sourced schema id or slug.
 	 * @param string $key      The key, as the host object holds it.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		public readonly string $register,

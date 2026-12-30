@@ -41,6 +41,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -50,18 +52,17 @@ use Psr\Log\LoggerInterface;
  * The anonymise response carries `verification` with these keys; a file that
  * is not checked is refused with 409 and this body, and a direct caller gets
  * `ReviewRequiredException` with the same fields.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FileTextController
- * @covers \OCA\OpenRegister\Exception\ReviewRequiredException
- * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ReviewRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
 class RedactionGuaranteeContractTest extends TestCase {
 
 	/**
