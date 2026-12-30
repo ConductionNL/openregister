@@ -2016,3 +2016,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T18:17:42Z cc-2 run-end 45m reason:other: priority promotion 22340 worked, rest of ladder not reached in the time stories:ConductionNL/openregister#22340
 2026-12-30T18:24:23Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:30:49Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:10:33Z cc-8 end reviews: openregister#22498 approve, #22497 fixed, shillinq#5161 approve, #5160 fixed, #5162 fixed, launchpad#5311 fixed (applyToDashboard test), humaniq#2182 fixed, #2181 fixed (LeaveRequestUsesTest), integriq#5979/#5978/#5031 approve, learniq#4395 approve, pipelinq#6692 approve, opencatalogi#4200 approve; portaliq#5948 review in progress
+- 2026-12-30T19:10:33Z cc-8 run-end 40m reason:other: 45-minute run used on reviews stories:none
