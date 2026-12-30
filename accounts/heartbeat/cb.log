@@ -1344,3 +1344,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T04:59:07Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:05:38Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:27:51Z cb-5 end ConductionNL/openregister#20247 approved; shillinq#4373 findings posted, claim released
+- 2026-12-30T05:27:51Z cb-5 run-end 28m reason:other: review claims mostly lost to sibling workers, one review post refused by auto mode, no buildable story in time stories:ConductionNL/shillinq#4373
