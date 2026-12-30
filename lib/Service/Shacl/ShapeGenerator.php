@@ -105,7 +105,7 @@ class ShapeGenerator {
 	 */
 	private function relationClasses(Schema $schema, Register $register): array {
 		$classes = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$ref = self::refOf(property: $property);
 			if (is_string($name) === false || $ref === null) {
 				continue;

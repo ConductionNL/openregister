@@ -107,7 +107,7 @@ final class ShapeGraphBuilder {
 
 		$this->addPropertyShapes(
 			shape: $shape,
-			properties: ($schema->getProperties() ?? []),
+			properties: $schema->getProperties(),
 			scope: new ShapePropertyScope(required: $schema->getRequired(), context: $context, relationClasses: $relationClasses)
 		);
 
