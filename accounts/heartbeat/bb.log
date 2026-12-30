@@ -2743,3 +2743,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T21:12:32Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T21:27:33Z bb-5 end ConductionNL/larpinq#1453 slice EffectApplier PR larpinq#1700; learniq#3997 waits on nextcloud-vue#3713 (approved)
 - 2026-12-30T21:27:33Z bb-5 run-end 33m reason:other: review queue held by siblings, other stories need CI image runs; one coverage slice done stories:ConductionNL/larpinq#1453
+- 2026-12-30T21:20:46Z bb-6 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
