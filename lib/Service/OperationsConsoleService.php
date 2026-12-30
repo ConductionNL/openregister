@@ -95,13 +95,14 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	/**
 	 * The dispatch statuses that record a choice, not a failure.
 	 *
-	 * A recipient who opted out, a notice folded into an earlier one and a notice held for
-	 * the digest all did what was asked of them, so none of them wants a look. Any other
+	 * A recipient who opted out, a notice folded into an earlier one, a notice held for the
+	 * digest and a notice held for the recipient's quiet hours all did what was asked of
+	 * them, so none of them wants a look. Any other
 	 * status is still counted, so a reason invented later is not hidden.
 	 *
 	 * @var list<string>
 	 */
-	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest'];
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest', 'queued-quiet-hours'];
 
 	/**
 	 * The job-list page the console reads.

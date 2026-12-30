@@ -237,18 +237,18 @@ final class OperationsConsoleServiceTest extends TestCase {
 		$this->assertSame(2, $pane['templateGaps']);
 	}
 
-	public function testOptedOutAndFoldedNoticesAreNotAnAlarm(): void {
+	public function testOptedOutFoldedAndQuietHoursNoticesAreNotAnAlarm(): void {
 		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
 		$this->statistics->method('queuedCount')->willReturn(0);
 		$this->statistics->method('countByStatus')->willReturn(
-			['dispatched' => 4, 'preference-off' => 1580, 'coalesced' => 3, 'queued-digest' => 2, 'rate-limited' => 1]
+			['dispatched' => 4, 'preference-off' => 1580, 'coalesced' => 3, 'queued-digest' => 2, 'queued-quiet-hours' => 6, 'rate-limited' => 1]
 		);
 		$this->templates = $this->createMock(NotificationTemplatesInterface::class);
 		$this->templates->method('gaps')->willReturn([]);
 
 		$pane = $this->pane($this->service()->panes(), 'notifications');
 
-		$this->assertSame(1590, $pane['total']);
+		$this->assertSame(1596, $pane['total']);
 		$this->assertSame(1, $pane['attention'], 'Only the rate-limited notice needs a look.');
 	}
 
