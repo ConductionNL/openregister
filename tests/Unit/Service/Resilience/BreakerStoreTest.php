@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IMemcache;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -40,7 +41,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(BreakerStore::class)]
 #[CoversClass(BreakerReporting::class)]
 #[CoversClass(CircuitBreaker::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
 final class BreakerStoreTest extends TestCase {
 
 	/**

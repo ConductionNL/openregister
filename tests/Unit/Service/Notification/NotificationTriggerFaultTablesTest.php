@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The fault tables NotificationTriggerValidator reads from notification-trigger-faults.json.
+ * The `trigger` and `triggerAppEvent` tables NotificationTriggerValidator reads through NotificationFaults from notification-faults.json.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,9 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
  * @spec exclude refactor: the tables moved out of NotificationTriggerValidator unchanged, no capability of their own
@@ -33,16 +31,17 @@ use ReflectionMethod;
 class NotificationTriggerFaultTablesTest extends TestCase {
 
 	/**
-	 * Read one table through the validator's own reader.
+	 * Read one of the validator's tables from the shared fault file it reads through NotificationFaults.
 	 *
-	 * @param string $name The table.
+	 * @param string $name The table: `faults` (the `trigger` table) or `appEventFaults` (the `triggerAppEvent` table).
 	 *
 	 * @return array<string, array{0: string, 1: string}> The table.
 	 */
 	private static function table(string $name): array {
-		$reader = new ReflectionMethod(NotificationTriggerValidator::class, 'faultTable');
+		$file   = dirname(__DIR__, 4).'/lib/Notifications/Service/Notification/notification-faults.json';
+		$tables = json_decode((string) file_get_contents($file), true, 4, JSON_THROW_ON_ERROR);
 
-		return $reader->invoke(null, $name);
+		return $tables[['faults' => 'trigger', 'appEventFaults' => 'triggerAppEvent'][$name]];
 	}
 
 	public function testTheFileHoldsTheTwoTablesWithEveryFaultTheValidatorRaises(): void {

@@ -8,7 +8,7 @@
  *
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 
 declare(strict_types=1);

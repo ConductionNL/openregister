@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\TenantUsageMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden period lookup of TenantUsageMapper.
- *
- * @covers \OCA\OpenRegister\Db\TenantUsageMapper
- * @uses \OCA\OpenRegister\Db\TenantUsage
  */
+#[CoversClass(\OCA\OpenRegister\Db\TenantUsageMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage::class)]
 final class TenantUsageMapperPeriodLookupGoldenTest extends TestCase {
 	use RecordsQueries;
 

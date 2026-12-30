@@ -121,6 +121,8 @@ final class ShapeGraph {
 	 * @param array<int, array<string, mixed>> $slices The `shapes` entries.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public static function fingerprintOf(array $slices): string {
 		$hashes = array_map(static fn (array $slice): string => hash('sha256', (string)($slice['body'] ?? '')), array_values($slices));

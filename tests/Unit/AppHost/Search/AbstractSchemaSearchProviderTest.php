@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * Minimal concrete subclass — the only configuration surface a consuming
  * app has: two slug methods, nothing else.
  */
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
 final class TestLeadSearchProvider extends AbstractSchemaSearchProvider {
 	public function getRegisterSlug(): string {
 		return 'pipelinq';

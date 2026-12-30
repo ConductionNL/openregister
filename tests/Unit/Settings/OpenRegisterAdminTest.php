@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for OpenRegisterAdmin settings.
  */
 #[CoversClass(OpenRegisterAdmin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Settings\PushStatusSources::class)]
 class OpenRegisterAdminTest extends TestCase {
 
 	private OpenRegisterAdmin $admin;

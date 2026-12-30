@@ -83,18 +83,18 @@ final class PermissionMatrixDecider {
 	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
 	 */
 	private function ruleDecision(array $rules, array $ask): array {
-		$grant = $this->firstFor(rules: $rules['grants'], principals: $ask['principals'], verb: $ask['verb']);
-		$deny = $this->firstFor(rules: $rules['denied'], principals: $ask['principals'], verb: $ask['verb']);
+		$grant = $this->firstFor(rules: $rules['grants'], ask: $ask);
+		$deny = $this->firstFor(rules: $rules['denied'], ask: $ask);
 
 		if ($deny === null) {
 			return $this->grantDecision(grant: $grant);
 		}
 
 		if (($rules['enforcing'] ?? false) === true) {
-			return $this->decision(granted: false, rule: self::RULE_DENY, from: $deny);
+			return $this->sourced(decision: $this->decision(granted: false, rule: self::RULE_DENY), from: $deny);
 		}
 
-		return $this->decision(granted: ($grant !== null), rule: self::RULE_DENY_STAGED, from: $deny);
+		return $this->sourced(decision: $this->decision(granted: ($grant !== null), rule: self::RULE_DENY_STAGED), from: $deny);
 	}//end ruleDecision()
 
 	/**
@@ -109,7 +109,7 @@ final class PermissionMatrixDecider {
 			return $this->decision(granted: false, rule: self::RULE_NONE);
 		}
 
-		return $this->decision(granted: true, rule: $this->grantRule(grant: $grant), from: $grant);
+		return $this->sourced(decision: $this->decision(granted: true, rule: $this->grantRule(grant: $grant)), from: $grant);
 	}//end grantDecision()
 
 	/**
@@ -132,17 +132,16 @@ final class PermissionMatrixDecider {
 	}//end grantRule()
 
 	/**
-	 * The first rule on this verb that names one of the principals.
+	 * The first rule on the asked verb that names one of the subject's principals.
 	 *
-	 * @param array<int, array<string, mixed>> $rules      The rules.
-	 * @param array<int, string>               $principals The subject's principal names.
-	 * @param string                           $verb       The verb.
+	 * @param array<int, array<string, mixed>>                     $rules The rules.
+	 * @param array{principals: array<int, string>, verb: string} $ask   The subject's principal names and the verb.
 	 *
 	 * @return array<string, mixed>|null The rule, or null.
 	 */
-	private function firstFor(array $rules, array $principals, string $verb): ?array {
+	private function firstFor(array $rules, array $ask): ?array {
 		foreach ($rules as $rule) {
-			if (($rule['action'] ?? null) === $verb && in_array($rule['principal'] ?? null, $principals, true) === true) {
+			if (($rule['action'] ?? null) === $ask['verb'] && in_array($rule['principal'] ?? null, $ask['principals'], true) === true) {
 				return $rule;
 			}
 		}
@@ -151,21 +150,36 @@ final class PermissionMatrixDecider {
 	}//end firstFor()
 
 	/**
-	 * A decision, with the level, role and condition of the rule behind it.
+	 * A decision no rule wrote: the verdict and its label, with an empty level and role.
 	 *
-	 * @param bool                      $granted Whether the verb is held.
-	 * @param string                    $rule    The rule label.
-	 * @param array<string, mixed>|null $from    The rule as resolved, or null for a decision no rule wrote.
+	 * @param bool   $granted Whether the verb is held.
+	 * @param string $rule    The rule label.
 	 *
 	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
 	 */
-	private function decision(bool $granted, string $rule, ?array $from = null): array {
+	private function decision(bool $granted, string $rule): array {
 		return [
 			'granted' => $granted,
 			'rule' => $rule,
-			'level' => (string)($from['level'] ?? ''),
-			'role' => (string)($from['role'] ?? ''),
-			'conditional' => (($from['conditional'] ?? false) === true),
+			'level' => '',
+			'role' => '',
+			'conditional' => false,
 		];
 	}//end decision()
+
+	/**
+	 * A decision with the level, role and condition of the rule behind it.
+	 *
+	 * @param array{granted: bool, rule: string, level: string, role: string, conditional: bool} $decision The verdict and its label.
+	 * @param array<string, mixed>                                                              $from     The rule as resolved.
+	 *
+	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
+	 */
+	private function sourced(array $decision, array $from): array {
+		$decision['level']       = (string)($from['level'] ?? '');
+		$decision['role']        = (string)($from['role'] ?? '');
+		$decision['conditional'] = (($from['conditional'] ?? false) === true);
+
+		return $decision;
+	}//end sourced()
 }//end class

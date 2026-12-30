@@ -22,18 +22,19 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\SmsMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\SmsSender;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A notification SMS goes out through the dispatch leaf; a missing number is a logged skip.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\SmsSender
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\SmsMessage
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsMessage::class)]
 final class SmsSenderTest extends TestCase {
 
 	/** @var MessageDispatcherInterface&MockObject */

@@ -34,18 +34,18 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore
- * @uses \OCA\OpenRegister\Db\ConfigurationValue
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationWrite
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
 final class ShippedBaselineStoreRecordTest extends TestCase {
 
 	/**

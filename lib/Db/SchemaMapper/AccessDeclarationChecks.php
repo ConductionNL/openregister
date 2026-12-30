@@ -65,7 +65,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When a property audits a reveal it cannot restrict.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function checkRevealAudit(Schema $schema): void {
 		$offenders = array_filter($schema->getProperties(), fn (mixed $config): bool => $this->auditsWithoutRead(config: $config));
@@ -188,7 +188,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration names no usable property.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function checkOrganisation(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: OrganisationAnnotation::ANNOTATION);

@@ -136,6 +136,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\TriggerFlowNodes::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\WaitAndBranchFlowNodes::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\WaitFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes::class)]
 class FlowNodeRegistrationListenerTest extends TestCase {
 
 	/**

@@ -25,12 +25,11 @@ use OCA\OpenRegister\Service\Object\MoveFitVerdicts;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MoveFitVerdicts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MoveFitVerdicts::class)]
 class MoveFitVerdictsTest extends TestCase {
 
 	/**

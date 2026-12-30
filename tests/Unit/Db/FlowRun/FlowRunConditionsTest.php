@@ -20,13 +20,15 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunConditions
- *
  * @spec openspec/specs/flow-runs/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
 class FlowRunConditionsTest extends TestCase {
 
 	public function testAnUnscopedViewerAddsNoCondition(): void {
@@ -82,5 +84,28 @@ class FlowRunConditionsTest extends TestCase {
 		$qb->method('executeQuery')->willReturn($result);
 
 		$this->assertSame(42, (new FlowRunConditions())->fetchTotal($qb));
+	}
+
+	public function testCreatedBeforeComparesTheCreationMomentAsADateTime(): void {
+		$before = new \DateTime('2026-01-01 00:00:00');
+		$expr   = $this->createMock(IExpressionBuilder::class);
+		$expr->expects($this->once())->method('lt')->with('created', ':p')->willReturn('lt(created)');
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->expects($this->once())->method('createNamedParameter')
+			->with($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)->willReturn(':p');
+
+		$this->assertSame('lt(created)', (new FlowRunConditions())->createdBefore($qb, $before));
+	}
+
+	public function testHasIdInBindsTheIdsAsAnIntegerList(): void {
+		$expr = $this->createMock(IExpressionBuilder::class);
+		$expr->expects($this->once())->method('in')->with('id', ':p')->willReturn('in(id)');
+		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('expr')->willReturn($expr);
+		$qb->expects($this->once())->method('createNamedParameter')
+			->with([3, 5], IQueryBuilder::PARAM_INT_ARRAY)->willReturn(':p');
+
+		$this->assertSame('in(id)', (new FlowRunConditions())->hasIdIn($qb, [3, 5]));
 	}
 }

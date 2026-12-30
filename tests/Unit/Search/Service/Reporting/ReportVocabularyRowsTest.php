@@ -51,6 +51,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReportSectionQuery::class)]
 #[UsesClass(ReportSectionSource::class)]
 #[UsesClass(CodedPropertyDeclaration::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupShaping::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras::class)]
 final class ReportVocabularyRowsTest extends TestCase {
 
 	/** @var list<DeclarationLookup> */

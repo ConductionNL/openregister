@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 /**
  * Says whether the admin path holds a set, so the shell never starts a second run of it.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
  */
 final class ExampleSetAdminBusy {
 	/**
@@ -42,7 +42,7 @@ final class ExampleSetAdminBusy {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
 	 */
 	public static function message(?ExampleSetAdminServiceInterface $admin, string $set): ?string {
 		$run = $admin?->activeRun(set: $set);

@@ -1,4 +1,4 @@
-/**
+/*!
  * The Source panel of an imported schema: hidden without a provider, the
  * provenance rows and badge, "Check for updates" and "Relink".
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import SchemaSourceCard from './SchemaSourceCard.vue'

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,8 +13,9 @@
  *  - a bare name meant a user AND a group at once, so nobody could say who a
  *    stored flow was actually asking.
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
+
 import { expect, test } from '@playwright/test'
 
 const API = '/index.php/apps/openregister/api'

@@ -90,6 +90,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
 class ObjectsControllerSaveTargetTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -102,6 +104,13 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 	 * @var array<int, mixed>
 	 */
 	private array $saveTargets = [];
+
+	/**
+	 * The already-read row each save was handed.
+	 *
+	 * @var array<int, ObjectEntity|null>
+	 */
+	private array $saveRows = [];
 
 	/**
 	 * Object B: the one the caller may read, with numeric id 1 and slug "the-slug".
@@ -133,6 +142,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
 				$args = [$object, $options->extend, $options->target->register, $options->target->schema, $options->uuid, $_rbac, $_multitenancy, $options->policy->silent, $options->policy->validation, $options->uploadedFiles, $options->actor->currentUser, $options->policy->failIfExists, $options->actor->unowned, $options->policy->dedupOverride, $options->actor->owner];
 				$this->saveTargets[] = ($args['uuid'] ?? $args[4] ?? null);
+				$this->saveRows[] = $options->row;
 				return $this->visible;
 			}
 		);
@@ -211,5 +221,19 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 
 		$this->assertSame(200, $result->getStatus());
 		$this->assertSame(['uuid-b'], $this->saveTargets);
+	}
+
+	/**
+	 * A PUT hands the row the caller read to the save, so the save does not read it again.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 *
+	 * @return void
+	 */
+	public function testPutHandsTheRowItReadToTheSave(): void {
+		$result = $this->controller()->update('1', '2', 'uuid-b', $this->objectService);
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(expected: [$this->visible], actual: $this->saveRows);
 	}
 }

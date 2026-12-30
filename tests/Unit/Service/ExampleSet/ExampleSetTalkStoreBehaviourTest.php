@@ -33,19 +33,19 @@ use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom
- * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\HeldTalkCall::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetTalkStoreBehaviourTest extends TestCase {
 
 	/**

@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\UuidReference;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The UUID found in plain and structured relation values.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\UuidReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\UuidReference::class)]
 class UuidReferenceTest extends TestCase {
 
 	/**

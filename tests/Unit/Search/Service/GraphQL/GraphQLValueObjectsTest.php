@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter::class)]
 class GraphQLValueObjectsTest extends TestCase {
 
 	public function testARequestDefaultsToNoVariablesAndNoOperationName(): void {

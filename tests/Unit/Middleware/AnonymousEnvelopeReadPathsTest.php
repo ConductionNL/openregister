@@ -385,7 +385,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 		$permissionHandler = $this->createMock(PermissionHandler::class);
 		$permissionHandler->method('hasPermission')->willReturn(true);
 
-		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$rbac->method('filterReadableProperties')->willReturnCallback(
 			function (Schema $schema, array $object): array {
 				$this->ruleSaw = $object;

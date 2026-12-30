@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -51,17 +53,16 @@ if (class_exists('OCA\\Bookmarks\\QueryParameters') === false) {
  * method of BookmarkLinkService, compared with
  * tests/Unit/Service/fixtures/bookmark-link-service-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\BookmarkLinkService
- * @uses   \OCA\OpenRegister\Service\BookmarkPeerMappers
- * @uses   \OCA\OpenRegister\Service\BookmarkRows
- * @uses   \OCA\OpenRegister\Db\BookmarkLink
- * @uses   \OCA\OpenRegister\Service\BookmarkDraft
- * @uses   \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\BookmarkSearch
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\BookmarkLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkPeerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BookmarkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BookmarkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class BookmarkLinkServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/bookmark-link-service-golden.json';

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ConversationCreatedEvent;
 use OCA\OpenRegister\Event\ConversationDeletedEvent;
 use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
@@ -434,6 +435,39 @@ class WebhookEventListenerTest extends TestCase {
 			);
 
 		$this->listener->handle($event);
+	}
+
+	// --- ObjectCreatedInGeoFenceEvent ---
+
+	/**
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 */
+	public function testObjectCreatedInGeoFenceEventDeliversTheObjectAndTheGeoFence(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('report-1');
+		$object->setSchema('reports');
+		$object->setObject(['title' => 'Broken streetlight']);
+		$event = new ObjectCreatedInGeoFenceEvent($object, ['name' => 'district-north', 'boundaryId' => 'district-north-boundary']);
+
+		$captured = null;
+		$this->webhookService->expects($this->once())
+			->method('dispatchEvent')
+			->with(
+				ObjectCreatedInGeoFenceEvent::class,
+				$this->callback(function (array $payload) use (&$captured) {
+					$captured = $payload;
+					return true;
+				})
+			);
+
+		$this->listener->handle($event);
+
+		$this->assertSame('object', $captured['objectType']);
+		$this->assertSame('createdInGeoFence', $captured['action']);
+		$this->assertSame('report-1', $captured['objectUuid']);
+		$this->assertSame('reports', $captured['schema']);
+		$this->assertSame(['name' => 'district-north', 'boundaryId' => 'district-north-boundary'], $captured['geoFence']);
+		$this->assertSame($object->jsonSerialize(), $captured['object']);
 	}
 
 	// --- RegisterCreatedEvent ---

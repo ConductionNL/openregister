@@ -43,46 +43,46 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLogMapper
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @covers \OCA\OpenRegister\Db\BulkJobMapper
- * @covers \OCA\OpenRegister\Db\BulkJobMemberMapper
- * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
- * @covers \OCA\OpenRegister\Db\EmailLinkMapper
- * @covers \OCA\OpenRegister\Db\EndpointLogMapper
- * @covers \OCA\OpenRegister\Db\ImportPreviewMapper
- * @covers \OCA\OpenRegister\Db\ImportPreviewRowMapper
- * @covers \OCA\OpenRegister\Db\SchemaChangelogMapper
- * @covers \OCA\OpenRegister\Db\SchemaRunEntryMapper
- * @covers \OCA\OpenRegister\Db\SchemaRunMapper
- * @covers \OCA\OpenRegister\Db\SearchTrailMapper
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses   \OCA\OpenRegister\Db\OutcomeFilter
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SearchTrailCriteria
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailPage
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Search\Db\ViewMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\BulkJobMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\BulkJobMemberMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EmailLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ImportPreviewMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ImportPreviewRowMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaChangelogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaRunEntryMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaRunMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\OutcomeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MapperPagingGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

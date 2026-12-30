@@ -28,20 +28,21 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden queries, stamps and refusals of the processing register mappers.
- *
- * @covers \OCA\OpenRegister\Db\ProcessingPurposeMapper
- * @covers \OCA\OpenRegister\Db\VerwerkingsactiviteitMapper
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\NewRowStamps
- * @uses \OCA\OpenRegister\Db\ProcessingPurpose
- * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingPurposeMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\VerwerkingsactiviteitMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\NewRowStamps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	use RecordsQueries;
 

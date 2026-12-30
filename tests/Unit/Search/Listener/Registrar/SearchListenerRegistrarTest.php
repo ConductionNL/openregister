@@ -17,6 +17,7 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
@@ -65,6 +66,21 @@ final class SearchListenerRegistrarTest extends TestCase {
 			$context->listeners
 		);
 	}//end testTheThresholdsSlotRegistersItsLines()
+
+	/**
+	 * The geo-fences slot registers the geo-fence listener on create only.
+	 *
+	 * @return void
+	 */
+	public function testTheGeoFencesSlotRegistersItsLine(): void {
+		$context = new RecordingRegistrationContext();
+		SearchListenerRegistrar::geoFences(context: $context);
+
+		$this->assertSame(
+			[['event' => ObjectCreatedEvent::class, 'listener' => GeoFenceCreateListener::class]],
+			$context->listeners
+		);
+	}//end testTheGeoFencesSlotRegistersItsLine()
 
 	/**
 	 * The declaration-checks slot registers Search's schema-save checks, once.

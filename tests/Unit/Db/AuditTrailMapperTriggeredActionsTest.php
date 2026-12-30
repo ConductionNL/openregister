@@ -29,20 +29,20 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Only the rows the trigger wrote, only the asked actions, never purged ones, oldest first, capped.
- *
- * @coversDefaultClass \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
 class AuditTrailMapperTriggeredActionsTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
 
@@ -114,8 +114,6 @@ class AuditTrailMapperTriggeredActionsTest extends TestCase {
 	}//end objects()
 
 	/**
-	 * @covers ::findTriggeredActions
-	 *
 	 * @return void
 	 */
 	public function testOnlyTheTriggersAskedActionsAreReadOldestFirst(): void {
@@ -133,8 +131,6 @@ class AuditTrailMapperTriggeredActionsTest extends TestCase {
 	}//end testOnlyTheTriggersAskedActionsAreReadOldestFirst()
 
 	/**
-	 * @covers ::findTriggeredActions
-	 *
 	 * @return void
 	 */
 	public function testTheCapLimitsTheRowsAndNoActionsMeansEveryAction(): void {

@@ -905,7 +905,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function testAPageAsksTheRegistryStateOfItsRowsOnce(): void {
 		$this->givenSchema();
@@ -930,7 +930,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function testAPageRegistryAskLeavesOutARowWithoutAUuid(): void {
 		$this->givenSchema();
@@ -953,7 +953,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function testARegistryStatePagePrimeOnlyWhenItCan(): void {
 		$this->givenSchema();
@@ -1107,7 +1107,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testAMissingSchemaIsLookedUpAFixedNumberOfTimes(): void {
 		$this->schemaMapper->expects($this->once())

@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
 final class ExpiredObjectSweepJobTest extends TestCase {
 
 	/**

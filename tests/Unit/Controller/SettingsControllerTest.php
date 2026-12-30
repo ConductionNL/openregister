@@ -368,7 +368,7 @@ class SettingsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testUpdateSearchBackendRefusesUnavailableFolding(): void {
 		$this->request->method('getParam')->with('accentInsensitive')->willReturn(true);
@@ -389,7 +389,7 @@ class SettingsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testUpdateSearchBackendStoresTheChoice(): void {
 		$this->request->method('getParam')->with('accentInsensitive')->willReturn('false');
