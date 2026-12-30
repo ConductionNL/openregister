@@ -2525,3 +2525,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T12:04:18Z bb-7 end ConductionNL/.github#1335 proto/base and seven prototype branches merged into proto/integration (fork c11db9f8), #161 back on proto/base
 - 2026-12-30T12:04:18Z bb-7 run-end 38m reason:other: story slice done, next step waits on #161 CI stories:ConductionNL/.github#1335
 2026-12-30T12:05:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:11:31Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
