@@ -46,6 +46,7 @@ app-local aggregation service that loops objects (ADR-031 anti-pattern).
 #### Scenario: Aggregations respect RBAC and tenant scope
 - **WHEN** two tenants hold cases under the same schema
 - **THEN** the counts returned to a caller MUST reflect only the cases that caller is authorised to read
+- @e2e exclude covered by AggregationRunnerReadPermissionTest::testAConditionalReaderIsCountedOverItsOwnRowsOnly and ::testTheOrganisationBoundaryFollowsTheListDecision (phpunit); the counts are an aggregate API read with no screen of its own
 
 ### Requirement: Advance-reminder, escalation, and breach notifications
 OpenRegister SHALL declare advance-reminder, escalation, and breach-detection notifications for
