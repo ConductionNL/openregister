@@ -807,9 +807,26 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:50:18Z ag-5 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:05:32Z ag-5 end ConductionNL/portaliq#5242 rendered the page, findings posted, claim kept
+- 2026-12-30T08:05:32Z ag-5 run-end 40m reason:budget-of-session stories:portaliq#5242,pipelinq#5643
 - 2026-12-30T07:54:04Z ag-1 end ConductionNL/openregister#22055 closed: already fixed by #22141; reviewed launchpad#5269, learniq#4302, integriq#5945, openregister#22147, portaliq#5944, integriq#5033, filinq#3441 (CHANGES), openregister#16211, keepiq#2955
 - 2026-12-30T07:54:04Z ag-1 run-end 38m reason:other: review queue empty after sibling claims, remaining stories need a rendered stack or are held by siblings stories:ConductionNL/openregister#22055
 - 2026-12-30T07:57:33Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:54:31Z ag-6 end ConductionNL/.github#1361 openregister#22202 opened (ten collections use admin app password); openregister#22131 accepted
 - 2026-12-30T08:54:31Z ag-6 run-end 58m reason:story-done-next-taken stories:ConductionNL/.github#1361
+2026-12-30T08:05:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:48:23Z ag-7 end ConductionNL/openregister#21506 four phpmd slices into feature/refactoring: #22165 #22168 #22171 #22189
+- 2026-12-30T08:48:23Z ag-7 run-end 48m reason:other: 45-minute run used stories:ConductionNL/openregister#21506
+- 2026-12-30T08:12:38Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:49:59Z ag-8 end ConductionNL/planninq#1922 PR #2033 reserves a project copy's task keys in one counter write; openregister#21506 slices #22174 #22177 #22187; reviews keepiq#2955 portaliq#4497
+- 2026-12-30T08:49:59Z ag-8 run-end 38m reason:other: 45 minutes used stories:ConductionNL/planninq#1922,ConductionNL/openregister#21506
+2026-12-30T08:20:01Z ag-4 end ConductionNL/integriq#5385 merged main into the note-outbound branch (f1feb7a0), no-echo scenario still to write; coverage PRs openregister#22159 and versioniq#1552-1557; reviews integriq#5031, keepiq#2955
+- 2026-12-30T08:22:01Z ag-4 run-end 38m reason:other: review queue empty after two reviews, rest spent on 1 story branch and 9 coverage PRs stories:ConductionNL/integriq#5385,ConductionNL/versioniq#1207,ConductionNL/openregister#17037
+2026-12-30T08:37:53Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:43:46Z ag-4 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:49:42Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:49:35Z ag-4 run-end 15m reason:other: opencatalogi#4123 partly built, tool refusals on push, claim kept stories:ConductionNL/opencatalogi#4123
+- 2026-12-30T08:51:59Z ag-8 run-end 40m reason:other: correction of the line above, which gave the wrong reason; 45 minutes used, ApplicationRegisterImport slice locked and planned on the story stories:ConductionNL/planninq#1922,ConductionNL/openregister#21506
