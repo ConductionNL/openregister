@@ -27,20 +27,20 @@ use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Db\TaskSequenceMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TaskSequenceMapper
- * @covers \OCA\OpenRegister\Db\SchemaChangelogMapper
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Db\SchemaChangelog
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\TaskSequenceMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaChangelogMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class TaskSequenceAndSchemaChangelogMappersMigratedTest extends TestCase {
 
 	private TaskSequenceMapper $sequences;

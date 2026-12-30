@@ -208,4 +208,39 @@ final class ReportGroupRankingTest extends TestCase {
 			'other on an average' => [['metric' => 'avg', 'other' => 'Overig'], 'other'],
 		];
 	}//end invalidSections()
+
+	/**
+	 * A pivot or metric-list section has no single figure per group, so an ordering option on it is refused, naming the option.
+	 */
+	#[DataProvider('unrankedSections')]
+	public function testAPivotOrMetricListSectionRefusesAnOrderingOption(array $section, string $option, string $kind): void {
+		try {
+			(new ReportGroupRanking())->assertSection(section: $section, index: 2);
+			$this->fail('An ordering option on a '.$kind.' was accepted');
+		} catch (InvalidArgumentException $exception) {
+			$this->assertStringContainsString('Section 2: `'.$option.'`', $exception->getMessage());
+			$this->assertStringContainsString($kind, $exception->getMessage());
+		}
+	}//end testAPivotOrMetricListSectionRefusesAnOrderingOption()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string, 2: string}>
+	 */
+	public static function unrankedSections(): array {
+		return [
+			'pivot limit' => [['groupBy' => 'a', 'columnBy' => 'b', 'limit' => 2], 'limit', '`columnBy`'],
+			'pivot orderBy' => [['groupBy' => 'a', 'columnBy' => 'b', 'orderBy' => 'key'], 'orderBy', '`columnBy`'],
+			'pivot other' => [['groupBy' => 'a', 'columnBy' => 'b', 'other' => 'Rest'], 'other', '`columnBy`'],
+			'metric list direction' => [['groupBy' => 'a', 'metrics' => [['metric' => 'count']], 'direction' => 'asc'], 'direction', '`metrics`'],
+			'metric list limit' => [['groupBy' => 'a', 'metrics' => [['metric' => 'count']], 'limit' => 3], 'limit', '`metrics`'],
+		];
+	}//end unrankedSections()
+
+	public function testAPivotWithoutOrderingOptionsOrWithOtherFalsePasses(): void {
+		$ranking = new ReportGroupRanking();
+		$ranking->assertSection(section: ['groupBy' => 'a', 'columnBy' => 'b'], index: 0);
+		$ranking->assertSection(section: ['groupBy' => 'a', 'columnBy' => 'b', 'other' => false], index: 0);
+		$ranking->assertSection(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count']]], index: 0);
+		$this->addToAssertionCount(3);
+	}//end testAPivotWithoutOrderingOptionsOrWithOtherFalsePasses()
 }//end class

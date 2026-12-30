@@ -13,13 +13,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NoteAddedTriggerValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteAddedTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
 class NotificationNoteAddedTriggerValidatorTest extends TestCase {
 
 	private function errors(mixed $trigger): array {

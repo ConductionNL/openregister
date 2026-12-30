@@ -38,7 +38,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Outbound;
 
-use OCA\OpenRegister\Support\AppConfigValue;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use Throwable;

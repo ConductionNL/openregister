@@ -116,7 +116,7 @@ class ChunkMapperKeywordSearchTest extends TestCase {
 	/**
 	 * An object's chunk names its owner by uuid as well as by id; a file's chunk names none.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 *
 	 * @return void
 	 */

@@ -19,14 +19,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MigrationPack;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MigrationPack
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJsonTrait
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\MigrationPack::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class MigrationPackDefinitionTest extends TestCase {
 
 	/**

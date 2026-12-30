@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Files\Db\EntityMention;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * EntityMention.
- *
- * @covers \OCA\OpenRegister\Files\Db\EntityMention
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\EntityMention::class)]
 class EntityMentionTest extends TestCase {
 
 	public function testAMentionIsReadFromAMatch(): void {

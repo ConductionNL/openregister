@@ -70,6 +70,15 @@ class GrantCeilingCoverageTest extends TestCase {
 	];
 
 	/**
+	 * Objects a write builds and hands the request to, as the construction it makes => [class, method it calls].
+	 * The walk continues into that method, so the ceiling must still be reached there.
+	 */
+	private const CEILING_HANDOFFS = [
+		'new PersonalTokenGrantUpdateRun(' => ['OCA\\OpenRegister\\Controller\\Support\\PersonalTokenGrantUpdateRun', 'answer'],
+		'new PersonalTokenGrantRefusals(' => ['OCA\\OpenRegister\\Controller\\Support\\PersonalTokenGrantRefusals', 'forGrant'],
+	];
+
+	/**
 	 * Write routes that match the name filter but grant no register or schema right, each with why.
 	 */
 	private const NOT_A_RIGHTS_GRANT = [
@@ -147,6 +156,28 @@ class GrantCeilingCoverageTest extends TestCase {
 	}//end testEveryGrantWriteCallsTheCeiling()
 
 	/**
+	 * A write that hands its work to a helper it builds still proves its ceiling through that helper.
+	 *
+	 * @return void
+	 */
+	public function testADelegatedWriteThatKeepsTheCeilingPasses(): void {
+		$this->assertTrue(
+			condition: $this->reachesTheCeiling(class: Fixtures\CeilingKeepingAction::class, method: 'update', seen: [])
+		);
+	}//end testADelegatedWriteThatKeepsTheCeilingPasses()
+
+	/**
+	 * A write whose helper no longer asks the ceiling is still caught.
+	 *
+	 * @return void
+	 */
+	public function testADelegatedWriteThatDropsTheCeilingFails(): void {
+		$this->assertFalse(
+			condition: $this->reachesTheCeiling(class: Fixtures\CeilingDroppingAction::class, method: 'update', seen: [])
+		);
+	}//end testADelegatedWriteThatDropsTheCeilingFails()
+
+	/**
 	 * Whether a method, or a method of the same class it calls through $this, calls the ceiling.
 	 *
 	 * @param string             $class  The class.
@@ -156,11 +187,12 @@ class GrantCeilingCoverageTest extends TestCase {
 	 * @return bool True when `->assertWithin(` is reached.
 	 */
 	private function reachesTheCeiling(string $class, string $method, array $seen): bool {
-		if (isset($seen[$method]) === true || method_exists($class, $method) === false) {
+		$key = $class.'::'.$method;
+		if (isset($seen[$key]) === true || method_exists($class, $method) === false) {
 			return false;
 		}
 
-		$seen[$method] = true;
+		$seen[$key] = true;
 		$body          = $this->body(class: $class, method: $method);
 		if (str_contains($body, '->assertWithin(') === true) {
 			return true;
@@ -180,6 +212,12 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
+		foreach (self::CEILING_HANDOFFS as $construction => [$handoffClass, $handoffMethod]) {
+			if (str_contains($body, $construction) === true && $this->reachesTheCeiling(class: $handoffClass, method: $handoffMethod, seen: []) === true) {
+				return true;
+			}
+		}
+
 		preg_match_all(pattern: '/\$this->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $calls);
 		foreach (array_unique($calls[1]) as $callee) {
 			if ($this->reachesTheCeiling(class: $class, method: $callee, seen: $seen) === true) {
@@ -187,8 +225,77 @@ class GrantCeilingCoverageTest extends TestCase {
 			}
 		}
 
-		return $this->collaboratorReachesTheCeiling(class: $class, body: $body);
+		return $this->collaboratorReachesTheCeiling(class: $class, body: $body)
+			|| $this->delegateReachesTheCeiling(class: $class, body: $body, seen: $seen);
 	}//end reachesTheCeiling()
+
+	/**
+	 * Follow a write that hands its work to a helper it builds itself.
+	 *
+	 * A controller action such as `(new SomeUpdateRun(...))->answer(...)` keeps no
+	 * ceiling call in its own body. For every OpenRegister class the body instantiates, each method
+	 * the body calls by name on some object is followed into that class, when the class has it.
+	 * The ceiling still has to be reached by a real call path, so a write that drops it fails.
+	 *
+	 * @param string              $class The class whose method body is read.
+	 * @param string              $body  That method's source.
+	 * @param array<string, bool> $seen  The class::method pairs already followed.
+	 *
+	 * @return bool True when a delegate reaches the ceiling.
+	 */
+	private function delegateReachesTheCeiling(string $class, string $body, array $seen): bool {
+		preg_match_all(pattern: '/\bnew\s+\\\\?([A-Za-z0-9_\\\\]+)\s*\(/', subject: $body, matches: $built);
+		preg_match_all(pattern: '/->([a-zA-Z0-9_]+)\(/', subject: $body, matches: $called);
+		foreach (array_unique($built[1]) as $name) {
+			$delegate = $this->resolveClass(class: $class, name: $name);
+			if ($delegate === null) {
+				continue;
+			}
+
+			foreach (array_unique($called[1]) as $callee) {
+				if ($this->reachesTheCeiling(class: $delegate, method: $callee, seen: $seen) === true) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end delegateReachesTheCeiling()
+
+	/**
+	 * Resolve a class name as written in a method body to an OpenRegister class.
+	 *
+	 * @param string $class The class whose file the name is written in.
+	 * @param string $name  The name as written after `new`.
+	 *
+	 * @return string|null The fully qualified class, or null when it is not an OpenRegister class.
+	 */
+	private function resolveClass(string $class, string $name): ?string {
+		$name = ltrim($name, '\\');
+		$file = (string) (new \ReflectionClass($class))->getFileName();
+		$uses = [];
+		$source = (string) file_get_contents($file);
+		preg_match_all(pattern: '/^use\s+([A-Za-z0-9_\\\\]+)(?:\s+as\s+([A-Za-z0-9_]+))?;/m', subject: $source, matches: $uses, flags: PREG_SET_ORDER);
+
+		$first     = explode('\\', $name)[0];
+		$qualified = substr($class, 0, (int) strrpos($class, '\\')).'\\'.$name;
+		foreach ($uses as $use) {
+			$alias = substr((string) strrchr('\\'.$use[1], '\\'), 1);
+			if (($use[2] ?? '') !== '') {
+				$alias = $use[2];
+			}
+
+			if ($alias === $first) {
+				$qualified = $use[1].substr($name, strlen($first));
+			}
+		}
+
+		if (str_starts_with($qualified, 'OCA\\OpenRegister\\') === false || class_exists($qualified) === false) {
+			return null;
+		}
+
+		return $qualified;
+	}//end resolveClass()
 
 	/**
 	 * Whether a call on a collaborator the class holds in a typed property

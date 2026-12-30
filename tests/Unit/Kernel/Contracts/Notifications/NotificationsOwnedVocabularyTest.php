@@ -25,11 +25,10 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskState;
 use OCA\OpenRegister\Service\Task\TaskStateRules;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class NotificationsOwnedVocabularyTest extends TestCase {
 	public function testTheTimerUnitsAreUnchanged(): void {
 		$this->assertSame(['hours', 'businessDays', 'calendarDays'], TimerUnits::UNITS);

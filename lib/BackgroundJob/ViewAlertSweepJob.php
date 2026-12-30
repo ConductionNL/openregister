@@ -10,7 +10,7 @@
  * records exist behind a filter they are not entitled to.
  *
  * 🔴 IT FIRES ON THE CROSSING, NOT THE STATE. That decision lives in
- * {@see ViewAlert::decide()} so it is one rule with one test, and so this job
+ * {@see ViewAlertInterface::decide()} so it is one rule with one test, and so this job
  * cannot quietly grow a second version of it.
  *
  * 🔑 BOUNDED AND FAIR. One pass takes at most BATCH views, oldest evaluation
@@ -41,16 +41,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
-use OCA\OpenRegister\Search\Db\View;
+use OCA\OpenRegister\BackgroundJob\Support\ViewAlertCheck;
+use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
+use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepSources;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
-use OCA\OpenRegister\Service\View\ViewAlert;
+use OCA\OpenRegister\Kernel\Contracts\ViewAlertInterface;
+use OCA\OpenRegister\Search\Db\View;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IUser;
 use Throwable;
-use OCA\OpenRegister\BackgroundJob\Support\ViewAlertCheck;
-use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepSources;
-use OCA\OpenRegister\BackgroundJob\Support\ViewAlertSweepPlatform;
 
 /**
  * Evaluates due view alerts, a bounded batch at a time.
@@ -111,17 +111,7 @@ class ViewAlertSweepJob extends TimedJob {
 	#[\Override]
 	protected function run($argument): void {
 		try {
-			$now = new DateTime();
-			$crossed = 0;
-			foreach ($this->sources->views->findWithAlerts(limit: self::BATCH) as $view) {
-				if ($this->evaluate(view: $view, now: $now) === true) {
-					$crossed++;
-				}
-			}
-
-			if ($crossed > 0) {
-				$this->platform->logger->info('[ViewAlertSweepJob] {count} view alerts crossed', ['count' => $crossed]);
-			}
+			$this->sweep();
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				'[ViewAlertSweepJob] The pass failed; the watermark stands: {error}',
@@ -129,6 +119,25 @@ class ViewAlertSweepJob extends TimedJob {
 			);
 		}//end try
 	}//end run()
+
+	/**
+	 * Evaluate one batch of views with alerts and log how many crossed.
+	 *
+	 * @return void
+	 */
+	private function sweep(): void {
+		$now     = new DateTime();
+		$crossed = 0;
+		foreach ($this->sources->views->findWithAlerts(limit: self::BATCH) as $view) {
+			if ($this->evaluate(view: $view, now: $now) === true) {
+				$crossed++;
+			}
+		}
+
+		if ($crossed > 0) {
+			$this->platform->logger->info('[ViewAlertSweepJob] {count} view alerts crossed', ['count' => $crossed]);
+		}
+	}//end sweep()
 
 	/**
 	 * Evaluate one view.
@@ -176,9 +185,9 @@ class ViewAlertSweepJob extends TimedJob {
 	 *
 	 * @param ViewAlertCheck $check The view and the pass clock.
 	 *
-	 * @return ViewAlert|null
+	 * @return ViewAlertInterface|null
 	 */
-	private function dueAlert(ViewAlertCheck $check): ?ViewAlert {
+	private function dueAlert(ViewAlertCheck $check): ?ViewAlertInterface {
 		$alert = $this->parsedAlert(view: $check->view);
 		if ($alert === null) {
 			return null;
@@ -197,11 +206,11 @@ class ViewAlertSweepJob extends TimedJob {
 	 *
 	 * @param View $view The view.
 	 *
-	 * @return ViewAlert|null
+	 * @return ViewAlertInterface|null
 	 */
-	private function parsedAlert(View $view): ?ViewAlert {
+	private function parsedAlert(View $view): ?ViewAlertInterface {
 		try {
-			return ViewAlert::parse(raw: $view->getAlert());
+			return $this->sources->alerts->parse(raw: $view->getAlert());
 		} catch (Throwable $e) {
 			// A declaration that no longer reads is not a reason to stop the
 			// pass, and not a reason to guess at what it meant.
@@ -222,7 +231,7 @@ class ViewAlertSweepJob extends TimedJob {
 	 */
 	private function storeDecision(ViewAlertCheck $check): bool {
 		$view     = $check->view;
-		$state    = (string)(($view->getAlertState() ?? [])['state'] ?? ViewAlert::ARMED);
+		$state    = (string)(($view->getAlertState() ?? [])['state'] ?? ViewAlertInterface::ARMED);
 		$decision = $check->alert->decide(state: $state, count: $check->count);
 
 		$view->setAlertState(

@@ -32,11 +32,10 @@ use OCA\OpenRegister\Service\Credential\OAuth2StateService;
 use OCP\Security\ICredentialsManager;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2StateService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2StateService::class)]
 class OAuth2StateServiceTest extends TestCase {
 	/** @var string Separates the owner from the identifier in a fake vault key. */
 	private const OWNER_SEPARATOR = '|';

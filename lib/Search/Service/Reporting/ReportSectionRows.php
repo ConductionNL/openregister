@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+
 /**
  * Puts every row a section lists in its groups, 0 included, so a report
  * cannot suggest a listed key does not apply because nothing matched it;
@@ -40,6 +42,24 @@ final class ReportSectionRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function withListedRows(array $groups, mixed $rows): array {
+		$byKey  = self::byKey(groups: $groups);
+		$result = [];
+		foreach (self::listedKeys(rows: $rows) as $key) {
+			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => 0]);
+			unset($byKey[$key]);
+		}
+
+		return array_merge($result, array_values($byKey));
+	}//end withListedRows()
+
+	/**
+	 * The groups by their key; a group that is not an array is left out.
+	 *
+	 * @param array<int, mixed> $groups The section's groups.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function byKey(array $groups): array {
 		$byKey = [];
 		foreach ($groups as $group) {
 			if (is_array($group) === true) {
@@ -47,19 +67,23 @@ final class ReportSectionRows {
 			}
 		}
 
-		$listed = [];
-		if (is_array($rows) === true) {
-			$listed = array_values(array_unique(array_map(static fn (mixed $row): string => (string)$row, $rows)));
+		return $byKey;
+	}//end byKey()
+
+	/**
+	 * The listed row keys, as text, each once and in the order listed; none when the rows are not a list.
+	 *
+	 * @param mixed $rows The section's listed rows.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function listedKeys(mixed $rows): array {
+		if (is_array($rows) === false) {
+			return [];
 		}
 
-		$result = [];
-		foreach ($listed as $key) {
-			$result[] = ($byKey[$key] ?? ['key' => $key, 'value' => 0]);
-			unset($byKey[$key]);
-		}
-
-		return array_merge($result, array_values($byKey));
-	}//end withListedRows()
+		return array_values(array_unique(array_map(static fn (mixed $row): string => (string)$row, $rows)));
+	}//end listedKeys()
 
 	/**
 	 * The section's groups as a report shows them: listed rows in place, then ordered and cut as it asks.
@@ -74,6 +98,21 @@ final class ReportSectionRows {
 	public function shaped(array $groups, array $section): array {
 		return $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
 	}//end shaped()
+
+	/**
+	 * Counted groups as a report shows them: shaped as shaped() does, with the rest row summing
+	 * the counts whatever metric the section names.
+	 *
+	 * @param array<int, mixed>    $groups  The counted groups (`key`, `value`).
+	 * @param array<string, mixed> $section The section (`rows`, `orderBy`, `direction`, `limit`, `other`).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function countsShaped(array $groups, array $section): array {
+		return $this->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section);
+	}//end countsShaped()
 
 	/**
 	 * The groups ordered and cut after `limit` as the section asks, the rest in one row.

@@ -1,0 +1,11 @@
+{
+    "change": "report-period-last-hours",
+    "tracking_issue": 21896,
+    "feature_branch": "feature/21896/report-period-last-hours",
+    "tasks": [
+        {"id": 1, "title": "Spec delta in rapportage-bi-export for the last-hours period"},
+        {"id": 2, "title": "last-hours period with hours in the options check and periodFor"},
+        {"id": 3, "title": "Moment-exact date filter for that period, comparison period of the same length"},
+        {"id": 4, "title": "Unit tests"}
+    ]
+}

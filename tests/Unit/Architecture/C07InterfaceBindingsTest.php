@@ -105,11 +105,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const OWN_AREA_JOB_FILES = [
-		AuditTrailMapper::class => [
-			'BackgroundJob/Support/LogCleanUpTrails.php',
-		],
-	];
+	private const OWN_AREA_JOB_FILES = [];
 
 	/**
 	 * Classes no lib file outside lib/Service names any more.
@@ -166,7 +162,7 @@ final class C07InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$bindings = constant(self::CLASSES[$class][1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of(self::CLASSES[$class][1]);
 		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 
@@ -200,6 +196,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 				$this->assertContains($file, $naming, $file . ' no longer names ' . $class . '; drop it from OWN_AREA_JOB_FILES.');
 			}
 		}
+
+		// The list is empty while no background job names its own area's class on purpose.
+		$this->assertIsArray(self::OWN_AREA_JOB_FILES);
 	}//end testEveryOwnAreaJobFileStillNamesItsClass()
 
 	/**

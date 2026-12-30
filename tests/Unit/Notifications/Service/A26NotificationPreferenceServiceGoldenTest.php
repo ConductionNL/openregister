@@ -37,26 +37,26 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\SystemSchemaRules
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceAddress
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceWrite
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredNotification
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SystemSchemaRules::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredNotification::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices::class)]
 class A26NotificationPreferenceServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/a26-notification-preference-service-golden.json';

@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Controller\MonitoringController;
 use OCA\OpenRegister\Service\Observability\MonitoringOverview;
+use OCA\OpenRegister\Service\Observability\MonitoringTotals;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\DB\IResult;
@@ -37,15 +38,16 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\MonitoringOverview
- * @covers \OCA\OpenRegister\Controller\MonitoringController
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringOverview::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\MonitoringController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringTotals::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class MonitoringOverviewTest extends TestCase {
 
 	/**
@@ -137,8 +139,7 @@ final class MonitoringOverviewTest extends TestCase {
 		}
 
 		return new MonitoringOverview(
-			db: $this->db(),
-			objects: $objects,
+			totals: new MonitoringTotals(db: $this->db(), objects: $objects),
 			alerts: $alerts,
 			appConfig: $config,
 			logger: $logger ?? $this->createMock(LoggerInterface::class)

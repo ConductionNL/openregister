@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
 use OCA\OpenRegister\Service\Task\ApprovingOutcomeSet;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -29,13 +31,12 @@ use Psr\Log\LoggerInterface;
  * Compiling a chain that gates a change instead of a transition: the gate is
  * carried onto the template, and a malformed gate or one combined with a
  * transition fails closed.
- *
- * @covers \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
- * @uses   \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
- * @uses   \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionForm
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovalPositionForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ApprovalChainChangeGateCompileTest extends TestCase {
 
 	/**

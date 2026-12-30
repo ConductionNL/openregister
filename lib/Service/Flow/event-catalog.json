@@ -1,0 +1,115 @@
+[
+    {
+        "id": "object.created",
+        "label": "An object is created",
+        "group": "Object",
+        "legacy": "created"
+    },
+    {
+        "id": "object.updated",
+        "label": "An object is updated",
+        "group": "Object",
+        "legacy": "updated"
+    },
+    {
+        "id": "object.deleted",
+        "label": "An object is deleted",
+        "group": "Object",
+        "legacy": "deleted"
+    },
+    {
+        "id": "object.locked",
+        "label": "An object is locked",
+        "group": "Object"
+    },
+    {
+        "id": "object.unlocked",
+        "label": "An object is unlocked",
+        "group": "Object"
+    },
+    {
+        "id": "object.reverted",
+        "label": "An object is reverted",
+        "group": "Object"
+    },
+    {
+        "id": "object.transitioned",
+        "label": "An object changes state",
+        "group": "Object"
+    },
+    {
+        "id": "object.noteAdded",
+        "label": "A note is added to an object",
+        "group": "Object"
+    },
+    {
+        "id": "object.noteEdited",
+        "label": "A note on an object is edited",
+        "group": "Object"
+    },
+    {
+        "id": "object.noteDeleted",
+        "label": "A note on an object is deleted",
+        "group": "Object"
+    },
+    {
+        "id": "file.created",
+        "label": "A file is created",
+        "group": "File"
+    },
+    {
+        "id": "file.updated",
+        "label": "A file is written",
+        "group": "File"
+    },
+    {
+        "id": "file.deleted",
+        "label": "A file is deleted",
+        "group": "File"
+    },
+    {
+        "id": "user.created",
+        "label": "A user is created",
+        "group": "User"
+    },
+    {
+        "id": "user.deleted",
+        "label": "A user is deleted",
+        "group": "User"
+    },
+    {
+        "id": "share.created",
+        "label": "A share is created",
+        "group": "Share"
+    },
+    {
+        "id": "share.deleted",
+        "label": "A share is deleted",
+        "group": "Share"
+    },
+    {
+        "id": "tag.assigned",
+        "label": "A tag is assigned",
+        "group": "Tag"
+    },
+    {
+        "id": "tag.unassigned",
+        "label": "A tag is removed",
+        "group": "Tag"
+    },
+    {
+        "id": "case.item.completed",
+        "label": "A plan item is completed",
+        "group": "Case"
+    },
+    {
+        "id": "case.item.terminated",
+        "label": "A plan item is terminated",
+        "group": "Case"
+    },
+    {
+        "id": "case.item.disabled",
+        "label": "A plan item is disabled",
+        "group": "Case"
+    }
+]

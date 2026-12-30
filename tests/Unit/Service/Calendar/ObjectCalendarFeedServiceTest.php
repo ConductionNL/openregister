@@ -41,7 +41,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
-use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedSources;
@@ -136,8 +135,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 			),
 			new ObjectCalendarFeedRendering(
 				$this->dateTimeZone,
-				$this->builderIn($this->eventBuilder),
-				new IcalendarWriter()
+				$this->builderIn($this->eventBuilder)
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -361,7 +359,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 	): ObjectCalendarFeedService {
 		return new ObjectCalendarFeedService(
 			new ObjectCalendarFeedSources($this->objectsIn($objects), $this->schemas, $this->views, $this->userManager),
-			new ObjectCalendarFeedRendering($dateTimeZone, $this->builderIn($builder), new IcalendarWriter()),
+			new ObjectCalendarFeedRendering($dateTimeZone, $this->builderIn($builder)),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end serviceWith()

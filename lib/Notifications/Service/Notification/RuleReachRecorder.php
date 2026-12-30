@@ -44,7 +44,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function __destruct() {
 		$this->flush();
@@ -110,7 +110,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function reachedNobody(string $ruleId, string $objectUuid = ''): void {
 		$rule = self::ruleName(ruleId: $ruleId);
@@ -126,6 +126,18 @@ class RuleReachRecorder {
 			return;
 		}
 
+		$this->warnReachedNobody(rule: $rule, objectUuid: $objectUuid);
+	}//end reachedNobody()
+
+	/**
+	 * Say once in the log that a rule reached nobody, and why that usually happens.
+	 *
+	 * @param string $rule       The rule's name.
+	 * @param string $objectUuid The object it was evaluated for.
+	 *
+	 * @return void
+	 */
+	private function warnReachedNobody(string $rule, string $objectUuid): void {
 		$this->logger->warning(
 			self::MARKER,
 			[
@@ -136,7 +148,7 @@ class RuleReachRecorder {
 					.'newly provisioned group.',
 			]
 		);
-	}//end reachedNobody()
+	}//end warnReachedNobody()
 
 	/**
 	 * The rule's name as it is counted and logged; a blank one is "(unnamed rule)".
@@ -162,7 +174,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function reachedSomebody(string $ruleId): void {
 		$rule = self::ruleName(ruleId: $ruleId);
@@ -183,7 +195,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 */
 	public function flush(): void {
 		if ($this->ledger === null || $this->unwritten === []) {
@@ -245,7 +257,7 @@ class RuleReachRecorder {
 	 *
 	 * @return array<string, mixed> The report.
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function report(): array {
 		$rules = [];
@@ -269,7 +281,7 @@ class RuleReachRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function reset(): void {
 		$this->flush();
