@@ -59,6 +59,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
@@ -70,48 +72,46 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @self annotations, the _extend objects and _names maps, and the search-trail call.
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Service\Object\SearchTrailRecorder
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSourcePageReader
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSourceQuery
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSourceWindow
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Service\ObjectSourceRead
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Service\ObjectSourceRead
- * @uses   \OCA\OpenRegister\Service\Object\ResultNameCollector
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Service\Interaction\ProcessingListRead
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Search\SearchSnippetAttacher
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourcePageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSourceRead::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ResultNameCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\ProcessingListRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchSnippetAttacher::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 

@@ -109,6 +109,32 @@ class NoteAudienceCheckTest extends TestCase {
 	}//end testNoGroupsRequestedIsNoRestriction()
 
 	/**
+	 * Without requested groups the audience service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testNoGroupsRequestedNeverAsksTheAudience(): void {
+		$audience = $this->createMock(originalClassName: TimelineAudience::class);
+		$audience->expects($this->never())->method('canRestrict');
+		$audience->expects($this->never())->method('fromPayload');
+
+		foreach ([[], ['audienceGroups' => null], ['audienceGroups' => []], ['audienceGroups' => '']] as $data) {
+			$this->assertSame(expected: ['groups' => [], 'refusal' => null], actual: $this->check(audience: $audience)->of(data: $data));
+		}
+	}//end testNoGroupsRequestedNeverAsksTheAudience()
+
+	/**
+	 * The string '0' names a group: the strict comparison does not read it as empty.
+	 *
+	 * @return void
+	 */
+	public function testTheStringZeroIsARequestedGroup(): void {
+		$expected = [400, 'This instance cannot restrict a note to groups'];
+
+		$this->assertSame(expected: $expected, actual: self::refusal(result: $this->check(audience: null)->of(data: ['audienceGroups' => '0'])));
+	}//end testTheStringZeroIsARequestedGroup()
+
+	/**
 	 * Requested groups on an internal note are kept.
 	 *
 	 * @return void

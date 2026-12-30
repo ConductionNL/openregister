@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
@@ -42,40 +43,40 @@ use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreService
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreStore
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreContext
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeVerdict
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectPatch
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestorePlan::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreResult::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionRetention::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreContext::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
@@ -161,8 +162,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 				operations: $this->operations,
 				db: $this->db
 			),
-			authorizer: $this->authorizer,
-			windows: $this->windows
+			classifier: new CascadeRestoreClassifier(authorizer: $this->authorizer, windows: $this->windows)
 		);
 	}//end setUp()
 
@@ -441,8 +441,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 				operations: $this->operations,
 				db: $this->db
 			),
-			authorizer: $authorizer,
-			windows: $this->windows
+			classifier: new CascadeRestoreClassifier(authorizer: $authorizer, windows: $this->windows)
 		);
 		$this->given(rows: [self::cascadeRow(uuid: 'act-1', schema: 4)], objects: [self::object(uuid: 'act-1', schema: 4, deletedAt: self::DELETED_AT)]);
 
@@ -616,26 +615,26 @@ final class CascadeRestoreServiceTest extends TestCase {
 	public function testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion(): void {
 		$root = self::root();
 
-		self::assertTrue(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:56:00+00:00'), root: $root));
-		self::assertTrue(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:01+00:00'), root: $root));
-		self::assertFalse(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:02+00:00'), root: $root));
-		self::assertFalse(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:54:59+00:00'), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:56:00+00:00'), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:01+00:00'), root: $root));
+		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:02+00:00'), root: $root));
+		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:54:59+00:00'), root: $root));
 	}//end testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion()
 
 	public function testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsUnrecordedOrUnreadable(): void {
 		$root = self::root();
 
 		// No deletion metadata on the dependant: nothing to compare, so it counts as deleted with the root.
-		self::assertTrue(CascadeRestoreService::deletedWith(object: self::object(uuid: 'a', schema: 2), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2), root: $root));
 
 		// A deletedAt that is not a string, or not a date, is unreadable and counts the same way.
 		$numeric = self::object(uuid: 'b', schema: 2);
 		$numeric->setDeleted(['deletedAt' => 1763632800, 'deletedBy' => 'manager']);
-		self::assertTrue(CascadeRestoreService::deletedWith(object: $numeric, root: $root));
-		self::assertTrue(CascadeRestoreService::deletedWith(object: self::object(uuid: 'c', schema: 2, deletedAt: 'not-a-date'), root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: $numeric, root: $root));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'c', schema: 2, deletedAt: 'not-a-date'), root: $root));
 
 		// The same holds when the root's own moment is missing.
 		$dependant = self::object(uuid: 'd', schema: 2, deletedAt: '2020-01-01T00:00:00+00:00');
-		self::assertTrue(CascadeRestoreService::deletedWith(object: $dependant, root: self::object(uuid: 'root', schema: 1)));
+		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: $dependant, root: self::object(uuid: 'root', schema: 1)));
 	}//end testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsUnrecordedOrUnreadable()
 }//end class

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 
@@ -54,13 +54,13 @@ final class ScheduledReportStores {
 	 * Bundle the collaborators.
 	 *
 	 * @param ScheduledReportMapperInterface $mapper  Scheduled report mapper.
-	 * @param SchemaCatalogInterface         $catalog Register, schema and magic-table mappers.
+	 * @param RegisterSchemaCatalogInterface         $catalog Register, schema and magic-table mappers.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
 	public function __construct(
 		public readonly ScheduledReportMapperInterface $mapper,
-		SchemaCatalogInterface $catalog,
+		RegisterSchemaCatalogInterface $catalog,
 	) {
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper   = $catalog->schemas();

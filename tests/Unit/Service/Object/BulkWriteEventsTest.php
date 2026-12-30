@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -305,9 +306,11 @@ class BulkWriteEventsTest extends TestCase {
 	 * @return void
 	 */
 	private function writerAnswers(string $verdict): void {
-		$this->objectMapper->method('ultraFastBulkSave')->willReturnCallback(
-			function (array $insertObjects, array $_updateObjects = [], ?Register $_register = null, ?Schema $_schema = null, bool $needsPreUpdateState = true) use ($verdict): array {
-				$this->written = array_merge($this->written, $insertObjects);
+		$this->objectMapper->method('ultraFastBulkSaveGroup')->willReturnCallback(
+			function (MagicBulkSaveGroup $group) use ($verdict): array {
+				$insertObjects       = $group->insertObjects;
+				$needsPreUpdateState = $group->needsPreUpdateState;
+				$this->written       = array_merge($this->written, $insertObjects);
 				return array_map(
 					static function (array $row) use ($verdict, $needsPreUpdateState): array {
 						$out = [

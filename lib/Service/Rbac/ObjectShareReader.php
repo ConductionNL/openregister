@@ -138,31 +138,50 @@ class ObjectShareReader {
 	 * @throws RuntimeException When the reading is complete and the owner or a share type cannot be read.
 	 */
 	private function sharesIn(FolderShareScan $scan, array $sharers): array {
-		$owner = match ($scan->complete) {
-			true => $this->folderOwner(folder: $scan->folder),
-			false => $this->folderOwnerOrNone(folder: $scan->folder),
-		};
-
-		$sharers = array_values(array_unique(array_filter($sharers, static fn ($uid) => is_string($uid) === true && $uid !== '' && $uid !== $owner)));
-
+		$owner = $this->ownerFor(scan: $scan);
 		$found = [];
-		foreach ($sharers as $sharer) {
-			foreach ($this->sharesBy(scan: $scan, sharer: $sharer, reshares: $scan->complete) as $fullId => $row) {
-				$found[$fullId] = $row;
-			}
+		foreach (self::otherSharers(sharers: $sharers, owner: $owner) as $sharer) {
+			$found = array_replace($found, $this->sharesBy(scan: $scan, sharer: $sharer, reshares: $scan->complete));
 		}
 
 		// Asked as the folder's owner with re-shares, core answers every share on
 		// the folder, so a grant stays listed whoever made it, including one whose
 		// sharer has since lost the object.
 		if ($owner !== '') {
-			foreach ($this->sharesBy(scan: $scan, sharer: $owner, reshares: true) as $fullId => $row) {
-				$found[$fullId] = $row;
-			}
+			$found = array_replace($found, $this->sharesBy(scan: $scan, sharer: $owner, reshares: true));
 		}
 
 		return $found;
 	}//end sharesIn()
+
+	/**
+	 * The folder's owner: read strictly for a complete reading, leniently ('' when unreadable) otherwise.
+	 *
+	 * @param FolderShareScan $scan The folder and the reading.
+	 *
+	 * @return string The owner uid, or ''.
+	 *
+	 * @throws RuntimeException When the reading is complete and the owner cannot be read.
+	 */
+	private function ownerFor(FolderShareScan $scan): string {
+		if ($scan->complete === true) {
+			return $this->folderOwner(folder: $scan->folder);
+		}
+
+		return $this->folderOwnerOrNone(folder: $scan->folder);
+	}//end ownerFor()
+
+	/**
+	 * The distinct, non-empty sharer uids other than the owner.
+	 *
+	 * @param array  $sharers The uids asked for.
+	 * @param string $owner   The folder owner's uid, or ''.
+	 *
+	 * @return string[] The sharers to read, each once.
+	 */
+	private static function otherSharers(array $sharers, string $owner): array {
+		return array_values(array_unique(array_filter($sharers, static fn ($uid) => is_string($uid) === true && $uid !== '' && $uid !== $owner)));
+	}//end otherSharers()
 
 	/**
 	 * The shares one sharer created on the folder, for every listable type.

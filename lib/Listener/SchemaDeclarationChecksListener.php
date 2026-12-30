@@ -20,9 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -34,7 +33,7 @@ use Psr\Log\LoggerInterface;
  * Each runs in its slot of SchemaDeclarationOrder, so the schema save keeps
  * the order it had when the mapper ran these checks itself.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/runtime-schema-api/spec.md
  */
@@ -63,32 +62,32 @@ final class SchemaDeclarationChecksListener implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
 		foreach ($this->checks(event: $event) as $position => $check) {
-			$event->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+			$event->addAt(position: $position, check: $check);
 		}
+
+		$event->addContributedAt(position: SchemaDeclarationOrder::PARTY, rule: self::partyRule(), logger: $this->logger);
 	}//end handle()
 
 	/**
 	 * The checks by slot, each taking the schema and the discarded annotations.
 	 *
-	 * @param SchemaDeclarationChecksEvent|null $event The collection event, which answers the stored row when a check runs.
+	 * @param SchemaDeclarationChecksInterface|null $event The collection event, which answers the stored row when a check runs.
 	 *
 	 * @return array<int, callable>
 	 */
-	private function checks(?SchemaDeclarationChecksEvent $event=null): array {
+	private function checks(?SchemaDeclarationChecksInterface $event=null): array {
 		$annotated = new SchemaAnnotatedDeclarationChecks(logger: $this->logger);
 		$actions   = new SchemaActionStepDeclarationCheck(logger: $this->logger, container: $this->container);
 		return [
 			SchemaDeclarationOrder::LIFECYCLE        => $annotated->lifecycle(),
 			SchemaDeclarationOrder::DECLARED_ACTIONS => $actions->check(event: $event),
 			SchemaDeclarationOrder::CALCULATIONS     => $annotated->calculations(),
-		] + (new SchemaStructuralDeclarationChecks(container: $this->container))->checks() + [
-			SchemaDeclarationOrder::PARTY => $annotated->party(),
-		];
+		] + (new SchemaStructuralDeclarationChecks(container: $this->container))->checks();
 	}//end checks()
 
 	/**

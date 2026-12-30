@@ -43,6 +43,15 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20251114120000 extends SimpleMigrationStep {
 	/**
+	 * The composition columns, in the order they are added: column => comment.
+	 */
+	private const COLUMNS = [
+		'all_of' => 'JSON array of schema IDs/UUIDs/slugs - instance must validate against ALL',
+		'one_of' => 'JSON array of schema IDs/UUIDs/slugs - instance must validate against EXACTLY ONE',
+		'any_of' => 'JSON array of schema IDs/UUIDs/slugs - instance must validate against AT LEAST ONE',
+	];
+
+	/**
 	 * Add allOf, oneOf, anyOf columns to schemas table
 	 *
 	 * @param IOutput $output Migration output interface
@@ -57,80 +66,58 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 
 		$output->info(message: '🔧 Adding JSON Schema composition support...');
 
-		// Add allOf, oneOf, anyOf fields to schemas table.
-		if ($schema->hasTable('openregister_schemas') === true) {
-			$table = $schema->getTable('openregister_schemas');
-
-			// Add allOf field (array of schema identifiers - must validate against ALL).
-			if ($table->hasColumn('all_of') === false) {
-				$table->addColumn(
-					'all_of',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'JSON array of schema IDs/UUIDs/slugs - instance must validate against ALL',
-					]
-				);
-
-				$output->info(message: '   ✓ Added all_of column to schemas table');
-			}
-
-			if ($table->hasColumn('all_of') === true) {
-				$output->info(message: '   ⚠️  all_of column already exists');
-			}
-
-			// Add oneOf field (array of schema identifiers - must validate against EXACTLY ONE).
-			if ($table->hasColumn('one_of') === false) {
-				$table->addColumn(
-					'one_of',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'JSON array of schema IDs/UUIDs/slugs - instance must validate against EXACTLY ONE',
-					]
-				);
-
-				$output->info(message: '   ✓ Added one_of column to schemas table');
-			}
-
-			if ($table->hasColumn('one_of') === true) {
-				$output->info(message: '   ⚠️  one_of column already exists');
-			}
-
-			// Add anyOf field (array of schema identifiers - must validate against AT LEAST ONE).
-			if ($table->hasColumn('any_of') === false) {
-				$table->addColumn(
-					'any_of',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-						'comment' => 'JSON array of schema IDs/UUIDs/slugs - instance must validate against AT LEAST ONE',
-					]
-				);
-
-				$output->info(message: '   ✓ Added any_of column to schemas table');
-			}
-
-			if ($table->hasColumn('any_of') === true) {
-				$output->info(message: '   ⚠️  any_of column already exists');
-			}
-
-			$output->info(message: '✅ JSON Schema composition support added successfully');
-			$output->info('🎯 Features enabled:');
-			$output->info('   • allOf: Multiple inheritance/composition (validate against ALL)');
-			$output->info('   • oneOf: Mutually exclusive options (validate against EXACTLY ONE)');
-			$output->info('   • anyOf: Flexible composition (validate against AT LEAST ONE)');
-			$output->info(message: '   • Liskov Substitution Principle enforcement');
-			$output->info(message: '   • Metadata override support (title, description, order)');
-			$output->info('📚 See: https://json-schema.org/understanding-json-schema/reference/combining');
+		if ($schema->hasTable('openregister_schemas') === false) {
+			$output->info(message: '⚠️  Schemas table does not exist!');
 			return $schema;
-		}//end if
+		}
 
-		$output->info(message: '⚠️  Schemas table does not exist!');
+		foreach (array_keys(self::COLUMNS) as $column) {
+			$this->addColumn(schema: $schema, output: $output, column: (string)$column);
+		}
 
+		$this->printFeatures(output: $output);
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Print the closing lines: what the composition columns enable.
+	 *
+	 * @param IOutput $output Output interface.
+	 *
+	 * @return void
+	 */
+	private function printFeatures(IOutput $output): void {
+		$output->info(message: '✅ JSON Schema composition support added successfully');
+		$output->info('🎯 Features enabled:');
+		$output->info('   • allOf: Multiple inheritance/composition (validate against ALL)');
+		$output->info('   • oneOf: Mutually exclusive options (validate against EXACTLY ONE)');
+		$output->info('   • anyOf: Flexible composition (validate against AT LEAST ONE)');
+		$output->info(message: '   • Liskov Substitution Principle enforcement');
+		$output->info(message: '   • Metadata override support (title, description, order)');
+		$output->info('📚 See: https://json-schema.org/understanding-json-schema/reference/combining');
+	}//end printFeatures()
+
+	/**
+	 * Add one composition column to the schemas table when it is missing, and say what happened.
+	 *
+	 * The two checks stay separate, as they always were: a column added here is then
+	 * also reported as present.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Migration output.
+	 * @param string         $column The column, a key of COLUMNS that holds its comment.
+	 *
+	 * @return void
+	 */
+	private function addColumn(ISchemaWrapper $schema, IOutput $output, string $column): void {
+		$table = $schema->getTable('openregister_schemas');
+		if ($table->hasColumn($column) === false) {
+			$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => self::COLUMNS[$column]]);
+			$output->info(message: '   ✓ Added ' . $column . ' column to schemas table');
+		}
+
+		if ($table->hasColumn($column) === true) {
+			$output->info(message: '   ⚠️  ' . $column . ' column already exists');
+		}
+	}//end addColumn()
 }//end class

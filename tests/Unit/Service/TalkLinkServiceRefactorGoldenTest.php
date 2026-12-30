@@ -20,6 +20,8 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -206,22 +208,21 @@ class TalkLinkServiceRefactorGoldenTestComment extends TalkLinkServiceRefactorGo
  * and the log, per scenario, against fixtures/talk-link-refactor-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it. linkedAt (the wall clock) is masked; cache
  * ages are far past or far future so staleness never depends on the run date.
- *
- * @covers \OCA\OpenRegister\Service\TalkLinkService
- * @uses \OCA\OpenRegister\Db\TalkLink
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\TalkLink\LinkedObject
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomCreation
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerQuery
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
- * @uses \OCA\OpenRegister\Service\TalkLink\RoomRefreshRun
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkInviter
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkViewer
  */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\LinkedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\RoomRefreshRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkGateway::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkInviter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkLinkFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkRoomFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkViewer::class)]
 class TalkLinkServiceRefactorGoldenTest extends TestCase {
 
 	/**
@@ -379,7 +380,7 @@ class TalkLinkServiceRefactorGoldenTest extends TestCase {
 			);
 		}
 
-		return new TalkLinkService($mapper, $container, $l10n, $this->createMock(SchemaMapperInterface::class), new LinkServiceRuntime($apps, $session, $logger));
+		return new TalkLinkService($mapper, new \OCA\OpenRegister\Service\TalkLink\TalkGateway($container, new LinkServiceRuntime($apps, $session, $logger)), $l10n, $this->createMock(SchemaMapperInterface::class));
 	}//end service()
 
 	/**

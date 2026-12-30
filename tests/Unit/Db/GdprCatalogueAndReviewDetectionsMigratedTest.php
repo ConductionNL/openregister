@@ -25,22 +25,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\GdprEntityMapper
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\GdprEntity
- */
+#[CoversClass(\OCA\OpenRegister\Db\GdprEntityMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 final class GdprCatalogueAndReviewDetectionsMigratedTest extends TestCase {
 
 	private const ENTITIES = 'openregister_entities';
@@ -85,9 +87,8 @@ final class GdprCatalogueAndReviewDetectionsMigratedTest extends TestCase {
 		$database->insert(self::RELATIONS, ['id' => 12, 'entity_id' => 1, 'file_id' => 302, 'position_start' => 0, 'position_end' => 3, 'confidence' => 0.7]);
 		$mapper = new EntityRelationMapper(
 			$database->idbConnection(),
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->createMock(EntityEventsInterface::class)),
 			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
 			new NullLogger()
 		);
 

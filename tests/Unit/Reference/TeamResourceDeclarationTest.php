@@ -24,16 +24,17 @@ namespace OCA\OpenRegister\Tests\Unit\Reference;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Reference\TeamResourceDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TeamResourceDeclaration.
- *
- * @covers \OCA\OpenRegister\Reference\TeamResourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Reference\TeamResourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class TeamResourceDeclarationTest extends TestCase {
 
 	/**

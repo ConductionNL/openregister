@@ -25,26 +25,27 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A state whose rules depend on nothing but the state is resolved once per request;
  * a state with a conditional rule is resolved every time, because its answer depends on the data.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\ConditionUser
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
- * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ConditionUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
 class StateFieldRuleResolverMemoTest extends TestCase {
 
 	/**

@@ -127,13 +127,13 @@ class FlowSharesEdgesTest extends TestCase {
 	 */
 	public function testTypesDoNotCrossInGrants(): void {
 		$userNamedFinance = [['type' => 'user', 'id' => 'finance', 'permission' => 'run']];
-		$this->assertFalse(FlowShares::grants(entries: $userNamedFinance, uid: 'carla', groupIds: ['finance'], permission: 'read'));
+		$this->assertFalse(FlowShares::grants(entries: $userNamedFinance, ask: ['uid' => 'carla', 'groupIds' => ['finance'], 'permission' => 'read']));
 
 		$groupNamedBram = [['type' => 'group', 'id' => 'bram', 'permission' => 'run']];
-		$this->assertFalse(FlowShares::grants(entries: $groupNamedBram, uid: 'bram', groupIds: [], permission: 'read'));
+		$this->assertFalse(FlowShares::grants(entries: $groupNamedBram, ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'read']));
 
-		$this->assertFalse(FlowShares::grants(entries: ['bram'], uid: 'bram', groupIds: [], permission: 'read'), 'a non-object stored entry grants nothing');
-		$this->assertFalse(FlowShares::grants(entries: [['type' => 'user', 'id' => '']], uid: 'bram', groupIds: [], permission: 'read'));
+		$this->assertFalse(FlowShares::grants(entries: ['bram'], ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'read']), 'a non-object stored entry grants nothing');
+		$this->assertFalse(FlowShares::grants(entries: [['type' => 'user', 'id' => '']], ask: ['uid' => 'bram', 'groupIds' => [], 'permission' => 'read']));
 	}//end testTypesDoNotCrossInGrants()
 
 	/**
@@ -146,7 +146,7 @@ class FlowSharesEdgesTest extends TestCase {
 			['type' => 'user', 'id' => 'carla', 'permission' => 'read'],
 			['type' => 'group', 'id' => 'finance', 'permission' => 'run'],
 		];
-		$this->assertTrue(FlowShares::grants(entries: $entries, uid: 'carla', groupIds: ['finance'], permission: FlowShares::PERMISSION_RUN));
-		$this->assertFalse(FlowShares::grants(entries: $entries, uid: 'carla', groupIds: [], permission: FlowShares::PERMISSION_RUN));
+		$this->assertTrue(FlowShares::grants(entries: $entries, ask: ['uid' => 'carla', 'groupIds' => ['finance'], 'permission' => FlowShares::PERMISSION_RUN]));
+		$this->assertFalse(FlowShares::grants(entries: $entries, ask: ['uid' => 'carla', 'groupIds' => [], 'permission' => FlowShares::PERMISSION_RUN]));
 	}//end testAnyRunEntryGrantsRun()
 }//end class

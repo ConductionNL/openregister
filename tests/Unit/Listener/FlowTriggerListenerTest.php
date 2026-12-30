@@ -32,35 +32,36 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerSlugs
  *
  * Every collaborator the tests execute is named in the uses-list because
  * `beStrictAboutCoverageMetadata` is on: an unlisted executed class marks the
  * test risky and PHPUnit then discards its coverage wholesale.
- *
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectDeletedEvent
- * @uses \OCA\OpenRegister\Event\ObjectLockedEvent
- * @uses \OCA\OpenRegister\Event\ObjectUnlockedEvent
- * @uses \OCA\OpenRegister\Event\ObjectRevertedEvent
- * @uses \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectLockedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUnlockedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectRevertedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 class FlowTriggerListenerTest extends TestCase {
 	private FlowTriggerService $triggers;
 

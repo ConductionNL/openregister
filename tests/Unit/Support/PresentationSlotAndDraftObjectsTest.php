@@ -29,21 +29,21 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\PresentationCheck;
 use OCA\OpenRegister\Service\BookmarkDraft;
 use OCA\OpenRegister\Service\Calculation\RecomputeResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\PresentationCheck
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
- * @covers \OCA\OpenRegister\Service\BookmarkDraft
- * @covers \OCA\OpenRegister\Service\Calculation\RecomputeResult
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\PresentationCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion::class)]
+#[CoversClass(\OCA\OpenRegister\Service\BookmarkDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\RecomputeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 final class PresentationSlotAndDraftObjectsTest extends TestCase {
 
 	public function testPresentationCheckReadsDeclaredPathsAndFirstRefs(): void {

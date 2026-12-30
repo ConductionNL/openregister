@@ -44,12 +44,20 @@ final class TransferControllerFactory {
 		return [
 			$request,
 			new \OCA\OpenRegister\Controller\Support\TransferControllerServices(
-				transferRecords: $transferRecordService,
-				jobList: $jobList,
-				logger: $logger,
-				transferListService: $transferListService,
-				retention: $retention,
-				transferRun: $transferRun,
+				execution: new \OCA\OpenRegister\Controller\Support\TransferExecution(
+					dispatch: new \OCA\OpenRegister\Controller\Support\TransferDispatch(
+						transferRecords: $transferRecordService,
+						jobList: $jobList
+					),
+					logger: $logger
+				),
+				lists: new \OCA\OpenRegister\Controller\Support\TransferLists(
+					transferListService: $transferListService,
+					due: new \OCA\OpenRegister\Controller\Support\TransferDueRecords(
+						retention: $retention,
+						transferRun: $transferRun
+					)
+				)
 			),
 			$userSession,
 		];

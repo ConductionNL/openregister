@@ -18,11 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
 class SchemaSearchConditionsTest extends TestCase {
 	public function testNoConditionIsEmptyEvenWithParameters(): void {
 		$this->assertTrue((new SchemaSearchConditions())->isEmpty());

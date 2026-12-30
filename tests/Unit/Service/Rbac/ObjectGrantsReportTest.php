@@ -56,65 +56,51 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IAttributes;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Task 4.1.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectGrantsReport
- * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ConditionMatcher
- * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessHistory
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessReport
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionBit
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Rbac\GrantHolder
- * @uses \OCA\OpenRegister\Service\Rbac\GrantReportSources
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRowSet
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
- * @uses \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\Rbac\ReportedPlace
- * @uses \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantHolder
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantReportSources
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantRowSet
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
- * @uses   \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses   \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\Rbac\ReportedPlace
- * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantsReport::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantRuleFit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionBit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantHolder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantReportSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRowSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRowsQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HeldRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectAccessReportSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReportedPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectGrantsReportTest extends TestCase {
 
 	/**

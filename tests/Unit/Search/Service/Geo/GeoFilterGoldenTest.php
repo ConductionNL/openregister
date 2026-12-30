@@ -25,15 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the filter each factory builds (type, payload, property) or the
  * message it refuses with. Compared with fixtures/geo-filter-golden.json;
  * set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Geo\GeoFilter
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilter::class)]
 class GeoFilterGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/geo-filter-golden.json';

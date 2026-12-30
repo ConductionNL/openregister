@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\GitHubRequestValidator;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +33,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
- *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
 class GitHubRequestValidatorTest extends TestCase {
 
 	private GitHubRequestValidator $validator;

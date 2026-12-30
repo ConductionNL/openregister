@@ -49,6 +49,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -58,24 +60,23 @@ use ReflectionMethod;
  *
  * @package OCA\OpenRegister\Tests\Unit\Controller
  *
- * @covers \OCA\OpenRegister\Controller\GitHubIssuesController
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesDomain
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices
- * @uses \OCA\OpenRegister\Service\Configuration\GitHubGuards
- * @uses \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
- * @uses \OCA\OpenRegister\Service\Configuration\RateLimiterService
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssueDraft
- * @uses \OCA\OpenRegister\Controller\Support\GitHubIssueListing
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection
- * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText
- *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\GitHubIssuesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RateLimiterService::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssueDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssueListing::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\DistinctKeyBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * Placeholder token used in PAT-leak assertions (task 1.11).

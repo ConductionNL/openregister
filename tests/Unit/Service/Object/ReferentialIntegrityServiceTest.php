@@ -1456,7 +1456,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1503,7 +1503,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1542,7 +1542,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	}
 
 	public function testApplyDeletionActionsSetNullHandlesException(): void {
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new \Exception('Not found'));
 
 		$this->logger->expects($this->atLeastOnce())
@@ -1577,7 +1577,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1614,7 +1614,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	}
 
 	public function testApplyDeletionActionsSetDefaultHandlesException(): void {
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willThrowException(new \Exception('Not found'));
 
 		$this->logger->expects($this->atLeastOnce())
@@ -1795,7 +1795,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1846,7 +1846,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	 */
 	private function storedSetNullRow(?\DateTime $resolved, ?\DateTimeImmutable $windowEnd): AuditTrail {
 		$object = $this->createObjectEntity('dep-uuid', '1', '1', ['parentRef' => 'source-uuid']);
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn(['object' => $object, 'register' => $this->createRegister(1), 'schema' => $this->createSchema(1)]);
 		$this->auditTrailMapper->method('applyRetentionExpiry')->willReturnCallback(
 			static function (AuditTrail $trail) use ($resolved): AuditTrail {
@@ -1908,7 +1908,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -1983,7 +1983,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 
 		// Should not call any mapper methods.
 		$this->objectMapper->expects($this->never())
-			->method('findAcrossAllSources');
+			->method('findAcross');
 		$this->objectMapper->expects($this->never())
 			->method('update');
 		$this->objectMapper->expects($this->never())
@@ -2005,7 +2005,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2077,7 +2077,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2172,7 +2172,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2519,7 +2519,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2565,7 +2565,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,
@@ -2703,7 +2703,7 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$register = $this->createRegister(1);
 		$schema = $this->createSchema(1);
 
-		$this->objectMapper->method('findAcrossAllSources')
+		$this->objectMapper->method('findAcross')
 			->willReturn([
 				'object' => $object,
 				'register' => $register,

@@ -26,15 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskPriority;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * All four fleet scales in, one scale out; off-scale refused.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskPriority
- * @covers \OCA\OpenRegister\Exception\TaskValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 class TaskPriorityTest extends TestCase {
 
 	/**

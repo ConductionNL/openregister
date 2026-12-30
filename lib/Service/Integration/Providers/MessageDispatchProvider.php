@@ -275,6 +275,37 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	}//end dispatch()
 
 	/**
+	 * The configuration of one allowed source, read through the router with the caller-chosen source.
+	 *
+	 * @param string $source The seeded source slug.
+	 *
+	 * @return array<string,mixed> The source's configuration, or an empty array for an unknown,
+	 *                             missing or unreachable source.
+	 *
+	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
+	 */
+	#[\Override]
+	public function configurationOf(string $source): array {
+		$result = $this->sendThrough(
+			source: trim($source),
+			send: function (): array {
+				try {
+					return ['configuration' => $this->router->sourceConfiguration(provider: $this)];
+				} catch (ProviderUnavailableException $e) {
+					return [];
+				}
+			}
+		);
+
+		$configuration = ($result['configuration'] ?? []);
+		if (is_array($configuration) === false) {
+			return [];
+		}
+
+		return $configuration;
+	}//end configurationOf()
+
+	/**
 	 * Make one call through an allowed messaging source; refuse any other source.
 	 *
 	 * @param string                       $source The messaging source, trimmed.

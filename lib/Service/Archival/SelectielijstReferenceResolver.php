@@ -97,7 +97,7 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 	#[\Override]
 	public function isResolvable(string $url): bool {
 		$parts = parse_url($url);
-		if (is_array($parts) === false || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) === true || isset($parts['port']) === true) {
+		if (self::isPlainHttps(parts: $parts) === false) {
 			return false;
 		}
 
@@ -107,6 +107,18 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 
 		return preg_match('#^/api/v1/(resultaten|procestypen)/[0-9a-f-]{36}$#', (string) ($parts['path'] ?? '')) === 1;
 	}//end isResolvable()
+
+	/**
+	 * Whether parsed URL parts are https without user info or an explicit port.
+	 *
+	 * @param mixed $parts What parse_url() returned.
+	 *
+	 * @return bool True for a plain https URL.
+	 */
+	private static function isPlainHttps(mixed $parts): bool {
+		return is_array($parts) === true && ($parts['scheme'] ?? '') === 'https'
+			&& isset($parts['user']) === false && isset($parts['port']) === false;
+	}//end isPlainHttps()
 
 	/**
 	 * The code and name behind a selectielijst URL, read once and then from the cache.

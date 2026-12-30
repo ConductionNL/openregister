@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SurveyResultsController;
+use OCA\OpenRegister\Controller\Support\SurveyCaller;
+use OCA\OpenRegister\Controller\Support\SurveyReadGate;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
 use OCA\OpenRegister\Service\Survey\SurveyResults;
 use OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException;
@@ -26,18 +28,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who gets what from a survey's results and export routes.
- *
- * @covers \OCA\OpenRegister\Controller\SurveyResultsController
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
- * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SurveyResultsController::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SurveyCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SurveyReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerCsv::class)]
 class SurveyResultsControllerTest extends TestCase {
 
 	/**
@@ -79,11 +85,9 @@ class SurveyResultsControllerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 		$this->controller = new SurveyResultsController(
-			'openregister',
 			$this->createMock(IRequest::class),
 			$this->results,
-			$this->session,
-			$this->groups
+			new SurveyReadGate(results: $this->results, caller: new SurveyCaller(userSession: $this->session, groupManager: $this->groups))
 		);
 	}//end setUp()
 

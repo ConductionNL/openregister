@@ -32,6 +32,10 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,22 +44,22 @@ use RuntimeException;
 
 /**
  * Each delegating method hands its arguments to the right handler and returns what it returns.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationService
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers
- * @uses   \OCA\OpenRegister\Service\Configuration\FetchHandler
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FetchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationFileImport::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class ConfigurationServiceDelegationTest extends TestCase {
 
 	/** @var IAppManager&MockObject */
@@ -190,13 +194,12 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * A loadable connector the container resolves is handed to export and to an import with connector parts.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAResolvedConnectorIsHandedToExportAndImport(): void {
 		eval('namespace OCA\\Integriq\\Service; class ConfigurationService {}');
 		$connector = new \OCA\Integriq\Service\ConfigurationService();
@@ -218,11 +221,10 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * A loadable connector the container cannot build counts as absent.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAConnectorTheContainerCannotBuildIsAbsent(): void {
 		eval('namespace OCA\\Integriq\\Service; class ConfigurationService {}');
 		$this->connectorInstalled();

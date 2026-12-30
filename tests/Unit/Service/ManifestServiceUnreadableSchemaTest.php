@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\ManifestService;
 use OCA\OpenRegister\Service\ManifestSources;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,17 +36,16 @@ use RuntimeException;
 /**
  * When the schema's configuration cannot be read on the second lookup, no allowlist applies:
  * only the always-safe fields of the profile reach the manifest (fail closed).
- *
- * @covers \OCA\OpenRegister\Service\ManifestService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\ManifestProfile
- * @uses \OCA\OpenRegister\Service\ManifestSources
  */
+#[CoversClass(\OCA\OpenRegister\Service\ManifestService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ManifestProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ManifestSources::class)]
 class ManifestServiceUnreadableSchemaTest extends TestCase {
 
 	/**

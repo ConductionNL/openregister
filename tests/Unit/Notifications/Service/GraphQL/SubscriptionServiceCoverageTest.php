@@ -218,13 +218,12 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\GraphQL {
 
 	/**
 	 * Pins how events reach and leave the APCu buffer.
-	 *
-	 * @covers \OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService
-	 * @uses   \OCA\OpenRegister\Notifications\Service\GraphQL\EventStreamFilter
-	 * @uses   \OCA\OpenRegister\Db\ObjectEntity
-	 * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
-	 * @uses   \OCA\OpenRegister\Db\Schema
 	 */
+	#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Notifications\Service\GraphQL\SubscriptionService::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\GraphQL\EventStreamFilter::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+	#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 	final class SubscriptionServiceCoverageTest extends TestCase {
 
 		private const SEQUENCE = 'openregister_graphql_events_seq';

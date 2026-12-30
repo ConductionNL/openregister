@@ -58,14 +58,7 @@ final class ForwardedJobRunner extends ActorForwardedJob implements ActorForward
 	 * @return void
 	 */
 	public function __construct(ITimeFactory $time, ActorForwardingServices $actor) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time, actor: $actor);
 	}//end __construct()
 
 	/**

@@ -61,8 +61,8 @@ final class H11InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testBindingIsPresentAndImplemented(string $contract, string $service): void {
-		$this->assertArrayHasKey($contract, SearchWiring::BINDINGS);
-		$this->assertSame($service, SearchWiring::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, SearchWiring::bindings());
+		$this->assertSame($service, SearchWiring::bindings()[$contract]);
 		$this->assertTrue(is_subclass_of($service, $contract), $service . ' must implement ' . $contract);
 	}//end testBindingIsPresentAndImplemented()
 

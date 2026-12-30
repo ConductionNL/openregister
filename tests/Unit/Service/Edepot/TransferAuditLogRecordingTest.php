@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Edepot\TransferSettings;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,14 +39,13 @@ use RuntimeException;
 /**
  * Each transfer step leaves the audit row, log line or notification it promises, and a
  * failing audit or notification never breaks the transfer.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\TransferAuditLog
- * @uses \OCA\OpenRegister\Service\Edepot\TransferSettings
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
- * @uses \OCA\OpenRegister\Service\Edepot\TransferFailure
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferAuditLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferFailure::class)]
 final class TransferAuditLogRecordingTest extends TestCase {
 
 	private AuditTrailMapperInterface&MockObject $audit;

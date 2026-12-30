@@ -83,7 +83,7 @@ class ExportGate implements ExportGateInterface {
 	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
 	 */
 	#[\Override]
-	public function refusalFor(?Schema $schema, string $profile, ?int $registerId = null, ?ObjectEntity $object = null): ?JSONResponse {
+	public function refusalFor(Schema|null $schema, string $profile, int|null $registerId = null, ObjectEntity|null $object = null): JSONResponse|null {
 		$refusal = $this->rights->refusalFor(schema: $schema, object: $object);
 
 		if ($refusal === null) {

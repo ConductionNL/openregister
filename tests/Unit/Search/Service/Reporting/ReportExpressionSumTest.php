@@ -176,6 +176,24 @@ final class ReportExpressionSumTest extends TestCase {
 		$this->assertEqualsWithDelta(self::commute(6, 5, 6), $result['groups'][1]['value'], 0.0001);
 	}
 
+	public function testAGroupedExpressionSectionIsOrderedAndCutAsItAsks(): void {
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 5, 'results' => self::TRIPS]);
+		$section = [
+			'type' => 'grouped', 'groupBy' => 'transportMode', 'metric' => 'sumexpr', 'expression' => self::COMMUTE,
+			'orderBy' => 'value', 'direction' => 'asc', 'limit' => 1,
+		];
+
+		$source = self::source()->inPeriod(new ReportPeriod('2026-01-01', '2026-12-31'));
+		$data = (new ReportExpressionSection($this->service()))->data(['source' => $source, 'section' => $section, 'filter' => []]);
+
+		$car = self::commute(30, 5, 6) + self::commute(10, 2, 12) + self::commute(12, 3, 12);
+		$this->assertSame(['bike', 'other'], array_column($data['groups'], 'key'));
+		$this->assertEqualsWithDelta(self::commute(6, 5, 6), $data['groups'][0]['value'], 0.0001);
+		// The rest row sums the expression's sums.
+		$this->assertEqualsWithDelta($car, $data['groups'][1]['value'], 0.0001);
+		$this->assertTrue($data['groups'][1]['other']);
+	}
+
 	public function testWithoutAGroupingTheSumIsOneValue(): void {
 		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 0, 'results' => []]);
 

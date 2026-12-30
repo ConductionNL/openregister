@@ -249,6 +249,29 @@ const RETENTION_ROWS = [
 	},
 ]
 
+/**
+ * A period in the largest unit of which it holds at least one.
+ *
+ * @param {number} ms The period in milliseconds.
+ * @return {Array} The amount in that unit, and the unit's name.
+ */
+function largestUnit(ms) {
+	const seconds = ms / 1000
+	const minutes = seconds / 60
+	const hours = minutes / 60
+	const days = hours / 24
+	// Average month length; the year accounts for leap years.
+	const amounts = [
+		[days / 365.25, 'year'],
+		[days / 30.44, 'month'],
+		[days / 7, 'week'],
+		[days, 'day'],
+		[hours, 'hour'],
+		[minutes, 'minute'],
+	]
+	return amounts.find(([value]) => value >= 1) || [seconds, 'second']
+}
+
 export default {
 	name: 'RetentionConfiguration',
 
@@ -466,31 +489,9 @@ export default {
 		 * @return {string} Formatted period
 		 */
 		formatRetentionPeriod(ms) {
-			if (!ms || ms === 0) return 'Forever'
-
-			const seconds = ms / 1000
-			const minutes = seconds / 60
-			const hours = minutes / 60
-			const days = hours / 24
-			const weeks = days / 7
-			const months = days / 30.44 // Average month length
-			const years = days / 365.25 // Account for leap years
-
-			if (years >= 1) {
-				return `${years.toFixed(1)} year${years !== 1 ? 's' : ''}`
-			} else if (months >= 1) {
-				return `${months.toFixed(1)} month${months !== 1 ? 's' : ''}`
-			} else if (weeks >= 1) {
-				return `${weeks.toFixed(1)} week${weeks !== 1 ? 's' : ''}`
-			} else if (days >= 1) {
-				return `${days.toFixed(1)} day${days !== 1 ? 's' : ''}`
-			} else if (hours >= 1) {
-				return `${hours.toFixed(1)} hour${hours !== 1 ? 's' : ''}`
-			} else if (minutes >= 1) {
-				return `${minutes.toFixed(1)} minute${minutes !== 1 ? 's' : ''}`
-			} else {
-				return `${seconds.toFixed(1)} second${seconds !== 1 ? 's' : ''}`
-			}
+			if (!ms) return 'Forever'
+			const [amount, unit] = largestUnit(ms)
+			return `${amount.toFixed(1)} ${unit}${amount !== 1 ? 's' : ''}`
 		},
 	},
 }

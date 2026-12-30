@@ -28,16 +28,16 @@ use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\FlowTimerWorker
- * @uses \OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\FlowTimerWorker::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime::class)]
 class FlowTimerWorkerTest extends TestCase {
 
 	private FlowTimerSweep&MockObject $sweep;
