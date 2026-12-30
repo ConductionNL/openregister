@@ -147,7 +147,10 @@ final class ImportedSchemaShape
 	}//end missingSlugMessage()
 
 	/**
-	 * Give an imported property an array shape, a title, a type and object-typed empty configurations.
+	 * Give an imported property an array shape, a title and object-typed empty configurations.
+	 *
+	 * A property without a type keeps none (schema-import: an untyped property stays untyped); one with
+	 * only a `format` is typed `string`, the type every format belongs to.
 	 *
 	 * Empty `objectConfiguration` / `fileConfiguration` maps decode from JSON
 	 * as `[]` and are turned back into objects. The binary-ish formats
@@ -166,7 +169,15 @@ final class ImportedSchemaShape
 			$property['title'] = $key;
 		}
 
-		$property['type'] ??= 'string';
+		// An undeclared type stays undeclared, so a property whose values have several shapes is not narrowed.
+		// A null type declares nothing; a `format` is a string format, so it keeps implying `string`.
+		if (array_key_exists('type', $property) === true && $property['type'] === null) {
+			unset($property['type']);
+		}
+
+		if (isset($property['type']) === false && isset($property['format']) === true) {
+			$property['type'] = 'string';
+		}
 
 		return $this->withCleanedItems(property: $this->cleanedDefinition(definition: $property));
 	}//end normalisedProperty()
