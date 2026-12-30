@@ -21,14 +21,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\TermsFacetTable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableTermsFacet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class TermsFacetTableTest extends TestCase {
 
 	/**

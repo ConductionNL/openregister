@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * reporting the second as the first is how a defect hides. Callers pass the skip
  * reason straight through to `test.skip()`.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 /** Where the grant endpoints live. */

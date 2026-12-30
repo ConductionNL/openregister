@@ -1,9 +1,10 @@
-/**
+/*!
  * Request and state behaviour of the organisation store's fetch actions.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { Organisation } from '../../entities/index.js'
 import { useOrganisationStore } from './organisation.js'

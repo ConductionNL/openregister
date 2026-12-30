@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Connection;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -166,7 +167,7 @@ class MagicMapperOrganisationCountsAndUuidBatchTest extends TestCase {
 	 * @return void
 	 */
 	private function inject(MagicMapper $mapper, string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+		MagicMapperFields::set($name, $mapper, $value);
 	}//end inject()
 
 	/**

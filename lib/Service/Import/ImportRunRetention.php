@@ -106,13 +106,8 @@ class ImportRunRetention {
 		$pruned = 0;
 
 		for ($pass = 0; $pass < max(1, $batches); $pass++) {
-			$runs = $this->runMapper->findUnprunedBefore(before: $before, limit: self::BATCH);
-			foreach ($runs as $run) {
-				$this->rowMapper->deleteByPreview(previewId: (int)$run->getId());
-				$run->setRowsPrunedAt(DateTime::createFromImmutable($now));
-				$this->runMapper->persist(preview: $run);
-				$pruned++;
-			}
+			$runs    = $this->runMapper->findUnprunedBefore(before: $before, limit: self::BATCH);
+			$pruned += $this->pruneRuns(runs: $runs, now: $now);
 
 			if (count($runs) < self::BATCH) {
 				break;
@@ -121,4 +116,22 @@ class ImportRunRetention {
 
 		return $pruned;
 	}//end prune()
+
+	/**
+	 * Delete the row detail of each run and stamp the run as pruned.
+	 *
+	 * @param array             $runs The runs to prune.
+	 * @param DateTimeImmutable $now  The moment to stamp.
+	 *
+	 * @return int The number of runs pruned.
+	 */
+	private function pruneRuns(array $runs, DateTimeImmutable $now): int {
+		foreach ($runs as $run) {
+			$this->rowMapper->deleteByPreview(previewId: (int)$run->getId());
+			$run->setRowsPrunedAt(DateTime::createFromImmutable($now));
+			$this->runMapper->persist(preview: $run);
+		}
+
+		return count($runs);
+	}//end pruneRuns()
 }//end class

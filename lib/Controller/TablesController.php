@@ -235,12 +235,7 @@ class TablesController extends Controller {
 		}
 
 		try {
-			$outcomes = [];
-			foreach ($this->services->registerMapper->findAll() as $register) {
-				$outcomes = array_merge($outcomes, $this->syncRegister(register: $register));
-			}
-
-			return $this->syncAllReport(outcomes: $outcomes);
+			return $this->syncAllReport(outcomes: $this->syncEveryRegister());
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[TablesController] Magic table sync of all registers failed',
@@ -250,6 +245,20 @@ class TablesController extends Controller {
 			return $this->failure(error: 'Failed to sync magic tables', exception: $e);
 		}
 	}//end syncAll()
+
+	/**
+	 * Sync the tables of every register.
+	 *
+	 * @return list<array> One outcome per schema reference, across all registers.
+	 */
+	private function syncEveryRegister(): array {
+		$outcomes = [];
+		foreach ($this->services->registerMapper->findAll() as $register) {
+			$outcomes = array_merge($outcomes, $this->syncRegister(register: $register));
+		}
+
+		return $outcomes;
+	}//end syncEveryRegister()
 
 	/**
 	 * Sync the table of every schema a register carries.

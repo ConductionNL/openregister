@@ -21,9 +21,11 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSpan;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatusHistory;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -127,13 +129,6 @@ final class ReportStatusHistoryTest extends TestCase {
 		);
 	}
 
-	private static function source(string $field='status'): ReportSectionSource {
-		return new ReportSectionSource(
-			template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field]]],
-			section: []
-		);
-	}
-
 	/**
 	 * @return array<string, int|float|null>
 	 */
@@ -146,9 +141,8 @@ final class ReportStatusHistoryTest extends TestCase {
 	 */
 	public function testTimeInStatusAveragesEqualTheReferenceCalculation(): void {
 		$groups = $this->service()->groups(
-			source: self::source(),
-			section: ['type' => 'grouped', 'groupBy' => 'status', 'metric' => 'avg', 'durationUnit' => 'days'],
-			filter: []
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'status', 'metric' => 'avg', 'durationUnit' => 'days']
 		);
 
 		// Reference: nieuw was left after 2 (a), 1 (b) and 2 (b, day 4 to 6) days; in_behandeling after 3 (a) and 3 (b).
@@ -161,9 +155,8 @@ final class ReportStatusHistoryTest extends TestCase {
 	 */
 	public function testEachTransitionIsCountedOncePerOccurrence(): void {
 		$groups = $this->service()->groups(
-			source: self::source(),
-			section: ['type' => 'grouped', 'groupBy' => 'transition'],
-			filter: []
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'transition']
 		);
 
 		self::assertSame(
@@ -178,8 +171,8 @@ final class ReportStatusHistoryTest extends TestCase {
 
 	public function testGroupsByFromAndByTo(): void {
 		$service = $this->service();
-		$from = $service->groups(source: self::source(), section: ['groupBy' => 'from'], filter: []);
-		$to = $service->groups(source: self::source(), section: ['groupBy' => 'to', 'rows' => ['nieuw', 'in_behandeling', 'afgehandeld', 'gesloten']], filter: []);
+		$from = $service->groups(span: self::span(), section: ['groupBy' => 'from']);
+		$to = $service->groups(span: self::span(), section: ['groupBy' => 'to', 'rows' => ['nieuw', 'in_behandeling', 'afgehandeld', 'gesloten']]);
 
 		self::assertSame(['nieuw' => 3, 'in_behandeling' => 2], self::byKey($from));
 		self::assertSame(['nieuw' => 1, 'in_behandeling' => 3, 'afgehandeld' => 1, 'gesloten' => 0], self::byKey($to));
@@ -187,8 +180,8 @@ final class ReportStatusHistoryTest extends TestCase {
 
 	public function testATotalSectionMeasuresEveryTransition(): void {
 		$service = $this->service();
-		$count = $service->groups(source: self::source(), section: ['type' => 'total', 'title' => 'Overgangen'], filter: []);
-		$longest = $service->groups(source: self::source(), section: ['type' => 'total', 'metric' => 'max', 'durationUnit' => 'hours'], filter: []);
+		$count = $service->groups(span: self::span(), section: ['type' => 'total', 'title' => 'Overgangen']);
+		$longest = $service->groups(span: self::span(), section: ['type' => 'total', 'metric' => 'max', 'durationUnit' => 'hours']);
 
 		self::assertSame([['key' => 'Overgangen', 'value' => 5]], $count);
 		self::assertSame([['key' => 'Total', 'value' => 72.0]], $longest);
@@ -196,15 +189,46 @@ final class ReportStatusHistoryTest extends TestCase {
 
 	public function testAFieldTheCallerMayNotReadIsRefused(): void {
 		$this->expectException(NotAuthorizedException::class);
-		$this->service()->groups(source: self::source(field: 'geheim'), section: ['groupBy' => 'status'], filter: []);
+		$this->service()->groups(span: self::span(field: 'geheim'), section: ['groupBy' => 'status']);
 	}
 
 	public function testTheFilterReachesTheObjectSearch(): void {
 		$service = $this->service();
 		$this->objects->expects($this->atLeastOnce())->method('buildSearchQuery')
-			->with($this->callback(static fn (array $params): bool => ($params['zaaktype'] ?? null) === 'melding'));
+			->with($this->callback(static fn (array $params): bool => ($params['zaaktype'] ?? null) === 'melding' && ($params['@self']['created'] ?? null) === ['gte' => '2026-01-01', 'lt' => '2027-01-01']));
 
-		$service->groups(source: self::source(), section: ['groupBy' => 'status'], filter: ['zaaktype' => 'melding']);
+		$service->groups(span: self::span(filters: ['zaaktype' => 'melding']), section: ['groupBy' => 'status']);
+	}
+
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$groups = $this->service()->groups(
+			span: self::span(),
+			section: ['type' => 'grouped', 'groupBy' => 'transition', 'limit' => 1, 'other' => 'Rest']
+		);
+
+		self::assertSame(
+			[
+				['key' => 'nieuw → in_behandeling', 'value' => 3],
+				['key' => 'Rest', 'value' => 2, 'other' => true],
+			],
+			$groups
+		);
+	}
+
+	/**
+	 * The section's span: the source over the whole of 2026.
+	 *
+	 * @param string               $field   The status field.
+	 * @param array<string, mixed> $filters The template's own filters.
+	 */
+	private static function span(string $field='status', array $filters=[]): ReportSectionSpan {
+		return new ReportSectionSpan(
+			source: new ReportSectionSource(
+				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field], 'filters' => $filters]],
+				section: []
+			),
+			period: new ReportPeriod('2026-01-01', '2026-12-31')
+		);
 	}
 
 	/**
@@ -225,7 +249,7 @@ final class ReportStatusHistoryTest extends TestCase {
 	public function testASectionAStatusHistoryCannotAnswerIsRefusedBeforeAnythingIsRead(array $section): void {
 		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 		$this->expectException(InvalidArgumentException::class);
-		$this->service()->groups(source: self::source(), section: $section, filter: []);
+		$this->service()->groups(span: self::span(), section: $section);
 	}
 
 	public function testChangesAreOrderedByTimeAndIgnoreOtherFieldsAndRepeats(): void {

@@ -271,8 +271,9 @@ class HierarchyAndMatrixReachTheirCallersTest extends TestCase {
 	}//end testTheMcpScopeIsStillStrippedFromAnActionList()
 
 	/**
-	 * The descender reads the magic tables' columns in one catalogue query of
-	 * this database, not with a schema introspection of every table.
+	 * The descender reads, in one catalogue query of this database, which magic tables
+	 * carry the parent columns it asks about: only those columns, not every column of
+	 * every magic table, and not with a schema introspection of every table.
 	 *
 	 * @return void
 	 */
@@ -321,8 +322,62 @@ class HierarchyAndMatrixReachTheirCallersTest extends TestCase {
 		$this->assertCount(1, $queries);
 		$this->assertStringContainsString('information_schema.columns', $queries[0][0]);
 		$this->assertStringContainsString('table_schema = DATABASE()', $queries[0][0]);
-		$this->assertSame(['%openregister_table_%'], $queries[0][1]);
+		$this->assertStringContainsString(needle: 'LOWER(column_name) IN (?)', haystack: $queries[0][0]);
+		$this->assertSame(expected: ['%openregister_table_%', 'parent_object'], actual: $queries[0][1], message: 'only the parent column is read');
 	}//end testTheColumnsComeFromOneScopedCatalogueQuery()
+
+	/**
+	 * Many registers still cost one catalogue query, not one per (register, schema) pair (#19943).
+	 *
+	 * @return void
+	 */
+	public function testManyRegistersCostOneCatalogueQuery(): void {
+		$registers = [];
+		foreach (range(start: 1, end: 60) as $id) {
+			$register = new Register();
+			$register->setId($id);
+			$register->setSchemas(schemas: [987]);
+			$registers[] = $register;
+		}
+
+		$queries = 0;
+		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db->method('prepare')->willReturnCallback(
+			function () use (&$queries): \OCP\DB\IPreparedStatement {
+				$queries++;
+				$result = $this->createMock(originalClassName: \OCP\DB\IResult::class);
+				$result->method('fetchAll')->willReturn(
+					[
+						['table_name' => 'oc_openregister_table_7_987', 'column_name' => 'parent_object'],
+						['TABLE_NAME' => 'oc_openregister_table_42_987', 'COLUMN_NAME' => 'PARENT_OBJECT'],
+						['table_name' => 'oc_openregister_table_43_987', 'column_name' => '_uuid'],
+					]
+				);
+				$statement = $this->createMock(originalClassName: \OCP\DB\IPreparedStatement::class);
+				$statement->method('execute')->willReturn($result);
+				return $statement;
+			}
+		);
+
+		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas->method('findAll')->willReturn([$this->hierarchicalSchema()]);
+		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper->method('findAll')->willReturn($registers);
+
+		$descender = new HierarchyDescender(
+			db: $db,
+			schemaMapper: $schemas,
+			registerMapper: $registerMapper,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$this->assertSame(
+			expected: ['openregister_table_7_987', 'openregister_table_42_987'],
+			actual: array_column(array: $descender->hierarchicalTables(), column_key: 'table'),
+			message: 'only the tables that carry the parent column, whatever the casing'
+		);
+		$this->assertSame(expected: 1, actual: $queries);
+	}//end testManyRegistersCostOneCatalogueQuery()
 
 	/**
 	 * Answer the descender's catalogue query from a DBAL schema, or fail it when there is none.

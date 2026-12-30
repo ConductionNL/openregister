@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Repair;
 /**
  * Imports the external-registers register (bag-adres, brk-perceel, woz-waarde).
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class ImportExternalRegisterRegister extends AbstractRegisterImportStep {
 
@@ -71,7 +71,7 @@ class ImportExternalRegisterRegister extends AbstractRegisterImportStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getName(): string {

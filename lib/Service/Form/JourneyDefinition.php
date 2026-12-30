@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+
 /**
  * An ordered list of steps, each `{ id, type, fields?, next?, writes? }`, and the journey's access.
  *
@@ -32,7 +33,7 @@ namespace OCA\OpenRegister\Service\Form;
  * step; a rule without `when` always holds; with no rule holding the next
  * declared step follows.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 final class JourneyDefinition {
 
@@ -91,17 +92,25 @@ final class JourneyDefinition {
 	private array $steps = [];
 
 	/**
+	 * Reads field names off field entries and write mappings.
+	 *
+	 * @var JourneyFieldNames
+	 */
+	private readonly JourneyFieldNames $names;
+
+	/**
 	 * Read a journey body.
 	 *
 	 * @param string               $id   The journey object's uuid.
 	 * @param array<string, mixed> $body The journey object's body.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function __construct(
 		public readonly string $id,
 		public readonly array $body,
 	) {
+		$this->names = new JourneyFieldNames();
 		foreach ((array)($body['steps'] ?? []) as $step) {
 			$stepId = $this->stepIdOf(step: $step);
 			if ($stepId !== null && isset($this->steps[$stepId]) === false) {
@@ -122,23 +131,8 @@ final class JourneyDefinition {
 			return null;
 		}
 
-		return $this->nonEmptyString(value: $step['id'] ?? null);
+		return $this->names->nonEmptyString(value: $step['id'] ?? null);
 	}//end stepIdOf()
-
-	/**
-	 * The value when it is a non-empty string, otherwise null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The string.
-	 */
-	private function nonEmptyString(mixed $value): ?string {
-		if (is_string($value) === true && $value !== '') {
-			return $value;
-		}
-
-		return null;
-	}//end nonEmptyString()
 
 	/**
 	 * The declared access, or null when absent or not one of the accepted values.
@@ -147,7 +141,7 @@ final class JourneyDefinition {
 	 *
 	 * @return string|null anonymous, authenticated, minTrust or null.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function access(): ?string {
 		$access = $this->body['access'] ?? null;
@@ -167,7 +161,7 @@ final class JourneyDefinition {
 	 *
 	 * @return bool True when its status is `published` or it is flagged published.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function isPublished(): bool {
 		return ($this->body['status'] ?? null) === 'published' || ($this->body['published'] ?? null) === true;
@@ -178,7 +172,7 @@ final class JourneyDefinition {
 	 *
 	 * @return list<string> The ids.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function stepIds(): array {
 		return array_keys($this->steps);
@@ -191,7 +185,7 @@ final class JourneyDefinition {
 	 *
 	 * @return bool True when declared.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function hasStep(string $stepId): bool {
 		return isset($this->steps[$stepId]);
@@ -204,7 +198,7 @@ final class JourneyDefinition {
 	 *
 	 * @return array<string, mixed> The step; empty when undeclared.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function step(string $stepId): array {
 		return ($this->steps[$stepId] ?? []);
@@ -217,7 +211,7 @@ final class JourneyDefinition {
 	 *
 	 * @return list<array<string, mixed>> The writes `{ register, schema, mapping?, as? }`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function writesOf(string $stepId): array {
 		return array_values(array_filter((array)($this->step(stepId: $stepId)['writes'] ?? []), 'is_array'));
@@ -233,54 +227,20 @@ final class JourneyDefinition {
 	 *
 	 * @return list<string> The field names, without duplicates.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function fieldsOf(string $stepId): array {
 		$names = [];
 		foreach ((array)($this->step(stepId: $stepId)['fields'] ?? []) as $field) {
-			$names[] = $this->fieldName(field: $field);
+			$names[] = $this->names->nameOf(field: $field);
 		}
 
 		foreach ($this->writesOf(stepId: $stepId) as $write) {
-			$names = array_merge($names, $this->writeFieldNames(write: $write));
+			$names = array_merge($names, $this->names->ofWrite(write: $write));
 		}
 
 		return array_values(array_unique(array_filter($names, static fn (?string $name): bool => $name !== null && $name !== '')));
 	}//end fieldsOf()
-
-	/**
-	 * The field names a write's mapping reads, without a repeating write's item fields.
-	 *
-	 * @param array<string, mixed> $write The write.
-	 *
-	 * @return list<string|null> The names; null for a nameless entry.
-	 */
-	private function writeFieldNames(array $write): array {
-		$repeats = is_string($write['forEach'] ?? null) === true && trim($write['forEach']) !== '';
-		$names   = [];
-		foreach ((array)(($write['mapping'] ?? [])['fields'] ?? []) as $field) {
-			$name = $this->fieldName(field: $field);
-			if ($repeats === true && $this->isItemField(name: $name) === true) {
-				// An item's own field, read from the list answer, not asked.
-				continue;
-			}
-
-			$names[] = $name;
-		}
-
-		return $names;
-	}//end writeFieldNames()
-
-	/**
-	 * Whether a field name addresses a list item's own field (`item.<key>`).
-	 *
-	 * @param string|null $name The field name.
-	 *
-	 * @return bool True for an item field.
-	 */
-	private function isItemField(?string $name): bool {
-		return $name !== null && str_starts_with($name, self::ITEM_PREFIX) === true;
-	}//end isItemField()
 
 	/**
 	 * The field names in scope at a step: those it and every step before it declare.
@@ -291,7 +251,7 @@ final class JourneyDefinition {
 	 *
 	 * @return list<string> The field names; empty for an undeclared step.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function fieldsInScope(string $stepId): array {
 		if ($this->hasStep(stepId: $stepId) === false) {
@@ -322,7 +282,7 @@ final class JourneyDefinition {
 	 * @return array<string, mixed>|string|null The declaration as written (a bare name or an object);
 	 *                                          null when no step in scope declares it in its `fields`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	public function fieldDeclarationInScope(string $stepId, string $name): array|string|null {
 		if ($this->hasStep(stepId: $stepId) === false || $name === '') {
@@ -363,7 +323,7 @@ final class JourneyDefinition {
 	 */
 	private function fieldDeclarationOf(string $stepId, string $name): array|string|null {
 		foreach ((array)($this->step(stepId: $stepId)['fields'] ?? []) as $field) {
-			if ($this->fieldName(field: $field) === $name) {
+			if ($this->names->nameOf(field: $field) === $name) {
 				return $field;
 			}
 		}
@@ -374,18 +334,17 @@ final class JourneyDefinition {
 	/**
 	 * The step after this one for these answers, or null at the end.
 	 *
-	 * @param string                  $stepId     The current step id.
-	 * @param array<string, mixed>    $answers    The answers so far.
-	 * @param LocalConditionEvaluator $conditions Evaluates a rule's `when`.
+	 * @param string                       $stepId The current step id.
+	 * @param callable(array<mixed>): bool $holds  Whether a rule's `when` holds for the answers so far.
 	 *
 	 * @return string|null The next step id; null when this is the last.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
-	public function nextAfter(string $stepId, array $answers, LocalConditionEvaluator $conditions): ?string {
+	public function nextAfter(string $stepId, callable $holds): ?string {
 		foreach ((array)($this->step(stepId: $stepId)['next'] ?? []) as $rule) {
 			$target = $this->ruleTarget(rule: $rule);
-			if ($target !== null && $this->ruleHolds(rule: $rule, answers: $answers, conditions: $conditions) === true) {
+			if ($target !== null && $this->ruleHolds(rule: $rule, holds: $holds) === true) {
 				return $target;
 			}
 		}
@@ -433,55 +392,17 @@ final class JourneyDefinition {
 	/**
 	 * Whether a next rule applies: it has no `when`, or its `when` holds for the answers.
 	 *
-	 * @param array<string, mixed>    $rule       The rule (a map with a valid target).
-	 * @param array<string, mixed>    $answers    The answers so far.
-	 * @param LocalConditionEvaluator $conditions Evaluates the `when`.
+	 * @param array<string, mixed>         $rule  The rule (a map with a valid target).
+	 * @param callable(array<mixed>): bool $holds Whether a `when` holds for the answers so far.
 	 *
 	 * @return bool True when the rule applies.
 	 */
-	private function ruleHolds(array $rule, array $answers, LocalConditionEvaluator $conditions): bool {
+	private function ruleHolds(array $rule, callable $holds): bool {
 		$when = $rule['when'] ?? null;
 		if ($when === null) {
 			return true;
 		}
 
-		return is_array($when) === true && $conditions->holds(condition: $when, values: $answers) === true;
+		return is_array($when) === true && $holds($when) === true;
 	}//end ruleHolds()
-
-	/**
-	 * A field entry's name: the string itself, or its `field`, `key` or `name`.
-	 *
-	 * @param mixed $field The entry.
-	 *
-	 * @return string|null The name, or null when it has none.
-	 */
-	private function fieldName(mixed $field): ?string {
-		if (is_string($field) === true) {
-			return $field;
-		}
-
-		if (is_array($field) === false) {
-			return null;
-		}
-
-		return $this->firstNamingKey(field: $field);
-	}//end fieldName()
-
-	/**
-	 * A field map's name: its first non-empty `field`, `key` or `name`.
-	 *
-	 * @param array<string, mixed> $field The entry.
-	 *
-	 * @return string|null The name, or null when it has none.
-	 */
-	private function firstNamingKey(array $field): ?string {
-		foreach (['field', 'key', 'name'] as $key) {
-			$name = $this->nonEmptyString(value: $field[$key] ?? null);
-			if ($name !== null) {
-				return $name;
-			}
-		}
-
-		return null;
-	}//end firstNamingKey()
 }//end class

@@ -9,26 +9,45 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Rbac\ClassifiedObject;
 use OCA\OpenRegister\Service\Rbac\ObjectClassification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * An object's label, placed on its scale, with what cannot be placed logged.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectClassification
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectClassification::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassifiedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectClassificationTest extends TestCase {
+
+	/**
+	 * An object with the given uuid and data, on the ZGW scale.
+	 *
+	 * @param string               $uuid The object's uuid.
+	 * @param array<string, mixed> $data The object's data.
+	 *
+	 * @return ClassifiedObject
+	 */
+	private static function classified(string $uuid, array $data): ClassifiedObject {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setObject($data);
+		return new ClassifiedObject(ClassificationScaleTest::zgw(), $object);
+	}
 
 	public function testAKnownLabelIsRankedSilently(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		$classification = new ObjectClassification($logger);
-		$scale          = ClassificationScaleTest::zgw();
-		$this->assertSame(2, $classification->rank($scale, 'u1', ['vertrouwelijkheidaanduiding' => 'intern']));
-		$this->assertTrue($classification->readable($scale, 'intern', 'u1', ['vertrouwelijkheidaanduiding' => 'intern']));
-		$this->assertFalse($classification->readable($scale, 'intern', 'u1', ['vertrouwelijkheidaanduiding' => 'zaakvertrouwelijk']));
+		$this->assertSame(2, $classification->rank(self::classified('u1', ['vertrouwelijkheidaanduiding' => 'intern'])));
+		$this->assertTrue($classification->readable(self::classified('u1', ['vertrouwelijkheidaanduiding' => 'intern']), 'intern'));
+		$this->assertFalse($classification->readable(self::classified('u1', ['vertrouwelijkheidaanduiding' => 'zaakvertrouwelijk']), 'intern'));
 	}
 
 	/**
@@ -41,14 +60,13 @@ final class ObjectClassificationTest extends TestCase {
 			$this->stringContains('"zeer_geheim"')
 		));
 		$classification = new ObjectClassification($logger);
-		$scale          = ClassificationScaleTest::zgw();
-		$this->assertFalse($classification->readable($scale, 'geheim', 'u2', ['vertrouwelijkheidaanduiding' => '']));
-		$this->assertTrue($classification->readable($scale, 'zeer_geheim', 'u2', []));
+		$this->assertFalse($classification->readable(self::classified('u2', ['vertrouwelijkheidaanduiding' => '']), 'geheim'));
+		$this->assertTrue($classification->readable(self::classified('u2', []), 'zeer_geheim'));
 	}
 
 	public function testAnUnknownLabelIsNamedInTheWarning(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with($this->stringContains('carries "topsecret" in "vertrouwelijkheidaanduiding"'));
-		$this->assertSame(7, (new ObjectClassification($logger))->rank(ClassificationScaleTest::zgw(), 'u3', ['vertrouwelijkheidaanduiding' => 'topsecret']));
+		$this->assertSame(7, (new ObjectClassification($logger))->rank(self::classified('u3', ['vertrouwelijkheidaanduiding' => 'topsecret'])));
 	}
 }

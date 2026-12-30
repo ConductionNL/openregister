@@ -58,6 +58,208 @@ import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
 
 /**
+ * Ask geo-search for the records inside a drawn area, with the list's active filters.
+ *
+ * @param {object} vm The page.
+ * @param {object} area The GeoJSON Polygon or MultiPolygon.
+ * @return {Promise<Array<object>>} The records inside the area.
+ */
+function searchArea(vm, area) {
+	return searchWithinArea(objectStore.searchParams, {
+		area,
+		property: vm.geoProperty,
+	})
+}
+
+/**
+ * Whether the area is still the one drawn. `vm.mapArea` reads back as Vue's
+ * reactive proxy of `area`, never `area` itself, so the comparison is on the
+ * raw object. On the proxy it was always false and no answer was ever shown.
+ *
+ * @param {object} vm The page.
+ * @param {object} area The area that was drawn.
+ * @return {boolean} True while `area` is the drawn one.
+ */
+function isStillDrawn(vm, area) {
+	return toRaw(vm.mapArea) === area
+}
+
+/**
+ * Show that the area search failed.
+ *
+ * @param {object} vm The page.
+ * @return {void}
+ */
+function showAreaFailure(vm) {
+	vm.mapAreaObjects = []
+	vm.mapError = t('openregister', 'The area search failed.')
+}
+
+/**
+ * Save a copy of each selected row.
+ *
+ * @param {object} vm The page.
+ * @param {object} payload The mass-copy event payload: ids, getName.
+ * @return {Promise<object>} The outcome the dialog shows.
+ */
+async function copySelection(vm, payload) {
+	const type = vm.computedObjectType
+	const outcome = await copyRows({
+		rows: vm.normalizedObjects,
+		ids: payload?.ids || [],
+		nameOf: payload?.getName,
+		save: (copy) => objectStore.saveObject(type, copy),
+	})
+	if (outcome.failedIds.length > 0) {
+		outcome.error =
+			objectStore.errors?.[type]?.message
+			|| t('openregister', 'Some objects could not be copied.')
+	}
+	return outcome
+}
+
+/**
+ * Start the export job for a selection.
+ *
+ * @param {object} vm The page.
+ * @param {object} selection What to export.
+ * @return {Promise<{path: string}>} Where the CSV will appear.
+ */
+function startExport(vm, selection) {
+	return startExportJob({
+		selection,
+		register: vm.searchRegisterId,
+		schema: vm.normalizedSchema?.id ?? objectStore.searchParams?.schema,
+		fileName: exportFileName(vm.normalizedSchema),
+	})
+}
+
+/**
+ * Say the export job runs in the background.
+ *
+ * @param {string} path Where the CSV will appear.
+ * @return {void}
+ */
+function showExportStarted(path) {
+	showSuccess(
+		t(
+			'openregister',
+			'The export runs in the background and fills {path} in your Files.',
+			{ path },
+		),
+	)
+}
+
+/**
+ * The export dialog's result for a job that could not start.
+ *
+ * @param {Error} error What went wrong.
+ * @return {{error: string}} The result.
+ */
+function exportFailure(error) {
+	return {
+		error: t('openregister', 'Export failed: {error}', {
+			error: exportErrorMessage(error),
+		}),
+	}
+}
+
+/**
+ * What to export: the selection, or every row the filter matches.
+ *
+ * @param {object} vm The page.
+ * @return {object|null} The selection, or null without a register and schema.
+ */
+function exportSelectionOf(vm) {
+	return exportSelection({
+		ids: vm.selectedIdsForPage,
+		query: vm.bulkQuery,
+		allMatching: Boolean(vm.$refs.indexPage?.allMatchingSelected),
+	})
+}
+
+/**
+ * Export the selection, or every row the filter matches, as a bulk job.
+ *
+ * @param {object} vm The page.
+ * @return {Promise<object>} The result the export dialog shows.
+ */
+async function runExport(vm) {
+	const selection = exportSelectionOf(vm)
+	if (selection === null) {
+		return { error: t('openregister', 'Select a register and schema') }
+	}
+	try {
+		showExportStarted((await startExport(vm, selection)).path)
+		return { success: true }
+	} catch (error) {
+		return exportFailure(error)
+	}
+}
+
+/**
+ * Fetch a bigger board: the backend paginates every column with the same `_limit`.
+ *
+ * @param {object} vm The page.
+ * @param {{value: string|number, offset: number}} column The column's value and its current card count.
+ * @return {Promise<object>} The board.
+ */
+function fetchBiggerBoard(vm, { value, offset }) {
+	const currentLimit =
+		vm.kanbanBoard?.columns?.find((c) => c.value === value)?.limit || 20
+	return viewsStore.fetchKanbanBoard(vm.activeViewId, {
+		_limit: Math.max(offset, currentLimit) + currentLimit,
+		_presentation: vm.sessionPresentation,
+	})
+}
+
+/**
+ * The column with the given value on a board.
+ *
+ * @param {object} board The board.
+ * @param {string|number} value The column's value.
+ * @return {object|undefined} The column.
+ */
+function columnOf(board, value) {
+	return board?.columns?.find((c) => c.value === value)
+}
+
+/**
+ * Take only the requesting column's cards from a refetched board, leaving the
+ * other (already-loaded) columns' local state untouched.
+ *
+ * @param {object} vm The page.
+ * @param {object|undefined} updatedColumn The column from the refetched board.
+ * @return {void}
+ */
+function takeColumn(vm, updatedColumn) {
+	if (updatedColumn && vm.kanbanBoard) {
+		vm.kanbanBoard = {
+			...vm.kanbanBoard,
+			columns: vm.kanbanBoard.columns.map((c) =>
+				c.value === updatedColumn.value ? updatedColumn : c,
+			),
+		}
+	}
+}
+
+/**
+ * The calendar objects of a visible range.
+ *
+ * @param {object} vm The page.
+ * @param {{rangeStart: string, rangeEnd: string}} range The inclusive range start and end (ISO dates).
+ * @return {Promise<Array<object>>} The objects.
+ */
+async function calendarObjectsFor(vm, { rangeStart, rangeEnd }) {
+	const result = await viewsStore.fetchCalendarObjects(vm.activeViewId, {
+		rangeStart,
+		rangeEnd,
+		presentation: vm.sessionPresentation || null,
+	})
+	return result?.objects || []
+}
+
+/**
  * The presentation a page shows: a reader's switch for this page only, else
  * the open view's own (REQ-VIEW-PRES-07).
  *
@@ -118,16 +320,25 @@ function extendSearch(key) {
 }
 
 /**
- * The display title of the entity with the given id in a store list: its
- * label, else its title; the fallback when the list does not hold it.
+ * The entity with the given id in a store list.
  *
  * @param {Array<object>} list The registers or schemas
  * @param {number|string} id The id to look up
- * @param {string} fallback The title when no entity matches
+ * @return {object|undefined} The entity
+ */
+function entityById(list, id) {
+	return list.find((item) => item.id === id)
+}
+
+/**
+ * The display title of an entity: its label, else its title; the fallback
+ * when there is no entity.
+ *
+ * @param {object|undefined} entity The register or schema
+ * @param {string} fallback The title when there is no entity
  * @return {string} The title
  */
-function entityTitle(list, id, fallback) {
-	const entity = list.find((item) => item.id === id)
+function entityTitle(entity, fallback) {
 	return entity ? entity.label || entity.title : fallback
 }
 
@@ -290,12 +501,12 @@ export default {
 			if (!this.hasSelectedRegisters) return 'No register selected'
 			const { register, schema } = objectStore.searchParams
 			const regTitle = entityTitle(
-				registerStore.registerList,
-				register,
+				entityById(registerStore.registerList, register),
 				'Register',
 			)
 			if (!this.hasSelectedSchemas) return `${regTitle} / No schema selected`
-			return `${regTitle} / ${entityTitle(schemaStore.schemaList, schema, 'Schema')}`
+			const schemaEntity = entityById(schemaStore.schemaList, schema)
+			return `${regTitle} / ${entityTitle(schemaEntity, 'Schema')}`
 		},
 
 		/**
@@ -361,7 +572,7 @@ export default {
 		 * "Change a field" on the selection strip: the listed schema's settable
 		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/specs/bulk-action-jobs/spec.md
 		 * @return {{fields: Array<string>}|null}
 		 */
 		bulkEdit() {
@@ -374,7 +585,7 @@ export default {
 		/**
 		 * The page's own search, for a bulk job over every matching row.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/specs/bulk-action-jobs/spec.md
 		 * @return {object|null}
 		 */
 		bulkQuery() {
@@ -484,7 +695,7 @@ export default {
 		/**
 		 * The active view's tree config (`labelField`/`fields`).
 		 *
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 * @return {object}
 		 */
 		treeConfig() {
@@ -494,7 +705,7 @@ export default {
 		/**
 		 * The register the tree lists from.
 		 *
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 * @return {string|number}
 		 */
 		treeRegister() {
@@ -673,23 +884,11 @@ export default {
 			this.mapArea = area
 			this.mapLoading = true
 			this.mapError = ''
-			// `this.mapArea` reads back as Vue's reactive proxy of `area`, never `area`
-			// itself, so the comparison is on the raw object. On the proxy it was
-			// always false and no answer was ever shown.
-			const stillDrawn = () => toRaw(this.mapArea) === area
 			try {
-				const results = await searchWithinArea(objectStore.searchParams, {
-					area,
-					property: this.geoProperty,
-				})
-				if (stillDrawn()) {
-					this.mapAreaObjects = results
-				}
+				const results = await searchArea(this, area)
+				if (isStillDrawn(this, area)) this.mapAreaObjects = results
 			} catch {
-				if (stillDrawn()) {
-					this.mapAreaObjects = []
-					this.mapError = t('openregister', 'The area search failed.')
-				}
+				if (isStillDrawn(this, area)) showAreaFailure(this)
 			} finally {
 				this.mapLoading = false
 			}
@@ -1021,18 +1220,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async handleMassCopy(payload) {
-			const type = this.computedObjectType
-			const outcome = await copyRows({
-				rows: this.normalizedObjects,
-				ids: payload?.ids || [],
-				nameOf: payload?.getName,
-				save: (copy) => objectStore.saveObject(type, copy),
-			})
-			if (outcome.failedIds.length > 0) {
-				outcome.error =
-					objectStore.errors?.[type]?.message
-					|| t('openregister', 'Some objects could not be copied.')
-			}
+			const outcome = await copySelection(this, payload)
 			this.$refs.indexPage?.setMassCopyResult(outcome)
 			objectStore.refetchSearchCollection()
 		},
@@ -1041,46 +1229,11 @@ export default {
 		 * Export the selection, or every row the filter matches, as a bulk
 		 * job that fills one CSV under Exports in the user's Files.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 		 * @return {Promise<void>}
 		 */
 		async handleMassExport() {
-			const indexPage = this.$refs.indexPage
-			const selection = exportSelection({
-				ids: this.selectedIdsForPage,
-				query: this.bulkQuery,
-				allMatching: Boolean(indexPage?.allMatchingSelected),
-			})
-			if (selection === null) {
-				indexPage?.setExportResult({
-					error: t('openregister', 'Select a register and schema'),
-				})
-				return
-			}
-			try {
-				const { path } = await startExportJob({
-					selection,
-					register: this.searchRegisterId,
-					schema:
-						this.normalizedSchema?.id
-						?? objectStore.searchParams?.schema,
-					fileName: exportFileName(this.normalizedSchema),
-				})
-				showSuccess(
-					t(
-						'openregister',
-						'The export runs in the background and fills {path} in your Files.',
-						{ path },
-					),
-				)
-				indexPage?.setExportResult({ success: true })
-			} catch (error) {
-				indexPage?.setExportResult({
-					error: t('openregister', 'Export failed: {error}', {
-						error: exportErrorMessage(error),
-					}),
-				})
-			}
+			this.$refs.indexPage?.setExportResult(await runExport(this))
 		},
 
 		/**
@@ -1101,7 +1254,7 @@ export default {
 		 * register and schema address it.
 		 *
 		 * @param {Array} ids The selected row ids.
-		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 		 * @return {void}
 		 */
 		handleMassTransition(ids) {
@@ -1202,23 +1355,8 @@ export default {
 			if (!this.activeViewId) return
 			this.loadingColumns = [...this.loadingColumns, value]
 			try {
-				const currentLimit =
-					this.kanbanBoard?.columns?.find((c) => c.value === value)?.limit
-					|| 20
-				const nextLimit = Math.max(offset, currentLimit) + currentLimit
-				const board = await viewsStore.fetchKanbanBoard(this.activeViewId, {
-					_limit: nextLimit,
-					_presentation: this.sessionPresentation,
-				})
-				const updatedColumn = board?.columns?.find((c) => c.value === value)
-				if (updatedColumn && this.kanbanBoard) {
-					this.kanbanBoard = {
-						...this.kanbanBoard,
-						columns: this.kanbanBoard.columns.map((c) =>
-							c.value === value ? updatedColumn : c,
-						),
-					}
-				}
+				const board = await fetchBiggerBoard(this, { value, offset })
+				takeColumn(this, columnOf(board, value))
 			} catch (e) {
 				console.error('[SearchIndex] Error loading more kanban cards:', e)
 			} finally {
@@ -1288,15 +1426,10 @@ export default {
 			if (!this.activeViewId) return
 			this.calendarLoading = true
 			try {
-				const result = await viewsStore.fetchCalendarObjects(
-					this.activeViewId,
-					{
-						rangeStart,
-						rangeEnd,
-						presentation: this.sessionPresentation || null,
-					},
-				)
-				this.calendarObjects = result?.objects || []
+				this.calendarObjects = await calendarObjectsFor(this, {
+					rangeStart,
+					rangeEnd,
+				})
 			} catch (e) {
 				console.error('[SearchIndex] Error fetching calendar range:', e)
 			} finally {

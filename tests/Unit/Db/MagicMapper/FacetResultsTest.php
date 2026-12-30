@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\FacetResults;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Timings come from the clock, so they are checked for presence and lower
  * bounds only, never pinned.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\FacetResults
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\FacetResults::class)]
 class FacetResultsTest extends TestCase {
 
 	public function testAComputedFacetIsKeptWithItsTitleAndTiming(): void {

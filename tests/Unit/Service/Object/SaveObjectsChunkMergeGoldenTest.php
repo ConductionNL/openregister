@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -39,35 +41,34 @@ use ReflectionMethod;
 
 /**
  * Pins saveBulkChunk: the merged rows, the summed counters and one statistics entry per chunk.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseRelations
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectOwnership
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseRelations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
 class SaveObjectsChunkMergeGoldenTest extends TestCase {
 
 	protected function setUp(): void {
@@ -92,7 +93,7 @@ class SaveObjectsChunkMergeGoldenTest extends TestCase {
 
 	public function testTwoChunksAreMergedAndCountedInOrder(): void {
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('ultraFastBulkSave')->willReturnOnConsecutiveCalls(
+		$mapper->method('ultraFastBulkSaveGroup')->willReturnOnConsecutiveCalls(
 			[self::row('c1-a', 'created'), self::row('c1-b', 'updated')],
 			[self::row('c2-a', 'created'), self::row('c2-b', 'unchanged'), self::row('c2-c', 'created')]
 		);

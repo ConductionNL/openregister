@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\FormUploadTokenFiles;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
 class FormUploadTokenFilesTest extends TestCase {
 
 	private const TOKEN = '0123456789abcdef0123456789abcdef';

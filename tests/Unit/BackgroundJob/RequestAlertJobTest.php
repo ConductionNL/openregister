@@ -28,14 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\RequestAlertJob;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\RequestAlertJob
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RequestAlertJob::class)]
 final class RequestAlertJobTest extends TestCase {
 
 	public function testRunsEveryFiveMinutesAndJudgesTheWindow(): void {

@@ -36,6 +36,7 @@ namespace OCA\OpenRegister\Command;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Symfony\Component\Console\Command\Command;
@@ -85,6 +86,19 @@ class DedupeRegistersCommand extends Command {
 	}//end __construct()
 
 	/**
+	 * The command's flags, in the order they are declared: name => help text.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FLAGS = [
+		'apply'   => 'Actually delete the duplicate registers. Without this flag the command runs in '
+			. 'dry-run mode and only reports what it WOULD delete.',
+		'dry-run' => 'Report duplicates without deleting anything (this is the default; kept for clarity)',
+		'force'   => 'Also delete duplicate registers that still own objects (DANGEROUS — drops those objects). '
+			. 'Has no effect without --apply.',
+	];
+
+	/**
 	 * Define command name, description, and options.
 	 *
 	 * @return void
@@ -94,27 +108,11 @@ class DedupeRegistersCommand extends Command {
 		$this->setName(name: 'openregister:registers:dedupe')
 			->setDescription(
 				'Detect and merge duplicate registers sharing a slug (keeps the lowest-id canonical register).'
-			)
-			->addOption(
-				'apply',
-				null,
-				InputOption::VALUE_NONE,
-				'Actually delete the duplicate registers. Without this flag the command runs in '
-				. 'dry-run mode and only reports what it WOULD delete.'
-			)
-			->addOption(
-				'dry-run',
-				null,
-				InputOption::VALUE_NONE,
-				'Report duplicates without deleting anything (this is the default; kept for clarity)'
-			)
-			->addOption(
-				'force',
-				null,
-				InputOption::VALUE_NONE,
-				'Also delete duplicate registers that still own objects (DANGEROUS — drops those objects). '
-				. 'Has no effect without --apply.'
 			);
+
+		foreach (self::FLAGS as $flag => $help) {
+			$this->addOption(name: $flag, mode: InputOption::VALUE_NONE, description: $help);
+		}
 	}//end configure()
 
 	/**
@@ -229,21 +227,30 @@ class DedupeRegistersCommand extends Command {
 		usort($group, static fn (Register $a, Register $b) => ((int)$a->getId() <=> (int)$b->getId()));
 		$canonical = array_shift($group);
 
-		$lines = [
-			sprintf(
-				'<info>Slug "%s": keeping canonical register id=%d, %d duplicate(s)</info>',
-				strtolower((string)$canonical->getSlug()),
-				(int)$canonical->getId(),
-				count($group)
-			),
-		];
-
+		$lines = [self::canonicalLine(canonical: $canonical, duplicates: count($group))];
 		foreach ($group as $duplicate) {
 			$lines[] = $this->dedupeOne(duplicate: $duplicate, run: $run);
 		}
 
 		return $lines;
 	}//end dedupeGroup()
+
+	/**
+	 * The line that opens a slug group: the register kept and how many duplicates it has.
+	 *
+	 * @param Register $canonical  The lowest-id register of the group.
+	 * @param int      $duplicates The number of duplicates.
+	 *
+	 * @return string The line.
+	 */
+	private static function canonicalLine(Register $canonical, int $duplicates): string {
+		return sprintf(
+			'<info>Slug "%s": keeping canonical register id=%d, %d duplicate(s)</info>',
+			strtolower((string)$canonical->getSlug()),
+			(int)$canonical->getId(),
+			$duplicates
+		);
+	}//end canonicalLine()
 
 	/**
 	 * Apply the object guard to one duplicate, then delete it unless this is a dry run.
@@ -255,28 +262,34 @@ class DedupeRegistersCommand extends Command {
 	 */
 	private function dedupeOne(Register $duplicate, DedupeRegistersRun $run): string {
 		$objectCount = $this->countObjectsForRegister(register: $duplicate);
-		$id = (int)$duplicate->getId();
-
 		if ($objectCount > 0 && $run->force === false) {
 			$run->keptNonEmpty++;
-			return sprintf(
-				'  <comment>SKIP duplicate id=%d (owns %d object(s) — re-run with --force to drop, or merge manually)</comment>',
-				$id,
-				$objectCount
-			);
+			return self::keptLine(id: (int)$duplicate->getId(), objectCount: $objectCount);
 		}
 
+		$subject = sprintf('duplicate id=%d (objects=%d)', (int)$duplicate->getId(), $objectCount);
 		if ($run->dryRun === true) {
-			return sprintf('  <comment>WOULD DELETE duplicate id=%d (objects=%d)</comment>', $id, $objectCount);
+			return '  <comment>WOULD DELETE '.$subject.'</comment>';
 		}
 
-		$refusal = $this->deleteDuplicate(duplicate: $duplicate, run: $run);
-		if ($refusal !== null) {
-			return sprintf('  <comment>SKIP duplicate id=%d (delete refused: %s)</comment>', $id, $refusal);
-		}
-
-		return sprintf('  <info>DELETED duplicate id=%d (objects=%d)</info>', $id, $objectCount);
+		return ($this->deleteDuplicate(duplicate: $duplicate, run: $run) ?? '  <info>DELETED '.$subject.'</info>');
 	}//end dedupeOne()
+
+	/**
+	 * The line for a duplicate kept because it still owns objects and --force was not given.
+	 *
+	 * @param int $id          The duplicate's id.
+	 * @param int $objectCount The objects it owns.
+	 *
+	 * @return string The line.
+	 */
+	private static function keptLine(int $id, int $objectCount): string {
+		return sprintf(
+			'  <comment>SKIP duplicate id=%d (owns %d object(s) — re-run with --force to drop, or merge manually)</comment>',
+			$id,
+			$objectCount
+		);
+	}//end keptLine()
 
 	/**
 	 * Delete one duplicate, keeping it when the mapper's own guard refuses.
@@ -284,7 +297,7 @@ class DedupeRegistersCommand extends Command {
 	 * @param Register           $duplicate The duplicate register.
 	 * @param DedupeRegistersRun $run       The run's tally.
 	 *
-	 * @return string|null The refusal message, or null when it was deleted.
+	 * @return string|null The line reporting the refusal, or null when it was deleted.
 	 */
 	private function deleteDuplicate(Register $duplicate, DedupeRegistersRun $run): ?string {
 		try {
@@ -294,7 +307,11 @@ class DedupeRegistersCommand extends Command {
 			// guard. If it refuses, keep the duplicate rather than
 			// aborting the whole sweep.
 			$run->keptNonEmpty++;
-			return $e->getMessage();
+			return sprintf(
+				'  <comment>SKIP duplicate id=%d (delete refused: %s)</comment>',
+				(int)$duplicate->getId(),
+				$e->getMessage()
+			);
 		}
 
 		$run->deleted++;
@@ -310,29 +327,66 @@ class DedupeRegistersCommand extends Command {
 	 */
 	private function countObjectsForRegister(Register $register): int {
 		$total = 0;
-
 		foreach ($register->getSchemas() as $schemaRef) {
-			try {
-				$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
-			} catch (\Throwable $e) {
-				continue;
-			}
-
-			if ($this->magicMapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
-				continue;
-			}
-
-			try {
-				$total += $this->magicMapper->countObjectsInRegisterSchemaTable(
-					query: [],
-					register: $register,
-					schema: $schema
-				);
-			} catch (\Throwable $e) {
-				continue;
-			}
-		}//end foreach
+			$total += $this->countInSchema(register: $register, schemaRef: $schemaRef);
+		}
 
 		return $total;
 	}//end countObjectsForRegister()
+
+	/**
+	 * Count a register's objects in one schema's magic table: 0 when the schema cannot be read
+	 * or has no table.
+	 *
+	 * @param Register $register  The register.
+	 * @param mixed    $schemaRef The schema reference as the register stores it.
+	 *
+	 * @return int The object count.
+	 */
+	private function countInSchema(Register $register, mixed $schemaRef): int {
+		$schema = $this->readableSchema(schemaRef: $schemaRef);
+		if ($schema === null
+			|| $this->magicMapper->tableExistsForRegisterSchema(register: $register, schema: $schema) === false
+		) {
+			return 0;
+		}
+
+		return $this->countInTable(register: $register, schema: $schema);
+	}//end countInSchema()
+
+	/**
+	 * Find a schema for counting, across organisations.
+	 *
+	 * @param mixed $schemaRef The schema reference as the register stores it; anything find()
+	 *                         rejects, a wrong type included, counts as unreadable.
+	 *
+	 * @return Schema|null The schema, or null when it cannot be read.
+	 */
+	private function readableSchema(mixed $schemaRef): ?Schema {
+		try {
+			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end readableSchema()
+
+	/**
+	 * Count the objects in a register's table for one schema: 0 when the count fails.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return int The object count.
+	 */
+	private function countInTable(Register $register, Schema $schema): int {
+		try {
+			return $this->magicMapper->countObjectsInRegisterSchemaTable(
+				query: [],
+				register: $register,
+				schema: $schema
+			);
+		} catch (\Throwable $e) {
+			return 0;
+		}
+	}//end countInTable()
 }//end class

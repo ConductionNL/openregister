@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
@@ -134,7 +134,7 @@ class ExampleSetExportRunWriter {
 		$keep = (int) ($run->getRetentionSeconds() ?? ExportRunRecorder::DEFAULT_RETENTION_SECONDS);
 		$run->setExpiresAt((clone $producedAt)->modify('+'.$keep.' seconds'));
 
-		return $this->container->get(ExportRunMapper::class)->update($run);
+		return $this->container->get(ExportRunMapperInterface::class)->update($run);
 	}//end backdate()
 	/**
 	 * A text, or null for none.

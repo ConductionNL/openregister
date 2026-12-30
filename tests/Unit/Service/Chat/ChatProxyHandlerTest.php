@@ -29,14 +29,14 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Chat\ChatProxyHandler
- * @uses \OCA\OpenRegister\Service\Chat\ChatProxyEndpoint
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Chat\ChatProxyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Chat\ChatProxyEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChatProxyHandlerTest extends TestCase {
 
 	/** @var array<string, mixed>|null Captured client->request() options. */

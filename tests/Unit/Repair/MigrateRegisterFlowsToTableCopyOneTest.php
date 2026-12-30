@@ -126,6 +126,28 @@ class MigrateRegisterFlowsToTableCopyOneTest extends TestCase {
 	}
 
 	/**
+	 * An object that carries the row's own definition leaves the row unwritten.
+	 *
+	 * @return void
+	 */
+	public function testAnUnchangedDefinitionDoesNotWriteTheRow(): void {
+		$existing = new Flow();
+		$existing->setUuid('flow-uuid-1');
+		$existing->setName('Same name');
+		$existing->setNodes([['id' => 'a']]);
+		$existing->resetUpdatedFields();
+		$this->flowMapper->method('findByUuid')->willReturn($existing);
+		$this->flowMapper->expects($this->never())->method('insert');
+		$this->flowMapper->expects($this->never())->method('update');
+
+		$tally = $this->step->copyOne($this->written(['name' => 'Same name', 'nodes' => [['id' => 'a']]]));
+
+		$this->assertSame(1, $tally->already);
+		$this->assertSame(0, $tally->failed);
+		$this->assertNull($existing->getUpdated());
+	}
+
+	/**
 	 * An object that is not a flow definition is never written to the table.
 	 *
 	 * @return void

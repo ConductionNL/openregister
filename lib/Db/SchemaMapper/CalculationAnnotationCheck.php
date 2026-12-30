@@ -79,11 +79,7 @@ final class CalculationAnnotationCheck {
 		}
 
 		$errors = $this->errors(annotation: $annotation, properties: $schema->getProperties());
-		$blocking = $forwarding->blockingErrors(errors: $errors, forwarded: array_map('strval', array_keys($forwarded)));
-		if ($blocking !== []) {
-			throw new CalculationDeclarationException(errors: $blocking);
-		}
-
+		$this->refuseBlocking(errors: $errors, forwarded: $forwarded);
 		$this->warn(annotation: $annotation, errors: $errors);
 		$this->discarded?->record(family: self::ANNOTATION, schema: $schema, errors: $errors);
 	}//end check()
@@ -102,7 +98,38 @@ final class CalculationAnnotationCheck {
 	private function errors(SchemaAnnotation $annotation, array $properties): array {
 		$forwarding = ProcessDeclarationValidators::propertyCalculations();
 		$merged = $forwarding->merge(annotation: $annotation->block(), properties: $properties);
-		$duplicates = array_map(
+		$duplicates = $this->duplicateFaults(duplicates: $forwarding->duplicates(annotation: $annotation->block(), properties: $properties));
+
+		return array_merge($duplicates, ProcessDeclarationValidators::calculation()->validate($this->shape(annotation: $annotation, merged: $merged)));
+	}//end errors()
+
+	/**
+	 * Refuse the save when a fault falls on a property-forwarded declaration.
+	 *
+	 * @param array<int, array<string, mixed>> $errors    Every fault of the merged declarations.
+	 * @param array<array-key, mixed>          $forwarded The property-forwarded declarations.
+	 *
+	 * @throws CalculationDeclarationException When a forwarded property declaration is invalid.
+	 *
+	 * @return void
+	 */
+	private function refuseBlocking(array $errors, array $forwarded): void {
+		$names = array_map('strval', array_keys($forwarded));
+		$blocking = ProcessDeclarationValidators::propertyCalculations()->blockingErrors(errors: $errors, forwarded: $names);
+		if ($blocking !== []) {
+			throw new CalculationDeclarationException(errors: $blocking);
+		}
+	}//end refuseBlocking()
+
+	/**
+	 * One fault per calculation declared both on a property and in the annotation.
+	 *
+	 * @param array<array-key, mixed> $duplicates The names declared twice.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function duplicateFaults(array $duplicates): array {
+		return array_map(
 			static fn (string $duplicate): array => [
 				'code' => 'calculation-duplicate-declaration',
 				'message' => sprintf(
@@ -110,11 +137,9 @@ final class CalculationAnnotationCheck {
 					$duplicate
 				),
 			],
-			array_values($forwarding->duplicates(annotation: $annotation->block(), properties: $properties))
+			array_values($duplicates)
 		);
-
-		return array_merge($duplicates, ProcessDeclarationValidators::calculation()->validate($this->shape(annotation: $annotation, merged: $merged)));
-	}//end errors()
+	}//end duplicateFaults()
 
 	/**
 	 * The merged declarations as the validator reads them.

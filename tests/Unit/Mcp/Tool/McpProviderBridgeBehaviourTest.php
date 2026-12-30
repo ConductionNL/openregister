@@ -26,16 +26,16 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Tool\McpProviderBridge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Tool\McpProviderBridge
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolCall
- * @uses \OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\McpProviderBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolCall::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope::class)]
 class McpProviderBridgeBehaviourTest extends TestCase {
 
 	private IMcpToolProvider&MockObject $provider;

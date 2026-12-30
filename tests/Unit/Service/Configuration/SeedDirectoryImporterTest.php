@@ -25,6 +25,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedReportStore;
+use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -43,6 +45,7 @@ use RuntimeException;
 #[UsesClass(SeedReport::class)]
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
 class SeedDirectoryImporterTest extends TestCase {
 
 	/** The seed directory of one test. */
@@ -135,7 +138,7 @@ class SeedDirectoryImporterTest extends TestCase {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new DateTime('2026-11-13T10:00:00+00:00'));
 
-		return new SeedDirectoryImporter(config: $config, appConfig: $appConfig, importer: $this->importer, time: $time, logger: $this->logger);
+		return new SeedDirectoryImporter(config: $config, reports: new SeedReportStore(appConfig: $appConfig, time: $time), importer: $this->importer, logger: $this->logger);
 	}//end importer()
 
 	private function importResult(int $registers = 0, int $objects = 0): array {
@@ -218,7 +221,7 @@ class SeedDirectoryImporterTest extends TestCase {
 		);
 		$file = $report->files[4];
 		self::assertSame('99-secrets.json', $file['file']);
-		self::assertSame(SeedReport::FILE_REFUSED, $file['status']);
+		self::assertSame(SeedFileEntry::FILE_REFUSED, $file['status']);
 		self::assertSame('99-secrets.json resolves outside the seed directory', $file['failures'][0]['reason']);
 		self::assertSame(SeedReport::STATUS_PARTIAL, $report->status());
 	}//end testASymlinkOutsideTheDirectoryIsRefused()
@@ -232,7 +235,7 @@ class SeedDirectoryImporterTest extends TestCase {
 		$report = $this->importer()->import();
 
 		self::assertCount(2, $this->imports);
-		self::assertSame(SeedReport::FILE_REFUSED, $report->files[2]['status']);
+		self::assertSame(SeedFileEntry::FILE_REFUSED, $report->files[2]['status']);
 		self::assertSame('50-huge.json is larger than 50 MB', $report->files[2]['failures'][0]['reason']);
 	}//end testAFileOverFiftyMegabytesIsRefused()
 
@@ -244,7 +247,7 @@ class SeedDirectoryImporterTest extends TestCase {
 
 		self::assertSame(['openregister-seed.10-registers', 'openregister-seed.20-objects'], array_column($this->imports, 'appId'));
 		self::assertSame('15-broken.json', $report->files[1]['file']);
-		self::assertSame(SeedReport::FILE_FAILED, $report->files[1]['status']);
+		self::assertSame(SeedFileEntry::FILE_FAILED, $report->files[1]['status']);
 		self::assertStringStartsWith('15-broken.json is not valid JSON: ', $report->files[1]['failures'][0]['reason']);
 		self::assertSame(SeedReport::STATUS_PARTIAL, $report->status());
 		self::assertSame(SeedReport::STATUS_PARTIAL, $this->importer()->lastReport()['status'], 'the report is stored');
@@ -262,7 +265,7 @@ class SeedDirectoryImporterTest extends TestCase {
 
 		$report = $this->importer()->import();
 
-		self::assertSame(SeedReport::FILE_FAILED, $report->files[0]['status']);
+		self::assertSame(SeedFileEntry::FILE_FAILED, $report->files[0]['status']);
 		self::assertSame('10-registers.json could not be imported: Failed to import configuration for app openregister-seed.10-registers: bad register', $report->files[0]['failures'][0]['reason']);
 		self::assertSame(2, $report->files[1]['counts']['objects']['imported']);
 		self::assertSame(SeedReport::STATUS_PARTIAL, $report->status());
@@ -279,7 +282,7 @@ class SeedDirectoryImporterTest extends TestCase {
 
 		self::assertSame(['openregister-seed.10-registers'], array_column($this->imports, 'appId'));
 		self::assertSame('20-objects.json', $report->files[1]['file']);
-		self::assertSame(SeedReport::FILE_REFUSED, $report->files[1]['status']);
+		self::assertSame(SeedFileEntry::FILE_REFUSED, $report->files[1]['status']);
 		self::assertSame('20-objects.json could not be read', $report->files[1]['failures'][0]['reason']);
 		self::assertSame(SeedReport::STATUS_PARTIAL, $report->status());
 	}//end testAFileThatFailsToReadIsRefusedAndOthersImport()

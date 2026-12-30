@@ -25,14 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Flow;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Flow\FlowJson;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * FlowJson.
- *
- * @covers \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class FlowJsonTest extends TestCase {
 
 	private const TYPES = ['uuid' => 'string', 'name' => 'string', 'enabled' => 'boolean', 'created' => 'datetime'];

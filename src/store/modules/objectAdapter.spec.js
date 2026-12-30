@@ -1,10 +1,11 @@
-/**
+/*!
  * The OpenRegister adapter plugin of the object store: list scope, query
  * parameters, the answer shape, the type slug and the mass delete.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { knownTypeSlugs, useObjectStore } from './object.js'
 import { useRegisterStore } from './register.js'

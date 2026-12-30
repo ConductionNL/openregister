@@ -136,4 +136,38 @@ final class ScheduledTemplateReportTest extends TestCase {
 
 		ScheduledTemplateReport::options(options: ['templateId' => 'a', 'parameters' => 'X']);
 	}
+	/**
+	 * A last-hours period keeps its hours and renders over the hours before the run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function testALastHoursPeriodRunsOverTheHoursBeforeTheRun(): void {
+		$options = ScheduledTemplateReport::options(options: ['templateId' => 'a', 'period' => 'last-hours', 'hours' => 24]);
+		$this->assertSame(24, $options['hours']);
+		$this->assertArrayNotHasKey('hours', ScheduledTemplateReport::options(options: ['templateId' => 'a', 'hours' => 24]));
+
+		$period = ScheduledTemplateReport::periodFor(period: 'last-hours', now: new DateTimeImmutable('2026-11-13T07:00:00Z'), hours: 24);
+		$this->assertSame('2026-11-12T07:00:00Z', $period->fromMoment);
+		$this->assertSame('2026-11-13T07:00:00Z', $period->toMoment);
+	}
+
+	/**
+	 * A last-hours period without hours from 1 to 168 is refused, naming options.hours.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function testALastHoursPeriodWithoutValidHoursIsRefused(): void {
+		foreach ([null, 0, 169, '24'] as $hours) {
+			try {
+				ScheduledTemplateReport::options(options: ['templateId' => 'a', 'period' => 'last-hours', 'hours' => $hours]);
+				$this->fail('hours ' . var_export($hours, true) . ' was accepted');
+			} catch (InvalidArgumentException $error) {
+				$this->assertStringContainsString('options.hours', $error->getMessage());
+			}
+		}
+	}
 }//end class

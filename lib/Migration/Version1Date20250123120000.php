@@ -30,6 +30,15 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration to add active column to organisations table
  */
 class Version1Date20250123120000 extends SimpleMigrationStep {
+	/**
+	 * The options of the active column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => true,
+	];
 
 	/**
 	 * Pre-schema change operations
@@ -65,14 +74,7 @@ class Version1Date20250123120000 extends SimpleMigrationStep {
 
 			// Add active field (boolean flag for active organisation).
 			if ($table->hasColumn('active') === false) {
-				$table->addColumn(
-					'active',
-					Types::BOOLEAN,
-					[
-						'notnull' => false,
-						'default' => true,
-					]
-				);
+				$table->addColumn('active', Types::BOOLEAN, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added active column to organisations table');
 			}
 		}

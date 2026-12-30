@@ -20,16 +20,17 @@ use OCA\OpenRegister\Service\Case\CasePlanSeeds;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\CasePlanSeeds
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
 final class CasePlanSeedsTest extends TestCase {
 
 	/**
@@ -70,7 +71,7 @@ final class CasePlanSeedsTest extends TestCase {
 		$objects = $this->createMock(TrustedPartyReaderInterface::class);
 		$objects->method('findUnscoped')->with('case-1')->willReturn($object);
 		$plans = $this->createMock(CasePlanService::class);
-		$plans->expects($this->once())->method('ensureItems')->with('case-1', 4, 9, ['items' => [['key' => 'a']]], [['item' => 'a', 'to' => 'active']], 'zaak')
+		$plans->expects($this->once())->method('ensureItems')->with(new \OCA\OpenRegister\Service\Case\CaseAnchor(objectUuid: 'case-1', registerId: 4, schemaId: 9), ['items' => [['key' => 'a']]], [['item' => 'a', 'to' => 'active']], 'zaak')
 			->willReturn(['created' => ['a', 'b'], 'existing' => ['c'], 'items' => []]);
 		$items = $this->createMock(CaseItemMapperInterface::class);
 		$items->method('findByObject')->with('case-1')->willReturn(

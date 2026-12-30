@@ -33,15 +33,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\Capabilities\IPublicCapability;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Capabilities\PlatformCapability
- * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- */
+#[CoversClass(\OCA\OpenRegister\Capabilities\PlatformCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PlatformCapabilityTest extends TestCase {
 
@@ -194,7 +194,7 @@ class PlatformCapabilityTest extends TestCase {
 	/**
 	 * A client learns that the object list read batch is served, so it never posts it to an OpenRegister without the route.
 	 *
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 *
 	 * @return void
 	 */
@@ -334,4 +334,60 @@ class PlatformCapabilityTest extends TestCase {
 		self::assertSame([], $platform['apps']['dossiq']['deepLinks']);
 		self::assertSame([], $platform['deepLinks']);
 	}//end testAPatternThatCannotBeSplitIsLeftOut()
+
+	/**
+	 * A pattern two registrations of one app share is listed once, and once across apps.
+	 *
+	 * @return void
+	 */
+	public function testASharedPatternIsListedOnce(): void {
+		$platform = $this->platform(
+			capability: $this->capability(
+				registrations: [
+					'a::b' => $this->registration('dossiq', 'a1', 'b1', '/apps/shared/{uuid}'),
+					'c::d' => $this->registration('dossiq', 'c1', 'd1', '/apps/shared/{uuid}'),
+					'e::f' => $this->registration('pipelinq', 'e1', 'f1', '/apps/shared/{uuid}'),
+				]
+			)
+		);
+
+		self::assertSame(['/apps/shared/{uuid}'], $platform['apps']['dossiq']['deepLinks']);
+		self::assertSame(['/apps/shared/{uuid}'], $platform['apps']['pipelinq']['deepLinks']);
+		self::assertSame(['/apps/shared/{uuid}'], $platform['deepLinks']);
+	}//end testASharedPatternIsListedOnce()
+
+	/**
+	 * An empty display name is no name: the app id stays until a real one comes.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyDisplayNameIsSkipped(): void {
+		$platform = $this->platform(
+			capability: $this->capability(
+				registrations: [
+					'a::b' => $this->registration('dossiq', 'a1', 'b1', '/apps/dossiq/x/{uuid}', ''),
+					'c::d' => $this->registration('dossiq', 'c1', 'd1', '/apps/dossiq/y/{uuid}', 'Dossiq'),
+				]
+			)
+		);
+
+		self::assertSame('Dossiq', $platform['apps']['dossiq']['displayName']);
+	}//end testAnEmptyDisplayNameIsSkipped()
+
+	/**
+	 * A registration without an app id makes no block.
+	 *
+	 * @return void
+	 */
+	public function testARegistrationWithoutAnAppMakesNoBlock(): void {
+		$platform = $this->platform(
+			capability: $this->capability(
+				registrations: ['a::b' => $this->registration('', 'a1', 'b1', '/apps/nobody/{uuid}', 'Nobody')]
+			)
+		);
+
+		self::assertSame([], $platform['apps']);
+		self::assertSame([], $platform['deepLinks']);
+		self::assertSame('1.42.0', $platform['version']);
+	}//end testARegistrationWithoutAnAppMakesNoBlock()
 }//end class

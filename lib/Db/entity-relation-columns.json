@@ -1,0 +1,26 @@
+{
+    "fileEntity": [
+        "r.id as relation_id",
+        "r.entity_id",
+        "r.position_start",
+        "r.position_end",
+        "r.confidence",
+        "e.type as entity_type",
+        "e.value as entity_value",
+        "e.category"
+    ],
+    "anonymisedEntity": [
+        "r.id as relation_id",
+        "r.entity_id",
+        "r.position_start",
+        "r.position_end",
+        "r.confidence",
+        "r.bases",
+        "r.skip_anonymization",
+        "r.anonymized",
+        "r.anonymized_value",
+        "e.type as entity_type",
+        "e.value as entity_value",
+        "e.category"
+    ]
+}

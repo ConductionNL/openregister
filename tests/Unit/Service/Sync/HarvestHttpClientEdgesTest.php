@@ -18,15 +18,16 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Service\Sync\HarvestHttpClient;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestHttpClient
- * @uses   \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestHttpClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 final class HarvestHttpClientEdgesTest extends TestCase {
 
 	/**
@@ -94,7 +95,7 @@ final class HarvestHttpClientEdgesTest extends TestCase {
 		$client  = new HarvestHttpClient(new Client(['handler' => HandlerStack::create($handler)]));
 
 		try {
-			$this->call($client, 'attempt', ['GET', 'https://example.org/feed', [], 1]);
+			$this->call($client, 'attempt', [['method' => 'GET', 'url' => 'https://example.org/feed', 'headers' => []], 1]);
 			$this->fail('The request error was swallowed.');
 		} catch (RequestException $e) {
 			$this->assertSame($error, $e);

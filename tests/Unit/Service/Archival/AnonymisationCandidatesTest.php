@@ -54,6 +54,8 @@ require_once __DIR__ . '/AnonymisationRunTest.php';
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationPlan::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationClearance::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationProfileSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisedPayload::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\SaltedProfile::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\PayloadChange::class)]

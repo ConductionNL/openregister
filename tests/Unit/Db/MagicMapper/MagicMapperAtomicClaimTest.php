@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\LockTerms;
@@ -110,7 +112,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		);
 
 		foreach (['userSession' => $session, 'eventDispatcher' => $events, 'logger' => new NullLogger(), 'db' => $this->db()] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -287,7 +289,7 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		$this->rows   = [0];
 		$this->stored = json_encode(self::lockOf(owner: 'bob', expires: '+10 minutes'));
 		try {
-			$this->mapper(user: 'anna')->lockObjectEntity($entity, $register, $schema, 60);
+			$this->mapper(user: 'anna')->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock($entity, 60));
 			$this->fail('A lock another caller took first must be refused.');
 		} catch (Exception $e) {
 			$this->assertStringStartsWith('Object is locked by', $e->getMessage());
@@ -301,6 +303,6 @@ class MagicMapperAtomicClaimTest extends TestCase {
 		[$register, $schema] = self::table();
 
 		$this->expectExceptionMessage('No user logged in');
-		$this->mapper(user: null)->lockObjectEntity(self::object(), $register, $schema, 60);
+		$this->mapper(user: null)->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock(self::object(), 60));
 	}//end testALockForAPersonStillNeedsASignedInUser()
 }//end class

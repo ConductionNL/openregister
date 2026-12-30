@@ -29,7 +29,7 @@ use RuntimeException;
  * the wiring's order, reverse order for both steps, a throw hands on, the
  * transport recorders left out, and the portal header keeping actions out.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class MiddlewareReplayTest extends TestCase {
 
@@ -85,16 +85,16 @@ final class MiddlewareReplayTest extends TestCase {
 
 		MiddlewareWiring::register(context: $context);
 
-		$this->assertSame($registered, MiddlewareReplay::MIDDLEWARE_ORDER);
+		$this->assertSame($registered, MiddlewareReplay::order());
 	}
 
 	public function testTheRecordersAreLeftOut(): void {
 		$this->assertContains(RequestMetricsMiddleware::class, MiddlewareReplay::TRANSPORT_RECORDERS);
 		foreach (MiddlewareReplay::TRANSPORT_RECORDERS as $recorder) {
-			$this->assertContains($recorder, MiddlewareReplay::MIDDLEWARE_ORDER);
+			$this->assertContains($recorder, MiddlewareReplay::order());
 			$this->assertNotContains($recorder, MiddlewareReplay::replayed());
 		}
-		$this->assertCount(count(MiddlewareReplay::MIDDLEWARE_ORDER) - count(MiddlewareReplay::TRANSPORT_RECORDERS), MiddlewareReplay::replayed());
+		$this->assertCount(count(MiddlewareReplay::order()) - count(MiddlewareReplay::TRANSPORT_RECORDERS), MiddlewareReplay::replayed());
 	}
 
 	public function testAResponseGoesThroughEveryReplayedMiddlewareInReverseOrder(): void {

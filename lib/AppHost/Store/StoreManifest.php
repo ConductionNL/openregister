@@ -160,77 +160,77 @@ class StoreManifest {
 	 *
 	 * @var string
 	 */
-	public readonly string $schema;
+	public private(set) string $schema;
 
 	/**
 	 * Default remote register slug.
 	 *
 	 * @var string
 	 */
-	public readonly string $register;
+	public private(set) string $register;
 
 	/**
 	 * Local register an install writes into.
 	 *
 	 * @var string
 	 */
-	public readonly string $localRegister;
+	public private(set) string $localRegister;
 
 	/**
 	 * Where inside the local register an install can go (`installTarget`).
 	 *
 	 * @var StoreInstallTarget
 	 */
-	public readonly StoreInstallTarget $installTarget;
+	public private(set) StoreInstallTarget $installTarget;
 
 	/**
 	 * Schema slugs an install may write.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $installable;
+	public private(set) array $installable;
 
 	/**
 	 * Kind quick-filters offered on the page.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $kinds;
+	public private(set) array $kinds;
 
 	/**
 	 * Remote field to card field map.
 	 *
 	 * @var array<string, string>
 	 */
-	public readonly array $cardFields;
+	public private(set) array $cardFields;
 
 	/**
 	 * The app's own items, for the no-registry case.
 	 *
 	 * @var array<int, array<string, mixed>>
 	 */
-	public readonly array $builtIn;
+	public private(set) array $builtIn;
 
 	/**
 	 * Shareable configuration type ids this store surfaces.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $types;
+	public private(set) array $types;
 
 	/**
 	 * Discovery source: one of self::SOURCES.
 	 *
 	 * @var string
 	 */
-	public readonly string $source;
+	public private(set) string $source;
 
 	/**
 	 * GitHub topics searched when $source is `github`.
 	 *
 	 * @var array<int, string>
 	 */
-	public readonly array $topics;
+	public private(set) array $topics;
 
 	/**
 	 * Who may install: see self::INSTALL_AUTH.
@@ -280,6 +280,21 @@ class StoreManifest {
 	) {
 		$this->appId         = $appId;
 		$this->enabled       = $enabled;
+		$this->copyContent(content: $content);
+		$this->installAuth   = $permissions->installAuth;
+		$this->configurable  = $permissions->configurable;
+		$this->publishFields = $permissions->publishFields;
+		$this->publishGroups = $permissions->publishGroups;
+	}//end __construct()
+
+	/**
+	 * Copy the target, catalogue and discovery keys onto their own properties.
+	 *
+	 * @param StoreManifestContent $content Target, catalogue and discovery.
+	 *
+	 * @return void
+	 */
+	private function copyContent(StoreManifestContent $content): void {
 		$this->schema        = $content->target->schema;
 		$this->register      = $content->target->register;
 		$this->localRegister = $content->target->localRegister;
@@ -291,11 +306,7 @@ class StoreManifest {
 		$this->types         = $content->discovery->types;
 		$this->source        = $content->discovery->source;
 		$this->topics        = $content->discovery->topics;
-		$this->installAuth   = $permissions->installAuth;
-		$this->configurable  = $permissions->configurable;
-		$this->publishFields = $permissions->publishFields;
-		$this->publishGroups = $permissions->publishGroups;
-	}//end __construct()
+	}//end copyContent()
 
 	/**
 	 * Parse the `store` block out of a leaf app's manifest.
@@ -404,7 +415,7 @@ class StoreManifest {
 	 *
 	 * @return StoreInstallTarget
 	 *
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private static function installTargetOf(mixed $block): StoreInstallTarget {
 		$property = '';

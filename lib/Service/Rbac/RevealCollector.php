@@ -166,22 +166,21 @@ class RevealCollector {
 	 * calling app again whether a person with that number exists. The entry
 	 * names the first matching row, or none; the number itself is never kept.
 	 *
-	 * @param IdentifierMatchReveal $match      Who asked, through which app, on which property, and what matched.
-	 * @param int|null              $schemaId   The schema, for the entry.
-	 * @param int|null              $registerId The register, for the entry.
+	 * @param IdentifierMatchReveal $match Who asked, through which app, on which property, and what matched.
+	 * @param RevealScope           $scope The schema and register, for the entry.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
-	public function recordIdentifierMatch(IdentifierMatchReveal $match, ?int $schemaId = null, ?int $registerId = null): void {
+	public function recordIdentifierMatch(IdentifierMatchReveal $match, RevealScope $scope=new RevealScope()): void {
 		$this->pending['match|' . count($this->pending) . '|' . bin2hex(random_bytes(4))] = [
 			'action' => self::ACTION,
 			'user' => $match->userId,
 			'object' => ($match->matchedUuids[0] ?? ''),
 			'property' => $match->property,
-			'schema' => $schemaId,
-			'register' => $registerId,
+			'schema' => $scope->schemaId,
+			'register' => $scope->registerId,
 			'match' => [
 				'identifier' => $match->identifier,
 				'callingApp' => $match->callingApp,

@@ -1,4 +1,4 @@
-/**
+/*!
  * The register and schema slugs an object type is registered with in the
  * package object store (nextcloud-vue's `registerObjectType` fourth
  * argument). A live collection subscription to a type registered without

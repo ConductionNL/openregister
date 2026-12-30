@@ -15,12 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Service\Relation\ExposureDeclaration;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\LinkExposure
- * @uses \OCA\OpenRegister\Service\Relation\ExposureDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\LinkExposure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ExposureDeclaration::class)]
 final class LinkExposureDeclarationRefusalTest extends TestCase {
 
 	private const FAR = ['naam', 'kvkNummer', 'plaats', '10'];

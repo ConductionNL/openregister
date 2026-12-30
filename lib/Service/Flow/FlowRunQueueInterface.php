@@ -150,7 +150,7 @@ interface FlowRunQueueInterface {
 	 * latter.
 	 *
 	 * The payload lands at `$context['signal']` and is consumed by the next
-	 * walk ({@see FlowRunService::persistResult()}), so a node reads the answer to ITS
+	 * walk ({@see FlowRunResultWriter::persist()}), so a node reads the answer to ITS
 	 * question rather than one left behind by an earlier suspension.
 	 *
 	 * 🔴 THIS IS THE UNGUARDED PRIMITIVE, for trusted engine-internal delivery

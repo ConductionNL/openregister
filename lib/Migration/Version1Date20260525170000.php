@@ -52,6 +52,41 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260525170000 extends SimpleMigrationStep {
 	/**
+	 * The table this step creates or extends.
+	 */
+	private const TABLE_NAME = 'openregister_photo_links';
+
+	/**
+	 * The columns of a freshly created table, in the order they are created.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const CREATE_COLUMNS = [
+		'id'              => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'object_uuid'     => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'register_id'     => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'schema_id'       => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'album_id'        => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'album_name'      => [Types::STRING, ['notnull' => true, 'length' => 255]],
+		'cover_photo_url' => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'photo_count'     => [Types::INTEGER, ['notnull' => false, 'default' => null]],
+		'last_edited'     => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+		'linked_by'       => [Types::STRING, ['notnull' => true, 'length' => 64]],
+		'linked_at'       => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The Tier-2 photo columns after schema_id, in the order they are added to an existing table.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const PHOTO_COLUMNS = [
+		'cover_photo_url' => [Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]],
+		'photo_count'     => [Types::INTEGER, ['notnull' => false, 'default' => null]],
+		'last_edited'     => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process
@@ -67,23 +102,16 @@ class Version1Date20260525170000 extends SimpleMigrationStep {
 		 */
 
 		$schema = $schemaClosure();
-		$changed = false;
-
 		if ($schema->hasTable('openregister_photo_links') === false) {
 			$this->createPhotoLinksTable(schema: $schema, output: $output);
-			$changed = true;
 		}
 
-		if ($schema->hasTable('openregister_photo_links') === true
-			&& $this->extendPhotoLinksTable(schema: $schema, output: $output) === true
-		) {
-			$changed = true;
+		// Run on a table that was just created too: extending is a no-op where every column is there.
+		if ($schema->hasTable('openregister_photo_links') === true) {
+			$this->extendPhotoLinksTable(schema: $schema, output: $output);
 		}
 
-		if ($changed === false) {
-			return $schema;
-		}
-
+		// The same schema object is returned whether or not anything changed.
 		return $schema;
 	}//end changeSchema()
 
@@ -96,19 +124,10 @@ class Version1Date20260525170000 extends SimpleMigrationStep {
 	 * @return void
 	 */
 	private function createPhotoLinksTable(ISchemaWrapper $schema, IOutput $output): void {
-		$table = $schema->createTable('openregister_photo_links');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('album_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('album_name', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('cover_photo_url', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-		$table->addColumn('photo_count', Types::INTEGER, ['notnull' => false, 'default' => null]);
-		$table->addColumn('last_edited', Types::DATETIME, ['notnull' => false, 'default' => null]);
-		$table->addColumn('linked_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('linked_at', Types::DATETIME, ['notnull' => true]);
+		$table = $schema->createTable(self::TABLE_NAME);
+		foreach (self::CREATE_COLUMNS as $name => [$type, $columnOptions]) {
+			$table->addColumn($name, $type, $columnOptions);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['object_uuid', 'album_id'], 'idx_photo_object_album');
@@ -128,38 +147,52 @@ class Version1Date20260525170000 extends SimpleMigrationStep {
 	 * @return bool True when a column was added.
 	 */
 	private function extendPhotoLinksTable(ISchemaWrapper $schema, IOutput $output): bool {
-		$table = $schema->getTable('openregister_photo_links');
+		$table   = $schema->getTable(self::TABLE_NAME);
+		$changed = $this->addSchemaId(table: $table, output: $output);
+		return ($this->addMissingColumns(table: $table, output: $output) || $changed);
+	}//end extendPhotoLinksTable()
+
+	/**
+	 * Add the schema_id column with its index when the column is missing.
+	 *
+	 * Untyped on purpose: Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object  $table  The photo links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when the column was added.
+	 */
+	private function addSchemaId(object $table, IOutput $output): bool {
+		if ($table->hasColumn('schema_id') === true) {
+			return false;
+		}
+
+		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
+		$table->addIndex(['schema_id'], 'idx_photo_schema');
+		$output->info('Added schema_id column to '.self::TABLE_NAME);
+		return true;
+	}//end addSchemaId()
+
+	/**
+	 * Add every Tier-2 photo column the table does not have yet, in list order.
+	 *
+	 * @param object  $table  The photo links table (an ITable or a Doctrine Table).
+	 * @param IOutput $output Migration output.
+	 *
+	 * @return bool True when a column was added.
+	 */
+	private function addMissingColumns(object $table, IOutput $output): bool {
 		$changed = false;
+		foreach (self::PHOTO_COLUMNS as $name => [$type, $columnOptions]) {
+			if ($table->hasColumn($name) === true) {
+				continue;
+			}
 
-		if ($table->hasColumn('schema_id') === false) {
-			$table->addColumn(
-				'schema_id',
-				Types::BIGINT,
-				['notnull' => false, 'unsigned' => true, 'default' => null]
-			);
-			$table->addIndex(['schema_id'], 'idx_photo_schema');
-			$output->info('Added schema_id column to openregister_photo_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('cover_photo_url') === false) {
-			$table->addColumn('cover_photo_url', Types::STRING, ['notnull' => false, 'length' => 512, 'default' => null]);
-			$output->info('Added cover_photo_url column to openregister_photo_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('photo_count') === false) {
-			$table->addColumn('photo_count', Types::INTEGER, ['notnull' => false, 'default' => null]);
-			$output->info('Added photo_count column to openregister_photo_links');
-			$changed = true;
-		}
-
-		if ($table->hasColumn('last_edited') === false) {
-			$table->addColumn('last_edited', Types::DATETIME, ['notnull' => false, 'default' => null]);
-			$output->info('Added last_edited column to openregister_photo_links');
+			$table->addColumn($name, $type, $columnOptions);
+			$output->info('Added '.$name.' column to '.self::TABLE_NAME);
 			$changed = true;
 		}
 
 		return $changed;
-	}//end extendPhotoLinksTable()
+	}//end addMissingColumns()
 }//end class
