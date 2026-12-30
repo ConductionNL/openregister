@@ -49,58 +49,62 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use OCA\OpenRegister\Db\RegisterMapperServices;
 
-/**
- * @covers \OCA\OpenRegister\Db\ApplicationMapper
- * @covers \OCA\OpenRegister\Db\ConsumerMapper
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @covers \OCA\OpenRegister\Db\SourceMapper
- * @uses   \OCA\OpenRegister\Db\Application
- * @uses   \OCA\OpenRegister\Db\AuthorizationRulesTrait
- * @uses   \OCA\OpenRegister\Db\Consumer
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterMapperServices
- * @uses   \OCA\OpenRegister\Db\RequestIdentityMap
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses   \OCA\OpenRegister\Event\PermissionsDeclaringEvent
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantDeclaration
- * @uses   \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses   \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses   \OCA\OpenRegister\Service\SharedMasterDataService
- * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
- * @uses \OCA\OpenRegister\Db\RegisterListing
- * @uses \OCA\OpenRegister\Db\Support\ConsumerRowsByName
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConsumerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyCollision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConsumerRowsByName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SourceMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class FindAllMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

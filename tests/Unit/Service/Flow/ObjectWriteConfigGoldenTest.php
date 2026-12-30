@@ -46,43 +46,43 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatchFilters
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulk
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulkPage
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatchFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulkPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class ObjectWriteConfigGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-write-config-golden.json';

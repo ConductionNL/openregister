@@ -17,15 +17,15 @@ use OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices;
 use OCA\OpenRegister\Search\Controller\Support\ViewStoreServices;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Search\Service\ViewService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The saved-views controller reaches the view service and its presentation through one bundle.
- *
- * @covers \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices
- * @covers \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
 class ViewStoreServicesTest extends TestCase {
 
 	/**

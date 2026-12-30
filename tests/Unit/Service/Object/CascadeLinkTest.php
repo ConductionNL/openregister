@@ -34,6 +34,10 @@ use PHPUnit\Framework\TestCase;
  * The value object CascadeChildren passes from a cascade property to the child lookup.
  */
 #[CoversClass(CascadeLink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\CascadeProperty::class)]
 final class CascadeLinkTest extends TestCase {
 
 	/**

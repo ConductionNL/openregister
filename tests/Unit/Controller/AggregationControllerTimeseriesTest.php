@@ -41,9 +41,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\AggregationController
- */
 class AggregationControllerTimeseriesTest extends TestCase {
 
 	private AggregationController $controller;

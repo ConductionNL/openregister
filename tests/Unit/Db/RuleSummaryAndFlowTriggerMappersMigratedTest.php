@@ -30,18 +30,18 @@ use OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation;
 use OCA\OpenRegister\Db\RuleRunSummaryMapper;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RuleRunSummaryMapper
- * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
- * @uses \OCA\OpenRegister\Db\RuleRun
- * @uses \OCA\OpenRegister\Db\RuleRunSummary
- * @uses \OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunSummaryMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTriggerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RuleSummaryAndFlowTriggerMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

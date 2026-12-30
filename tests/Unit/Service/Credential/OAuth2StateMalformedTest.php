@@ -24,15 +24,15 @@ use OCA\OpenRegister\Service\Credential\OAuth2StateService;
 use OCP\Security\ICredentialsManager;
 use OCP\Security\ICrypto;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A state that is not two parts, not JSON, names no nonce, or points at a broken pending
  * record is refused, and a broken record is still burned.
- *
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2StateService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2StateService::class)]
 final class OAuth2StateMalformedTest extends TestCase {
 
 	private ICredentialsManager&MockObject $vault;

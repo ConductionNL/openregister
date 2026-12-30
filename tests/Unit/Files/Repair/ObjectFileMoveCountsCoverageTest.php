@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Repair;
 
 use OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Sentences of the object file move.
- *
- * @covers \OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts
  */
+#[CoversClass(\OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts::class)]
 final class ObjectFileMoveCountsCoverageTest extends TestCase {
 
 	/**

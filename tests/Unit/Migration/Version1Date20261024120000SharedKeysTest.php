@@ -28,11 +28,10 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\Version1Date20261024120000
- */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261024120000::class)]
 final class Version1Date20261024120000SharedKeysTest extends TestCase {
 
 	/**

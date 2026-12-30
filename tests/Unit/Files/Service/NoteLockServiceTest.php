@@ -33,14 +33,14 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\Exception\NoteEditForbiddenException
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteEditForbiddenException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
 class NoteLockServiceTest extends TestCase {
 
 	/**

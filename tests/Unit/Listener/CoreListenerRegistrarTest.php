@@ -49,12 +49,11 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\User\Events\PostLoginEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CoreListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
 final class CoreListenerRegistrarTest extends TestCase {
 
 	/**

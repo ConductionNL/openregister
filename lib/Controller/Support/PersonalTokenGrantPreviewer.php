@@ -101,7 +101,10 @@ final class PersonalTokenGrantPreviewer {
 			return null;
 		}
 
-		return $this->services->previewing->preview->preview(grant: $grant, schema: $schema, object: $object, now: new DateTimeImmutable());
+		return $this->services->previewing->preview->preview(
+			grant: $grant,
+			on: ['schema' => $schema, 'object' => $object, 'now' => new DateTimeImmutable()]
+		);
 	}//end previewOf()
 
 	/**

@@ -21,14 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FieldTypesFile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-/**
- * @covers \OCA\OpenRegister\Db\FieldTypesFile
- */
+#[CoversClass(\OCA\OpenRegister\Db\FieldTypesFile::class)]
 final class FieldTypesFileTest extends TestCase {
 
 	/**

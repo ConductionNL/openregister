@@ -30,21 +30,23 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The deferred submit/remove acts on the object's state at job time.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob
- * @uses \OCA\OpenRegister\BackgroundJob\ActorForwardedJob
- * @uses \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner
- * @uses \OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
- * @uses \OCA\OpenRegister\Service\Deferral\DeferredEntryStore
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ActorForwardedJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ForwardedJobRunner::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredListenerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync::class)]
 class ContextChatSubmissionJobTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IUserManager&MockObject $userManager;

@@ -37,7 +37,6 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
@@ -48,28 +47,10 @@ use OCP\Migration\IOutput;
 class Version1Date20261112000000 extends TargetedMigrationStep {
 
 	/**
-	 * The binding table's columns, in order: name => [type, options].
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
 	 */
-	private const COLUMNS = [
-		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
-		'uuid'         => [Types::STRING, ['notnull' => false, 'length' => 36]],
-		'bundle'       => [Types::STRING, ['notnull' => true, 'length' => 128]],
-		'subject'      => [Types::STRING, ['notnull' => true, 'length' => 128]],
-		'subject_type' => [Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'schema']],
-		'created_by'   => [Types::STRING, ['notnull' => false, 'length' => 64]],
-		'created'      => [Types::DATETIME, ['notnull' => false]],
-		'updated'      => [Types::DATETIME, ['notnull' => false]],
-	];
-
-	/**
-	 * The binding table's indexes, in order: name => [columns, unique]. One
-	 * binding per subject, so the subject index is unique.
-	 */
-	private const INDEXES = [
-		'idx_or_cfgbind_uuid'    => [['uuid'], true],
-		'idx_or_cfgbind_subject' => [['subject'], true],
-		'idx_or_cfgbind_bundle'  => [['bundle'], false],
-	];
+	private const TABLE_FILE = __DIR__ . '/config-bindings-table.json';
 
 	/**
 	 * Change the database schema.
@@ -84,20 +65,17 @@ class Version1Date20261112000000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
 		if ($schema->hasTable('openregister_config_bindings') === true) {
 			return $schema;
 		}
 
-		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_config_bindings');
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_config_bindings');
 		$output->info('Created openregister_config_bindings table');
 
 		return $schema;
-
 	}//end changeTargetedSchema()
 }//end class

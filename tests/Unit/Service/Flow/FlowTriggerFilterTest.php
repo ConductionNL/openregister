@@ -26,11 +26,12 @@ use OCA\OpenRegister\Service\Flow\FlowFiringOrigin;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowTrigger;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerFilter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 final class FlowTriggerFilterTest extends TestCase {
 
 	private FlowTriggerFilter $filter;
@@ -178,6 +179,29 @@ final class FlowTriggerFilterTest extends TestCase {
 		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: $fromHolder)));
 	}//end testIgnoreWritesFromResolvesASlugFromTheHolderFlow()
 
+	/**
+	 * A malformed node is skipped, a trigger for another event is not consulted, and an empty `ignoreWritesFrom` entry names no writer.
+	 *
+	 * @return void
+	 */
+	public function testMalformedNodesAndOtherEventsAreSkippedAndAnEmptyEntryNamesNoWriter(): void {
+		$graph             = $this->graph(['event' => 'object.updated', 'visibility' => ['public']]);
+		$graph['nodes'][]  = 'not-a-node';
+		$graph['nodes'][]  = ['type' => 'openregister.trigger-object', 'config' => ['event' => 'object.created', 'visibility' => ['never']]];
+		$context           = ['visibility' => 'public'];
+
+		$this->assertTrue($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: $context)));
+		$this->assertFalse($this->filter->accepts(graph: $graph, trigger: new FlowTrigger(event: 'object.updated', context: ['visibility' => 'private'])));
+
+		$ignoring = $this->graph(['event' => 'object.updated', 'ignoreWritesFrom' => ['']]);
+		$this->assertTrue($this->filter->accepts(graph: $ignoring, trigger: new FlowTrigger(event: 'object.updated', context: [FlowFiringOrigin::FLOW => ''])));
+	}//end testMalformedNodesAndOtherEventsAreSkippedAndAnEmptyEntryNamesNoWriter()
+
+	/**
+	 * Only a filtered event, or a change a flow run wrote, needs the graph.
+	 *
+	 * @return void
+	 */
 	public function testOnlyAFilteredEventOrAFlowWrittenChangeNeedsTheGraph(): void {
 		$this->assertTrue($this->filter->needsGraph(event: 'object.updated', context: []));
 		$this->assertTrue($this->filter->needsGraph(event: 'object.noteAdded', context: []));

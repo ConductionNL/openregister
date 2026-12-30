@@ -32,15 +32,16 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\FileHitQuery;
 use OCA\OpenRegister\Search\FileHitSearch;
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\FileHitSearch
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
- */
+#[CoversClass(\OCA\OpenRegister\Search\FileHitSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FileHitQuery::class)]
 final class FileHitSearchGuardsTest extends TestCase {
 
 	/**

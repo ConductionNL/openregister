@@ -352,6 +352,25 @@ describe('ImportSchemaWizard', () => {
 		expect(primary(wrapper).attributes('disabled')).toBeUndefined()
 	})
 
+	it('clears a preview error when another item is picked', async () => {
+		store.loadPreview = jest.fn(async () => {
+			throw new Error('This address could not be looked up. Try again in a moment.')
+		})
+		const wrapper = await mountWizard()
+		wrapper.vm.providerId = 'don'
+		wrapper.vm.reference = 'api'
+		wrapper.vm.stepIndex = 1
+		await wrapper.vm.$nextTick()
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+		expect(wrapper.text()).toContain('could not be looked up')
+
+		wrapper.vm.reference = 'another'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.error).toBe('')
+		expect(wrapper.text()).not.toContain('could not be looked up')
+	})
+
 	it('shows a parse error under the paste field', async () => {
 		store.loadUploadPreview = jest.fn(async () => {
 			throw new SchemaImportError(

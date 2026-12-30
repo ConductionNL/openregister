@@ -163,7 +163,7 @@ class AccessLinkJourneyController extends Controller {
 	 */
 	private function applied(LinkAct $act, array $answers): JSONResponse {
 		try {
-			$outcome = $this->runs->submit(link: $act->link, object: $act->object, answers: $answers);
+			$outcome = $this->runs->submit(act: $act, answers: $answers);
 		} catch (FormSubmitRefusedException $refused) {
 			return $this->refused(refused: $refused);
 		} catch (Throwable $failure) {

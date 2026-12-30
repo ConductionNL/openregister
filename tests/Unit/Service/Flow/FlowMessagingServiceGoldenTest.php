@@ -44,6 +44,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,50 +60,50 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
  * corpus and compares every collaborator call, the report and the outcome
  * with `fixtures/flow-messaging-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate it.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowMessagingService
- * @uses \OCA\OpenRegister\Service\Flow\FlowSend
- * @uses \OCA\OpenRegister\Service\Flow\FlowSendItem
- * @uses \OCA\OpenRegister\Service\Flow\FlowRecipientAddresses
- * @uses \OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Event\FlowEmailSentEvent
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\FlowEmailItem
- * @uses \OCA\OpenRegister\Event\FlowEmailMessage
- * @uses \OCA\OpenRegister\Event\FlowEmailOrigin
- * @uses \OCA\OpenRegister\Event\FlowEmailContent
- * @uses \OCA\OpenRegister\Event\FlowEmailRecipient
- * @uses \OCA\OpenRegister\Event\FlowEmailRunRef
- * @uses \OCA\OpenRegister\Event\FlowEmailSender
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\InAppNotice
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NoticeContent
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NoticeRule
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TalkMessage
- * @uses \OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingChannels
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingOverrides
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingPlatform
- * @uses \OCA\OpenRegister\Service\Flow\FlowMessagingRecipients
- * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
- * @uses \OCA\OpenRegister\Service\Flow\MessageSend
- * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
- * @uses   \OCA\OpenRegister\Kernel\Contracts\MailObjectBinding
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageAudience
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\MessageChannels
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowMessagingService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientAddresses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailSentEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailItem::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\InAppNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailAddressee::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeContent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoticeRule::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingChannels::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingRecipients::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\MessageSend::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RecipientLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageChannels::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailRecipient::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailRunRef::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FlowEmailSender::class)]
 class FlowMessagingServiceGoldenTest extends TestCase {
 
 	/**

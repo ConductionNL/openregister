@@ -33,29 +33,30 @@ use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SubjectDeclarationRefusals::checkConsent/checkRegistry, RecordAnnotationRefusals::checkExternalLinks and
  * PropertyDeclarationRefusals::checkExtendingForm.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
- * @covers \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- * @covers \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Consent\ConsentDeclarationException
- * @uses \OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consent\ConsentDeclarationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SubjectAndLinkRefusalsDirectTest extends TestCase {
 
 	private static function schema(array $properties, ?array $configuration=null): Schema {
