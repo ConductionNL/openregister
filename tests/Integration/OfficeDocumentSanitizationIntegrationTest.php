@@ -60,6 +60,7 @@ use OCP\AppFramework\Db\Entity;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -68,11 +69,10 @@ use ZipArchive;
 /**
  * Integration tests for the office-document-sanitization + AnonymisationLog chain.
  *
- * @group integration
- * @group office-document-sanitization
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Integration tests intentionally compose the full chain.
  */
+#[Group('integration')]
+#[Group('office-document-sanitization')]
 class OfficeDocumentSanitizationIntegrationTest extends TestCase {
 
 	/**

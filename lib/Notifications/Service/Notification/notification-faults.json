@@ -1,0 +1,192 @@
+{
+    "annotation": {
+        "notifications-empty": [
+            "notifications-empty",
+            "x-openregister-notifications must declare at least one notification."
+        ],
+        "bad-name": [
+            "notification-bad-name",
+            "Notification names must be non-empty strings."
+        ],
+        "malformed": [
+            "notification-malformed",
+            "Notification \"%s\" must be an object."
+        ],
+        "channels-empty": [
+            "notification-channels-empty",
+            "Notification \"%s\" must declare at least one channel."
+        ],
+        "bad-channel": [
+            "notification-bad-channel",
+            "Notification \"%s\" channel \"%s\" is not in [%s]."
+        ],
+        "bad-origin-app": [
+            "notification-bad-origin-app",
+            "Notification \"%s\" originApp must be a non-empty string app id."
+        ],
+        "subject-empty": [
+            "notification-no-subject",
+            "Notification \"%s\" requires a non-empty subject string."
+        ],
+        "subject-type": [
+            "notification-no-subject",
+            "Notification \"%s\" requires a subject string or per-locale map."
+        ],
+        "subject-no-locale": [
+            "notification-no-subject",
+            "Notification \"%s\" subject map must declare at least one locale (e.g. nl, en)."
+        ],
+        "bad-subject-locale": [
+            "notification-bad-subject-locale",
+            "Notification \"%s\" subject for locale \"%s\" must be a non-empty string."
+        ],
+        "bad-default-locale": [
+            "notification-bad-default-locale",
+            "Notification \"%s\" defaultLocale \"%s\" is not declared in the subject map."
+        ],
+        "webhook-no-url": [
+            "notification-webhook-no-url",
+            "Notification \"%s\" declares the `webhook` channel but webhook.url is missing or malformed."
+        ],
+        "talk-no-token": [
+            "notification-talk-no-token",
+            "Notification \"%s\" declares the `talk` channel but talk.token is missing or not a string."
+        ],
+        "sms-no-source": [
+            "notification-sms-no-source",
+            "Notification \"%s\" declares the `sms` channel but source is missing or not a string."
+        ],
+        "sms-no-phone-field": [
+            "notification-sms-no-phone-field",
+            "Notification \"%s\" declares the `sms` channel but phoneField is missing or not a string."
+        ],
+        "domain-malformed": [
+            "notification-domain-malformed",
+            "Notification \"%s\" domain must be a non-empty string."
+        ],
+        "critical-not-boolean": [
+            "notification-critical-not-boolean",
+            "Notification \"%s\" `critical` must be a boolean."
+        ],
+        "organisation-empty": [
+            "notification-bad-organisation",
+            "Notification \"%s\" organisation must be a non-empty string."
+        ],
+        "organisation-no-entry": [
+            "notification-bad-organisation",
+            "Notification \"%s\" organisation array must declare at least one entry."
+        ],
+        "organisation-bad-entry": [
+            "notification-bad-organisation",
+            "Notification \"%s\" organisation array entries must be non-empty strings."
+        ],
+        "organisation-type": [
+            "notification-bad-organisation",
+            "Notification \"%s\" organisation must be a string or an array of strings."
+        ]
+    },
+    "digest": {
+        "digest-malformed": [
+            "notification-digest-malformed",
+            "Notification \"%s\" `digest` must be an object."
+        ],
+        "digest-and-coalesce": [
+            "notification-digest-and-coalesce-mutually-exclusive",
+            "Notification \"%s\" declares both a rolling `coalesce` window and a fixed-time `digest` schedule; a rule may declare at most one batching mechanism."
+        ],
+        "digest-bad-schedule": [
+            "notification-digest-bad-schedule",
+            "Notification \"%s\" `digest.schedule` must be \"daily\" or \"weekly\"."
+        ],
+        "digest-bad-time": [
+            "notification-digest-bad-time",
+            "Notification \"%s\" `digest.at` must be an \"HH:MM\" time string."
+        ],
+        "digest-bad-timezone": [
+            "notification-digest-bad-timezone",
+            "Notification \"%s\" `digest.timezone` must be a valid IANA timezone name."
+        ],
+        "digest-weekday-not-allowed": [
+            "notification-digest-weekday-not-allowed",
+            "Notification \"%s\" `digest.weekday` is only allowed when `schedule` is \"weekly\"."
+        ],
+        "digest-weekly-missing-weekday": [
+            "notification-digest-weekly-missing-weekday",
+            "Notification \"%s\" `digest.weekday` (0-6) is required when `schedule` is \"weekly\"."
+        ]
+    },
+    "transport": {
+        "transports-malformed": [
+            "notification-transports-malformed",
+            "Notification \"%s\" transports must be an array."
+        ],
+        "transport-malformed": [
+            "notification-transport-malformed",
+            "Notification \"%s\" transports[%s] must be an object."
+        ],
+        "transport-bad-kind": [
+            "notification-transport-bad-kind",
+            "Notification \"%s\" transports[%s] kind \"%s\" not in [%s]."
+        ],
+        "bad-opt-in-channel": [
+            "notification-bad-opt-in-channel",
+            "Notification \"%s\" opt-in channel \"%s\" is not in [%s]."
+        ],
+        "bad-message-category": [
+            "notification-bad-message-category",
+            "Notification \"%s\" messageCategory \"%s\" is not in [%s]."
+        ],
+        "transport-no-handler": [
+            "notification-transport-no-handler",
+            "Notification \"%s\" transports[%s] kind=outbound requires a handler (DI tag or FQCN)."
+        ]
+    },
+    "trigger": {
+        "bad-trigger": [
+            "notification-bad-trigger",
+            "Notification \"%s\" trigger.type must be one of [%s], or the trigger must name an app-defined event as a namespaced string (e.g. \"booking.confirmed\")."
+        ],
+        "bad-interval": [
+            "notification-scheduled-bad-interval",
+            "Notification \"%s\" trigger.type=scheduled requires trigger.intervalSec (integer >= 60)."
+        ],
+        "threshold-aggregation": [
+            "notification-threshold-no-aggregation",
+            "Notification \"%s\" trigger.type=threshold requires trigger.aggregation referencing a declared aggregation."
+        ],
+        "threshold-op": [
+            "notification-threshold-bad-op",
+            "Notification \"%s\" trigger.type=threshold trigger.op must be one of [gt, gte, lt, lte, eq, ne]; got \"%s\"."
+        ],
+        "threshold-value": [
+            "notification-threshold-no-value",
+            "Notification \"%s\" trigger.type=threshold requires trigger.value."
+        ],
+        "calculated-field": [
+            "notification-calculated-change-no-field",
+            "Notification \"%s\" trigger.type=calculatedChange requires trigger.field (non-empty string)."
+        ],
+        "calculated-clause": [
+            "notification-calculated-change-bad-clause",
+            "%s must be a non-empty operator map."
+        ],
+        "calculated-op": [
+            "notification-calculated-change-bad-op",
+            "%s operator \"%s\" must be one of [%s]."
+        ]
+    },
+    "triggerAppEvent": {
+        "not-a-string": [
+            "notification-bad-app-event",
+            "Notification \"%s\" declares an app event that is not a non-empty string."
+        ],
+        "reserved": [
+            "notification-app-event-reserved",
+            "Notification \"%s\" names \"%s\" as an app event, but that is a reserved trigger type; use the object form {\"type\": \"%s\"} instead."
+        ],
+        "shape": [
+            "notification-bad-app-event",
+            "Notification \"%s\" app event \"%s\" must be namespaced with a dot and start lowercase (e.g. \"booking.confirmed\", \"lifecycle.optIn\"), so it can never collide with a reserved trigger type."
+        ]
+    }
+}

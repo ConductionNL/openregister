@@ -25,11 +25,10 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\SearchMetricsReader
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\SearchMetricsReader::class)]
 final class SearchMetricsReaderTest extends TestCase {
 
 	/**

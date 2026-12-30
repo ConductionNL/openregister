@@ -114,7 +114,7 @@ final class FlowWriteOutcomes {
 	 *
 	 * @return array{item: int, uuid: mixed, error: string}
 	 *
-	 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write
+	 * @spec openspec/specs/flow-runs/spec.md#requirement-a-step-report-keeps-the-reason-of-every-failed-write-req-frls-005
 	 */
 	public function failure(int $index, array $record): array {
 		$error = (string)($record['error'] ?? '');

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
 
@@ -38,11 +38,11 @@ final class QualityAuditActions {
 	/**
 	 * Constructor.
 	 *
-	 * @param QualityAuditService $service     The audits.
-	 * @param IUserSession        $userSession The acting user.
+	 * @param QualityAuditServiceInterface $service     The audits.
+	 * @param IUserSession                 $userSession The acting user.
 	 */
 	public function __construct(
-		private readonly QualityAuditService $service,
+		private readonly QualityAuditServiceInterface $service,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()

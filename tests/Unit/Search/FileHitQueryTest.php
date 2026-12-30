@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Search\FileHitQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The term is trimmed, a query without term or schema is empty, and only the
  * searched schemas are allowed, whether their ids came as ints or strings.
- *
- * @covers \OCA\OpenRegister\Search\FileHitQuery
  */
+#[CoversClass(\OCA\OpenRegister\Search\FileHitQuery::class)]
 class FileHitQueryTest extends TestCase {
 
 	/**

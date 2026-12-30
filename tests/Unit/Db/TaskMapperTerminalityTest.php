@@ -94,4 +94,23 @@ class TaskMapperTerminalityTest extends TestCase {
 		$mapper = new TaskMapper(db: $this->connectionWith(affectedRows: 1));
 		self::assertTrue($mapper->updateIfOpen(task: $this->task(Task::STATE_TERMINATED)));
 	}//end testWithoutADispatcherTheMapperStaysConstructibleAndSilent()
+
+	public function testReopeningAnExpiredRowReportsTheWinnerAndAnnouncesNothing(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects(self::never())->method('dispatchTyped');
+
+		$won = new TaskMapper(db: $this->connectionWith(affectedRows: 1), dispatcher: $dispatcher);
+		self::assertTrue($won->reopenIfExpired(task: $this->task(Task::STATE_ACTIVE)), 'the expired row was reopened');
+
+		$lost = new TaskMapper(db: $this->connectionWith(affectedRows: 0), dispatcher: $dispatcher);
+		self::assertFalse($lost->reopenIfExpired(task: $this->task(Task::STATE_ACTIVE)), 'the row was no longer expired');
+	}//end testReopeningAnExpiredRowReportsTheWinnerAndAnnouncesNothing()
+
+	public function testATaskThatWasNeverPersistedCannotBeReopened(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith(affectedRows: 1));
+		$task   = new Task();
+
+		$this->expectException(\InvalidArgumentException::class);
+		$mapper->reopenIfExpired(task: $task);
+	}//end testATaskThatWasNeverPersistedCannotBeReopened()
 }//end class

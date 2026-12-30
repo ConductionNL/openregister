@@ -218,7 +218,7 @@ class HierarchyGrantExpander {
 	 *         The expanded map, and where each inherited entry came from.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function expand(array $granted, ?array $seeds = null): array {
 		// A grant marked as not inheritable still admits the object it was
