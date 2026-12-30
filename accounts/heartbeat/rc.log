@@ -2158,3 +2158,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-30T00:17:42Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:42:39Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:28:29Z rc-3 end reviews: openregister#19623 FIXED (main merged), stackiq#3653 APPROVE, humaniq#2117 FIXED, openregister#21185 APPROVE, #19693 FIXED, #21915 APPROVE, #21754 APPROVE, #19570 FIXED
+- 2026-12-30T01:28:29Z rc-3 run-end 47m reason:other: review ladder worked until the queue held only PRs claimed by siblings; no story built stories:none
