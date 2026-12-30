@@ -97,17 +97,11 @@ final class PatternEscapes {
 			return $this->categoryEscape(cursor: $cursor, state: $state);
 		}
 
-		$backReference = $this->backReference(letter: $next, state: $state);
-		if ($backReference !== null) {
-			return [$backReference, ($at + 1)];
-		}
+		$pcre = ($this->backReference(letter: $next, state: $state)
+			?? $this->classEscape(letter: $next, state: $state)
+			?? $this->singleEscape(letter: $next, pattern: $state['pattern']));
 
-		$class = $this->classEscape(letter: $next, state: $state);
-		if ($class !== null) {
-			return [$class, ($at + 1)];
-		}
-
-		return [$this->singleEscape(letter: $next, pattern: $state['pattern']), ($at + 1)];
+		return [$pcre, ($at + 1)];
 	}//end escape()
 
 	/**
