@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacCaller;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;

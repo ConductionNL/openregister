@@ -33,6 +33,12 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
 final class FlowRunMapperResumeAndCountTest extends TestCase {
 	use RecordsQueries;
 

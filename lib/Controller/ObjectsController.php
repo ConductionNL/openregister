@@ -2454,7 +2454,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function activeOrganisationUuid(): ?string {
 		try {
-			$organisationService = $this->container->get(\OCA\OpenRegister\Service\OrganisationService::class);
+			$organisationService = $this->container->get(\OCA\OpenRegister\Service\OrganisationServiceInterface::class);
 			$activeOrg = $organisationService?->getActiveOrganisation();
 			return $activeOrg?->getUuid();
 		} catch (\Throwable $e) {
@@ -5875,7 +5875,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function updatedResponse(ObjectUpdate $update, ObjectEntity $existing): JSONResponse {
 		try {
-			$objectEntity = $update->saved(uuid: ($existing->getUuid() ?? $update->target->id));
+			$objectEntity = $update->saved(uuid: ($existing->getUuid() ?? $update->target->id), existing: $existing);
 			$this->releaseOwnLockAfterWrite(objectEntity: $objectEntity);
 			\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.unlocked');
 			$body = $objectEntity->jsonSerialize();

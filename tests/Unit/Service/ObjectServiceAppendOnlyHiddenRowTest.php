@@ -435,4 +435,73 @@ class ObjectServiceAppendOnlyHiddenRowTest extends TestCase {
 			}
 		}
 	}
+
+	/**
+	 * How many scoped finds (rbac and multitenancy on, as the caller's own read) one save makes of the row.
+	 */
+	private function lookupsWhenSavedWith(?ObjectEntity $row, bool $rbac = true, bool $multitenancy = true, ?array $source = null): int {
+		$this->visibleTo = 'caller';
+		$this->lookups = [];
+		$register = new Register();
+		$register->setId(10);
+		$schema = $this->schema(self::FULL);
+		if ($source !== null) {
+			$schema->setConfiguration(['x-openregister-object-source' => $source]);
+		}
+		try {
+			$this->objectService->saveObject(
+				object: ['title' => 'overwritten'],
+				options: (new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: $register, schema: $schema),
+					uuid: 'uuid-b'
+				))->withRow(row: $row),
+				_rbac: $rbac,
+				_multitenancy: $multitenancy
+			);
+		} catch (AppendOnlyException) {
+			// The permission check ran on the row; the lookups are what is counted.
+		}
+
+		return count(array_filter($this->lookups, static fn (array $flags): bool => $flags === [true, true]));
+	}
+
+	private function rowOf(string $uuid, string $register, string $schema): ObjectEntity {
+		$row = clone $this->stored;
+		$row->setUuid($uuid);
+		$row->setRegister($register);
+		$row->setSchema($schema);
+
+		return $row;
+	}
+
+	public function testASaveReusesTheRowTheCallerAlreadyRead(): void {
+		$without = $this->lookupsWhenSavedWith(null);
+
+		$this->assertGreaterThanOrEqual(1, $without);
+		$this->assertSame(0, $this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681')));
+	}
+
+	public function testASaveFindsTheRowAgainWhenThePassedRowIsAnotherObject(): void {
+		$this->assertSame($this->lookupsWhenSavedWith(null), $this->lookupsWhenSavedWith($this->rowOf('uuid-other', '10', '681')));
+	}
+
+	public function testASaveFindsTheRowAgainWhenThePassedRowIsOfAnotherSchema(): void {
+		$this->assertSame($this->lookupsWhenSavedWith(null), $this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '999')));
+	}
+
+	public function testAnUnscopedSaveFindsTheRowItselfBecauseItsLookupIsScopedDifferently(): void {
+		$this->assertSame(
+			$this->lookupsWhenSavedWith(null, rbac: false, multitenancy: false),
+			$this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681'), rbac: false, multitenancy: false)
+		);
+	}
+
+	public function testASchemaBoundToAnExternalSourceFindsTheRowItself(): void {
+		$source = ['provider' => 'view'];
+
+		$this->assertSame(
+			$this->lookupsWhenSavedWith(null, source: $source),
+			$this->lookupsWhenSavedWith($this->rowOf('uuid-b', '10', '681'), source: $source)
+		);
+	}
 }

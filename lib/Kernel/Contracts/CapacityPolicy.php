@@ -171,7 +171,7 @@ final class CapacityPolicy {
 	 *
 	 * @return array<string, array{decision: string, ground: string|null}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function rules(): array {
 		return $this->rules;

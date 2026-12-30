@@ -2285,14 +2285,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		//
 		// Distinct action name (`ui#objectDetail`) so OC's `OC\Route\Router`
 		// duplicate-route-name guard does not drop one of the two `/objects*`
-		// declarations — same pattern as `ui#integrationsView` below. See
+		// declarations — same pattern as the other UI routes. See
 		// ConductionNL/openregister#1962.
 		['name' => 'ui#objectDetail', 'url' => '/objects/{register}/{schema}/{id}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
-		// Standalone integrations view (per-leaf screenshot harness target).
-		// Bypasses ObjectDetails; Vue Router resolves to IntegrationsView.vue.
-		// Has its own action `ui#integrationsView` so the duplicate-route-name
-		// guard in OC's Router doesn't reject it.
-		['name' => 'ui#integrationsView', 'url' => '/integrations/{register}/{schema}/{objectId}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'objectId' => '[^/]+']],
 		['name' => 'ui#tables', 'url' => '/tables', 'verb' => 'GET'],
 		['name' => 'ui#configurations', 'url' => '/configurations', 'verb' => 'GET'],
 		['name' => 'ui#deleted', 'url' => '/deleted', 'verb' => 'GET'],
