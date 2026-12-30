@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -65,7 +65,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) AffectedSets::deriver() is the affected-set factory the relations routes use.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The transfer composes the read, save, graph, audit and transaction ports.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  */
 class ObjectGraphTransfer {
 
@@ -124,7 +124,7 @@ class ObjectGraphTransfer {
 	 * @param GraphTransferPorts   $ports   Reads and saves the objects, walks the graph, resolves the organisation and schema.
 	 * @param GraphTransferJournal $journal The transaction, the audit trails and the acting administrator.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function __construct(
 		private readonly GraphTransferPorts $ports,
@@ -141,7 +141,7 @@ class ObjectGraphTransfer {
 	 *
 	 * @throws ObjectGraphTransferRefusal When the plan cannot be made, naming why.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function preview(GraphTransferRequest $request): array {
 		$source = (string)$request->root->getOrganisation();
@@ -187,7 +187,7 @@ class ObjectGraphTransfer {
 	 * @throws ObjectGraphTransferRefusal When the plan cannot be made or is not the approved one; nothing is written.
 	 * @throws Throwable                  When a write fails; the transaction is rolled back.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function transfer(GraphTransferRequest $request, string $approval): array {
 		$plan = $this->approvedPlan(request: $request, approval: $approval);

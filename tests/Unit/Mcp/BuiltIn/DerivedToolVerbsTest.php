@@ -24,13 +24,18 @@ use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The five verbs of a schema-derived tool run against the object facade.
  *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolCall::class)]
 class DerivedToolVerbsTest extends TestCase {
 
 	/**

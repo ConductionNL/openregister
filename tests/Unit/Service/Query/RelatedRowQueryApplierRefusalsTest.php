@@ -34,27 +34,29 @@ use OCA\OpenRegister\Service\Query\RelatedRowNames;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowQueryApplier
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowFilterApplication
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowNames
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlParts
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubqueries
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowReadRefusal
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterReading
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowParts
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowQueryApplier::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterApplication::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceFollowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReadRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowReferenceJoins::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowParts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ExplicitRevealQueryException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
 final class RelatedRowQueryApplierRefusalsTest extends TestCase {
 
 	private RelatedRowAccess&MockObject $access;

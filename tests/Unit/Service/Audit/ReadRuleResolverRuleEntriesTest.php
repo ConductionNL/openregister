@@ -16,13 +16,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Service\Audit\ReadRuleBlock;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleBlock
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleBlock::class)]
 final class ReadRuleResolverRuleEntriesTest extends TestCase {
 
 	/**

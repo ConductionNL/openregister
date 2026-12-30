@@ -136,24 +136,59 @@ final class ValueRangeConstraint implements ConstraintComponent {
 		}
 
 		$term = $value->toRdfPhp();
+		$kind = $this->sharedKind(term: $term, bound: $bound);
+		if ($kind === null) {
+			return null;
+		}
+
+		return $this->compareAs(kind: $kind, value: (string)$term['value'], bound: (string)$bound['value']);
+	}//end compare()
+
+	/**
+	 * The comparison kind a value term and the bound share, or null when they do not share one.
+	 *
+	 * @param array<string, mixed>  $term  The value as an RDF/PHP term.
+	 * @param array<string, string> $bound The bound as an RDF/PHP term.
+	 *
+	 * @return string|null
+	 */
+	private function sharedKind(array $term, array $bound): ?string {
 		$kind = $this->kindOf(datatype: ($term['datatype'] ?? self::XSD.'string'));
 		if ($kind === null || $kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
 			return null;
 		}
 
+		return $kind;
+	}//end sharedKind()
+
+	/**
+	 * Compare two lexical forms of one kind: -1, 0, 1, or null when they do not compare.
+	 *
+	 * @param string $kind  The shared kind: number, date, dateTime, time or string.
+	 * @param string $value The value's lexical form.
+	 * @param string $bound The bound's lexical form.
+	 *
+	 * @return int|null
+	 */
+	private function compareAs(string $kind, string $value, string $bound): ?int {
 		if ($kind === 'number') {
-			return $this->compareNumbers(value: (string)$term['value'], bound: (string)$bound['value']);
+			return $this->compareNumbers(value: $value, bound: $bound);
 		}
 
 		if (in_array($kind, ['date', 'dateTime', 'time'], true) === true) {
-			return $this->compareTemporal(value: (string)$term['value'], bound: (string)$bound['value'], kind: $kind);
+			return $this->compareTemporal(value: $value, bound: $bound, kind: $kind);
 		}
 
-		return (strcmp((string)$term['value'], (string)$bound['value']) <=> 0);
-	}//end compare()
+		return (strcmp($value, $bound) <=> 0);
+	}//end compareAs()
 
 	/**
 	 * Compare two numeric lexical forms; a malformed one does not compare.
+	 *
+	 * Both are compared as PHP floats, so two decimals that differ only beyond
+	 * double precision (about 15 to 17 significant digits) compare as equal.
+	 * Register data rarely carries such values; an exact decimal comparison
+	 * would need bcmath.
 	 *
 	 * @param string $value The value's lexical form.
 	 * @param string $bound The bound's lexical form.

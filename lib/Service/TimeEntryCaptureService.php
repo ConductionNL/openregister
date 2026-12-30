@@ -161,13 +161,15 @@ class TimeEntryCaptureService {
 		$time = $capture->time;
 
 		return $this->rows->insert(
-			table: TimeManagerRows::TIMES,
-			values: [
-				'start' => TimeManagerRows::stamp(moment: $time->start),
-				'end' => TimeManagerRows::stamp(moment: $time->end()),
-				'task_uuid' => $taskUuid,
-				'note' => $time->note,
-			],
+			row: new TimeManagerNewRow(
+				table: TimeManagerRows::TIMES,
+				values: [
+					'start' => TimeManagerRows::stamp(moment: $time->start),
+					'end' => TimeManagerRows::stamp(moment: $time->end()),
+					'task_uuid' => $taskUuid,
+					'note' => $time->note,
+				]
+			),
 			owner: $capture->owner
 		);
 	}//end insertTime()
@@ -183,8 +185,9 @@ class TimeEntryCaptureService {
 	private function linkedTask(array $linked, string $uid): string|null {
 		foreach ($linked as $link) {
 			$taskUuid = (string)$link->getTaskId();
+			$owned    = new TimeManagerOwnedRow(uuid: $taskUuid, uid: $uid);
 			$isTask = $link->getEntryType() === 'task' && $taskUuid !== '';
-			if ($isTask === true && $this->rows->isLive(table: TimeManagerRows::TASKS, uuid: $taskUuid, uid: $uid) === true) {
+			if ($isTask === true && $this->rows->isLive(table: TimeManagerRows::TASKS, row: $owned) === true) {
 				return $taskUuid;
 			}
 		}
@@ -227,8 +230,10 @@ class TimeEntryCaptureService {
 	 */
 	private function insertTask(TimeCapture $capture, string $projectUuid): string {
 		return $this->rows->insert(
-			table: TimeManagerRows::TASKS,
-			values: ['name' => $capture->time->taskName, 'project_uuid' => $projectUuid, 'billable' => true],
+			row: new TimeManagerNewRow(
+				table: TimeManagerRows::TASKS,
+				values: ['name' => $capture->time->taskName, 'project_uuid' => $projectUuid, 'billable' => true]
+			),
 			owner: $capture->owner
 		);
 	}//end insertTask()
@@ -246,10 +251,12 @@ class TimeEntryCaptureService {
 	private function projectFor(TimeCapture $capture, string $clientUuid): string {
 		$name = $capture->time->projectName;
 
-		return $this->rows->projectNamed(clientUuid: $clientUuid, name: $name, uid: $capture->uid())
+		return $this->rows->projectNamed(client: new TimeManagerOwnedRow(uuid: $clientUuid, uid: $capture->uid()), name: $name)
 			?? $this->rows->insert(
-				table: TimeManagerRows::PROJECTS,
-				values: ['name' => $name, 'client_uuid' => $clientUuid, 'billable' => true],
+				row: new TimeManagerNewRow(
+					table: TimeManagerRows::PROJECTS,
+					values: ['name' => $name, 'client_uuid' => $clientUuid, 'billable' => true]
+				),
 				owner: $capture->owner
 			);
 	}//end projectFor()
@@ -265,8 +272,9 @@ class TimeEntryCaptureService {
 	private function linkedClient(array $linked, string $uid): string|null {
 		foreach ($linked as $link) {
 			$clientUuid = (string)$link->getClientId();
+			$owned      = new TimeManagerOwnedRow(uuid: $clientUuid, uid: $uid);
 			$isClient = $link->getEntryType() === 'client' && $clientUuid !== '';
-			if ($isClient === true && $this->rows->isLive(table: TimeManagerRows::CLIENTS, uuid: $clientUuid, uid: $uid) === true) {
+			if ($isClient === true && $this->rows->isLive(table: TimeManagerRows::CLIENTS, row: $owned) === true) {
 				return $clientUuid;
 			}
 		}
