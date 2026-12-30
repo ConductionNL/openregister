@@ -37,6 +37,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ReadableObject::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ObjectWatchersControllerGoldenTest extends TestCase
 {
 
