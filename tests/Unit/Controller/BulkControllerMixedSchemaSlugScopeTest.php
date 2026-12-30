@@ -66,6 +66,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveSummaries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
 final class BulkControllerMixedSchemaSlugScopeTest extends TestCase {
 
 	/** @var IRequest&MockObject */

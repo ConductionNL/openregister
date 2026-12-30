@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PatternTranslator::class)]
 #[CoversClass(PatternEscapes::class)]
 #[CoversClass(UnsupportedPatternException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PatternTranslatorTest extends TestCase {
 
 	/**

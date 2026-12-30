@@ -93,6 +93,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class DraftActivationTest extends TestCase {
 
 	/**

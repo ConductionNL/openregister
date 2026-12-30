@@ -95,6 +95,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MalformedJsonBody::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RawRequestBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ObjectsControllerPatchReadScopeTest extends TestCase {
 	use AdminFollowsGroups;
 

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/generic-integrations/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Listener\IntegrationGlobalScriptListener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntegrationGlobalScriptListenerTest extends TestCase {
 	private IntegrationGlobalScriptListener $listener;
 

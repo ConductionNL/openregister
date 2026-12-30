@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(SettingsImport::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppHost\Service\AppHostSettingsAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class SettingsImportAuditTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: SettingsImport}> */

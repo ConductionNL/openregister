@@ -76,6 +76,17 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\NotificationsWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationBoot::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
 class IntegrationWiringTest extends TestCase {
 
 	/**
@@ -550,7 +561,7 @@ class IntegrationWiringTest extends TestCase {
 	 */
 	public function testTheRegistrarHandsOutTheWiringMap(): void {
 		$this->assertSame(expected: IntegrationWiring::bindings(), actual: \OCA\OpenRegister\Service\Integration\IntegrationRegistrar::bindings());
-		$this->assertCount(expectedCount: 108, haystack: IntegrationWiring::bindings());
+		$this->assertCount(expectedCount: 109, haystack: IntegrationWiring::bindings());
 		$this->assertSame(
 			expected: \OCA\OpenRegister\Service\LinkServiceRuntime::class,
 			actual: IntegrationWiring::bindings()[\OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class]

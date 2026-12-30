@@ -83,6 +83,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Federation\ShareFields::class)]
 class ShareCreationRightsChainTest extends TestCase {
 
 	/** @var array<string, mixed>|null */

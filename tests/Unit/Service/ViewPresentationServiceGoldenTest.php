@@ -63,6 +63,8 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewKanbanBoard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewObjectQueries::class)]
 class ViewPresentationServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/view-presentation-golden.json';
 

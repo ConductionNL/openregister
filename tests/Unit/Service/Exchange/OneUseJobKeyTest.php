@@ -71,6 +71,12 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class OneUseJobKeyTest extends TestCase {
 	use BrokerOverCredentialObjects;
 

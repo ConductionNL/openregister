@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 class PersonRegisterSettingTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

@@ -81,6 +81,8 @@ use OCA\OpenRegister\Service\Export\ExportCompletion;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportCompletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportScope::class)]
 class ObjectExportControllerFailClosedTest extends TestCase {
 
 	/**

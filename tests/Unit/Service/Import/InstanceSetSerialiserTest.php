@@ -40,6 +40,7 @@ use RuntimeException;
 #[UsesClass(InstanceSecretFilter::class)]
 #[UsesClass(InstanceSetObjectReaders::class)]
 #[UsesClass(Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class InstanceSetSerialiserTest extends TestCase {
 
 	private function register(?string $slug, int $id): Register {

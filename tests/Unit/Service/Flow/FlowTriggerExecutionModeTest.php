@@ -36,6 +36,7 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 class FlowTriggerExecutionModeTest extends TestCase {
 
 	/**

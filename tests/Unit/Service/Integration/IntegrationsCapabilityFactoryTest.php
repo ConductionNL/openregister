@@ -36,6 +36,17 @@ use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory
+ * @uses   \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
+ * @uses   \OCA\OpenRegister\Controller\IntegrationControllersWiring
+ * @uses   \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
+ * @uses   \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses   \OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationMailSeams
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationSeamFactories
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationWiring
  */
 final class IntegrationsCapabilityFactoryTest extends TestCase {
 

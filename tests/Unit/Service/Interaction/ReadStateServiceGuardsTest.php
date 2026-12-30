@@ -46,6 +46,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Interaction\SeenMoments::class)]
 class ReadStateServiceGuardsTest extends TestCase {
 
 	/**

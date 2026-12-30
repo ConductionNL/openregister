@@ -104,6 +104,12 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailRecipient::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailRunRef::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowActingUser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowEmailSentEventComposer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientBound::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendRecipients::class)]
 class FlowMessagingServiceGoldenTest extends TestCase {
 
 	/**

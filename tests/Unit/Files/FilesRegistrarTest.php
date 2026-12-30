@@ -83,6 +83,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\FilesServiceBindings::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FilesMapperRegistrar::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

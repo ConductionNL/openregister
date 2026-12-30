@@ -43,6 +43,34 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses   \OCA\OpenRegister\Db\Schema\SchemaHydrateInput
+ * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSave
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Service\WriteCause
  */
 final class LifecycleActionListingTest extends TestCase {
 	private const LIFECYCLE = [

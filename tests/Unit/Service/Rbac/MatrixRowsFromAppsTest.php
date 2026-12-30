@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AppRowsRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\MatrixRowFindings::class)]
 class MatrixRowsFromAppsTest extends TestCase {
 
 	private const MATRIX = ['field' => 'assignedGroup', 'rowsFrom' => 'dossiq.case-type-rights'];
