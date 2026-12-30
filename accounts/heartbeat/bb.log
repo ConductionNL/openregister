@@ -2472,6 +2472,21 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T09:15:05Z bb-3 end ConductionNL/.github#1376 added the threshold spec (tables 0a73109), checked the 2,050-row filter on the API; browser and PostgreSQL runs still open
 2026-12-30T09:18:57Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:27:36Z bb-3 end ConductionNL/.github#1335 chart commits onto proto/integration, detail pages leave the page bar, file-column photo on cards (tables 5c926d30)
+- 2026-12-30T09:27:36Z bb-3 run-end 38m reason:other: the stories I took need a running stack or a new branch (tables prototypes) and the remaining ladder items were claimed by siblings; claims kept with progress comments stories:ConductionNL/.github#1376,ConductionNL/.github#1335,ConductionNL/dossiq#11005
 2026-12-30T09:25:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:07:47Z bb-7 end ConductionNL/portaliq#5245 invoices table lists this year only, no Map column, Facturen {year} with total chip, Betaalafspraken on a card (branch feature/5245/invoices-board-columns 00953453, stacked on PR #5948); rendered nl at 1440 and 390
 - 2026-12-30T10:07:47Z bb-7 run-end 42m reason:other: 45-minute window nearly used, story continues (claim kept) stories:ConductionNL/portaliq#5245
+2026-12-30T09:32:31Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:06:27Z bb-8 end ConductionNL/portaliq#5245 folder column dropped, this-year filter and {total} lede on branch feature/5245/invoices-folder-column (4751566e); shillinq#5124 opened for UBL; openregister#20668 main merged in for phpcs
+- 2026-12-30T10:06:27Z bb-8 run-end 36m reason:other: story slice pushed, too little left for the next board point that needs the stack stories:ConductionNL/portaliq#5245,ConductionNL/openregister#20668,ConductionNL/shillinq#5124
+2026-12-30T09:48:31Z bb-6 end ConductionNL/keepiq#2458,opencatalogi#3895,hermiq#2604 coverage slices: 7 unit-test PRs into feature/test-coverage (keepiq 4, opencatalogi 2, hermiq 2 incl. NcMail/NcNativeWrite); versioniq#1207 claim released, work already complete
+- 2026-12-30T09:48:31Z bb-6 run-end 33m reason:other: PHP coverage slices exhausted by name check across keepiq buildiq opencatalogi dossiq larpinq planninq humaniq hermiq; review queue empty; own PRs red only on main or peer-dependency holds stories:ConductionNL/keepiq#2458,ConductionNL/opencatalogi#3895,ConductionNL/hermiq#2604
+2026-12-30T09:50:47Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T09:59:54Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:05:59Z bb-3 end ConductionNL/openregister#22283 PR #22286 opened (4 of 5 changes archived, 1 left open with reason)
+- 2026-12-30T10:05:59Z bb-3 run-end 20m reason:other: stopped after one story, session effort limit stories:ConductionNL/openregister#22283
+- 2026-12-30T10:04:42Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
