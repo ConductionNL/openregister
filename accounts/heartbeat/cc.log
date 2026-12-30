@@ -1748,3 +1748,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T07:08:25Z cc-2 run-end 33m reason:other: review claims lost to siblings, coverage candidates already tested, #3756 waits on unmerged PRs stories:ConductionNL/nextcloud-vue#3756
 2026-12-30T07:23:16Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T07:30:36Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T08:09:37Z cc-8 end ConductionNL/workspace-demo#405 northwind design system (design-system#1623), stale Op boards rebuilt (#1624), northwind.tsv on --ds northwind (workspace-demo#450); OpHeader bar now pairs white; reviewed shillinq#4933 and openregister#20943 (approve)
+- 2026-12-30T08:09:37Z cc-8 run-end 44m reason:other: run time used stories:ConductionNL/workspace-demo#405
