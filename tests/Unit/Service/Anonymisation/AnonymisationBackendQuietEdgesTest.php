@@ -42,6 +42,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OpenAnonymiserConnectionReport
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform

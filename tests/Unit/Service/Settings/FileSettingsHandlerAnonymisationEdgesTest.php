@@ -14,15 +14,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
+use OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
- * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
+ * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
+ * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
+ * @covers \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
@@ -32,8 +33,6 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- * @uses \OCA\OpenRegister\Service\Settings\FileSettingsStore
- * @uses \OCA\OpenRegister\Service\Settings\FileSettingsParts
  */
 final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 
@@ -51,6 +50,21 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 	}//end call()
 
 	/**
+	 * Stored review and four-eyes flags read as strict booleans, the retention normalised.
+	 *
+	 * @return void
+	 */
+	public function testStoredFlagsReadAsBooleans(): void {
+		$settings = (new AnonymisationSettingsForm(rules: new FileSettingRules(), stored: []))->readableAnonymisation(
+			stored: [FileSettingsHandler::REQUIRE_REVIEW_KEY => 'yes', 'fourEyes' => true, 'originalRetention' => 'forever-ish']
+		);
+
+		$this->assertFalse($settings[FileSettingsHandler::REQUIRE_REVIEW_KEY]);
+		$this->assertTrue($settings['fourEyes']);
+		$this->assertSame(FileSettingsHandler::normaliseRetention('forever-ish'), $settings['originalRetention']);
+	}//end testStoredFlagsReadAsBooleans()
+
+	/**
 	 * A save without pattern sets keeps the stored list.
 	 *
 	 * @return void
@@ -59,9 +73,7 @@ final class FileSettingsHandlerAnonymisationEdgesTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(json_encode([EntityPatternSetSetting::SETTINGS_KEY => ['nl']]));
 
-		$config = $this->call(new FileSettingsHandler($appConfig, rules: new FileSettingRules()), 'submittedFileSettings', [[]]);
-
-		$this->assertSame(['nl'], $config[EntityPatternSetSetting::SETTINGS_KEY]);
+		$this->assertSame(['nl'], $this->call(new FileSettingsHandler($appConfig, rules: new FileSettingRules()), 'submittedPatternSets', [[]]));
 	}//end testAStoredPatternSetListIsKept()
 
 	/**

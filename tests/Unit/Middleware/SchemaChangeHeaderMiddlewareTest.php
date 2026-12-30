@@ -32,15 +32,15 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\SchemaChangeHeaderMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
 final class SchemaChangeHeaderMiddlewareTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;

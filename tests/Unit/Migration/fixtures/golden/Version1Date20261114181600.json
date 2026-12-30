@@ -1,0 +1,168 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_id_scheme_runs": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "sequence",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "active_sequence",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "register_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "schema_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "property",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "previous_format",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "state",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 16
+                        }
+                    ],
+                    [
+                        "total",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0
+                        }
+                    ],
+                    [
+                        "processed",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0
+                        }
+                    ],
+                    [
+                        "rewritten",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0
+                        }
+                    ],
+                    [
+                        "skipped",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0
+                        }
+                    ],
+                    [
+                        "failed",
+                        "integer",
+                        {
+                            "notnull": true,
+                            "default": 0
+                        }
+                    ],
+                    [
+                        "started_by",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "started",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "finished",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "last_error",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_idsr_active": [
+                        [
+                            "active_sequence"
+                        ],
+                        true
+                    ],
+                    "idx_or_idsr_sequence": [
+                        [
+                            "sequence"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_id_scheme_runs table"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

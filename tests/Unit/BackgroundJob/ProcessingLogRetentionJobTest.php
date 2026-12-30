@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/processing-activity-register/specs/avg-verwerkingsregister/spec.md
+ * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 
 declare(strict_types=1);

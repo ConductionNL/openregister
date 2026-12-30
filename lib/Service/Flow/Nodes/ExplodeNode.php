@@ -292,7 +292,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @return array The base record.
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	private function baseRecord(array $json, array $config): array {
 		if (($config['keepRecord'] ?? true) === false) {
@@ -336,7 +336,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @return array The record.
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	private function without(array $json, array $segments): array {
 		$segment = (string)array_shift($segments);
@@ -365,7 +365,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @return array The record.
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	private function withValue(array $json, array $segments, mixed $value): array {
 		$segment = (string)array_shift($segments);

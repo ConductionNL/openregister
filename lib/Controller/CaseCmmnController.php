@@ -46,19 +46,25 @@ use OCP\IUserSession;
  */
 class CaseCmmnController extends Controller {
 	/**
+	 * Writes a plan as CMMN 1.1. It holds no state, so the controller builds it itself.
+	 *
+	 * @var CmmnExport
+	 */
+	private readonly CmmnExport $export;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request     The request.
 	 * @param CasePlanServiceInterface $plans       Reads the plan with the caller's own rights.
 	 * @param IUserSession             $userSession Who is asking.
-	 * @param CmmnExport               $export      Writes a plan as CMMN 1.1.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly CasePlanServiceInterface $plans,
 		private readonly IUserSession $userSession,
-		private readonly CmmnExport $export,
 	) {
+		$this->export = new CmmnExport();
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 

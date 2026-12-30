@@ -125,12 +125,12 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @param EmailLinkMapperInterface $mapper  Persistence for link rows.
 	 * @param IDBConnection            $db      Database connection (Mail tables).
-	 * @param LinkServiceRuntime       $runtime App manager, active session and logger.
+	 * @param LinkServiceRuntimeInterface       $runtime App manager, active session and logger.
 	 */
 	public function __construct(
 		private readonly EmailLinkMapperInterface $mapper,
 		IDBConnection $db,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->mailQueries = new MailTableQueries(db: $db);
 	}//end __construct()

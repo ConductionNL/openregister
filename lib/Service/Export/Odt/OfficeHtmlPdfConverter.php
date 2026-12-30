@@ -62,19 +62,34 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	}//end isAvailable()
 
 	/**
-	 * The HTML document's text as an A4 PDF.
+	 * The HTML document's text as an A4 PDF with portrait pages.
 	 *
-	 * @param string $html      The document.
-	 * @param bool   $landscape Landscape pages instead of portrait.
+	 * @param string $html The document.
 	 *
 	 * @return string The PDF bytes.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	#[\Override]
-	public function htmlToPdf(string $html, bool $landscape): string {
-		$odt = $this->odtWriter->fromHtml(html: $html, landscape: $landscape);
+	public function htmlToPdf(string $html): string {
+		$odt = $this->odtWriter->fromHtml(html: $html, landscape: false);
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end htmlToPdf()
+
+	/**
+	 * The HTML document's text as an A4 PDF with landscape pages.
+	 *
+	 * @param string $html The document.
+	 *
+	 * @return string The PDF bytes.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md
+	 */
+	#[\Override]
+	public function htmlToLandscapePdf(string $html): string {
+		$odt = $this->odtWriter->fromHtml(html: $html, landscape: true);
+
+		return $this->officeConverter->odtToPdf(odtBytes: $odt);
+	}//end htmlToLandscapePdf()
 }//end class

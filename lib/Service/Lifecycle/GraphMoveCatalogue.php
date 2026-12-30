@@ -86,13 +86,24 @@ final class GraphMoveCatalogue {
 			return null;
 		}
 
+		return self::formOf(form: $form);
+	}//end form()
+
+	/**
+	 * A declared form's properties and required list, or null when it names no property.
+	 *
+	 * @param array<array-key, mixed> $form The declared form.
+	 *
+	 * @return array{properties: list<string>, required: list<string>}|null
+	 */
+	private static function formOf(array $form): ?array {
 		$properties = self::names(values: ($form['properties'] ?? null));
 		if ($properties === []) {
 			return null;
 		}
 
 		return ['properties' => $properties, 'required' => self::requiredOf(required: ($form['required'] ?? []), properties: $properties)];
-	}//end form()
+	}//end formOf()
 
 	/**
 	 * The non-empty strings of a declared list, in order; none when it is not a list.
@@ -183,12 +194,23 @@ final class GraphMoveCatalogue {
 	 */
 	public function moveForm(array $graph, bool $targetFinal): ?array {
 		$declared = ($graph['form'] ?? null);
-		if (is_array($declared) === true && ($declared['on'] ?? 'any') === 'final' && $targetFinal === false) {
+		if (self::isFinalOnly(declared: $declared) === true && $targetFinal === false) {
 			return null;
 		}
 
 		return $this->form(form: $declared);
 	}//end moveForm()
+
+	/**
+	 * Whether a declared form is asked for on a final target only.
+	 *
+	 * @param mixed $declared The declared form.
+	 *
+	 * @return bool
+	 */
+	private static function isFinalOnly(mixed $declared): bool {
+		return is_array($declared) === true && ($declared['on'] ?? 'any') === 'final';
+	}//end isFinalOnly()
 
 	/**
 	 * Whether a side move that sets its field to true holds it there: the ordered graph is frozen.
@@ -202,13 +224,25 @@ final class GraphMoveCatalogue {
 	 */
 	public function frozen(array $graph, array $data): bool {
 		foreach ($this->sideMoves(graph: $graph) as $sideMove) {
-			if ($sideMove['field'] !== null && $sideMove['set'] === true && ($data[$sideMove['field']] ?? false) === true) {
+			if (self::freezes(sideMove: $sideMove, data: $data) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end frozen()
+
+	/**
+	 * Whether a side move has been taken: it sets a field to true and the object's field is true.
+	 *
+	 * @param array<string, mixed> $sideMove The normalised side move.
+	 * @param array<string, mixed> $data     The object's data.
+	 *
+	 * @return bool
+	 */
+	private static function freezes(array $sideMove, array $data): bool {
+		return $sideMove['field'] !== null && $sideMove['set'] === true && ($data[$sideMove['field']] ?? false) === true;
+	}//end freezes()
 
 	/**
 	 * The side moves offered on an object in a non-terminal state.
@@ -304,13 +338,24 @@ final class GraphMoveCatalogue {
 			return null;
 		}
 
+		return $this->reopenAction(reopen: $reopen);
+	}//end reopen()
+
+	/**
+	 * The reopen action a graph declares: its target, required action, label and form.
+	 *
+	 * @param array<array-key, mixed> $reopen The `reopen` declaration.
+	 *
+	 * @return array{to: mixed, requires: string, label: string, form: array|null}
+	 */
+	private function reopenAction(array $reopen): array {
 		return [
 			'to' => ($reopen['to'] ?? 'first'),
 			'requires' => self::requirement(reopen: $reopen),
 			'label' => (self::text(declaration: $reopen, key: 'label') ?? 'Reopen'),
 			'form' => $this->form(form: ($reopen['form'] ?? null)),
 		];
-	}//end reopen()
+	}//end reopenAction()
 
 	/**
 	 * The action a reopen requires: its declared one, or REOPEN_REQUIRES when it names none (or a blank one).
@@ -343,6 +388,18 @@ final class GraphMoveCatalogue {
 			return ($siblings[0] ?? null);
 		}
 
+		return $this->firstMatching(siblings: $siblings, target: $target);
+	}//end reopenTarget()
+
+	/**
+	 * The first sibling that is the reopen target, or null.
+	 *
+	 * @param array<int, ObjectEntity> $siblings The siblings, in order.
+	 * @param mixed                    $target   A sibling uuid or a `{property: value}` filter.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function firstMatching(array $siblings, mixed $target): ?ObjectEntity {
 		foreach ($siblings as $sibling) {
 			if ($this->matches(sibling: $sibling, target: $target) === true) {
 				return $sibling;
@@ -350,7 +407,7 @@ final class GraphMoveCatalogue {
 		}
 
 		return null;
-	}//end reopenTarget()
+	}//end firstMatching()
 
 	/**
 	 * Whether a sibling is the reopen target: its uuid, or every filter value equal.
@@ -405,13 +462,25 @@ final class GraphMoveCatalogue {
 
 		$sideMoves = [];
 		foreach ($declared as $name => $sideMove) {
-			if (self::isName(value: $name) === true && is_array($sideMove) === true) {
+			if (self::isDeclaredSideMove(name: $name, sideMove: $sideMove) === true) {
 				$sideMoves[$name] = $this->sideMove(name: (string)$name, declared: $sideMove);
 			}
 		}
 
 		return $sideMoves;
 	}//end sideMoves()
+
+	/**
+	 * Whether a declared side move has a valid name and a declaration to read.
+	 *
+	 * @param mixed $name     The side move's key.
+	 * @param mixed $sideMove The side move's declaration.
+	 *
+	 * @return bool
+	 */
+	private static function isDeclaredSideMove(mixed $name, mixed $sideMove): bool {
+		return self::isName(value: $name) === true && is_array($sideMove) === true;
+	}//end isDeclaredSideMove()
 
 	/**
 	 * One well-formed side move, normalised: a blank field is none, a blank label is the name.

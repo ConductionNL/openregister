@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade;
 use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookup;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess;
@@ -106,7 +105,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 				new SchemaReadCheck(permissions: $this->permissions),
 				$this->createMock(LoggerInterface::class)
 			),
-			new ExternalRegisterLookupSource($this->http, new ExternalRegisterDegrade(), $this->caches, $this->time)
+			new ExternalRegisterLookupSource($this->http, $this->caches, $this->time)
 		);
 	}
 

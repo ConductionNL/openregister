@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Throwable;

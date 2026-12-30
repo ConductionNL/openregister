@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -539,10 +540,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				return $object;
 			}
 		);
-
-		$property = new \ReflectionProperty(MagicMapper::class, 'statisticsHandler');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $statisticsHandler);
+		MagicMapperFields::set('statisticsHandler', $mapper, $statisticsHandler);
 
 		// The cross-org IDOR fix (openregister#2137) re-verifies every hit
 		// through MagicSearchHandler::applyAccessControlToQuery(). These
@@ -564,10 +562,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// these tests expect.
 			}
 		);
-
-		$searchHandlerProperty = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$searchHandlerProperty->setAccessible(true);
-		$searchHandlerProperty->setValue($mapper, $searchHandler);
+		MagicMapperFields::set('searchHandler', $mapper, $searchHandler);
 
 		// Register/schema hydration on the hit path.
 		$this->registerMapper->method('find')->willReturnCallback(

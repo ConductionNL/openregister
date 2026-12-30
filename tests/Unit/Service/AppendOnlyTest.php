@@ -131,9 +131,9 @@ class AppendOnlyTest extends TestCase {
 		$this->cascadingHandler = $this->createMock(CascadingHandler::class);
 		$this->dateTimeNormalizer = $this->createMock(DateTimeNormalizer::class);
 
-		// saveObject() returns renderHandler->renderEntity($savedObject, …);
+		// saveObject() returns renderHandler->render($savedObject, …);
 		// echo the saved entity back so the tests can assertSame() on it.
-		$this->renderHandler->method('renderEntity')->willReturnArgument(0);
+		$this->renderHandler->method('render')->willReturnArgument(0);
 
 		// normalize() echoes input unchanged (no date coercion side-effects needed here).
 		$this->dateTimeNormalizer->method('normalize')->willReturnCallback(

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/retention-management/spec.md
  */
 #[CoversClass(ArchivalReviewAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
 final class ArchivalReviewAnswerTest extends TestCase {
 	/**
 	 * The review service validates every part of the answer and its result is returned as is.

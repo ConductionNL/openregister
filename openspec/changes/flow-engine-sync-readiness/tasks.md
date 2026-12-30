@@ -24,3 +24,5 @@
 ## WP1b: nodes and triggers
 
 Added by the WP1b pull request.
+
+- [x] 2.1 A restricted note's text stays out of the `object.noteAdded` run context: an internal note or one limited to `audienceGroups` starts the flow with `noteId`, author and `visibility` only (G-OR9, #17809)

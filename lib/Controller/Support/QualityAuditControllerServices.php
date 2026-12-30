@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 
 /**
@@ -35,9 +35,9 @@ final class QualityAuditControllerServices {
 	/**
 	 * The audits.
 	 *
-	 * @var QualityAuditService
+	 * @var QualityAuditServiceInterface
 	 */
-	public readonly QualityAuditService $service;
+	public readonly QualityAuditServiceInterface $service;
 
 	/**
 	 * The audit and run lookups.

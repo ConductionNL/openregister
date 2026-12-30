@@ -13,8 +13,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledDedupedDispatch;
-use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledFireFingerprint;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationDelivery;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledObjectSources;
 use OCA\OpenRegister\Notifications\BackgroundJob\ScheduledRuleRun;
@@ -130,9 +128,7 @@ class ScheduledScanPassTest extends TestCase {
 			delivery: $delivery,
 			ruleRun: new ScheduledRuleRun(
 				sources: $sources,
-				delivery: $delivery,
-				fingerprints: new ScheduledFireFingerprint(),
-				dispatch: new ScheduledDedupedDispatch(delivery: $delivery)
+				delivery: $delivery
 			),
 			stateCache: ($cache === true ? $this->cache : null)
 		);

@@ -21,14 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Db;
 
 use DateTime;
 use OCA\OpenRegister\Search\Db\View;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden field types and serialisation for View.
- *
- * @covers \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
  */
+#[CoversClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
 final class ViewSerialisationGoldenTest extends TestCase {
 
 	/**

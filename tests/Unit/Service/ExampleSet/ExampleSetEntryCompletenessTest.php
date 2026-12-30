@@ -72,7 +72,7 @@ class ExampleSetEntryCompletenessTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('entries')]
-	public function testComplete(array $entry, string $kind, bool $expected): void {
+	public function testEntryCompletenessPerKind(array $entry, string $kind, bool $expected): void {
 		$this->assertSame($expected, (new ExampleSetEntryCompleteness())->complete(entry: $entry, kind: $kind));
-	}//end testComplete()
+	}//end testEntryCompletenessPerKind()
 }//end class

@@ -32,23 +32,24 @@ use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A group as the direct assignee admits its members, as the inbox already lists it for them.
- *
- * @covers \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @uses   \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses   \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses   \OCA\OpenRegister\Service\Task\TaskAct
- * @uses   \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
 class TaskAssigneeMatchTest extends TestCase {
 
 	/**

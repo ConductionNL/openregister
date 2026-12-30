@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -90,7 +91,7 @@ class MagicMapperColumnDriftReadTest extends TestCase {
 			MagicMapper::class
 		)();
 		(new ReflectionProperty(MagicMapper::class, 'logger'))->setValue($mapper, new NullLogger());
-		(new ReflectionProperty(MagicMapper::class, 'searchHandler'))->setValue($mapper, $handler);
+		MagicMapperFields::set('searchHandler', $mapper, $handler);
 
 		return $mapper;
 	}//end mapper()

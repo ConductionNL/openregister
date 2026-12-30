@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use Closure;
 use OCA\OpenRegister\Collaboration\ObjectMembership;
 use OCA\OpenRegister\Controller\Support\ObjectCollectionsControllerServices;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -114,10 +115,13 @@ class ObjectCollectionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function create(string $register, string $schema, string $id, int $collectionId = 0): JSONResponse {
-		return $this->changeMembership(
-			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
-			collectionId: $collectionId,
-			adding: true
+		return $this->changed(
+			checked: $this->checked(ref: new ObjectRef(register: $register, schema: $schema, id: $id), collectionId: $collectionId),
+			change: fn (IUser $actor, ObjectEntity $object): string => $this->services->membership->add(
+				object: $object,
+				collectionId: $collectionId,
+				actor: $actor
+			)
 		);
 	}//end create()
 
@@ -135,38 +139,35 @@ class ObjectCollectionsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $register, string $schema, string $id, int $collectionId): JSONResponse {
-		return $this->changeMembership(
-			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
-			collectionId: $collectionId,
-			adding: false
+		return $this->changed(
+			checked: $this->checked(ref: new ObjectRef(register: $register, schema: $schema, id: $id), collectionId: $collectionId),
+			change: fn (IUser $actor, ObjectEntity $object): string => $this->services->membership->remove(
+				object: $object,
+				collectionId: $collectionId,
+				actor: $actor
+			)
 		);
 	}//end destroy()
 
 	/**
-	 * Read the object, change its membership, and answer with its collections.
+	 * Change the membership of a checked object and answer with its collections.
 	 *
-	 * @param ObjectRef $ref          The register, schema and id of the object.
-	 * @param int       $collectionId The collection.
-	 * @param bool      $adding       True to add, false to remove.
+	 * @param JSONResponse|array{0: IUser, 1: ObjectEntity} $checked The actor and the object, or the refusal of the check.
+	 * @param Closure(IUser, ObjectEntity): string          $change  Adds the object to the collection or removes it, and gives the outcome.
 	 *
-	 * @return JSONResponse
+	 * @return JSONResponse The object's collections after the change, or the refusal.
 	 */
-	private function changeMembership(ObjectRef $ref, int $collectionId, bool $adding): JSONResponse {
-		$checked = $this->checked(ref: $ref, collectionId: $collectionId);
+	private function changed(JSONResponse|array $checked, Closure $change): JSONResponse {
 		if ($checked instanceof JSONResponse) {
 			return $checked;
 		}
 
 		[$actor, $object] = $checked;
-		$outcome          = match ($adding === true) {
-			true => $this->services->membership->add(object: $object, collectionId: $collectionId, actor: $actor),
-			false => $this->services->membership->remove(object: $object, collectionId: $collectionId, actor: $actor),
-		};
 
-		return $this->refusalFor(outcome: $outcome) ?? new JSONResponse(
+		return $this->refusalFor(outcome: $change(actor: $actor, object: $object)) ?? new JSONResponse(
 			['results' => $this->services->collections->forObject(object: $object, reader: $actor)]
 		);
-	}//end changeMembership()
+	}//end changed()
 
 	/**
 	 * The signed-in actor and the object, or the refusal: 401 without a session,

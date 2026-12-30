@@ -1,24 +1,15 @@
 <?php
 
 /**
- * FlowDocumentSteps reads the typed steps of a flow document.
+ * The document-steps reader: the typed steps of a flow document's nodes and edges.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Flow
- *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
- *
- * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
@@ -26,36 +17,56 @@ use OCA\OpenRegister\Service\Flow\FlowDocumentSteps;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+ * @covers \OCA\OpenRegister\Service\Flow\FlowDocumentSteps
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
-class FlowDocumentStepsTest extends TestCase {
+final class FlowDocumentStepsTest extends TestCase {
 
-	public function testTypedNodesAndEdgesBecomeSteps(): void {
-		$document = [
-			'nodes' => [['type' => ' http ', 'config' => ['url' => 'x'], 'name' => 'Call'], ['id' => 'n2', 'type' => 'wait']],
-			'edges' => [['type' => 'mail', 'label' => 'Send']],
-		];
+	/**
+	 * Nodes come first, then edges, each with its type, config and a label.
+	 *
+	 * @return void
+	 */
+	public function testNodesThenEdgesWithTheirTypeConfigAndLabel(): void {
+		$steps = (new FlowDocumentSteps())->of(document: [
+			'nodes' => [['type' => ' a.node ', 'config' => ['k' => 1], 'label' => 'First']],
+			'edges' => [['type' => 'an.edge', 'name' => 'Link']],
+		]);
 
 		$this->assertSame(
 			[
-				['type' => 'http', 'config' => ['url' => 'x'], 'label' => 'Call'],
-				['type' => 'wait', 'config' => [], 'label' => 'n2'],
-				['type' => 'mail', 'config' => [], 'label' => 'Send'],
+				['type' => 'a.node', 'config' => ['k' => 1], 'label' => 'First'],
+				['type' => 'an.edge', 'config' => [], 'label' => 'Link'],
 			],
-			(new FlowDocumentSteps())->of($document)
+			$steps
 		);
-	}
+	}//end testNodesThenEdgesWithTheirTypeConfigAndLabel()
 
-	public function testUntypedAndMalformedEntriesAreSkipped(): void {
-		$document = ['nodes' => ['text', ['type' => '  '], ['config' => []]], 'edges' => 'nope'];
+	/**
+	 * The label falls back to the id, then to the list index.
+	 *
+	 * @return void
+	 */
+	public function testTheLabelFallsBackToTheIdThenTheIndex(): void {
+		$steps = (new FlowDocumentSteps())->of(document: ['nodes' => [['type' => 'x', 'id' => 'n1'], ['type' => 'y']]]);
 
-		$this->assertSame([], (new FlowDocumentSteps())->of($document));
-		$this->assertSame([], (new FlowDocumentSteps())->of([]));
-	}
+		$this->assertSame('n1', $steps[0]['label']);
+		$this->assertSame('1', $steps[1]['label']);
+	}//end testTheLabelFallsBackToTheIdThenTheIndex()
 
-	public function testAMalformedConfigReadsAsEmpty(): void {
-		$steps = (new FlowDocumentSteps())->of(['nodes' => [['type' => 'a', 'config' => 'bad', 'id' => 7]]]);
+	/**
+	 * Entries that are no array or carry no type are left out, and a bad config becomes empty.
+	 *
+	 * @return void
+	 */
+	public function testEntriesWithoutATypeAreSkippedAndABadConfigIsEmpty(): void {
+		$steps = (new FlowDocumentSteps())->of(document: [
+			'nodes' => ['text', ['type' => ''], ['type' => '  '], ['type' => 'ok', 'config' => 'not-an-array']],
+			'edges' => 'not-a-list',
+		]);
 
-		$this->assertSame([['type' => 'a', 'config' => [], 'label' => '7']], $steps);
-	}
-}
+		$this->assertCount(1, $steps);
+		$this->assertSame(['type' => 'ok', 'config' => [], 'label' => '3'], $steps[0]);
+		$this->assertSame([], (new FlowDocumentSteps())->of(document: []));
+	}//end testEntriesWithoutATypeAreSkippedAndABadConfigIsEmpty()
+}//end class

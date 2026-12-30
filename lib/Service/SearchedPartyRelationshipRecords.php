@@ -37,7 +37,7 @@ use Psr\Container\ContainerInterface;
  * The search is taken from the container at call time: the permission
  * evaluator asks this, and the object service depends on that evaluator.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
  */
 final class SearchedPartyRelationshipRecords implements PartyRelationshipRecordsInterface {
 
@@ -64,7 +64,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 	 *
 	 * @return array<string, array<string, mixed>> Record uuid => the record's data.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	#[\Override]
 	public function recordsNaming(int $schemaId, string $property, string $partyUuid): array {
@@ -113,7 +113,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 	 *
 	 * @return array<int, string> The party uuids, each once.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	#[\Override]
 	public function partiesOfRecord(string $objectUuid, array $roles, DateTime $today): array {

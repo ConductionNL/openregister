@@ -551,14 +551,17 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Multitenancy toggle is intentional
+	 *
+	 * @deprecated Since this release; removed in the next major. Call findListing() with a ListQuery instead;
+	 *             the raw SQL search conditions have no replacement.
 	 */
 	#[\Override]
 	public function findAll(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
+		int|null $limit = null,
+		int|null $offset = null,
+		array|null $filters = [],
+		array|null $searchConditions = [],
+		array|null $searchParams = [],
 		bool $_multitenancy = true,
 	): array {
 		$qb = $this->listingQuery(
@@ -574,7 +577,8 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * OR the search conditions together onto a listing and bind their parameters; no conditions, no change.
 	 *
 	 * @param IQueryBuilder                                                   $qb     The listing query.
-	 * @param array{conditions: array<int, string>, params: array<string, mixed>} $search The SQL conditions, ORed together, and the named parameters they use.
+	 * @param array{conditions: array<int, string>, params: array<string, mixed>} $search The SQL conditions, ORed together, and the named
+	 *                                                                             parameters they use.
 	 *
 	 * @return void
 	 */

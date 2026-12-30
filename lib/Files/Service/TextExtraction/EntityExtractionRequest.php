@@ -34,11 +34,13 @@ final class EntityExtractionRequest {
 	 * @param string               $sourceType Source type identifier (file, object, etc.).
 	 * @param int                  $sourceId   Source identifier.
 	 * @param array<string, mixed> $options    Processing options: method, entity_types, confidence_threshold, context_window.
+	 * @param string|null          $objectUuid The object's uuid, which an object's chunks are keyed on; null for a file.
 	 */
 	public function __construct(
 		public readonly string $sourceType,
 		public readonly int $sourceId,
 		public readonly array $options = [],
+		public readonly ?string $objectUuid = null,
 	) {
 	}//end __construct()
 }//end class

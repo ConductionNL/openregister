@@ -69,8 +69,9 @@ class FileAuditHandlerFileActionGoldenTest extends TestCase {
 	 *
 	 * @param IUser|null $user    The signed-in caller, or null for none.
 	 * @param bool       $failing Whether the insert throws.
+	 * @param string     $remote  The caller's address; empty when there is no web caller.
 	 */
-	private function handler(?IUser $user, bool $failing = false): FileAuditHandler {
+	private function handler(?IUser $user, bool $failing = false, string $remote = '10.0.0.7'): FileAuditHandler {
 		$mapper = $this->createMock(AuditTrailMapper::class);
 		$mapper->method('applyRetentionExpiry')->willReturnCallback(
 			function (AuditTrail $auditTrail, ObjectEntity $objectEntity): AuditTrail {
@@ -92,7 +93,8 @@ class FileAuditHandlerFileActionGoldenTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$request = $this->createMock(IRequest::class);
-		$request->method('getRemoteAddress')->willReturn('10.0.0.7');
+		$request->method('getRemoteAddress')->willReturn($remote);
+		$request->method('getHeader')->willReturnMap([['User-Agent', 'curl/8.5']]);
 
 		$warnings = &$this->warnings;
 		$logger = new class($warnings) extends AbstractLogger {
@@ -175,8 +177,8 @@ class FileAuditHandlerFileActionGoldenTest extends TestCase {
 		$this->assertSame([], $this->warnings);
 	}//end testASignedInActionWritesOneRow()
 
-	public function testAnActionWithoutUserIsAttributedToSystemWithEmptyData(): void {
-		$this->handler(user: null)->logFileAction(object: $this->object(), fileId: 7, action: 'file.locked');
+	public function testAnActionWithoutUserOrWebCallerIsAttributedToSystemWithEmptyData(): void {
+		$this->handler(user: null, remote: '')->logFileAction(object: $this->object(), fileId: 7, action: 'file.locked');
 
 		$this->assertCount(1, $this->inserted);
 		$snapshot = self::snapshot($this->inserted[0]);
@@ -184,7 +186,44 @@ class FileAuditHandlerFileActionGoldenTest extends TestCase {
 		$this->assertSame('System', $snapshot['userName']);
 		$this->assertSame(['fileId' => 7, 'data' => []], $snapshot['changed']);
 		$this->assertSame('file.locked', $snapshot['action']);
-	}//end testAnActionWithoutUserIsAttributedToSystemWithEmptyData()
+	}//end testAnActionWithoutUserOrWebCallerIsAttributedToSystemWithEmptyData()
+
+	/**
+	 * A background job that runs inside a web request (AJAX or webcron mode) has a remote
+	 * address and no session: its file action is System and carries no caller address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	public function testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress(): void {
+		$this->handler(user: null)->logFileAction(object: $this->object(), fileId: 7, action: 'file.lock_expired');
+
+		$this->assertCount(1, $this->inserted);
+		$snapshot = self::snapshot($this->inserted[0]);
+		$this->assertSame('System', $snapshot['user']);
+		$this->assertSame('System', $snapshot['userName']);
+		$this->assertNull($this->inserted[0]->getIpAddress());
+		$this->assertSame(['fileId' => 7, 'data' => []], $snapshot['changed']);
+	}//end testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress()
+
+	/**
+	 * A web caller without a session is recorded as anonymous, with its address and user-agent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	public function testAnActionByAnAnonymousWebCallerNamesItsAddressAndBrowser(): void {
+		$this->handler(user: null)->logFileAction(object: $this->object(), fileId: 7, action: 'file.downloaded');
+
+		$this->assertCount(1, $this->inserted);
+		$snapshot = self::snapshot($this->inserted[0]);
+		$this->assertSame('anonymous', $snapshot['user']);
+		$this->assertSame('anonymous', $snapshot['userName']);
+		$this->assertSame('10.0.0.7', $this->inserted[0]->getIpAddress());
+		$this->assertSame(['fileId' => 7, 'data' => ['remoteAddress' => '10.0.0.7', 'userAgent' => 'curl/8.5']], $snapshot['changed']);
+	}//end testAnActionByAnAnonymousWebCallerNamesItsAddressAndBrowser()
 
 	/**
 	 * A failing audit write answers null and logs a warning naming the action.

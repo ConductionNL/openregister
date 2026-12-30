@@ -72,7 +72,7 @@ class RelationNameResolver {
 			$schemaId = (new RelationPropertyShape(property: $property))->targetSchemaId();
 		}
 
-		return $this->objectName(uuid: $uuid, fieldName: $field->name, schemaId: $schemaId);
+		return $this->objectName(target: new RelationTarget(uuid: $uuid, fieldName: $field->name), schemaId: $schemaId);
 	}//end resolve()
 
 	/**
@@ -108,40 +108,46 @@ class RelationNameResolver {
 	 * transaction, and with the default max_locks_per_transaction the lock table
 	 * runs out ('out of shared memory'), which aborts the save.
 	 *
-	 * @param string   $uuid      The UUID.
-	 * @param string   $fieldName The relation field, for the log.
-	 * @param int|null $schemaId  The schema the relation points to, when it names one.
+	 * @param RelationTarget $target   The related object's UUID and the relation field.
+	 * @param int|null       $schemaId The schema the relation points to, when it names one.
 	 *
 	 * @return string The name, or the UUID itself when name resolution fails.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function objectName(string $uuid, string $fieldName, ?int $schemaId = null): string {
+	private function objectName(RelationTarget $target, ?int $schemaId = null): string {
 		$name = null;
 		if ($schemaId !== null) {
-			$name = $this->nameInOwnSchema(uuid: $uuid, fieldName: $fieldName, schemaId: $schemaId);
+			$name = $this->nameInOwnSchema(target: $target, schemaId: $schemaId);
 		}
 
-		return $name ?? $this->cachedName(uuid: $uuid, fieldName: $fieldName) ?? $uuid;
+		return $name ?? $this->cachedName(target: $target) ?? $target->uuid;
 	}//end objectName()
 
 	/**
 	 * The name of the object read from the schema the relation names.
 	 *
-	 * @param string $uuid      The UUID.
-	 * @param string $fieldName The relation field, for the log.
-	 * @param int    $schemaId  The schema the relation points to.
+	 * @param RelationTarget $target   The related object's UUID and the relation field.
+	 * @param int            $schemaId The schema the relation points to.
 	 *
 	 * @return string|null The name, or null when the object has none there or the read fails.
 	 */
-	private function nameInOwnSchema(string $uuid, string $fieldName, int $schemaId): ?string {
+	private function nameInOwnSchema(RelationTarget $target, int $schemaId): ?string {
+		$uuid = $target->uuid;
 		try {
 			$own = $this->cacheHandler->preloadObjects(identifiers: [$uuid], registerId: null, schemaIds: [$schemaId]);
 			return $this->nameAmong(objects: $own, uuid: $uuid);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MetadataHydrationHandler] Failed to read a related object in its own schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'field' => $fieldName, 'uuid' => $uuid, 'schema' => $schemaId, 'error' => $e->getMessage()]
+				context: [
+					'file'   => __FILE__,
+					'line'   => __LINE__,
+					'field'  => $target->fieldName,
+					'uuid'   => $uuid,
+					'schema' => $schemaId,
+					'error'  => $e->getMessage(),
+				]
 			);
 		}
 
@@ -169,21 +175,20 @@ class RelationNameResolver {
 	/**
 	 * The name of the object from the name cache, which looks across every magic table.
 	 *
-	 * @param string $uuid      The UUID.
-	 * @param string $fieldName The relation field, for the log.
+	 * @param RelationTarget $target The related object's UUID and the relation field.
 	 *
 	 * @return string|null The name, or null when there is none or the lookup fails.
 	 */
-	private function cachedName(string $uuid, string $fieldName): ?string {
+	private function cachedName(RelationTarget $target): ?string {
 		try {
-			$names = $this->cacheHandler->getMultipleObjectNames([$uuid]);
-			if (empty($names[$uuid]) === false) {
-				return $names[$uuid];
+			$names = $this->cacheHandler->getMultipleObjectNames([$target->uuid]);
+			if (empty($names[$target->uuid]) === false) {
+				return $names[$target->uuid];
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MetadataHydrationHandler] Failed to resolve UUID to name',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'field' => $fieldName, 'uuid' => $uuid, 'error' => $e->getMessage()]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'field' => $target->fieldName, 'uuid' => $target->uuid, 'error' => $e->getMessage()]
 			);
 		}
 

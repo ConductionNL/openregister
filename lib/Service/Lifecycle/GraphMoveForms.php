@@ -82,6 +82,24 @@ final class GraphMoveForms {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function acceptedValues(?array $form, array $data, string $action): array {
+		self::refuseUnknownInput(form: $form, data: $data, action: $action);
+		self::refuseMissingInput(form: $form, data: $data, action: $action);
+
+		return $data;
+	}//end acceptedValues()
+
+	/**
+	 * Refuse posted keys the form does not name.
+	 *
+	 * @param array|null           $form   The action's form.
+	 * @param array<string, mixed> $data   The posted values.
+	 * @param string               $action The action.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidTransitionInputException When the data holds a key the form does not name.
+	 */
+	private static function refuseUnknownInput(?array $form, array $data, string $action): void {
 		$unknown = self::unknownKeys(data: $data, properties: ($form['properties'] ?? []));
 		if ($unknown !== []) {
 			throw new InvalidTransitionInputException(
@@ -89,16 +107,27 @@ final class GraphMoveForms {
 				fields: $unknown
 			);
 		}
+	}//end refuseUnknownInput()
 
+	/**
+	 * Refuse a post that leaves a required form value out.
+	 *
+	 * @param array|null           $form   The action's form.
+	 * @param array<string, mixed> $data   The posted values.
+	 * @param string               $action The action.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When a required value is missing.
+	 */
+	private static function refuseMissingInput(?array $form, array $data, string $action): void {
 		$missing = self::missingValues(data: $data, required: ($form['required'] ?? []));
 		if ($missing !== []) {
 			throw new RuntimeException(
 				sprintf('Transition "%s" is missing required form value(s): "%s".', $action, implode('", "', $missing))
 			);
 		}
-
-		return $data;
-	}//end acceptedValues()
+	}//end refuseMissingInput()
 
 	/**
 	 * The posted keys a form does not name.

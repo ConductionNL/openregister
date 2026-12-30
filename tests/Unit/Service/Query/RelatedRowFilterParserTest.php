@@ -34,15 +34,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The wire format, and everything it refuses.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowFilterParser
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBlockField
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBlockField::class)]
 class RelatedRowFilterParserTest extends TestCase {
 
 	/**
