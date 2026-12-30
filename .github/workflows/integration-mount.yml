@@ -1,0 +1,160 @@
+##
+# integration-mount.yml: the integration-leaf mount check against a live
+# Nextcloud, so a leaf whose tab fails to mount cannot merge unnoticed.
+#
+# It runs `npm run test:e2e:integrations` (tests/e2e/integration-mount.spec.ts
+# and integration-registry.spec.ts) on a Nextcloud with OpenRegister and the
+# backing apps the leaves need, installed the way the shared Playwright job
+# does it (tests/e2e/ci/seed.sh). INTEGRATION_MOUNT_STRICT=1 makes the mount
+# spec seed the object it opens and fail, instead of skipping, when the registry
+# advertises nothing; the failure names every leaf whose tab mounted nothing.
+#
+# NOT YET BLOCKING: continue-on-error keeps the workflow green until the job
+# has been green on main. Take it off once it has.
+#
+# Runs on pull requests that touch the integration registry or the object page,
+# every night, and on demand.
+##
+
+name: Integration mount check
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - 'src/integrations/**'
+      - 'src/main.js'
+      - 'src/customComponents.js'
+      - 'lib/Service/Integration/**'
+      - 'lib/Service/LinkedEntityIntegrations.php'
+      - 'tests/e2e/integration-mount.spec.ts'
+      - 'tests/e2e/integration-registry.spec.ts'
+      - 'tests/e2e/_fixtures.ts'
+      - '.github/workflows/integration-mount.yml'
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: integration-mount-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mount:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: "Integration leaves mount (live NC, not yet blocking)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: nextcloud
+          POSTGRES_PASSWORD: nextcloud
+          POSTGRES_DB: nextcloud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U nextcloud"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout Nextcloud server
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: nextcloud/server
+          ref: stable34
+          path: server
+
+      - name: Checkout server submodules
+        run: git -C server submodule update --init 3rdparty
+
+      - name: Checkout app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: server/apps/openregister
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pgsql, pdo_pgsql, zip, gd, curl, xml, json
+          tools: composer:v2
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: server/apps/openregister/.nvmrc
+          cache: npm
+          cache-dependency-path: server/apps/openregister/package-lock.json
+
+      - name: Install Nextcloud
+        working-directory: server
+        run: |
+          php occ maintenance:install \
+            --database pgsql \
+            --database-host 127.0.0.1 \
+            --database-port 5432 \
+            --database-name nextcloud \
+            --database-user nextcloud \
+            --database-pass nextcloud \
+            --admin-user admin \
+            --admin-pass admin
+          chmod -R a+w config
+
+      - name: Build and enable the app
+        run: |
+          cd server/apps/openregister
+          composer install --no-progress --prefer-dist --optimize-autoloader
+          npm ci
+          npm run build
+          cd ../..
+          php occ app:enable openregister
+
+      # The backing apps of the leaves, installed as the shared Playwright job
+      # does. The script runs from server/, which its occ paths expect.
+      - name: Install the backing apps
+        working-directory: server
+        run: bash apps/openregister/tests/e2e/ci/seed.sh
+
+      - name: Serve Nextcloud
+        working-directory: server
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php -d opcache.enable_cli=1 -S localhost:8080 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/status.php)" = 200 ] && exit 0
+            sleep 1
+          done
+          echo "Nextcloud did not answer on :8080"; cat "$RUNNER_TEMP/serve.log"; exit 1
+
+      - name: Install the browser
+        working-directory: server/apps/openregister
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the mount check
+        working-directory: server/apps/openregister
+        env:
+          BASE_URL: http://localhost:8080
+          INTEGRATION_MOUNT_STRICT: '1'
+        run: npm run test:e2e:integrations -- --reporter=list --trace off
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-mount-report
+          path: |
+            server/apps/openregister/tests/e2e/playwright-report
+            server/apps/openregister/tests/e2e/test-results
+          retention-days: 14
+          if-no-files-found: ignore

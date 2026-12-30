@@ -35,21 +35,21 @@ use OCA\OpenRegister\Mcp\Service\Chat\ConversationStores;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ChatProviderConfigs
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\ConversationStores
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl
- * @uses \OCA\OpenRegister\Mcp\Service\Chat\PromptTarget
- * @uses \OCA\OpenRegister\Notifications\Db\Message
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatProviderConfigs::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ConversationStores::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\PromptTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConversationManagementHandlerLlmStubTest extends TestCase {
 
 	/** @var resource|null The `php -S` stub process. */
