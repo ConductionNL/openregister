@@ -2797,8 +2797,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T23:18:18Z bb-3 end ConductionNL/larpinq#1453 slice PR #1703 (pdf-export scenario links)
 - 2026-12-30T23:18:18Z bb-3 run-end 33m reason:other: 3 reviews posted (learniq#4410, #4409; humaniq#2205 post refused by safety check and unclaimed), openregister#22808 and pipelinq#6704 claimed by others; one coverage slice opened stories:ConductionNL/larpinq#1453
 2026-12-30T23:05:41Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T23:41:06Z bb-4 end reviews: larpinq#1702 filinq#3338 openregister#22120 dossiq#11117 openregister#22158 approved; openregister#22572 and #21001 brought up to date with main
+- 2026-12-30T23:41:06Z bb-4 run-end 37m reason:other: review queue emptied, no story slice built (coverage slices found only already-tested classes; two review claims lost to other workers; one review post refused by the safety check and released) stories:ConductionNL/openregister#22271
 2026-12-30T23:19:08Z bb-6 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:35:18Z bb-6 run-end 16m reason:other: auto mode refused review post on filinq#3338 (released the claim); no story built stories:none
 2026-12-30T23:26:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:32:31Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:44:33Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
