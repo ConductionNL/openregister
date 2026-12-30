@@ -56,7 +56,7 @@ with `autoWhen` on one transition, and `firesAt` on a graph block.
 - **GIVEN** an instance whose configured default time zone is Europe/Amsterdam, and an object with `bookingClosesOn: 2027-03-15` (format `date`) saved in a `firesAt` source state
 - **WHEN** its lifecycle timer is armed
 - **THEN** it fires at 2027-03-16T00:00 Europe/Amsterdam
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleScheduleReconcilerTest::testADateFiresAtTheStartOfTheNextDayInTheInstanceTimeZone
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleFireMomentTest::testWithoutAZoneTheInstanceDefaultTimeZoneIsRead
 
 #### Scenario: A DST change between anchor and moment does not move the fire time
 
