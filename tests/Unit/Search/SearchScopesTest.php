@@ -32,14 +32,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Search\SearchScopes;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Search\SearchScopes
- * @uses \OCA\OpenRegister\Search\SearchScopeTargets
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchScopes::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeTargets::class)]
 final class SearchScopesTest extends TestCase {
 
 	/**

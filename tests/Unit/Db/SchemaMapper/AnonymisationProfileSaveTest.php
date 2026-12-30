@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
 
 /**
  * ArchivalDeclarationRefusals::checkAnonymisationProfile().
@@ -50,6 +51,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
 class AnonymisationProfileSaveTest extends TestCase {
 
 	/**
@@ -81,7 +83,7 @@ class AnonymisationProfileSaveTest extends TestCase {
 	 * @return ArchivalDeclarationRefusals
 	 */
 	private function refusals(): ArchivalDeclarationRefusals {
-		return new ArchivalDeclarationRefusals(logger: new NullLogger());
+		return new ArchivalDeclarationRefusals(logger: new NullLogger(), retention: new RetentionAnnotationValidator());
 	}//end refusals()
 
 	/**
@@ -138,7 +140,7 @@ class AnonymisationProfileSaveTest extends TestCase {
 	 */
 	public function testTheArchivalSlotOfTheSaveRunsTheCheck(): void {
 		$event = new SchemaDeclarationChecksEvent();
-		(new ArchivalDeclarationChecksListener(logger: new NullLogger()))->handle(event: $event);
+		(new ArchivalDeclarationChecksListener(logger: new NullLogger(), retention: new RetentionAnnotationValidator()))->handle(event: $event);
 
 		$archival = array_values(
 			array_filter(

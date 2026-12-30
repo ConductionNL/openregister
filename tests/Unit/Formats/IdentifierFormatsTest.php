@@ -24,14 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\BsnFormat;
 use OCA\OpenRegister\Formats\IdentifierFormats;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The factory hands out the component's own BSN check.
- *
- * @covers \OCA\OpenRegister\Formats\IdentifierFormats
- * @uses \OCA\OpenRegister\Formats\BsnFormat
  */
+#[CoversClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
 class IdentifierFormatsTest extends TestCase {
 
 	/**

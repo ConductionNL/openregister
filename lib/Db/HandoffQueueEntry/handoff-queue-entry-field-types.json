@@ -1,0 +1,16 @@
+{
+    "sourceObjectUuid": "string",
+    "sourceRegister": "integer",
+    "sourceSchema": "integer",
+    "handoffId": "string",
+    "targetKind": "string",
+    "requestingUser": "string",
+    "correlationId": "string",
+    "mappingHash": "string",
+    "status": "string",
+    "attempt": "integer",
+    "lastError": "string",
+    "created": "datetime",
+    "lastAttemptAt": "datetime",
+    "executedAt": "datetime"
+}

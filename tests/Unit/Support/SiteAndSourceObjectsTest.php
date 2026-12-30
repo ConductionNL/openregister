@@ -33,20 +33,20 @@ use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateConditionSite
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
- * @covers \OCA\OpenRegister\Service\Archival\DeletionCandidate
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionSite::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DeletionCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class SiteAndSourceObjectsTest extends TestCase {
 
 	private function sources(?IAppConfig $appConfig): OwnershipSources {

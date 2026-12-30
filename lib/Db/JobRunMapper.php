@@ -73,22 +73,6 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	}//end __construct()
 
 	/**
-	 * The most recent runs, narrowed by job, outcome and period.
-	 *
-	 * @param JobRunFilter|null $filter The job, outcome and period to narrow to; none narrows nothing.
-	 * @param int               $limit  How many rows to return, capped at MAX_LIMIT.
-	 * @param int               $offset Where to start.
-	 *
-	 * @return array<int, JobRun> The rows, newest first.
-	 *
-	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
-	 */
-	#[\Override]
-	public function findRecent(?JobRunFilter $filter = null, int $limit = self::DEFAULT_LIMIT, int $offset = 0): array {
-		return $this->findPage(filter: $filter ?? new JobRunFilter(), query: new ListQuery(limit: $limit, offset: $offset));
-	}//end findRecent()
-
-	/**
 	 * One page of the most recent runs, narrowed by job, outcome and period.
 	 *
 	 * @param JobRunFilter $filter The job, outcome and period to narrow to.
@@ -127,23 +111,6 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 		return $qb;
 
 	}//end newestFirst()
-
-	/**
-	 * How many runs match, under the same narrowing.
-	 *
-	 * @param string|null   $jobClass Narrow to one job class.
-	 * @param string|null   $outcome  Narrow to one JobRun OUTCOME_ constant.
-	 * @param DateTime|null $since    Only runs started at or after this moment.
-	 * @param DateTime|null $until    Only runs started at or before this moment.
-	 *
-	 * @return int The number of matching rows.
-	 *
-	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
-	 */
-	#[\Override]
-	public function countRecent(?string $jobClass = null, ?string $outcome = null, ?DateTime $since = null, ?DateTime $until = null): int {
-		return $this->countMatching(filter: new JobRunFilter(jobClass: $jobClass, outcome: $outcome, since: $since, until: $until));
-	}//end countRecent()
 
 	/**
 	 * How many runs match a narrowing.

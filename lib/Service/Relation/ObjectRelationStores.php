@@ -36,14 +36,14 @@ final class ObjectRelationStores {
 	 *
 	 * @param ObjectRelationMapperInterface $mapper        The relation row mapper.
 	 * @param SchemaMapperInterface         $schemaMapper  Mapper for schemas.
-	 * @param RelationTypeResolver          $relationTypes Resolves what a relation is called.
+	 * @param RelationTypeResolverInterface          $relationTypes Resolves what a relation is called.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectRelationMapperInterface $mapper,
 		public readonly SchemaMapperInterface $schemaMapper,
-		public readonly RelationTypeResolver $relationTypes,
+		public readonly RelationTypeResolverInterface $relationTypes,
 	) {
 	}//end __construct()
 }//end class

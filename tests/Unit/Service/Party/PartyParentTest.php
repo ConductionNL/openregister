@@ -81,7 +81,7 @@ final class PartyParentTest extends TestCase {
 	}
 
 	public function testTheProcessesWiringBindsThePort(): void {
-		self::assertSame(PartyParent::class, FlowWiring::BINDINGS[PartyParentInterface::class] ?? null);
+		self::assertSame(PartyParent::class, FlowWiring::bindings()[PartyParentInterface::class] ?? null);
 		self::assertTrue(is_subclass_of(PartyParent::class, PartyParentInterface::class));
 	}
 }

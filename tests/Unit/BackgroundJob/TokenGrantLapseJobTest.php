@@ -39,26 +39,26 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\TokenGrantLapseJob
- * @covers \OCA\OpenRegister\BackgroundJob\TokenGrantLapseSources
- * @uses   \OCA\OpenRegister\Db\Consumer
- * @uses   \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
- * @uses   \OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantValidator
- * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenActor
- * @uses \OCA\OpenRegister\Service\Rbac\PersonalTokenRef
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantWrite
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\TokenGrantLapseJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\TokenGrantLapseSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\ConsumerGrantListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantWrite::class)]
 class TokenGrantLapseJobTest extends TestCase {
 
 	/**
@@ -432,8 +432,8 @@ class TokenGrantLapseJobTest extends TestCase {
 		$now = new DateTimeImmutable(self::NOW);
 		$this->notifications->expects($this->never())->method('notify');
 
-		$this->assertSame(0, $this->job->warnForPersonal(uid: 'alice', tokenId: '42', now: $now));
+		$this->assertSame(0, $this->job->warnForPersonal(token: ['uid' => 'alice', 'tokenId' => '42'], now: $now));
 		$withStore = $this->jobWith(sources: $this->arguments + ['personalGrants' => $this->personalStore([])]);
-		$this->assertSame(0, $withStore->warnForPersonal(uid: 'alice', tokenId: '42', now: $now));
+		$this->assertSame(0, $withStore->warnForPersonal(token: ['uid' => 'alice', 'tokenId' => '42'], now: $now));
 	}//end testAPersonalTokenWithoutAGrantWarnsNobody()
 }//end class

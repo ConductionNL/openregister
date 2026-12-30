@@ -24,12 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages;
 use OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +40,11 @@ use RuntimeException;
 
 /**
  * Design D-5.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages::class)]
 class TaskSubstitutionJobTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
@@ -72,9 +75,8 @@ class TaskSubstitutionJobTest extends TestCase {
 	private function job(): TaskSubstitutionJob {
 		return new TaskSubstitutionJob(
 			time: $this->createMock(ITimeFactory::class),
-			tasks: $this->tasks,
+			pages: new TaskSubstitutionPages(tasks: $this->tasks, jobs: $this->jobs),
 			tasker: $this->tasker,
-			jobs: $this->jobs,
 			logger: $this->logger
 		);
 	}//end job()
@@ -179,6 +181,26 @@ class TaskSubstitutionJobTest extends TestCase {
 		$this->assertSame([200, 200, 50], $reads);
 		$this->assertSame([200, 400], array_map(static fn (array $a): int => $a['after'], $queued));
 	}//end testFourHundredFiftyTasksTakeThreeRuns()
+
+	/**
+	 * A full page requeues the normalised arguments, in their order, with the last id as watermark.
+	 *
+	 * @return void
+	 */
+	public function testAFullPageRequeuesTheNormalisedArguments(): void {
+		$page = [];
+		for ($id = 1; $id <= 200; $id++) {
+			$page[] = $this->task(id: $id, assignee: 'anna');
+		}
+
+		$this->tasks->expects($this->once())->method('findOpenAssignedTo')->with('anna', 0, 200)->willReturn($page);
+		$this->jobs->expects($this->once())->method('add')->with(
+			TaskSubstitutionJob::class,
+			$this->identicalTo(['mode' => 'start', 'uid' => 'anna', 'absenceId' => '', 'standIn' => 'chris', 'after' => 200])
+		);
+
+		$this->assertSame(200, $this->job()->process(argument: ['standIn' => ' chris ', 'uid' => ' anna ', 'mode' => 'start']));
+	}//end testAFullPageRequeuesTheNormalisedArguments()
 
 	/**
 	 * One failing task is logged and the rest still run.

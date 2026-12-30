@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCA\OpenRegister\Service\Object\FacetWeekLabels;
@@ -37,6 +38,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\FacetHandler
+ * @uses   \OCA\OpenRegister\Service\Object\FacetPolicies
  * @uses   \OCA\OpenRegister\Service\Object\FacetCalculation
  * @uses   \OCA\OpenRegister\Service\Object\FacetEntry
  * @uses   \OCA\OpenRegister\Service\Object\FacetListing
@@ -93,8 +95,7 @@ class FacetHandlerWeekNumberingTest extends TestCase {
 			lookups: new FacetLookups(unifiedObjectMapper: $mapper, schemaMapper: $schemas),
 			responseCache: $cache,
 			logger: new NullLogger(),
-			searchProfile: new PropertySearchProfile(),
-			weekNumbering: $numbering,
+			policies: new FacetPolicies(searchProfile: new PropertySearchProfile(), weekNumbering: $numbering),
 		);
 
 		$result = $handler->getFacetsForObjects(query: ['_facets' => ['@self' => ['created' => ['type' => 'date_histogram', 'interval' => 'week']]], '_schemas' => [7]]);

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\AppRegisterImportRunnerInterface;
 use OCA\OpenRegister\Service\BookmarkLinkService;
 use OCA\OpenRegister\Service\BookmarkLinkServiceInterface;
 use OCA\OpenRegister\Service\BulkTranslationService;
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\CalendarLinkServiceInterface;
 use OCA\OpenRegister\Service\CollectiveLinkService;
@@ -126,7 +126,7 @@ final class D3InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testRegistrarBindsTheInterface(string $class, array $case): void {
-		$bindings = constant($case[1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($case[1]);
 		$this->assertArrayHasKey($case[0], $bindings, $case[1] . ' does not bind ' . $case[0]);
 		$this->assertSame($class, $bindings[$case[0]]);
 	}//end testRegistrarBindsTheInterface()

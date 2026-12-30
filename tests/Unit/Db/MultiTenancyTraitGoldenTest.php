@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
 use Exception;
 use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Organisation;
@@ -441,8 +442,8 @@ final class MultiTenancyTraitGoldenTest extends TestCase {
 		$host = $this->host(s: $scenario);
 		$recorded = [];
 		$qb = $this->recordingBuilder(recorded: $recorded);
-		$args = array_merge(['qb' => $qb], ($scenario['args'] ?? []));
-		$host->call(method: 'applyOrganisationFilter', args: $args);
+		$args = ['qb' => $qb, 'options' => new OrganisationFilterOptions(...($scenario['args'] ?? []))];
+		$host->call(method: 'applyOrganisationScope', args: $args);
 		return ['where' => $recorded, 'log' => $host->logger->lines];
 	}//end filterOutcome()
 

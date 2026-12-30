@@ -52,6 +52,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
+use OCA\OpenRegister\Notifications\Service\Notification\NoteReach;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleReachLedger;
@@ -121,6 +122,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
 class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 	/**
@@ -239,8 +241,7 @@ class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 					logger: new NullLogger(),
 					serverContainer: $this->createMock(IServerContainer::class)
 				),
-				notes: new NoteTriggerContext(logger: new NullLogger(), comments: $comments, users: $users),
-				readable: $readable
+				noteReach: new NoteReach(notes: new NoteTriggerContext(logger: new NullLogger(), comments: $comments, users: $users), readable: $readable)
 			),
 			rendering: new MessageRendering(templating: new NotificationTemplating(logger: new NullLogger()))
 		);

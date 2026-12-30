@@ -17,12 +17,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Service\Case\CasePlanDefinition;
 use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\CasePlanDefinition
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanDefinition::class)]
 final class CasePlanOriginOfTest extends TestCase {
 
 	/**

@@ -164,4 +164,26 @@ class AntiJoinNodeTest extends TestCase {
 		$this->assertContains('refuseEmptyRight', $this->node->configKeys());
 		$this->assertContains('refuseEmptyRight', array_column($this->node->configForm(), 'key'));
 	}
+
+	public function testEveryTextFieldOfTheFormCarriesItsLabelAndHelp(): void {
+		$fields = array_column($this->node->configForm(), null, 'key');
+
+		$this->assertSame(
+			[
+				'key'      => 'rightValue',
+				'label'    => 'Right side value',
+				'type'     => 'text',
+				'help'     => 'Items whose side field (or branch) holds this value form the right side. Every other item is on the left side.',
+				'required' => true,
+			],
+			$fields['rightValue']
+		);
+		foreach (['sideField', 'rightValue', 'leftKey', 'rightKey', 'matchedField'] as $key) {
+			$this->assertSame('text', $fields[$key]['type'], $key);
+			$this->assertNotSame('', $fields[$key]['label'], $key);
+			$this->assertNotSame('', $fields[$key]['help'], $key);
+		}
+
+		$this->assertArrayNotHasKey('required', $fields['rightKey']);
+	}
 }

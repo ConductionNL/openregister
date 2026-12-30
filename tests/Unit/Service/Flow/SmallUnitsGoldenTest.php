@@ -39,7 +39,14 @@ class SmallUnitsGoldenTest extends TestCase {
 
 	public function testUnitsMatchTheRecording(): void {
 		$vocabulary = new BpmnVocabulary();
-		$elements = array_merge(array_keys(BpmnVocabulary::IMPORT), array_keys(BpmnVocabulary::APPROXIMATED), array_keys(BpmnVocabulary::REFUSED), [BpmnVocabulary::FALLBACK, 'madeUpThing', '']);
+		$file = __DIR__ . '/../../../../lib/Service/Flow/Bpmn/bpmn-vocabulary.json';
+		$tables = json_decode((string) file_get_contents($file), true, 4, JSON_THROW_ON_ERROR);
+		$elements = array_merge(
+			array_keys($tables['import']),
+			array_keys($tables['approximated']),
+			array_keys($tables['refused']),
+			[BpmnVocabulary::FALLBACK, 'madeUpThing', '']
+		);
 		$readings = [];
 		foreach ($elements as $element) {
 			$readings[$element] = $vocabulary->readingFor(element: $element);

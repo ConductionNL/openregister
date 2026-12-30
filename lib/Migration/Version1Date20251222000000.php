@@ -91,26 +91,33 @@ class Version1Date20251222000000 extends SimpleMigrationStep {
 		$output->info(message: '📋 Fixing NULL required fields in schemas...');
 
 		try {
-			// Update all schemas where required is NULL to set it to an empty array.
-			// This fixes a bug where schemas created without an explicit required field
-			// were stored with NULL instead of [], causing validation errors.
-			// phpcs:ignore Generic.Files.LineLength.MaxExceeded -- SQL query clarity.
-			$sql = "UPDATE `*PREFIX*openregister_schemas` SET `required` = '[]' WHERE `required` IS NULL";
-
-			$result = $this->connection->executeUpdate($sql);
-
-			if ($result > 0) {
-				$output->info(message: "   ✓ Fixed required field for {$result} schemas");
-			}
-
-			if ($result === 0) {
-				$output->info(message: '   ℹ️  No schemas needed fixing (all had valid required fields)');
-			}
-
-			$output->info(message: '✅ Migration completed successfully - all schemas now have valid required fields');
+			$this->fixNullRequired(output: $output);
 		} catch (\Exception $e) {
 			$output->warning(message: '   ⚠️  Error during migration: ' . $e->getMessage());
 			$output->warning(message: '   ⚠️  This may cause validation errors during object creation');
-		}//end try
+		}
 	}//end postSchemaChange()
+
+	/**
+	 * Set every NULL `required` to '[]' and report how many schemas changed.
+	 *
+	 * Schemas created without an explicit required field were stored with NULL
+	 * instead of [], causing validation errors.
+	 *
+	 * @param IOutput $output Migration output interface for messages.
+	 *
+	 * @return void
+	 */
+	private function fixNullRequired(IOutput $output): void {
+		$result = $this->connection->executeUpdate("UPDATE `*PREFIX*openregister_schemas` SET `required` = '[]' WHERE `required` IS NULL");
+		if ($result > 0) {
+			$output->info(message: "   ✓ Fixed required field for {$result} schemas");
+		}
+
+		if ($result === 0) {
+			$output->info(message: '   ℹ️  No schemas needed fixing (all had valid required fields)');
+		}
+
+		$output->info(message: '✅ Migration completed successfully - all schemas now have valid required fields');
+	}//end fixNullRequired()
 }//end class

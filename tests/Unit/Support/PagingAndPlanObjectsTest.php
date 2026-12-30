@@ -26,16 +26,16 @@ use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft;
 use OCA\OpenRegister\Service\MailboxPage;
 use OCA\OpenRegister\Service\Search\ObjectSearchHit;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\MailboxPage
- * @covers \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
- * @covers \OCA\OpenRegister\Service\Archival\ApprovalChoice
- * @covers \OCA\OpenRegister\Service\Archival\AnonymisationPlan
- * @uses \OCA\OpenRegister\Service\Archival\AnonymisedPayload
- */
+#[CoversClass(\OCA\OpenRegister\Service\MailboxPage::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\AnonymisationPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisedPayload::class)]
 final class PagingAndPlanObjectsTest extends TestCase {
 
 	public function testMailboxPageDefaultsAndCursor(): void {

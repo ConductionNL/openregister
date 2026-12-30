@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\QualityAuditController;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -21,10 +23,9 @@ use ReflectionMethod;
 
 /**
  * The controller names the setting by its Kernel id; the security middleware must still read the panel class.
- *
- * @covers \OCA\OpenRegister\Controller\QualityAuditController
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\QualityAuditController::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class QualityAuditControllerAdminDelegationTest extends TestCase {
 
 	/**

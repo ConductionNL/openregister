@@ -1,0 +1,27 @@
+{
+    "_about": [
+        "The conflict policies this instance understands, as ImportPreviewController::policies() lists them. The ids are the ConflictPolicyNames constants."
+    ],
+    "policies": [
+        {
+            "id": "create-only",
+            "label": "Create only",
+            "description": "Every row creates. A row that matches an existing object is refused."
+        },
+        {
+            "id": "update-only",
+            "label": "Update only",
+            "description": "Only matched rows are written. A row that matches nothing is skipped."
+        },
+        {
+            "id": "upsert",
+            "label": "Upsert",
+            "description": "A matched row updates, an unmatched row creates."
+        },
+        {
+            "id": "refuse-on-conflict",
+            "label": "Refuse on conflict",
+            "description": "A matched row is refused. Unmatched rows create."
+        }
+    ]
+}

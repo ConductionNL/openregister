@@ -1,0 +1,194 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_verwerkingsactiviteiten": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 36
+                        }
+                    ],
+                    [
+                        "code",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "naam",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 255
+                        }
+                    ],
+                    [
+                        "beschrijving",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "doelbinding",
+                        "text",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "rechtsgrond",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "categorieen_betrokkenen",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "categorieen_persoonsgegevens",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "bewaartermijn",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "ontvangers",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "doorgifte_buiten_eu",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "technische_maatregelen",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "organisatorische_maatregelen",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "verwerkingsverantwoordelijke",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "contactgegevens_fg",
+                        "json",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "organisation_id",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "status",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 32,
+                            "default": "concept"
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_vrw_uuid": [
+                        [
+                            "uuid"
+                        ],
+                        true
+                    ],
+                    "idx_vrw_code": [
+                        [
+                            "code"
+                        ],
+                        false
+                    ],
+                    "idx_vrw_organisation": [
+                        [
+                            "organisation_id"
+                        ],
+                        false
+                    ],
+                    "idx_vrw_status": [
+                        [
+                            "status"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

@@ -1,0 +1,181 @@
+[
+    [
+        "openregister_organisations",
+        "addColumn",
+        "groups",
+        "json",
+        {
+            "notnull": false,
+            "comment": "Nextcloud group IDs attached to this organisation (RBAC principals, not tenancy - ADR-002 Rule 3)"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "storage_quota",
+        "bigint",
+        {
+            "notnull": false,
+            "comment": "Storage quota in bytes (NULL = unlimited)"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "bandwidth_quota",
+        "bigint",
+        {
+            "notnull": false,
+            "comment": "Bandwidth quota in bytes per month (NULL = unlimited)"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "request_quota",
+        "integer",
+        {
+            "notnull": false,
+            "comment": "API request quota per day (NULL = unlimited)"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "type",
+        "string",
+        {
+            "notnull": false,
+            "length": 64,
+            "default": "organisation",
+            "comment": "Discriminator: organisation|government|vendor|collaboration|department"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "summary",
+        "text",
+        {
+            "notnull": false,
+            "comment": "Short summary for overview pages (OpenCatalogi `summary`)"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "oin",
+        "string",
+        {
+            "notnull": false,
+            "length": 64,
+            "comment": "Overheidsidentificatienummer"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "tooi",
+        "string",
+        {
+            "notnull": false,
+            "length": 64,
+            "comment": "TOOI identifier for the organisation"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "rsin",
+        "string",
+        {
+            "notnull": false,
+            "length": 16,
+            "comment": "RSIN (9 digits, 11-proef) of the non-natural person"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "kvk",
+        "string",
+        {
+            "notnull": false,
+            "length": 16,
+            "comment": "Chamber-of-Commerce (KvK) number"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "pki",
+        "text",
+        {
+            "notnull": false,
+            "comment": "PKIoverheid certificate reference"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "image",
+        "text",
+        {
+            "notnull": false,
+            "comment": "Logo/avatar as a URL or base64 data URI"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "registration_status",
+        "string",
+        {
+            "notnull": false,
+            "length": 32,
+            "comment": "Registration lifecycle: concept|submitted|registered|rejected|merged"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "merged_into",
+        "string",
+        {
+            "notnull": false,
+            "length": 255,
+            "comment": "UUID of the surviving organisation when this one was merged away"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addColumn",
+        "merged_at",
+        "datetime",
+        {
+            "notnull": false,
+            "comment": "When this organisation was merged away"
+        }
+    ],
+    [
+        "openregister_organisations",
+        "addIndex",
+        [
+            "oin"
+        ],
+        "openregister_org_oin_idx"
+    ],
+    [
+        "openregister_organisations",
+        "addIndex",
+        [
+            "merged_into"
+        ],
+        "openregister_org_merged_idx"
+    ],
+    [
+        "output",
+        "info",
+        "Organisation consolidation added: groups, storage_quota, bandwidth_quota, request_quota, type, summary, oin, tooi, rsin, kvk, pki, image, registration_status, merged_into, merged_at, index:oin, index:merged_into"
+    ]
+]
