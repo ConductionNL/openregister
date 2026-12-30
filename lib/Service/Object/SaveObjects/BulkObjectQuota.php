@@ -170,15 +170,8 @@ final class BulkObjectQuota {
 	 * @return BulkQuotaTally|null The tally.
 	 */
 	private function open(array $scope, array $resolvers): ?BulkQuotaTally {
-		try {
-			$schema = ($resolvers['schemaOf'])($scope['schema']);
-		} catch (Throwable $unknown) {
-			// No schema, no quota to read: the save refuses an unknown schema itself.
-			unset($unknown);
-			return null;
-		}
-
-		if (($schema instanceof Schema) === false) {
+		$schema = $this->schemaFor(reference: $scope['schema'], schemaOf: $resolvers['schemaOf']);
+		if ($schema === null) {
 			return null;
 		}
 
@@ -193,14 +186,51 @@ final class BulkObjectQuota {
 			limit: $limit,
 			stored: $this->stored(
 				scope: $scope,
-				count: fn (): int => $this->quotas->count(
-					registerId: (int)($resolvers['registerOf'])($scope['register']),
-					schema: $schema,
-					organisationUuid: $scope['organisation']
-				)
+				count: $this->counter(scope: $scope, schema: $schema, registerOf: $resolvers['registerOf'])
 			)
 		);
 	}//end open()
+
+	/**
+	 * The schema a scope's schema reference names; null when it cannot be resolved.
+	 *
+	 * @param string  $reference The scope's schema reference.
+	 * @param Closure $schemaOf  Resolves a schema reference to its Schema.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaFor(string $reference, Closure $schemaOf): ?Schema {
+		try {
+			$schema = $schemaOf($reference);
+		} catch (Throwable $unknown) {
+			// No schema, no quota to read: the save refuses an unknown schema itself.
+			unset($unknown);
+			return null;
+		}
+
+		if (($schema instanceof Schema) === false) {
+			return null;
+		}
+
+		return $schema;
+	}//end schemaFor()
+
+	/**
+	 * The count of one scope's stored objects, resolving the register id when it runs.
+	 *
+	 * @param array{register: string, schema: string, organisation: string} $scope      The scope.
+	 * @param Schema                                                        $schema     The scope's schema.
+	 * @param Closure                                                       $registerOf Resolves a register reference to its integer id.
+	 *
+	 * @return Closure(): int The count.
+	 */
+	private function counter(array $scope, Schema $schema, Closure $registerOf): Closure {
+		return fn (): int => $this->quotas->count(
+			registerId: (int)$registerOf($scope['register']),
+			schema: $schema,
+			organisationUuid: $scope['organisation']
+		);
+	}//end counter()
 
 	/**
 	 * The stored count of one scope; null when it could not be made.
