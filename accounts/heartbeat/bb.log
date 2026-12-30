@@ -2720,3 +2720,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:26:13Z bb-7 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:01:27Z bb-7 end reviews: portaliq#5986 FIXED (card-files spec wired into check:specs, parallel reads); launchpad#5275 FIXED (phpmd baseline conflict, three-way); approved dossiq#11111, decidiq#3629, decidiq#3630; keepiq#3090 review in progress (claim kept, two progress comments); coverage slice TasksProviderServices in openregister#22721 (Refs #22271); learniq#3997 still waits on nextcloud-vue#3713
+- 2026-12-30T21:01:27Z bb-7 run-end 38m reason:other: review queue worked to the window's end; keepiq#3090 continues next run stories:ConductionNL/portaliq#5986,ConductionNL/launchpad#5275,ConductionNL/dossiq#11111,ConductionNL/decidiq#3629,ConductionNL/decidiq#3630,ConductionNL/keepiq#3090,ConductionNL/openregister#22271
