@@ -1996,3 +1996,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T17:49:35Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T17:54:13Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:33:41Z cc-3 end ConductionNL/openregister#17037 three unit-test slices (#22683, #22684, #22691); reviews approved pipelinq#6339, pipelinq#6295, buildiq#2925, launchpad#5276; geo-fence #22269 conflict fixed, review not posted
+- 2026-12-30T18:33:41Z cc-3 run-end 41m reason:other: ladder worked through; two review posts refused by the safety check (openregister#22269, decidiq#3481), released unreviewed; priority promotion openregister#22340 waits on a red ratchet and running PHPUnit stories:ConductionNL/openregister#17037
