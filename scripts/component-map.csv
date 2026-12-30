@@ -6694,6 +6694,7 @@ Service/Rbac/NarrowedAuthorization.php,,Service,,,,,Core
 Service/Rbac/PersonalTokenActor.php,,Service,,,,,Core
 Search/Service/ExampleSet/ExampleSetViewIds.php,,Search,,,,,Configuration
 Kernel/Contracts/Core/ApiVersionsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/UrnInstanceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ProblemDetailsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ProblemDescription.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/ProblemStatement.php,,Kernel,,,,,Kernel
