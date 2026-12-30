@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -304,6 +304,74 @@ class TransferExecutionJobTest extends TestCase {
 		$this->runJob(['transferListId' => 'ghost', 'attempt' => 1]);
 
 	}//end testMissingListIsNoOp()
+
+	/**
+	 * A list that is not approved or in progress is not transferred, saved or rescheduled.
+	 *
+	 * @param string $status The refused status.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedStatuses')]
+	public function testListThatIsNotApprovedOrInProgressIsNotTransferred(string $status): void {
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => $status]);
+		$this->transferService->expects($this->never())->method('executeAttempt');
+		$this->recordService->expects($this->never())->method('saveTransferList');
+		$this->jobList->expects($this->never())->method('scheduleAfter');
+		$this->listService->expects($this->never())->method('notifyArchivists');
+
+		$this->runJob(['transferListId' => 't1', 'attempt' => 1]);
+
+	}//end testListThatIsNotApprovedOrInProgressIsNotTransferred()
+
+	/**
+	 * The statuses a transfer job must refuse.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function refusedStatuses(): array {
+		return [
+			'completed' => [TransferListService::STATUS_COMPLETED],
+			'failed' => [TransferListService::STATUS_FAILED],
+			'rejected' => [TransferListService::STATUS_REJECTED],
+			'in_review' => [TransferListService::STATUS_IN_REVIEW],
+		];
+
+	}//end refusedStatuses()
+
+	/**
+	 * An approved or in-progress list still gets its attempt.
+	 *
+	 * @param string $status The accepted status.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('acceptedStatuses')]
+	public function testApprovedOrInProgressListStillTransfers(string $status): void {
+		$this->recordService->method('loadTransferList')->willReturn(['uuid' => 't1', 'status' => $status]);
+		$this->transferService->expects($this->once())->method('executeAttempt')->willReturn(
+			['uuid' => 't1', 'status' => TransferListService::STATUS_COMPLETED]
+		);
+		// An approved list is first saved as in progress, then saved again once completed.
+		$saves = $status === TransferListService::STATUS_APPROVED ? 2 : 1;
+		$this->recordService->expects($this->exactly($saves))->method('saveTransferList');
+
+		$this->runJob(['transferListId' => 't1', 'attempt' => 1]);
+
+	}//end testApprovedOrInProgressListStillTransfers()
+
+	/**
+	 * The statuses a transfer job must accept.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function acceptedStatuses(): array {
+		return [
+			'approved' => [TransferListService::STATUS_APPROVED],
+			'in_progress' => [TransferListService::STATUS_IN_PROGRESS],
+		];
+
+	}//end acceptedStatuses()
 
 	/**
 	 * Invoke the protected run().

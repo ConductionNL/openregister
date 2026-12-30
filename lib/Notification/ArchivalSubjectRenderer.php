@@ -196,7 +196,7 @@ class ArchivalSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function transferFailed(INotification $notification, IL10N $l): INotification {
 		$notification->setParsedSubject($l->t('A transfer to the e-Depot failed'));

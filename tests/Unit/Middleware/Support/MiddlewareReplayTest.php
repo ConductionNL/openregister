@@ -29,7 +29,7 @@ use RuntimeException;
  * the wiring's order, reverse order for both steps, a throw hands on, the
  * transport recorders left out, and the portal header keeping actions out.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class MiddlewareReplayTest extends TestCase {
 

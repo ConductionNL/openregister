@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ final class CalculationRecomputer {
 	 *
 	 * @return bool True when at least one recomputed value changed.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Tier crossing notifies exactly once)
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */

@@ -77,8 +77,7 @@ final class TransitionEngineEdgeVerdictsTest extends TestCase {
 				$this->createMock(IEventDispatcher::class),
 				new LifecycleWriteBoundary(new LifecycleActionContext()),
 				$this->createMock(LifecycleActionProviderRegistry::class),
-				null,
-				$verdicts
+				new \OCA\OpenRegister\Service\Lifecycle\LifecycleEdges(null, $verdicts)
 			),
 			new TransitionPlatform($session, $appConfig, $this->createMock(LoggerInterface::class)),
 			$permission

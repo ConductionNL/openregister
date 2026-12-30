@@ -35,7 +35,7 @@ use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntryFields;
 use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 
 /**

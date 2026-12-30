@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Exception;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
@@ -88,7 +89,7 @@ class MagicMapperInsertObjectInDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function inject(MagicMapper $mapper, string $name, mixed $value): void {
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+		MagicMapperFields::set($name, $mapper, $value);
 	}//end inject()
 
 	/**

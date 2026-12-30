@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -125,7 +126,7 @@ final class MagicMapperCountAllPairsTest extends TestCase {
 				return 5;
 			}
 		);
-		$handler = (new \ReflectionProperty(MagicMapper::class, 'statisticsHandler'))->getValue($mapper);
+		$handler = MagicMapperFields::get('statisticsHandler', $mapper);
 		(new \ReflectionProperty(MagicStatisticsHandler::class, 'magicTablesCache'))->setValue(
 			$handler,
 			['openregister_table_1_10', 'openregister_table_2_10', 'openregister_table_3_10', 'openregister_table_3_11']

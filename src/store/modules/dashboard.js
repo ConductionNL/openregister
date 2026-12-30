@@ -95,7 +95,7 @@ let totalsInFlight = null
  *
  * @param {object} store The dashboard store.
  * @return {Promise<Array>} The two entries.
- * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 function loadTotalsOnce(store) {
 	if (totalsInFlight === null) {
@@ -135,7 +135,7 @@ async function readTotals(store) {
  *
  * @param {function(): object} scope The register list scope, read on call.
  * @return {Promise<Array>} The entries the read answered (none when it named none).
- * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 async function requestTotals(scope) {
 	const response = await axios.get(
@@ -152,7 +152,7 @@ async function requestTotals(scope) {
  * @param {object} state The store state.
  * @param {string} title `System Totals` or `Orphaned Items`.
  * @return {object|undefined} The entry.
- * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 function totalsEntry(state, title) {
 	return (
@@ -856,7 +856,7 @@ export const useDashboardStore = defineStore('dashboard', {
 		 *
 		 * @return {Promise<Array>} The entries the totals getters read.
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
-		 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
 		async preloadRegisters() {
 			if (registersInHand(this)) {

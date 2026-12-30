@@ -24,7 +24,9 @@ use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenancyCollaborators;
 use OCA\OpenRegister\Service\TenantLogRedactorInterface;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -246,6 +248,38 @@ trait TenancyIdentityTrait {
 	}//end tenancyLogger()
 
 	/**
+	 * The user session of the host mapper, or null when it has none.
+	 *
+	 * Same probe as tenancyLogger(): a mapper built without its constructor has none.
+	 *
+	 * @return IUserSession|null The user session, or null.
+	 */
+	private function tenancyUserSession(): ?IUserSession {
+		$userSession = $this->optionalHostProperty(name: 'userSession');
+		if ($userSession instanceof IUserSession) {
+			return $userSession;
+		}
+
+		return null;
+	}//end tenancyUserSession()
+
+	/**
+	 * The group manager of the host mapper, or null when it has none.
+	 *
+	 * Same probe as tenancyLogger(), for the same reason.
+	 *
+	 * @return IGroupManager|null The group manager, or null.
+	 */
+	private function tenancyGroupManager(): ?IGroupManager {
+		$groupManager = $this->optionalHostProperty(name: 'groupManager');
+		if ($groupManager instanceof IGroupManager) {
+			return $groupManager;
+		}
+
+		return null;
+	}//end tenancyGroupManager()
+
+	/**
 	 * Get the active organisation UUID from the session.
 	 *
 	 * Falls back to the default organisation from config if no active organisation is set.
@@ -257,11 +291,12 @@ trait TenancyIdentityTrait {
 		$this->debugTenancy(message: '[MultiTenancyTrait] getActiveOrganisationUuid called');
 
 		// Get current user.
-		if (isset($this->userSession) === false) {
+		$userSession = $this->tenancyUserSession();
+		if ($userSession === null) {
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if ($user === null || isset($this->organisationMapper) === false) {
 			// No user, or no OrganisationMapper to ask: the configured default.
 			return $this->getDefaultOrganisationUuid();
@@ -419,11 +454,12 @@ trait TenancyIdentityTrait {
 	 * @return string|null The current user ID or null if no user is logged in
 	 */
 	protected function getCurrentUserId(): ?string {
-		if (isset($this->userSession) === false) {
+		$userSession = $this->tenancyUserSession();
+		if ($userSession === null) {
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if (($user !== null) === false) {
 			return null;
 		}
@@ -442,10 +478,11 @@ trait TenancyIdentityTrait {
 			return false;
 		}
 
-		if (isset($this->groupManager) === false) {
+		$groupManager = $this->tenancyGroupManager();
+		if ($groupManager === null) {
 			return false;
 		}
 
-		return $this->groupManager->isAdmin($userId);
+		return $groupManager->isAdmin($userId);
 	}//end isCurrentUserAdmin()
 }//end trait

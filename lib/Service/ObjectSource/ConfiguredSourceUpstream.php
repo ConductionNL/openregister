@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 /**
  * The external, read-only integration identity of one configured source.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 
@@ -43,7 +43,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @param string $sourceId The OpenConnector source id the schema names.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly string $sourceId,

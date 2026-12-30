@@ -25,7 +25,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 
 class DangerousFileExtensionsTest extends TestCase
 {
@@ -35,7 +34,7 @@ class DangerousFileExtensionsTest extends TestCase
     public static function extensions(): array
     {
         $cases = [];
-        foreach (DangerousFileExtensions::ALL as $extension) {
+        foreach (DangerousFileExtensions::all() as $extension) {
             $cases[$extension] = [$extension];
         }
 
@@ -44,29 +43,29 @@ class DangerousFileExtensionsTest extends TestCase
 
     public function testTheListIsLowercaseBareAndUnique(): void
     {
-        foreach (DangerousFileExtensions::ALL as $extension) {
+        foreach (DangerousFileExtensions::all() as $extension) {
             self::assertMatchesRegularExpression('/^[a-z0-9]+$/', $extension);
         }
 
-        self::assertSame(DangerousFileExtensions::ALL, array_values(array_unique(DangerousFileExtensions::ALL)));
+        self::assertSame(DangerousFileExtensions::all(), array_values(array_unique(DangerousFileExtensions::all())));
     }
 
     public function testItNamesTheServerSideExecutables(): void
     {
         foreach (['php', 'phtml', 'phar', 'exe', 'sh', 'ps1', 'dll'] as $extension) {
-            self::assertContains($extension, DangerousFileExtensions::ALL);
+            self::assertContains($extension, DangerousFileExtensions::all());
         }
     }
 
     public function testBothUploadGuardsUseThisList(): void
     {
         $screen = new \OCA\OpenRegister\Service\File\ExecutableContentDetector();
-        foreach (DangerousFileExtensions::ALL as $extension) {
+        foreach (DangerousFileExtensions::all() as $extension) {
             self::assertTrue($screen->isDangerousExtension($extension), $extension);
         }
         self::assertSame(
-            DangerousFileExtensions::ALL,
-            (new ReflectionClass(FilePropertyParts::class))->getConstant('DANGEROUS_EXECUTABLE_EXTENSIONS')
+            DangerousFileExtensions::all(),
+            $this->guardList()
         );
     }
 
@@ -92,5 +91,19 @@ class DangerousFileExtensionsTest extends TestCase
         $handler->blockExecutableFile('besluit.pdf', 'plain text');
 
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * The extension list the file property upload guard is built with.
+     *
+     * @return list<string>
+     */
+    private function guardList(): array {
+        $parts = new FilePropertyParts(
+            $this->createMock(\Psr\Log\LoggerInterface::class),
+            $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface::class)
+        );
+
+        return (new \ReflectionProperty($parts->guard, 'dangerousExtensions'))->getValue($parts->guard);
     }
 }

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use InvalidArgumentException;
 /**
  * A resolution refused: 403 when the caller may not change the object, 409 when the record is no conflict, 422 for a bad request.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class ResolutionRefused extends InvalidArgumentException {
 
@@ -53,7 +53,7 @@ final class ResolutionRefused extends InvalidArgumentException {
 	 *
 	 * @return array{error: string}
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function toArray(): array {
 		return ['error' => $this->getMessage()];

@@ -47,7 +47,7 @@ interface NoteLockInterface {
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lockNote(int $noteId): array;
 
@@ -60,7 +60,7 @@ interface NoteLockInterface {
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lockNoteAsManager(int $noteId): array;
 
@@ -72,7 +72,7 @@ interface NoteLockInterface {
 	 *
 	 * @return bool True when an audit entry was written
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntityInterface $object, array $note): bool;
 }//end interface

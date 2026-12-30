@@ -88,7 +88,7 @@ interface TranslationHandlerInterface {
 	 * @throws TranslationTargetConflictException When a full language-keyed body is
 	 *                                            paired with `X-Translation-Target-Language`.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function normalizeTranslationsForSave(array $objectData, TranslationScope $scope, array $stored=[]): array;
 }//end interface

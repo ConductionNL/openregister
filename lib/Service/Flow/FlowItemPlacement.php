@@ -133,7 +133,7 @@ class FlowItemPlacement {
 	 *
 	 * @return array<string, array> The items per place.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function seedRun(FlowRunStart $start, Workflow $workflow): array {
 		return $this->seed(
@@ -301,7 +301,7 @@ class FlowItemPlacement {
 	 *
 	 * @return array The items.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */

@@ -11,6 +11,7 @@
     "OCA\\OpenRegister\\Search\\Service\\Quality\\DuplicateDetectionServiceInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\DuplicateDetectionService",
     "OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\UniqueHintAnnotationValidator",
     "OCA\\OpenRegister\\Search\\Service\\Aggregation\\AggregationAnnotationValidatorInterface": "OCA\\OpenRegister\\Search\\Service\\Aggregation\\AggregationAnnotationValidator",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TextSignatureStoreInterface": "OCA\\OpenRegister\\Service\\Quality\\TextSignatureStore",
     "OCA\\OpenRegister\\Search\\Service\\Quality\\DedupCreatePolicyInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\DedupCreatePolicy",
     "OCA\\OpenRegister\\Kernel\\Contracts\\CreateGuardInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\DedupCreatePolicy",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TimeseriesRequestValidatorInterface": "OCA\\OpenRegister\\Search\\Service\\Aggregation\\TimeseriesRequestValidator",

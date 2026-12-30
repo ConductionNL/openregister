@@ -529,8 +529,8 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @throws MappingRejected When the template calls `fail(reason)`.
 	 * @throws Exception       When the template fails to render
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
-	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MappingRejected::foundIn() is a stateless lookup over the error chain.
 	 */
@@ -567,11 +567,15 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			return $this->getCachedTemplate(templateString: $template)->render($run->input);
 		}
 
-		return $this->nativeValue->evaluate(
+		$value = $this->nativeValue->evaluate(
 			template: $this->getCachedTemplate(templateString: $this->nativeValue->capturingTemplate(expression: $expression)),
-			context: $run->input,
-			keepScalars: $this->nativeValue->isExplicit(expression: $expression)
+			context: $run->input
 		);
+		if ($this->nativeValue->isExplicit(expression: $expression) === true) {
+			return $value;
+		}
+
+		return $this->nativeValue->scalarsAsText(value: $value);
 	}//end renderTemplate()
 
 	/**

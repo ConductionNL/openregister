@@ -346,7 +346,7 @@ export default {
 		/**
 		 * Add every source type an app registered to the type list.
 		 *
-		 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+		 * @spec openspec/specs/data-sync-harvesting/spec.md
 		 * @return {Promise<void>} Resolves when the list is read; a failed read keeps the built-in types.
 		 */
 		async loadTypes() {
@@ -368,7 +368,7 @@ export default {
 		/**
 		 * Append registered types the list does not hold yet.
 		 *
-		 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+		 * @spec openspec/specs/data-sync-harvesting/spec.md
 		 * @param {Array<{type: string, displayName: string}>} types The registered types
 		 * @return {void}
 		 */

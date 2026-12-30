@@ -63,7 +63,7 @@ class GetObjectSourceReads
      *
      * @return ObjectSourceBinding|null The binding, or null for the magic table.
      *
-     * @spec openspec/changes/object-source-providers/tasks.md#task-3.1
+     * @spec openspec/specs/object-source-providers/spec.md#requirement-read-path-delegates-to-the-provider-when-an-object-source-is-present
      */
     public function binding(ReadScope $scope): ?ObjectSourceBinding
     {
