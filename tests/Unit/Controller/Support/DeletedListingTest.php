@@ -240,7 +240,7 @@ class DeletedListingTest extends TestCase {
 		$this->authorizer->method('isCurrentUserAdmin')->willReturn(true);
 
 		$this->assertSame($facets, $this->listing()->listing(['limit' => 10, 'offset' => 0], new DeletedFilter())['facets']);
-		$this->assertSame(['register' => [], 'schema' => []], $this->listing()->listing(['limit' => 10, 'offset' => 0], new DeletedFilter())['facets']);
+		$this->assertSame(['register' => [], 'schema' => [], 'deletedBy' => []], $this->listing()->listing(['limit' => 10, 'offset' => 0], new DeletedFilter())['facets']);
 	}
 
 	/**

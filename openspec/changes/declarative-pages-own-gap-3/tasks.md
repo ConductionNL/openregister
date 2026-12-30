@@ -11,7 +11,8 @@
     - Done: the deleted list takes `deletedUntil` (ISO 8601; a bare date means the end of that day) beside `deletedSince`, so a `date-range` field can map to `range: ['deletedSince', 'deletedUntil']`.
     - Done: the page's own index sidebar (`config.sidebar`) offers the deletion date as a `date-range` field, mapped by `searchFields.deleted` to `deletedSince` and `deletedUntil`. `SideBars.vue` no longer mounts the hand-written `DeletedSideBar` on `/deleted`, so the page shows one sidebar.
     - Done in the filter: `DeletedFilter::by()` admits only rows a given user deleted, read from the marker's `deletedBy` (`DeletionMoment::deleter()`).
-    - Open: the `deletedBy` request parameter in `DeletedListFilter` and a sidebar field for it, and the deletion statistics and top deleters, which only `DeletedSideBar` drew. The declared index sidebar takes no extra tab from the manifest, so they need either a registered widget slot in nextcloud-vue's `CnIndexSidebar` or a home on the page itself.
+    - Done: the deleted list takes `deletedBy` (one user id; anything else is a 400 naming it) and answers `facets.deletedBy`, so the page offers a Deleted by picker over the users who deleted something.
+    - Open: the deletion statistics and top deleters, which only `DeletedSideBar` drew. The declared index sidebar takes no extra tab from the manifest, so they need either a registered widget slot in nextcloud-vue's `CnIndexSidebar` or a home on the page itself.
   - [x] 1.4d Register and schema names instead of ids, and the title fallback the old page had, as column formatters (`src/deletedCellFormatters.js`, passed to CnAppRoot as `formatters`).
 - [ ] 1.5 `avg`: declare as the tabbed page; cut the Accountability, DSAR, Cases and Compliance content that is not an index into registered widgets.
 - [ ] 1.6 Delete `DeletedIndex`, `AvgIndex` and their CSS, or reduce them to the widgets a tab mounts; update registry entries and specs.

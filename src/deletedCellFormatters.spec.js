@@ -72,10 +72,12 @@ describe('deletedCellFormatters', () => {
 			register: { param: 'register', single: true },
 			schema: { param: 'schema', single: true },
 			deleted: { range: ['deletedSince', 'deletedUntil'] },
+			deletedBy: { param: 'deletedBy', single: true },
 		})
 		expect(source.facets.map((facet) => [facet.field, facet.path])).toEqual([
 			['register', 'facets.register'],
 			['schema', 'facets.schema'],
+			['deletedBy', 'facets.deletedBy'],
 		])
 	})
 

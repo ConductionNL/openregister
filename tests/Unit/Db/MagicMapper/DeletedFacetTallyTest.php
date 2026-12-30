@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletionMoment::class)]
 #[CoversClass(DeletedFacetTally::class)]
 final class DeletedFacetTallyTest extends TestCase
 {
@@ -49,7 +50,22 @@ final class DeletedFacetTallyTest extends TestCase
 		$this->assertSame([['value' => 'x', 'count' => 1]], $tally['schema']);
 	}//end testEqualCountsAreOrderedByValueAndEmptyIdsAreLeftOut()
 
+	public function testEachDeleterIsCountedFromTheMarker(): void {
+		$byAnna = self::object('1', '1');
+		$byAnna->setDeleted(['deletedAt' => '2026-10-05T10:00:00+00:00', 'deletedBy' => 'anna']);
+		$alsoAnna = self::object('1', '1');
+		$alsoAnna->setDeleted(['deletedBy' => 'anna']);
+		$byBert = self::object('1', '1');
+		$byBert->setDeleted(['deletedBy' => 'bert']);
+		$unknown = self::object('1', '1');
+		$unknown->setDeleted(['deletedAt' => '2026-10-05T10:00:00+00:00']);
+
+		$tally = DeletedFacetTally::of(objects: [$byBert, $byAnna, $unknown, $alsoAnna]);
+
+		$this->assertSame([['value' => 'anna', 'count' => 2], ['value' => 'bert', 'count' => 1]], $tally['deletedBy']);
+	}//end testEachDeleterIsCountedFromTheMarker()
+
 	public function testAnEmptyWalkHasNoBuckets(): void {
-		$this->assertSame(['register' => [], 'schema' => []], DeletedFacetTally::of(objects: []));
+		$this->assertSame(['register' => [], 'schema' => [], 'deletedBy' => []], DeletedFacetTally::of(objects: []));
 	}//end testAnEmptyWalkHasNoBuckets()
 }//end class

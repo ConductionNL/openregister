@@ -128,7 +128,7 @@ final class DeletedListing {
 		return [
 			'results' => $this->renderedRows(objects: $deleted['objects'], scoped: $scoped),
 			'total'   => $deleted['total'],
-			'facets'  => ($deleted['facets'] ?? ['register' => [], 'schema' => []]),
+			'facets'  => ($deleted['facets'] ?? ['register' => [], 'schema' => [], 'deletedBy' => []]),
 		];
 	}//end trashPage()
 

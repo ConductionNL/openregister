@@ -257,4 +257,32 @@ class DeletedListFilterTest extends TestCase {
 			$this->assertSame('deletedUntil', $response->getData()['parameter']);
 		}
 	}
+
+	/**
+	 * deletedBy keeps only that user's deletions; empty leaves the list unfiltered.
+	 *
+	 * @return void
+	 */
+	public function testDeletedByKeepsOnlyThatUsersDeletions(): void {
+		$filter = $this->filter(['deletedBy' => ' anna '])->deletedFilter(scoped: true);
+		$this->assertTrue($filter->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00","deletedBy":"anna"}'));
+		$this->assertFalse($filter->admitsMarker('{"deletedAt":"2026-10-05T10:00:00+00:00","deletedBy":"bert"}'));
+
+		$open = $this->filter(['deletedBy' => ''])->deletedFilter(scoped: true);
+		$this->assertFalse($open->readsMarkers());
+	}
+
+	/**
+	 * A deletedBy that is not one user id is a 400 naming it.
+	 *
+	 * @return void
+	 */
+	public function testABadDeletedByIs400(): void {
+		foreach ([['anna', 'bert'], '   '] as $bad) {
+			$response = $this->filter(['deletedBy' => $bad])->deletedFilter(scoped: true);
+			$this->assertInstanceOf(JSONResponse::class, $response, 'deletedBy ' . json_encode($bad));
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame('deletedBy', $response->getData()['parameter']);
+		}
+	}
 }

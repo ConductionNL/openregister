@@ -48,7 +48,7 @@ final class DeletedListFilter {
 	}//end __construct()
 
 	/**
-	 * The `register`, `schema` and `deletedSince` filters of the deleted list, or the refusal.
+	 * The `register`, `schema`, `deletedSince`, `deletedUntil` and `deletedBy` filters of the deleted list, or the refusal.
 	 *
 	 * A register or schema is named by id or slug and must exist for the caller
 	 * (404 otherwise). `deletedSince` must be an ISO 8601 date-time (400 naming
@@ -76,8 +76,35 @@ final class DeletedListFilter {
 			return $schemaId;
 		}
 
-		return $this->withUntil(filter: new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since));
+		$filter = $this->withUntil(filter: new DeletedFilter(registerId: $registerId, schemaId: $schemaId, deletedSince: $since));
+		if ($filter instanceof JSONResponse) {
+			return $filter;
+		}
+
+		return $this->withDeletedBy(filter: $filter);
 	}//end deletedFilter()
+
+	/**
+	 * The filter narrowed to one deleter when `deletedBy` was sent, or the 400 for a `deletedBy` that is not one user id.
+	 *
+	 * @param DeletedFilter $filter The filter so far.
+	 *
+	 * @return DeletedFilter|JSONResponse The filter, narrowed when `deletedBy` was sent, or the refusal.
+	 *
+	 * @spec openspec/changes/declarative-pages-own-gap-3/specs/openregister-app-manifest/spec.md#requirement-the-deleted-items-and-avg-pages-are-declared-pages
+	 */
+	private function withDeletedBy(DeletedFilter $filter): DeletedFilter|JSONResponse {
+		$raw = $this->request->getParam('deletedBy');
+		if (self::isAbsent(raw: $raw) === true) {
+			return $filter;
+		}
+
+		if (is_string($raw) === false || trim($raw) === '') {
+			return new JSONResponse(data: ['error' => 'deletedBy must be one user id', 'parameter' => 'deletedBy'], statusCode: 400);
+		}
+
+		return $filter->by(user: trim($raw));
+	}//end withDeletedBy()
 
 	/**
 	 * The 400 refusal of a `deletedSince` that is not an ISO 8601 date-time.

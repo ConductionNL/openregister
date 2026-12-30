@@ -49,10 +49,22 @@ final class DeletedFacetTally
 	 */
 	public static function of(array $objects): array {
 		return [
-			'register' => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => $object->getRegister(), $objects)),
-			'schema'   => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => $object->getSchema(), $objects)),
+			'register'  => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => $object->getRegister(), $objects)),
+			'schema'    => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => $object->getSchema(), $objects)),
+			'deletedBy' => self::buckets(values: array_map(static fn (ObjectEntity $object): ?string => self::deleter(object: $object), $objects)),
 		];
 	}//end of()
+
+	/**
+	 * Who an object's deletion marker names as the deleter, or null.
+	 *
+	 * @param ObjectEntity $object A deleted object.
+	 *
+	 * @return string|null The deleter's user id.
+	 */
+	private static function deleter(ObjectEntity $object): ?string {
+		return DeletionMoment::deleter(marker: $object->getDeleted());
+	}//end deleter()
 
 	/**
 	 * Count the non-empty values, most common first, ties by value.
