@@ -2018,3 +2018,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:20:18Z rn-6 end ConductionNL/shillinq#4222 four coverage slices as PRs 5132, 5134, 5135, 5136 into feature/test-coverage
 2026-12-30T10:16:11Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:21:57Z rn-6 end ConductionNL/shillinq#4222 five coverage slices as PRs 5132, 5134, 5135, 5136, 5137 into feature/test-coverage
+- 2026-12-30T10:21:57Z rn-6 run-end 13m reason:other: stopped early by choice after five coverage slices; the ladder had no review or own-PR work for this account stories:ConductionNL/shillinq#4222
