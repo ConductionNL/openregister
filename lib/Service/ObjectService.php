@@ -3014,12 +3014,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $stored = null;
-        if ($write['isCreate'] === false) {
-            $target = new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null));
-            $stored = ($this->writeRuleBaseline(object: $object, target: $target) ?? []);
-        }
-
+        $stored     = $this->systemOwnedBaseline(object: $object, write: $write);
         $violations = $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored);
         if ($violations === []) {
             return;
@@ -3030,6 +3025,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             violations: $violations
         );
     }//end enforceSystemOwned()
+
+    /**
+     * The stored values a client's update is compared with for system-owned properties; null on a create.
+     *
+     * @param array $object The object data as sent.
+     * @param array $write  The `uuid`, `isCreate` and `stored` row of this write.
+     *
+     * @phpstan-param array<array-key, mixed> $object
+     * @psalm-param   array<array-key, mixed> $object
+     *
+     * @return array|null The stored business properties, an empty array when none are stored, or null on a create.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
+     */
+    private function systemOwnedBaseline(array $object, array $write): ?array
+    {
+        if ($write['isCreate'] === true) {
+            return null;
+        }
+
+        $target = new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null));
+
+        return ($this->writeRuleBaseline(object: $object, target: $target) ?? []);
+    }//end systemOwnedBaseline()
 
     /**
      * Fills the defaults of the current schema and normalises date values.
