@@ -24,9 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
-use EasyRdf\Literal;
-use EasyRdf\Resource;
 
 /**
  * Component sh:hasValue: the given term is among the value nodes; when it is
@@ -75,23 +72,20 @@ final class HasValueConstraint implements ConstraintComponent {
 	/**
 	 * One null (a result without a value) when the term is missing, else none.
 	 *
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return list<null>
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$term = ($parameters[$this->parameters()[0]][0] ?? null);
+	public function validate(ConstraintInput $input): array {
+		$term = ($input->parameters()[$this->parameters()[0]][0] ?? null);
 		if ($term === null) {
 			return [];
 		}
 
-		foreach ($values as $value) {
+		foreach ($input->values() as $value) {
 			if ($this->same->matches(node: $value, term: $term) === true) {
 				return [];
 			}

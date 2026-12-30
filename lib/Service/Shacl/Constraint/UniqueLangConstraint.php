@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -59,21 +58,18 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		if (strtolower((string)($parameters[$this->parameters()[0]][0]['value'] ?? '')) !== 'true') {
+	public function validate(ConstraintInput $input): array {
+		if (strtolower((string)($input->parameters()[$this->parameters()[0]][0]['value'] ?? '')) !== 'true') {
 			return [];
 		}
 
 		$seen = [];
-		foreach ($values as $value) {
+		foreach ($input->values() as $value) {
 			if ($value instanceof Literal && (string)$value->getLang() !== '') {
 				$tag        = strtolower((string)$value->getLang());
 				$seen[$tag] = (($seen[$tag] ?? 0) + 1);

@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -58,17 +57,14 @@ final class MaxCountConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$bound = (int)($parameters[$this->parameters()[0]][0]['value'] ?? 0);
-		if (count($values) > $bound) {
+	public function validate(ConstraintInput $input): array {
+		$bound = (int)($input->parameters()[$this->parameters()[0]][0]['value'] ?? 0);
+		if (count($input->values()) > $bound) {
 			return [null];
 		}
 

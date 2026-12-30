@@ -24,9 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
-use EasyRdf\Resource;
 
 /**
  * Component sh:closed: a value node has no property other than the predicate
@@ -75,10 +73,7 @@ final class ClosedConstraint implements ConstraintComponent {
 	/**
 	 * One pathed value per triple of a value node whose predicate is not allowed.
 	 *
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return list<PathedValue>
 	 *
@@ -87,28 +82,28 @@ final class ClosedConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		if (($parameters[self::SH.'closed'][0]['value'] ?? '') !== 'true') {
+	public function validate(ConstraintInput $input): array {
+		if (($input->parameters()[self::SH.'closed'][0]['value'] ?? '') !== 'true') {
 			return [];
 		}
 
 		$allowed = array_map(
 			static fn (array $term): string => (string)$term['value'],
-			array_merge(($parameters[self::SH.'ignoredProperties'] ?? []), ($parameters[self::ALLOWED] ?? []))
+			array_merge(($input->parameters()[self::SH.'ignoredProperties'] ?? []), ($input->parameters()[self::ALLOWED] ?? []))
 		);
 
 		$results = [];
-		foreach ($values as $value) {
+		foreach ($input->values() as $value) {
 			if ($value instanceof Literal) {
 				continue;
 			}
 
-			foreach ($data->propertyUris($value->getUri()) as $predicate) {
+			foreach ($input->data->propertyUris($value->getUri()) as $predicate) {
 				if (in_array($predicate, $allowed, true) === true) {
 					continue;
 				}
 
-				foreach ($data->all($value->getUri(), '<'.$predicate.'>') as $object) {
+				foreach ($input->data->all($value->getUri(), '<'.$predicate.'>') as $object) {
 					$results[] = new PathedValue(path: ['predicate' => $predicate], value: $object);
 				}
 			}

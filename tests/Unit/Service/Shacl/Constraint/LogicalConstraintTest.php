@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 
 use EasyRdf\Graph;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\LogicalConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\NestedShapes;
 use OCA\OpenRegister\Service\Shacl\PathLimitExceededException;
@@ -38,6 +39,7 @@ use LogicException;
 
 #[CoversClass(LogicalConstraint::class)]
 #[CoversClass(NestedShapes::class)]
+#[UsesClass(ConstraintInput::class)]
 #[UsesClass(ShapeCompiler::class)]
 #[UsesClass(ShapeEvaluator::class)]
 #[UsesClass(PathLimitExceededException::class)]
@@ -166,7 +168,7 @@ final class LogicalConstraintTest extends TestCase {
 	}//end testCyclicNestingStopsAtTheCap()
 
 	/**
-	 * The IRI and parameters follow the parameter; plain validate() and an unknown parameter are refused.
+	 * The IRI and parameters follow the parameter; validate() without nested shapes and an unknown parameter are refused.
 	 *
 	 * @return void
 	 */
@@ -176,10 +178,13 @@ final class LogicalConstraintTest extends TestCase {
 		$this->assertSame(['http://www.w3.org/ns/shacl#xone'], $component->shapeParameters());
 
 		try {
-			$component->validate(new Graph(), new Resource('http://example.org/x'), [], []);
-			$this->fail('validate() should refuse.');
+			$node  = new Resource('http://example.org/x');
+			$input = (new ConstraintInput(data: new Graph()))->at(focus: $node, values: [$node]);
+			$xone  = ['http://www.w3.org/ns/shacl#xone' => [['type' => 'uri', 'value' => 'http://example.org/S']]];
+			$component->validate($input->withParameters(parameters: $xone));
+			$this->fail('validate() without nested shapes should refuse.');
 		} catch (LogicException $exception) {
-			$this->assertStringContainsString('validateWithShapes', $exception->getMessage());
+			$this->assertStringContainsString('nested shapes', $exception->getMessage());
 		}
 
 		$this->expectException(InvalidArgumentException::class);

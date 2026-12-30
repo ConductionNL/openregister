@@ -28,7 +28,7 @@ use EasyRdf\Literal;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Service\Shacl\Constraint\PathedValue;
 use OCA\OpenRegister\Service\Shacl\Constraint\NestedShapes;
-use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 
 /**
  * Validation of a data graph against compiled shapes (section 3 of the
@@ -95,6 +95,13 @@ final class ShapeEvaluator {
 	private Graph $data;
 
 	/**
+	 * The constraint input of the current `validate()`, before a focus node is set.
+	 *
+	 * @var ConstraintInput
+	 */
+	private ConstraintInput $input;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConstraintRegistry $registry The constraint components.
@@ -127,6 +134,7 @@ final class ShapeEvaluator {
 		$this->depth       = 0;
 		$this->compiled    = $compiled;
 		$this->data        = $data;
+		$this->input       = new ConstraintInput(data: $data, shapes: $this->conformance());
 		$results           = [];
 		foreach ($compiled['shapes'] as $shape) {
 			foreach ($this->targets->focusNodes(data: $data, targets: $shape['targets']) as $focus) {
@@ -161,9 +169,10 @@ final class ShapeEvaluator {
 			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
 		}
 
+		$input   = $this->input->at(focus: $focus, values: $values);
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->failing(iri: $iri, focus: $focus, values: $values, parameters: $parameters) as $value) {
+			foreach ($this->failing(iri: $iri, input: $input->withParameters(parameters: $parameters)) as $value) {
 				$results[] = $this->result(focus: $focus, component: $iri, shape: $shape, value: $value);
 			}
 		}
@@ -176,12 +185,10 @@ final class ShapeEvaluator {
 	}//end evaluate()
 
 	/**
-	 * The value nodes one component reports; a shape-based component gets the nested shapes one level deeper.
+	 * The value nodes one component reports.
 	 *
-	 * @param string                                     $iri        The component IRI.
-	 * @param Resource|Literal                           $focus      The focus node.
-	 * @param list<Resource|Literal>                     $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values.
+	 * @param string          $iri   The component IRI.
+	 * @param ConstraintInput $input The focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|PathedValue|null>
 	 *
@@ -189,13 +196,9 @@ final class ShapeEvaluator {
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
-	private function failing(string $iri, Resource|Literal $focus, array $values, array $parameters): array {
+	private function failing(string $iri, ConstraintInput $input): array {
 		$component = $this->registry->component(iri: $iri);
-		if ($component instanceof ShapeBasedComponent) {
-			return $component->validateWithShapes($this->conformance(), $this->data, $focus, $values, $parameters);
-		}
-
-		return $component->validate($this->data, $focus, $values, $parameters);
+		return $component->validate($input);
 	}//end failing()
 
 	/**

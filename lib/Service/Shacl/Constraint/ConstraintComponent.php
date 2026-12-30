@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -60,14 +59,11 @@ interface ConstraintComponent {
 	/**
 	 * The results for one focus node.
 	 *
-	 * @param Graph                                     $data       The data graph.
-	 * @param Resource|Literal                          $focus      The focus node.
-	 * @param array<int, Resource|Literal>              $values     The value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values as RDF/PHP terms, by parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|PathedValue|null>
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array;
+	public function validate(ConstraintInput $input): array;
 }//end interface

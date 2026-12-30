@@ -24,11 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use InvalidArgumentException;
-use LogicException;
 
 /**
  * The four logical components; one instance per component.
@@ -96,34 +94,9 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	}//end shapeParameters()
 
 	/**
-	 * Not used: the evaluator calls validateWithShapes().
-	 *
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
-	 *
-	 * @return never
-	 *
-	 * @throws LogicException Always: a logical component needs the nested shapes.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
-	 *
-	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
-	 */
-	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		throw new LogicException(message: $this->iri().' is evaluated through validateWithShapes().');
-	}//end validate()
-
-	/**
 	 * The value nodes whose conformance to the member shapes breaks the component.
 	 *
-	 * @param NestedShapes                                $shapes     Conformance one level deeper.
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return list<Resource|Literal>
 	 *
@@ -132,19 +105,19 @@ final class LogicalConstraint implements ShapeBasedComponent {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.2
 	 */
 	#[\Override]
-	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$members = ($parameters[$this->parameters()[0]] ?? []);
+	public function validate(ConstraintInput $input): array {
+		$members = ($input->parameters()[$this->parameters()[0]] ?? []);
 
 		return array_values(
 			array_filter(
-				$values,
+				$input->values(),
 				fn (Resource|Literal $value): bool => $this->breaks(
-					conforming: count(array_filter($members, static fn (array $member): bool => $shapes->conforms(shape: $member, node: $value))),
+					conforming: count(array_filter($members, static fn (array $member): bool => $input->shapes()->conforms(shape: $member, node: $value))),
 					members: count($members)
 				)
 			)
 		);
-	}//end validateWithShapes()
+	}//end validate()
 
 	/**
 	 * Whether a value node conforming to that many of the members breaks the component.

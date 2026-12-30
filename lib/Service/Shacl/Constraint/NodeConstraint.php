@@ -24,10 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
-use LogicException;
 
 /**
  * Component sh:node: every value node conforms to the given node shape; each
@@ -74,34 +72,9 @@ final class NodeConstraint implements ShapeBasedComponent {
 	}//end shapeParameters()
 
 	/**
-	 * Not used: the evaluator calls validateWithShapes().
-	 *
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
-	 *
-	 * @return never
-	 *
-	 * @throws LogicException Always: this component needs the nested shapes.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
-	 *
-	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
-	 */
-	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		throw new LogicException(message: $this->iri().' is evaluated through validateWithShapes().');
-	}//end validate()
-
-	/**
 	 * The value nodes that do not conform to every given node shape.
 	 *
-	 * @param NestedShapes                                $shapes     Conformance one level deeper.
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return list<Resource|Literal>
 	 *
@@ -110,16 +83,16 @@ final class NodeConstraint implements ShapeBasedComponent {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.3
 	 */
 	#[\Override]
-	public function validateWithShapes(NestedShapes $shapes, Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input): array {
 		$results = [];
-		foreach (($parameters[$this->parameters()[0]] ?? []) as $shape) {
-			foreach ($values as $value) {
-				if ($shapes->conforms(shape: $shape, node: $value) === false) {
+		foreach (($input->parameters()[$this->parameters()[0]] ?? []) as $shape) {
+			foreach ($input->values() as $value) {
+				if ($input->shapes()->conforms(shape: $shape, node: $value) === false) {
 					$results[] = $value;
 				}
 			}
 		}
 
 		return $results;
-	}//end validateWithShapes()
+	}//end validate()
 }//end class

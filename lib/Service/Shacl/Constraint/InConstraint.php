@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -75,18 +74,16 @@ final class InConstraint implements ConstraintComponent {
 	/**
 	 * The value nodes that are not members of the list.
 	 *
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return list<Resource|Literal>
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$members = ($parameters[$this->parameters()[0]] ?? []);
+	public function validate(ConstraintInput $input): array {
+		$values  = $input->values();
+		$members = ($input->parameters()[$this->parameters()[0]] ?? []);
 
 		return array_values(array_filter($values, fn (Resource|Literal $value): bool => $this->same->among(node: $value, terms: $members) === false));
 	}//end validate()

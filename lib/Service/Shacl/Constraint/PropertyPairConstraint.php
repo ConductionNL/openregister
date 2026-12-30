@@ -99,18 +99,16 @@ final class PropertyPairConstraint implements ConstraintComponent {
 	/**
 	 * Values that break the pair, one per result.
 	 *
-	 * @param Graph                                       $data       The data graph.
-	 * @param Resource|Literal                            $focus      The focus node.
-	 * @param list<Resource|Literal>                      $values     The value nodes.
-	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return list<Resource|Literal>
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
-		$other = $this->otherValues(data: $data, focus: $focus, property: ($parameters[$this->parameters()[0]][0] ?? []));
+	public function validate(ConstraintInput $input): array {
+		$values = $input->values();
+		$other  = $this->otherValues(data: $input->data, focus: $input->focus(), property: ($input->parameters()[$this->parameters()[0]][0] ?? []));
 
 		return match ($this->parameter) {
 			'equals'   => array_merge($this->missingFrom(nodes: $values, others: $other), $this->missingFrom(nodes: $other, others: $values)),
