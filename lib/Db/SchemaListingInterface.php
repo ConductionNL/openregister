@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 
 /**
  * Lists of schemas: filtered and paged, by id set, or by a configuration or archive key.

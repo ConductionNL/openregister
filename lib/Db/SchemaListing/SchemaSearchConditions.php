@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Db
- * @package  OCA\OpenRegister\Db\SchemaMapper
+ * @package  OCA\OpenRegister\Db\SchemaListing
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,7 +18,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db\SchemaMapper;
+namespace OCA\OpenRegister\Db\SchemaListing;
 
 /**
  * The SQL conditions a listing ORs together, and the named parameters they bind.
