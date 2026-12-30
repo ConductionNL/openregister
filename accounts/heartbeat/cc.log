@@ -2071,3 +2071,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T20:34:36Z cc-3 run-end 37m reason:other: used the run on reviews and stories; story-done-next-taken thematiq#4343 stories:ConductionNL/.github#1405,ConductionNL/.github#1185,ConductionNL/thematiq#4343
 2026-12-30T20:41:52Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T20:49:36Z cc-1 run-end 20m reason:other: auto mode refused posting a review and a progress comment; claims released stories:ConductionNL/openregister#22269,ConductionNL/openregister#22120
+2026-12-30T20:56:17Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
