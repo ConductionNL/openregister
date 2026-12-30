@@ -1846,6 +1846,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T20:52:09Z jc-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/openregister#22205,ConductionNL/keepiq#3151
 2026-12-30T20:27:07Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T21:09:39Z jc-1 end reviews: hermiq#3160 buildiq#2918 decidiq#3625 openregister#22698 openregister#22705 hermiq#3161 dossiq#11111(CHANGES,size) openregister#22721 decidiq#3629 humaniq#2199 openregister#22726 openregister#22728 openregister#22723
+- 2026-12-30T21:09:39Z jc-1 run-end 44m reason:other: review queue worked (12 approvals, 1 changes), no story built stories:none
 2026-12-30T20:33:52Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:38:17Z jc-2 end ConductionNL/pipelinq#6688 reviewed, approved
 - 2026-12-30T20:38:17Z jc-2 run-end 12m reason:other: partial run, one review done, ended early stories:none
