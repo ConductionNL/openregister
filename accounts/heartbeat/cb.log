@@ -1468,12 +1468,30 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T10:10:33Z cb-1 end ConductionNL/launchpad#4810 slices as PRs #5291 (RoleFeaturePermissionService) and #5292 (WidgetApiController) into feature/refactoring; pipelinq#5659 still waits on openregister#22142
 - 2026-12-30T10:10:33Z cb-1 run-end 35m reason:other: no further slice buildable in the time left (remaining launchpad entries held by siblings or too large; decidiq psalm entries are false positives) stories:ConductionNL/launchpad#4810,ConductionNL/pipelinq#5659
 - 2026-12-30T09:59:41Z cb-3 run-end 8m reason:other: stopped well short of 45 minutes on my own judgement, no budget stop or tool failure (supersedes the run-end line above); stories:ConductionNL/launchpad#4672 (PRs #5293, #5294)
+2026-12-30T10:13:30Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:43:51Z cb-6 end ConductionNL/launchpad#4672 slices: PRs 5295 5296 5298 5299 (spec links, one unit test), story 5297 opened, openregister#21761 updated with main
+- 2026-12-30T10:43:51Z cb-6 run-end 36m reason:other: no testable slice left that fits the time without a seeded stack stories:ConductionNL/launchpad#4672,ConductionNL/openregister#21663
 2026-12-30T10:00:06Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:06:13Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T10:15:52Z cb-5 end ConductionNL/pipelinq#6593 gap analysis posted, claim kept; accepted openregister#22234 and #22238
 - 2026-12-30T10:25:08Z cb-5 run-end 19m reason:other: auto mode refused the bulk approval of 16 workflow-sync PRs; four coverage slices done, then ended early stories:ConductionNL/pipelinq#6593,ConductionNL/openregister#22274
 - 2026-12-30T10:15:52Z cb-5 run-end 30m reason:other: auto mode refused the bulk approval of 16 workflow-sync PRs; no further buildable slice fit stories:ConductionNL/pipelinq#6593
 2026-12-30T10:19:44Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:58:03Z cb-7 end ConductionNL/decidiq#3477 seven psalm-baseline slices open (#3589 #3590 #3591 #3595 #3597 #3599 #3606); @psalm-api on framework-built classes takes the baseline from 1497 to 62 entries
+- 2026-12-30T10:58:03Z cb-7 run-end 39m reason:other: run time nearly used; next MCP slice needs investigation stories:ConductionNL/decidiq#3477
+- 2026-12-30T10:26:51Z cb-4 end ConductionNL/pipelinq#6595 PR 6596 opened; #6591 slice PR 6597; openregister#20167 phpcs fixed (3f7e5752)
+- 2026-12-30T10:26:51Z cb-4 run-end 45m reason:other: time used stories:ConductionNL/pipelinq#6595,ConductionNL/pipelinq#6591,ConductionNL/openregister#20167
 2026-12-30T10:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T11:03:57Z cb-8 end ConductionNL/humaniq#1913 eight phpmd-baseline slice PRs into feature/refactoring (#2151 #2152 #2153 #2155 #2156 #2157 #2159 #2160), 12 classes off the StaticAccess baseline
 - 2026-12-30T11:03:57Z cb-8 run-end 37m reason:other: 8 slice PRs up, too little time left for a verified next slice stories:ConductionNL/humaniq#1913
+- 2026-12-30T10:30:15Z cb-4 end ConductionNL/pipelinq#6588 PR 6598 slice; #6589 released, nothing buildable
+- 2026-12-30T10:30:15Z cb-4 run-end 33m reason:other: remaining checked stories need code changes first, no review in queue stories:ConductionNL/pipelinq#6595,ConductionNL/pipelinq#6591,ConductionNL/pipelinq#6588,ConductionNL/openregister#20167
+- 2026-12-30T10:39:05Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T10:44:50Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T10:50:04Z cb-2 end ConductionNL/decidiq#3477 checked CompetenceConfirmationGuard entries, false positives, nothing changed
+- 2026-12-30T10:50:04Z cb-2 run-end 15m reason:other: queue empty, no vendor install in sandbox for psalm; only one baseline slice checked stories:ConductionNL/decidiq#3477
+- 2026-12-30T10:56:37Z cb-1 end ConductionNL/openregister#22142 PR #22349 opened; promotion reviews done (portaliq#5974 approved, openregister#22291 notes)
+- 2026-12-30T10:56:37Z cb-1 run-end 40m reason:other: story PR opened, time used stories:ConductionNL/openregister#22142
+2026-12-30T11:01:38Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
