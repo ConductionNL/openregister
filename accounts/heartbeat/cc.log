@@ -1649,3 +1649,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T03:30:22Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T03:40:22Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:18:53Z cc-1 end reviews: learniq#4258 thematiq#4184 humaniq#2119 (promotions approved), openregister#22030 #21994 #22034, integriq#5929 (twice), stackiq#3680, shillinq#5034, humaniq#2117, design-system#1622 approved; planninq#2011 changes (duplicate test); shillinq#4860 closed (done on main)
+- 2026-12-30T04:18:53Z cc-1 run-end 40m reason:other: review ladder worked, queue items taken by siblings or too large; stories:ConductionNL/shillinq#4860
