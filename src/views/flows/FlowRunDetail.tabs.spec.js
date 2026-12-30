@@ -336,12 +336,63 @@ describe('FlowRunDetail tabs', () => {
 			nodeLabel({ id: 'n1' }, {}),
 			nodeLabel({ id: 'n2' }, {}),
 		])
-		const spans = (group) =>
+		const cells = (group) =>
 			group
 				.find('li')
-				.findAll('span')
-				.map((span) => span.text().replace(/\s+/g, ' '))
-		expect(spans(groups[0])).toEqual(['create', 'zaken › zaak', 'obj-1'])
-		expect(spans(groups[1])).toEqual(['update', 'zaken › besluit', 'obj-2'])
+				.findAll('span, a')
+				.map((cell) => cell.text().replace(/\s+/g, ' ').trim())
+		expect(cells(groups[0])).toEqual(['create', 'zaken › zaak', 'obj-1'])
+		expect(cells(groups[1])).toEqual(['update', 'zaken › besluit', 'obj-2'])
+		expect(JSON.parse(groups[0].find('li a').attributes('data-to'))).toEqual({
+			name: 'objectDetail',
+			params: { register: 'zaken', schema: 'zaak', id: 'obj-1' },
+		})
+	})
+
+	it('names the register and schema, and keeps plain reads out of the changes', async () => {
+		const changed = [
+			{
+				node: 'n1',
+				objects: [
+					{
+						action: 'read',
+						register: 37,
+						schema: 529,
+						objectUuid: 'obj-r',
+					},
+					{
+						action: 'update',
+						register: 37,
+						schema: 529,
+						objectUuid: 'obj-w',
+					},
+				],
+			},
+			{
+				node: 'n2',
+				objects: [
+					{
+						action: 'read',
+						register: 37,
+						schema: 529,
+						objectUuid: 'obj-r2',
+					},
+				],
+			},
+		]
+		const wrapper = await mounted({
+			changed,
+			placeNames: { registers: { 37: 'Jira' }, schemas: { 529: 'Issue' } },
+		})
+
+		const lists = wrapper.findAll('.runChanged')
+		expect(lists).toHaveLength(2)
+		expect(lists[0].findAll('li')).toHaveLength(1)
+		expect(lists[0].find('[data-testid="run-changed-place"]').text()).toBe(
+			'Jira › Issue',
+		)
+		const reads = wrapper.find('[data-testid="run-read-objects"]')
+		expect(reads.findAll('li')).toHaveLength(2)
+		expect(reads.find('summary').text()).toContain('{"count":2}')
 	})
 })

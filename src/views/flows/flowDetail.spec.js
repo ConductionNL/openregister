@@ -21,11 +21,13 @@ import {
 	failedStep,
 	matchesRunFilter,
 	orderedNodes,
+	placeLabel,
 	runCounts,
 	runDuration,
 	runStepTime,
 	runWriteOutcomes,
 	shownStatus,
+	splitReads,
 	stepRows,
 	triggerLabel,
 } from './flowDetail.js'
@@ -319,6 +321,37 @@ describe('the derivations', () => {
 			'failed',
 		])
 		expect(outcomes.total.find((row) => row.key === 'failed').count).toBe(3)
+	})
+
+	it('keeps plain reads apart from the objects a run changed', () => {
+		const { changed, read } = splitReads([
+			{
+				node: 'poll',
+				objects: [{ action: 'read', objectUuid: 'r1' }],
+			},
+			{
+				node: 'upsert',
+				objects: [
+					{ action: 'read', objectUuid: 'r2' },
+					{ action: 'update', objectUuid: 'w1' },
+				],
+			},
+		])
+		expect(changed).toEqual([
+			{ node: 'upsert', objects: [{ action: 'update', objectUuid: 'w1' }] },
+		])
+		expect(read.map((object) => object.objectUuid)).toEqual(['r1', 'r2'])
+		expect(splitReads(null)).toEqual({ changed: [], read: [] })
+	})
+
+	it('names where an object lives, keeping the id of a name it could not read', () => {
+		const names = { registers: { 37: 'Jira' }, schemas: { 529: 'Issue' } }
+		expect(placeLabel({ register: 37, schema: 529 }, names)).toBe('Jira › Issue')
+		expect(placeLabel({ register: 37, schema: 530 }, names)).toBe('Jira › 530')
+		expect(placeLabel({ register: 'zaken', schema: 'zaak' })).toBe(
+			'zaken › zaak',
+		)
+		expect(placeLabel({})).toBe('')
 	})
 
 	it('has no write outcomes for a run without a write step', () => {

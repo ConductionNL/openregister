@@ -714,3 +714,46 @@ export function formatDateTime(iso) {
 		timeStyle: 'medium',
 	})
 }
+
+/**
+ * A run's touched objects split into what it changed and what it only read:
+ * an audit row with the action `read` is not a change.
+ *
+ * @param {Array<{node: string, objects: Array<object>}>} groups The touched-objects answer, per node.
+ * @return {{changed: Array<{node: string, objects: Array<object>}>, read: Array<object>}} The changed groups (nodes that only read are dropped) and the reads.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+export function splitReads(groups) {
+	const changed = []
+	const read = []
+	for (const group of Array.isArray(groups) ? groups : []) {
+		const objects = Array.isArray(group?.objects) ? group.objects : []
+		const writes = objects.filter((object) => object?.action !== 'read')
+		read.push(...objects.filter((object) => object?.action === 'read'))
+		if (writes.length > 0) {
+			changed.push({ ...group, objects: writes })
+		}
+	}
+	return { changed, read }
+}
+
+/**
+ * Where an object lives, by name: "Register › Schema", falling back to the
+ * id for a register or schema whose name could not be read.
+ *
+ * @param {{register: (string|number), schema: (string|number)}} object The object row.
+ * @param {{registers: Object<string, string>, schemas: Object<string, string>}} names Id to name.
+ * @return {string} The place, or "" when the row names neither.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+export function placeLabel(object, names = {}) {
+	const register = object?.register
+	const schema = object?.schema
+	if (!register && !schema) {
+		return ''
+	}
+	const registerName =
+		names.registers?.[String(register)] || String(register ?? '')
+	const schemaName = names.schemas?.[String(schema)] || String(schema ?? '')
+	return [registerName, schemaName].filter(Boolean).join(' › ')
+}

@@ -543,11 +543,13 @@
 						</h2>
 					</div>
 					<div class="runCard__body">
-						<p v-if="changedCount === 0" class="runPage__muted">
+						<p
+							v-if="changedCount === 0 && touched.read.length === 0"
+							class="runPage__muted">
 							{{ t('openregister', 'This run changed no objects.') }}
 						</p>
 						<div
-							v-for="group in changed"
+							v-for="group in touched.changed"
 							v-else
 							:key="group.node"
 							class="runChanged">
@@ -557,14 +559,53 @@
 									v-for="object in group.objects"
 									:key="object.auditUuid || object.objectUuid">
 									<span>{{ object.action }}</span>
-									<span class="runPage__muted"
-										>{{ object.register }} ›
-										{{ object.schema }}</span
+									<span
+										class="runPage__muted"
+										data-testid="run-changed-place"
+										>{{ placeOf(object) }}</span
 									>
-									<span class="mono">{{ object.objectUuid }}</span>
+									<router-link
+										v-if="objectRoute(object)"
+										class="mono"
+										:to="objectRoute(object)">
+										{{ object.objectUuid }}
+									</router-link>
+									<span v-else class="mono">{{
+										object.objectUuid
+									}}</span>
 								</li>
 							</ul>
 						</div>
+						<details
+							v-if="touched.read.length > 0"
+							class="runChanged"
+							data-testid="run-read-objects">
+							<summary>
+								{{
+									t('openregister', 'Read, not changed: {count}', {
+										count: touched.read.length,
+									})
+								}}
+							</summary>
+							<ul class="runList">
+								<li
+									v-for="object in touched.read"
+									:key="object.auditUuid || object.objectUuid">
+									<span class="runPage__muted">{{
+										placeOf(object)
+									}}</span>
+									<router-link
+										v-if="objectRoute(object)"
+										class="mono"
+										:to="objectRoute(object)">
+										{{ object.objectUuid }}
+									</router-link>
+									<span v-else class="mono">{{
+										object.objectUuid
+									}}</span>
+								</li>
+							</ul>
+						</details>
 					</div>
 				</section>
 			</template>
@@ -586,12 +627,14 @@ import {
 	failedStep,
 	nodeLabel,
 	orderedNodes,
+	placeLabel,
 	RUN_FAILED_STATUSES,
 	RUN_TERMINAL_STATUSES,
 	runDuration,
 	runStepTime,
 	runWriteOutcomes,
 	shortUuid,
+	splitReads,
 	stepRows,
 } from './flowDetail.js'
 import {
@@ -672,6 +715,7 @@ export default {
 			changed: [],
 			tasks: [],
 			childRuns: [],
+			placeNames: { registers: {}, schemas: {} },
 			flowNames: {},
 			parentFlowName: '',
 			activeTab: 'steps',
@@ -870,7 +914,10 @@ export default {
 				rows.push({
 					key,
 					uuid,
-					where: register && schema ? `${register} › ${schema}` : key,
+					where:
+						register && schema
+							? placeLabel({ register, schema }, this.placeNames)
+							: key,
 				})
 			}
 			add('subject', {
@@ -887,8 +934,15 @@ export default {
 		/**
 		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 		 */
+		touched() {
+			return splitReads(this.changed)
+		},
+
+		/**
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
 		changedCount() {
-			return this.changed.reduce(
+			return this.touched.changed.reduce(
 				(sum, group) => sum + (group.objects?.length || 0),
 				0,
 			)
@@ -977,7 +1031,7 @@ export default {
 				return
 			}
 			this.showRunPanels(await this.fetchRunPanels(this.run?.flowId))
-			await this.readRelatedRuns()
+			await Promise.all([this.readRelatedRuns(), this.readPlaceNames()])
 			this.loading = false
 		},
 
@@ -1113,6 +1167,85 @@ export default {
 			)
 			this.flowNames = names
 			this.parentFlowName = parent?.flowId ? names[parent.flowId] || '' : ''
+		},
+
+		/**
+		 * Read the names of the registers and schemas the run's objects and
+		 * subjects live in, so they show as "Clients › Person" rather than
+		 * "37 › 529". A name that cannot be read keeps its id.
+		 *
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 * @return {Promise<void>}
+		 */
+		async readPlaceNames() {
+			const rows = [
+				...this.changed.flatMap((group) => group?.objects || []),
+				{
+					register: this.run?.subjectRegister,
+					schema: this.run?.subjectSchema,
+				},
+				...Object.values(this.run?.subjects || {}),
+			]
+			const ids = (key) => [
+				...new Set(
+					rows
+						.map((row) => row?.[key])
+						.filter((id) => id !== undefined && id !== null && id !== '')
+						.map(String),
+				),
+			]
+			const read = async (path, list) => {
+				const names = {}
+				await Promise.all(
+					list.map(async (id) => {
+						const answer = await this.quietGet(
+							`/apps/openregister/api/${path}/${encodeURIComponent(id)}`,
+						)
+						const name = answer?.title || answer?.name
+						if (name) {
+							names[id] = name
+						}
+					}),
+				)
+				return names
+			}
+			const [registers, schemas] = await Promise.all([
+				read('registers', ids('register')),
+				read('schemas', ids('schema')),
+			])
+			this.placeNames = { registers, schemas }
+		},
+
+		/**
+		 * Where an object lives, by register and schema name.
+		 *
+		 * @param {object} object The object row.
+		 * @return {string} The place.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		placeOf(object) {
+			return placeLabel(object, this.placeNames)
+		},
+
+		/**
+		 * The object's detail page, when the row names its register, schema and uuid.
+		 *
+		 * @param {object} object The object row.
+		 * @return {object|null} A router location, or null.
+		 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+		 */
+		objectRoute(object) {
+			if (!object?.register || !object?.schema || !object?.objectUuid) {
+				return null
+			}
+			return {
+				name: 'objectDetail',
+				params: {
+					register: String(object.register),
+					schema: String(object.schema),
+					id: String(object.objectUuid),
+				},
+			}
 		},
 
 		/**
