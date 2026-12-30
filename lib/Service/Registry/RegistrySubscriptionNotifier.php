@@ -44,7 +44,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  * Dispatches the connector-facing events and writes the audit rows for a
  * registry subscription action.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionNotifier {
 
@@ -71,7 +71,7 @@ class RegistrySubscriptionNotifier {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function requested(ObjectEntity $object, RegistryIdentity $identity): void {
 		$this->eventDispatcher->dispatchTyped(self::requestedEvent(object: $object, identity: $identity));
@@ -112,7 +112,7 @@ class RegistrySubscriptionNotifier {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function ended(ObjectEntity $object, RegistryIdentity $identity): void {
 		$this->eventDispatcher->dispatchTyped(new RegistrySubscriptionEndedEvent(
@@ -141,7 +141,7 @@ class RegistrySubscriptionNotifier {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function auditInboundUpdate(ObjectEntity $object, InboundUpdate $update): void {
 		$registry = $update->identity->registry;

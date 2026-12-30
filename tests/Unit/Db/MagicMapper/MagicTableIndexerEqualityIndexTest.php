@@ -21,6 +21,7 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
@@ -66,7 +67,7 @@ final class MagicTableIndexerEqualityIndexTest extends TestCase {
 
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger));
+		return new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger)));
 	}//end indexer()
 
 	/**
@@ -235,7 +236,7 @@ final class MagicTableIndexerEqualityIndexTest extends TestCase {
 
 		$schema = self::schema();
 		$schema->setRequired(['name', 'number']);
-		(new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger)))->create(
+		(new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger))))->create(
 			run: new MagicTableIndexRun(tableName: 'openregister_table_1_2', fullTableName: 'oc_openregister_table_1_2'),
 			schema: $schema
 		);

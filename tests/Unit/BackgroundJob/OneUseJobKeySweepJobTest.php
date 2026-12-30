@@ -29,13 +29,12 @@ use DateTimeInterface;
 use OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\OneUseJobKeySweepJob::class)]
 class OneUseJobKeySweepJobTest extends TestCase {
 
 	public function testASweepRunsAtTheClocksTimeAndLogsTheCount(): void {

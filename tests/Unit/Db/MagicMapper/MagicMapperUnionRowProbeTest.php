@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\Register;
@@ -111,9 +112,7 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 			'tableHandler'    => $tableHandler,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;

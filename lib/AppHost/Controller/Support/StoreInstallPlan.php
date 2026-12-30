@@ -30,7 +30,7 @@ use OCA\OpenRegister\AppHost\Store\StoreManifest;
 /**
  * An install the store controller has accepted: the store it goes through and the caller's choice.
  *
- * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+ * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
  */
 final class StoreInstallPlan {
 

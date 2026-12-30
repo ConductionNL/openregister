@@ -6,6 +6,5 @@
     "entityRelationMapper": "entityRelationMapper",
     "gdprEntityMapper": "gdprEntityMapper",
     "logger": "logger",
-    "matcher": "matcher",
     "personCapacity": "personCapacity"
 }

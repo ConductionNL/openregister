@@ -21,15 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 use OCA\OpenRegister\Service\Observability\DatabaseQueryTimer;
 use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The database query timer: duration per operation, slow queries counted and logged.
- *
- * @covers \OCA\OpenRegister\Service\Observability\DatabaseQueryTimer
  */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\DatabaseQueryTimer::class)]
 final class DatabaseQueryTimerTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ final class DatabaseQueryTimerTest extends TestCase {
 		$this->assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface::class, $this->timer(recorder: $this->createMock(RequestMetricsRecorder::class), logger: $this->createMock(LoggerInterface::class)));
 
 		$wiring = (string) file_get_contents(__DIR__ . '/../../../../lib/AppHost/ObservabilityWiring.php');
-		$this->assertStringContainsString('(new DirectServiceAliases())->alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class)', $wiring);
+		$this->assertStringContainsString('(new DirectServiceAliases())->aliasAll(context: $context, bindings: [QueryTimerInterface::class => DatabaseQueryTimer::class])', $wiring);
 		$mapper = (string) file_get_contents(__DIR__ . '/../../../../lib/Db/MagicMapper.php');
 		$this->assertStringContainsString('container->get(QueryTimerInterface::class)', $mapper);
 	}//end testTheTimerAnswersTheKernelContract()

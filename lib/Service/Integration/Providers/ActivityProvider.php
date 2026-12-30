@@ -193,7 +193,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int,array<string,mixed>> List of registry leaf rows.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->listMarked(objectId: $ref->id, filters: $filters);

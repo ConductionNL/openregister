@@ -474,7 +474,7 @@ final class ObjectSlugGoldenTest extends TestCase {
 			5 => ['uuid' => self::UUID_C, 'clientSlug' => null, 'data' => []],
 		];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title']));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title'])));
 
 		$this->assertSame([0 => 'frozen', 1 => null, 2 => 'fresh', 3 => null, 4 => 'none-here', 5 => null], $decisions);
 		$this->assertSame(
@@ -507,12 +507,12 @@ final class ObjectSlugGoldenTest extends TestCase {
 			1 => ['uuid' => self::UUID_B, 'clientSlug' => null, 'data' => ['title' => 'Taken']],
 		];
 
-		$decisions = $this->handler->decideBatch($rows, $this->register, $this->schema(['objectSlugField' => 'title', 'objectSlugSuffix' => true]));
+		$decisions = $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema(['objectSlugField' => 'title', 'objectSlugSuffix' => true])));
 
 		$this->assertSame([0 => 'taken-20261022120000', 1 => null], $decisions);
 		$this->assertCount(1, $this->warnings);
 		$this->assertStringEndsWith('(suffixed "taken-20261022120000" also taken)', $this->warnings[0][0]);
-		$this->assertSame([], $this->handler->decideBatch($rows, $this->register, $this->schema([])));
+		$this->assertSame([], $this->handler->decideBatch($rows, new RegisterSchema(register: $this->register, schema: $this->schema([]))));
 	}
 
 	private function bulk(?Schema $schema, bool $schemaFails=false): BulkObjectSlugs {

@@ -40,7 +40,7 @@ final class GenericStoreInstall {
 	 * @param StoreInstallLedger    $ledger           Where each item is installed.
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-leaf-app-must-declare-its-store-rather-than-implement-one
-	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function __construct(
 		public readonly GenericStoreInstaller $installer,

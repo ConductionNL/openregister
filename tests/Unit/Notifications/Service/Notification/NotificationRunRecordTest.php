@@ -48,57 +48,59 @@ use OCP\Activity\IManager as IActivityManager;
 use OCP\AppFramework\Db\Entity;
 use OCP\Http\Client\IClientService;
 use OCP\IServerContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * One record per evaluation of a declared notification, recipients counted, never named.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally
- * @uses   \OCA\OpenRegister\Service\AutomationRecordWriter
- * @uses   \OCA\OpenRegister\Db\AutomationRecord
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ChannelSet
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DeliveryDetail
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DeliveryRecord
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DispatchGates
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\MessageRendering
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\MessageTarget
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleAudience
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TalkSender
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks
- * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
- * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult
- * @uses \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
- * @uses \OCA\OpenRegister\Notifications\Service\Party\PartyMessage
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ChannelSet::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryDetail::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchGates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSender::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Party\PartyMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
 final class NotificationRunRecordTest extends TestCase {
 
 	/**

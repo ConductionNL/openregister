@@ -160,18 +160,32 @@ class ActivityLinksController extends Controller {
 	 */
 	private function listFor(ObjectRef $ref): JSONResponse {
 		try {
-			$object = $this->resolveLinkedObject(ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
-			if ($object === null) {
-				return new JSONResponse(['error' => 'Object not found'], 404);
-			}
-
-			return $this->entriesOf(object: $object);
+			return $this->linkedEntries(ref: $ref);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(['error' => 'Object not found'], 404);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to list the activity of an object');
 		}//end try
 	}//end listFor()
+
+	/**
+	 * The activity entries of the addressed object, or a 404 when it is not found.
+	 *
+	 * @param ObjectRef $ref The register, schema and id.
+	 *
+	 * @return JSONResponse The entries, or the 404.
+	 *
+	 * @throws DoesNotExistException When the object does not exist.
+	 * @throws Exception When the entries cannot be read.
+	 */
+	private function linkedEntries(ObjectRef $ref): JSONResponse {
+		$object = $this->resolveLinkedObject(ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id));
+		if ($object === null) {
+			return new JSONResponse(['error' => 'Object not found'], 404);
+		}
+
+		return $this->entriesOf(object: $object);
+	}//end linkedEntries()
 
 	/**
 	 * The filtered page of one resolved object's activity entries, in the visibility the caller may see.

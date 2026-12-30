@@ -780,7 +780,7 @@ class ToolGrantResolver {
 			}
 		}
 
-		$action = ToolGrantCodec::derivedActionOf(id: $id);
+		$action = (new ToolGrantCodec())->derivedActionOf(id: $id);
 		if ($action !== null) {
 			return in_array($action, self::WRITE_VERBS, true);
 		}

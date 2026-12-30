@@ -77,7 +77,7 @@ class OperationsQueryControllerTest extends TestCase {
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		return new OperationsQueryController($this->request, $this->runner, new AdminQueryExport(), $this->audit);
+		return new OperationsQueryController($this->request, $this->runner, $this->audit);
 	}//end controller()
 
 	public function testARunAnswersTheResultAndAuditsIt(): void {

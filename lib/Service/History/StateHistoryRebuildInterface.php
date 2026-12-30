@@ -37,7 +37,7 @@ interface StateHistoryRebuildInterface {
 	 *
 	 * @return int Intervals written.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function rebuild(ObjectRef $ref, string $property): int;
 }//end interface

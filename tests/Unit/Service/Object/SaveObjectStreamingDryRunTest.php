@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
@@ -81,18 +82,18 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 		$memo->referenceExistence = $existence;
 		(new ReflectionProperty(SaveObject::class, 'memo'))->setValue($handler, $memo);
 		(new ReflectionProperty(SaveObject::class, 'logger'))->setValue($handler, $this->createMock(LoggerInterface::class));
-		$previewing = new ReflectionProperty(SaveObject::class, 'previewing');
-		$slot = new ReflectionProperty(SaveObject::class, 'lastSaveOutcome');
+		$verdict = new SaveVerdict();
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($handler, $verdict);
 
 		$call = 0;
 		$handler->method('saveObject')->willReturnCallback(
-			function (array $data, $options, ObjectSaveGuards $guards = new ObjectSaveGuards()) use ($handler, $previewing, $slot, $verdicts, &$call): ObjectEntity {
-				$this->seen[] = ['persist' => $guards->persist, 'previewing' => $previewing->getValue($handler)];
+			function (array $data, $options, ObjectSaveGuards $guards = new ObjectSaveGuards()) use ($verdict, $verdicts, &$call): ObjectEntity {
+				$this->seen[] = ['persist' => $guards->persist, 'previewing' => $verdict->previewing];
 				if (($data['title'] ?? '') === 'bad') {
 					throw new ValidationException('title is not valid');
 				}
 
-				$slot->setValue($handler, $verdicts[$call]);
+				$verdict->outcome = $verdicts[$call];
 				$call++;
 				$entity = new ObjectEntity();
 				$entity->setUuid('uuid-' . $call);
@@ -119,7 +120,7 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 			$this->seen
 		);
 		$this->assertSame([1, 1, 1], [$status->getCreatedCount(), $status->getUpdatedCount(), $status->getUnchangedCount()]);
-		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'previewing'))->getValue($handler));
+		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'verdict'))->getValue($handler)->previewing);
 	}
 
 	public function testARealBatchPersistsAndIsNeverPreviewing(): void {
@@ -141,7 +142,7 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 		$this->assertSame('title is not valid', $status->getFailed()[0]['message']);
 		$this->assertSame(0, $status->getFailed()[0]['index']);
 		$this->assertSame(1, $status->getCreatedCount());
-		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'previewing'))->getValue($handler));
+		$this->assertFalse((new ReflectionProperty(SaveObject::class, 'verdict'))->getValue($handler)->previewing);
 
 		// The same handler, next a real save: it persists.
 		$this->seen = [];

@@ -26,13 +26,12 @@ use OCA\OpenRegister\Service\Credential\DeclarationValidator;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderLoader;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderLoader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderLoader::class)]
 class DeclaredProviderLoaderAppListTest extends TestCase {
 
 	/**

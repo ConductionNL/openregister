@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -105,24 +105,32 @@ final class GraphTransferGaps {
 	 *
 	 * @throws ObjectGraphTransferRefusal When either list is not empty.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function refuse(): void {
 		$missing = $this->unpolicedSchemas();
 		if ($missing !== []) {
-			throw new ObjectGraphTransferRefusal(
-				'Name a policy (move, copy or drop) for the schemas the transfer reaches: '.implode(', ', array_values($missing)),
-				400
-			);
+			throw self::refusal(reason: 'Name a policy (move, copy or drop) for the schemas the transfer reaches: ', items: $missing);
 		}
 
 		$foreign = $this->foreignUuids();
 		if ($foreign !== []) {
-			throw new ObjectGraphTransferRefusal(
-				'These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: '
-				.implode(', ', $foreign),
-				400
+			throw self::refusal(
+				reason: 'These objects belong to another organisation than the one the transfer leaves and cannot be moved; copy or drop them: ',
+				items: $foreign
 			);
 		}
 	}//end refuse()
+
+	/**
+	 * A 400 refusal: the reason followed by the items it names, comma separated.
+	 *
+	 * @param string               $reason The reason, ending where the items start.
+	 * @param array<mixed, string> $items  The schemas or objects it names.
+	 *
+	 * @return ObjectGraphTransferRefusal The refusal.
+	 */
+	private static function refusal(string $reason, array $items): ObjectGraphTransferRefusal {
+		return new ObjectGraphTransferRefusal($reason.implode(', ', array_values($items)), 400);
+	}//end refusal()
 }//end class

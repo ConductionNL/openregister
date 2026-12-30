@@ -248,7 +248,7 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
 	 */
 	public function testAPublicAppointmentCarriesItsPublicWords(): void {
 		$this->caseWithAppointments(rows: [

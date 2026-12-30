@@ -91,6 +91,9 @@ final class FieldTypesFile {
 	 *
 	 * @return bool True for a map of strings keyed by field name.
 	 *
+	 * @psalm-assert-if-true array<string, string> $map
+	 * @phpstan-assert-if-true array<string, string> $map
+	 *
 	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
 	private static function isTypeMap(mixed $map): bool {

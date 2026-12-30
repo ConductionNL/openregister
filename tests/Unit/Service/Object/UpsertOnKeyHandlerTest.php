@@ -33,7 +33,7 @@ use RuntimeException;
  * Runs the real UniqueConstraintEvaluator and the real MatchResolver; only the
  * object store's findAll() and Nextcloud's lock provider are doubles.
  *
- * @spec openspec/changes/api-upsert-on-a-declared-key/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 class UpsertOnKeyHandlerTest extends TestCase {
 

@@ -25,12 +25,16 @@ use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCP\Files\IRootFolder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The scopes come back under their own names, and a domain built without them has none.
  */
 #[CoversClass(FileAccessScopes::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileChangeScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
 class FileAccessScopesTest extends TestCase {
 
 	/**
