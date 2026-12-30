@@ -1951,3 +1951,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T07:52:05Z rn-7 run-end 35m reason:other: review queue empty for me apart from sibling claims; story claim kept with PR up stories:ConductionNL/pipelinq#6502
 2026-12-30T07:55:12Z rn-4 start
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T08:19:28Z rn-4 end ConductionNL/openregister#19377 PRs #22163 #22167 coverage annotations to attributes
+- 2026-12-30T08:19:28Z rn-4 run-end 30m reason:other: two slices opened; hydra#982 checks failed at job start (rerun requested) stories:ConductionNL/openregister#19377
