@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Case\CaseTransitionCause;
 use OCA\OpenRegister\Service\Case\CaseTransitionEffects;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -42,22 +44,21 @@ use RuntimeException;
 
 /**
  * Coverage of CasePlanStateMachine and the events it emits.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanStateMachine
- * @covers \OCA\OpenRegister\Event\CaseItemTransitionedEvent
- * @covers \OCA\OpenRegister\Db\CaseItemAudit
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Db\CaseItemAuditMapper
- * @uses \OCA\OpenRegister\Db\CaseItemMapper
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTransitions
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\Service\Case\CasePlanMove
- * @uses \OCA\OpenRegister\Service\Case\CasePlanStore
- * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionCause
- * @uses \OCA\OpenRegister\Service\Case\CaseTransitionEffects
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanStateMachine::class)]
+#[CoversClass(\OCA\OpenRegister\Event\CaseItemTransitionedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseItemAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemAuditMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItemMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTransitions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseStateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseTransitionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CasePlanStateMachineTest extends TestCase {
 
 	/**

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
 class FormUploadStorePurgeEdgesTest extends TestCase {
 
 	/**

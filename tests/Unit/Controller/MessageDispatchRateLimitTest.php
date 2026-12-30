@@ -26,15 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MessageDispatchController;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Every message costs money or reputation, so a signed-in user may not send an unbounded number (#5147).
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class MessageDispatchRateLimitTest extends TestCase {
 
 	/**

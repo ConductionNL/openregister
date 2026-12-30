@@ -16,6 +16,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\MdtoContainment;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -24,12 +26,11 @@ use RuntimeException;
 /**
  * The records a record contains and the records it is part of.
  *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoContainment
- *
  * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class MdtoContainmentTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $objects;

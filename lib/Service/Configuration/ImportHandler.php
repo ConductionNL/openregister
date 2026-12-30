@@ -51,6 +51,8 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -64,7 +66,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -385,9 +386,9 @@ class ImportHandler {
 	 * writes the changelog, as an edit through the schema API does (#4102).
 	 * Null where it could not be resolved; the import then runs unchanged.
 	 *
-	 * @var SchemaVersioningService|null
+	 * @var (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null
 	 */
-	private ?SchemaVersioningService $schemaVersioning = null;
+	private (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning = null;
 
 	/**
 	 * Writes the selectielijst categories an app ships; optional, set by the factory.
@@ -848,13 +849,13 @@ class ImportHandler {
 	 * Optional: when null, imported schema changes are written unclassified,
 	 * as they were before #4102.
 	 *
-	 * @param SchemaVersioningService|null $schemaVersioning Optional versioning service.
+	 * @param (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning Optional versioning service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public function setSchemaVersioning(?SchemaVersioningService $schemaVersioning): void {
+	public function setSchemaVersioning((SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning): void {
 		$this->schemaVersioning = $schemaVersioning;
 	}//end setSchemaVersioning()
 
@@ -1430,151 +1431,9 @@ class ImportHandler {
 	}//end logSchemasLinked()
 
 	/**
-	 * Import a single mapping from configuration data.
-	 *
-	 * Creates a new mapping or updates an existing one based on slug matching.
-	 * Follows the same find-or-create pattern used by importSchema and importRegister.
-	 *
-	 * @param ImportRun $run  The import: its slug-to-ID map, configuration, version and force flag.
-	 * @param array     $data The mapping data from the JSON config.
-	 *
-	 * @return (Entity&JsonSerializable)|null The imported mapping entity or null if skipped.
-	 *
-	 * @throws Exception If import fails.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function importMapping(ImportRun $run, array $data): (Entity&JsonSerializable)|null {
-		$slug = $this->importedMappingSlug(data: $data);
-		if ($slug === null) {
-			return null;
-		}
-
-		$data = self::mappingWithRunDefaults(run: $run, data: $data);
-
-		$existingMapping = $this->existingMappingFor(run: $run, slug: $slug);
-		if ($existingMapping === null) {
-			return $this->mappingMapper->createFromArray(data: $data);
-		}
-
-		return $this->updatedMapping(run: $run, existing: $existingMapping, data: $data);
-	}//end importMapping()
-
-	/**
-	 * An existing mapping, updated from the import unless it is current and the import is not forced.
-	 *
-	 * @param ImportRun $run      The import, for its force flag.
-	 * @param Entity&JsonSerializable $existing The stored mapping.
-	 * @param array     $data     The mapping data with the run's defaults.
-	 *
-	 * @return Entity&JsonSerializable
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function updatedMapping(ImportRun $run, Entity&JsonSerializable $existing, array $data): Entity&JsonSerializable {
-		// Version check: only update if imported version is higher.
-		if ($run->force === false && $this->mappingIsCurrent(existing: $existing, data: $data) === true) {
-			return $existing;
-		}
-
-		return $this->mappingMapper->updateFromArray(
-			id: $existing->getId(),
-			data: $data
-		);
-	}//end updatedMapping()
-
-	/**
-	 * The slug an imported mapping is matched on: its slug, else its name. Logs a warning when it has neither.
-	 *
-	 * @param array<string, mixed> $data The mapping data.
-	 *
-	 * @return mixed The slug, or null when the mapping is skipped.
-	 */
-	private function importedMappingSlug(array $data): mixed {
-		$slug = $data['slug'] ?? $data['name'] ?? null;
-		if ($slug === null) {
-			$this->logger->warning(
-				message: '[ImportHandler] Mapping has no slug or name — skipping',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-		return $slug;
-	}//end importedMappingSlug()
-
-	/**
-	 * A mapping's data associated with the run's configuration, and with the version it is written
-	 * with: its own, else the configuration's, else 0.0.1.
-	 *
-	 * @param ImportRun            $run  The import.
-	 * @param array<string, mixed> $data The mapping data.
-	 *
-	 * @return array<string, mixed> The data to write.
-	 */
-	private static function mappingWithRunDefaults(ImportRun $run, array $data): array {
-		$data['configurations'] = [$run->configuration->getUuid()];
-		$data['version'] = $data['version'] ?? $run->version ?? '0.0.1';
-
-		return $data;
-	}//end mappingWithRunDefaults()
-
-	/**
-	 * The mapping this configuration imported before under the slug, null when there is none.
-	 *
-	 * @param ImportRun $run  The import: its slug-to-ID map.
-	 * @param string    $slug The mapping's slug (or name).
-	 *
-	 * @return (Entity&JsonSerializable)|null
-	 */
-	private function existingMappingFor(ImportRun $run, string $slug): (Entity&JsonSerializable)|null {
-		if (isset($run->slugsAndIdsMap[$slug]) === false) {
-			return null;
-		}
-
-		try {
-			return $this->mappingMapper->find(id: $run->slugsAndIdsMap[$slug]);
-		} catch (Exception $e) {
-			$this->logger->debug(
-				message: '[ImportHandler] Existing mapping lookup failed, will create new',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'slug' => $slug,
-					'error' => $e->getMessage(),
-				]
-			);
-			return null;
-		}
-	}//end existingMappingFor()
-
-	/**
-	 * Whether the stored mapping is at least as new as the imported one (then the import skips it).
-	 *
-	 * @param Entity&JsonSerializable $existing The stored mapping.
-	 * @param array   $data     The imported mapping data, its version settled.
-	 *
-	 * @return bool
-	 */
-	private function mappingIsCurrent(Entity&JsonSerializable $existing, array $data): bool {
-		$slug            = $data['slug'] ?? $data['name'];
-		$importedVersion = $data['version'];
-		$existingVersion = ($existing->jsonSerialize()['version'] ?? null) ?? '0.0.0';
-
-		if (version_compare($importedVersion, $existingVersion, '<=') === false) {
-			return false;
-		}
-
-		$this->logger->debug(
-			message: "[ImportHandler] Skipping mapping '{$slug}': v{$importedVersion} <= v{$existingVersion}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		return true;
-	}//end mappingIsCurrent()
-
-	/**
 	 * The generation of the rules an import writes by; raised when they change, so a stored hash does not skip it.
 	 */
-	private const IMPORT_RULES = 'seed-content-3:';
+	private const IMPORT_RULES = 'seed-content-4:';
 
 	/**
 	 * Whether an incoming schema says anything different from the stored one.
@@ -2425,9 +2284,10 @@ class ImportHandler {
 	 * Used by the app-level import fast-skip (#426): the skip fires only when the app
 	 * version is not newer AND this hash matches the last import, so a schema/register
 	 * definition change re-imports even when the app version is unchanged. The hash
-	 * covers `components` (registers, schemas, objects, mappings, …) — the parts whose
-	 * changes should re-trigger the version-gated import — and falls back to the whole
-	 * payload when `components` is absent. Key order is taken from the source config
+	 * covers `components` (registers, schemas, objects, mappings, …) and the
+	 * `x-openregister.seedData` block — the parts whose changes should re-trigger the
+	 * version-gated import, so a seed-only change reaches the seed import too — and
+	 * falls back to the whole payload when `components` is absent. Key order is taken from the source config
 	 * files (deterministic for an unchanged release), so no normalisation is needed; a
 	 * reordering at most triggers one extra import pass. The import's own rules
 	 * (IMPORT_RULES) are part of the hash: when they change, the same content
@@ -2439,6 +2299,11 @@ class ImportHandler {
 	 */
 	private function computeDefinitionHash(array $data): string {
 		$definitional = ($data['components'] ?? $data);
+		$seedData = $data['x-openregister']['seedData'] ?? null;
+		if (isset($data['components']) === true && $seedData !== null) {
+			$definitional = ['components' => $definitional, 'seedData' => $seedData];
+		}
+
 		$encoded = json_encode($definitional);
 		if ($encoded === false) {
 			$encoded = '';
@@ -2515,6 +2380,8 @@ class ImportHandler {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Full configuration import involves many entity types
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @deprecated Since this release; removed in the next major. Call importConfiguration() with a ConfigurationJsonImport instead.
 	 */
 	public function importFromJson(
 		array $data,
@@ -2524,19 +2391,40 @@ class ImportHandler {
 		?string $version = null,
 		bool $force = false,
 	): array {
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))
+			->ownedBy(owner: $owner)->forApp(appId: $appId)->atVersion(version: $version)->forced(force: $force);
+		return $this->importConfiguration(import: $import);
+	}//end importFromJson()
+
+	/**
+	 * Import configuration data from JSON structure, given as one value.
+	 *
+	 * The core import: schemas, registers, objects and the OpenConnector parts,
+	 * with version checking and entity mapping. The app ID and version are read
+	 * from the data when the import does not name them.
+	 *
+	 * @param ConfigurationJsonImport $import The data, the configuration it is tracked on (required), the owner, app, version and force flag.
+	 *
+	 * @return array The import results containing created/updated entities (see importFromJson()).
+	 *
+	 * @throws Exception If configuration entity is missing or import fails.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function importConfiguration(ConfigurationJsonImport $import): array {
 		// Ensure data is consistently an array by converting any stdClass objects.
 		$run = new ImportRun(
-			data: (new ArrayStructure())->toArrays(data: $data),
-			configuration: self::requiredConfiguration(configuration: $configuration)
+			data: (new ArrayStructure())->toArrays(data: $import->data),
+			configuration: self::requiredConfiguration(configuration: $import->configuration)
 		);
-		$run->owner = $owner;
-		// Extract appId and version from data if not provided as parameters.
-		$run->identify(appId: $appId, version: $version);
-		$run->force = $force;
+		$run->owner = $import->owner();
+		// Extract appId and version from data if not provided.
+		$run->identify(appId: $import->appId(), version: $import->version());
+		$run->force = $import->force();
 
 		// Every frame from here down holds the configuration; see TraceArguments for what that cost.
 		return (new TraceArguments())->withheldDuring(operation: fn (): array => $this->runImport(run: $run));
-	}//end importFromJson()
+	}//end importConfiguration()
 
 	/**
 	 * The configuration an import is tracked on; an import without one is refused.
@@ -3367,82 +3255,8 @@ class ImportHandler {
 			return;
 		}
 
-		$run->slugsAndIdsMap = $this->mappingMapper->getSlugToIdMap();
-		$this->logMappingImportStart(run: $run);
-		$this->importEachMapping(run: $run);
+		(new ImportedMappings(mappings: $this->mappingMapper, logger: $this->logger))->importAll(run: $run, mappings: $run->data['components']['mappings']);
 	}//end importMappingComponents()
-
-	/**
-	 * Log how many mappings the import lists, and their keys.
-	 *
-	 * @param ImportRun $run The import.
-	 *
-	 * @return void
-	 */
-	private function logMappingImportStart(ImportRun $run): void {
-		$this->logger->debug(
-			message: '[ImportHandler] Starting mapping import',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'totalMappings' => count($run->data['components']['mappings']),
-				'mappingKeys' => array_keys($run->data['components']['mappings']),
-			]
-		);
-	}//end logMappingImportStart()
-
-	/**
-	 * Import every listed mapping, named after its key when it has no name, and log the count.
-	 *
-	 * @param ImportRun $run The import.
-	 *
-	 * @return void
-	 */
-	private function importEachMapping(ImportRun $run): void {
-		foreach ($run->data['components']['mappings'] as $key => $mappingData) {
-			if (isset($mappingData['name']) === false && is_string($key) === true) {
-				$mappingData['name'] = $key;
-			}
-
-			$this->importMappingComponent(run: $run, component: new ImportComponent(key: $key, data: $mappingData));
-		}
-
-		$this->logger->debug(
-			message: '[ImportHandler] Mapping import completed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'importedCount' => count($run->result['mappings'])]
-		);
-	}//end importEachMapping()
-
-	/**
-	 * Import one mapping, logging and skipping it when it fails.
-	 *
-	 * @param ImportRun       $run       The import.
-	 * @param ImportComponent $component The mapping component.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function importMappingComponent(ImportRun $run, ImportComponent $component): void {
-		try {
-			$mapping = $this->importMapping(run: $run, data: $component->data);
-			$mappingId = null;
-			if ($mapping !== null) {
-				$run->result['mappings'][] = $mapping;
-				$mappingId = $mapping->getId();
-			}
-
-			$this->logger->debug(
-				message: '[ImportHandler] Mapping imported successfully',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'mappingSlug' => $component->data['slug'] ?? $component->key, 'mappingId' => $mappingId]
-			);
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ImportHandler] Failed to import mapping',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'mappingKey' => $component->key, 'error' => $e->getMessage()]
-			);
-		}
-	}//end importMappingComponent()
 
 	/**
 	 * Import the flows of a configuration.
