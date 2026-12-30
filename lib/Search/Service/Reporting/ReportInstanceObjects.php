@@ -67,14 +67,19 @@ final class ReportInstanceObjects {
 		$expression = (string)($section['expression'] ?? '');
 		$refused = [
 			$source->statusField !== null,
-			(string)($section['type'] ?? 'grouped') === 'series',
+			in_array(needle: (string)($section['type'] ?? 'grouped'), haystack: ['series', 'histogram'], strict: true) === true,
 			isset($section['currentValue']) === true,
-			($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR,
-			preg_match('/\\b(DATEDIFF|SUMPRODUCT|SUMEXPR)\\s*\\(/i', $expression) === 1,
+			in_array(
+				needle: ($section['metric'] ?? null),
+				haystack: [ReportMetricExpression::SUMEXPR, ReportMetricExpression::PERCENTILE],
+				strict: true
+			) === true,
+			preg_match('/\\b(DATEDIFF|SUMPRODUCT|SUMEXPR|MEDIAN|P[1-9][0-9]?)\\s*\\(/i', $expression) === 1,
 		];
 		if (in_array(needle: true, haystack: $refused, strict: true) === true) {
 			throw new InvalidArgumentException(
-				'A report section with `scope: instance` can only count: a series, a status history, `currentValue` and per-object metrics are not available.'
+				'A report section with `scope: instance` can only count: a series, a histogram, a status history, '
+				.'`currentValue`, percentiles and per-object metrics are not available.'
 			);
 		}
 	}//end assertCountable()
