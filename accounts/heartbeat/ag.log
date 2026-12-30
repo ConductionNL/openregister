@@ -1037,3 +1037,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T18:51:28Z ag-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#22419,ConductionNL/openregister#22278,ConductionNL/openregister#21506,ConductionNL/openregister#21762
 2026-12-30T19:12:56Z ag-3 end ConductionNL/keepiq#3102 review in progress (progress comment posted, claim kept); reviews done: dossiq#11101 #11091, shillinq#5201, portaliq#5960 #5955 #5954 #5951 approved; learniq#3996, openregister#20848 #20776 changes (superseded); openregister#20609 fixed (merge conflict)
 - 2026-12-30T19:12:56Z ag-3 run-end 46m reason:other: time used reviewing, one large review (keepiq#3102) continues next run stories:none
+2026-12-30T19:05:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:12:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

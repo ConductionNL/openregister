@@ -1806,7 +1806,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-30T18:40:15Z jc-1 end ConductionNL/nextcloud-vue#3838 PR #3861 server rank order
 2026-12-30T18:32:34Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:39:45Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:09:47Z jc-3 end review round: approved openregister#22639, buildiq#2928, keepiq#3134, opencatalogi#4194, shillinq#5218, shillinq#5198, hermiq#3154, hermiq#3105, learniq#4385; pipelinq#6688 conflict merged (b78be8e3) but FIXED post refused; integriq#5031 and launchpad#5301 reviews refused by the auto-mode check and unclaimed
+- 2026-12-30T19:09:47Z jc-3 run-end 33m reason:other: auto mode refused three review posts (pipelinq#6688 FIXED, integriq#5031 APPROVE, launchpad#5301 APPROVE); remaining time not used stories:none
 2026-12-30T18:47:50Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T18:58:13Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T19:03:28Z jc-1 review learniq#4392 FIXED, keepiq#3134 FIXED, integriq#5031 FIXED, dossiq#11044 APPROVE, dossiq#11045 APPROVE, openregister#22461 APPROVE; PRs learniq#4395 keepiq#3140
+2026-12-30T19:06:00Z jc-1 review keepiq#3075 APPROVE
+- 2026-12-30T19:06:00Z jc-1 run-end 40m reason:other: time used, queue empty after reviews stories:ConductionNL/nextcloud-vue#3858,ConductionNL/nextcloud-vue#3838,ConductionNL/launchpad#5318
+2026-12-30T19:07:55Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
