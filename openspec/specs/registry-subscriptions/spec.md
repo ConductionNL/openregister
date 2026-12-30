@@ -47,6 +47,7 @@ property the annotation does not list as owned.
 - **GIVEN** an active `person` object with owned properties including `address`
 - **WHEN** the connector posts an update with a new `address` and the BRP event reference
 - **THEN** the object's `address` changes, the audit entry names registry `brp` as actor, and `@self.registry.lastUpdate` holds the event reference
+- @e2e exclude covered by tests/Unit/Service/Registry/RegistryInboundUpdateApplierTest.php::testAnOwnedUpdateIsPatchedStampedAndAudited and tests/Unit/Service/Registry/RegistrySubscriptionNotifierTest.php::testAuditInboundUpdateNamesTheRegistryAsActor (phpunit)
 
 #### Scenario: an update to a local property is refused
 
