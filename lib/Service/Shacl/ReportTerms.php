@@ -74,28 +74,62 @@ final class ReportTerms {
 		$node  = $graph->newBNode([self::SH.'ValidationReport']);
 		$graph->addLiteral($node, self::SH.'conforms', $report->conforms());
 		foreach ($report->results() as $result) {
-			$entry = $graph->newBNode([self::SH.'ValidationResult']);
-			$graph->addResource($node, self::SH.'result', $entry);
-			$graph->add($entry, self::SH.'focusNode', $this->term(graph: $graph, term: $result->focusNode));
-			$graph->addResource($entry, self::SH.'resultSeverity', $result->severity);
-			$graph->addResource($entry, self::SH.'sourceConstraintComponent', $result->component);
-			$shape = ['type' => $this->kindOf(id: $result->shape), 'value' => $result->shape];
-			$graph->add($entry, self::SH.'sourceShape', $this->term(graph: $graph, term: $shape));
-			if ($result->path !== null) {
-				$graph->add($entry, self::SH.'resultPath', $this->path(graph: $graph, path: $result->path));
-			}
-
-			foreach ((new ResultMessage())->all(result: $result) as $message) {
-				$graph->add($entry, self::SH.'resultMessage', $this->term(graph: $graph, term: $message));
-			}
-
-			if ($result->value !== null) {
-				$graph->add($entry, self::SH.'value', $this->term(graph: $graph, term: $result->value));
-			}
+			$graph->addResource($node, self::SH.'result', $this->result(graph: $graph, result: $result));
 		}
 
 		return $graph;
 	}//end graph()
+
+	/**
+	 * One sh:ValidationResult node in the graph.
+	 *
+	 * @param Graph       $graph  The graph to write into.
+	 * @param ShaclResult $result The result.
+	 *
+	 * @return Resource
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
+	 */
+	private function result(Graph $graph, ShaclResult $result): Resource {
+		$entry = $graph->newBNode([self::SH.'ValidationResult']);
+		$graph->add($entry, self::SH.'focusNode', $this->term(graph: $graph, term: $result->focusNode));
+		$graph->addResource($entry, self::SH.'resultSeverity', $result->severity);
+		$graph->addResource($entry, self::SH.'sourceConstraintComponent', $result->component);
+		$shape = ['type' => $this->kindOf(id: $result->shape), 'value' => $result->shape];
+		$graph->add($entry, self::SH.'sourceShape', $this->term(graph: $graph, term: $shape));
+		foreach ($this->optionalTerms(graph: $graph, result: $result) as [$predicate, $object]) {
+			$graph->add($entry, $predicate, $object);
+		}
+
+		return $entry;
+	}//end result()
+
+	/**
+	 * The result's path, messages and value, as predicate and object pairs, for those it has.
+	 *
+	 * @param Graph       $graph  The graph to write into.
+	 * @param ShaclResult $result The result.
+	 *
+	 * @return list<array{0: string, 1: Resource|Literal}>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
+	 */
+	private function optionalTerms(Graph $graph, ShaclResult $result): array {
+		$terms = [];
+		if ($result->path !== null) {
+			$terms[] = [self::SH.'resultPath', $this->path(graph: $graph, path: $result->path)];
+		}
+
+		foreach ((new ResultMessage())->all(result: $result) as $message) {
+			$terms[] = [self::SH.'resultMessage', $this->term(graph: $graph, term: $message)];
+		}
+
+		if ($result->value !== null) {
+			$terms[] = [self::SH.'value', $this->term(graph: $graph, term: $result->value)];
+		}
+
+		return $terms;
+	}//end optionalTerms()
 
 	/**
 	 * A compiled path as a SHACL path node in the graph.
@@ -108,27 +142,41 @@ final class ReportTerms {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
 	public function path(Graph $graph, array $path): Resource {
-		$kind  = (string)array_key_first($path);
-		$inner = $path[$kind];
+		$kind = (string)array_key_first($path);
 		if ($kind === 'predicate') {
-			return $graph->resource((string)$inner);
+			return $graph->resource((string)$path[$kind]);
 		}
 
 		if (isset(self::UNARY[$kind]) === true) {
 			$node = $graph->newBNode();
-			$graph->add($node, self::SH.self::UNARY[$kind], $this->path(graph: $graph, path: $inner));
+			$graph->add($node, self::SH.self::UNARY[$kind], $this->path(graph: $graph, path: $path[$kind]));
 			return $node;
 		}
 
-		$members = array_map(fn (array $member): Resource => $this->path(graph: $graph, path: $member), $inner);
-		if ($kind === 'alternative') {
-			$node = $graph->newBNode();
-			$graph->add($node, self::SH.'alternativePath', $this->listOf(graph: $graph, members: $members));
-			return $node;
-		}
-
-		return $this->listOf(graph: $graph, members: $members);
+		return $this->listPath(graph: $graph, path: $path);
 	}//end path()
+
+	/**
+	 * A sequence path as an RDF list, or an alternative path as a node naming one.
+	 *
+	 * @param Graph                $graph The graph to write into.
+	 * @param array<string, mixed> $path  The compiled sequence or alternative path.
+	 *
+	 * @return Resource
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
+	 */
+	private function listPath(Graph $graph, array $path): Resource {
+		$kind    = (string)array_key_first($path);
+		$members = array_map(fn (array $member): Resource => $this->path(graph: $graph, path: $member), $path[$kind]);
+		if ($kind !== 'alternative') {
+			return $this->listOf(graph: $graph, members: $members);
+		}
+
+		$node = $graph->newBNode();
+		$graph->add($node, self::SH.'alternativePath', $this->listOf(graph: $graph, members: $members));
+		return $node;
+	}//end listPath()
 
 	/**
 	 * An RDF list of the members.
