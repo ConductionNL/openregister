@@ -24,15 +24,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Quality;
 
 use OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins validate() (codes, properties, messages, order) and nominated() for a
  * set of schema shapes. Compared with fixtures/unique-hint-golden.json; set
  * UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator::class)]
 class UniqueHintAnnotationGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/unique-hint-golden.json';

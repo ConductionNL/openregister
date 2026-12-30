@@ -26,6 +26,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
 use OCA\OpenRegister\Service\Form\FormBodyValidator;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixPersonValues;
+use OCA\OpenRegister\Service\Rbac\MemberOfLookup;
+use OCA\OpenRegister\Service\Rbac\PersonMatch;
+use OCA\OpenRegister\Service\Rbac\PersonValueQuery;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -45,17 +48,26 @@ final class StaticHelpersDirectTest extends TestCase {
 				'not a person',
 				['department' => 'nobody'],
 			],
-			'department',
-			'uid',
-			'ines'
+			new PersonValueQuery(property: 'department', who: new PersonMatch(field: 'uid', userId: 'ines'))
 		);
 
 		$this->assertSame(['vth', 'bouw', '7'], $values);
 	}
 
+	public function testCollectForReadsThePropertyAndMatchOfTheLookup(): void {
+		$lookup = new MemberOfLookup(spec: ['property' => 'team', 'match' => 'login'], userId: 'ines');
+
+		$values = DepartmentMatrixPersonValues::collectFor(
+			persons: [['login' => 'ines', 'team' => 'vth', 'uid' => 'piet'], ['login' => 'piet', 'team' => 'bouw']],
+			lookup: $lookup
+		);
+
+		$this->assertSame(['vth'], $values);
+	}
+
 	public function testCollectWithoutAMatchingPersonIsEmpty(): void {
-		$this->assertSame([], DepartmentMatrixPersonValues::collect([['uid' => 'piet', 'department' => 'x']], 'department', 'uid', 'ines'));
-		$this->assertSame([], DepartmentMatrixPersonValues::collect([['uid' => 'ines']], 'department', 'uid', 'ines'), 'no values held');
+		$this->assertSame([], DepartmentMatrixPersonValues::collect([['uid' => 'piet', 'department' => 'x']], new PersonValueQuery(property: 'department', who: new PersonMatch(field: 'uid', userId: 'ines'))));
+		$this->assertSame([], DepartmentMatrixPersonValues::collect([['uid' => 'ines']], new PersonValueQuery(property: 'department', who: new PersonMatch(field: 'uid', userId: 'ines'))), 'no values held');
 	}
 
 	public function testRenderShowsASettingValueAsText(): void {

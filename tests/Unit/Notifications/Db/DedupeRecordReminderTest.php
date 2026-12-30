@@ -31,10 +31,12 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use DateTime;
+use OCA\OpenRegister\Notifications\Db\DedupeSighting;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeState;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
+use OCA\OpenRegister\Notifications\Db\ReminderSighting;
 use OCP\DB\Exception as DbException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -94,7 +96,7 @@ class DedupeRecordReminderTest extends TestCase {
 		$mapper->expects($this->never())->method('update');
 		$mapper->expects($this->once())->method('insert')->willReturnArgument(0);
 
-		$row = $mapper->recordReminder($this->key(), new ReminderProgress(fingerprint: 'fp-1', sent: 1), $now, true);
+		$row = $mapper->recordReminder($this->key(), $this->sighting(new ReminderProgress(fingerprint: 'fp-1', sent: 1), $now, true));
 
 		$this->assertSame(12, $row->getSchemaId());
 		$this->assertSame('termijn-herinnering', $row->getRuleKey());
@@ -120,7 +122,7 @@ class DedupeRecordReminderTest extends TestCase {
 		$mapper->expects($this->never())->method('insert');
 		$mapper->expects($this->once())->method('update')->with($this->identicalTo($stored))->willReturnArgument(0);
 
-		$row = $mapper->recordReminder($this->key(), new ReminderProgress(fingerprint: 'fp-2', sent: 3, stopped: 'closed'), $now, false);
+		$row = $mapper->recordReminder($this->key(), $this->sighting(new ReminderProgress(fingerprint: 'fp-2', sent: 3, stopped: 'closed'), $now, false));
 
 		$this->assertSame($stored, $row);
 		$this->assertSame('fp-2', $row->getFingerprint());
@@ -141,7 +143,7 @@ class DedupeRecordReminderTest extends TestCase {
 		$mapper->method('findByKey')->willReturn($this->stored(new DateTime('2026-12-01 09:00:00')));
 		$mapper->method('update')->willReturnArgument(0);
 
-		$row = $mapper->recordReminder($this->key(), new ReminderProgress(fingerprint: 'fp-2', sent: 2), $now, true);
+		$row = $mapper->recordReminder($this->key(), $this->sighting(new ReminderProgress(fingerprint: 'fp-2', sent: 2), $now, true));
 
 		$this->assertSame($now, $row->getDispatchedAt());
 	}//end testALaterDispatchStampsTheMoment()
@@ -157,7 +159,7 @@ class DedupeRecordReminderTest extends TestCase {
 		$mapper->method('findByKey')->willReturnOnConsecutiveCalls(null, $winner);
 		$mapper->method('insert')->willThrowException($this->dbException(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION));
 
-		$row = $mapper->recordReminder($this->key(), new ReminderProgress(fingerprint: 'fp-1'), new DateTime(), true);
+		$row = $mapper->recordReminder($this->key(), $this->sighting(new ReminderProgress(fingerprint: 'fp-1'), new DateTime(), true));
 
 		$this->assertSame($winner, $row);
 	}//end testALostInsertRaceReadsTheWinner()
@@ -174,7 +176,7 @@ class DedupeRecordReminderTest extends TestCase {
 		$mapper->method('insert')->willThrowException($failure);
 
 		$this->expectExceptionObject($failure);
-		$mapper->recordReminder($this->key(), new ReminderProgress(fingerprint: 'fp-1'), new DateTime(), true);
+		$mapper->recordReminder($this->key(), $this->sighting(new ReminderProgress(fingerprint: 'fp-1'), new DateTime(), true));
 	}//end testAnotherInsertFailureIsThrown()
 
 	/**
@@ -203,4 +205,17 @@ class DedupeRecordReminderTest extends TestCase {
 			}
 		};
 	}//end dbException()
+
+	/**
+	 * The reminder sighting of one sweep: the progress, and its fingerprint seen at the moment.
+	 *
+	 * @param ReminderProgress $progress   The progress to store.
+	 * @param DateTime         $now        The evaluation moment.
+	 * @param bool             $dispatched Whether the sweep sent a reminder.
+	 *
+	 * @return ReminderSighting
+	 */
+	private function sighting(ReminderProgress $progress, DateTime $now, bool $dispatched): ReminderSighting {
+		return new ReminderSighting(progress: $progress, seen: new DedupeSighting(fingerprint: $progress->fingerprint, now: $now, dispatched: $dispatched));
+	}//end sighting()
 }//end class

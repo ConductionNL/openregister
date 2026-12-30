@@ -405,7 +405,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 * @throws FlowLifecycleRefused When the shipped graph cannot be published (a dead end).
 	 * @throws Throwable            When a transaction could not be committed.
 	 *
-	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
 	#[\Override]
 	public function publishShippedUpdate(Flow $flow): ?FlowVersion {
@@ -596,10 +596,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	private function pinPublishable(Flow $flow, array $graph): string {
 		$flowId = (string)$flow->getUuid();
-		$this->guard->refusePublishUnlessDraft(flowId: $flowId, state: $flow->getLifecycleStatus());
-		$this->guard->refusePublishOnDeadEnd(flowId: $flowId, graph: $graph);
-		$this->guard->refusePublishOnBlockingFindings(flowId: $flowId, graph: $graph);
-		$this->fields?->refuseUnknownChangedFields(flowId: $flowId, graph: $graph);
+		$this->refuseUnlessPublishable(flow: $flow, graph: $graph);
 
 		$hash = $this->pin->pin(flow: $graph, flowId: $flowId);
 		if ($hash === null) {
@@ -614,6 +611,24 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		return $hash;
 
 	}//end pinPublishable()
+
+	/**
+	 * Refuse a publish of a head that is not a draft, has a dead end, has blocking findings or changes an unknown field.
+	 *
+	 * @param Flow                 $flow  The flow.
+	 * @param array<string, mixed> $graph The graph to publish.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowLifecycleRefused When the head may not be published.
+	 */
+	private function refuseUnlessPublishable(Flow $flow, array $graph): void {
+		$flowId = (string)$flow->getUuid();
+		$this->guard->refusePublishUnlessDraft(flowId: $flowId, state: $flow->getLifecycleStatus());
+		$this->guard->refusePublishOnDeadEnd(flowId: $flowId, graph: $graph);
+		$this->guard->refusePublishOnBlockingFindings(flowId: $flowId, graph: $graph);
+		$this->fields?->refuseUnknownChangedFields(flowId: $flowId, graph: $graph);
+	}//end refuseUnlessPublishable()
 
 	/**
 	 * Deprecate the flow's published version, if it has one.

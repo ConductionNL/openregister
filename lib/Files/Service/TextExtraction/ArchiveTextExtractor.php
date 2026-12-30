@@ -174,7 +174,7 @@ class ArchiveTextExtractor {
 				return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
 			}
 
-			return $this->extractPath(path: $path, archiveType: $mimeType);
+			return $this->extractPath(archive: new ArchiveOnDisk(path: $path, archiveType: $mimeType));
 		} finally {
 			// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
 			unlink($path);
@@ -205,19 +205,18 @@ class ArchiveTextExtractor {
 	/**
 	 * The text of each member of a zip archive on disk.
 	 *
-	 * @param string             $path        The archive path.
-	 * @param string             $archiveType The archive MIME type.
-	 * @param ArchiveBounds|null $bounds      The bounds; the file settings when null.
+	 * @param ArchiveOnDisk      $archive The archive path and its MIME type.
+	 * @param ArchiveBounds|null $bounds  The bounds; the file settings when null.
 	 *
 	 * @return ArchiveExtraction The member texts and what could not be read.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
-	public function extractPath(string $path, string $archiveType='application/zip', ?ArchiveBounds $bounds=null): ArchiveExtraction {
-		$extraction = new ArchiveExtraction(archiveType: $archiveType);
-		$listing    = $this->enumerator->enumeratePath(path: $path, bounds: $bounds);
-		$zip        = self::openZip(path: $path);
+	public function extractPath(ArchiveOnDisk $archive, ?ArchiveBounds $bounds=null): ArchiveExtraction {
+		$extraction = new ArchiveExtraction(archiveType: $archive->archiveType);
+		$listing    = $this->enumerator->enumeratePath(path: $archive->path, bounds: $bounds);
+		$zip        = self::openZip(path: $archive->path);
 		if ($zip === null) {
 			$extraction->addUnread(path: '', reason: 'unreadable');
 			return $extraction;

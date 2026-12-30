@@ -83,7 +83,7 @@ class DeclaredFlowPublisher {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
 	public function publishShippedUpdate(Flow $flow): void {
 		if ($this->container === null) {
@@ -107,7 +107,7 @@ class DeclaredFlowPublisher {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
 	private function logPublishedUpdate(Flow $flow, ?FlowVersion $version): void {
 		if ($version !== null) {

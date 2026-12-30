@@ -185,9 +185,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 			return false;
 		}
 
-		$this->rotateLocked(target: $target, current: $set);
-
-		return true;
+		return $this->rotateLocked(target: $target, current: $set) !== $set;
 	}//end sweepCredential()
 
 	/**

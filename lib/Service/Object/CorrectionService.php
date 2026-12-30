@@ -138,22 +138,47 @@ class CorrectionService implements CorrectionServiceInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyCorrection(IUser $user, Correction $correction): array {
-		$target    = $correction->target;
-		$existing  = $this->storedRecord(target: $target);
+		$existing  = $this->storedRecord(target: $correction->target);
 		$before    = $existing->getObject();
-		$merged    = array_merge($before, $correction->values);
-		$corrected = $this->objectService->saveObject(
-			object: $merged,
+		$corrected = $this->saveMerged(existing: $existing, correction: $correction, before: $before);
+		$context   = $this->auditContext(user: $user, correction: $correction, before: $before);
+
+		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
+	}//end applyCorrection()
+
+	/**
+	 * Save the stored record with the corrected values laid over it.
+	 *
+	 * @param ObjectEntity         $existing   The stored record.
+	 * @param Correction           $correction The record, the reason and the values.
+	 * @param array<string, mixed> $before     The stored record's data.
+	 *
+	 * @return ObjectEntity The corrected record.
+	 */
+	private function saveMerged(ObjectEntity $existing, Correction $correction, array $before): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: array_merge($before, $correction->values),
 			options: new ObjectSaveOptions(
-				target: $target->findTarget(),
+				target: $correction->target->findTarget(),
 				uuid: $existing->getUuid()
 			)
 		);
+	}//end saveMerged()
 
-		$fields  = $correction->fieldChanges(before: $before);
-		$context = ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
-		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
-	}//end applyCorrection()
+	/**
+	 * The audit context of a correction: its reason, the right used, the actor and the changed fields.
+	 *
+	 * @param IUser                $user       The correcting user.
+	 * @param Correction           $correction The record, the reason and the values.
+	 * @param array<string, mixed> $before     The stored record's data.
+	 *
+	 * @return array<string, mixed> The audit context.
+	 */
+	private function auditContext(IUser $user, Correction $correction, array $before): array {
+		$fields = $correction->fieldChanges(before: $before);
+
+		return ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
+	}//end auditContext()
 
 	/**
 	 * The record as stored, read without RBAC: the right was checked on the caller.

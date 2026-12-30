@@ -31,8 +31,6 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\BackgroundJob\WebPushDispatchJob;
-use OCP\BackgroundJob\IJobList;
-use OCP\IUserManager;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
@@ -53,15 +51,13 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 *
 	 * @param INotificationManager $notificationManager Nextcloud notification API.
 	 * @param LoggerInterface $logger Logger for dispatch diagnostics.
-	 * @param IUserManager|null $userManager User resolver for the web-push ride-along.
-	 * @param IJobList|null $jobList Job list used to enqueue the web-push dispatch job.
+	 * @param NcWebPushQueue $webPush The job list and user check for the web-push ride-along.
 	 * @param NotificationChannelPolicy|null $channelPolicy The subsystem's per-channel kill switches; null means enabled.
 	 */
 	public function __construct(
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
-		private readonly ?IUserManager $userManager = null,
-		private readonly ?IJobList $jobList = null,
+		private readonly NcWebPushQueue $webPush = new NcWebPushQueue(),
 		private readonly ?NotificationChannelPolicy $channelPolicy = null,
 	) {
 
@@ -279,7 +275,7 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 * @return void
 	 */
 	private function enqueueFor(array $recipients, array $push): void {
-		if ($this->jobList === null) {
+		if ($this->webPush->jobList === null) {
 			$this->logger->debug('[NcNotificationSender] web-push declared but IJobList unavailable.');
 			return;
 		}
@@ -292,7 +288,7 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 
 		foreach ($recipients as $uid) {
 			if ($this->enqueueable(uid: $uid) === true) {
-				$this->jobList->add(WebPushDispatchJob::class, ['uid' => $uid] + $payload);
+				$this->webPush->jobList->add(WebPushDispatchJob::class, ['uid' => $uid] + $payload);
 			}
 		}
 	}//end enqueueFor()
@@ -341,12 +337,12 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 * @return bool True when the uid may be enqueued.
 	 */
 	private function recipientExists(string $uid): bool {
-		if ($this->userManager === null) {
+		if ($this->webPush->userManager === null) {
 			return true;
 		}
 
 		try {
-			return $this->userManager->userExists($uid);
+			return $this->webPush->userManager->userExists($uid);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				sprintf('[NcNotificationSender] userExists check failed for "%s": %s', $uid, $e->getMessage())

@@ -23,6 +23,8 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -58,12 +60,10 @@ class AddressAllowlistFixtureController extends Controller {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Middleware\AddressAllowlistMiddleware
- * @covers \OCA\OpenRegister\Middleware\AddressNotAllowedException
- * @uses   \OCA\OpenRegister\Middleware\InboundCall
- * @uses   \OCA\OpenRegister\Middleware\DispatchedMethod
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\AddressNotAllowedException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
 class AddressAllowlistMiddlewareTest extends TestCase {
 
 	/**

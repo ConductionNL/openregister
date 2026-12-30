@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWrite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateSave;
 use OCA\OpenRegister\Service\Lifecycle\TransitionAttempt;
@@ -133,7 +134,7 @@ class NamedConditionCallSitesTest extends TestCase {
 	}
 
 	private function states(): StateConditionEvaluator {
-		return new StateConditionEvaluator(new StateFieldRuleResolver($this->session, $this->groups, $this->dialect), $this->dialect);
+		return new StateConditionEvaluator(new StateFieldRuleResolver(new StateFieldAudience($this->session, $this->groups), $this->dialect), $this->dialect);
 	}
 
 	public function testAStateEntryConditionResolvesTheSchemasLibrary(): void {
@@ -172,7 +173,7 @@ class NamedConditionCallSitesTest extends TestCase {
 	}
 
 	public function testAFieldRuleWhenResolvesTheSchemasLibrary(): void {
-		$resolver = new StateFieldRuleResolver($this->session, $this->groups, $this->dialect);
+		$resolver = new StateFieldRuleResolver(new StateFieldAudience($this->session, $this->groups), $this->dialect);
 		$schema = $this->schema(['$condition' => 'groot']);
 
 		$this->assertSame(['motivering'], $resolver->resolve($schema, ['status' => 'open', 'bedrag' => 900])->getRequired());
@@ -180,7 +181,7 @@ class NamedConditionCallSitesTest extends TestCase {
 	}
 
 	public function testAFieldRuleNamingAnUndeclaredConditionKeepsTheRestrictionOn(): void {
-		$resolver = new StateFieldRuleResolver($this->session, $this->groups, $this->dialect);
+		$resolver = new StateFieldRuleResolver(new StateFieldAudience($this->session, $this->groups), $this->dialect);
 
 		// A missing name answering false would lift the requirement; refused, it keeps it.
 		$this->assertSame(['motivering'], $resolver->resolve($this->schema(['$condition' => 'missing']), ['status' => 'open'])->getRequired());

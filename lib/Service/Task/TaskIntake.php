@@ -30,6 +30,14 @@ namespace OCA\OpenRegister\Service\Task;
  */
 final class TaskIntake {
 	/**
+	 * Validates and applies an edit of a task's own fields. It holds no state,
+	 * so the bundle builds it itself.
+	 *
+	 * @var TaskEdit
+	 */
+	public readonly TaskEdit $editor;
+
+	/**
 	 * Bundle the intake collaborators.
 	 *
 	 * @param TaskBuilder $builder Validates and builds a new task from
@@ -42,14 +50,12 @@ final class TaskIntake {
 	 *                                         and schema when the caller did
 	 *                                         not; absent, tasks are written
 	 *                                         as given.
-	 * @param TaskEdit|null $editor Validates and applies an edit of a task's
-	 *                              own fields; absent, a plain one.
 	 */
 	public function __construct(
 		public readonly TaskBuilder $builder,
 		public readonly ?TaskFormReader $forms = null,
 		public readonly ?TaskSubjectLocator $locator = null,
-		public readonly ?TaskEdit $editor = null,
 	) {
+		$this->editor = new TaskEdit();
 	}//end __construct()
 }//end class

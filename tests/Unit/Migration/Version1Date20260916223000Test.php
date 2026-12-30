@@ -40,6 +40,22 @@ class Version1Date20260916223000Test extends TestCase {
 			array_column($calls, 0)
 		);
 		$this->assertSame(['notnull' => true, 'length' => 16, 'default' => 'active'], $calls[8][2]);
+		$this->assertSame(
+			[
+				['id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				['uuid', Types::STRING, ['notnull' => false, 'length' => 36]],
+				['code', Types::STRING, ['notnull' => true, 'length' => 128]],
+				['name', Types::STRING, ['notnull' => false, 'length' => 255]],
+				['description', Types::TEXT, ['notnull' => false]],
+				['activity', Types::STRING, ['notnull' => false, 'length' => 128]],
+				['activity_uuid', Types::STRING, ['notnull' => false, 'length' => 36]],
+				['organisation_id', Types::STRING, ['notnull' => false, 'length' => 64]],
+				['status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'active']],
+				['created', Types::DATETIME, ['notnull' => false]],
+				['updated', Types::DATETIME, ['notnull' => false]],
+			],
+			array_slice($calls, 0, 11)
+		);
 	}
 
 	public function testTheAuditTrailsGetThePurposeColumnAndIndex(): void {

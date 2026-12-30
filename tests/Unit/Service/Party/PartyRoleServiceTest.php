@@ -333,7 +333,7 @@ class PartyRoleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
+	 * @spec openspec/specs/example-sets/spec.md
 	 */
 	public function testTheTrustedImportFindsAPartyTheCallerCouldNotRead(): void {
 		$this->schemaAccepts(kinds: [['key' => 'person', 'label' => 'Persoon']]);

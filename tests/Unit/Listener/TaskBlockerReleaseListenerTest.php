@@ -26,6 +26,8 @@ use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Listener\TaskBlockerReleaseListener;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -33,13 +35,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 
 /**
  * The release is post-event work on the committed terminal event.
- *
- * @covers \OCA\OpenRegister\Listener\TaskBlockerReleaseListener
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Event\TaskTerminalEvent
- * @uses \OCA\OpenRegister\Event\AbstractTaskEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry
  */
+#[CoversClass(\OCA\OpenRegister\Listener\TaskBlockerReleaseListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry::class)]
 class TaskBlockerReleaseListenerTest extends TestCase {
 
 	/**

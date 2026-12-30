@@ -79,38 +79,37 @@ final class DirectServiceAliases {
 	}//end bind()
 
 	/**
-	 * Register one alias: on the bound container, else on the context.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 * @param string               $alias   The alias (an interface or an old class name).
-	 * @param string               $target  The service it resolves to.
-	 *
-	 * @return void
-	 */
-	public function alias(IRegistrationContext $context, string $alias, string $target): void {
-		if (self::$container !== null) {
-			self::$container->registerService(
-				$alias,
-				static fn (ContainerInterface $container): mixed => $container->get($target),
-				true
-			);
-			return;
-		}
-
-		$context->registerServiceAlias($alias, $target);
-	}//end alias()
-
-	/**
-	 * Register every alias of a contract => service map, in map order.
+	 * Register every alias of a contract => service map, in map order: on the bound container, else on the context.
 	 *
 	 * @param IRegistrationContext  $context  The registration context.
-	 * @param array<string, string> $bindings Alias => the service it resolves to.
+	 * @param array<string, string> $bindings Alias (an interface or an old class name) => the service it resolves to.
 	 *
 	 * @return void
 	 */
 	public function aliasAll(IRegistrationContext $context, array $bindings): void {
 		foreach ($bindings as $alias => $target) {
-			$this->alias(context: $context, alias: $alias, target: $target);
+			if (self::$container !== null) {
+				$this->registerShared(alias: $alias, target: $target);
+				continue;
+			}
+
+			$context->registerServiceAlias($alias, $target);
 		}
 	}//end aliasAll()
+
+	/**
+	 * Register one alias on the bound container as a shared service that answers its target.
+	 *
+	 * @param string $alias  The alias (an interface or an old class name).
+	 * @param string $target The service it resolves to.
+	 *
+	 * @return void
+	 */
+	private function registerShared(string $alias, string $target): void {
+		self::$container?->registerService(
+			$alias,
+			static fn (ContainerInterface $container): mixed => $container->get($target),
+			true
+		);
+	}//end registerShared()
 }//end class

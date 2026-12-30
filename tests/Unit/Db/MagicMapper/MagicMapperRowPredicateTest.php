@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Db\Register;
@@ -54,7 +55,7 @@ class MagicMapperRowPredicateTest extends TestCase {
 			->method('buildRbacConditionsSql')
 			->with($this->callback(fn (RbacAccessCall $call): bool => $call->schema === $schema && $call->action === 'read' && $call->tableName === $tableName && $call->columnPrefix === ''))
 			->willReturn($result);
-		(new ReflectionProperty(MagicMapper::class, 'rbacHandler'))->setValue($mapper, $rbac);
+		MagicMapperFields::set('rbacHandler', $mapper, $rbac);
 
 		return $mapper;
 	}

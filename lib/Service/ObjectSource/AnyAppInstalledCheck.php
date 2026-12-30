@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-5.2
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ trait AnyAppInstalledCheck {
 	 * @return bool True when any enabling app is installed; false when none is
 	 *              or the app manager throws.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public function isEnabled(): bool {
 		try {

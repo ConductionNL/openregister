@@ -56,8 +56,41 @@ use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Create the openregister_anonymisation_log table.
+ *
+ * @spec openspec/specs/office-document-sanitization/spec.md
  */
 class Version1Date20260611000000 extends SimpleMigrationStep {
+
+	/**
+	 * The log table's columns, in order: name => [type, options].
+	 */
+	private const COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'file_id'      => [Types::BIGINT, ['notnull' => true]],
+		'object_uuid'  => [Types::STRING, ['notnull' => false, 'length' => 36, 'default' => null]],
+		'register_id'  => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'schema_id'    => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+		'mime_type'    => [Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']],
+		'engine'       => [Types::STRING, ['notnull' => true, 'length' => 64, 'default' => '']],
+		'status'       => [Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'success']],
+		'reason'       => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
+		'sanitization' => [Types::TEXT, ['notnull' => false, 'default' => null]],
+		'replacements' => [Types::INTEGER, ['notnull' => true, 'default' => 0]],
+		'duration_ms'  => [Types::INTEGER, ['notnull' => false, 'default' => null]],
+		'created'      => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The log table's indexes, in order: name => [columns, unique].
+	 */
+	private const INDEXES = [
+		'idx_anonlog_file'     => [['file_id'], false],
+		'idx_anonlog_object'   => [['object_uuid'], false],
+		'idx_anonlog_register' => [['register_id'], false],
+		'idx_anonlog_schema'   => [['schema_id'], false],
+		'idx_anonlog_created'  => [['created'], false],
+	];
+
 	/**
 	 * Change the database schema.
 	 *
@@ -66,6 +99,8 @@ class Version1Date20260611000000 extends SimpleMigrationStep {
 	 * @param array<array-key, mixed> $options Migration options
 	 *
 	 * @return ISchemaWrapper|null
+	 *
+	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -79,28 +114,7 @@ class Version1Date20260611000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_anonymisation_log');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('file_id', Types::BIGINT, ['notnull' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 36, 'default' => null]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('schema_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]);
-		$table->addColumn('mime_type', Types::STRING, ['notnull' => true, 'length' => 191, 'default' => '']);
-		$table->addColumn('engine', Types::STRING, ['notnull' => true, 'length' => 64, 'default' => '']);
-		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'success']);
-		$table->addColumn('reason', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]);
-		$table->addColumn('sanitization', Types::TEXT, ['notnull' => false, 'default' => null]);
-		$table->addColumn('replacements', Types::INTEGER, ['notnull' => true, 'default' => 0]);
-		$table->addColumn('duration_ms', Types::INTEGER, ['notnull' => false, 'default' => null]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['file_id'], 'idx_anonlog_file');
-		$table->addIndex(['object_uuid'], 'idx_anonlog_object');
-		$table->addIndex(['register_id'], 'idx_anonlog_register');
-		$table->addIndex(['schema_id'], 'idx_anonlog_schema');
-		$table->addIndex(['created'], 'idx_anonlog_created');
+		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_anonymisation_log');
 
 		$output->info('Created openregister_anonymisation_log table');
 

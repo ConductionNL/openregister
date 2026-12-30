@@ -24,17 +24,17 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Search\Service\ActivityWindow;
 use OCA\OpenRegister\Search\Service\DashboardAuditReads;
 use OCA\OpenRegister\Search\Service\DashboardScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\ActivityWindow
- * @covers \OCA\OpenRegister\Search\Service\DashboardAuditReads
- * @covers \OCA\OpenRegister\Search\Service\DashboardPeriod
- * @covers \OCA\OpenRegister\Search\Service\DashboardScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ActivityWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardAuditReads::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardPeriod::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
 class DashboardAuditReadsTest extends TestCase {
 	private AuditTrailMapperInterface&MockObject $mapper;
 

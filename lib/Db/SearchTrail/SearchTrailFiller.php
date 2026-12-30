@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Db\SearchTrail;
 
 use OCA\OpenRegister\Db\SearchTrail;
 use OCP\IRequest;
+use OCA\OpenRegister\Service\AuditSessionDigest;
 use OCP\IUserSession;
 
 /**
@@ -37,11 +38,13 @@ class SearchTrailFiller
 	 * Constructor
 	 *
 	 * @param IRequest     $request     Request object for getting request data
-	 * @param IUserSession $userSession User session for getting user information
+	 * @param IUserSession       $userSession   User session for getting user information
+	 * @param AuditSessionDigest $sessionDigest Turns the session id into the keyed hash the trail stores
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly IUserSession $userSession,
+		private readonly AuditSessionDigest $sessionDigest,
 	) {
 	}//end __construct()
 
@@ -192,6 +195,11 @@ class SearchTrailFiller
 			$sessionId = session_id();
 		}
 
-		$searchTrail->setSession($sessionId);
+		if ($sessionId === false) {
+			$sessionId = '';
+		}
+
+		// The trail keeps a keyed hash, never the id: a reader of the table cannot take over a live session.
+		$searchTrail->setSession($this->sessionDigest->of(sessionId: $sessionId));
 	}//end userInformation()
 }//end class

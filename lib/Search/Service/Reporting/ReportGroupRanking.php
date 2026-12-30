@@ -113,6 +113,10 @@ final class ReportGroupRanking {
 	 */
 	private static function choiceProblem(array $section): ?string {
 		foreach (['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS] as $option => $allowed) {
+			if ($option === 'orderBy' && is_array($section['orderBy'] ?? null) === true) {
+				continue;
+			}
+
 			if (isset($section[$option]) === true && in_array(needle: $section[$option], haystack: $allowed, strict: true) === false) {
 				return sprintf('`%s` MUST be one of: %s', $option, implode(', ', $allowed));
 			}
