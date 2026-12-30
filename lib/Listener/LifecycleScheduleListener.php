@@ -167,13 +167,25 @@ class LifecycleScheduleListener implements IEventListener {
 			return null;
 		}
 
+		return $this->writeFrom(object: $object, declaration: $declaration);
+	}//end writeOf()
+
+	/**
+	 * The write to reconcile, from the object and its schema's lifecycle declaration.
+	 *
+	 * @param ObjectEntity                                                                              $object      The object after the write.
+	 * @param array{annotation: array<string, mixed>|null, properties: array<string, mixed>, readAt: int} $declaration The schema's declaration.
+	 *
+	 * @return LifecycleScheduleWrite The write.
+	 */
+	private function writeFrom(ObjectEntity $object, array $declaration): LifecycleScheduleWrite {
 		return new LifecycleScheduleWrite(
 			object: $object,
-			annotation: $declaration['annotation'],
+			annotation: (array)$declaration['annotation'],
 			properties: $declaration['properties'],
 			now: new DateTimeImmutable()
 		);
-	}//end writeOf()
+	}//end writeFrom()
 
 	/**
 	 * The schema's lifecycle declaration, read once per minute.
