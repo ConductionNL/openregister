@@ -3018,13 +3018,27 @@ pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present
 - 2026-12-30T05:06:51Z dd-3 end ConductionNL/openregister#17011 third slice #22092 (AggregationRunnerInterface to Core contracts)
 - 2026-12-30T05:06:51Z dd-3 run-end 39m reason:other: three slices of #17011 up, about 5 minutes left stories:ConductionNL/openregister#17011
 2026-12-30T05:03:24Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:40:31Z dd-8 end ConductionNL/openregister#17037 reviewed #20152 and #22098 (approved); coverage slices #22101 #22104 #22105 #22107 #22108
+- 2026-12-30T05:40:31Z dd-8 run-end 39m reason:other: time used after review queue emptied and five coverage slices stories:ConductionNL/openregister#17037,ConductionNL/openregister#19862
 2026-12-30T05:15:30Z dd-4 end ConductionNL/openregister#17037 eight coverage slices: PRs #22078 #22080 #22088 #22090 #22091 #22093 #22094 #22096; openregister#22066 APPROVE
 - 2026-12-30T05:15:30Z dd-4 run-end 41m reason:other: one review, eight coverage slices, review queue otherwise held by siblings stories:ConductionNL/openregister#17037,ConductionNL/openregister#22066
 2026-12-30T05:16:16Z dd-1 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:43:58Z dd-1 end ConductionNL/openregister#21505 PR #22109 into feature/refactoring (UsesClass metadata, Ollama usage TypeError); listed tests green; ResponseGenerationGoldenTest 5 failures next; claim kept
+- 2026-12-30T05:43:58Z dd-1 run-end 43m reason:other: 45-minute window used, story continued with claim kept stories:ConductionNL/openregister#21505
 - 2026-12-30T05:20:14Z dd-6 end ConductionNL/openregister#17024 archive PR ready as #22099 (main merged in, draft #18627 replaced); also FIXED promotion #21767 (modularity baseline after the SchemaListing move, 4ac029b8) and approved #22071 after its change request
 - 2026-12-30T05:20:14Z dd-6 run-end 32m reason:other: run time used stories:ConductionNL/openregister#17024,ConductionNL/openregister#21767,ConductionNL/openregister#22071
 - 2026-12-30T05:21:13Z dd-2 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T05:59:22Z dd-2 end ConductionNL/openregister#17011 three modularity slices up: #22113 TablesSchemaReconcilerInterface (Core), #22115 DescriptorConfigIdsInterface (Configuration), #22118 ExtendingFormDeclarationInterface (Core); slice locks released; reviewed #22110 (APPROVE)
+- 2026-12-30T05:59:22Z dd-2 run-end 40m reason:other: run time used stories:ConductionNL/openregister#17011
 2026-12-30T05:28:06Z dd-3 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T05:34:43Z dd-7 end ConductionNL/openregister#22084 approved; #20311 FIXED (merged main, JsonLdAcceptNegotiator dropped for RdfFormatNegotiator); main red FlowTriggerOriginTest fixed in #22103; #17024 archive merge already done by dd-6 (#22099)
 - 2026-12-30T05:34:43Z dd-7 run-end 40m reason:other: review queue held by siblings, run time used stories:ConductionNL/openregister#22084,ConductionNL/openregister#20311,ConductionNL/openregister#22103,ConductionNL/openregister#17024
 2026-12-30T05:35:12Z dd-4 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:56:12Z dd-3 end ConductionNL/openregister#21505 full unit suite run locally on feature/refactoring; PR #22116 fixes the Files and Search registrar counts; about 20 new failures listed on the story
+- 2026-12-30T05:56:12Z dd-3 run-end 43m reason:other: 45-minute run used, story continued with claim kept stories:ConductionNL/openregister#21505
+2026-12-30T05:42:17Z dd-5 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T05:55:50Z dd-4 end ConductionNL/openregister#21505 golden failures were local (LLPhant patches skipped as root); unit ratchet on the promotion: branch feature/21505/unit-ratchet db191152 fixes size, complexity +186 to +157; claim kept
+- 2026-12-30T05:55:50Z dd-4 run-end 46m reason:other: 45-minute window used, story continued with claim kept stories:ConductionNL/openregister#21505
+2026-12-30T05:49:07Z dd-6 start pat-check dd as=DannyDeployConduction pat=present verdict=NO-GRAPHQL
+2026-12-30T05:56:16Z dd-7 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T06:03:09Z dd-8 start pat-check dd as=DannyDeployConduction expected=DannyDeployConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
