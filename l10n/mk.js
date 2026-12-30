@@ -22,7 +22,6 @@ OC.L10N.register(
     "0 = unlimited (not applicable for applications)" : "0 = неограничено (не се однесува на апликации)",
     "3" : "3",
     "30" : "30",
-    "No longer kept" : "Повеќе не се чува",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "⚠️ ПРЕДУПРЕДУВАЊЕ ЗА ТРАЈНО БРИШЕЊЕ ⚠️\n\nСте на пат да ТРАЈНО избришете СИТЕ објекти за шемата \"{schema}\":\n\n• Активни објекти: {active}\n• Меко избришани објекти: {deleted}\n• Вкупно: {total}\n\nОвие објекти ќе бидат целосно отстранети од базата на податоци и НЕ МОЖАТ да бидат обновени.\n\nДали сте апсолутно сигурни?",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "⚠️ ПРЕДУПРЕДУВАЊЕ ЗА ТРАЈНО БРИШЕЊЕ ⚠️\n\nСте на пат да ТРАЈНО избришете {count} меко избришани објекти за шемата \"{schema}\".\n\nОвие објекти ќе бидат целосно отстранети од базата на податоци и НЕ МОЖАТ да бидат обновени.\n\nДали сте апсолутно сигурни?",
     "_%n attachment not written_::_%n attachments not written_" : ["%n прилог не е запишан","%n прилози не се запишани"],

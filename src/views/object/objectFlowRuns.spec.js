@@ -5,7 +5,7 @@
  * @copyright 2026 Conduction B.V.
  */
 
-import { describeFlowRuns, flowRunsOf, objectAddress } from './objectFlowRuns.js'
+import { flowRunsOf } from './objectFlowRuns.js'
 
 describe('flowRunsOf', () => {
 	it('groups rows by run, newest run first, nodes in step order', () => {
@@ -101,54 +101,5 @@ describe('flowRunsOf', () => {
 	it('answers no runs for no rows or rows outside any run', () => {
 		expect(flowRunsOf(undefined)).toEqual([])
 		expect(flowRunsOf([{ flowRun: '' }, { action: 'update' }])).toEqual([])
-	})
-})
-
-describe('describeFlowRuns', () => {
-	const listed = [
-		{ run: 'run-kept', nodes: ['create'], lastAt: '2026-11-02T10:00:00Z', changes: 1 },
-		{ run: 'run-twin', nodes: ['update'], lastAt: '2026-11-01T10:00:00Z', changes: 1 },
-		{ run: 'run-pruned', nodes: ['enrich'], lastAt: '2026-10-01T10:00:00Z', changes: 2 },
-	]
-	const runs = {
-		'run-kept': { uuid: 'run-kept', flowId: '7', status: 'completed' },
-		'run-twin': { uuid: 'run-twin', flowId: '7', status: 'failed' },
-	}
-
-	it('adds the flow name and run status, reading each flow once', async () => {
-		const flow = jest.fn(async () => ({ id: '7', name: 'Jira sync' }))
-		const described = await describeFlowRuns(listed, {
-			run: async (uuid) => runs[uuid] || null,
-			flow,
-		})
-
-		expect(described.map(({ run, kept, status, flowName }) => ({ run, kept, status, flowName }))).toEqual([
-			{ run: 'run-kept', kept: true, status: 'completed', flowName: 'Jira sync' },
-			{ run: 'run-twin', kept: true, status: 'failed', flowName: 'Jira sync' },
-			{ run: 'run-pruned', kept: false, status: '', flowName: '' },
-		])
-		expect(flow).toHaveBeenCalledTimes(1)
-	})
-
-	it('keeps a pruned run with its nodes and time', async () => {
-		const [pruned] = await describeFlowRuns([listed[2]], {
-			run: async () => null,
-			flow: async () => null,
-		})
-
-		expect(pruned).toEqual(expect.objectContaining({
-			run: 'run-pruned',
-			nodes: ['enrich'],
-			lastAt: '2026-10-01T10:00:00Z',
-			kept: false,
-		}))
-	})
-})
-
-describe('objectAddress', () => {
-	it('reads the section context, falling back on the object\'s @self', () => {
-		expect(objectAddress({ objectId: 'o', register: 'r', schema: 's' })).toEqual({ objectId: 'o', register: 'r', schema: 's' })
-		expect(objectAddress({ object: { '@self': { id: 'o', register: 5, schema: 7 } } })).toEqual({ objectId: 'o', register: '5', schema: '7' })
-		expect(objectAddress(null)).toEqual({ objectId: '', register: '', schema: '' })
 	})
 })

@@ -22,7 +22,6 @@ OC.L10N.register(
     "0 = unlimited (not applicable for applications)" : "0 = неограничено (не важи за апликације)",
     "3" : "3",
     "30" : "30",
-    "No longer kept" : "Више се не чува",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F УПОЗОРЕЊЕ О ТРАЈНОМ БРИСАЊУ \\u26A0\\uFE0F\n\nУправо ћете ТРАЈНО обрисати СВЕ објекте за шему \"{schema}\":\n\n\\u2022 Активни објекти: {active}\n\\u2022 Меко обрисани објекти: {deleted}\n\\u2022 Укупно: {total}\n\nОви објекти ће бити потпуно уклоњени из базе података и НЕ МОГУ се повратити.\n\nДа ли сте потпуно сигурни?",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F УПОЗОРЕЊЕ О ТРАЈНОМ БРИСАЊУ \\u26A0\\uFE0F\n\nУправо ћете ТРАЈНО обрисати {count} меко обрисаних објеката за шему \"{schema}\".\n\nОви објекти ће бити потпуно уклоњени из базе података и НЕ МОГУ се повратити.\n\nДа ли сте потпуно сигурни?",
     "_%n attachment not written_::_%n attachments not written_" : ["%n прилог није уписан","%n прилога нису уписана","%n прилога није уписано"],

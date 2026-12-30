@@ -165,10 +165,6 @@ jest.mock('./views/quality/MergeOperationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'MergeOperationsIndex' },
 }))
-jest.mock('./views/object/ObjectFlowRuns.vue', () => ({
-	__esModule: true,
-	default: { name: 'ObjectFlowRuns' },
-}))
 
 const EXPECTED = [
 	['Dashboard', 'Dashboard'],
@@ -212,32 +208,22 @@ const EXPECTED = [
 	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
-// Sections a page places through `config.bodyWidgets`, not pages.
-const WIDGETS = [['ObjectFlowRuns', 'ObjectFlowRuns']]
-
 describe('page registry', () => {
 	it('registers exactly the expected page keys', () => {
 		expect(Object.keys(registry).sort()).toEqual(
-			[...EXPECTED, ...WIDGETS].map(([key]) => key).sort(),
+			EXPECTED.map(([key]) => key).sort(),
 		)
 	})
 
 	it('wraps every lazy loader in defineAsyncComponent as a page entry', () => {
-		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length + WIDGETS.length)
-		EXPECTED.forEach(([key]) => {
-			expect(registry[key].kind).toBe('page')
-			expect(typeof registry[key].component.asyncLoader).toBe('function')
+		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length)
+		Object.values(registry).forEach((entry) => {
+			expect(entry.kind).toBe('page')
+			expect(typeof entry.component.asyncLoader).toBe('function')
 		})
 	})
 
-	it('registers the body sections as widgets, not pages', () => {
-		WIDGETS.forEach(([key]) => {
-			expect(registry[key].kind).toBe('widget')
-			expect(typeof registry[key].component.asyncLoader).toBe('function')
-		})
-	})
-
-	it.each([...EXPECTED, ...WIDGETS])('%s lazily loads its own view module', async (key, name) => {
+	it.each(EXPECTED)('%s lazily loads its own view module', async (key, name) => {
 		const mod = await registry[key].component.asyncLoader()
 		expect(mod.default).toEqual({ name })
 	})

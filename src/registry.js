@@ -116,9 +116,4 @@ export default {
 	MergeOperationsIndex: page(
 		() => import('./views/quality/MergeOperationsIndex.vue'),
 	),
-	// A section of the objectDetail page (config.bodyWidgets), not a page.
-	ObjectFlowRuns: {
-		kind: 'widget',
-		component: defineAsyncComponent(() => import('./views/object/ObjectFlowRuns.vue')),
-	},
 }

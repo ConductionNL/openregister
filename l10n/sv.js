@@ -22,7 +22,6 @@ OC.L10N.register(
     "0 = unlimited (not applicable for applications)" : "0 = obegränsat (gäller inte applikationer)",
     "3" : "3",
     "30" : "30",
-    "No longer kept" : "Sparas inte längre",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F VARNING FÖR PERMANENT RADERING \\u26A0\\uFE0F\n\nDu håller på att PERMANENT ta bort ALLA objekt för schemat \"{schema}\":\n\n\\u2022 Aktiva objekt: {active}\n\\u2022 Mjukraderade objekt: {deleted}\n\\u2022 Totalt: {total}\n\nDessa objekt tas helt bort från databasen och KAN INTE återställas.\n\nÄr du absolut säker?",
     "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?" : "\\u26A0\\uFE0F VARNING FÖR PERMANENT RADERING \\u26A0\\uFE0F\n\nDu håller på att PERMANENT ta bort {count} mjukraderade objekt för schemat \"{schema}\".\n\nDessa objekt tas helt bort från databasen och KAN INTE återställas.\n\nÄr du absolut säker?",
     "_%n attachment not written_::_%n attachments not written_" : ["%n bilaga skrevs inte","%n bilagor skrevs inte"],
