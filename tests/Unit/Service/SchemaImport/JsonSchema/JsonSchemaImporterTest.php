@@ -182,6 +182,28 @@ class JsonSchemaImporterTest extends TestCase {
 		$this->assertArrayNotHasKey('required', $servers['items']);
 	}
 
+	/**
+	 * The preview endpoint's path: importer, mapper and cleaner, then the guard. A nested `required` list of the live
+	 * document must reach the draft as flags on the named children.
+	 */
+	public function testALiveDocumentsNestedRequiredListSurvivesTheGuard(): void {
+		$importer = $this->importer();
+		$this->bodies[self::STATIC . 'don/Api.json'] = $this->fixture('don/live/api.json');
+		$this->bodies[self::STATIC . 'don/Organisation.json'] = $this->fixture('don/live/organisation.json');
+
+		$result  = $importer->import(new SourceReference($this->don(), 'don/Api.json'), ImportOptions::fromArray([]));
+		$mapper  = new OpenRegisterMapper();
+		$guarded = $mapper->guard($result->properties, $mapper->requiredNames($result->properties));
+
+		$contact = $guarded->properties['contact']['properties'];
+		foreach (['email', 'name', 'url'] as $name) {
+			$this->assertTrue($contact[$name]['required'] ?? false, 'contact.' . $name);
+		}
+
+		$this->assertContains('contact', $guarded->required);
+		$this->assertArrayNotHasKey('required', $guarded->properties['contact']);
+	}
+
 	public function testEveryDroppedKeywordIsListedWithItsPath(): void {
 		$importer = $this->importer();
 		$this->bodies[self::STATIC . 'don/dropped.json'] = (string) json_encode([

@@ -115,17 +115,20 @@ final class OpenRegisterMapper {
 	 *
 	 * @param array<string, mixed> $definition The property definition.
 	 * @param string               $path       Its path, for warnings.
+	 * @param bool                 $nested     Whether it sits inside another property; a nested `required: true` flag is kept.
 	 *
 	 * @return array<string, mixed> The guarded definition.
 	 */
-	private function guardProperty(array $definition, string $path): array {
+	private function guardProperty(array $definition, string $path, bool $nested = false): array {
 		$definition = $this->singleType(definition: $definition, path: $path);
 		$definition = $this->allowedFormat(definition: $definition, path: $path);
 		$definition = $this->withoutPresentation(definition: $definition, path: $path);
-		unset($definition['required']);
+		if ($nested === false || ($definition['required'] ?? false) !== true) {
+			unset($definition['required']);
+		}
 
 		if (isset($definition['items']) === true && is_array($definition['items']) === true) {
-			$definition['items'] = $this->guardProperty(definition: $definition['items'], path: $path . '.items');
+			$definition['items'] = $this->guardProperty(definition: $definition['items'], path: $path . '.items', nested: true);
 		}
 
 		if (isset($definition['properties']) === true && is_array($definition['properties']) === true) {
@@ -146,7 +149,7 @@ final class OpenRegisterMapper {
 	private function guardNested(array $properties, string $path): array {
 		foreach ($properties as $name => $nested) {
 			if (is_array($nested) === true) {
-				$properties[$name] = $this->guardProperty(definition: $nested, path: $path . '.' . $name);
+				$properties[$name] = $this->guardProperty(definition: $nested, path: $path . '.' . $name, nested: true);
 			}
 		}
 
