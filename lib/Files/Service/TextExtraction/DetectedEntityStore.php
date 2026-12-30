@@ -61,14 +61,8 @@ class DetectedEntityStore {
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function findOrCreate(array $detected, ?string $organisation=null): GdprEntity {
-		$type = $detected['type'];
-		// Scrub the value to valid UTF-8: text extracted from some PDFs
-		// contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte)
-		// that PostgreSQL (UTF8) rejects with SQLSTATE[22021], aborting the
-		// insert and losing the entity.
-		$value     = $this->scrubUtf8(value: trim((string)($detected['value'] ?? '')));
-		$category  = ($detected['category'] ?? EntityCategory::forType(type: $type));
-		$candidate = self::candidate(identity: ['type' => $type, 'value' => $value], organisation: $organisation);
+		$category  = ($detected['category'] ?? EntityCategory::forType(type: $detected['type']));
+		$candidate = $this->candidate(detected: $detected, organisation: $organisation);
 
 		$existing = $this->existing(candidate: $candidate);
 		if ($existing !== null) {
@@ -115,18 +109,23 @@ class DetectedEntityStore {
 	}//end scrubUtf8()
 
 	/**
-	 * An unsaved entity with a type, value and organisation, to look up or store.
+	 * An unsaved entity with the detected type and value and the organisation, to look up or store.
 	 *
-	 * @param array{type: string, value: string} $identity     The entity type and its scrubbed value.
-	 * @param string|null                        $organisation The organisation, null for none.
+	 * The value is trimmed and scrubbed to valid UTF-8: text extracted from some
+	 * PDFs contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte) that
+	 * PostgreSQL (UTF8) rejects with SQLSTATE[22021], aborting the insert and
+	 * losing the entity.
+	 *
+	 * @param array       $detected     One detected entity: its type and value.
+	 * @param string|null $organisation The organisation, null for none.
 	 *
 	 * @return GdprEntity The candidate.
 	 */
-	private static function candidate(array $identity, ?string $organisation): GdprEntity {
+	private function candidate(array $detected, ?string $organisation): GdprEntity {
 		$candidate = new GdprEntity();
 		$candidate->setOrganisation($organisation);
-		$candidate->setType($identity['type']);
-		$candidate->setValue($identity['value']);
+		$candidate->setType($detected['type']);
+		$candidate->setValue($this->scrubUtf8(value: trim((string) ($detected['value'] ?? ''))));
 
 		return $candidate;
 	}//end candidate()

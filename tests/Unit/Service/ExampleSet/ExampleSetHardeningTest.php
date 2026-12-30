@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+ * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
  */
 
 declare(strict_types=1);

@@ -28,7 +28,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 class EntityReadNodeTest extends TestCase {
 
