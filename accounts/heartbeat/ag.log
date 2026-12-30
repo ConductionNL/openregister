@@ -830,3 +830,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T08:49:35Z ag-4 run-end 15m reason:other: opencatalogi#4123 partly built, tool refusals on push, claim kept stories:ConductionNL/opencatalogi#4123
 - 2026-12-30T08:51:59Z ag-8 run-end 40m reason:other: correction of the line above, which gave the wrong reason; 45 minutes used, ApplicationRegisterImport slice locked and planned on the story stories:ConductionNL/planninq#1922,ConductionNL/openregister#21506
+2026-12-30T08:58:03Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T09:09:04Z ag-6 end ConductionNL/openregister#21767 merged main into feature/refactoring (c232fc6f, conflicts in phpmd.xml, deptrac areas, modularity baseline); FIXED review post refused by auto mode, claim released
+- 2026-12-30T09:09:04Z ag-6 run-end 11m reason:other: review post refused by the safety check on openregister#21767; pipelinq#6455 held by sibling; versioniq coverage gaps not found stories:ConductionNL/openregister#21767
