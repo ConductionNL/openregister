@@ -260,7 +260,7 @@ final class ClassificationDeclarationValidator {
 		foreach ($entries as $index => $entry) {
 			$errors = array_merge(
 				$errors,
-				self::entryErrors(entry: $entry, where: $shape['list'] . '[' . $index . ']', shape: $shape)
+				self::entryErrors(entry: $entry, shape: ['where' => $shape['list'] . '[' . $index . ']'] + $shape)
 			);
 		}
 
@@ -270,19 +270,19 @@ final class ClassificationDeclarationValidator {
 	/**
 	 * The faults of one entry of such a list: it names nothing, or its level is not declared.
 	 *
-	 * @param mixed                                                                    $entry The entry as written.
-	 * @param string                                                                   $where Where the entry sits, such as `ceilings[0]`.
-	 * @param array{list: string, name: string, level: string, levels: array<int, string>} $shape The list's shape, as in entryListErrors().
+	 * @param mixed                                                                                   $entry The entry as written.
+	 * @param array{where: string, list: string, name: string, level: string, levels: array<int, string>} $shape Where the entry
+	 *        sits (such as `ceilings[0]`) and the list's shape, as in entryListErrors().
 	 *
 	 * @return array<int, string>
 	 */
-	private static function entryErrors(mixed $entry, string $where, array $shape): array {
+	private static function entryErrors(mixed $entry, array $shape): array {
 		if (self::namesKey(entry: $entry, key: $shape['name']) === false) {
-			return [$where . ' must name a ' . $shape['name']];
+			return [$shape['where'] . ' must name a ' . $shape['name']];
 		}
 
 		return self::located(
-			where: $where . '.' . $shape['level'],
+			where: $shape['where'] . '.' . $shape['level'],
 			problem: self::levelProblem(value: ($entry[$shape['level']] ?? null), levels: $shape['levels'])
 		);
 	}//end entryErrors()
