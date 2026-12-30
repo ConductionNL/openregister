@@ -2552,6 +2552,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1335 integration screenshots of both example apps, public intake form, department view, card photo fix (fork proto/integration 0b7b36f)
 - 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1394 default-status count and detail fix, draft fork PR tables#164
 - 2026-12-30T13:06:40Z bb-7 run-end 41m reason:other: 45-minute run used stories:ConductionNL/.github#1335,ConductionNL/.github#1394
+2026-12-30T13:11:39Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/learniq#3641 merged main into the existing template branch and opened PR learniq#4367 (slice 1, Refs); screen still waits on nextcloud-vue#3767
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/hermiq#2604 slice TalkInvocation, PR hermiq#3128
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/humaniq#1748 slice PayrollRunApprovedListener, PR humaniq#2175
+- 2026-12-30T13:34:01Z bb-5 end ConductionNL/integriq#5562 OpenBesluitvorming exports follow the cursor header, PR integriq#5972 (Closes)
+- 2026-12-30T13:34:01Z bb-5 run-end 24m reason:other: review queue empty; the remaining ready stories need a populated PostgreSQL stack or a scenario-level coverage audit, and the other coverage classes are already referenced by tests stories:ConductionNL/learniq#3641,ConductionNL/hermiq#2604,ConductionNL/humaniq#1748,ConductionNL/integriq#5562
 2026-12-30T13:13:24Z bb-8 end ConductionNL/openregister#22416 PR #22499 open (run page names changes, outcomes, sub-runs, wall-clock duration); #22205 timed on SQLite (miss not slower); decidiq#3263 linked as blocked on openregister#22077; #22278 slices structured-tool-grants and register-i18n checked
 - 2026-12-30T13:13:24Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22416,ConductionNL/openregister#22205,ConductionNL/decidiq#3263,ConductionNL/openregister#22278
 - 2026-12-30T13:16:00Z bb-1 end ConductionNL/nextcloud-vue#3794 APPROVE; two further dependabot reviews (nextcloud-vue#3795, #3796) refused by the session safety check and unclaimed
@@ -2559,5 +2565,16 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T13:27:25Z bb-2 end ConductionNL/hermiq#2604 six exclude-naming slices (#3124 #3125 #3126 #3127 #3129 and personal-preferences); reviews pipelinq#6622 shillinq#5164 shillinq#5165 approved
 - 2026-12-30T13:27:25Z bb-2 run-end 36m reason:other: review queue empty and priority promotions red; coverage slices pushed stories:ConductionNL/hermiq#2604
 - 2026-12-30T13:20:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T14:02:46Z bb-6 end ConductionNL/pipelinq#6628 PR #6634 open and green, review next
+- 2026-12-30T14:02:46Z bb-6 run-end 42m reason:other: review queue empty, one story built (PR green); remaining ready stories need a stack or a populated PostgreSQL stories:ConductionNL/pipelinq#6628
 2026-12-30T13:27:00Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:33:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:58:08Z bb-8 end ConductionNL/openregister#22451 PR #22543 open (fixture fetch transport, stubbed lookups, guard cases and DON fixtures); CI part split to ConductionNL/.github#1396
+- 2026-12-30T13:58:08Z bb-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#22451,ConductionNL/.github#1396
+2026-12-30T13:44:35Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:55:51Z bb-1 end ConductionNL/openregister#22271 slice PR #22542 (multiple activities); reviewed #22483 and #22485 (approved)
+- 2026-12-30T13:55:51Z bb-1 run-end 17m reason:other: remaining avg scenarios in the slice list need unbuilt code (rectification rejection, PDF export, token scoping); no further buildable slice found stories:ConductionNL/openregister#22271
+- 2026-12-30T13:54:28Z bb-7 end ConductionNL/.github#1394 closed: fix merged into proto/integration, its DB test now proves it, case-home screenshots retaken
+- 2026-12-30T13:54:28Z bb-7 end ConductionNL/.github#1335 case management complete (Parties with contact names, REUSE compliant, PHP suite 3689 green), re-merged 3431/3433/3442/3448/3455 at fork 1891b87c
+- 2026-12-30T13:54:28Z bb-7 run-end 34m reason:other: 45-minute window nearly used, next re-merges recorded in INTEGRATION.md stories:ConductionNL/.github#1335,ConductionNL/.github#1394
