@@ -7,22 +7,22 @@ A report template MAY set `dataSource.type` to `hardeningControls`. Its sections
 - GIVEN an instance whose controls the hardening report code reads, with one control below its floor and the password policy app not running
 - WHEN the template `hardening-report` renders through the engine
 - THEN its control rows, failing list and failing count equal the old `HardeningReportService::report()` output for the same instance
-- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportHardeningParityTest::testTheTemplateGivesTheSameFiguresAsTheOldReport}
+- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Service\Hardening\ReportHardeningParityTest::testTheTemplateGivesTheSameFiguresAsTheOldReport}
 
 #### Scenario: Failing controls are counted
 - GIVEN controls of which two do not meet their floor
 - WHEN a total section with `filters: {meetsFloor: false}` renders
 - THEN the count is 2
-- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportHardeningControlsTest::testFailingControlsAreCounted}
+- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Service\Hardening\ReportHardeningControlsTest::testFailingControlsAreCounted}
 
 #### Scenario: An unknown field is refused
 - GIVEN a hardeningControls section that filters on `register`
 - WHEN the template renders
 - THEN the render is refused with 400 naming the field
-- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportHardeningControlsTest::testAnUnknownFilterFieldIsRefusedNamingIt}
+- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Service\Hardening\ReportHardeningControlsTest::testAnUnknownFilterFieldIsRefusedNamingIt}
 
 #### Scenario: Only administrators read the controls
 - GIVEN a reader who is not an administrator
 - WHEN a `hardeningControls` template renders
 - THEN it is refused
-- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportHardeningControlsTest::testOnlyAdministratorsReadTheControls}
+- @e2e exclude {engine behaviour with no screen of its own; asserted by phpunit:Service\Hardening\ReportHardeningControlsTest::testOnlyAdministratorsReadTheControls}

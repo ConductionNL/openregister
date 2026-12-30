@@ -16,4 +16,4 @@ and refusal SHALL be audited.
 - **GIVEN** the hardening report in openregister
 - **WHEN** an administrator reads `GET /api/hardening/report`, or asks the engine for the `hardening-report` template as csv, xlsx, ods, html or pdf
 - **THEN** the controls, the failing list and `meetsAllFloors` come from the engine render of `hardening-report`, and the response keeps its fields
-- @e2e exclude {platform-setting route over unit-tested services; asserted by phpunit:Controller\HardeningControllerTest::testTheReportIsAnsweredFromTheTemplate, Search\Service\Reporting\ReportHardeningParityTest::testTheRouteAnswerFromTheEngineEqualsTheOldReport and Search\Service\Reporting\ReportTemplateGeneratorTest::testAHardeningControlsTemplateIsReadByTheControlsNotTheObjectQuery}
+- @e2e exclude {platform-setting route over unit-tested services; asserted by phpunit:Controller\HardeningControllerTest::testTheReportIsAnsweredFromTheTemplate, Service\Hardening\ReportHardeningParityTest::testTheRouteAnswerFromTheEngineEqualsTheOldReport and Search\Service\Reporting\ReportTemplateGeneratorTest::testAHardeningControlsTemplateIsReadByTheControlsNotTheObjectQuery}

@@ -9,7 +9,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Reporting
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Hardening
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  * @link     https://www.OpenRegister.nl

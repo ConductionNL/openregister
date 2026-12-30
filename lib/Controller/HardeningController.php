@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -114,7 +115,7 @@ class HardeningController extends Controller {
 	public function report(): JSONResponse {
 		try {
 			return new JSONResponse(data: $this->services->templateReport->report());
-		} catch (DoesNotExistException) {
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
 			return new JSONResponse(
 				data: ['error' => 'The hardening-report template is not installed.'],
 				statusCode: Http::STATUS_SERVICE_UNAVAILABLE

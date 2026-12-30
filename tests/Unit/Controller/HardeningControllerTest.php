@@ -200,6 +200,21 @@ class HardeningControllerTest extends TestCase {
 		$this->assertSame(['meetsAllFloors' => true, 'failing' => [], 'controls' => []], $response->getData());
 	}
 
+	public function testATemplateInstalledTwiceAnswers503(): void {
+		$this->controller();
+		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
+		$this->templateReport->method('report')->willThrowException(new \OCP\AppFramework\Db\MultipleObjectsReturnedException('two'));
+		$controller = HardeningControllerFactory::create(
+			$this->createMock(IRequest::class),
+			$this->settings,
+			new HardeningPolicy($this->createMock(IAppConfig::class)),
+			$this->elevation,
+			$this->templateReport,
+		);
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->report()->getStatus());
+	}
+
 	public function testAMissingTemplateAnswers503(): void {
 		$controller = $this->controller();
 		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
