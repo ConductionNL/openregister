@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\ApcuCounters;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\ApcuCounters
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\ApcuCounters::class)]
 final class ApcuCountersTest extends TestCase {
 
 	/**

@@ -163,7 +163,12 @@ class ProtectStoredSecrets implements IRepairStep {
 			return null;
 		}
 
-		return json_encode($protected);
+		$sealed = json_encode($protected);
+		if ($sealed === false) {
+			return null;
+		}
+
+		return $sealed;
 	}//end sealedConfiguration()
 
 	/**

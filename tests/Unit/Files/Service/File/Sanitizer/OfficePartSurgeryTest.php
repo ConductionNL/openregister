@@ -9,8 +9,11 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use DOMDocument;
 use OCA\OpenRegister\Exception\SanitizationException;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,12 +23,13 @@ use PHPUnit\Framework\TestCase;
  * parts; custom properties that hold anything but text cannot be masked, so they are removed
  * and reported (under an active mask) or left (without one).
  *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart::class)]
 class OfficePartSurgeryTest extends TestCase {
 
 	private const NS_DC     = 'http://purl.org/dc/elements/1.1/';
@@ -71,7 +75,7 @@ class OfficePartSurgeryTest extends TestCase {
 		$dom     = $surgery->loadXml(self::CORE, 'x');
 		$mask    = new MetadataMask(['Anna' => '[naam]']);
 
-		$count = $surgery->maskElements($dom, [[self::NS_DC, 'creator'], [self::NS_DC, 'subject']], $mask);
+		$count = $surgery->maskElements(new FieldsInPart($dom, [[self::NS_DC, 'creator'], [self::NS_DC, 'subject']]), $mask);
 
 		$this->assertSame(2, $count);
 		$this->assertSame(['[naam] Bakker', 'Piet'], $this->texts($dom, 'creator'));
@@ -82,7 +86,7 @@ class OfficePartSurgeryTest extends TestCase {
 		$surgery = new OfficePartSurgery('[x]');
 		$dom     = $surgery->loadXml(self::CORE, 'x');
 
-		$this->assertSame(2, $surgery->maskElements($dom, [[self::NS_DC, 'creator']], MetadataMask::none()));
+		$this->assertSame(2, $surgery->maskElements(new FieldsInPart($dom, [[self::NS_DC, 'creator']]), MetadataMask::none()));
 		$this->assertSame(['[x]', '[x]'], $this->texts($dom, 'creator'));
 
 		$nodes = $dom->getElementsByTagNameNS(self::NS_DC, 'subject');

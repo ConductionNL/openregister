@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Rules;
  * How a named condition is declared, referenced and refused: the annotation key, the reference key, the depth
  * bound and the four reads. Callers type against this and read the constants from it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 interface NamedConditionLibraryInterface {
 
@@ -75,7 +75,7 @@ interface NamedConditionLibraryInterface {
 	 *
 	 * @return array<string, array{expression: mixed, description: string}> The library.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function libraryFrom(?array $annotation): array;
 
@@ -86,7 +86,7 @@ interface NamedConditionLibraryInterface {
 	 *
 	 * @return array<int, string> The names, in order of appearance.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function referencesIn(mixed $node): array;
 
@@ -98,7 +98,7 @@ interface NamedConditionLibraryInterface {
 	 *
 	 * @return string|null The reason, naming the name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function refusalFor(?array $annotation, array $usingNodes = []): ?string;
 
@@ -109,7 +109,7 @@ interface NamedConditionLibraryInterface {
 	 *
 	 * @return array<string, array<int, string>> Condition name to the owners using it.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function usage(array $usingNodes): array;
 }//end interface

@@ -64,7 +64,7 @@ final class AutomationOutcome {
 	 *
 	 * @return array<string, mixed> kind, key, at, subject (register, schema, id), outcome, reason; recipients for a notification.
 	 *
-	 * @spec openspec/changes/a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did
 	 */
 	public static function fromRecord(AutomationRecord $record): array {
 		$isNotification = ($record->getKind() === AutomationRecord::KIND_NOTIFICATION);

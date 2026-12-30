@@ -22,11 +22,10 @@ use OCA\OpenRegister\Repair\AdminUserIds;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Repair\AdminUserIds
- */
+#[CoversClass(\OCA\OpenRegister\Repair\AdminUserIds::class)]
 final class AdminUserIdsTest extends TestCase {
 
 	public function testTheIdsOfTheAdminGroupsMembersInOrder(): void {

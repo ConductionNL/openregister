@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\OasValidationException;
+use OCA\OpenRegister\Service\Oas\OasMetaChecks;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\OasService;
@@ -142,7 +143,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 
 		return new OasService(
 			new OasSources($registers, $schemas, $urls, $this->logger),
-			$withValidator === true ? $this->validator : null
+			$withValidator === true ? new OasMetaChecks($this->validator) : null
 		);
 
 	}//end service()
@@ -308,9 +309,8 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://or.example' . $path);
 		$service = new OasService(
 			new OasSources($registers, $schemas, $urls, $this->logger),
-			$this->validator,
-			null,
-			new OasMetaSchemaCheck($factory, null)
+			new OasMetaChecks($this->validator, new OasMetaSchemaCheck($factory, null)),
+			null
 		);
 
 		$first  = $service->createOas();
@@ -363,8 +363,7 @@ class OasServiceMetaSchemaTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $path): string => 'https://or.example' . $path);
 		$service = new OasService(
 			new OasSources($registers, $schemas, $urls, $this->logger),
-			$this->validator,
-			null,
+			new OasMetaChecks($this->validator),
 			null,
 			new \OCA\OpenRegister\Service\Oas\OasIssueLog($factory)
 		);

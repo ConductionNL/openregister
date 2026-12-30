@@ -6,7 +6,7 @@
  * <div data-nc="Name"> that renders its slots and passes its listeners to the
  * element, so a click on a button reaches the panel's own handler.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

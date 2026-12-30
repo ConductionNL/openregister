@@ -24,15 +24,15 @@ use OCA\OpenRegister\Service\Credential\CredentialLock;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A waiter returns as soon as the lock is gone; a cache without atomic add is no lock at all.
- *
- * @covers \OCA\OpenRegister\Service\Credential\CredentialLock
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialLock::class)]
 final class CredentialLockWaitTest extends TestCase {
 
 	private ICacheFactory&MockObject $factory;

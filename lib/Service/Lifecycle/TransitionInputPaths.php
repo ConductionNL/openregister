@@ -65,7 +65,7 @@ final class TransitionInputPaths {
 				continue;
 			}
 
-			$unfolded = $this->setPath(data: $unfolded, path: explode('.', $key), value: $value);
+			$unfolded = (new PayloadPathWrite(path: explode('.', $key), value: $value))->into(data: $unfolded);
 		}
 
 		return $unfolded;
@@ -82,7 +82,7 @@ final class TransitionInputPaths {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function undeclared(array $declared, array $data): array {
-		return $this->undeclaredUnder(paths: array_keys($declared), data: $data, prefix: '');
+		return $this->undeclaredUnder(paths: array_keys($declared), data: $data);
 	}//end undeclared()
 
 	/**
@@ -149,13 +149,12 @@ final class TransitionInputPaths {
 	/**
 	 * The undeclared paths of one payload level.
 	 *
-	 * @param array<int, string|int> $paths  The declared paths, relative to this level.
-	 * @param array<string, mixed>   $data   The payload at this level.
-	 * @param string                 $prefix The dotted path of this level, '' at the top.
+	 * @param array<int, string|int> $paths The declared paths, relative to this level.
+	 * @param array<string, mixed>   $data  The payload at this level.
 	 *
-	 * @return array<int, string> The undeclared paths, dotted from the top.
+	 * @return array<int, string> The undeclared paths, dotted from this level.
 	 */
-	private function undeclaredUnder(array $paths, array $data, string $prefix): array {
+	private function undeclaredUnder(array $paths, array $data): array {
 		$paths = array_map('strval', $paths);
 		$unknown = [];
 		foreach ($data as $key => $value) {
@@ -166,14 +165,13 @@ final class TransitionInputPaths {
 
 			$children = $this->childPaths(paths: $paths, parent: $key);
 			if (self::isLeaf(children: $children, value: $value) === true) {
-				$unknown[] = $prefix.$key;
+				$unknown[] = $key;
 				continue;
 			}
 
-			$unknown = array_merge(
-				$unknown,
-				$this->undeclaredUnder(paths: array_keys($children), data: $value, prefix: $prefix.$key.'.')
-			);
+			foreach ($this->undeclaredUnder(paths: array_keys($children), data: $value) as $below) {
+				$unknown[] = $key.'.'.$below;
+			}
 		}
 
 		return $unknown;
@@ -232,31 +230,6 @@ final class TransitionInputPaths {
 
 		return ['present' => true, 'value' => $current];
 	}//end readPath()
-
-	/**
-	 * Write one path into a payload, creating parents as needed.
-	 *
-	 * @param array<string, mixed> $data  The payload.
-	 * @param array<int, string>   $path  The path segments.
-	 * @param mixed                $value The leaf value.
-	 *
-	 * @return array<string, mixed> The payload with the leaf set.
-	 */
-	private function setPath(array $data, array $path, mixed $value): array {
-		$head = array_shift($path);
-		if ($path === []) {
-			$data[$head] = $value;
-			return $data;
-		}
-
-		$child = $data[$head] ?? [];
-		if (is_array($child) === false) {
-			$child = [];
-		}
-
-		$data[$head] = $this->setPath(data: $child, path: $path, value: $value);
-		return $data;
-	}//end setPath()
 
 	/**
 	 * Combine a nested value with one already unfolded under the same key.

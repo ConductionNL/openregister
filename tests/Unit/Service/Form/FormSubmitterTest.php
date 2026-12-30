@@ -56,10 +56,18 @@ class FormSubmitterTest extends TestCase {
 
 	public function testRescopedAssertsTheScopedOwnerOfAReference(): void {
 		$kept      = DraftOwner::portalSubject(subjectRef: 'bsn-1');
-		$submitter = (new FormSubmitter(owner: $kept))->rescoped(scope: 'journey-1', draftId: null, ownerScope: 'journey-run', ownerReference: 'abc');
+		$submitter = (new FormSubmitter(owner: $kept))->rescoped(scope: 'journey-1', draftId: null)->ownedBy(scope: 'journey-run', reference: 'abc');
 
 		$this->assertSame(DraftOwner::scoped(scope: 'journey-run', reference: 'abc')->value(), $submitter->owner?->value());
 		$this->assertSame(FormSubmitter::scopedOwnerValue(scope: 'journey-run', reference: 'abc'), $submitter->owner?->value());
 		$this->assertNotSame($kept->value(), $submitter->owner?->value());
+		$this->assertSame('journey-1', $submitter->scope);
+		$this->assertNull($submitter->draftId);
 	}//end testRescopedAssertsTheScopedOwnerOfAReference()
+
+	public function testOwnedByWithoutAReferenceKeepsTheSubmitter(): void {
+		$submitter = new FormSubmitter(scope: 'journey-1', draftId: 'd-1', owner: DraftOwner::portalSubject(subjectRef: 'bsn-1'));
+
+		$this->assertSame($submitter, $submitter->ownedBy(scope: 'journey-run', reference: null));
+	}//end testOwnedByWithoutAReferenceKeepsTheSubmitter()
 }//end class

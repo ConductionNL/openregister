@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The rows of the objects shared with the caller and the logger of a failed read.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
  */
 final class SharedWithMeReading {
 	/**
@@ -36,7 +36,7 @@ final class SharedWithMeReading {
 	 * @param SharedWithMeRows $rows   The granted objects the caller can still read, as rows.
 	 * @param LoggerInterface  $logger Logs a failed read without its data.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-caller-can-list-what-was-shared-with-them
 	 */
 	public function __construct(
 		public readonly SharedWithMeRows $rows,

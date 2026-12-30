@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ use DateTimeImmutable;
 use LogicException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -101,10 +102,10 @@ class GeneratedIdentifierRandomKindTest extends TestCase {
 		$this->assertTrue($declaration->isRandom());
 
 		$moment = new DateTimeImmutable('2026-03-04 10:00:00');
-		$first  = $declaration->render(sequenceValue: 7, moment: $moment, randomKey: 'k1');
+		$first  = $declaration->render(draw: new SequenceDraw(value: 7, randomKey: 'k1'), moment: $moment);
 		$this->assertMatchesRegularExpression('/^Z-[A-H]{6}$/', $first);
-		$this->assertSame($first, $declaration->render(sequenceValue: 7, moment: $moment, randomKey: 'k1'));
-		$this->assertNotSame($first, $declaration->render(sequenceValue: 8, moment: $moment, randomKey: 'k1'));
+		$this->assertSame($first, $declaration->render(draw: new SequenceDraw(value: 7, randomKey: 'k1'), moment: $moment));
+		$this->assertNotSame($first, $declaration->render(draw: new SequenceDraw(value: 8, randomKey: 'k1'), moment: $moment));
 	}
 
 	/**
@@ -115,7 +116,7 @@ class GeneratedIdentifierRandomKindTest extends TestCase {
 	public function testARandomDeclarationNeedsItsKey(): void {
 		$counter = GeneratedIdentifierDeclaration::fromProperty(property: $this->property([]), path: 'identifier');
 		$this->assertFalse($counter->isRandom());
-		$this->assertSame('Z-7', $counter->render(sequenceValue: 7, moment: new DateTimeImmutable()));
+		$this->assertSame('Z-7', $counter->render(draw: new SequenceDraw(value: 7), moment: new DateTimeImmutable()));
 
 		$random = GeneratedIdentifierDeclaration::fromProperty(
 			property: $this->property(['kind' => 'random', 'length' => 6]),
@@ -123,6 +124,6 @@ class GeneratedIdentifierRandomKindTest extends TestCase {
 		);
 		$this->expectException(LogicException::class);
 		$this->expectExceptionMessage('A random sequence is rendered with its key.');
-		$random->render(sequenceValue: 7, moment: new DateTimeImmutable(), randomKey: '');
+		$random->render(draw: new SequenceDraw(value: 7, randomKey: ''), moment: new DateTimeImmutable());
 	}
 }

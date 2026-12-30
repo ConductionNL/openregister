@@ -344,7 +344,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface as CoreSchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
@@ -537,7 +537,8 @@ final class CoreServiceBindings {
 		MdiIconSvgInterface::class => MdiIconSvg::class,
 		// The settings area reads and stores the accent folding choice through Core's port.
 		\OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface::class => \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointsInterface::class => \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointsInterface::class =>
+			\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints::class,
 		MasterRecomputeInterface::class => MasterRecomputeService::class,
 		// Merge relinking (mdm-merge-relinks-every-reference): the relation index finds each reference, the save path moves it.
 		ReferenceFinderInterface::class => RelationIndexReferenceFinder::class,
@@ -758,7 +759,6 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
 			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface::class => \OCA\OpenRegister\Service\Quality\TextSignatureStore::class,
 		// The Core ports of core.md section 3.2 (X17): one Core class each, same shared instance as its existing aliases.
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,
@@ -787,7 +787,8 @@ final class CoreServiceBindings {
 		// The organisations an example set finds, creates and removes (Configuration asks).
 		\OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface::class => \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface::class =>
+			\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,

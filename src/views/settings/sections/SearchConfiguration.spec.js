@@ -3,7 +3,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * SearchConfiguration: shows the accent folding state and switches it through PATCH.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.

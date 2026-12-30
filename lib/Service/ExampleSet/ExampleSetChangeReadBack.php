@@ -37,21 +37,34 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  */
 class ExampleSetChangeReadBack {
 	/**
-	 * Constructor.
+	 * Reads and writes values at dot paths; stateless, so built here.
 	 *
-	 * @param ExampleSetStore        $store   Register access.
-	 * @param ExampleSetPaths        $paths   Reads and writes values at dot paths.
-	 * @param ExampleSetChangeFields $fields  Reads the fields a change touches.
-	 * @param ExampleSetWrittenValue $written Compares written values.
+	 * @var ExampleSetPaths
+	 */
+	private readonly ExampleSetPaths $paths;
+
+	/**
+	 * Compares written values; stateless, so built here.
+	 *
+	 * @var ExampleSetWrittenValue
+	 */
+	private readonly ExampleSetWrittenValue $written;
+
+	/**
+	 * Constructor. The path reader and the written-value comparison are
+	 * stateless and built here.
+	 *
+	 * @param ExampleSetStore        $store  Register access.
+	 * @param ExampleSetChangeFields $fields Reads the fields a change touches.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ExampleSetStore $store,
-		private readonly ExampleSetPaths $paths,
 		private readonly ExampleSetChangeFields $fields,
-		private readonly ExampleSetWrittenValue $written,
 	) {
+		$this->paths   = new ExampleSetPaths();
+		$this->written = new ExampleSetWrittenValue();
 	}//end __construct()
 
 	/**

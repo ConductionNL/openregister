@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ObjectFolderConflictException;
@@ -30,15 +31,15 @@ use OCA\OpenRegister\Service\FileServiceInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFolderTree
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\ObjectFolderConflictException
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFolderTree::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectFolderConflictException::class)]
 class ObjectFolderTreeTest extends TestCase {
 
 	private const ROOT = '/openregister/files/obj-1';
@@ -122,9 +123,7 @@ class ObjectFolderTreeTest extends TestCase {
 		];
 	}//end escapingPaths()
 
-	/**
-	 * @dataProvider escapingPaths
-	 */
+	#[DataProvider('escapingPaths')]
 	public function testAPathThatCouldLeaveTheFolderIsRefusedWithBadPath(string $path): void {
 		$this->root->expects($this->never())->method('get');
 
@@ -155,9 +154,7 @@ class ObjectFolderTreeTest extends TestCase {
 		];
 	}//end unusableNames()
 
-	/**
-	 * @dataProvider unusableNames
-	 */
+	#[DataProvider('unusableNames')]
 	public function testAnUnusableNameIsRefusedWithBadName(string $name): void {
 		try {
 			$this->tree()->validName(name: $name);
@@ -204,9 +201,7 @@ class ObjectFolderTreeTest extends TestCase {
 		];
 	}//end nodesOutsideTheFolder()
 
-	/**
-	 * @dataProvider nodesOutsideTheFolder
-	 */
+	#[DataProvider('nodesOutsideTheFolder')]
 	public function testANodeOutsideTheFolderIsNotFound(int $nodeId, ?string $path): void {
 		$node = null;
 		if ($path !== null) {

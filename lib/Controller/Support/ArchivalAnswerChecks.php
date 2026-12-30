@@ -121,8 +121,7 @@ final class ArchivalAnswerChecks {
 		try {
 			return $this->reviews->assertConflictsAcknowledged(
 				entryUuid: $target->entryId,
-				answer: $asked->answer->answer,
-				acknowledged: $asked->acknowledged
+				asked: ['answer' => $asked->answer->answer, 'acknowledged' => $asked->acknowledged]
 			);
 		} catch (LinkConflictsNotAcknowledgedException $e) {
 			return $this->unacknowledgedConflicts(e: $e);

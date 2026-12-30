@@ -17,11 +17,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\LeanRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\Support\LeanRequest
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\LeanRequest::class)]
 class LeanRequestTest extends TestCase {
 
 	/**

@@ -141,8 +141,8 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	public function parkFor(FlowRun $run, ConsentAsk $ask): FlowRun {
 		$context = ($run->getContext() ?? []);
 		$context[self::CONTEXT_KEY] = [
-			'principal' => $ask->declaredBy,
-			'actingAs' => $ask->runAs,
+			'principal' => $ask->parties->declaredBy,
+			'actingAs' => $ask->parties->runAs,
 			'reason' => $ask->reason,
 			'since' => (new DateTime())->format('c'),
 		];
@@ -153,7 +153,7 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 		// would hand the run to the timed-resume sweep, which would start it
 		// before anybody had answered.
 		$run->setResumeAt(null);
-		$run->setError(sprintf('Waiting for "%s" to allow "%s" to act as them.', $ask->runAs, $ask->declaredBy));
+		$run->setError(sprintf('Waiting for "%s" to allow "%s" to act as them.', $ask->parties->runAs, $ask->parties->declaredBy));
 
 		return $this->runs->update($run);
 	}//end parkFor()
