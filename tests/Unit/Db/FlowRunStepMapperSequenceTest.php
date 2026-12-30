@@ -106,4 +106,43 @@ class FlowRunStepMapperSequenceTest extends TestCase {
 		$this->assertSame(12, $removed);
 		$this->assertSame(['delete(openregister_flow_steps)', "where(lt(created, '2026-10-13 00:00:00'))", 'executeStatement'], $this->queries[0]);
 	}//end testDeleteOlderThanRemovesStepsCreatedBeforeTheMoment()
+
+	public function testOrphanStepsOlderThanTheWindowAreDeletedByIdInOneBatch(): void {
+		$this->rowSets = [[['id' => '5'], ['id' => '6']]];
+		$this->statementResults = [2];
+
+		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27 00:00:00'), 10);
+
+		$this->assertSame(2, $removed);
+		$this->assertContains("where(lt(created, '2026-12-27 00:00:00'))", $this->queries[1]);
+		$this->assertContains('setMaxResults(10)', $this->queries[1]);
+		$this->assertSame(['delete(openregister_flow_steps)', 'where(in(id, [5,6]))', 'executeStatement'], $this->queries[2]);
+	}//end testOrphanStepsOlderThanTheWindowAreDeletedByIdInOneBatch()
+
+	public function testAFullBatchIsFollowedByAnotherUntilNoOrphanIsLeft(): void {
+		$this->rowSets = [[['id' => 1], ['id' => 2]], [['id' => 3]]];
+		$this->statementResults = [2, 1];
+
+		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'), 2, 5);
+
+		$this->assertSame(3, $removed);
+	}//end testAFullBatchIsFollowedByAnotherUntilNoOrphanIsLeft()
+
+	public function testAPassNeverRunsMoreBatchesThanItsBound(): void {
+		$this->rowSets = [[['id' => 1]], [['id' => 2]], [['id' => 3]]];
+		$this->statementResults = [1, 1, 1];
+
+		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'), 1, 2);
+
+		$this->assertSame(2, $removed);
+	}//end testAPassNeverRunsMoreBatchesThanItsBound()
+
+	public function testNoOrphanStepsMeansNoDeleteStatement(): void {
+		$this->rowSets = [[]];
+
+		$removed = (new FlowRunStepMapper($this->recordingConnection()))->deleteOrphansBefore(new \DateTimeImmutable('2026-12-27'));
+
+		$this->assertSame(0, $removed);
+		$this->assertCount(2, $this->queries);
+	}//end testNoOrphanStepsMeansNoDeleteStatement()
 }//end class

@@ -177,6 +177,69 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	}//end deleteOlderThan()
 
 	/**
+	 * Delete steps recorded before a moment whose run row is already gone, in bounded batches.
+	 *
+	 * Each batch reads at most `$batchSize` step ids and deletes them by id, so
+	 * no statement holds a long lock and the pass stops after `$maxBatches`.
+	 *
+	 * @param DateTimeInterface $before     Only steps created before this moment are removed.
+	 * @param int               $batchSize  The most rows one statement removes.
+	 * @param int               $maxBatches The most statements one call runs.
+	 *
+	 * @return integer The number of rows removed.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md
+	 */
+	public function deleteOrphansBefore(DateTimeInterface $before, int $batchSize=10000, int $maxBatches=20): int {
+		$batchSize = max(1, $batchSize);
+		$removed   = 0;
+
+		for ($batch = 0; $batch < max(1, $maxBatches); $batch++) {
+			$ids = $this->orphanIdsBefore(before: $before, limit: $batchSize);
+			if ($ids === []) {
+				break;
+			}
+
+			$qb = $this->db->getQueryBuilder();
+			$qb->delete($this->getTableName())
+				->where($qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY)));
+			$removed += (int)$qb->executeStatement();
+
+			if (count($ids) < $batchSize) {
+				break;
+			}
+		}
+
+		return $removed;
+	}//end deleteOrphansBefore()
+
+	/**
+	 * The ids of steps older than a moment whose run row no longer exists.
+	 *
+	 * @param DateTimeInterface $before Only steps created before this moment.
+	 * @param int               $limit  The most ids returned.
+	 *
+	 * @return array<int, int> The step ids.
+	 */
+	private function orphanIdsBefore(DateTimeInterface $before, int $limit): array {
+		$runs = $this->db->getQueryBuilder();
+		$runs->select('uuid')->from('openregister_flow_runs');
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->lt('created', $qb->createNamedParameter($before, IQueryBuilder::PARAM_DATE)))
+			->andWhere($qb->createFunction('run_uuid NOT IN ('.$runs->getSQL().')'))
+			->setMaxResults($limit);
+
+		$result = $qb->executeQuery();
+		$ids    = array_map(static fn (array $row): int => (int)$row['id'], $result->fetchAll());
+		$result->closeCursor();
+
+		return $ids;
+	}//end orphanIdsBefore()
+
+	/**
 	 * Per node of one flow: executions, failures and the average duration of
 	 * the successful ones, over the runs the window counts.
 	 *
