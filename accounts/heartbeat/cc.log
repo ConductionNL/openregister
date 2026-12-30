@@ -1663,3 +1663,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T03:57:38Z cc-7 run-end 35m reason:other: continued after the earlier run-end line, which was written too early; story continues next run stories:ConductionNL/nextcloud-vue#3771
 - 2026-12-30T04:09:16Z cc-5 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T04:19:37Z cc-5 end ConductionNL/learniq#3641 template, test and OpenSpec change pushed; screen wiring next run
+- 2026-12-30T04:19:37Z cc-5 run-end 46m reason:other: wiring needs engine json shape; reviews all held by siblings stories:ConductionNL/learniq#3641,ConductionNL/opencatalogi#3935
