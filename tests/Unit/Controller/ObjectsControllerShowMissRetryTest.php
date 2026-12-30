@@ -3,7 +3,7 @@
 /**
  * A miss on the object page is searched for across tables once, not twice.
  *
- * show() resolves an object that moved to another schema itself, in missedShow(),
+ * The show() action resolves an object that moved to another schema itself, in missedShow(),
  * with one cross-table search. So its scoped read asks find() not to retry a
  * uuid in the register's other schemas: that retry is a second search over the
  * same tables, and on an instance with many schemas it made a 404 slower than a
