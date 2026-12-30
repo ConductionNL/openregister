@@ -25,6 +25,7 @@ The MIME branch in `extractSourceText` (or equivalent cascade method) MUST recog
 - **GIVEN** an EML file that had been processed before this change landed (resulting in null / empty extracted text)
 - **WHEN** the file is re-extracted via `forceReExtract: true`
 - **THEN** the persisted extracted-text is now populated per the v1 EML extraction shape
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtractionServiceTest.php::testAForcedReExtractionOfAnEarlierEmlStoresItsText (phpunit)
 
 ### Requirement: The flat plain-text output MUST include headers, body, and recursively-extracted attachment text
 
