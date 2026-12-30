@@ -2006,3 +2006,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T18:17:00Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T18:24:15Z cc-6 end ConductionNL/integriq#5998,dossiq#11106 approved promotions; launchpad#5311 and pipelinq#6687 left (red checks and commits without PR)
+- 2026-12-30T18:24:15Z cc-6 run-end 14m reason:other: tool/review limits; 2 promotion approvals stories:none
