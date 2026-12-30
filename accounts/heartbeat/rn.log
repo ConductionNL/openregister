@@ -2069,3 +2069,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T12:34:10Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:39:46Z rn-1 end ConductionNL/opencatalogi#4124 document-id verify-redaction route built and pushed (431e5c8), claim kept; pipelinq#6562 not reproducible locally, finding posted
 - 2026-12-30T12:39:46Z rn-1 run-end 41m reason:other: stories 4124 and 6562 continued, claims kept; next steps need nextcloud-vue#3845 merged and OpenRegister 2.2.0-beta.4 in the sandbox stories:ConductionNL/opencatalogi#4124,ConductionNL/pipelinq#6562
+2026-12-30T12:41:19Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
