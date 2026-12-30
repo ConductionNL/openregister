@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T20:53:34Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/opencatalogi#4201	c2586a772547e2ae2489a088bfb0c65be8ff40a6	-	2026-12-30	main<-feature/promote/refactoring-20261230-2010	feat: promote feature/refactoring (snapshot 20261230-2010)	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-30T21:23:03Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/openregister#22724	235667f8bc61d1849277fa7d0ca0e03c33cf222f	-	2026-12-30	main<-feature/22703/report-parameter-in-expression	feat(reporting): a number parameter can be used in a metric expression	review
+ConductionNL/openregister#22719	ef0ba91fe2516c937fcca5f42827f76a742487a5	-	2026-12-30	main<-feature/22205/object-read-miss-fast-2	perf(objects): a uuid miss scans the magic tables once, not twice	review
+ConductionNL/openregister#22733	10071b11c3396373fe270d3330007d7740970294	-	2026-12-30	main<-feature/22419/flow-run-history-link	feat(operations): the Jobs section links the flow run history	review
