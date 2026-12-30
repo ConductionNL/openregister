@@ -1784,3 +1784,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T22:44:56Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T22:51:48Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:22:04Z cb-1 end ConductionNL/openregister#22117 measured lever 2 on MariaDB at fleet scale (114 vs 124-132 ms, floor 34), story kept open; 9 reviews posted (integriq#5844, launchpad#5287, openregister#20803, planninq#2049, thematiq#4388, #4389, #4395, openregister#22808, larpinq#1702 promo, thematiq#4403)
+- 2026-12-30T23:22:04Z cb-1 run-end 45m reason:other: review queue emptied by sibling claims; story slice measured and commented stories:ConductionNL/openregister#22117
