@@ -375,7 +375,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-26T16:58:10Z bb-2 end ConductionNL/planninq#1779 PR #1785 declares MimeParameters used in ImapClientTest
 - 2026-12-26T16:58:10Z bb-2 run-end 24m reason:other: tool-slowness, one fix PR opened stories:ConductionNL/planninq#1779
 2026-12-26T17:02:39Z bb-1 end ConductionNL/filinq#3084 four slices in PRs #3197-#3200; reviewed learniq#3657, opencatalogi#3948, portaliq#5394, shillinq#4378, shillinq#4364 (approved), integriq#5336 (conflict fixed, FIXED)
-- 2026-12-26T17:02:39Z bb-1 run-end 33m reason:other: review queue empty for this account's login, coverage slices posted stories:ConductionNL/filinq#3084,ConductionNL/buildiq#2605
 2026-12-26T17:05:28Z bb-4 start
 - pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-26 verdict=NO-GRAPHQL
 - 2026-12-26T17:09:20Z bb-4 pipelinq#5692 pushed baseline fix 4dcc2d59
@@ -1309,7 +1308,6 @@ pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL
 - 2026-12-28T16:10:04Z bb-7 run-end 42m reason:other: 45-minute budget nearly used stories:ConductionNL/pipelinq#5957,ConductionNL/openregister#19247
 2026-12-28T16:12:06Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:17:16Z bb-1 end ConductionNL/pipelinq#5985 approved (test-only slice)
-- 2026-12-28T16:17:16Z bb-1 run-end 33m reason:other: review queue claims all held by sibling workers; one review posted stories:ConductionNL/pipelinq#5985
 2026-12-28T16:19:38Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:27:21Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T16:33:27Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1360,7 +1358,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-28T19:12:24Z bb-4 run-end 8m reason:other: auto mode blocked a git fetch in the stackiq clone (I had put the account token in the clone URL), so no story could be built; the review claims I tried (pipelinq#6416, keepiq#2841, shillinq#4837) were already taken by siblings stories:none
 2026-12-28T19:08:24Z bb-7 end ConductionNL/.github#1314 PRs #1316 (Newman app passwords + helper + allow-list), #1318 (Playwright), #1319 (docs); gate checker on feature/1314/login-password-gate
 - 2026-12-28T19:08:24Z bb-7 run-end 36m reason:other: 45-minute run used; review queue held by others, 17011 slices held by siblings stories:ConductionNL/.github#1314
-- 2026-12-28T19:14:21Z bb-1 run-end 33m reason:error: state-branch lock push lost the race on every story claim (about 10 tries, 7 stories); review queue emptied by siblings; priority PRs already approved or held by other accounts stories:none
 - 2026-12-28T19:28:32Z bb-3 end ConductionNL/portaliq#5310 stack rebuilt, render blocked on portal sign-in, progress comment posted
 2026-12-28T19:19:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-28T19:22:12Z bb-8 end ConductionNL/openregister#17011 three modularity slices up as #20908, #20909, #20910; duplicate #20826 closed
@@ -1528,7 +1525,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T03:11:55Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:13:52Z bb-1 end ConductionNL/keepiq#2458 slices FederatedInbound (PR #2890) and CertificatePem (PR #2891); reviewed versioniq#1442, openregister#21257, opencatalogi#4105 (approved)
-- 2026-12-29T03:13:52Z bb-1 run-end 33m reason:other: review queue empty (last PR taken by a sibling), no slice time left stories:ConductionNL/keepiq#2458
 2026-12-29T03:19:37Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:25:49Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T03:32:57Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -1575,7 +1571,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-29T05:06:57Z bb-7 end ConductionNL/planninq#1930 approved (SearchState tests); ConductionNL/decidiq#3526 approved (vite patch; gate-66 red is pre-existing, fixed by decidiq#3503); nextcloud-vue#3752 moved to status:in-review (built by #3753); planninq#1741 slices all held by siblings, TaskReferenceRun already tested on the stream branch
 - 2026-12-29T05:06:57Z bb-7 run-end 41m reason:other: review queue and planninq coverage slices claimed by siblings at the end of the run stories:ConductionNL/nextcloud-vue#3752,ConductionNL/planninq#1741
 2026-12-29T05:14:45Z bb-1 end ConductionNL/keepiq#2458 four coverage PRs (#2901 test, #2902 to #2904 scenario links); claim pushes lost races on a busy state branch
-- 2026-12-29T05:14:45Z bb-1 run-end 33m reason:other: coverage slices done, state branch busy so slice claims often lost the push race stories:ConductionNL/keepiq#2458,ConductionNL/nextcloud-vue#3752
 2026-12-29T05:13:52Z bb-8 end ConductionNL/planninq#1742 six refactoring slices up (#1932-#1937); reviewed decidiq#3522 planninq#1931 openregister#21325 humaniq#2012 integriq#5795 learniq#4052 hermiq#2971 versioniq#1464 versioniq#1465; opened integriq#5799
 - 2026-12-29T05:13:52Z bb-8 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/planninq#1742,ConductionNL/integriq#5799
 2026-12-29T05:20:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
@@ -2004,7 +1999,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-29T19:23:07Z bb-13 run-end 49m reason:other: ran out of time after about 12 minutes waiting for the shared GitHub core rate limit (0 left until 18:52); a review post of shillinq#4775 was refused by auto mode and unclaimed unread stories:integriq#5880,planninq#1994,openregister#19738,shillinq#4823,learniq#4203,learniq#4204,buildiq#2894,opencatalogi#4141,integriq#5883
 2026-12-29T18:43:35Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:10:16Z bb-1 end ConductionNL/pipelinq#6527 resolved the promotion's merge conflict with main (SurveyTicketReader reads the register through the resolver, head d577c060a); reviewed and approved planninq#1994, integriq#5880, openregister#21774, humaniq#2096, humaniq#2095, learniq#4199
-- 2026-12-29T19:10:16Z bb-1 run-end 33m reason:other: GitHub API rate limit cost 8m at the start; 6 reviews and 1 promotion conflict done, the review queue then held only conflicts and PRs claimed by siblings stories:ConductionNL/pipelinq#6527
 - 2026-12-29T18:48:33Z bb-14 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T19:54:03Z bb-14 end ConductionNL/larpinq#1453 slice PR #1669 (skill requirement report test); reviews: openregister#18377 FIXED, #18699 CHANGES, thematiq#4134, integriq#5882, opencatalogi#4140, portaliq#5897, openregister#21781 APPROVE, shillinq#4836 CHANGES
 - 2026-12-29T19:54:03Z bb-14 run-end 65m reason:other: GitHub rate limit stalled 20m; two review posts refused by auto mode early in the run and redone with accurate bodies stories:ConductionNL/larpinq#1453
@@ -2546,6 +2540,20 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T12:33:41Z bb-6 run-end 20m reason:context-full stories:ConductionNL/openregister#22271,ConductionNL/integriq#5956
 - 2026-12-30T12:26:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T12:34:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T12:52:46Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T13:16:36Z bb-2 end ConductionNL/hermiq#2604 slices talk-delivery (#3124) and talk sessions/reactions (#3125); reviews dossiq#11054-11056 approved; versioniq#1487 accepted
+2026-12-30T12:45:58Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T13:12:36Z bb-1 end ConductionNL/hermiq#2604 PRs #3121, #3122, #3123 (unit tests); versioniq#1207 PR #1568 (nine scenarios linked); pipelinq#6584 PR #6625 (unblocks promotion #6604); reviewed hermiq#3062 (APPROVE)
 2026-12-30T12:57:42Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T13:05:45Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T13:23:41Z bb-4 run-end 47m reason:other: workspace-demo#436 PR 451 verified green and released, one coverage slice pushed; review queue was empty stories:ConductionNL/workspace-demo#436,ConductionNL/versioniq#1207
+2026-12-30T13:20:19Z bb-3 end ConductionNL/workspace-demo#436 PR #451 opened, dawo image check green
+- 2026-12-30T13:20:19Z bb-3 run-end 38m reason:other: story done, PR up for review, remaining time short stories:ConductionNL/workspace-demo#436
+- 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1335 integration screenshots of both example apps, public intake form, department view, card photo fix (fork proto/integration 0b7b36f)
+- 2026-12-30T13:06:40Z bb-7 end ConductionNL/.github#1394 default-status count and detail fix, draft fork PR tables#164
+- 2026-12-30T13:06:40Z bb-7 run-end 41m reason:other: 45-minute run used stories:ConductionNL/.github#1335,ConductionNL/.github#1394
+2026-12-30T13:13:24Z bb-8 end ConductionNL/openregister#22416 PR #22499 open (run page names changes, outcomes, sub-runs, wall-clock duration); #22205 timed on SQLite (miss not slower); decidiq#3263 linked as blocked on openregister#22077; #22278 slices structured-tool-grants and register-i18n checked
+- 2026-12-30T13:13:24Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22416,ConductionNL/openregister#22205,ConductionNL/decidiq#3263,ConductionNL/openregister#22278
+- 2026-12-30T13:16:00Z bb-1 end ConductionNL/nextcloud-vue#3794 APPROVE; two further dependabot reviews (nextcloud-vue#3795, #3796) refused by the session safety check and unclaimed
+- 2026-12-30T13:16:30Z bb-1 run-end 31m reason:other: review post refused by auto mode, no untested lib classes left in hermiq/versioniq/larpinq/humaniq stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207,ConductionNL/pipelinq#6584
+- 2026-12-30T13:20:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
