@@ -2681,6 +2681,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T19:25:06Z bb-1 end ConductionNL/openregister#22697 rebuilt Kernel-contract slice; approved shillinq#5184 #5182 #5183 #5179, keepiq#3113, launchpad#5313, opencatalogi#4197, openregister#22679
 - 2026-12-30T19:25:06Z bb-1 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#17011
 2026-12-30T18:51:00Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:33:50Z bb-2 run-end 49m reason:other: review queue worked, 19 PRs reviewed (18 approved, 1 conflict fixed and handed back); next run continues ladder stories:none
 - 2026-12-30T18:59:51Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:31:04Z bb-3 end ConductionNL/hermiq#2604 slices: session-entity-links PR 3155, vector-rag PR 3156, tenant-model-policy PR 3157; reviews: pipelinq#6689 approved, hermiq#3076 approved
@@ -2691,3 +2692,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T19:28:37Z bb-6 run-end 12m reason:other: auto mode refused review post on buildiq#2918 (unclaimed); approved buildiq#2919 stories:ConductionNL/buildiq#2919
 - 2026-12-30T19:27:23Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T19:33:18Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
