@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  * Without petstore on the instance there is no declaring app: the spec skips.
  * It leaves the toggle on, its declared default, whatever happens.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

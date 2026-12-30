@@ -24,14 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An authorization block is settled as one unit: never merged path by path.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
 class AuthorizationBlocksTest extends TestCase {
 
 	/**

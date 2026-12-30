@@ -23,14 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the tenancy reading of read rules.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
 class ReadRuleTenancyTest extends TestCase {
 
 	/**

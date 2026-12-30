@@ -37,18 +37,27 @@ use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\PlanInlineRows;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each scan compiles to a derived table that keeps tenant A only, as ScanCompiler does with
  * the organisation boundary. A union must not let a row of tenant B in through either side.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanComposer
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanInlineRows
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanUnion
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Union
- * @covers \OCA\OpenRegister\Db\MagicMapper\Plan\Values
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanComposer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanInlineRows::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanUnion::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Union::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Values::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\CompiledScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Filter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Sort::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
 class PlanComposerUnionTest extends TestCase {
 
 	/**

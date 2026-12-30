@@ -9,8 +9,6 @@
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @group DB
  */
 
 declare(strict_types=1);
@@ -27,6 +25,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -41,9 +40,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeRequest;
  *
  * Tests document chunking, text sanitization, language detection, entity recognition,
  * and various private methods via reflection to maximize PCOV coverage.
- *
- * @group DB
  */
+#[Group('DB')]
 class TextExtractionServiceIntegrationTest extends TestCase {
 
 	/**
@@ -1637,7 +1635,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsStructure(): void {
-		$patterns = $this->invokePrivate($this->entityHandler, 'getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 
 		$this->assertIsArray($patterns);
 		$this->assertGreaterThanOrEqual(3, count($patterns));
@@ -1657,7 +1655,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetRegexPatternsIncludesTypes(): void {
-		$patterns = $this->invokePrivate($this->entityHandler, 'getRegexPatterns', []);
+		$patterns = (new \OCA\OpenRegister\Files\Service\TextExtraction\RegexEntityDetector())->patterns();
 		$types = array_column($patterns, 'type');
 
 		$this->assertContains('EMAIL', $types);

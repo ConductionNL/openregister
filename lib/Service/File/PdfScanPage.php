@@ -56,15 +56,24 @@ class PdfScanPage {
 		}
 
 		foreach ($page->getDataCommands() as $command) {
-			if (($command['o'] ?? '') === 'cm' && is_string($command['c'] ?? null) === true
-				&& $this->coversPage(operands: $command['c'], size: $size) === true
-			) {
+			if (self::isMatrixCommand(command: $command) === true && $this->coversPage(operands: $command['c'], size: $size) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end isScan()
+
+	/**
+	 * Whether a content-stream command sets the transformation matrix (`cm`) with string operands.
+	 *
+	 * @param array<string, mixed> $command The parsed command.
+	 *
+	 * @return bool True for a `cm` command.
+	 */
+	private static function isMatrixCommand(array $command): bool {
+		return ($command['o'] ?? '') === 'cm' && is_string($command['c'] ?? null) === true;
+	}//end isMatrixCommand()
 
 	/**
 	 * The number of distinct image XObjects on the page.
@@ -103,10 +112,30 @@ class PdfScanPage {
 		[$scaleX, $skewA, $skewB, $scaleY, $left, $bottom] = array_map('floatval', $parts);
 		[$pageLeft, $pageBottom, $width, $height] = $size;
 
-		return abs($skewA) < 1e-6 && abs($skewB) < 1e-6
-			&& abs($scaleX - $width) <= (self::COVER_TOLERANCE * $width)
-			&& abs($scaleY - $height) <= (self::COVER_TOLERANCE * $height)
-			&& abs($left - $pageLeft) <= (self::COVER_TOLERANCE * $width)
-			&& abs($bottom - $pageBottom) <= (self::COVER_TOLERANCE * $height);
+		$placements = [
+			[$scaleX, $width, $width],
+			[$scaleY, $height, $height],
+			[$left, $pageLeft, $width],
+			[$bottom, $pageBottom, $height],
+		];
+
+		return abs($skewA) < 1e-6 && abs($skewB) < 1e-6 && self::allWithinTolerance(placements: $placements);
 	}//end coversPage()
+
+	/**
+	 * Whether every value lies within the cover tolerance of its target, measured against its span.
+	 *
+	 * @param list<array{0: float, 1: float, 2: float}> $placements Value, target and span, per check.
+	 *
+	 * @return bool True when all are within tolerance.
+	 */
+	private static function allWithinTolerance(array $placements): bool {
+		foreach ($placements as [$value, $target, $span]) {
+			if (abs($value - $target) > (self::COVER_TOLERANCE * $span)) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end allWithinTolerance()
 }//end class

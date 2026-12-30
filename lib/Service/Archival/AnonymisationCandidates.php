@@ -96,16 +96,13 @@ final class AnonymisationCandidates {
 	 */
 	public function refusalOf(ObjectEntity $object, Schema $schema, string $today): ?string {
 		$retention = ($object->getRetention() ?? []);
-		if (in_array(($retention['archiefnominatie'] ?? null), Appraisal::ANONYMISE_ALIASES, true) === false) {
-			return self::REFUSAL_NOT_NOMINATED;
-		}
-
-		if ($this->isLive(retention: $retention) === false) {
-			return self::REFUSAL_NOT_LIVE;
+		$refusal   = $this->retentionRefusal(retention: $retention);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$actionDate = ($retention['archiefactiedatum'] ?? null);
-		if (is_string($actionDate) === false || $actionDate === '' || substr($actionDate, 0, 10) > $today) {
+		if ($this->isDue(actionDate: $actionDate, today: $today) === false) {
 			return self::REFUSAL_NOT_DUE;
 		}
 
@@ -115,6 +112,43 @@ final class AnonymisationCandidates {
 
 		return null;
 	}//end refusalOf()
+
+	/**
+	 * Why the record's retention keeps it from the sweep: not nominated for anonymising, or not live.
+	 *
+	 * @param array<string, mixed> $retention The record's retention block.
+	 *
+	 * @return string|null REFUSAL_NOT_NOMINATED or REFUSAL_NOT_LIVE, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-anonymising-as-an-archival-outcome/tasks.md#task-2.3
+	 */
+	private function retentionRefusal(array $retention): ?string {
+		if (in_array(($retention['archiefnominatie'] ?? null), Appraisal::ANONYMISE_ALIASES, true) === false) {
+			return self::REFUSAL_NOT_NOMINATED;
+		}
+
+		if ($this->isLive(retention: $retention) === false) {
+			return self::REFUSAL_NOT_LIVE;
+		}
+
+		return null;
+	}//end retentionRefusal()
+
+	/**
+	 * Whether an action date is set and not after today.
+	 *
+	 * @param mixed  $actionDate The `archiefactiedatum`.
+	 * @param string $today      Today, as Y-m-d.
+	 *
+	 * @return bool
+	 */
+	private function isDue(mixed $actionDate, string $today): bool {
+		if (is_string($actionDate) === false || $actionDate === '') {
+			return false;
+		}
+
+		return substr($actionDate, 0, 10) <= $today;
+	}//end isDue()
 
 	/**
 	 * The record as the anonymisation sweep reads a candidate, or null when it is not one.
@@ -138,26 +172,45 @@ final class AnonymisationCandidates {
 		}
 
 		$retention = ($object->getRetention() ?? []);
-		$hold      = ($retention['legalHold'] ?? []);
-		if (is_array($hold) === false) {
-			$hold = [];
-		}
-
-		$marker = ($retention[self::MARKER_KEY] ?? []);
-		if (is_array($marker) === false) {
-			$marker = [];
-		}
-
 		return [
-			'uuid'         => (string)$object->getUuid(),
-			'payload'      => ($object->getObject()),
-			'annotation'   => $this->profileBlock(schema: $schema),
-			'profileName'  => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
-			'marker'       => $marker,
+			'uuid'        => (string)$object->getUuid(),
+			'payload'     => ($object->getObject()),
+			'annotation'  => $this->profileBlock(schema: $schema),
+			'profileName' => (string)($schema->getSlug() ?? $schema->getTitle() ?? ''),
+			'marker'      => self::arrayAt(source: $retention, key: self::MARKER_KEY),
+		] + self::holdFields(hold: self::arrayAt(source: $retention, key: 'legalHold'));
+	}//end candidateOf()
+
+	/**
+	 * Whether a candidate is under an active legal hold, and why.
+	 *
+	 * @param array<mixed> $hold The record's legal hold block.
+	 *
+	 * @return array{hasLegalHold: bool, holdReason: string}
+	 */
+	private static function holdFields(array $hold): array {
+		return [
 			'hasLegalHold' => (($hold['active'] ?? false) === true),
 			'holdReason'   => (string)($hold['reason'] ?? ''),
 		];
-	}//end candidateOf()
+	}//end holdFields()
+
+	/**
+	 * The array stored under a key, or an empty array when it is missing or not an array.
+	 *
+	 * @param array<string, mixed> $source The array to read from.
+	 * @param string               $key    The key.
+	 *
+	 * @return array<string, mixed> The stored array.
+	 */
+	private static function arrayAt(array $source, string $key): array {
+		$value = ($source[$key] ?? []);
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		return $value;
+	}//end arrayAt()
 
 	/**
 	 * The block declaring the schema's profile: `x-openregister-archival`, else `archive`.

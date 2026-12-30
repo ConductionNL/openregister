@@ -88,7 +88,7 @@ references against the order outward are this split.
 |---|---|---|
 | `Service/SettingsService.php` | 544 | Core `ObjectService` (an unused `use`; the property is typed `SettingsServiceInterface`) |
 | `Service/Settings/FileSettingsHandler.php` | 277 | Core `Service/File/ArchiveMemberEnumerator`; Compliance `AnonymisationBackendService`, `AnonymisationBackendCollaborators`; Files `DocumentRedactionServices`, `EntityRecognitionHandler`; Processes `Decision/ReviewPolicyResolver` (`getFileSettingsOnly`, `confidenceThreshold`, `DEFAULT_CONFIDENCE_THRESHOLD`) |
-| `Service/Settings/SearchBackendHandler.php` | 59 | Search `Controller/SettingsController` (`setAccentInsensitive`, `getSearchBackendConfig`) |
+| `Service/Settings/SearchBackendHandler.php` | 59 | Search `Controller/SettingsController` (`enableAccentInsensitive`, `disableAccentInsensitive`, `getSearchBackendConfig`) |
 | `Service/Settings/ArchivalSettingsReaderInterface.php` | 6 | Compliance, 12 files (`getArchivalSettingsOnly`) |
 | `Service/Settings/RetentionSettingsReaderInterface.php` | 6 | Core `BackgroundJob/LogCleanUpTask`, `Deletion/DeletionWindowService` |
 | `Service/TenantKeyService.php` | 121 | Compliance `AuditChainKey` (`getCurrentTenantKey`) |
@@ -161,7 +161,7 @@ references against the order outward are this split.
 | Machine translation | Processes `BulkTranslationService` | `translate`, `translateDetailed` when supported, `getIdentifier` |
 | Reserve the next identifier | Core generated-identifier listener; Processes calculations | `SequenceScope`, `reserveNext`, `advanceTo` |
 | Run an approval chain as a task sequence | Processes, the Kernel events | the `TaskSequence` entity and its mapper |
-| Read file, retention, archival and search-backend settings | Core, Compliance, Files, Processes, Search | `getFileSettingsOnly`, `confidenceThreshold`, `getRetentionSettingsOnly`, `getArchivalSettingsOnly`, `getSearchBackendConfig`, `setAccentInsensitive` |
+| Read file, retention, archival and search-backend settings | Core, Compliance, Files, Processes, Search | `getFileSettingsOnly`, `confidenceThreshold`, `getRetentionSettingsOnly`, `getArchivalSettingsOnly`, `getSearchBackendConfig`, `enableAccentInsensitive`, `disableAccentInsensitive` |
 | Sign the audit chain | Compliance `AuditChainKey` | `getCurrentTenantKey(tenantId)` |
 | Record a background job's run | Compliance and Search queued jobs | the `RecordedQueuedJob` base class: `around(JobRunStart, work)` |
 | Import a bundle into a register | Core `RegistersController` | upload parse, bundle-binding refusal, `importFromJson`, migration pack lookup, app-for-import-job |
@@ -243,7 +243,7 @@ Existing lower contracts that replace a Configuration name, with no new file:
 
 | Port | Methods | Implemented by | Callers | Lines |
 |---|---|---|---|---|
-| `SearchBackendSettingsInterface` | `public function getSearchBackendConfig(): array;` · `public function setAccentInsensitive(bool $enabled): array;` | `Settings/SearchBackendHandler` | `Controller/SettingsController` | 7 |
+| `SearchBackendSettingsInterface` | `public function getSearchBackendConfig(): array;` · `public function enableAccentInsensitive(): array;` · `public function disableAccentInsensitive(): array;` | `Settings/SearchBackendHandler` | `Controller/SettingsController` | 7 |
 | `OdtDocumentWriterInterface` | `public function fromHtml(string $html, bool $landscape): string;` | `OdtWriterInterface` `extends` it (its third, optional house-style parameter stays on the subinterface) | `PdfReportWriter` | 6 |
 | `ViewSeedInterface` | `public function seed(array $data): string;` · `public function reseed(string $uuid, array $data): void;` · `public function exists(string $uuid): bool;` · `public function remove(string $uuid): void;` | new `Search/Service/ViewSeeding`, which takes over the `ViewEdit`/`ViewService`/`ViewMapper` half of `ExampleSetViews` | `ExampleSetViews` (A8) | 9 |
 

@@ -22,19 +22,18 @@ namespace OCA\OpenRegister\Service\Configuration;
 
 use Closure;
 use GuzzleHttp\Client;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationBindingMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDeploymentMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\MappingMapper;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
@@ -49,13 +48,13 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRecords;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentValues;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
-use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDraftGate;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\Configuration\CacheHandler as ConfigurationCacheHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
+use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
@@ -71,9 +70,11 @@ use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
 use OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator;
 use OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge;
 use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDivergenceReport;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationProviderResolver;
@@ -114,8 +115,12 @@ final class ConfigurationServiceFactories {
 		'setGroupManager' => ['OCP\IGroupManager', 'IGroupManager'],
 		'setUserManager' => ['OCP\IUserManager', 'IUserManager'],
 		'setGroupProvisioner' => [
-			\OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface::class,
 			'GroupProvisioner',
+		],
+		'setGroupCollector' => [
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class,
+			'RbacGroupCollector',
 		],
 		// Restores product-owned groups' rights at the end of every import (REQ-RAH-003).
 		'setGroupReconciler' => [
@@ -145,7 +150,7 @@ final class ConfigurationServiceFactories {
 		// Decides the slug of a seed object, so a seed cannot take a slug another
 		// live object holds (#4037); without it a seed slug is set as before.
 		'setSlugHandler' => [
-			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class,
+			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class,
 			'ObjectSlugHandler',
 		],
 		// Imports `components.flows` through the flow engine's port; without it
@@ -315,13 +320,17 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function buildGitHubHandler(ContainerInterface $container): GitHubHandler {
-		return new GitHubHandler(
-			client: $container->get('OCP\Http\Client\IClientService')->newClient(),
-			appConfig: $container->get('OCP\IAppConfig'),
-			config: $container->get('OCP\IConfig'),
-			cacheFactory: $container->get('OCP\ICacheFactory'),
-			attributionFormatter: $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter'),
-			logger: $container->get('Psr\Log\LoggerInterface')
+		$client       = $container->get('OCP\Http\Client\IClientService')->newClient();
+		$appConfig    = $container->get('OCP\IAppConfig');
+		$config       = $container->get('OCP\IConfig');
+		$cacheFactory = $container->get('OCP\ICacheFactory');
+		$attribution  = $container->get('OCA\OpenRegister\Service\Configuration\AttributionFormatter');
+		$logger       = $container->get('Psr\Log\LoggerInterface');
+
+		return (new GitHubHandlerFactory(client: $client, logger: $logger))->build(
+			tokens: new GitHubTokens(client: $client, appConfig: $appConfig, config: $config, logger: $logger),
+			cacheFactory: $cacheFactory,
+			attributionFormatter: $attribution
 		);
 	}//end buildGitHubHandler()
 
@@ -394,16 +403,12 @@ final class ConfigurationServiceFactories {
 		$importJobRecorder = self::resolveImportJobRecorder(run: $run);
 		$schemaInstaller   = self::resolveSchemaInstaller(run: $run);
 
-		$catalog = new SchemaCatalog(
-			schemas: $run->container->get(SchemaMapperInterface::class),
-			registers: $run->container->get(RegisterMapperInterface::class),
-			tables: $run->container->get(MagicMapperInterface::class)
-		);
+		$catalog = $run->container->get(RegisterSchemaCatalogInterface::class);
 
 		$services = new ImportHandlerServices(
 			records: new ConfigurationImportRecords(
 				configurations: $run->container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
-				mappings: $run->container->get(MappingMapper::class),
+				mappings: $run->container->get(MappingImportStoreInterface::class),
 				appConfig: $run->container->get('OCP\IAppConfig'),
 				importJobs: $importJobRecorder
 			),
@@ -411,6 +416,7 @@ final class ConfigurationServiceFactories {
 			// map is refused before it is touched; without it a malformed schema
 			// is stored as is.
 			schemaSteps: SchemaImportSteps::checkingShape(
+				shapeValidator: $run->container->get(OasRequestValidatorInterface::class),
 				shippedGuard: $shippedGuard,
 				installer: $schemaInstaller,
 				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
@@ -433,11 +439,11 @@ final class ConfigurationServiceFactories {
 	 *
 	 * @param ImportHandlerBuildRun $run The build.
 	 *
-	 * @return ShippedConfigurationGuard|null The guard, or null when it is not there.
+	 * @return ShippedConfigurationGuardInterface|null The guard, or null when it is not there.
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuard {
+	private static function resolveShippedGuard(ImportHandlerBuildRun $run): ?ShippedConfigurationGuardInterface {
 		try {
 			return $run->container->get(ShippedConfigurationGuard::class);
 		} catch (\Throwable $e) {
@@ -542,10 +548,15 @@ final class ConfigurationServiceFactories {
 				objects: $container->get(ObjectReaderInterface::class),
 				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
 			),
-			mappingMapper: $container->get(MappingLookupInterface::class),
-			flowTransfer: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
+			linked: new ExportHandlerLinked(
+				mappings: $container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface::class),
+				flows: $container->get(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class)
+			),
 			logger: $container->get('Psr\Log\LoggerInterface'),
-			readableObjects: $container->get(ReadableExportObjects::class)
+			scoping: new ExportHandlerScoping(
+				readableObjects: $container->get(ReadableExportObjects::class),
+				groupCollector: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class)
+			)
 		);
 
 		return $exportHandler;
@@ -693,9 +704,11 @@ final class ConfigurationServiceFactories {
 				comparator: $comparator,
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
-			comparator: $comparator,
-			audit: $container->get(AuditTrailMapperInterface::class),
-			session: $container->get('OCP\IUserSession'),
+			trail: new ShippedAuditTrail(
+				audit: $container->get(RowStoreInterface::class),
+				session: $container->get('OCP\IUserSession'),
+				logger: $container->get('Psr\Log\LoggerInterface')
+			),
 			logger: $container->get('Psr\Log\LoggerInterface')
 		);
 	}//end buildShippedConfigurationGuard()
@@ -730,9 +743,7 @@ final class ConfigurationServiceFactories {
 			sets: $container->get(ConfigurationDraftSetMapperInterface::class),
 			drafts: $container->get(ConfigurationDraftMapperInterface::class),
 			store: $container->get(ConfigurationValueStore::class),
-			registry: $container->get(ConfigurationKeyRegistry::class),
-			session: $container->get('OCP\IUserSession'),
-			appConfig: $container->get('OCP\IAppConfig')
+			session: $container->get('OCP\IUserSession')
 		);
 	}//end buildConfigurationDraftService()
 
@@ -836,7 +847,6 @@ final class ConfigurationServiceFactories {
 		return new SettingsDraftGate(
 			drafts: $container->get(ConfigurationDraftService::class),
 			store: $container->get(ConfigurationValueStore::class),
-			domains: new SettingsDomainMap(),
 			appConfig: $container->get('OCP\IAppConfig'),
 			appName: 'openregister'
 		);

@@ -29,23 +29,25 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 final class MagicMapperDutchIndexTest extends TestCase {
 
 	/**
@@ -69,7 +71,13 @@ final class MagicMapperDutchIndexTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(['titel' => ['type' => 'string']]);
 
-		(new MagicTableIndexer(db: $db, logger: new NullLogger(), trgm: new MagicPgTrgmProbe(db: $db, logger: new NullLogger()), textSearchConfig: $config))
+		$trgm = new MagicPgTrgmProbe(db: $db, logger: new NullLogger());
+		(new MagicTableIndexer(
+			db: $db,
+			logger: new NullLogger(),
+			trgm: $trgm,
+			postgres: new \OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes(db: $db, logger: new NullLogger(), trgm: $trgm, textSearchConfig: $config)
+		))
 			->create(run: new MagicTableIndexRun(tableName: 'openregister_table_1_2', fullTableName: 'oc_openregister_table_1_2'), schema: $schema);
 	}
 

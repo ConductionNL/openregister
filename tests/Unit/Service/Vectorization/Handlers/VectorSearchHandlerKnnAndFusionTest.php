@@ -35,19 +35,21 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorKnnSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\CosineVectorRanker::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KeywordFusion::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\KnnStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec::class)]
 class VectorSearchHandlerKnnAndFusionTest extends TestCase {
 
 	/** @var IDBConnection&MockObject */

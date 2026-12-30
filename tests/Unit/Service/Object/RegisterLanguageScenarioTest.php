@@ -22,15 +22,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\Object\TranslationScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The register-i18n scenarios that the Register entity and the TranslationHandler answer on their own.
- *
- * @covers \OCA\OpenRegister\Db\Register
- * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
  */
+#[CoversClass(\OCA\OpenRegister\Db\Register::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
 class RegisterLanguageScenarioTest extends TestCase {
 
 	/**

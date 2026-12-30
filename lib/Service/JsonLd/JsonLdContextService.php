@@ -222,91 +222,12 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 
 		// (b) schema-level `x-schema-org` CURIE(s) — top-level or in configuration.
 		$xSchemaOrg = ($configuration['x-schema-org'] ?? null);
-		foreach ($this->expandSchemaOrgMarker(marker: $xSchemaOrg) as $iri) {
+		foreach (SchemaOrgMarker::expand(marker: $xSchemaOrg) as $iri) {
 			$types[] = $iri;
 		}
 
 		return $types;
 	}//end defaultImplementedTypes()
-
-	/**
-	 * Expand a schema-level `x-schema-org` marker into absolute schema.org IRIs.
-	 *
-	 * Accepts a single value or an array. Each entry may be a compact CURIE
-	 * (`schema:Organization` → `https://schema.org/Organization`) or an already-
-	 * absolute IRI (passed through). Non-string / unresolvable entries are
-	 * dropped.
-	 *
-	 * @param mixed $marker The raw `x-schema-org` marker value (string, array, or null).
-	 *
-	 * @return array<int, string> Expanded absolute IRIs (may be empty).
-	 */
-	private function expandSchemaOrgMarker(mixed $marker): array {
-		if ($marker === null) {
-			return [];
-		}
-
-		$entries = [$marker];
-		if (is_array($marker) === true) {
-			$entries = $marker;
-		}
-
-		$iris = array_map(fn (mixed $entry): ?string => $this->expandSchemaOrgEntry(entry: $entry), $entries);
-
-		return array_values(array_filter($iris, static fn (?string $iri): bool => $iri !== null));
-	}//end expandSchemaOrgMarker()
-
-	/**
-	 * Expand one `x-schema-org` entry: a `schema:` CURIE becomes a schema.org
-	 * IRI, an absolute IRI passes through, anything else is dropped.
-	 *
-	 * @param mixed $entry The marker entry.
-	 *
-	 * @return string|null The absolute IRI, or null when the entry is dropped.
-	 */
-	private function expandSchemaOrgEntry(mixed $entry): ?string {
-		if ($this->isNonEmptyString(value: $entry) === false) {
-			return null;
-		}
-
-		// Compact schema.org CURIE, e.g. `schema:Organization`.
-		if (str_starts_with($entry, 'schema:') === true) {
-			return $this->schemaOrgIri(term: substr($entry, strlen('schema:')));
-		}
-
-		// Already an absolute IRI — accept as-is.
-		if ($this->isAbsoluteIri(value: $entry) === true) {
-			return $entry;
-		}
-
-		return null;
-	}//end expandSchemaOrgEntry()
-
-	/**
-	 * Whether a value is a non-empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a string other than `''`.
-	 */
-	private function isNonEmptyString(mixed $value): bool {
-		return is_string($value) === true && $value !== '';
-	}//end isNonEmptyString()
-
-	/**
-	 * The schema.org IRI of a CURIE's local part.
-	 *
-	 * @param string $term The part after `schema:`.
-	 *
-	 * @return string|null The IRI, or null for an empty term.
-	 */
-	private function schemaOrgIri(string $term): ?string {
-		if ($term === '') {
-			return null;
-		}
-
-		return 'https://schema.org/' . $term;
-	}//end schemaOrgIri()
 
 	/**
 	 * Build the JSON-LD context map for a single schema.
@@ -399,12 +320,13 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 
 		$terms = [];
 		foreach ($source->schema->getProperties() as $name => $definition) {
-			if ($this->isNonEmptyString(value: $name) === false) {
+			if (is_string($name) === false || $name === '') {
 				continue;
 			}
 
-			$terms[$name] = $this->buildPropertyTerm(
-				id: $this->termId(mappedIri: ($propMap[$name] ?? null), fallback: $source->contextUrl . '#' . $name),
+			$terms[$name] = JsonLdPropertyTerm::build(
+				mappedIri: ($propMap[$name] ?? null),
+				fallback: $source->contextUrl . '#' . $name,
 				definition: JsonLdRelationProperties::definition(definition: $definition)
 			);
 		}
@@ -532,162 +454,8 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 */
 	#[\Override]
 	public function validateMapping(array $jsonld): array {
-		$vocab = ($jsonld['@vocab'] ?? null);
-		$vocabBase = null;
-		if (is_string($vocab) === true) {
-			$vocabBase = $vocab;
-		}
-
-		return array_merge(
-			$this->vocabErrors(jsonld: $jsonld, vocab: $vocab),
-			$this->typeErrors(jsonld: $jsonld, vocab: $vocabBase),
-			$this->propertiesErrors(jsonld: $jsonld, vocab: $vocabBase)
-		);
+		return JsonLdMappingValidator::errors(jsonld: $jsonld);
 	}//end validateMapping()
-
-	/**
-	 * The `@vocab` error: a declared `@vocab` must be an absolute IRI.
-	 *
-	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
-	 * @param mixed                $vocab  The declared `@vocab` value.
-	 *
-	 * @return array<int, string> The error, or none.
-	 */
-	private function vocabErrors(array $jsonld, mixed $vocab): array {
-		if (array_key_exists('@vocab', $jsonld) === true && $this->isAbsoluteIri(value: $vocab) === false) {
-			return ['@vocab must be an absolute IRI'];
-		}
-
-		return [];
-	}//end vocabErrors()
-
-	/**
-	 * The `type` error: a declared type must be a resolvable term.
-	 *
-	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
-	 * @param string|null          $vocab  The vocabulary base, or null.
-	 *
-	 * @return array<int, string> The error, or none.
-	 */
-	private function typeErrors(array $jsonld, ?string $vocab): array {
-		if (array_key_exists('type', $jsonld) === true
-			&& $this->isResolvableTerm(value: $jsonld['type'], vocab: $vocab) === false
-		) {
-			return ['type must be an absolute IRI or a term resolvable against @vocab'];
-		}
-
-		return [];
-	}//end typeErrors()
-
-	/**
-	 * The `properties` errors: the block must be an array of resolvable terms.
-	 *
-	 * @param array<string, mixed> $jsonld The `jsonld` configuration block.
-	 * @param string|null          $vocab  The vocabulary base, or null.
-	 *
-	 * @return array<int, string> One error per bad entry, in order.
-	 */
-	private function propertiesErrors(array $jsonld, ?string $vocab): array {
-		if (array_key_exists('properties', $jsonld) === false) {
-			return [];
-		}
-
-		if (is_array($jsonld['properties']) === false) {
-			return ['properties must be an object mapping property names to IRIs'];
-		}
-
-		return $this->unresolvablePropertyErrors(properties: $jsonld['properties'], vocab: $vocab);
-	}//end propertiesErrors()
-
-	/**
-	 * One error per property mapping that is not a resolvable term.
-	 *
-	 * @param array<mixed> $properties The `properties` mapping block.
-	 * @param string|null  $vocab      The vocabulary base, or null.
-	 *
-	 * @return array<int, string> The errors, in order.
-	 */
-	private function unresolvablePropertyErrors(array $properties, ?string $vocab): array {
-		$errors = [];
-		foreach ($properties as $property => $iri) {
-			if ($this->isResolvableTerm(value: $iri, vocab: $vocab) === false) {
-				$errors[] = sprintf(
-					'properties.%s must be an absolute IRI or a term resolvable against @vocab',
-					(string)$property
-				);
-			}
-		}
-
-		return $errors;
-	}//end unresolvablePropertyErrors()
-
-	/**
-	 * Build a single JSON-LD context term for a schema property.
-	 *
-	 * @param string               $id         The term's `@id`.
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return array<string, mixed>|string The term definition (string IRI, or expanded term definition).
-	 */
-	private function buildPropertyTerm(string $id, array $definition): array|string {
-		$coercion = $this->coercionForDefinition(definition: $definition);
-
-		// Plain string term when there is no datatype/node coercion.
-		if ($coercion === null) {
-			return $id;
-		}
-
-		return [
-			'@id' => $id,
-			'@type' => $coercion,
-		];
-	}//end buildPropertyTerm()
-
-	/**
-	 * The `@id` of a property term: the explicit mapping, else the fragment term.
-	 *
-	 * @param mixed  $mappedIri An explicit vocabulary IRI, or null.
-	 * @param string $fallback  The fragment term of the property in the context document.
-	 *
-	 * @return string The term's `@id`.
-	 */
-	private function termId(mixed $mappedIri, string $fallback): string {
-		if (is_string($mappedIri) === true && $mappedIri !== '') {
-			return $mappedIri;
-		}
-
-		return $fallback;
-	}//end termId()
-
-	/**
-	 * Map a JSON-Schema property definition to a JSON-LD `@type` coercion.
-	 *
-	 * - relation properties (object/array with `$ref`, or `format: uri`) →
-	 *   `@id` (node reference)
-	 * - `format: date` → `xsd:date`
-	 * - `format: date-time` → `xsd:dateTime`
-	 * - everything else → null (no coercion)
-	 *
-	 * @param array<string, mixed> $definition The JSON-Schema property definition.
-	 *
-	 * @return string|null The coercion value, or null when none applies.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
-	 */
-	private function coercionForDefinition(array $definition): ?string {
-		$format = ($definition['format'] ?? null);
-
-		if (JsonLdRelationProperties::isRelation(definition: $definition) === true) {
-			return '@id';
-		}
-
-		return match ($format) {
-			'uri', 'uri-reference' => '@id',
-			'date' => 'xsd:date',
-			'date-time' => 'xsd:dateTime',
-			default => null,
-		};
-	}//end coercionForDefinition()
 
 	/**
 	 * Read the optional `jsonld` block from a schema's configuration.
@@ -755,39 +523,4 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	public static function isAbsoluteIriValue(mixed $value): bool {
 		return AbsoluteIri::matches(value: $value);
 	}//end isAbsoluteIriValue()
-
-	/**
-	 * Whether a value is a resolvable JSON-LD term: an absolute IRI, or a
-	 * compact term that resolves against a declared `@vocab`.
-	 *
-	 * @param mixed $value The candidate term value.
-	 * @param string|null $vocab The declared vocabulary base, or null.
-	 *
-	 * @return bool True when the term is resolvable.
-	 */
-	private function isResolvableTerm(mixed $value, ?string $vocab): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
-		}
-
-		if ($this->isAbsoluteIri(value: $value) === true) {
-			return true;
-		}
-
-		// A bare term (no scheme, no whitespace) is acceptable only when a
-		// @vocab base is declared to resolve it against.
-		return $this->resolvesAgainstVocab(value: $value, vocab: $vocab);
-	}//end isResolvableTerm()
-
-	/**
-	 * Whether a bare term resolves against a declared, non-empty `@vocab`.
-	 *
-	 * @param string      $value The term.
-	 * @param string|null $vocab The declared vocabulary base, or null.
-	 *
-	 * @return bool True when a vocabulary is declared and the term has no whitespace.
-	 */
-	private function resolvesAgainstVocab(string $value, ?string $vocab): bool {
-		return $vocab !== null && $vocab !== '' && preg_match('/\s/', $value) !== 1;
-	}//end resolvesAgainstVocab()
 }//end class

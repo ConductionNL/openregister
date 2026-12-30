@@ -1,4 +1,4 @@
-/**
+/*!
  * The Marketplace of an app that declares store types offers those types and
  * renders a configuration-set card with its type and publisher.
  *

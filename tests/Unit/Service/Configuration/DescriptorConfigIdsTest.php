@@ -28,6 +28,8 @@ use OCA\OpenRegister\Repair\ImportTranslationGlossaryRegister;
 use OCA\OpenRegister\Repair\ImportTrustConfigurationRegister;
 use OCA\OpenRegister\Repair\SeedVocabularyRegister;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
@@ -35,11 +37,10 @@ use ReflectionClassConstant;
 /**
  * Every descriptor of OpenRegister that imports under an id of its own, and the repair step that imports it.
  *
- * @covers \OCA\OpenRegister\Service\Configuration\DescriptorConfigIds
- *
  * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\DescriptorConfigIds::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DescriptorConfigIdsTest extends TestCase {
 
 	/**

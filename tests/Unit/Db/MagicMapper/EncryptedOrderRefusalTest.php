@@ -17,17 +17,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\EncryptedFieldSortException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldSortException
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Support\OrderParameter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldSortException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldFilterException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EncryptedOrderRefusalTest extends TestCase {
 	private function schema(array $properties): Schema {
 		$schema = new Schema();

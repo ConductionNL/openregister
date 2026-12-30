@@ -26,25 +26,27 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder;
+use OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * ApiCallRecorder::isEnabled() and principal() fail-safes.
- *
- * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiCallRecorderFailSafeTest extends TestCase {
 
 	private function recorder(IAppConfig $appConfig, ?IUserSession $session = null): ApiCallRecorder {
 		return new ApiCallRecorder(
 			$this->createMock(ApiCallRecordMapperInterface::class),
-			($session ?? $this->createMock(IUserSession::class)),
-			$appConfig,
+			new ApiCallRecordingContext(($session ?? $this->createMock(IUserSession::class)), $appConfig),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end recorder()

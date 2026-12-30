@@ -17,13 +17,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\InheritedAppraisal
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\InheritedAppraisal::class)]
 final class InheritedAppraisalValuesOfTest extends TestCase {
 
 	/**

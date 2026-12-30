@@ -28,14 +28,15 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for OpenRegisterAdmin settings.
- *
- * @coversDefaultClass \OCA\OpenRegister\Settings\OpenRegisterAdmin
  */
+#[CoversClass(OpenRegisterAdmin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Settings\PushStatusSources::class)]
 class OpenRegisterAdminTest extends TestCase {
 
 	private OpenRegisterAdmin $admin;

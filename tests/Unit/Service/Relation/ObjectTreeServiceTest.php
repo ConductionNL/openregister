@@ -49,37 +49,37 @@ use OCA\OpenRegister\Service\Relation\RelationGraphService;
 use OCA\OpenRegister\Service\Relation\RelationGraphSources;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Relation\ObjectTreeService
- * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses   \OCA\OpenRegister\Service\Party\PartyAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyAnnotationValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses   \OCA\OpenRegister\Service\Relation\RelationGraphService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Party\PartyMergeRules
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyFields
- * @uses \OCA\OpenRegister\Service\Party\PartyPropertyNames
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeBounds
- * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeQuery
- * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeSources
- * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
- * @uses \OCA\OpenRegister\Service\Relation\TreeDescentRun
- * @uses \OCA\OpenRegister\Service\Party\PartyParent
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- */
+#[CoversClass(\OCA\OpenRegister\Service\Relation\ObjectTreeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationGraphService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationGraphSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\TreeDescentRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyParent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
 class ObjectTreeServiceTest extends TestCase {
 
 	/**

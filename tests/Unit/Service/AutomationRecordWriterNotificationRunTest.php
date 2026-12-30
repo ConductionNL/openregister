@@ -25,19 +25,19 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Service\AutomationRecordWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\AutomationRecordWriter
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
- * @uses \OCA\OpenRegister\Db\AutomationRecord
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\AutomationRecordDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\AutomationRecordWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 final class AutomationRecordWriterNotificationRunTest extends TestCase {
 	private function object(): ObjectEntity {
 		$object = new ObjectEntity();

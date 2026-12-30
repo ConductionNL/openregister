@@ -34,6 +34,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -41,25 +43,16 @@ use RuntimeException;
 use Throwable;
 use ZBateson\MailMimeParser\MailMimeParser;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\AddressListSplitter::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlFlattener::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 class EmlParserGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/eml-parser-golden.json';
