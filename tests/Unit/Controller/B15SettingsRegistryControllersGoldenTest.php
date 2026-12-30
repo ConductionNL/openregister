@@ -56,11 +56,11 @@ final class B15SettingsRegistryControllersGoldenTest extends TestCase {
 				'destroy' => ['@NoAdminRequired'],
 			],
 			ManifestController::class => [
-				'index' => ['NoAdminRequired', 'NoCSRFRequired', 'PublicPage', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'index' => ['NoAdminRequired', 'NoCSRFRequired', 'PublicPage', 'UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
 			],
 			ContextsController::class => [
-				'register' => ['@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
-				'schema' => ['@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'register' => ['UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
+				'schema' => ['UserRateLimit', 'AnonRateLimit', '@NoAdminRequired', '@NoCSRFRequired', '@PublicPage'],
 			],
 		];
 		$actual = [];

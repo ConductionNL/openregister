@@ -42,6 +42,12 @@ use OCP\Migration\IOutput;
 class Version1Date20261113140000 extends TargetedMigrationStep {
 
 	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/text-disclosures-table.json';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -54,39 +60,50 @@ class Version1Date20261113140000 extends TargetedMigrationStep {
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		/*
-		 * @var ISchemaWrapper $schema
-		 */
-
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable('openregister_text_disclosures') === false) {
-			$table = $schema->createTable('openregister_text_disclosures');
-			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-			$table->addColumn('file_id', Types::BIGINT, ['notnull' => false]);
-			$table->addColumn('source_type', Types::STRING, ['notnull' => true, 'length' => 32]);
-			$table->addColumn('source_id', Types::BIGINT, ['notnull' => true]);
-			$table->addColumn('service', Types::STRING, ['notnull' => true, 'length' => 64]);
-			$table->addColumn('host', Types::STRING, ['notnull' => true, 'length' => 255]);
-			$table->addColumn('disclosed_at', Types::DATETIME, ['notnull' => true]);
-			$table->addColumn('bytes', Types::BIGINT, ['notnull' => true, 'default' => 0]);
-
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['file_id'], 'idx_or_txtdisc_file');
-			$table->addIndex(['source_type', 'source_id'], 'idx_or_txtdisc_source');
-
-			$output->info('Created openregister_text_disclosures table');
-		}
-
-		if ($schema->hasTable('openregister_anonymisation_log') === true) {
-			$log = $schema->getTable('openregister_anonymisation_log');
-			if ($log->hasColumn('steps') === false) {
-				$log->addColumn('steps', Types::TEXT, ['notnull' => false]);
-				$output->info('Added steps to openregister_anonymisation_log');
-			}
-		}
+		$this->createDisclosures(schema: $schema, output: $output);
+		$this->addLogSteps(schema: $schema, output: $output);
 
 		return $schema;
-
 	}//end changeTargetedSchema()
+
+	/**
+	 * Create the text disclosures table when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function createDisclosures(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_text_disclosures') === true) {
+			return;
+		}
+
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_text_disclosures');
+		$output->info('Created openregister_text_disclosures table');
+	}//end createDisclosures()
+
+	/**
+	 * Add the steps column to the anonymisation log when it is missing.
+	 *
+	 * @param ISchemaWrapper $schema The schema.
+	 * @param IOutput        $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function addLogSteps(ISchemaWrapper $schema, IOutput $output): void {
+		if ($schema->hasTable('openregister_anonymisation_log') === false) {
+			return;
+		}
+
+		$log = $schema->getTable('openregister_anonymisation_log');
+		if ($log->hasColumn('steps') === false) {
+			$log->addColumn('steps', Types::TEXT, ['notnull' => false]);
+			$output->info('Added steps to openregister_anonymisation_log');
+		}
+	}//end addLogSteps()
 }//end class

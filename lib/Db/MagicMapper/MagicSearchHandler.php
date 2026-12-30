@@ -189,11 +189,11 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private array $ignoredFilters = [];
 
 	/**
-	 * The organisation boundary decisions, created on first use (see getOrganisationBoundary()).
+	 * The organisation boundary decisions, created with the handler (see getOrganisationBoundary()).
 	 *
-	 * @var OrganisationBoundaryRules|null
+	 * @var OrganisationBoundaryRules
 	 */
-	private ?OrganisationBoundaryRules $organisationBoundary = null;
+	private readonly OrganisationBoundaryRules $organisationBoundary;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -289,18 +289,14 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param MagicSearchSettings|null       $settings             Accent folding, stemmed text search and the probe
 	 *                                                             cache; none folds wherever the database can and
 	 *                                                             probes every request
-	 * @param OrganisationBoundaryRules|null $organisationBoundary The organisation boundary decisions the caller also
-	 *                                                             reads, so both share one state; none creates them
-	 *                                                             on first use
 	 */
 	public function __construct(
 		MagicSearchCore $core,
 		MagicSearchAccess $access,
 		?MagicSearchColumns $columns = null,
 		?MagicSearchSettings $settings = null,
-		?OrganisationBoundaryRules $organisationBoundary = null,
 	) {
-		$this->organisationBoundary = $organisationBoundary;
+		$this->organisationBoundary = new OrganisationBoundaryRules(access: $access);
 		$this->core     = $core;
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
@@ -1192,18 +1188,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * The organisation boundary decisions this handler's reads take.
 	 *
 	 * The handler's own SQL is built from these decisions. MagicMapper
-	 * creates the rules and passes them in, so it reads the same decision
-	 * without going through this handler.
+	 * reads the same rules from here, so both share one state.
 	 *
-	 * @return OrganisationBoundaryRules The rules, given or created on first use.
+	 * @return OrganisationBoundaryRules The rules, created with the handler.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function getOrganisationBoundary(): OrganisationBoundaryRules {
-		if ($this->organisationBoundary === null) {
-			$this->organisationBoundary = new OrganisationBoundaryRules(access: $this->access);
-		}
-
 		return $this->organisationBoundary;
 	}//end getOrganisationBoundary()
 
@@ -1735,7 +1726,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $schema->getId()
 		);
 		if ($this->organisationlessRowsAdmitted(schema: $schema, posture: $posture) === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -2284,7 +2275,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string[] The conditions, without leading AND.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function boundaryConditionsSql(ConditionSqlRun $run): array {
@@ -2341,7 +2332,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string[] The organisation condition, or none.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function organisationBoundaryConditionsSql(ConditionSqlRun $run): array {
 		$posture = $this->boundaryPosture(run: $run);
@@ -2361,7 +2352,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return ReadPosture The posture.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function boundaryPosture(ConditionSqlRun $run): ReadPosture {
 		$query                = $run->query;
@@ -2388,7 +2379,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string[] The condition, or none when every row is in scope.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function scopedOrganisationConditionsSql(ConditionSqlRun $run, ReadPosture $posture): array {
 		$orgCondition = $this->buildOrganizationConditionSql(
@@ -2428,7 +2419,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return OrganisationBoundary The boundary.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function organisationBoundaryFor(ConditionSqlRun $run, ReadPosture $posture): OrganisationBoundary {
 		$schema = $run->schema();
@@ -2447,7 +2438,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string|null The branch SQL, or null when there is none.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function crossOrganisationBranchSql(Schema $schema, ReadPosture $posture): ?string {
 		if ($posture->multitenancyExplicit === false && $this->access->rbacHandler->hasCrossOrganisationBranch(schema: $schema) === true) {
@@ -2530,7 +2521,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless() is a pure transform of the decided scope.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function buildOrganizationConditionSql(OrganisationBoundary $boundary, object $connection): ?string {
 		$scope = $this->organisationScopeFor(boundary: $boundary);
@@ -2564,7 +2555,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string The SQL condition.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	private function organisationInConditionSql(array $scope, object $connection): string {
 		$uuids = array_values(array_filter(
@@ -4410,7 +4401,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			schemaId: $boundary->schemaId
 		);
 		if ($boundary->withOrgless === true) {
-			$scope = MagicOrganizationHandler::admitOrganisationless(scope: $scope);
+			$scope = OrganisationlessAdmission::admit(scope: $scope);
 		}
 
 		return $scope;
@@ -5212,16 +5203,29 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	/**
 	 * The column reference a field is compared through, cast where the value needs it.
 	 *
+	 * A cast is an expression, not a column name: the expression builder quotes a
+	 * plain string as one identifier (`"t"."status_code::text"`), so a cast column
+	 * is quoted here and handed over as a query function.
+	 *
 	 * @param ObjectFieldFilter $field The field being filtered
 	 * @param mixed             $value The value it is compared with
 	 *
-	 * @return string The column reference.
+	 * @return string|IQueryFunction The column reference.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function filterColumnRef(ObjectFieldFilter $field, mixed $value): string {
-		return $this->buildFilterColumnRef(
-			column: new TypedColumnRef(ref: $field->columnRef(), propertyType: $field->propertyType, isPostgres: $field->isPostgres),
+	private function filterColumnRef(ObjectFieldFilter $field, mixed $value): string|IQueryFunction {
+		$column = $field->columnRef();
+		$quoted = $field->qb->getColumnName($column);
+		$ref    = $this->buildFilterColumnRef(
+			column: new TypedColumnRef(ref: $quoted, propertyType: $field->propertyType, isPostgres: $field->isPostgres),
 			value: $value
 		);
+		if ($ref === $quoted) {
+			return $column;
+		}
+
+		return $field->qb->createFunction($ref);
 	}//end filterColumnRef()
 
 	/**
@@ -5858,8 +5862,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
-		$param  = $qb->createNamedParameter($uuid);
-		$suffix = $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
+		$param  = (string) $qb->createNamedParameter($uuid);
+		$suffix = (string) $qb->createNamedParameter(self::uriSuffixPattern(uuid: $uuid));
 		if ($this->isPostgresPlatform() === true) {
 			$qb->andWhere(self::postgresRelationsContain(param: $param, suffix: $suffix));
 			return;

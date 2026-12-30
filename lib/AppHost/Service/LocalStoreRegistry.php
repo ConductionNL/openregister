@@ -105,7 +105,11 @@ class LocalStoreRegistry {
 	 */
 	private function objects(): ?ObjectServiceInterface {
 		$objects = $this->container->get(ObjectOperationsInterface::class);
-		return $objects instanceof ObjectServiceInterface ? $objects : null;
+		if ($objects instanceof ObjectServiceInterface) {
+			return $objects;
+		}
+
+		return null;
 	}//end objects()
 
 	/**
@@ -130,7 +134,11 @@ class LocalStoreRegistry {
 			return null;
 		}
 
-		return $objects === null ? null : $this->asArrays(found: $found);
+		if ($objects === null) {
+			return null;
+		}
+
+		return $this->asArrays(found: $found);
 	}//end found()
 
 	/**
