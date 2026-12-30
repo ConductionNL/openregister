@@ -1255,3 +1255,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T00:53:44Z cb-1 end ConductionNL/larpinq#1663 nextcloud-vue#3828 opened (rowsFlatten); larpinq side waits for the release, claim kept
 - 2026-12-30T00:53:44Z cb-1 run-end 25m reason:other: review post refused by the safety check, then built the library half of larpinq#1663 stories:ConductionNL/larpinq#1663
 2026-12-30T00:57:41Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T01:32:49Z cb-4 run-end 40m reason:auto-mode refused 2 review posts (openregister#20193 FIXED, #21929 APPROVE); 9 reviews/handbacks posted, 1 accepted stories:none
