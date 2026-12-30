@@ -1612,6 +1612,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T11:05:44Z jc-2 end ConductionNL/openregister#22313 PR #22320 up (psalm fixed); thematiq#3757 six coverage slices as PRs 4286-4294
 - 2026-12-30T11:05:44Z jc-2 run-end 33m reason:other: review queue tool slow and remaining slices already covered by linked tests stories:ConductionNL/openregister#22313,ConductionNL/thematiq#3757
 2026-12-30T10:47:14Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:28:47Z jc-4 end ConductionNL/openregister#16959 five slice PRs (#22362, #22372, #22381, #22398, #22426), 14 units; blocked temporal stories (6 apps) relabelled blocked
+- 2026-12-30T11:28:47Z jc-4 run-end 39m reason:other: time used, slices pushed stories:ConductionNL/openregister#16959
 2026-12-30T10:56:38Z jc-5 start
 pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 2026-12-30T11:14:10Z jc-5 end ConductionNL/pipelinq#6585 three slices opened as PRs 6610, 6611, 6612
@@ -1620,3 +1622,5 @@ pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL
 - 2026-12-30T11:04:33Z jc-1 run-end 40m reason:other: ladder had no review work for jc-1 (own PRs approved or waiting), worked cleanup stream stories:ConductionNL/learniq#3615,ConductionNL/pipelinq#6323
 2026-12-30T11:07:42Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T11:14:58Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T11:25:33Z jc-1 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
