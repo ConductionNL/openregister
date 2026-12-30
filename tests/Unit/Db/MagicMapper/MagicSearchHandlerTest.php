@@ -498,6 +498,32 @@ class MagicSearchHandlerTest extends TestCase {
 		$this->assertStringNotContainsString(needle: 'similarity(', haystack: $sql);
 	}//end testBuildSearchConditionSqlWithoutFuzzyOnPostgresEmitsNoSimilarity()
 
+	/**
+	 * Scenario: Fuzzy search disabled by default.
+	 *
+	 * Without `_fuzzy=true` the handler answers false even when pg_trgm is installed, so only
+	 * the ILIKE search runs; an explicit `_fuzzy=true` is the one value that turns it on.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFuzzySearchIsOffUnlessTheClientAsksForItEvenWithPgTrgm(): void {
+		$probe = new \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe(
+			$this->createMock(originalClassName: IDBConnection::class),
+			$this->createMock(originalClassName: LoggerInterface::class)
+		);
+		(new \ReflectionProperty($probe, 'available'))->setValue($probe, true);
+		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
+
+		$method = new ReflectionMethod(MagicSearchHandler::class, 'isFuzzySearchEnabled');
+
+		$this->assertFalse($method->invoke($this->handler, null), 'no _fuzzy parameter');
+		$this->assertFalse($method->invoke($this->handler, false), '_fuzzy=false');
+		$this->assertFalse($method->invoke($this->handler, 'false'), '_fuzzy=false as text');
+		$this->assertTrue($method->invoke($this->handler, true), '_fuzzy=true with pg_trgm turns it on');
+	}//end testFuzzySearchIsOffUnlessTheClientAsksForItEvenWithPgTrgm()
+
 	public function testBuildSearchConditionSqlWithFuzzyOnMySqlDoesNotEmitSimilarity(): void {
 		// The `_fuzzy=true` param is honoured only when pg_trgm is available.
 		// hasPgTrgmExtension() short-circuits to false on non-PostgreSQL, so
