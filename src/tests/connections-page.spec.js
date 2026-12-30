@@ -192,8 +192,12 @@ describe('the connection formatters', () => {
 	it('label a switched-off connection through the nextcloud-vue built-in', () => {
 		expect(pageFormatters().connectionStatus('disabled')).toBe('Switched off')
 		// CnAppRoot lets an app formatter win over a built-in, so a local copy
-		// passed to the shell would shadow the library's labels.
-		expect(appVue).not.toMatch(/:formatters=/)
+		// passed to the shell under a built-in's name would shadow the
+		// library's labels. The app passes only the deleted page's own
+		// formatters (main.js), and none of them takes a built-in's name.
+		const appFormatters = require(path.join(ROOT, 'src', 'deletedCellFormatters.js')).default
+		expect(mainJs).toMatch(/formatters: \{ \.\.\.deletedCellFormatters \}/)
+		expect(Object.keys(appFormatters).filter((name) => name in BUILT_IN_FORMATTERS)).toEqual([])
 	})
 
 	it('resolve every formatter the page names', () => {
