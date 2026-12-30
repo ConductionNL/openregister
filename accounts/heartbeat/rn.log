@@ -1835,3 +1835,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T03:02:48Z rn-3 end ConductionNL/thematiq#3757 3 test slices (PRs 4189, 4190, 4191); promotion openregister#21767 reviewed but the review post was refused by auto mode, claim released
 - 2026-12-30T03:02:48Z rn-3 run-end 25m reason:other: review post refused by auto mode; coverage classes in thematiq nearly exhausted stories:ConductionNL/thematiq#3757
 - 2026-12-30T03:15:30Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-30T03:57:38Z rn-7 end ConductionNL/learniq#3614 two coverage slices (#4274, #4275); fixed learniq#4258 promotion's PHPUnit red; 8 reviews posted
+- 2026-12-30T03:57:38Z rn-7 run-end 43m reason:story-done-next-taken stories:ConductionNL/learniq#3614,ConductionNL/learniq#4258,ConductionNL/portaliq#5750
