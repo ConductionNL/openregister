@@ -33,24 +33,38 @@ use DateTime;
 final class TaskImport {
 
 	/**
+	 * The moment the task was created, for a task carried over from elsewhere; null stamps the task and its
+	 * audit entry with now.
+	 *
+	 * @var DateTime|null
+	 */
+	public readonly ?DateTime $createdAt;
+
+	/**
+	 * The fields a closed task carries its completion in (`completedAt`, `completedBy`): given only on the
+	 * trusted import path, so a migrated task keeps its completion date.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public readonly ?array $completion;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $data           The task fields, canonical or legacy.
 	 * @param string|null          $actor          The creating identity.
 	 * @param Closure|null         $mayReadBlocker Answers whether the creating caller may read a blocker; null for a
 	 *                                             trusted caller.
-	 * @param DateTime|null        $createdAt      The moment the task was created, for a task carried over from
-	 *                                             elsewhere; null stamps the task and its audit entry with now.
-	 * @param array<string, mixed>|null $completion The fields a closed task carries its completion in
-	 *                                             (`completedAt`, `completedBy`): given only on the trusted import
-	 *                                             path, so a migrated task keeps its completion date.
+	 * @param TaskCarryOver|null   $carryOver      The creation moment and the completion of a task carried over from
+	 *                                             elsewhere; null for a task created now.
 	 */
 	public function __construct(
 		public readonly array $data,
 		public readonly ?string $actor,
 		public readonly ?Closure $mayReadBlocker = null,
-		public readonly ?DateTime $createdAt = null,
-		public readonly ?array $completion = null,
+		?TaskCarryOver $carryOver = null,
 	) {
+		$this->createdAt  = $carryOver?->createdAt;
+		$this->completion = $carryOver?->completion;
 	}//end __construct()
 }//end class

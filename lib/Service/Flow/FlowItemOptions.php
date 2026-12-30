@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * Options for building one flow item ({@see FlowItemShape::item()}).
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowItemOptions {
 	/**

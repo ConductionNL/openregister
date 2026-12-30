@@ -48,31 +48,33 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionScope
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
- * @uses   \OCA\OpenRegister\Db\AuditTrail\HardeningChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
- * @uses   \OCA\OpenRegister\Db\AuditTrail\SlugBackfill
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
- * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\HardeningChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\PurposeRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SlugBackfill::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TokenAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
 final class AuditTrailMapperM03EntryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/audit-trail-m03-entry-golden.json';

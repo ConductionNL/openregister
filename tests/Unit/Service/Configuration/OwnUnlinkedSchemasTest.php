@@ -16,16 +16,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Configuration\OwnUnlinkedSchemas;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An import adopts the newest schema with the exact slug that its own app wrote and no register links.
  *
- * @covers \OCA\OpenRegister\Service\Configuration\OwnUnlinkedSchemas
  *
  * @spec openspec/specs/schema-import/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\OwnUnlinkedSchemas::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class OwnUnlinkedSchemasTest extends TestCase {
 
 	/**

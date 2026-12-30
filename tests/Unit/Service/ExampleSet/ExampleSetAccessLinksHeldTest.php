@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(ExampleSetRow::class)]
 #[UsesClass(LinkMintRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class)]
 final class ExampleSetAccessLinksHeldTest extends TestCase {
 
 	private AccessLinkMapperInterface&MockObject $mapper;

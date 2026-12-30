@@ -28,20 +28,21 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectExistsException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @covers \OCA\OpenRegister\Exception\ObjectExistsException
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ObjectExistsException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperClaimOverTombstoneTest extends TestCase {
 
 	private const UUID = '22222222-2222-4333-8444-555555555555';

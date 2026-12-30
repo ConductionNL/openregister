@@ -43,8 +43,12 @@ use DateTimeInterface;
 use DateTimeZone;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission;
-use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
+use OCA\OpenRegister\Db\MagicMapper\ScanAccessResolver;
+use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
+use OCA\OpenRegister\Db\MagicMapper\ScanRules;
+use OCA\OpenRegister\Db\MagicMapper\ScanSource;
+use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
+use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -54,11 +58,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
-use OCA\OpenRegister\Service\Object\DraftListLens;
-use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Object\PreservedListing;
-use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
@@ -106,14 +106,6 @@ use OCA\OpenRegister\Support\NumericValue;
  */
 class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationInterface {
 	use MagicColumnNameTrait;
-
-	/**
-	 * An organisation scope the native SQL cannot render: the boundary has a
-	 * branch for the caller's conditional `crossOrganisation` rules.
-	 *
-	 * @var string
-	 */
-	private const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
 
 	/**
 	 * The operators of an operator-map filter the native SQL renders.
@@ -318,6 +310,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$run = $this->namedRun(ref: $ref->registerSchema(), name: $ref->name);
 		$run->bypassRbac  = $options->bypassRbac;
 		$run->extraFilter = $options->extraFilter;
+		$run->period      = $options->period;
 		return $this->runNamed(run: $run, parentRow: $options->parentRow);
 	}//end run()
 
@@ -494,7 +487,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
-		$declared = $this->caller->placeholders->resolveArray($run->getDeclaredFilter());
+		$declared = $this->caller->placeholders->resolveArray((new AggregationPeriod(bounds: $run->period))->bind(filter: $run->getDeclaredFilter()));
 		$run->filter = BooleanFilterValues::read(
 			filter: $this->mergeNarrowingFilter(
 				declared: $declared,
@@ -697,9 +690,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 		$run->truncated = count($objects) >= $this->fallbackRowCap;
-		$rows = [];
+		$values = new FallbackRowValues();
+		$rows   = [];
 		foreach ($objects as $entity) {
-			$rows[] = $entity->getObject();
+			$rows[] = $values->row(entity: $entity, filter: $run->filter);
 		}
 
 		return $this->applyFilter(rows: $rows, filter: $run->filter);
@@ -831,9 +825,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
 		}
 
-		$run = new AdhocAggregationRun(
-			register: $register,
-			schema: $schema,
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		$run   = new AdhocAggregationRun(
+			table: $table,
 			query: $query,
 			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $schema),
 			bypassRbac: $bypassRbac
@@ -845,7 +839,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		return $this->projectTranslatableGroupKeys(
 			envelope: $this->adhocEnvelope(run: $run),
 			grouping: new ResultGrouping(
-				table: new RegisterSchema(register: $register, schema: $schema),
+				table: $table,
 				groupBy: $query->groupBy
 			)
 		);
@@ -1484,18 +1478,20 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function adhocPhpRows(AdhocAggregationRun $run): array {
 		$objects = $this->magicMapper->findAllInRegisterSchemaTable(
-			table: new RegisterSchema(register: $run->register, schema: $run->schema),
+			table: $run->table,
 			listing: new ListQuery(limit: $this->fallbackRowCap)
 		);
 
-		$rows = [];
+		// The mapper returns ObjectEntity[]; each row is the object's data plus the
+		// metadata columns (such as a report period's `_created`) the filter names.
+		$filter = $run->resolvedQuery->filter;
+		$values = new FallbackRowValues();
+		$rows   = [];
 		foreach ($objects as $entity) {
-			// The findAllInRegisterSchemaTable mapper returns ObjectEntity[];
-			// getObject() resolves each row to the inner data array.
-			$rows[] = $entity->getObject();
+			$rows[] = $values->row(entity: $entity, filter: $filter);
 		}
 
-		return $this->applyFilter(rows: $rows, filter: $run->resolvedQuery->filter);
+		return $this->applyFilter(rows: $rows, filter: $filter);
 	}//end adhocPhpRows()
 
 	/**
@@ -1766,8 +1762,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'count' => count($rows),
 			'sum' => array_reduce($this->numericValues(rows: $rows, field: $field), fn (float $a, float $b) => $a + $b, 0.0),
 			'avg' => $this->avg(rows: $rows, field: $field),
-			'min' => $this->extremum(rows: $rows, field: $field, wantMax: false),
-			'max' => $this->extremum(rows: $rows, field: $field, wantMax: true),
+			'min' => self::extremum(column: array_column($rows, $field), wantMax: false),
+			'max' => self::extremum(column: array_column($rows, $field), wantMax: true),
 			'count_distinct' => $this->countDistinct(rows: $rows, field: $field),
 			default => null,
 		};
@@ -2443,15 +2439,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<int, float>
 	 */
 	private function numericValues(array $rows, string $field): array {
-		$values = [];
-		foreach ($rows as $row) {
-			$value = $row[$field] ?? null;
-			if (is_numeric($value) === true) {
-				$values[] = (float) $value;
-			}
-		}
-
-		return $values;
+		return self::numbersIn(values: array_column($rows, $field));
 	}//end numericValues()
 
 	/**
@@ -2463,16 +2451,15 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * time and answers the winning value as stored, so `max` of a date column
 	 * is its latest date instead of null. Values that are neither are skipped.
 	 *
-	 * @param array<int, array<string, mixed>> $rows    Rows to read.
-	 * @param string                           $field   Column to read.
-	 * @param bool                             $wantMax True for max, false for min.
+	 * @param array<int, mixed> $column  The column's values, one per row that has the column.
+	 * @param bool              $wantMax True for max, false for min.
 	 *
 	 * @return float|string|null
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private function extremum(array $rows, string $field, bool $wantMax): float|string|null {
-		$numbers = $this->numericValues(rows: $rows, field: $field);
+	private static function extremum(array $column, bool $wantMax): float|string|null {
+		$numbers = self::numbersIn(values: $column);
 		if (count($numbers) > 0) {
 			if ($wantMax === true) {
 				return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => max($a, $b));
@@ -2481,25 +2468,41 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => min($a, $b));
 		}
 
-		return $this->dateExtremum(rows: $rows, field: $field, wantMax: $wantMax);
+		return self::dateExtremum(column: $column, wantMax: $wantMax);
 	}//end extremum()
+
+	/**
+	 * The numeric values in a list, as floats, in list order; non-numeric values are skipped.
+	 *
+	 * @param array<int, mixed> $values The values to read.
+	 *
+	 * @return array<int, float>
+	 */
+	private static function numbersIn(array $values): array {
+		$numbers = [];
+		foreach ($values as $value) {
+			if (is_numeric($value) === true) {
+				$numbers[] = (float) $value;
+			}
+		}
+
+		return $numbers;
+	}//end numbersIn()
 
 	/**
 	 * The latest (max) or earliest (min) date in a column, as an ISO-8601 string when it is a DateTimeInterface.
 	 *
-	 * @param array<int, array<string, mixed>> $rows    Rows to read.
-	 * @param string                           $field   Column to read.
-	 * @param bool                             $wantMax True for the latest, false for the earliest.
+	 * @param array<int, mixed> $column  The column's values, one per row that has the column.
+	 * @param bool              $wantMax True for the latest, false for the earliest.
 	 *
 	 * @return string|null The winning value as stored, or null when no value is a date.
 	 */
-	private function dateExtremum(array $rows, string $field, bool $wantMax): ?string {
+	private static function dateExtremum(array $column, bool $wantMax): ?string {
 		$direction = self::direction(wantMax: $wantMax);
 		$best      = null;
 		// Start beyond every date (-INF for the latest, INF for the earliest), so the first date wins.
 		$bestStamp = ((float) -$direction * INF);
-		// A row without the column holds no date, so only the rows that have it are read.
-		foreach (array_column($rows, $field) as $value) {
+		foreach ($column as $value) {
 			$stamp = self::dateStamp(value: $value);
 			if ($stamp !== null && ($stamp <=> $bestStamp) === $direction) {
 				$best      = $value;
@@ -3086,7 +3089,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		$this->addNativeFilterPredicates(query: $query, filter: $request->spec['filter']);
+		$this->addNativeFilterPredicates(query: $query, filter: self::identifierFilterKeys(filter: $request->spec['filter'], schema: $request->schema));
 		return $query;
 	}//end nativeQueryFor()
 
@@ -3127,7 +3130,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$spec = $request->spec;
 		return self::nativeShapeSupported(platform: $platform) === true
 			&& self::nativeMetricSupported(metric: $spec['metric'], field: $spec['field']) === true
-			&& self::nativeMetricFitsField(metric: $spec['metric'], field: $spec['field'], schema: $request->schema) === true
+			&& self::nativeMetricFitsField(spec: $spec, schema: $request->schema) === true
 			&& self::nativeFilterSupported(filter: $spec['filter'], schema: $request->schema) === true;
 	}//end nativeRequestSupported()
 
@@ -3246,16 +3249,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * property (a date, a date-time) that cast fails or yields the year, so
 	 * those go to the PHP path, which compares dates as dates.
 	 *
-	 * @param string      $metric The metric
-	 * @param string|null $field  The field the metric aggregates
-	 * @param Schema      $schema The schema
+	 * @param array<string, mixed> $spec   The aggregation spec: its `metric` and the `field` it aggregates.
+	 * @param Schema               $schema The schema
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private static function nativeMetricFitsField(string $metric, ?string $field, Schema $schema): bool {
-		if (in_array($metric, ['min', 'max'], true) === false || $field === null) {
+	private static function nativeMetricFitsField(array $spec, Schema $schema): bool {
+		$field = $spec['field'];
+		if (in_array($spec['metric'], ['min', 'max'], true) === false || $field === null) {
 			return true;
 		}
 
@@ -3323,9 +3326,10 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Add the predicates every native aggregation applies before the caller's filters.
 	 *
-	 * This fast path bypasses MagicMapper, so it reproduces the list path's own
-	 * rules: the soft-delete and archive defaults, the draft lens, the
-	 * organisation boundary and the row-level read rule.
+	 * This fast path bypasses MagicMapper, so it applies the list path's own
+	 * rules through the shared ScanRules: the soft-delete and archive defaults,
+	 * the draft and preserved lenses, the organisation boundary and the
+	 * row-level read rule.
 	 *
 	 * @param NativeAggregationQuery   $query   The query being built
 	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
@@ -3335,285 +3339,36 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function buildNativeWhere(NativeAggregationQuery $query, NativeAggregationRequest $request): bool {
-		$this->addLifecyclePredicates(query: $query, schema: $request->schema);
-
-		$orgScope = $this->nativeOrganisationScope(request: $request);
-		if (self::addOrganisationPredicate(query: $query, orgScope: $orgScope) === false) {
+		$table      = new ScanTable(name: $query->tableName, platform: $query->platform);
+		$access     = (new ScanAccessResolver(tables: $this->magicMapper, scopes: $this->access->organizationHandler))->access(
+			source: new ScanSource(register: $request->register, schema: $request->schema),
+			rowRbac: $request->spec['rowRbac'] === true
+		);
+		$predicates = $this->scanRules()->predicates(subject: new ScanSubject(schema: $request->schema, table: $table), access: $access);
+		if ($predicates === null) {
 			return false;
 		}
 
-		if ($request->spec['rowRbac'] === true) {
-			$rowPredicate = $this->magicMapper->rbacRowPredicateSql(schema: $request->schema, register: $request->register);
-			if ($rowPredicate !== null) {
-				$query->where(predicate: $rowPredicate);
-			}
+		foreach ($predicates as $predicate) {
+			$query->where(predicate: $predicate->sql, bindings: $predicate->bindings);
 		}
 
 		return true;
 	}//end buildNativeWhere()
 
 	/**
-	 * Add the soft-delete, archive and draft predicates.
+	 * The shared scan rules for the current caller.
 	 *
-	 * Postgres stores the metadata columns as jsonb; MySQL and SQLite as JSON
-	 * text, where the empty marker is the string 'null', '' or NULL.
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
+	 * @return ScanRules
 	 */
-	private function addLifecyclePredicates(NativeAggregationQuery $query, Schema $schema): void {
-		foreach (['_deleted', '_archived'] as $column) {
-			if ($query->isPostgres() === true) {
-				$query->where(predicate: "({$column} IS NULL OR {$column} = 'null'::jsonb)");
-				continue;
-			}
-
-			$query->where(predicate: "({$column} IS NULL OR {$column} = 'null' OR {$column} = '')");
-		}
-
-		$this->addDraftPredicate(query: $query, schema: $schema);
-		$this->addPreservedPredicate(query: $query, schema: $schema);
-	}//end addLifecyclePredicates()
-
-	/**
-	 * Add PreservedListLens's clause for the working set, as a list with no
-	 * query has it: a preserved object stays out, on a schema that offers the
-	 * regime (archiving-as-a-process-with-sign-off).
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
-	 */
-	private function addPreservedPredicate(NativeAggregationQuery $query, Schema $schema): void {
-		if ($schema->isPreservationEnabled() === false) {
-			return;
-		}
-
-		$predicate = (new PreservedListLens())->clauseFor(
-			listing: $this->preservedListing(query: $query, schema: $schema),
-			columnPrefix: ''
+	private function scanRules(): ScanRules {
+		return new ScanRules(
+			lenses: new ScanListLenses(
+				healer: $this->magicMapper->getMetadataColumnHealer(),
+				owner: $this->caller->userSession->getUser()?->getUID()
+			)
 		);
-		if ($predicate !== null) {
-			$query->where(predicate: $predicate);
-		}
-	}//end addPreservedPredicate()
-
-	/**
-	 * The listing that excludes preserved objects from a native query, noting
-	 * whether the table still lacks the preservation column.
-	 *
-	 * @param NativeAggregationQuery $query  The query being built.
-	 * @param Schema                 $schema The schema.
-	 *
-	 * @return PreservedListing
-	 */
-	private function preservedListing(NativeAggregationQuery $query, Schema $schema): PreservedListing {
-		$missing = $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName);
-		return new PreservedListing(
-			mode: PreservedListLens::EXCLUDE,
-			schema: $schema,
-			platform: $query->platform,
-			columnMissing: in_array(PreservedListLens::COLUMN, $missing, true)
-		);
-	}//end preservedListing()
-
-	/**
-	 * Add DraftListLens's clause for the mode a list with no query uses.
-	 *
-	 * Left out of a table that has no `_status` column (REQ-MTH-002).
-	 *
-	 * @param NativeAggregationQuery $query  The query being built
-	 * @param Schema                 $schema The schema
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private function addDraftPredicate(NativeAggregationQuery $query, Schema $schema): void {
-		$draftLens = new DraftListLens();
-		if ($this->statusColumnMissing(query: $query) === true) {
-			return;
-		}
-
-		$draftOwner     = $this->caller->userSession->getUser()?->getUID();
-		$draftPredicate = $draftLens->clauseFor(
-			listing: new DraftListing(mode: $draftLens->modeFor(query: [], schema: $schema), owner: self::draftOwnerBinding(owner: $draftOwner)),
-			columnPrefix: ''
-		);
-		if ($draftPredicate === null) {
-			return;
-		}
-
-		$query->where(predicate: $draftPredicate, bindings: self::draftBindings(predicate: $draftPredicate, owner: $draftOwner));
-	}//end addDraftPredicate()
-
-	/**
-	 * Whether the magic table lacks the `_status` column the draft lens reads.
-	 *
-	 * @param NativeAggregationQuery $query The query being built
-	 *
-	 * @return bool
-	 */
-	private function statusColumnMissing(NativeAggregationQuery $query): bool {
-		return in_array('_status', $this->magicMapper->getMetadataColumnHealer()->missingFor(tableName: $query->tableName), true);
-	}//end statusColumnMissing()
-
-	/**
-	 * The owner placeholder of the draft lens: `?` for a signed-in caller with an id, else null.
-	 *
-	 * @param string|null $owner The caller's id
-	 *
-	 * @return string|null
-	 */
-	private static function draftOwnerBinding(?string $owner): ?string {
-		if ($owner !== null && $owner !== '') {
-			return '?';
-		}
-
-		return null;
-	}//end draftOwnerBinding()
-
-	/**
-	 * The bindings of the draft predicate: the owner when the predicate carries its placeholder.
-	 *
-	 * @param string      $predicate The draft predicate
-	 * @param string|null $owner     The caller's id
-	 *
-	 * @return array<int, string>
-	 */
-	private static function draftBindings(string $predicate, ?string $owner): array {
-		if (self::draftOwnerBinding(owner: $owner) !== null && str_contains($predicate, '?') === true) {
-			return [$owner];
-		}
-
-		return [];
-	}//end draftBindings()
-
-	/**
-	 * The organisation scope the list path would apply to this register and schema.
-	 *
-	 * MagicOrganizationHandler decides; both paths render that decision. The
-	 * register+schema pair goes with the question because a shared master-data
-	 * declaration (REQ-SLE-001) widens the readable set for exactly that pair.
-	 * Like the list (MagicSearchHandler::multitenancyApplies()), the boundary is
-	 * waived when the caller reaches the rows through an RBAC rule, and widened
-	 * by the org-less rows for a grant from the register cascade; both only
-	 * together with the row predicate.
-	 *
-	 * @param NativeAggregationRequest $request The register, the schema and whether the caller's read rule applies (`rowRbac`)
-	 *
-	 * @return array{mode: string, uuids: array<int, string>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)        admitOrganisationless is a pure scope transformation
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private function nativeOrganisationScope(NativeAggregationRequest $request): array {
-		$schema   = $request->schema;
-		$orgScope = $this->access->organizationHandler->resolveOrganizationScope(
-			registerId: $request->register->getId(),
-			schemaId: $schema->getId()
-		);
-		if ($request->spec['rowRbac'] === false) {
-			return $orgScope;
-		}
-
-		return $this->rbacOrganisationScope(schema: $schema, orgScope: $orgScope);
-	}//end nativeOrganisationScope()
-
-	/**
-	 * The organisation scope of a native query under row RBAC: the resolved
-	 * scope as the schema's RBAC rules widen it.
-	 *
-	 * @param Schema                                         $schema   The schema.
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The resolved organisation scope.
-	 *
-	 * @return array{mode: string, uuids: array<int, string>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless is a pure scope transformation
-	 */
-	private function rbacOrganisationScope(Schema $schema, array $orgScope): array {
-		// The list widens the boundary by the rows of the caller's conditional
-		// `crossOrganisation` rules; this SQL cannot, so a mode it does not know sends the
-		// aggregation to the PHP path, which reads through the list.
-		if ($this->magicMapper->organisationBoundaryHasCrossOrganisationBranch(schema: $schema) === true) {
-			return ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []];
-		}
-
-		if ($this->magicMapper->organisationBoundaryWaivedByRbac(schema: $schema) === true) {
-			return ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []];
-		}
-
-		if ($this->magicMapper->organisationlessRowsAdmittedByRbac(schema: $schema) === true) {
-			return OrganisationlessAdmission::admit(scope: $orgScope);
-		}
-
-		return $orgScope;
-	}//end rbacOrganisationScope()
-
-	/**
-	 * Add the organisation boundary on the `_organisation` column.
-	 *
-	 * SQL `=` never matches NULL, so the org-less modes are spelled out rather
-	 * than flattened into an equality.
-	 *
-	 * @param NativeAggregationQuery                     $query    The query being built
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The organisation scope
-	 *
-	 * @return bool False for a mode this SQL cannot express, which the caller refuses
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	private static function addOrganisationPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$orgColumn = $query->quoted(column: '_organisation');
-		return match ($orgScope['mode']) {
-			OrganisationScopeResolverInterface::SCOPE_ALL => true,
-			OrganisationScopeResolverInterface::SCOPE_NONE => self::addOrganisationWhere(query: $query, predicate: '1 = 0'),
-			OrganisationScopeResolverInterface::SCOPE_NULL_ONLY => self::addOrganisationWhere(query: $query, predicate: $orgColumn.' IS NULL'),
-			OrganisationScopeResolverInterface::SCOPE_IN,
-			OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL => self::addOrganisationInPredicate(query: $query, orgScope: $orgScope),
-			default => false,
-		};
-	}//end addOrganisationPredicate()
-
-	/**
-	 * Add an organisation predicate without bindings.
-	 *
-	 * @param NativeAggregationQuery $query     The query being built
-	 * @param string                 $predicate The predicate
-	 *
-	 * @return bool Always true: the mode is expressed
-	 */
-	private static function addOrganisationWhere(NativeAggregationQuery $query, string $predicate): bool {
-		$query->where(predicate: $predicate);
-		return true;
-	}//end addOrganisationWhere()
-
-	/**
-	 * Add the `IN` organisation predicate, with the org-less rows for SCOPE_IN_OR_NULL.
-	 *
-	 * @param NativeAggregationQuery                         $query    The query being built
-	 * @param array{mode: string, uuids: array<int, string>} $orgScope The organisation scope
-	 *
-	 * @return bool Always true: the mode is expressed
-	 */
-	private static function addOrganisationInPredicate(NativeAggregationQuery $query, array $orgScope): bool {
-		$orgColumn = $query->quoted(column: '_organisation');
-		$inClause  = $orgColumn.' IN ('.self::placeholders(count: count($orgScope['uuids'])).')';
-		if ($orgScope['mode'] === OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL) {
-			$inClause = '('.$inClause.' OR '.$orgColumn.' IS NULL)';
-		}
-
-		$query->where(predicate: $inClause, bindings: array_values($orgScope['uuids']));
-		return true;
-	}//end addOrganisationInPredicate()
+	}//end scanRules()
 
 	/**
 	 * A comma-separated list of `count` placeholders.
@@ -3646,6 +3401,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			$this->addNativeFilterPredicate(target: new NativeFilterColumn(query: $query, column: $column), value: $value);
 		}
 	}//end addNativeFilterPredicates()
+
+	/**
+	 * The filter with an undeclared `id` or `uuid` key renamed to the `_uuid` column.
+	 *
+	 * Such a key names the object's identifier, which the table keeps in `_uuid` (the list path lifts
+	 * it the same way, see IdentifierFilterLift). Left as `id` it named no column, the statement
+	 * failed and the figure came from the PHP path.
+	 *
+	 * @param array  $filter The placeholder-resolved filter map
+	 * @param Schema $schema The schema, whose declared properties decide what `id` and `uuid` name
+	 *
+	 * @return array The filter map keyed by column
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private static function identifierFilterKeys(array $filter, Schema $schema): array {
+		$declared = $schema->getProperties();
+		$keyed    = [];
+		foreach ($filter as $name => $value) {
+			if (in_array($name, ['id', 'uuid'], true) === true && isset($declared[$name]) === false) {
+				$name = '_uuid';
+			}
+
+			$keyed[$name] = $value;
+		}
+
+		return $keyed;
+	}//end identifierFilterKeys()
 
 	/**
 	 * Add the predicate of one filter entry: a null check, a scalar
@@ -4331,9 +4114,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function singleMetricSpec(array $spec, array $entry): array {
-		return $this->entrySpec(
-			metric: $entry['metric'],
-			field: ($entry['field'] ?? null),
+		return self::entrySpec(
+			entry: $entry,
 			rest: [
 				'filter'     => $spec['filter'],
 				'groupBy'    => $spec['groupBy'],
@@ -4349,17 +4131,28 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * The typed parameters reject a non-string metric or field (TypeError)
 	 * instead of letting it reach the native SQL path.
 	 *
-	 * @param string               $metric The entry's metric.
-	 * @param string|null          $field  The entry's field, null for count.
-	 * @param array<string, mixed> $rest   The other spec keys.
+	 * @param array<string, mixed> $entry The entry: its `metric`, and its `field` (absent or null for count).
+	 * @param array<string, mixed> $rest  The other spec keys.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
-	private function entrySpec(string $metric, ?string $field, array $rest): array {
-		return ['metric' => $metric, 'field' => $field] + $rest;
+	private static function entrySpec(array $entry, array $rest): array {
+		return self::metricAndField(metric: $entry['metric'], field: ($entry['field'] ?? null)) + $rest;
 	}//end entrySpec()
+
+	/**
+	 * The `metric` and `field` keys of a native spec, typed so a non-string metric or field is refused.
+	 *
+	 * @param string      $metric The metric.
+	 * @param string|null $field  The field, null for count.
+	 *
+	 * @return array{metric: string, field: string|null}
+	 */
+	private static function metricAndField(string $metric, ?string $field): array {
+		return ['metric' => $metric, 'field' => $field];
+	}//end metricAndField()
 
 	/**
 	 * Merge the per-metric groups into one `values` map per group, in first-seen group order.
@@ -5577,9 +5370,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function joinedEntryNative(JoinedAggregation $joined, array $entry): ?array {
-		$spec = $this->entrySpec(
-			metric: $entry['metric'],
-			field: $entry['field'],
+		$spec = self::entrySpec(
+			entry: $entry,
 			rest: ['filter' => $joined->filter, 'groupBy' => ['fields' => $joined->getJoinedFields()], 'rowRbac' => $joined->rowRbac]
 		);
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use UnexpectedValueException;
 /**
  * The registered entity readers, collected once per request.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 class FlowEntityReaders {
 
@@ -64,7 +64,7 @@ class FlowEntityReaders {
 	 *
 	 * @return array<int, string> The types, sorted.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function types(): array {
 		$types = array_keys($this->readers());
@@ -83,7 +83,7 @@ class FlowEntityReaders {
 	 * @throws UnexpectedValueException When no app reads this entity type.
 	 * @throws RuntimeException         When the reader fails or answers something that is not a state.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function read(FlowEntityReadRequest $request): ?array {
 		$reader = $this->readerFor(entityType: $request->entityType);

@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ContentSearchHandler {
 	/**

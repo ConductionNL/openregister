@@ -29,19 +29,20 @@ use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagAlreadyExistsException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A tag is found by its exact name or created; a raced creation is found
  * again, and a new internal tag is created hidden.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\NamedTagResolver
- * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
- * @uses \OCA\OpenRegister\Files\Service\File\TagColour
- * @uses \OCA\OpenRegister\Files\Service\File\InternalTagHider
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
 class NamedTagResolverTest extends TestCase {
 
 	/**

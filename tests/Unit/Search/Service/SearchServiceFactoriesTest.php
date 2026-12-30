@@ -33,14 +33,14 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers;
 use OCA\OpenRegister\Search\Service\SearchAnnotationValidators;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\SearchAnnotationValidators
- * @covers \OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportWriters
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\SearchAnnotationValidators::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
 class SearchServiceFactoriesTest extends TestCase {
 
 	public function testTheUniqueHintValidatorIsTheConcreteOne(): void {

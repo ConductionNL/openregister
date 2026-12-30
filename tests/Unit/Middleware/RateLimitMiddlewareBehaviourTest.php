@@ -28,18 +28,18 @@ use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\RateLimitMiddleware
- * @uses   \OCA\OpenRegister\Middleware\AuthRateLimitExceededException
- * @uses \OCA\OpenRegister\Middleware\DispatchedMethod
- * @uses \OCA\OpenRegister\Middleware\InboundCall
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\RateLimitMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\AuthRateLimitExceededException::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FailedAttempt::class)]
 class RateLimitMiddlewareBehaviourTest extends TestCase {
 
 	private RequestSecurityInterface&MockObject $security;

@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
-use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -85,7 +84,6 @@ class QualityStatisticsListingGoldenTest extends TestCase {
 		return new QualityStatisticsService(
 			$objectService,
 			new QualityScopeMappers($schemaMapper, $registerMapper),
-			new QualityScorer(),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end service()

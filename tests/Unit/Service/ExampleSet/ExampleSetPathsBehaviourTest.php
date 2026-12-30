@@ -24,13 +24,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPathValue::class)]
 class ExampleSetPathsBehaviourTest extends TestCase {
 
 	/**

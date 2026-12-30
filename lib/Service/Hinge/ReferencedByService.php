@@ -84,29 +84,25 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	/**
 	 * Read the records that reference one object, grouped by schema.
 	 *
-	 * @param ObjectEntity $object The object being read as the hinge.
-	 * @param array        $query  Paging: `_limit`, `_offset`, and `_schema` to page one group.
-	 * @param bool         $_rbac  Apply the caller's access inside the query.
+	 * @param ObjectEntity             $object  The object being read as the hinge.
+	 * @param ReferencedByRequest|null $request The paging query and the access flag; the first page with access applied when null.
 	 *
 	 * @return array{object: array, groups: array<int, array>, total: int}
 	 *                                                                    The grouped reverse view.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `_rbac` is the established
-	 *   access-flag convention across the object layer (MagicSearchHandler,
-	 *   PermissionHandlerInterface, ObjectService all take it); splitting this one method
-	 *   in two would make it the exception rather than the rule.
-	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	#[\Override]
-	public function getReferencingGroups(ObjectEntity $object, array $query = [], bool $_rbac = true): array {
-		$page = new ReferencedByPage(
+	public function getReferencingGroups(ObjectEntity $object, ?ReferencedByRequest $request=null): array {
+		$request ??= new ReferencedByRequest(query: [], rbac: true);
+		$query     = $request->query;
+		$page      = new ReferencedByPage(
 			targetUuid: (string)$object->getUuid(),
 			limit: $this->resolveLimit(value: ($query['_limit'] ?? null)),
 			offset: max(0, (int)($query['_offset'] ?? 0)),
-			rbac: $_rbac
+			rbac: $request->rbac
 		);
-		$groups = $this->groupsFor(page: $page, onlySchema: ($query['_schema'] ?? null));
+		$groups    = $this->groupsFor(page: $page, onlySchema: ($query['_schema'] ?? null));
 
 		return ['object' => $this->describeObject(object: $object), 'groups' => $groups, 'total' => $this->totalOf(groups: $groups)];
 	}//end getReferencingGroups()

@@ -41,5 +41,7 @@ final class PlatformListenerBindings {
 	 */
 	public const BINDINGS = [
 		ObjectWritePushInterface::class => NotifyPushListener::class,
+		PresencePushInterface::class    => NotifyPushListener::class,
+		NotifyPushBatchInterface::class => NotifyPushBatch::class,
 	];
 }//end class

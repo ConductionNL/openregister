@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\NullLogger;
  * Stateless apart from the injected logger; safe to instantiate per-call
  * in hot paths if needed (the cron re-uses one instance per run).
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
@@ -124,7 +124,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
 	#[\Override]
 	public function evaluate(AnnotatedRow $subject): array {

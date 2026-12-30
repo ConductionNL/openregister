@@ -32,18 +32,19 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerI
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * testEmbedding, generateBatchEmbeddings and the provider config both read from settings.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
- * @uses \OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe::class)]
 final class VectorEmbeddingsProbeAndBatchTest extends TestCase {
 
 	/**

@@ -21,13 +21,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\RegistrySubscription;
 use OCA\OpenRegister\Db\RegistrySubscriptionMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegistrySubscriptionMapper
- * @uses   \OCA\OpenRegister\Db\RegistrySubscription
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegistrySubscriptionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegistrySubscription::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RegistrySubscriptionMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

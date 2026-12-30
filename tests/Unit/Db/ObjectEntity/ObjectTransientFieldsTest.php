@@ -18,11 +18,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\ObjectEntity;
 
 use OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ObjectTransientFieldsTest extends TestCase {
 
 	/**

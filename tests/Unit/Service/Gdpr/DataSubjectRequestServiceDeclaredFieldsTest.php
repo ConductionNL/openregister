@@ -312,6 +312,22 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	}//end testEnrolmentsKeyedOnTheLearnerAreInTheAccessExport()
 
 	/**
+	 * A caller's scoping reaches the declared-field search as given, each flag in its own place.
+	 *
+	 * @return void
+	 */
+	public function testTheCallersScopingReachesTheDeclaredFieldSearch(): void {
+		$this->entityRows([]);
+		$enrolments = [$this->enrolment('e1')];
+		$this->objects(found: $enrolments, readable: $enrolments);
+
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: false, multitenancy: true);
+		$this->service->findSubjectData(new SubjectQuery(subjectId: self::LEARNER, type: 'learnerId'), rbac: true, multitenancy: false);
+
+		$this->assertSame([[false, true], [true, false]], $this->searchScopes);
+	}//end testTheCallersScopingReachesTheDeclaredFieldSearch()
+
+	/**
 	 * An object found by both sources is listed once, with both reasons.
 	 *
 	 * @return void

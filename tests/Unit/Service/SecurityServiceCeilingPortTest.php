@@ -16,12 +16,11 @@ use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCA\OpenRegister\Service\SecurityService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\SecurityService
- */
+#[CoversClass(\OCA\OpenRegister\Service\SecurityService::class)]
 final class SecurityServiceCeilingPortTest extends TestCase {
 
 	/**

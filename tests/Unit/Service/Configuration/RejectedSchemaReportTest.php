@@ -13,18 +13,19 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Service\Configuration\ImportComponent;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use OCA\OpenRegister\Service\Configuration\RejectedSchemaReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A rejected schema is counted, named and warned about.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Service\Configuration\ImportComponent
- * @uses \OCA\OpenRegister\Service\Configuration\ImportRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\RejectedSchemaReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportComponent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportRun::class)]
 class RejectedSchemaReportTest extends TestCase {
 
 	/**

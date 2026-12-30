@@ -39,13 +39,13 @@ final class PartyParent implements PartyParentInterface {
 	 *
 	 * @return array{property: string, maxDepth: int, nameProperty: string|null}|null The declaration.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) PartyDefinition::fromSchema() is the party model's one reader of the annotation.
+	 * @SuppressWarnings(PHPMD.StaticAccess) PartyDefinitionReader::fromSchema() is the party model's one reader of the annotation.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[\Override]
 	public function parentOf(Schema $schema): ?array {
-		$party = PartyDefinition::fromSchema(schema: $schema);
+		$party = PartyDefinitionReader::fromSchema(schema: $schema);
 		if ($party === null || $party->parentProperty() === null) {
 			return null;
 		}

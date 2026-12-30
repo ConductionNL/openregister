@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenSheets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Removes the hidden and very hidden sheets of a workbook.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenSheets
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenSheets::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
 final class XlsxHiddenSheetsTest extends TestCase {
 
 	/**

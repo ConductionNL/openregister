@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\DependentValueDeclaration;
 use OCA\OpenRegister\Service\Rules\DependentValueTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\DependentValueDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\DependentValueDeclaration::class)]
 class DependentValueDeclarationTest extends TestCase {
 
 	/**

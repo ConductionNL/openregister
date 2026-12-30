@@ -29,17 +29,19 @@ use OCA\OpenRegister\Service\Audit\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders
- * @covers \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
- * @uses   \OCA\OpenRegister\Service\Audit\ActingAgentContext
- * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
- * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ActingAgentContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ObjectHistoryPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 final class AuditReaderAndAgentAttributionDirectTest extends TestCase {
 
 	/**

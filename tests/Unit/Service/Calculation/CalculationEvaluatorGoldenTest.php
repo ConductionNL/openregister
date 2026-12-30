@@ -35,24 +35,25 @@ use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * CalculationEvaluator answers as recorded.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses   \OCA\OpenRegister\Service\Calculation\RateSchedule
- * @uses   \OCA\OpenRegister\Service\Calculation\PayloadPathWalking
- * @uses   \OCA\OpenRegister\Service\Calculation\PropNameReading
- * @uses   \OCA\OpenRegister\Service\Calculation\SequenceContext
- * @uses   \OCA\OpenRegister\Service\Calculation\EvaluationException
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Calculation\BandPosition
- * @uses \OCA\OpenRegister\Service\Calculation\RateOperands
- * @uses \OCA\OpenRegister\Service\SequenceScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RateSchedule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PayloadPathWalking::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PropNameReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\SequenceContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\EvaluationException::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\BandPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\RateOperands::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CalculationEvaluatorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/calculation-evaluator-golden.json';

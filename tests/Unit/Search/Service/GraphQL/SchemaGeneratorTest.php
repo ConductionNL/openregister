@@ -22,7 +22,7 @@ class SchemaGeneratorTest extends TestCase {
 		$this->generator = new SchemaGenerator(
 			$this->schemaMapper,
 			$this->createMock(\OCP\IUserSession::class),
-			$this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)
+			\OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class))
 		);
 	}
 

@@ -81,7 +81,18 @@ class Version1Date20261115090000 extends TargetedMigrationStep {
 			return;
 		}
 
-		$table = $this->connection->getQueryBuilder()->getTableName('openregister_registers');
+		$this->createIndex(table: $this->connection->getQueryBuilder()->getTableName('openregister_registers'), output: $output);
+	}//end afterTargetedSchemaChange()
+
+	/**
+	 * Create the index on the registers table; a failure is a warning, not an error.
+	 *
+	 * @param string  $table  The registers table's full name.
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function createIndex(string $table, IOutput $output): void {
 		try {
 			$this->connection->executeStatement(
 				'CREATE INDEX IF NOT EXISTS ' . self::INDEX . ' ON ' . $table . ' (LOWER(slug))'
@@ -92,5 +103,5 @@ class Version1Date20261115090000 extends TargetedMigrationStep {
 		}
 
 		$output->info('Created ' . self::INDEX . ' (or it was already present).');
-	}//end afterTargetedSchemaChange()
+	}//end createIndex()
 }//end class

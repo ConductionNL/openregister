@@ -43,7 +43,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\UnknownMaskFormException When a form is unknown or n is below 1.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	#[\Override]
 	public function normaliseMaskForms(array $maskForms): array {
