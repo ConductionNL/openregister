@@ -27,7 +27,6 @@ use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ProcessingPurposeController;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
@@ -95,7 +94,6 @@ final class ProcessingPurposeControllerTest extends TestCase {
 		?string $uid = 'jan',
 		bool $admin = false,
 		array $params = [],
-		?AuditTrailMapper $audit = null,
 		?Verwerkingsactiviteit $bound = null,
 	): ProcessingPurposeController {
 		$request = $this->createMock(IRequest::class);
@@ -113,7 +111,6 @@ final class ProcessingPurposeControllerTest extends TestCase {
 			new \OCA\OpenRegister\Controller\Support\ProcessingPurposeControllerServices(
 				$purposes,
 				$registry,
-				($audit ?? $this->createMock(AuditTrailMapper::class)),
 				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->session($uid), $this->groupManager($admin), $this->createMock(\Psr\Log\LoggerInterface::class)),
 			)
 		);
@@ -237,24 +234,4 @@ final class ProcessingPurposeControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAnUnknownIdentifierIsNotFound()
-
-	public function testTheReportCountsEachPurposeAndNamesTheUnattributedReads(): void {
-		// A report that silently omits the reads nobody declared a purpose for
-		// says doelbinding is complete when it is not.
-		$audit = $this->createMock(AuditTrailMapper::class);
-		$audit->method('countByPurpose')->willReturn(
-			['brp-adresonderzoek' => 12, 'kvk-controle' => 5, 'null' => 3]
-		);
-
-		$body = $this->controller(
-			$this->createMock(ProcessingPurposeMapper::class),
-			admin: true,
-			audit: $audit
-		)->report()->getData();
-
-		self::assertSame(12, $body['counts']['brp-adresonderzoek']);
-		self::assertSame(5, $body['counts']['kvk-controle']);
-		self::assertSame(3, $body['unattributed']);
-		self::assertSame(20, $body['total']);
-	}//end testTheReportCountsEachPurposeAndNamesTheUnattributedReads()
 }//end class

@@ -193,8 +193,12 @@ class ReportAuditTrailCounts {
 	 * @return string The purpose code, or `null`.
 	 */
 	private static function purposeOf(array $entry): string {
+		$purpose = ($entry['purpose'] ?? null);
 		$summary = ($entry['resultSummary'] ?? null);
-		$purpose = ($entry['purpose'] ?? ((is_array($summary) === true) ? ($summary['purpose'] ?? null) : null));
+		if ($purpose === null && is_array($summary) === true) {
+			$purpose = ($summary['purpose'] ?? null);
+		}
+
 		if (is_string($purpose) === true && $purpose !== '') {
 			return $purpose;
 		}
