@@ -25,18 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Connection;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AdminRecipientExpander;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionHealthTemplateMail;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
-use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -49,9 +41,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionReportKind::class)]
 #[CoversClass(\OCA\OpenRegister\Service\AdminRecipientExpander::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionRegistryReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthTemplateMail::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -164,45 +154,4 @@ final class ConnectionReportPartsTest extends TestCase {
 		$this->assertSame(['ops@example.nl', 'alice@example.nl'], array_keys($capped['recipients']));
 		$this->assertSame('1 recipients were left out, over the cap of 2.', $capped['notes'][1]);
 	}//end testAdminsExpandWithNotes()
-
-	/**
-	 * Without register `integriq` the reader says integriq is not installed.
-	 *
-	 * @return void
-	 */
-	public function testTheReaderNamesAMissingRegistry(): void {
-		$registers = $this->createMock(RegisterMapperInterface::class);
-		$registers->method('find')->willThrowException(new DoesNotExistException('none'));
-		$reader = new ConnectionRegistryReader(registers: $registers, schemas: $this->createMock(SchemaMapperInterface::class), objects: $this->createMock(ObjectService::class));
-
-		$this->expectException(ConnectionRegistryMissingException::class);
-		$reader->rows(schemaSlug: 'app_connection', limit: 10);
-	}//end testTheReaderNamesAMissingRegistry()
-
-	/**
-	 * A schema not in the register reads as no rows; one in it reads bounded and sorted.
-	 *
-	 * @return void
-	 */
-	public function testTheReaderReadsBoundedRows(): void {
-		$register = new Register();
-		$register->setSchemas([4, 5]);
-		$registers = $this->createMock(RegisterMapperInterface::class);
-		$registers->method('find')->with('integriq', false, false)->willReturn($register);
-		$schema = new Schema();
-		$schemas = $this->createMock(SchemaMapperInterface::class);
-		$schemas->method('findBySlugInIds')->willReturnCallback(
-			static fn (string $slug, array $schemaIds): ?Schema => ($slug === 'synchronization_run' && $schemaIds === [4, 5] ? $schema : null)
-		);
-		$objects = $this->createMock(ObjectService::class);
-		$objects->method('setRegister')->willReturnSelf();
-		$objects->method('setSchema')->willReturnSelf();
-		$objects->expects($this->once())->method('findAll')
-			->with(['limit' => 5000, 'sort' => ['startedAt' => 'DESC']])
-			->willReturn([['status' => 'success'], 'not-a-row']);
-		$reader = new ConnectionRegistryReader(registers: $registers, schemas: $schemas, objects: $objects);
-
-		$this->assertSame([], $reader->rows(schemaSlug: 'app_connection', limit: 10));
-		$this->assertSame([['status' => 'success']], $reader->rows(schemaSlug: 'synchronization_run', limit: 5000, sort: ['startedAt' => 'DESC']));
-	}//end testTheReaderReadsBoundedRows()
 }//end class

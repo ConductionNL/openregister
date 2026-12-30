@@ -2,11 +2,11 @@
 /**
  * Parity between the old connection health report and the connection-health-report template.
  *
- * One fixture of connections and synchronization runs goes through ConnectionHealthReportBuilder,
- * and through the template's sections the way the report engine reads them: each section's
+ * One fixture of connections and synchronization runs goes through the template's sections the way the report engine reads them: each section's
  * condition (ReportCondition), the period from the template's dateField, the grouping key and
  * the missing-keys rule (ReportSectionPeriods::missingFromPeriod). Every figure the old report
- * shows must come out the same.
+ * showed must come out the same. The old report's CSV rows on this fixture are held in OLD_ROWS:
+ * they were read from ConnectionHealthReportBuilder before it was removed.
  *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Connection
@@ -31,9 +31,6 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods;
-use OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
-use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,6 +41,37 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	private const NOW = '2026-11-13T07:00:00+00:00';
 
 	private const LOOKBACK_HOURS = 24;
+
+	/**
+	 * The old builder's CSV rows on the fixture, by section, read from
+	 * ConnectionHealthReportBuilder before it was removed.
+	 *
+	 * @var array<string, list<array<string, string>>>
+	 */
+	private const OLD_ROWS = [
+		'attention' => [
+			['section' => 'attention', 'app' => 'a-app', 'source' => '', 'name' => 'One', 'status' => 'error', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => 'down'],
+			['section' => 'attention', 'app' => 'c-app', 'source' => '', 'name' => 'Three', 'status' => 'unavailable', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'attention', 'app' => 'd-app', 'source' => '', 'name' => 'Four', 'status' => 'limited', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'attention', 'app' => 'e-app', 'source' => '', 'name' => 'Five', 'status' => 'simulated', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'attention', 'app' => 'Zaaksysteem', 'source' => '', 'name' => 'Pull A', 'status' => '2 of 4 runs failed', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '2026-11-13T05:00:00+00:00', 'message' => '401'],
+			['section' => 'attention', 'app' => 'Zaaksysteem', 'source' => '', 'name' => 'Pull C', 'status' => 'stopped running', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '2026-11-12T05:00:00+00:00', 'message' => 'No run in this period; the last one started at 2026-11-12T05:00:00+00:00.'],
+			['section' => 'attention', 'app' => 'Zaaksysteem', 'source' => '', 'name' => 'Pull D', 'status' => 'stuck', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '2026-11-12T23:00:00+00:00', 'message' => 'Still running after more than 6 hours.'],
+		],
+		'runs' => [
+			['section' => 'runs', 'app' => '', 'source' => 'Zaaksysteem', 'name' => 'Pull A', 'status' => '', 'runs' => '4', 'succeeded' => '2', 'failed' => '2', 'found' => '0', 'created' => '10', 'updated' => '0', 'invalid' => '1', 'last' => '2026-11-13T05:00:00+00:00', 'message' => '401'],
+			['section' => 'runs', 'app' => '', 'source' => 'Zaaksysteem', 'name' => 'Pull B', 'status' => '', 'runs' => '2', 'succeeded' => '2', 'failed' => '0', 'found' => '4', 'created' => '0', 'updated' => '0', 'invalid' => '0', 'last' => '2026-11-13T06:00:00+00:00', 'message' => ''],
+			['section' => 'runs', 'app' => '', 'source' => 'Zaaksysteem', 'name' => 'Pull D', 'status' => '', 'runs' => '2', 'succeeded' => '0', 'failed' => '0', 'found' => '0', 'created' => '0', 'updated' => '0', 'invalid' => '0', 'last' => '', 'message' => ''],
+		],
+		'connections' => [
+			['section' => 'connections', 'app' => 'a-app', 'source' => '', 'name' => 'One', 'status' => 'error', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'connections', 'app' => 'b-app', 'source' => '', 'name' => 'Two', 'status' => 'configured', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'connections', 'app' => 'c-app', 'source' => '', 'name' => 'Three', 'status' => 'unavailable', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'connections', 'app' => 'd-app', 'source' => '', 'name' => 'Four', 'status' => 'limited', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'connections', 'app' => 'e-app', 'source' => '', 'name' => 'Five', 'status' => 'simulated', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+			['section' => 'connections', 'app' => 'f-app', 'source' => '', 'name' => 'Six', 'status' => 'simulated', 'runs' => '', 'succeeded' => '', 'failed' => '', 'found' => '', 'created' => '', 'updated' => '', 'invalid' => '', 'last' => '', 'message' => ''],
+		],
+	];
 
 	/**
 	 * The template's sections by key.
@@ -318,34 +346,14 @@ final class ConnectionHealthTemplateParityTest extends TestCase {
 	}//end namesOf()
 
 	/**
-	 * The old builder's CSV rows of one section, keyed by column.
+	 * The old builder's CSV rows of one section, keyed by column, as it gave them on the fixture.
 	 *
 	 * @param string $section attention, runs or connections.
 	 *
 	 * @return list<array<string, string>>
 	 */
 	private function oldRows(string $section): array {
-		$reader = $this->createMock(ConnectionRegistryReader::class);
-		$rows = $this->rows;
-		$reader->method('rows')->willReturnCallback(
-			static fn (string $schemaSlug, int $limit, array $sort = []): array => array_slice(($rows[$schemaSlug] ?? []), 0, $limit)
-		);
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
-
-		$report = (new ConnectionHealthReportBuilder(reader: $reader, l10n: $l10n))->build(lookbackHours: self::LOOKBACK_HOURS, now: $this->now());
-
-		$lines = array_values(array_filter(explode("\n", substr($report->csv, 3)), static fn (string $line): bool => $line !== ''));
-		$header = str_getcsv(array_shift($lines), ',', '"', '');
-		$out = [];
-		foreach ($lines as $line) {
-			$row = array_combine($header, str_getcsv($line, ',', '"', ''));
-			if ($row['section'] === $section) {
-				$out[] = $row;
-			}
-		}
-
-		return $out;
+		return self::OLD_ROWS[$section];
 	}//end oldRows()
 
 	/**

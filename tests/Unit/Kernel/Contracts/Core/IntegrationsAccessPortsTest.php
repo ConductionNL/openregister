@@ -20,7 +20,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
 use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -33,7 +32,6 @@ final class IntegrationsAccessPortsTest extends TestCase {
 
 	public function testTheCallersTypeAgainstThePorts(): void {
 		$this->assertSame(ObjectAccessInterface::class, $this->parameterType(HandoffObjectAccess::class, 'permissionHandler'));
-		$this->assertSame(ObjectOperationsInterface::class, $this->parameterType(ConnectionRegistryReader::class, 'objects'));
 
 		$property = (new ReflectionClass(LinkedEntityService::class))->getProperty('permissionHandler')->getType();
 		$this->assertInstanceOf(ReflectionNamedType::class, $property);

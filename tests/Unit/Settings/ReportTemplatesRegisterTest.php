@@ -189,7 +189,7 @@ final class ReportTemplatesRegisterTest extends TestCase {
 
 	/**
 	 * The seeded connection-health-report template reads integriq's rows and its attention
-	 * conditions pick the same connections and runs as ConnectionAttentionRules.
+	 * conditions pick the same connections and runs as the old ConnectionAttentionRules did.
 	 *
 	 * @return void
 	 *
