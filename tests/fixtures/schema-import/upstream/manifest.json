@@ -1,0 +1,35 @@
+{
+  "hosts": {
+    "schemas.example.org": ["93.184.215.14"],
+    "intranet.example.org": ["10.20.30.40"],
+    "mixed.example.org": ["93.184.215.14", "192.168.1.10"]
+  },
+  "responses": {
+    "https://schemas.example.org/person.json": {
+      "status": 200,
+      "headers": {"Content-Type": "application/schema+json", "ETag": "\"person-v1\""},
+      "file": "cases/person.json"
+    },
+    "https://schemas.example.org/moved.json": {
+      "status": 301,
+      "headers": {"Location": "https://schemas.example.org/person.json"}
+    },
+    "https://schemas.example.org/to-intranet.json": {
+      "status": 302,
+      "headers": {"Location": "https://intranet.example.org/secret.json"}
+    },
+    "https://schemas.example.org/to-metadata.json": {
+      "status": 302,
+      "headers": {"Location": "http://169.254.169.254/latest/meta-data/"}
+    },
+    "https://schemas.example.org/gone.json": {"status": 404},
+    "https://schemas.example.org/unchanged.json": {"status": 304, "headers": {"ETag": "\"person-v1\""}},
+    "https://schemas.example.org/rate-limited.json": {
+      "status": 403,
+      "headers": {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1798675200"}
+    },
+    "https://intranet.example.org/secret.json": {"status": 200, "body": "{\"secret\": true}"},
+    "https://mixed.example.org/schema.json": {"status": 200, "body": "{}"},
+    "https://unknown-host.example.org/schema.json": {"status": 200, "body": "{}"}
+  }
+}

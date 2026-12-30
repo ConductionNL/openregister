@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -85,6 +86,7 @@ final class ServiceRegistrar {
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
 		SchemaServiceRegistrar::register(context: $context);
+		SchemaFetchBinding::register(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 
