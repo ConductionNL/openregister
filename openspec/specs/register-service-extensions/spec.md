@@ -143,6 +143,7 @@ The serializer MUST accept any string values in `_extend` without error. Keys th
 - **THEN** it MUST NOT directly call `SchemaMapper::find()` for schema expansion
 - **AND** it MUST NOT iterate over register arrays to mutate their `schemas` field
 - **AND** per-schema stats attachment logic MUST live in the serializer, not the controller
+- @e2e exclude {code structure with no screen of its own; asserted by RegistersControllerIndexGoldenTest::testTheControllerContainsNoExpansionLogic (no SchemaMapper::find() from the controller, every index case) and testTheControllerWritesNoSchemasField (phpunit)}
 
 ### Requirement: Register entity contract SHALL remain ID-only
 
