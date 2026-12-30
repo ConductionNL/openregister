@@ -18,6 +18,7 @@ The MIME branch in `extractSourceText` (or equivalent cascade method) MUST recog
 - **WHEN** `TextExtractionService::extractFile($fileId)` is called
 - **THEN** the persisted extracted-text for the file is non-empty
 - **AND** the text contains at minimum the email's body content
+- @e2e exclude no screen of its own; the parser output extractFile persists is asserted by phpunit:tests/Unit/Service/TextExtraction/EmlStructuredHeadersTest.php::testTheFlatTextHoldsTheHeadersAndTheBody
 
 #### Scenario: Pre-change EML inputs that previously returned null now return populated text
 
@@ -91,6 +92,7 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 - **THEN** `result.headers['from']` is the parsed From line (RFC 2047-decoded if encoded)
 - **AND** `result.headers['to']` is an array of recipients
 - **AND** `result.headers['date']` is a `DateTimeImmutable` matching the Date header
+- @e2e exclude no screen of its own; asserted by phpunit:tests/Unit/Service/TextExtraction/EmlStructuredHeadersTest.php::testTheStructuredParseReturnsPopulatedHeaders (the sender is the address in `from` and the RFC 2047-decoded name in `fromName`)
 
 #### Scenario: Both plainText and html bodies are exposed when present
 
