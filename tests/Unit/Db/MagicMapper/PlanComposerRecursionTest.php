@@ -143,11 +143,11 @@ class PlanComposerRecursionTest extends TestCase {
 	 * @return void
 	 */
 	public function testATwelveObjectChainWithCapEightBindsEightAncestorsAndIsTruncated(): void {
-		$rows = $this->rows(self::chain(12), self::ancestors('n12', 8));
+		$rows = $this->rows(pdo: self::chain(length: 12), plan: self::ancestors(start: 'n12', cap: 8));
 
-		$this->assertSame(['n11', 'n10', 'n9', 'n8', 'n7', 'n6', 'n5', 'n4'], array_column($rows, 0));
-		$this->assertSame([1, 2, 3, 4, 5, 6, 7, 8], array_column($rows, 1));
-		$this->assertSame([1], array_values(array_unique(array_column($rows, 2))));
+		$this->assertSame(expected: ['n11', 'n10', 'n9', 'n8', 'n7', 'n6', 'n5', 'n4'], actual: array_column($rows, 0));
+		$this->assertSame(expected: [1, 2, 3, 4, 5, 6, 7, 8], actual: array_column($rows, 1));
+		$this->assertSame(expected: [1], actual: array_values(array_unique(array_column($rows, 2))));
 	}//end testATwelveObjectChainWithCapEightBindsEightAncestorsAndIsTruncated()
 
 	/**
@@ -156,9 +156,9 @@ class PlanComposerRecursionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWalkThatEndsBeforeTheCapIsNotTruncated(): void {
-		$rows = $this->rows(self::chain(5), self::ancestors('n5'));
+		$rows = $this->rows(pdo: self::chain(length: 5), plan: self::ancestors(start: 'n5'));
 
-		$this->assertSame([['n4', 1, 0], ['n3', 2, 0], ['n2', 3, 0], ['n1', 4, 0]], $rows);
+		$this->assertSame(expected: [['n4', 1, 0], ['n3', 2, 0], ['n2', 3, 0], ['n1', 4, 0]], actual: $rows);
 	}//end testAWalkThatEndsBeforeTheCapIsNotTruncated()
 
 	/**
@@ -167,10 +167,10 @@ class PlanComposerRecursionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWalkThatEndsExactlyAtTheCapIsNotTruncated(): void {
-		$rows = $this->rows(self::chain(9), self::ancestors('n9', 8));
+		$rows = $this->rows(pdo: self::chain(length: 9), plan: self::ancestors(start: 'n9', cap: 8));
 
-		$this->assertCount(8, $rows);
-		$this->assertSame([0], array_values(array_unique(array_column($rows, 2))));
+		$this->assertCount(expectedCount: 8, haystack: $rows);
+		$this->assertSame(expected: [0], actual: array_values(array_unique(array_column($rows, 2))));
 	}//end testAWalkThatEndsExactlyAtTheCapIsNotTruncated()
 
 	/**
@@ -179,9 +179,9 @@ class PlanComposerRecursionTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryStepReadsThroughTheEdgeScansRules(): void {
-		$rows = $this->rows(self::chain(6, ['n3' => 'B']), self::ancestors('n6'));
+		$rows = $this->rows(pdo: self::chain(length: 6, tenants: ['n3' => 'B']), plan: self::ancestors(start: 'n6'));
 
-		$this->assertSame([['n5', 1, 0], ['n4', 2, 0], ['n3', 3, 0]], $rows, 'n3 is reached through n4, but its own parent link is not visible');
+		$this->assertSame(expected: [['n5', 1, 0], ['n4', 2, 0], ['n3', 3, 0]], actual: $rows, message: 'n3 is reached through n4, but its own parent link is not visible');
 	}//end testEveryStepReadsThroughTheEdgeScansRules()
 
 	/**
@@ -191,11 +191,11 @@ class PlanComposerRecursionTest extends TestCase {
 	 */
 	public function testTheNodesAboveNameTheWalksColumnsWithItsAlias(): void {
 		$plan = new Project(
-			input: new Filter(input: self::ancestors('n12', 8), condition: ['a.node' => 'n9']),
-			columns: [new ColumnRef('a', 'node'), new ColumnRef('a', 'depth'), new ColumnRef('a', 'truncated')]
+			input: new Filter(input: self::ancestors(start: 'n12', cap: 8), condition: ['a.node' => 'n9']),
+			columns: [new ColumnRef(alias: 'a', column: 'node'), new ColumnRef(alias: 'a', column: 'depth'), new ColumnRef(alias: 'a', column: 'truncated')]
 		);
 
-		$this->assertSame([['n9', 3, 1]], $this->rows(self::chain(12), $plan));
+		$this->assertSame(expected: [['n9', 3, 1]], actual: $this->rows(pdo: self::chain(length: 12), plan: $plan));
 	}//end testTheNodesAboveNameTheWalksColumnsWithItsAlias()
 
 
@@ -212,13 +212,13 @@ class PlanComposerRecursionTest extends TestCase {
 		}
 
 		$edges = new Union(
-			new Project(input: new Scan(target: new ScanTarget(register: 'tree', schema: 'node'), alias: 'p'), columns: [new ColumnRef('p', 'id'), new ColumnRef('p', 'parent')]),
-			new Project(input: new Scan(target: new ScanTarget(register: 'tree', schema: 'node'), alias: 'o'), columns: [new ColumnRef('o', 'id'), new ColumnRef('o', 'owner')]),
-			'e'
+			left: new Project(input: new Scan(target: new ScanTarget(register: 'tree', schema: 'node'), alias: 'p'), columns: [new ColumnRef(alias: 'p', column: 'id'), new ColumnRef(alias: 'p', column: 'parent')]),
+			right: new Project(input: new Scan(target: new ScanTarget(register: 'tree', schema: 'node'), alias: 'o'), columns: [new ColumnRef(alias: 'o', column: 'id'), new ColumnRef(alias: 'o', column: 'owner')]),
+			alias: 'e'
 		);
 		$walk  = new Recursive(edges: $edges, walk: new RecursionWalk(edge: new RecursionEdge(from: 'id', to: 'parent'), start: 'c'), alias: 'a');
 
-		$this->assertSame([['b', 1, 0], ['o', 2, 0], ['r', 3, 0]], $this->rows($pdo, $walk));
+		$this->assertSame(expected: [['b', 1, 0], ['o', 2, 0], ['r', 3, 0]], actual: $this->rows(pdo: $pdo, plan: $walk));
 	}//end testAWalkOverTwoRelationColumnsFollowsEither()
 
 	/**
@@ -227,11 +227,11 @@ class PlanComposerRecursionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStartIsBound(): void {
-		$statement = $this->composer()->compose(self::ancestors("n1' OR 1=1 --"));
+		$statement = $this->composer()->compose(self::ancestors(start: "n1' OR 1=1 --"));
 
-		$this->assertStringNotContainsString('OR 1=1', $statement->sql);
-		$this->assertSame(['A', "n1' OR 1=1 --", 'A'], $statement->bindings);
-		$this->assertStringStartsWith('SELECT * FROM (WITH RECURSIVE "walk"("node", "depth") AS (', $statement->sql);
+		$this->assertStringNotContainsString(needle: 'OR 1=1', haystack: $statement->sql);
+		$this->assertSame(expected: ['A', "n1' OR 1=1 --", 'A'], actual: $statement->bindings);
+		$this->assertStringStartsWith(prefix: 'SELECT * FROM (WITH RECURSIVE "walk"("node", "depth") AS (', string: $statement->sql);
 	}//end testTheStartIsBound()
 
 	/**
@@ -240,10 +240,10 @@ class PlanComposerRecursionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMysqlQuotesWithBackticks(): void {
-		$statement = $this->composer('mysql')->compose(self::ancestors('n1'));
+		$statement = $this->composer(platform: 'mysql')->compose(self::ancestors(start: 'n1'));
 
-		$this->assertStringContainsString('WITH RECURSIVE `walk`(`node`, `depth`) AS (', $statement->sql);
-		$this->assertStringContainsString('AS `a`', $statement->sql);
+		$this->assertStringContainsString(needle: 'WITH RECURSIVE `walk`(`node`, `depth`) AS (', haystack: $statement->sql);
+		$this->assertStringContainsString(needle: 'AS `a`', haystack: $statement->sql);
 	}//end testMysqlQuotesWithBackticks()
 
 	/**
@@ -258,7 +258,7 @@ class PlanComposerRecursionTest extends TestCase {
 			alias: 'a'
 		);
 
-		$this->expectException(InvalidPlan::class);
+		$this->expectException(exception: InvalidPlan::class);
 		$this->composer()->compose($walk);
 	}//end testAnInjectionShapedEdgeColumnIsRefused()
 
@@ -271,13 +271,13 @@ class PlanComposerRecursionTest extends TestCase {
 		foreach ([
 			static fn () => new RecursionWalk(edge: new RecursionEdge(from: 'id', to: 'parent'), start: 'n1', cap: 0),
 			static fn () => new RecursionEdge(from: '', to: 'parent'),
-			static fn () => new Recursive(edges: self::ancestors('n1')->edges, walk: self::ancestors('n1')->walk, alias: ''),
+			static fn () => new Recursive(edges: self::ancestors(start: 'n1')->edges, walk: self::ancestors(start: 'n1')->walk, alias: ''),
 		] as $index => $build) {
 			try {
 				$build();
-				$this->fail('case '.$index.' was accepted');
+				$this->fail(message: 'case '.$index.' was accepted');
 			} catch (InvalidPlan) {
-				$this->addToAssertionCount(1);
+				$this->addToAssertionCount(count: 1);
 			}
 		}
 	}//end testAnInvalidWalkIsRefused()
